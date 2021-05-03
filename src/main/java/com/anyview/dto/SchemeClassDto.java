@@ -1,0 +1,33 @@
+package com.anyview.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+import java.util.List;
+
+/**
+ * xql
+ * 返回给前端的作业表-班级做题详情dto
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class SchemeClassDto implements Serializable {
+
+//    private static final long serialVersionUID = 8801879234825687445L;
+    /* 班级id */
+    private Long cid;
+    /* 作业表id */
+    private Long vid;
+    /* 班级名称 */
+    private String className;
+    /* 班级人数 */
+    private Integer studentAmount;
+    /* 已完成题目数 格式：15/28 */
+    private String passNum;
+    /* 章节情况 */
+    private List<String> chapters;
+
+}

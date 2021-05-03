@@ -1,0 +1,34 @@
+package com.anyview.dao;
+
+
+import com.anyview.entity.CourseArrange;
+
+import java.util.List;
+
+/**
+ * DAO - 课程编排表dao层
+ */
+public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
+
+	String PARAM_COURSE_ID = "courseId";
+
+	String PARAM_CLASS_ID = "classId";
+
+	String PARAM_TEACHER_ID = "teacherId";
+
+	String PARAM_TERM = "term";
+
+	/**
+	 * 根据教师id获取课程编排的学期列表
+	 * @param teacherId 教师id
+	 * @return 学期列表
+	 */
+    List<String> termList(Long teacherId);
+
+	/**
+	 * 根据学生id获取课程编排
+	 * @param studentId 学生id
+	 * @return 课程编排列表
+	 */
+	List<CourseArrange> listCourseArrangeByStudentId(Long studentId);
+}

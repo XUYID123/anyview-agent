@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.ExamPlanDao">
+
+	<resultMap id="ExamPlanResultMap" type="com.anyview.entity.ExamPlan">
+		<id property="epId" column="EPID"/>
+		<result property="epName" column="EPName"/>
+		<result property="createPersonRoleId" column="CreatePersonRoleId"/>
+		<result property="createPersonId" column="CreatePersonId"/>
+		<result property="courseId" column="CourseID"/>
+		<result property="vId" column="VID"/>
+		<result property="duration" column="Duration"/>
+		<result property="startTime" column="StartTime"/>
+		<result property="kind" column="Kind"/>
+		<result property="examStatus" column="ExamStatus"/>
+		<result property="operation" column="Operation"/>
+		<result property="doneTime" column="DoneTime"/>
+		<result property="createDate" column="CreateTime"/>
+		<result property="updatePersonId" column="UpdatePersonId" />
+		<result property="updatePersonRoleId" column="UpdatePersonRoleId" />
+		<result property="updateDate" column="UpdateTime"/>
+		<result property="enabled" column="Enabled"/>
+		<result property="preparedStartTime" column="PreparedStartTime"/>
+
+		<result property="courseName" column="courseName"/>
+		<result property="schemeName" column="schemeName"/>
+		<result property="questionNum" column="questionNum"/>
+		<result property="classesName" column="classesName" />
+	</resultMap>
+
+	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+	<sql id="base_column">
+		examplantable.EPID ,examplantable.EPName ,examplantable.CreatePersonRoleId, examplantable.CreatePersonId  ,examplantable.CourseID ,examplantable.VID ,examplantable.Duration ,examplantable.StartTime,examplantable.Kind,examplantable.ExamStatus,examplantable.Operation,examplantable.DoneTime
+		,examplantable.CreateTime,examplantable.UpdateTime, examplantable.updatePersonId, examplantable.UpdatePersonRoleId, examplantable.Enabled, examplantable.PreparedStartTime
+	</sql>
+
+	<sql id="base_value_column">
+		#{epId} ,
+		#{epName} ,
+		#{createPersonRoleId},
+		#{createPersonId},
+		#{courseId},
+		#{vId} ,
+		#{duration} ,
+		#{startTime},
+		#{kind},
+		#{examStatus},
+		#{operation},
+		#{doneTime},
+		#{createDate},
+		#{updateDate},
+		#{updatePersonId},
+		#{updatePersonRoleId},
+		#{enabled},
+		#{preparedStartTime}
+	</sql>
+
+	<!-- 定义可重用的WHERE SQL公共代码段，可以包含在其他语句中 -->
+	<sql id="where_column">
+		<if test="epId != null">
+			AND EXAMPLANTABLE.EPID = #{epId}
+		</if>
+		<if test="epName != null and epName != ''">
+			AND EXAMPLANTABLE.EPName =
+			#{epName,jdbcType=VARCHAR}
+		</if>
+		<if test="createPersonRoleId != null">
+			AND EXAMPLANTABLE.CreatePersonRoleId = #{createPersonRoleId}
+		</if>
+		<if test="createPersonId != null">
+			AND EXAMPLANTABLE.CreatePersonId = #{createPersonId}
+		</if>
+		<if test="courseId != null">
+			AND EXAMPLANTABLE.CourseID = #{courseId}
+		</if>
+		<if test="vId != null">
+			AND EXAMPLANTABLE.VID = #{vId}
+		</if>
+		<if test="duration != null">
+			AND EXAMPLANTABLE.Duration = #{duration}
+		</if>
+		<if test="startTime != null">
+			AND EXAMPLANTABLE.StartTime = #{startTime}
+		</if>
+		<if test="kind != null">
+			AND EXAMPLANTABLE.Kind = #{kind}
+		</if>
+		<if test="examStatus != null">
+			AND EXAMPLANTABLE.ExamStatus = #{examStatus}
+		</if>
+		<if test="operation != null">
+			AND EXAMPLANTABLE.Operation = #{operation}
+		</if>
+		<if test="doneTime != null">
+			AND EXAMPLANTABLE.DoneTime = #{doneTime}
+		</if>
+		<if test="preparedStartTime != null">
+			AND EXAMPLANTABLE.PreparedStartTime = #{preparedStartTime}
+		</if>
+	</sql>
+
+	<sql id="set_column">
+		<if test="epName != null and epName != ''">
+			EPName = #{epName,jdbcType=VARCHAR},
+		</if>
+		<if test="courseId != null">
+			CourseID = #{courseId},
+		</if>
+		<if test="createPersonRoleId != null">
+			CreatePersonRoleId = #{createPersonRoleId},
+		</if>
+		<if test="createPersonId != null">
+			CreatePersonId = #{createPersonId},
+		</if>
+		<if test="duration != null">
+			Duration = #{duration},
+		</if>
+		<if test="startTime != null">
+			StartTime = #{startTime},
+		</if>
+		<if test="kind != null">
+			Kind = #{kind},
+		</if>
+		<if test="examStatus != null">
+			ExamStatus = #{examStatus},
+		</if>
+		<if test="operation != null">
+			Operation = #{operation},
+		</if>
+		<if test="doneTime != null">
+			DoneTime = #{doneTime},
+		</if>
+		<if test="updatePersonId != null">
+			UpdatePersonId = #{updatePersonId},
+		</if>
+		<if test="updatePersonRoleId != null">
+			UpdatePersonRoleId = #{updatePersonRoleId},
+		</if>
+		<if test="preparedStartTime != null">
+			PreparedStartTime = #{preparedStartTime},
+		</if>
+		<if test="updateDate != null">
+			UpdateTime = #{updateDate}
+		</if>
+	</sql>
+
+
+	<select id="find" resultMap="ExamPlanResultMap">
+		SELECT
+		<include refid="base_column"/>, coursetable.CourseName as courseName
+		FROM EXAMPLANTABLE inner join coursetable on coursetable.CourseID = EXAMPLANTABLE.CourseID
+		WHERE EXAMPLANTABLE.Enabled=1 and EXAMPLANTABLE.EPID=#{epId}
+	</select>
+
+
+	<select id="taskFind" resultMap="ExamPlanResultMap">
+		SELECT EPID, Duration, Kind, PreparedStartTime, StartTime, ExamStatus, DoneTime
+		FROM EXAMPLANTABLE
+		WHERE ExamStatus != 3 and Enabled=1
+	</select>
+
+
+
+	<insert id="insert" useGeneratedKeys="true" keyProperty="epId" keyColumn="EPID"
+			parameterType="com.anyview.entity.ExamPlan">
+		INSERT INTO EXAMPLANTABLE
+		(
+		<include refid="base_column"/>
+		)
+		VALUES (
+		<include refid="base_value_column"/>
+		)
+	</insert>
+
+	<update id="update" parameterType="com.anyview.entity.ExamPlan">
+		UPDATE EXAMPLANTABLE
+		set
+		<include refid="set_column"/>
+		WHERE EPID = #{epId}
+	</update>
+
+	<delete id="delete">
+		UPDATE EXAMPLANTABLE
+		set Enabled=0
+		WHERE EPID = #{epId}
+	</delete>
+
+	<delete id="deleteAll">
+		UPDATE EXAMPLANTABLE
+		set Enabled=0
+		WHERE EPID IN
+		<foreach item="epId" index="index" collection="ids"
+				 open="(" separator="," close=")">
+			#{epId}
+		</foreach>
+	</delete>
+
+	<sql id="order_column" >
+		<choose>
+			<when test="sortPropertyName == 'epName'">EPName</when>
+			<when test="sortPropertyName == 'courseName'">courseName</when>
+			<when test="sortPropertyName == 'kind'">kind</when>
+			<when test="sortPropertyName == 'startTime'">StartTime</when>
+			<when test="sortPropertyName == 'duration'">Duration</when>
+			<when test="sortPropertyName == 'examStatus'">ExamStatus</when>
+			<when test="sortPropertyName == 'updateDate'">UpdateTime</when>
+			<otherwise>ExamStatus</otherwise>
+		</choose>
+	</sql>
+	<sql id="order_rule" >
+		<choose>
+			<when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+			<when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+			<otherwise>ASC</otherwise>
+		</choose>
+		<if test="sortPropertyName == null or sortPropertyName == 'examStatus'" >
+			, StartTime DESC
+		</if>
+	</sql>
+	<select id="findByPage" resultMap="ExamPlanResultMap">
+		SELECT
+		<include refid="base_column"/> , coursetable.CourseName as courseName, schemetable.VName as schemeName,
+		GROUP_CONCAT(classtable.Cname SEPARATOR ' ;') as classesName
+		FROM examplantable inner join coursetable on coursetable.CourseID = EXAMPLANTABLE.CourseID
+		inner join schemetable on schemetable.VID = EXAMPLANTABLE.VID
+		inner join  examplan_classtable on examplan_classtable.examplan_EPID = examplantable.EPID
+		inner join classtable on classtable.CID = examplan_classtable.class_CID
+		<if test="schoolId != null">
+			inner join collegetable on coursetable.CeID = collegetable.CeID
+			where  collegetable.UnID = #{schoolId} and
+		</if>
+		<if test="schoolId == null">
+			where
+		</if>
+		examplantable.Enabled=1
+		<if test="createPersonRoleId != null">
+			and examplantable.CreatePersonRoleId = #{createPersonRoleId}
+		</if>
+		<if test="createPersonId != null">
+			and examplantable.CreatePersonId = #{createPersonId}
+		</if>
+		<if test="epName!=null and epName!=''">
+			and examplantable.EPName like concat('%',#{epName},'%')
+		</if>
+		group by examplantable.EPID
+		order by <include refid="order_column"/> <include refid="order_rule"/>
+	</select>
+
+	<select id="findClassNameByEpId" parameterType="java.lang.Long" resultType="java.lang.String">
+		select a.Cname from classtable as a
+			INNER JOIN examplan_classtable as b on a.CID = b.class_CID
+			INNER JOIN examplantable c on b.examplan_EPID = c.EPID
+			where c.EPID = #{epId}
+	</select>
+
+	<select id="findClassIdsByEpId" parameterType="java.lang.Long" resultType="java.lang.Long">
+		select b.class_CID from examplan_classtable as b INNER JOIN examplantable c on b.examplan_EPID = c.EPID where c.EPID = #{epId}
+	</select>
+
+	<insert id="insertExamPlanClass">
+		insert into examplan_classtable (examplan_EPID,class_CID) values
+		<foreach collection="classIds" separator="," item="classId">
+			(#{epId},#{classId})
+		</foreach>
+	</insert>
+
+	<delete id="deleteExamPlanClass">
+		delete
+		from examplan_classtable
+		where examplan_EPID = #{epId}
+		  and class_CID = #{cId}
+	</delete>
+
+	<select id="findByParams" resultMap="ExamPlanResultMap">
+		select <include refid="base_column"/>, count(schemecontenttable.VID) as questionNum,
+		schemetable.VName as schemeName, coursetable.CourseName as courseName
+		from examplantable
+		<if test="classId != null">
+			inner join examplan_classtable on examplan_classtable.examplan_EPID = examplantable.EPID
+		</if>
+		<if test="sId != null" >
+			inner join examplan_classtable on examplan_classtable.examplan_EPID = examplantable.EPID
+			inner join class_studenttable on class_studenttable.CID = examplan_classtable.class_CID
+		</if>
+		inner join coursetable on coursetable.CourseID = EXAMPLANTABLE.CourseID
+		inner join schemetable on schemetable.VID = examplantable.VID
+		left join schemecontenttable on schemetable.VID = schemecontenttable.VID
+		where examplantable.Enabled = 1
+		<if test="status != null" >
+			and examplantable.ExamStatus = #{status}
+		</if>
+		<if test="sId != null" >
+			and class_studenttable.SID = #{sId}
+		</if>
+		<if test="classId != null" >
+			and examplan_classtable.class_CID = #{classId}
+		</if>
+		<if test="epId != null">
+			and examplantable.EPID = #{epId}
+		</if>
+		<if test="epName != null">
+			and examplantable.EPName = #{epName}
+		</if>
+		<if test="createPersonRoleId != null">
+			and examplantable.CreatePersonRoleId = #{createPersonRoleId}
+		</if>
+		<if test="createPersonId != null">
+			and examplantable.CreatePersonId = #{createPersonId}
+		</if>
+		<if test="courseId != null">
+			and examplantable.CourseID = #{courseId}
+		</if>
+		<if test="vId != null">
+			and examplantable.VID = #{vId}
+		</if>
+		group by examplantable.EPID,schemetable.VID
+	</select>
+
+</mapper> 

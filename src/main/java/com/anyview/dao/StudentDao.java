@@ -1,0 +1,65 @@
+package com.anyview.dao;
+
+import com.anyview.dto.StudentExercise;
+import com.anyview.entity.Student;
+import org.apache.ibatis.annotations.Param;
+
+import java.sql.Timestamp;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * DAO - 学生表dao层
+ */
+public interface StudentDao extends BaseDao<Long, Student>{
+
+	/**
+	 * 根据班级id查询学生部分信息
+	 * 用于测验功能状态显示
+	 *
+	 * @param cId
+	 *
+	 * @return
+	 */
+	List<StudentExercise> findStudentExercisesByClassId(Long cId);
+
+	/**
+	 * 根据测验id将已交卷的学生状态改为在线状态
+	 *
+	 * @param params
+	 */
+	void updateLoginStatus(Map<String, Object> params);
+
+
+	/**
+	 * 根据班级id找学生List
+	 *
+	 * @param classId
+	 *
+	 * @return
+	 */
+	List<Student> findByClassId(Long classId);
+
+
+	/**
+	 * 通过学生id查出班级id
+	 * @param sId
+	 * @return
+	 */
+	List<Long> findClassBySid(Long sId);
+
+	void updateStudentLoginState(Long sid);
+
+	Student getStudentById(Long id);
+
+	void setLogin(int sid);
+
+	/**
+	 * 更新学生在线时长
+	 * @param onlineTime
+	 * @param studentId
+	 */
+	void updateOnlineTimeByStudentId(@Param("onlineTime")Integer onlineTime,
+						  			 @Param("studentId")Long studentId);
+
+}

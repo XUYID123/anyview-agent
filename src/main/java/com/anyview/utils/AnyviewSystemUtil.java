@@ -1,0 +1,61 @@
+package com.anyview.utils;
+
+import org.apache.commons.codec.digest.DigestUtils;
+
+import java.util.Calendar;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * 与系统相关的工具类
+ * 需要注意的是, 每个微服务都会有一个{{@link #SCHEDULED_EXECUTOR}}对象, 会各自更新自己微服务上面对应的学期
+ * @author pyc
+ * @date 2020/11/19 11:28
+ */
+public abstract class AnyviewSystemUtil {
+
+	/**
+	 * 单线程的计划任务线程池
+	 */
+	private static final ScheduledExecutorService SCHEDULED_EXECUTOR = Executors.newSingleThreadScheduledExecutor();
+
+	/**
+	 * 缓存学期
+	 */
+	private static String term = getNewTerm();
+
+	static {
+		SCHEDULED_EXECUTOR.scheduleAtFixedRate(() -> term = getNewTerm(), 1, 1, TimeUnit.DAYS);
+	}
+	/**
+	 * 获取当前学期 , 基于系统时间
+	 * @return
+	 */
+	public static String getThisTerm() {
+		return term;
+	}
+
+	/**
+	 * 更新缓存学期的字符串
+	 */
+	private static synchronized String getNewTerm() {
+		Calendar calendar = Calendar.getInstance();
+		int thisYear = calendar.get(Calendar.YEAR);
+		int thisMonth = calendar.get(Calendar.MONTH) + 1;
+
+		// 1月份取去年
+		// 2-7月是春季学期,其他月份是秋季学期
+		return thisYear + (thisMonth == 1 ? -1 : 0) + (2 <= thisMonth && thisMonth <= 7 ? "春" : "秋");
+	}
+
+	/**
+	 * 简单调用了DigestUtils的md5Hex方法
+	 * @param password
+	 * @return
+	 */
+	public static String encodePassword(String password) {
+		return DigestUtils.md5Hex(password);
+	}
+}

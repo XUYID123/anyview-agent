@@ -1,0 +1,68 @@
+package com.anyview.dao;
+
+import com.anyview.dto.WorktableQuestion;
+import com.anyview.entity.Question;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 题目管理 - Dao
+ *
+ * @author pyc
+ */
+public interface QuestionDao extends BaseDao<Long, Question>{
+
+	/**
+	 * 根据题库id删除题目
+	 * @param bankId 题库id
+	 * @return 删除数量
+	 */
+	Long deleteByBankId(@Param("bankId") Long bankId);
+
+	/**
+	 * 根据题库id找题目List
+	 *
+	 * @param bankId
+	 *
+	 * @return
+	 */
+	List<Question> findByBankId(Long bankId);
+
+	/**
+	 * 根据作业表id找题目List
+	 * @param schemeId
+	 * @return
+	 */
+	List<Question> findBySchemeId(Long schemeId);
+
+	/**
+	 * 根据主键pk找content字段
+	 *
+	 * @param pk
+	 *
+	 * @return 返回content字段内容
+	 */
+	String findContentById(Long pk);
+
+	/**
+	 * 只查出 题目ID，题目名称 ，简介，分数，
+	 * 目前用于测验状态页面题目
+	 * @param vId
+	 * @return
+	 */
+	List<WorktableQuestion> findByWorkingTableVid(Long vId);
+
+	List<Question> findByPageAnother(Map<String, Object> params);
+
+	String getPContent(Integer pid);
+
+	String selectPContentById(int pid);
+
+	Question getById(Long id);
+
+    List<Question> simpleFindByIds(List<Long> ids);
+
+	List<Question> findByVIDAndPname(Map<String, Object> params);
+}

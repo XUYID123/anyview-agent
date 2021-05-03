@@ -1,0 +1,69 @@
+package com.anyview.dao;
+
+import com.anyview.entity.ClassEntity;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+/**
+ * DAO - 班级表dao层
+ */
+public interface ClassDao extends BaseDao<Long, ClassEntity> {
+
+	String PARAM_MAJOR_ID = "majorId";
+
+	String PARAM_COLLEGE_ID = "collegeId";
+
+	String PARAM_SCHOOL_ID = "schoolId";
+
+	String PARAM_YEAR = "year";
+
+	String PARAM_NAME = "name";
+
+	/**
+	 * 找到这个教师的所有班级
+	 * @param teacherId
+	 * @param term 		学期 , 如果为null, 则搜索该教师教过的所有班级
+	 * @return
+	 */
+	List<ClassEntity> findTeachClassByTeacherIdAndTerm(
+			@Param("teacherId") Long teacherId,
+			@Param("term") String term
+	);
+
+	/**
+	 * 找到这个学生的所有班级
+	 * @param studentId
+	 * @return
+	 */
+	List<ClassEntity> findByStudentId(Long studentId);
+
+	/***
+	 * 通过管理员id查询班级
+	 * @param managerId
+	 * @return
+	 */
+	List<ClassEntity> findClassByManagerId(Long managerId);
+
+	/**
+	 * 根据测验id查出相关班级
+	 * @param epId
+	 * @return
+	 */
+	List<ClassEntity> findByExamPlanId(Long epId);
+
+	/**
+	 * 根据作业表id从scheme_course_arrange表中查询班级id
+	 * @param schemeId
+	 * @return
+	 */
+	List<Long> findBySchemeId(Long schemeId);
+
+
+	/**
+	 * 根据班级id一次查出多个班级
+	 * @param ids
+	 * @return
+	 */
+	List<ClassEntity> findListByIds(List<Long> ids);
+}

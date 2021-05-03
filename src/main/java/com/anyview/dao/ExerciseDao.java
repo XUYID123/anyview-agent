@@ -1,0 +1,92 @@
+package com.anyview.dao;
+
+import com.anyview.entity.Exercise;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 学生的做题数据dao
+ * <p>
+ *     一行exercise表示一个学生在某个班级做某道作业表的某道题目的做题数据
+ * </p>
+ */
+public interface ExerciseDao extends BaseDao<Long, Exercise> {
+
+	/**
+	 * 主键eid
+	 */
+	String PARAM_EID = "eid";
+
+	/**
+	 * 题目id
+	 */
+	String PARAM_PID = "pid";
+
+	/**
+	 * 作业表id
+	 */
+	String PARAM_VID = "vid";
+
+	/**
+	 * 学生id
+	 */
+	String PARAM_SID = "sid";
+
+	/**
+	 * 班级id
+	 */
+	String PARAM_CID = "cid";
+
+	List<Exercise> simpleFindByVPC(Map<String,Object> map);
+
+	List<Exercise> findByVPC(Map<String,Object> map);
+
+	/**
+	 * 根据题目id或题库id查询测试数量
+	 * @param questionId 题目id
+	 * @param bankId 题库id
+	 * @return
+	 */
+	Integer countExercisesByQuestionIdOrBankId(@Param("questionId") Long questionId,
+											   @Param("bankId") Long bankId);
+
+	void saveExercise(@Param("eid") String eId, @Param("eContent") String eContent, @Param("lastTime") String commitTime);
+
+	void updateCmpTimesDao(@Param("eid") String eid, @Param("cmpCount") int cmpcount, @Param("cmpRightCount") int cmprightcount, @Param("cmpErrorCount") int cmperrorcount);
+
+	Exercise getExerciseContent(Long eid);
+
+	List<Exercise> getExercise(@Param("pid") Integer pid, @Param("vid") Integer vid, @Param("sid") Integer sid);
+
+	Integer getStuExerciseCount(@Param("sid") Integer sid);
+
+	/* add  */
+	Exercise getExerciseByEid(int Eid);
+
+	int saveExercise1(Exercise exercise);
+
+	void saveRandom(Exercise exercise);
+
+	void savePastCode(Exercise exercise);
+
+	void savePoints(Exercise exercise);
+
+	void updateStatus(int sid);
+
+	void saveExam(int eid);
+
+	List<Exercise> findListByVCs(@Param("vid") Long vid, @Param("cids") List<Long> cids);
+
+    List<Exercise> findListByVPsCs(@Param("vid") Long vid, @Param("pids") List<Long> pids, @Param("cids") List<Long> cids);
+
+	/**
+	 * 获取某个作业表下通过题目的数量
+	 * @param schemeId
+	 * @param studentId
+	 * @param classId
+	 * @return
+	 */
+	Integer countPassExerciseNum(@Param("schemeId") Long schemeId, @Param("studentId")Long studentId, @Param("classId")Long classId);
+}

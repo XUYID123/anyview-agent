@@ -1,0 +1,103 @@
+package com.anyview.user.controller;
+
+import com.anyview.constants.CommonOperation;
+import com.anyview.dto.ResultDto;
+import com.anyview.dto.User;
+import com.anyview.user.utils.AnyviewSecurityUtil;
+import com.anyview.user.utils.ApplicationHelper;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * 个人信息相关的Controller
+ * @author pyc
+ * @date 2020/11/16 23:18
+ */
+@RestController
+@RequestMapping("personal")
+public class PersonalController {
+
+	/**
+	 * 个人信息 - 修改密码
+	 * @param oldPassword 旧密码
+	 * @param newPassword 新密码
+	 * @return
+	 */
+	@PutMapping("/password")
+	public ResultDto<?> editPassword(
+			@RequestParam String oldPassword,
+			@RequestParam String newPassword
+	) throws Exception {
+		// 解密
+		oldPassword = AnyviewSecurityUtil.decrypt(oldPassword);
+		newPassword = AnyviewSecurityUtil.decrypt(newPassword);
+
+		// 从数据库中获取当前请求的用户对象
+		User currentUser = ApplicationHelper.getCurrentUserEntity();
+
+		// 旧密码对上了
+		if (currentUser != null && currentUser.compareInputPassword(oldPassword)) {
+			// 为当前用户设置新密码
+			currentUser.setPasswordByEncryption(newPassword);
+
+			// 保存到数据库
+			ApplicationHelper.update(currentUser);
+
+			return ResultDto.buildSuccessMessage("修改密码成功");
+		}
+		return ResultDto.buildSimpleErrorMessage("您输入的旧密码有误");
+	}
+
+	/**
+	 * 个人信息 - 忘记密码
+	 * @param roleId   用户角色id
+	 * @param schoolId 学校id
+	 * @param username 用户名
+	 * @param email    邮箱
+	 * @return
+	 */
+	@RequestMapping("/forgot")
+	public ResultDto<?> forgotPassword(
+			@RequestParam Long roleId,
+			@RequestParam Long schoolId,
+			@RequestParam String username,
+			@RequestParam String email
+	) throws Exception {
+		Map<String, Object> params = new HashMap<>();
+		params.put("roleId", roleId);
+		params.put("schoolId", schoolId);
+		params.put("username", username);
+		params.put("email", email);
+
+		// 判断roleId , 确定要去哪张表查 , 获取User对象
+		User user = ApplicationHelper.findByRoleIdAndParams(roleId, params);
+
+		// user不等于null , 说明输入正确 , 否则
+		return user != null ?
+				ApplicationHelper.resetPassword(user.getId(), user.getRoleId(), false) :
+				ResultDto.buildSimpleErrorMessage("用户名或邮箱错误");
+	}
+
+	/**
+	 * 修改个人信息
+	 * @param email
+	 * @return
+	 */
+	@PutMapping(CommonOperation.OPERATE)
+	public ResultDto<?> update(String email) {
+		// 获取用户实体
+		User user = ApplicationHelper.getCurrentUserEntity();
+
+		// 设置最新的个人信息
+		user.setEmail(email);
+
+		// 更新用户的个人信息
+		return ApplicationHelper.update(user) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
+	}
+
+}

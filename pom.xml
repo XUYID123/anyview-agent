@@ -3,6 +3,7 @@
 		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
+
 	<parent>
 		<groupId>com.anyview</groupId>
 		<artifactId>backend</artifactId>
@@ -25,13 +26,6 @@
 			<groupId>com.anyview</groupId>
 			<artifactId>basic</artifactId>
 			<version>1.0</version>
-		</dependency>
-
-		<!--devtools热部署-->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-devtools</artifactId>
-			<scope>runtime</scope>
 		</dependency>
 
 		<dependency>
@@ -163,12 +157,13 @@
 		</plugins>
 	</build>
 
-	<distributionManagement>
-		<repository>
-			<!--必须与 settings.xml 的 id 一致-->
-			<id>anyview-team-anyview-private</id>
-			<name>private</name>
-			<url>https://anyview-team-maven.pkg.coding.net/repository/anyview/public/</url>
-		</repository>
-	</distributionManagement>
+    <!-- omitted xml -->
+    <distributionManagement>
+        <repository>
+            <!--必须与 settings.xml 的 id 一致-->
+            <id>anyview-team-anyview-private</id>
+            <name>private</name>
+            <url>https://anyview-team-maven.pkg.coding.net/repository/anyview/private/</url>
+        </repository>
+    </distributionManagement>
 </project>

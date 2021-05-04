@@ -25,7 +25,6 @@
 			<groupId>com.anyview</groupId>
 			<artifactId>basic</artifactId>
 			<version>1.0</version>
-			<type>pom</type>
 		</dependency>
 
 		<!--devtools热部署-->

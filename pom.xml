@@ -6,19 +6,26 @@
 	<parent>
 		<groupId>com.anyview</groupId>
 		<artifactId>backend</artifactId>
-		<version>1.0-SNAPSHOT</version>
+		<version>1.0</version>
 	</parent>
-	<groupId>com.anyview</groupId>
 	<artifactId>user</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.0</version>
 	<name>user</name>
 	<description>user_module</description>
 	<dependencies>
+		<!--  父pom文件 -->
+		<dependency>
+			<groupId>com.anyview</groupId>
+			<artifactId>backend</artifactId>
+			<version>1.0</version>
+			<type>pom</type>
+		</dependency>
 		<!--	自定义实体，dao模块	-->
 		<dependency>
 			<groupId>com.anyview</groupId>
 			<artifactId>basic</artifactId>
-			<version>1.0-SNAPSHOT</version>
+			<version>1.0</version>
+			<type>pom</type>
 		</dependency>
 
 		<!--devtools热部署-->
@@ -157,4 +164,12 @@
 		</plugins>
 	</build>
 
+	<distributionManagement>
+		<repository>
+			<!--必须与 settings.xml 的 id 一致-->
+			<id>anyview-team-anyview-private</id>
+			<name>private</name>
+			<url>https://anyview-team-maven.pkg.coding.net/repository/anyview/public/</url>
+		</repository>
+	</distributionManagement>
 </project>

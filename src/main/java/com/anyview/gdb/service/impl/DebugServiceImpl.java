@@ -1,0 +1,143 @@
+package com.anyview.gdb.service.impl;
+
+import com.alibaba.fastjson.JSON;
+import com.anyview.entity.Exercise;
+import com.anyview.gdb.dto.ChangeBpOrWpFormat;
+import com.anyview.gdb.dto.dataProcessing.Data;
+import com.anyview.gdb.service.CodeServiceHttp;
+import com.anyview.gdb.service.DebugService;
+import com.anyview.gdb.service.ExerciseService;
+import org.checkerframework.checker.units.qual.A;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+
+@Service
+@Transactional
+public class DebugServiceImpl implements DebugService {
+
+    @Autowired
+    private CodeServiceHttp codeServiceHttp;
+
+    @Autowired
+    private ExerciseService exerciseService;
+
+    public void getRandom(Exercise exercise) {
+        long randomSeed = exercise.getRandom();
+        Map<String, String> errorOrder = new HashMap<>();
+        if (exercise.getErrorOrder() != null)
+            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+
+        codeServiceHttp.setRandom(randomSeed, errorOrder);
+    }
+
+    public void setRandom(Data data, Exercise exercise) {
+        long randomSeed = data.getRandomSeed();
+        Map<String, String> errorOrder = data.getErrorOrder();
+        List<String> keySet = new ArrayList<>(errorOrder.keySet());
+        for (String order : keySet) {
+            if (errorOrder.get(order).charAt(0) == '1')
+                errorOrder.remove(order);
+            else if (errorOrder.get(order).charAt(0) == '2')
+                errorOrder.replace(order, "0" + errorOrder.get(order).substring(1));
+        }
+
+        //System.out.println("saving random: " + random);
+        exercise.setRandom(randomSeed);
+        exercise.setErrorOrder(JSON.toJSONString(errorOrder));
+        exercise.setRandomUpdateTime(getDate());
+
+        exerciseService.saveRandom(exercise);
+
+    }
+
+    public void saveRecord(Data data, Exercise exercise) {
+        exercise.setRightDataCount(exercise.getRightDataCount() + data.getRight_num());
+        exercise.setErrorDataCount(exercise.getErrorDataCount() + data.getError_num());
+        if (!data.getException().isEmpty())
+            exercise.setExceptionCount(exercise.getExceptionCount() + 1);
+        exerciseService.updateExercise(exercise);
+    }
+
+    public Date getDate() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.HOUR, 8);
+        return calendar.getTime();
+    }
+
+    public Map<String, Object> wrapData(boolean debug, Map<String, Object> dtoMap, Data data) {
+        dtoMap.put("end", data.isEnd());
+        dtoMap.put("output", data.getOutput());
+        dtoMap.put("exception", data.getException());
+        dtoMap.put("errorOrder", data.getErrorOrder());
+        dtoMap.put("needInput", data.isNeedInput());
+        dtoMap.put("order", data.getOrder());
+        if (debug) {
+            dtoMap.put("backtrace", data.getBackTrace());
+            dtoMap.put("lineNum", data.getLineNum());
+            dtoMap.put("variables", data.getVariables());
+            dtoMap.put("watchPoint", data.getWatchPoint());
+        }
+        return dtoMap;
+    }
+
+    public Boolean isEndedExam(Exercise exercise) {
+        return exercise.getKind() != null && exercise.getKind() == 1 && exercise.getExerciseStatus() == 2;
+    }
+
+    public void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam) {
+        if (data.isEnd() && !isTeacher) {
+            setRandom(data, exercise);
+            if ((errorOrder == null || errorOrder.isEmpty()) && data.getRight_num() > 0 && data.getError_num() == 0 &&
+                    data.getException().equals("")) {
+                if (exercise.getFirstPastTime() == null)
+                    exercise.setFirstPastTime(getDate());
+                String studentAnswer = exercise.getContent();
+                if (exercise.getFirstPastCode() == null) {
+                    exercise.setFirstPastCode(studentAnswer);
+                }
+                exercise.setLastPastCode(studentAnswer);
+                exerciseService.savePastCode(exercise);
+
+                if (!endedExam) {
+                    exercise.setExerciseStatus(2);
+                    exercise.setRunRightCount(exercise.getRunRightCount() + 1);
+                }
+
+            } else if (data.getError_num() > 0 && !endedExam) {
+                exercise.setRunErrCount(exercise.getRunErrCount() + 1);
+            }
+
+            if (!endedExam) {
+                exercise.setRightDataCount(exercise.getRightDataCount() + data.getRight_num());
+                exercise.setErrorDataCount(exercise.getErrorDataCount() + data.getError_num());
+            }
+
+            exercise.setLastPastTime(getDate());
+            exerciseService.updateExercise(exercise);
+        }
+
+    }
+
+    public void saveBp(ChangeBpOrWpFormat changeBpOrWpFormat) {
+        Integer eID = changeBpOrWpFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eID);
+        String[] add_bps = changeBpOrWpFormat.getAddPoints().trim().split(",");
+        String[] del_bps = changeBpOrWpFormat.getDelPoints().trim().split(",");
+        List<String> breakpoints = new ArrayList<>();
+        String bpStr = exercise.getBreakpoints();
+        if (bpStr != null) {
+            breakpoints = JSON.toJavaObject(JSON.parseArray(bpStr), List.class);
+        }
+        for (String bp : add_bps) {
+            bp = bp.trim();
+            if (!bp.equals("") && !breakpoints.contains(bp)) breakpoints.add(bp);
+        }
+        breakpoints.removeAll(Arrays.asList(del_bps));
+
+        exercise.setBreakpoints(JSON.toJSONString(breakpoints));
+        exerciseService.savePoints(exercise);
+    }
+}

@@ -1,0 +1,405 @@
+package com.anyview.gdb.controller;
+
+import com.alibaba.fastjson.JSON;
+import com.anyview.dto.ResultDto;
+import com.anyview.entity.Exercise;
+import com.anyview.entity.Question;
+import com.anyview.entity.VisualRelationship;
+import com.anyview.entity.VisualType;
+import com.anyview.gdb.dto.*;
+import com.anyview.gdb.dto.dataProcessing.Data;
+import com.anyview.gdb.service.*;
+import com.anyview.gdb.utils.GdbApplicationHelper;
+import com.anyview.gdb.utils.XMLUtil;
+import com.anyview.gdb.utils.mapUtil;
+import org.dom4j.DocumentException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.PostConstruct;
+import javax.xml.transform.TransformerConfigurationException;
+import java.io.File;
+import java.util.*;
+
+@RestController
+@RequestMapping("/debug")
+public class DebugController {
+
+    @Autowired
+    private StudentService studentService;
+
+    @Autowired
+    private ExerciseService exerciseService;
+
+    @Autowired
+    private QuestionService questionService;
+
+    @Autowired
+    private DebugService debugService;
+
+    @Autowired
+    private CodeServiceHttp codeServiceHttp;
+
+    @Autowired
+    private VisualRelationshipService visualRelationshipService;
+
+    @Autowired
+    private VisualTypeService visualTypeService;
+
+    private List<VisualType> visualTypes;
+
+    private List<VisualRelationship> visualRelationships;
+
+    private XMLUtil xmlUtil;
+
+    private Map errorOrder;
+
+    @PostConstruct
+    public void init(){
+        visualTypes=visualTypeService.getAll();
+        visualRelationships = visualRelationshipService.getAll();
+        xmlUtil= new XMLUtil();
+    }
+
+    @PutMapping("/initDebug")
+    public ResultDto<?> initDebug(Integer sId){
+        studentService.setLogin(sId);
+        return ResultDto.buildSuccessMessage("初始化成功！");
+    }
+
+    @PostMapping("/start")
+    public ResultDto<?> start(DebugFormat debugFormat){
+        Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+        Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
+        String wpStr = exercise.getWatchpoints();
+        List<String> wp_list = new ArrayList<>();
+        if (wpStr != null && !debugFormat.getIsTeacher()) {
+            Map<String, String> watchpoints = JSON.toJavaObject(JSON.parseObject(wpStr), Map.class);
+            for (int i = 1; i < watchpoints.size() + 1; i++) {
+                wp_list.add(watchpoints.get(String.valueOf(i)));
+            }
+        }
+        Date randomUpdateTime = exercise.getRandomUpdateTime();
+        Question question = questionService.getById(exercise.getPid());
+        Date questionUpdateTime = question.getUpdatedDate();
+        if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
+            exercise.setRandom(0);
+            exercise.setErrorOrder("{}");
+            exercise.setRandomUpdateTime(debugService.getDate());
+            exerciseService.saveRandom(exercise);
+        }
+
+        debugService.getRandom(exercise);
+        Data data = codeServiceHttp.startDebug(debugFormat, visualTypes, visualRelationships, wp_list,userId);
+        if (!debugFormat.getIsTeacher()) {
+            if (data.isEnd()) {
+                debugService.setRandom(data, exercise);
+                debugService.saveRecord(data, exercise);
+            }
+            exercise.setBreakpoints(JSON.toJSONString(debugFormat.getBp().split(",")));
+            exerciseService.savePoints(exercise);
+        }
+
+        Map<String, Object> dtoMap = new HashMap<>();
+        return ResultDto.buildSuccessData(debugService.wrapData(true, dtoMap, data));
+    }
+
+    @PostMapping("/nextStep")
+    public ResultDto<?> nextStep(NextStepFormat nextStepFormat){
+        Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+        String cmd = nextStepFormat.getCmd();
+        boolean isTeacher = nextStepFormat.getIsTeacher();
+        Data data = codeServiceHttp.nextStep(cmd,userId);
+
+        if (data.isEnd() && !isTeacher) {
+            Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
+            debugService.setRandom(data, exercise);
+            debugService.saveRecord(data, exercise);
+        }
+        Map<String, Object> dtoMap = new HashMap<>();
+        return ResultDto.buildSuccessData(debugService.wrapData(true, dtoMap, data));
+    }
+
+    @PostMapping("/quitDebug")
+    public ResultDto<?> quitDebug(QuitDebugFormat quitDebugFormat){
+        Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+        Integer eID = quitDebugFormat.getEID();
+        boolean isTeacher = quitDebugFormat.getIsTeacher();
+        Data data = codeServiceHttp.quitDebug(userId);
+        if (!isTeacher) {
+            codeServiceHttp.setRandom(data);
+            Exercise exercise = exerciseService.getExercise(eID);
+            debugService.setRandom(data, exercise);
+            debugService.saveRecord(data, exercise);
+        }
+        return ResultDto.buildSuccessMessage("终止调试成功！");
+    }
+
+    @PostMapping("/compile")
+    public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
+        Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+        String ID=userId.toString();
+        Integer eID = compileFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eID);
+        QuestionRes questionRes = compileFormat.getQuestionRes();
+        String fullName = questionRes.getQuestionFullName();
+        String path = "/var/my_anyview1/linux_any/" + ID + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
+        String answerCode = compileFormat.getStuCode();
+        String cmpResult;
+        boolean isTeacher = compileFormat.getIsTeacher();
+        File filePath = new File(path);
+        if (filePath.exists()) {
+            cmpResult = codeServiceHttp.compile(compileFormat,userId);
+        } else {
+            if (exercise == null) {
+                return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eID);
+            }
+            Question question = questionService.getById(exercise.getPid());
+            cmpResult = codeServiceHttp.compile(compileFormat, question.getContent(),userId);
+        }
+
+        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
+        exercise.setExerciseStatus(1);
+        if (cmpResult.contains("编译中断")) {
+            dtoMap.put("result", "编译中断!<br>");
+            return ResultDto.buildSuccessData(dtoMap);
+        }
+        if (!isTeacher) {
+            if (!debugService.isEndedExam(exercise)) {
+                if (cmpResult.contains("编译成功")) {
+                    exercise.setCmpRightCount(exercise.getCmpRightCount() + 1);
+                } else {
+                    exercise.setCmpErrorCount(exercise.getCmpErrorCount() + 1);
+                }
+            }
+
+            String xml = xmlUtil.stringToXML_String(answerCode);
+            exercise.setContent(xml);
+            exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
+            exerciseService.updateExercise(exercise);
+        }
+
+        dtoMap.put("result", cmpResult);
+
+        return ResultDto.buildSuccessData(dtoMap);
+    }
+
+    @PostMapping("/runGroup")
+    public ResultDto<?> runGroup(RunFormat runFormat){
+        Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+        Integer eID = runFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eID);
+        Date randomUpdateTime = exercise.getRandomUpdateTime();
+        Question question = questionService.getById(exercise.getPid());
+        Date questionUpdateTime = question.getUpdatedDate();
+        boolean isTeacher = runFormat.getIsTeacher();
+        errorOrder = new HashMap<>();
+        if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
+            exercise.setRandom(0);
+            exercise.setErrorOrder("{}");
+            exercise.setRandomUpdateTime(debugService.getDate());
+            exerciseService.saveRandom(exercise);
+        } else if (exercise.getErrorOrder() != null) {
+            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+        }
+
+        debugService.getRandom(exercise);
+        Data data = codeServiceHttp.runGroup(runFormat,userId);
+
+
+        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
+        boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
+        dtoMap.put("passed", passed);
+        if(passed)
+            exercise.setExerciseStatus(2);
+
+        boolean endedExam = debugService.isEndedExam(exercise);
+        debugService.saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
+
+        return ResultDto.buildSuccessData(debugService.wrapData(false, dtoMap, data));
+    }
+
+    @PostMapping("/changeBreakPoint")
+    public ResultDto<?> changeBreakPoint(ChangeBpOrWpFormat changeBpOrWpFormat){
+        Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+        boolean isTeacher = changeBpOrWpFormat.getIsTeacher();
+        if (!isTeacher) debugService.saveBp(changeBpOrWpFormat);
+        return ResultDto.buildSuccessData(codeServiceHttp.changeBp(changeBpOrWpFormat,userId).getContent());
+    }
+
+    @PostMapping("/getFollowVariate")
+    public ResultDto<?> getFollowVariate(String name){
+        return ResultDto.buildSuccessData(codeServiceHttp.getFollowVariate(name).getContent());
+    }
+
+    @PostMapping("/setWatchPoint")
+    public ResultDto setWatchPoint(ChangeBpOrWpFormat changeBpOrWpFormat){
+        Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+        Integer eID = changeBpOrWpFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eID);
+        String add_wp = changeBpOrWpFormat.getAddPoints().trim();
+        String del_wp = changeBpOrWpFormat.getDelPoints().trim();
+        Map<String, String> watchpoints = new HashMap<>();
+
+        String wpStr = exercise.getWatchpoints();
+        if (wpStr != null) {
+            watchpoints = JSON.toJavaObject(JSON.parseObject(wpStr), Map.class);
+        }
+        if (watchpoints.containsValue(add_wp)) {
+            add_wp = "";
+        }
+        if (!del_wp.equals("") && !watchpoints.containsValue(del_wp)) {
+            del_wp = "";
+        }
+        if (!add_wp.equals("") && !del_wp.equals("")) {
+            for (int i = 1; i < watchpoints.size() + 1; i++) {
+                if (watchpoints.get(String.valueOf(i)).equals(del_wp)) {
+                    watchpoints.replace(String.valueOf(i), add_wp);
+                    break;
+                }
+            }
+        } else if (!del_wp.equals("")) {
+            int count = 0;
+            for (int i = 1; i < watchpoints.size() + 1; i++) {
+                if (watchpoints.get(String.valueOf(i)).equals(del_wp)) {
+                    for (int j = i; j < watchpoints.size(); j++) {
+                        watchpoints.replace(String.valueOf(j), watchpoints.get(String.valueOf(j + 1)));
+                    }
+                    count++;
+                }
+            }
+            for (int i = 0; i < count; i++)
+                watchpoints.remove(String.valueOf(watchpoints.size()));
+        } else if (!add_wp.equals("")) {
+            watchpoints.put(String.valueOf(watchpoints.size() + 1), add_wp);
+        }
+
+        boolean isTeacher = changeBpOrWpFormat.getIsTeacher();
+        if (!isTeacher) {
+            exercise.setWatchpoints(JSON.toJSONString(watchpoints));
+            exerciseService.savePoints(exercise);
+        }
+        return ResultDto.buildSuccessData(codeServiceHttp.setWatchPoint(changeBpOrWpFormat,userId).getContent());
+    }
+
+    @PostMapping("/saveStudentCode")
+    public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
+        Exercise exercise = exerciseService.getExercise(eID);
+        exercise.setContent(xmlUtil.stringToXML_String(studentCode));
+        if (exerciseService.updateExercise(exercise) == 1) {
+            return ResultDto.buildSuccessMessage("保存成功");
+        } else {
+            return ResultDto.buildSimpleErrorMessage("保存失败");
+        }
+
+    }
+
+    @PostMapping("/getErrorOrder")
+    public ResultDto<?> getErrorOrder(Integer eID) {
+        Exercise exercise = exerciseService.getExercise(eID);
+
+        Map<String, String> errorOrder = new LinkedHashMap<>();
+        if (exercise.getErrorOrder() != null)
+            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+        return ResultDto.buildSuccessData(errorOrder);
+    }
+
+    @PostMapping("/handleErrorOrder")
+    public ResultDto<?> handleErrorOrder(String order, String action, Integer eID) {
+        Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+        Exercise exercise = exerciseService.getExercise(eID);
+        Map<String, String> errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+
+        int count = 0;
+        for (String od : errorOrder.keySet()) {
+            if (errorOrder.get(od).charAt(1) == '1') count++;
+        }
+        if (count == errorOrder.size() - 1 && action.equals("disable") && exercise.getExerciseStatus() != 2) {
+            return ResultDto.buildSimpleErrorMessage("failed");
+        }
+
+        if (action.equals("remove") && exercise.getExerciseStatus() != 2) {
+            return ResultDto.buildSimpleErrorMessage("failed");
+        }
+        errorOrder = codeServiceHttp.handleErrorOrder(order, action, errorOrder,userId);
+        if (errorOrder.isEmpty()) exercise.setRandom(0);
+        exercise.setErrorOrder(JSON.toJSONString(errorOrder));
+
+        exerciseService.saveRandom(exercise);
+        return ResultDto.buildSuccessMessage("success");
+
+    }
+
+    @PostMapping("/getPastCode")
+    public ResultDto<?> getPastCode(Integer eID, Integer type) {//0-首次通过的代码，1-上一次通过的代码
+        Exercise exercise = exerciseService.getExercise(eID);
+
+        String code = type == 0 ? exercise.getFirstPastCode() : exercise.getLastPastCode();
+        if (code != null) {
+            try {
+                code = XMLUtil.exerciseContent(code);
+            } catch (DocumentException e) {
+                e.printStackTrace();
+            }
+        }
+        return ResultDto.buildSuccessData(code);
+    }
+
+    @PostMapping("/getBreakpoints")
+    public ResultDto<?> getBreakpoints(Integer eID) {
+        Exercise exercise = exerciseService.getExercise(eID);
+        if (exercise.getBreakpoints() != null)
+            return ResultDto.buildSuccessData(JSON.parseArray(exercise.getBreakpoints()));
+        return ResultDto.buildSimpleErrorMessage("获取失败");
+    }
+
+    @PostMapping("/interruptCompile")
+    public ResultDto<?> interruptCompile() {
+        codeServiceHttp.interruptCompile();
+        return ResultDto.buildSuccessMessage("终止编译成功！");
+    }
+
+    @PostMapping("/interruptRun")
+    public ResultDto<?> interruptRun(Long userId) {
+        codeServiceHttp.interruptRun(userId);
+        return ResultDto.buildSuccessMessage("终止运行成功！");
+    }
+
+    @PostMapping("/exeInput")
+    public ResultDto<?> exeInput(ExeInputFormat exeInputFormat) {
+        Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+        Integer eID = exeInputFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eID);
+        String inputStr = exeInputFormat.getInputStr();
+        boolean isTeacher = exeInputFormat.getIsTeacher();
+
+        Data data = codeServiceHttp.exeInput(inputStr,userId);
+        if (data.isEnd() && !isTeacher) {
+            debugService.setRandom(data, exercise);
+            debugService.saveRecord(data, exercise);
+        }
+        Map<String, Object> dtoMap;
+        if (data.getStatus().contains("Run")) {
+            boolean endedExam = debugService.isEndedExam(exercise);
+            debugService.saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
+            dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
+            boolean passed = exercise.getFirstPastCode() != null;
+            dtoMap.put("passed", passed);
+            return ResultDto.buildSuccessData(debugService.wrapData(false, dtoMap, data));
+        }
+        if (data.isEnd() && !isTeacher) {
+            debugService.setRandom(data, exercise);
+            debugService.saveRecord(data, exercise);
+        }
+        dtoMap = new HashMap<>();
+        return ResultDto.buildSuccessData(debugService.wrapData(false, dtoMap, data));
+    }
+
+    @PostMapping("/interruptInput")
+    public ResultDto<?> interruptInput() {
+        Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+
+        codeServiceHttp.interruptInput(userId);
+        return ResultDto.buildSuccessMessage("终止程序输入成功！");
+    }
+}

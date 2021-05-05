@@ -1,0 +1,583 @@
+package com.anyview.gdb.controller;
+
+import com.alibaba.fastjson.JSON;
+import com.anyview.gdb.dto.*;
+import com.anyview.gdb.dto.dataProcessing.Data;
+import com.anyview.entity.Exercise;
+import com.anyview.entity.Question;
+import com.anyview.entity.VisualRelationship;
+import com.anyview.entity.VisualType;
+import com.anyview.gdb.enums.SocketMsgEnum;
+import com.anyview.gdb.service.*;
+import com.anyview.gdb.service.impl.CodeServiceImpl;
+import com.anyview.gdb.utils.SpringUtil;
+import com.anyview.gdb.utils.XMLUtil;
+import com.anyview.gdb.utils.mapUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.dom4j.DocumentException;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import javax.xml.transform.TransformerConfigurationException;
+import java.io.File;
+import java.util.*;
+
+/**
+ * @author jingshanccc
+ * @description:
+ * @create: 2019-03-19 22:28
+ */
+@Slf4j
+public class CodeController {
+    private final String ID;
+
+    private ExerciseService exerciseService = (ExerciseService) SpringUtil.getBean("exerciseServiceImpl");
+
+    private QuestionService questionService = (QuestionService) SpringUtil.getBean("questionServiceImpl");
+
+    private VisualRelationshipService visualRelationshipService = (VisualRelationshipService) SpringUtil.getBean("visualRelationshipServiceImpl");
+
+    private VisualTypeService visualTypeService = (VisualTypeService) SpringUtil.getBean("visualTypeServiceImpl");
+
+    private CodeService codeService;//(CodeService) SpringUtil.getBean("codeServiceImpl");
+
+    private RedisTemplate redisTemplate = (RedisTemplate) SpringUtil.getBean("redisTemplate");
+
+    private XMLUtil xmlUtil = new XMLUtil();
+
+    private List<VisualType> visualTypes;
+
+    private List<VisualRelationship> visualRelationships;
+
+    private Map errorOrder;
+
+    public CodeController(String ID) {
+        this.ID = ID;
+        this.codeService = new CodeServiceImpl(ID);
+
+        visualRelationships = visualRelationshipService.getAll();
+
+        visualTypes = visualTypeService.getAll();
+    }
+
+    public String getID() {
+        return ID;
+    }
+
+
+    public SocketMsg compileCode(CompileFormat compileFormat) throws TransformerConfigurationException {
+        SocketMsg socketMsg = new SocketMsg<>(SocketMsgEnum.CompileRes.getType());
+        Integer EID = compileFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(EID);
+        QuestionRes questionRes = compileFormat.getQuestionRes();
+        String fullName = questionRes.getQuestionFullName();
+        String path = "/var/my_anyview1/linux_any/" + ID + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
+        String answerCode = compileFormat.getStuCode();
+        String cmpResult;
+        boolean isTeacher = compileFormat.getIsTeacher();
+        File filePath = new File(path);
+        if (filePath.exists()) {
+            cmpResult = codeService.compile(compileFormat);
+        } else {
+            if (exercise == null) {
+                socketMsg.setContent("ERROR: can not fetch exercise where EID=" + EID);
+                return socketMsg;
+            }
+            Question question = questionService.getById(exercise.getPid());
+            cmpResult = codeService.compile(compileFormat, question.getContent());
+        }
+
+        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
+        exercise.setExerciseStatus(1);
+        if (cmpResult.contains("编译中断")) {
+            dtoMap.put("result", "编译中断!<br>");
+            socketMsg.setContent(dtoMap);
+            return socketMsg;
+        }
+        if (!isTeacher) {
+            if (!isEndedExam(exercise)) {
+                if (cmpResult.contains("编译成功")) {
+                    exercise.setCmpRightCount(exercise.getCmpRightCount() + 1);
+                } else {
+                    exercise.setCmpErrorCount(exercise.getCmpErrorCount() + 1);
+                }
+            }
+
+            xmlUtil = new XMLUtil();
+            String xml = xmlUtil.stringToXML_String(answerCode);
+            exercise.setContent(xml);
+            exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
+            exerciseService.updateExercise(exercise);
+        }
+
+        dtoMap.put("result", cmpResult);
+        socketMsg.setContent(dtoMap);
+
+        return socketMsg;
+    }
+
+    public SocketMsg interruptCompile(int eID) {
+        SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.InterruptCompRes.getType());
+        codeService.interruptCompile();
+        return socketMsg;
+    }
+
+    private void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam) {
+        if (data.isEnd() && !isTeacher) {
+            setRandom(data, exercise);
+            if ((errorOrder == null || errorOrder.isEmpty()) && data.getRight_num() > 0 && data.getError_num() == 0 &&
+                    data.getException().equals("")) {
+                if (exercise.getFirstPastTime() == null)
+                    exercise.setFirstPastTime(getDate());
+                String studentAnswer = exercise.getContent();
+                if (exercise.getFirstPastCode() == null) {
+                    exercise.setFirstPastCode(studentAnswer);
+                }
+                exercise.setLastPastCode(studentAnswer);
+                exerciseService.savePastCode(exercise);
+
+                if (!endedExam) {
+                    exercise.setExerciseStatus(2);
+                    exercise.setRunRightCount(exercise.getRunRightCount() + 1);
+                }
+
+            } else if (data.getError_num() > 0 && !endedExam) {
+                exercise.setRunErrCount(exercise.getRunErrCount() + 1);
+            }
+
+            if (!endedExam) {
+                exercise.setRightDataCount(exercise.getRightDataCount() + data.getRight_num());
+                exercise.setErrorDataCount(exercise.getErrorDataCount() + data.getError_num());
+            }
+
+            exercise.setLastPastTime(getDate());
+            exerciseService.updateExercise(exercise);
+        }
+
+    }
+
+    public SocketMsg runGroup(RunFormat runFormat) {
+        SocketMsg socketMsg = new SocketMsg<>(SocketMsgEnum.RunGroupRes.getType());
+        Integer eId = runFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eId);
+        Date randomUpdateTime = exercise.getRandomUpdateTime();
+        Question question = questionService.getById(exercise.getPid());
+        Date questionUpdateTime = question.getUpdatedDate();
+        boolean isTeacher = runFormat.getIsTeacher();
+        errorOrder = new HashMap<>();
+        if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
+            exercise.setRandom(0);
+            exercise.setErrorOrder("{}");
+            exercise.setRandomUpdateTime(getDate());
+            exerciseService.saveRandom(exercise);
+        } else if (exercise.getErrorOrder() != null) {
+            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+        }
+
+        getRandom(exercise);
+        Data data = codeService.runGroup(runFormat);
+
+
+        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
+        boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
+        dtoMap.put("passed", passed);
+        if (passed)
+            exercise.setExerciseStatus(2);
+        socketMsg.setContent(wrapData(false, dtoMap, data));
+
+        boolean endedExam = isEndedExam(exercise);
+        saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
+
+        return socketMsg;
+    }
+
+    public SocketMsg interruptRun(int eID) {
+        SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.InterruptRunRes.getType());
+        //Exercise exercise = exerciseService.getExercise(eID);
+        codeService.interruptRun();
+        return socketMsg;
+    }
+
+
+    public SocketMsg startDebug(DebugFormat debugFormat) {
+        SocketMsg socketMsg = new SocketMsg<Data>(SocketMsgEnum.DebugRes.getType());
+        Integer eId = debugFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eId);
+        String wpStr = exercise.getWatchpoints();
+        boolean isTeacher = debugFormat.getIsTeacher();
+        List<String> wp_list = new ArrayList<>();
+        if (wpStr != null && !isTeacher) {
+            Map<String, String> watchpoints = JSON.toJavaObject(JSON.parseObject(wpStr), Map.class);
+            for (int i = 1; i < watchpoints.size() + 1; i++) {
+                wp_list.add(watchpoints.get(String.valueOf(i)));
+            }
+        }
+
+        Date randomUpdateTime = exercise.getRandomUpdateTime();
+        Question question = questionService.getById(exercise.getPid());
+        Date questionUpdateTime = question.getUpdatedDate();
+        if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
+            exercise.setRandom(0);
+            exercise.setErrorOrder("{}");
+            exercise.setRandomUpdateTime(getDate());
+            exerciseService.saveRandom(exercise);
+        }
+
+        getRandom(exercise);
+        Data data = codeService.startDebug(debugFormat, visualTypes, visualRelationships, wp_list);
+        if (!isTeacher) {
+            if (data.isEnd()) {
+                setRandom(data, exercise);
+                saveRecord(data, exercise);
+            }
+            exercise.setBreakpoints(JSON.toJSONString(debugFormat.getBp().split(",")));
+            exerciseService.savePoints(exercise);
+        }
+
+        Map<String, Object> dtoMap = new HashMap<>();
+        socketMsg.setContent(wrapData(true, dtoMap, data));
+
+        return socketMsg;
+    }
+
+    public SocketMsg nextStep(NextStepFormat nextStepFormat) {
+        SocketMsg socketMsg = new SocketMsg<Data>(SocketMsgEnum.NextStepRes.getType());
+        String cmd = nextStepFormat.getCmd();
+        boolean isTeacher = nextStepFormat.getIsTeacher();
+        Data data = codeService.nextStep(cmd);
+
+        if (data.isEnd() && !isTeacher) {
+            Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
+            setRandom(data, exercise);
+            saveRecord(data, exercise);
+        }
+        Map<String, Object> dtoMap = new HashMap<>();
+        socketMsg.setContent(wrapData(true, dtoMap, data));
+        return socketMsg;
+    }
+
+    public SocketMsg quitDebug(QuitDebugFormat quitDebugFormat) {
+        SocketMsg socketMsg = new SocketMsg<>(SocketMsgEnum.QuitDebugRes.getType());
+        Integer eID = quitDebugFormat.getEID();
+        boolean isTeacher = quitDebugFormat.getIsTeacher();
+        Data data = codeService.quitDebug();
+        if (!isTeacher) {
+            codeService.setRandom(data);
+            Exercise exercise = exerciseService.getExercise(eID);
+            setRandom(data, exercise);
+            saveRecord(data, exercise);
+        }
+
+        return socketMsg;
+    }
+
+    public SocketMsg exeInput(ExeInputFormat exeInputFormat) {
+        SocketMsg socketMsg = new SocketMsg((SocketMsgEnum.ExeInputRes.getType()));
+        Integer eID = exeInputFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eID);
+        String inputStr = exeInputFormat.getInputStr();
+        boolean isTeacher = exeInputFormat.getIsTeacher();
+
+        Data data = codeService.exeInput(inputStr);
+        if (data.isEnd() && !isTeacher) {
+            setRandom(data, exercise);
+            saveRecord(data, exercise);
+        }
+        Map<String, Object> dtoMap;
+        if (data.getStatus().contains("Run")) {
+            boolean endedExam = isEndedExam(exercise);
+            saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
+            dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
+            boolean passed = exercise.getFirstPastCode() != null;
+            dtoMap.put("passed", passed);
+            socketMsg.setContent(wrapData(false, dtoMap, data));
+        } else {
+            if (data.isEnd() && !isTeacher) {
+                setRandom(data, exercise);
+                saveRecord(data, exercise);
+            }
+            dtoMap = new HashMap<>();
+            socketMsg.setContent(wrapData(true, dtoMap, data));
+        }
+        return socketMsg;
+    }
+
+    public SocketMsg interruptInput(int eID) {
+        SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.InterruptInputRes.getType());
+        //Exercise exercise = exerciseService.getExercise(eID);
+        codeService.interruptInput();
+        return socketMsg;
+    }
+
+    private void saveBp(ChangeBpOrWpFormat changeBpOrWpFormat) {
+        Integer eID = changeBpOrWpFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eID);
+        String[] add_bps = changeBpOrWpFormat.getAddPoints().trim().split(",");
+        String[] del_bps = changeBpOrWpFormat.getDelPoints().trim().split(",");
+        List<String> breakpoints = new ArrayList<>();
+        String bpStr = exercise.getBreakpoints();
+        if (bpStr != null) {
+            breakpoints = JSON.toJavaObject(JSON.parseArray(bpStr), List.class);
+        }
+        for (String bp : add_bps) {
+            bp = bp.trim();
+            if (!bp.equals("") && !breakpoints.contains(bp)) breakpoints.add(bp);
+        }
+        breakpoints.removeAll(Arrays.asList(del_bps));
+
+        exercise.setBreakpoints(JSON.toJSONString(breakpoints));
+        exerciseService.savePoints(exercise);
+    }
+
+    public SocketMsg changeBp(ChangeBpOrWpFormat changeBpOrWpFormat) {
+        boolean isTeacher = changeBpOrWpFormat.getIsTeacher();
+        if (!isTeacher) saveBp(changeBpOrWpFormat);
+        return codeService.changeBp(changeBpOrWpFormat);
+    }
+
+    public SocketMsg<Map<String, Object>> setWatchPoint(ChangeBpOrWpFormat changeBpOrWpFormat) {
+        Integer eID = changeBpOrWpFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eID);
+        String add_wp = changeBpOrWpFormat.getAddPoints().trim();
+        String del_wp = changeBpOrWpFormat.getDelPoints().trim();
+        Map<String, String> watchpoints = new HashMap<>();
+
+        String wpStr = exercise.getWatchpoints();
+        if (wpStr != null) {
+            watchpoints = JSON.toJavaObject(JSON.parseObject(wpStr), Map.class);
+        }
+        if (watchpoints.containsValue(add_wp)) {
+            add_wp = "";
+        }
+        if (!del_wp.equals("") && !watchpoints.containsValue(del_wp)) {
+            del_wp = "";
+        }
+        if (!add_wp.equals("") && !del_wp.equals("")) {
+            for (int i = 1; i < watchpoints.size() + 1; i++) {
+                if (watchpoints.get(String.valueOf(i)).equals(del_wp)) {
+                    watchpoints.replace(String.valueOf(i), add_wp);
+                    break;
+                }
+            }
+        } else if (!del_wp.equals("")) {
+            int count = 0;
+            for (int i = 1; i < watchpoints.size() + 1; i++) {
+                if (watchpoints.get(String.valueOf(i)).equals(del_wp)) {
+                    for (int j = i; j < watchpoints.size(); j++) {
+                        watchpoints.replace(String.valueOf(j), watchpoints.get(String.valueOf(j + 1)));
+                    }
+                    count++;
+                }
+            }
+            for (int i = 0; i < count; i++)
+                watchpoints.remove(String.valueOf(watchpoints.size()));
+        } else if (!add_wp.equals("")) {
+            watchpoints.put(String.valueOf(watchpoints.size() + 1), add_wp);
+        }
+
+        boolean isTeacher = changeBpOrWpFormat.getIsTeacher();
+        if (!isTeacher) {
+            exercise.setWatchpoints(JSON.toJSONString(watchpoints));
+            exerciseService.savePoints(exercise);
+        }
+        return codeService.setWatchPoint(changeBpOrWpFormat);
+    }
+
+    public SocketMsg getFollowVariate(String name) {
+        return codeService.getFollowVariate(name);
+    }
+
+    public SocketMsg<String> handleErrorOrder(String order, String action, Integer eID) {
+        SocketMsg<String> socketMsg = new SocketMsg(SocketMsgEnum.HandleOrderRes.getType());
+        Exercise exercise = exerciseService.getExercise(eID);
+        Map<String, String> errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+
+        int count = 0;
+        for (String od : errorOrder.keySet()) {
+            if (errorOrder.get(od).charAt(1) == '1') count++;
+        }
+        if (count == errorOrder.size() - 1 && action.equals("disable") && exercise.getExerciseStatus() != 2) {
+            socketMsg.setContent("failed");
+            return socketMsg;
+        }
+
+        if (action.equals("remove") && exercise.getExerciseStatus() != 2) {
+            socketMsg.setContent("failed");
+            return socketMsg;
+        }
+        errorOrder = codeService.handleErrorOrder(order, action, errorOrder);
+        if (errorOrder.isEmpty()) exercise.setRandom(0);
+        exercise.setErrorOrder(JSON.toJSONString(errorOrder));
+
+        exerciseService.saveRandom(exercise);
+        socketMsg.setContent("success");
+
+        return socketMsg;
+
+    }
+
+
+    @GetMapping(value = "getLastCache")
+    public String getLastCache(@RequestParam("StudentId") int studentId) {
+        String key = "StudentID_Question_" + studentId;
+        ValueOperations<String, String> operations = redisTemplate.opsForValue();
+        String code = "";
+        boolean hasKey = redisTemplate.hasKey(key);
+        if (hasKey) {
+            code = operations.get(key);
+            log.info("从缓存中拿code");
+        } else {
+            operations.set(key, code);
+        }
+        return code;
+    }
+
+
+    public SocketMsg saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
+        xmlUtil = new XMLUtil();
+        Exercise exercise = exerciseService.getExercise(eID);
+        exercise.setContent(xmlUtil.stringToXML_String(studentCode));
+        SocketMsg socketRes;
+        if (exerciseService.updateExercise(exercise) == 1) {
+            socketRes = new SocketMsg(89, "保存成功");
+        } else {
+            socketRes = new SocketMsg(89, "保存失败");
+        }
+        return socketRes;
+    }
+
+    public SocketMsg getErrorOrder(Integer eID) {
+        SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.GetErrorOrderRes.getType());
+        Exercise exercise = exerciseService.getExercise(eID);
+
+        Map<String, String> errorOrder = new LinkedHashMap<>();
+        if (exercise.getErrorOrder() != null)
+            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+        socketMsg.setContent(errorOrder);
+
+        return socketMsg;
+    }
+
+    public SocketMsg getPastCode(Integer eID, Integer type) {//0-首次通过的代码，1-上一次通过的代码
+        SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.GetPastCodeRes.getType());
+        Exercise exercise = exerciseService.getExercise(eID);
+
+        String code = type == 0 ? exercise.getFirstPastCode() : exercise.getLastPastCode();
+        if (code != null) {
+            try {
+                code = XMLUtil.exerciseContent(code);
+            } catch (DocumentException e) {
+                e.printStackTrace();
+            }
+        }
+        socketMsg.setContent(code);
+
+        return socketMsg;
+    }
+
+
+    private void getRandom(Exercise exercise) {
+        long randomSeed = exercise.getRandom();
+        Map<String, String> errorOrder = new HashMap<>();
+        if (exercise.getErrorOrder() != null)
+            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+
+        codeService.setRandom(randomSeed, errorOrder);
+    }
+
+    private void setRandom(Data data, Exercise exercise) {
+        long randomSeed = data.getRandomSeed();
+        Map<String, String> errorOrder = data.getErrorOrder();
+        List<String> keySet = new ArrayList<>(errorOrder.keySet());
+        for (String order : keySet) {
+            if (errorOrder.get(order).charAt(0) == '1')
+                errorOrder.remove(order);
+            else if (errorOrder.get(order).charAt(0) == '2')
+                errorOrder.replace(order, "0" + errorOrder.get(order).substring(1));
+        }
+
+        //System.out.println("saving random: " + random);
+        exercise.setRandom(randomSeed);
+        exercise.setErrorOrder(JSON.toJSONString(errorOrder));
+        exercise.setRandomUpdateTime(getDate());
+
+        exerciseService.saveRandom(exercise);
+
+    }
+
+    private void saveRecord(Data data, Exercise exercise) {
+        exercise.setRightDataCount(exercise.getRightDataCount() + data.getRight_num());
+        exercise.setErrorDataCount(exercise.getErrorDataCount() + data.getError_num());
+        if (!data.getException().isEmpty())
+            exercise.setExceptionCount(exercise.getExceptionCount() + 1);
+        exerciseService.updateExercise(exercise);
+    }
+
+    public SocketMsg saveBreakpoints(SaveBPFormat saveBPFormat) {
+        SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.SaveBreakpointsRes.getType());
+        Integer eID = saveBPFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eID);
+        String[] bps = saveBPFormat.getBp().trim().split(",");
+        List<String> breakpoints = new ArrayList<>();
+        for (String bp : bps) {
+            if (!bp.trim().equals("")) breakpoints.add(bp);
+        }
+
+        exercise.setBreakpoints(JSON.toJSONString(breakpoints));
+        exerciseService.savePoints(exercise);
+        return socketMsg;
+    }
+
+    public SocketMsg saveWatchpoints(SaveWPFormat saveWPFormat) {
+        SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.SaveWatchpointsRes.getType());
+        Integer eID = saveWPFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eID);
+
+        exercise.setWatchpoints(saveWPFormat.getWp());
+        exerciseService.savePoints(exercise);
+        return socketMsg;
+    }
+
+    public SocketMsg getBreakpoints(Integer eID) {
+        SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.GetBreakpointsRes.getType());
+        Exercise exercise = exerciseService.getExercise(eID);
+        if (exercise.getBreakpoints() != null)
+            socketMsg.setContent(JSON.parseArray(exercise.getBreakpoints()));
+        return socketMsg;
+    }
+
+    public SocketMsg getWatchpoints(Integer eID) {
+        SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.GetWatchpointsRes.getType());
+        Exercise exercise = exerciseService.getExercise(eID);
+        socketMsg.setContent(JSON.parseObject(exercise.getWatchpoints()));
+        return socketMsg;
+    }
+
+    private Map<String, Object> wrapData(boolean debug, Map<String, Object> dtoMap, Data data) {
+        dtoMap.put("end", data.isEnd());
+        dtoMap.put("output", data.getOutput());
+        dtoMap.put("exception", data.getException());
+        dtoMap.put("errorOrder", data.getErrorOrder());
+        dtoMap.put("needInput", data.isNeedInput());
+        dtoMap.put("order", data.getOrder());
+        if (debug) {
+            dtoMap.put("backtrace", data.getBackTrace());
+            dtoMap.put("lineNum", data.getLineNum());
+            dtoMap.put("variables", data.getVariables());
+            dtoMap.put("watchPoint", data.getWatchPoint());
+        }
+        return dtoMap;
+    }
+
+    private boolean isEndedExam(Exercise exercise) {
+        return exercise.getKind() != null && exercise.getKind() == 1 && exercise.getExerciseStatus() == 2;
+    }
+
+    private Date getDate() {
+        Calendar calendar = Calendar.getInstance();
+        // calendar.add(Calendar.HOUR, 8);
+        return calendar.getTime();
+    }
+}

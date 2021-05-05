@@ -1,0 +1,88 @@
+package com.anyview.scheme.utils;
+
+import org.apache.commons.io.FilenameUtils;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletRequest;
+import java.io.File;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * scheme模块的文件工具类
+ * @author pyc
+ * @date 2020/11/6 15:36
+ */
+public class FileUtil {
+
+	public static final List<String> ATTR_EXCEL_LIST = Arrays.asList("Attr.xlsx", "Attr.xls");
+
+	/**
+	 * 是否为Attr.xls(x)
+	 * @param filename
+	 * @return
+	 */
+	public static boolean isAttrExcel(String filename) {
+		return ATTR_EXCEL_LIST.contains(filename);
+	}
+
+	/**
+	 * 删除指定文件 , 不能是文件夹
+	 * @param file 是一个文件
+	 * @return
+	 */
+	public static boolean deleteFile(File file) {
+		// 如果文件路径所对应的文件存在，并且是一个文件，则直接删除
+		if (file.exists() && file.isFile()) {
+			return file.delete();
+		}
+		return false;
+	}
+
+	/**
+	 * 将MultipartFile上传到服务器
+	 * @param request       request用于获取路径
+	 * @param multipartFile 用户提交的文件
+	 * @return 上传之后的文件
+	 */
+	@SuppressWarnings("all")
+	public static File uploadLocal(
+			HttpServletRequest request,
+			MultipartFile multipartFile
+	) {
+		if (multipartFile == null || multipartFile.isEmpty()) {
+			return null;
+		}
+		try {
+			// 文件名
+			String filename = multipartFile.getOriginalFilename();
+
+			// 文件后缀
+			String extension = FilenameUtils.getExtension(filename);
+
+			// 具体上传路径
+			String destPath = request.getServletContext().getRealPath(
+					File.separator + "upload" +
+					File.separator + extension +
+					File.separator + UUID.randomUUID() + "." + extension
+			);
+
+			// 路径对应的File对象
+			File destFile = new File(destPath);
+
+			// 首先确保destFile的父目录存在
+			destFile.getParentFile().mkdirs();
+
+			// 用户上传的文件,通过transferTo上传到服务器指定位置 , 如果目标文件存在 , 它将首先被删除
+			multipartFile.transferTo(destFile);
+
+			// 返回生成的文件对象
+			return destFile;
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return null;
+	}
+
+}

@@ -1,0 +1,271 @@
+package com.anyview.scheme.service.impl;
+
+import com.anyview.constants.EnumConstants;
+import com.anyview.dao.*;
+import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.dto.UserInfo;
+import com.anyview.entity.Question;
+import com.anyview.entity.QuestionBank;
+import com.anyview.scheme.service.QuestionBankService;
+import com.anyview.scheme.service.QuestionService;
+import com.anyview.service.impl.BaseServiceImpl;
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import com.anyview.scheme.utils.questionBank.QuestionBankUtil;
+
+import javax.annotation.PostConstruct;
+import java.io.IOException;
+import java.util.*;
+import java.util.function.Consumer;
+
+/**
+ * @author dada
+ * @date 2020/11/18-23:08
+ */
+@Service
+@Transactional
+public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> implements QuestionBankService {
+    @Autowired
+    private QuestionBankDao questionBankDao;
+
+    @Autowired
+    private QuestionDao questionDao;
+
+    @Autowired
+    private SchoolDao schoolDao;
+
+    @Autowired
+    private QuestionBankAndSchoolDao questionBankAndSchoolDao;
+
+    @Autowired
+    private SchemeContentTableDao schemeContentTableDao;
+
+    @Autowired
+    private ExerciseDao exerciseDao;
+
+    @Autowired
+    private QuestionService questionService;
+
+    @Override
+    @PostConstruct
+    protected void setBaseDao() {
+        this.baseDao = questionBankDao;
+    }
+
+    @Override
+    public AnyviewPageInfo<QuestionBank> findByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+        List<QuestionBank> questionBanks;
+        if(pageNumber != null && pageSize != null) {
+            Page page = PageHelper.startPage(pageNumber,pageSize);
+        }
+        questionBanks = questionBankDao.findByPage(params);
+
+        UserInfo userInfo = (UserInfo) params.get("user");
+
+        Long userId = userInfo.getId();
+        //根据不同角色 赋予不同遍历执行方法
+        Consumer<QuestionBank> questionBankConsumer = null;
+        if (userInfo.isSuperManager()) {
+            questionBankConsumer = questionBank -> {
+                questionBank.setIsWritable(true);
+            };
+        }
+        //todo 少了这个题目是否是本校的判断
+        if (userInfo.isSchoolManager()) {
+            questionBankConsumer = questionBank -> {
+                boolean checkIfIsWritable = (questionBank.isTeacherBank() && questionBank.getSchoolId().equals(userInfo.getSchoolId()))
+                        || questionBank.getCreatePersonId().equals(userId);
+
+                questionBank.setIsWritable(checkIfIsWritable);
+            };
+        }
+
+        if (userInfo.isTeacher()) {
+            questionBankConsumer = questionBank -> {
+                if (questionBank.getCreatePersonId().equals(userId)) {
+                    questionBank.setIsWritable(true);
+                } else {
+                    questionBank.setIsWritable(false);
+                }
+            };
+        }
+
+        //赋值各个题目对应大学列表
+        questionBanks.forEach(questionBankConsumer);
+
+        return new AnyviewPageInfo<>(questionBanks);
+    }
+
+    @Override
+    public String insertQuestionBank(MultipartFile zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds) {
+        try {
+            //判断是否允许保存题目 判断重名现象
+            judgeIfRepeatQuestionBankName(questionBank.getName(),questionBank.getId());
+            //根据schoolIds的长度修改题库中公开程度
+            questionBank.setPublicLevel(questionService.getRealPublicLevel(questionBank.getPublicLevel(),schoolIds));
+            //设置题库中的基本信息
+            questionBank.setCreatedDate(new Date());
+            questionBank.setCreatePersonId(userInfo.getId());
+            questionBank.setCreatePersonRoleId(userInfo.getRoleId());
+            setQuestionBankBasicInfo(questionBank,userInfo);
+            //添加题库入数据库
+            questionBankDao.insert(questionBank);
+
+            Long questionBankId = questionBank.getId();
+            //部分公开的时候添加单一关系
+            if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+                //添加题库和题目关联信息
+                questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,schoolIds);
+            }
+            //本校公开的时候添加单一关系
+            if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+                questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,Collections.singletonList(questionBank.getSchoolId()));
+            }
+
+            //获取题目列表
+            List<Question> questions = QuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
+            //检测题目重名问题
+            checkIfRepeatQuestionName(questions);
+            //并添加入数据库 并返回数据
+            return saveProblems(questionBank, schoolIds, userInfo, questions);
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new RuntimeException("系统异常");
+        }
+    }
+
+
+    /**
+     * 批量删除题目注意返回的是删除的题目数量
+     * @param ids 题库id
+     * @return 删除的题目数量
+     */
+    @Override
+    public Long deleteAll(List<Long> ids) {
+        //判断测试表和作业表中是否有使用中的题库
+        Long count = 0L;
+        for (Long id : ids) {
+            if (exerciseDao.countExercisesByQuestionIdOrBankId(null,id) != 0 ||
+                schemeContentTableDao.countSchemeByQuestionIdOrBankId(null,id) != 0) {
+                QuestionBank bank = questionBankDao.find(id);
+                throw new RuntimeException("题库["+bank.getName()+"]中包含题目正在被使用正在被使用中，不能删除！");
+            }
+            count += questionDao.deleteByBankId(id);
+        }
+        super.deleteAll(ids);
+        return count;
+    }
+
+    @Override
+    public String updateQuestionBank(MultipartFile zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds) {
+        try {
+            Long questionBankId = questionBank.getId();
+            //判断是否允许保存题目 判断重名现象
+            judgeIfRepeatQuestionBankName(questionBank.getName(),questionBankId);
+            //根据schoolIds的长度修改题库中公开程度
+            questionBank.setPublicLevel(questionService.getRealPublicLevel(questionBank.getPublicLevel(),schoolIds));
+            //设置题库中的一些基本信息
+            setQuestionBankBasicInfo(questionBank,userInfo);
+            //更新题库
+            questionBankDao.update(questionBank);
+            //先删除该所有原先有的关联信息 再根据公开程度判断修改中间表信息
+            questionBankAndSchoolDao.deleteRelBetweenBankAndSchools(questionBankId);
+            //部分公开的时候添加单一关系
+            if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+                //添加题库和题目关联信息
+                questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,schoolIds);
+            }
+            //本校公开的时候添加单一关系
+            if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+                questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,Collections.singletonList(questionBank.getSchoolId()));
+            }
+
+            //若传入zip不为null则要解析文件获取题目内容
+            if(zip != null) {
+                //获取题目列表
+                List<Question> questions = QuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
+                //检测题目重名问题
+                checkIfRepeatQuestionName(questions);
+                //并添加入数据库 并返回数据
+                return saveProblems(questionBank, schoolIds, userInfo,questions);
+            }
+
+            return "更新题库信息完毕";
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new RuntimeException("系统异常");
+        }
+    }
+
+    /**
+     * 保存题目
+     * @param questions 解析获取的题目列表
+     * @param questionBank 题目对应的题库
+     * @param schoolIds 题目对应部分公开的大学id
+     * @return 用于传给前端的字符串内容
+     */
+    private String saveProblems(QuestionBank questionBank, List<Long> schoolIds, UserInfo userInfo,List<Question> questions) {
+        Long updateNum = questionService.saveQuestions(questionBank,schoolIds,userInfo,questions);
+        return "题库导入成功，共导入"+questions.size() +"道题目（其中更新了"+ updateNum +"道题目）";
+    }
+    /**
+     * 检测解析生成的题目中是否出现同名现象
+     * @param questions 一个题库下解析生成的题目列表
+     */
+    private void checkIfRepeatQuestionName(List<Question> questions) {
+        //判断生成的题目中是否出现重名题目
+        int questionSize = questions.size();
+        for (int i = 0; i < questionSize; i++) {
+            String questionName = questions.get(i).getName();
+            for (int j = i + 1; j < questionSize; j++) {
+                if (questions.get(j).getName().equals(questionName)) {
+                    throw new RuntimeException("解析生成的题目中出现重名题目["+ questionName +"]");
+                }
+            }
+        }
+    }
+    /**
+     * 判断题库名称是否重复
+     * @param bankName 题库名称
+     * @param bankId 题库id
+     */
+    @Override
+    public Boolean ifQuestionBankNameContain(String bankName, Long bankId) {
+        QuestionBank findBank = super.find("name", bankName);
+        //找不到说明没有对应题库
+        if (findBank == null) {
+            return false;
+        }
+        //找到了对应题库其对应的id与传入id不相同，则说明有冲突（更新冲突和添加冲突）
+        return !findBank.getId().equals(bankId);
+    }
+
+    /**
+     * 设置题目基础内容 如可用属性为true 更新者和更新时间
+     * @param questionBank  题库对象
+     * @param userInfo 用户信息
+     */
+    private void setQuestionBankBasicInfo(QuestionBank questionBank, UserInfo userInfo) {
+        questionBank.setEnabled(true);
+        questionBank.setUpdatedDate(new Date());
+        questionBank.setUpdatePersonId(userInfo.getId());
+        questionBank.setUpdatePersonRoleId(userInfo.getRoleId());
+    }
+
+    /**
+     * 判断题库名称是否重复 重复则抛出异常
+     * @param bankName 题库名称
+     * @param bankId 题库id
+     */
+    private void judgeIfRepeatQuestionBankName(String bankName, Long bankId) {
+        if (ifQuestionBankNameContain(bankName,bankId)) {
+            throw new RuntimeException("已存在同名题库");
+        }
+    }
+
+
+}

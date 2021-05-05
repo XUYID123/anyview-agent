@@ -1,0 +1,197 @@
+package com.anyview.scheme.controller;
+
+import com.anyview.constants.CommonOperation;
+import com.anyview.dto.FileDto;
+import com.anyview.dto.ResultDto;
+import com.anyview.dto.UserInfo;
+import com.anyview.entity.Question;
+import com.anyview.scheme.dto.InsertAndUpdateQuestionInfo;
+import com.anyview.scheme.service.QuestionService;
+import com.anyview.scheme.utils.DateFormatTransformUtil;
+import com.anyview.scheme.utils.SchemeApplicationHelper;
+import com.github.pagehelper.PageInfo;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.*;
+
+/**
+ * @author cjf lrd
+ */
+
+@RestController
+@RequestMapping("/question")
+public class QuestionController {
+
+    @Autowired
+    private QuestionService questionService;
+
+    /**
+     * 根据题目id获取题目信息
+     * @param id
+     * @return
+     */
+    @GetMapping("/get")
+    public ResultDto<Question> getQuestionById(@RequestParam("id") Long id) {
+        return ResultDto.buildSuccessData(questionService.find(id));
+    }
+
+    /**
+     * 添加或更新题目
+     * @param info 接收题目
+     * @return
+     */
+    @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
+    public ResultDto insertQuestion(@RequestBody InsertAndUpdateQuestionInfo info) {
+        try {
+            if (info.getSchoolIds() == null) {
+                info.setSchoolIds(new LinkedList<>());
+            }
+            questionService.saveQuestion(info.getSchoolIds(), SchemeApplicationHelper.getCurrentUserInfo()
+                , info.getFiles(), info.getQuestion());
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            return ResultDto.buildImportantErrorMessage(e.getMessage());
+        }
+
+        return ResultDto.buildSuccessData("操作完毕");
+    }
+
+    /**
+     * 删除题目
+     * @param ids 题目id数组
+     * @return
+     */
+    @DeleteMapping(CommonOperation.OPERATE)
+    public ResultDto deleteQuestions(@RequestParam("ids") List<Long> ids) {
+        Long deleteNum = questionService.deleteAll(ids);
+        return ResultDto.buildSuccessData("删除成功," + "共删除了" + deleteNum + "条数据");
+    }
+
+    /**
+     * 不必须的字段放在参数列表中用于体现其作用，但是通过pageParams来进行对信息的整合获取
+     */
+    @GetMapping(CommonOperation.LIST)
+    public ResultDto<PageInfo<Question>> listQuestionsByBankId(
+            @RequestParam("pageSize") Integer pageSize,
+            @RequestParam("pageNumber") Integer pageNumber,
+            Long bankId,
+            String sortPropertyName,
+            String sortRule,
+            String name,
+            @RequestParam Map<String, String> pageParams
+    ) {
+        Map<String, Object> params = new HashMap<>(10);
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+
+        params.put("user", userInfo);
+        params.put("bankId", bankId);
+        params.putAll(pageParams);
+        return ResultDto.buildSuccessData(questionService.findByPage(pageNumber, pageSize, params));
+    }
+
+    /**
+     * 从excel文件中获取题目对象
+     *
+     * @param excel excel文件
+     * @return
+     */
+    @PostMapping("/getFromExcel")
+    public ResultDto<Question> getQuestionFromExcel(@RequestParam("excel") MultipartFile excel) {
+        return ResultDto.buildSuccessData(questionService.getQuestionFromExcel(excel));
+    }
+
+    /**
+     * 获取file对应的信息 名称 大小 以及对应的内容
+     *
+     * @param language 编程语言
+     * @return
+     */
+    @PostMapping("/getFilesValue")
+    public ResultDto<List<FileDto>> getFileValue(@RequestParam("language") Integer language,
+                                                 @RequestParam("file") List<MultipartFile> files,
+                                                 @RequestParam("lastUpdateDate") List<Date> lastUpdateDate) {
+
+        //文件数组判断
+        if (files.size() == 0) {
+            return ResultDto.buildSimpleErrorMessage("文件内容长度为空");
+        }
+
+
+        List<FileDto> fileDtos = new LinkedList<>();
+        for (int i = 0; i < files.size(); i++) {
+            fileDtos.add(questionService.getFileDtoFromFileAccordingToLanguage(
+                            files.get(i),
+                            lastUpdateDate.get(i),
+                            language));
+        }
+        return ResultDto.buildSuccessData(fileDtos);
+    }
+
+    /**
+     * 查询某张作业表的题目
+     *
+     * @param schemeId
+     * @param questionName
+     * @return
+     */
+    @GetMapping("/homework" + CommonOperation.LIST + "FromScheme")
+    public ResultDto<?> listBySchemeId(
+            @RequestParam("schemeId") Long schemeId,
+            String questionName,
+            String sortPropertyName,
+            String sortRule,
+            @RequestParam("pageNumber") Integer pageNumber,
+            @RequestParam("pageSize") Integer pageSize
+    ) {
+        Map<String, Object> params = new HashMap<>();
+        //作业表id
+        params.put("schemeId", schemeId);
+        //搜索框参数
+        params.put("questionName", questionName);
+        //排序参数
+        params.put("sortPropertyName", sortPropertyName);
+        params.put("sortRule", sortRule);
+
+        return ResultDto.buildSuccessData(questionService.findByVIDAndPname(pageNumber, pageSize, params));
+    }
+
+    /**
+     * 添加题目进去作业表时，题目列表查询
+     *
+     * @param pageNumber
+     * @param pageSize
+     * @param sortPropertyName
+     * @param sortRule
+     * @param questionBankName
+     * @param schemeName
+     * @return
+     */
+    @GetMapping("/homework" + CommonOperation.LIST)
+    public ResultDto<PageInfo<Question>> list(
+            Integer pageNumber,
+            Integer pageSize,
+            String sortPropertyName,
+            String sortRule,
+            String questionBankName,
+            String schemeName,
+            Long schemeId
+    ) {
+        Map<String, Object> params = new HashMap<>();
+        //获取当前用户信息
+        UserInfo user = SchemeApplicationHelper.getCurrentUserInfo();
+        params.put("user", user);
+        // 搜索框参数
+        params.put("questionBankName", questionBankName);
+        params.put("schemeName", schemeName);
+        // 排序参数
+        params.put("sortPropertyName", sortPropertyName);
+        params.put("sortRule", sortRule);
+        //作业表id
+        if (questionBankName != null && questionBankName != "") {
+            params.put("schemeId", schemeId);
+        }
+        return ResultDto.buildSuccessData(questionService.findPageAnother(pageNumber, pageSize, params));
+    }
+}

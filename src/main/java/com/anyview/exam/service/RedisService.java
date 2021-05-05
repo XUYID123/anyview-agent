@@ -1,0 +1,22 @@
+package com.anyview.exam.service;
+
+import com.anyview.entity.ExamPlan;
+
+import java.util.List;
+
+/**
+ * @Author CZM
+ * @create 2020/11/7
+ */
+public interface RedisService {
+
+    Boolean delete(String key);
+
+    void set(String key, Object object);
+
+    void setExamPlan(ExamPlan examPlan, List<Long> classIds);
+
+    ExamPlan getExamPlan(Long classId);
+
+    Object get(String key);
+}

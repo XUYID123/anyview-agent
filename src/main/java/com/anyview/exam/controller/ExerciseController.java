@@ -1,0 +1,253 @@
+package com.anyview.exam.controller;
+
+import com.anyview.dto.ExamCorrectDto;
+import com.anyview.dto.ResultDto;
+import com.anyview.dto.WorktableQuestion;
+import com.anyview.entity.*;
+import com.anyview.exam.service.*;
+import com.anyview.exam.util.ExcelUtils;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.resource.HttpResource;
+
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * @Author CZM
+ * @create 2020/11/12
+ */
+@RestController
+@RequestMapping("/exercise")
+public class ExerciseController {
+
+    @Autowired
+    private ExerciseService exerciseService;
+
+    @Autowired
+    private ExamPlanService examPlanService;
+
+    @Autowired
+    private SchemeContentService schemeContentService;
+
+    @Autowired
+    private StudentService studentService;
+
+    @Autowired
+    private ClassService classService;
+
+    @Autowired
+    private ScoreTableService scoreTableService;
+
+    @Autowired
+    private QuestionService questionService;
+
+
+    /***
+     * 获取学生答案
+     * @param exerciseId
+     * @return
+     */
+    @GetMapping("/getAnswer/{exerciseId}")
+    public ResultDto<Map<String, String>> getAnswer(@PathVariable("exerciseId") Long exerciseId) {
+        return ResultDto.buildSuccessData(exerciseService.getAnswerByExerciseId(exerciseId));
+    }
+
+    /**
+     * 测验批改
+     *
+     * @param epId
+     * @return
+     */
+    @GetMapping("/corret")
+    public ResultDto<Map<String, Object>> examCorret(@RequestParam Long epId, Long classId) {
+        List<ClassEntity> classList = null;
+        Map<Long, List<Student>> classStudentMap = new HashMap<>();
+        if (classId != null) {
+            //按班级批改
+            classList = new ArrayList<>(1);
+            classList.add(classService.find(classId));
+            classStudentMap.put(classId, studentService.findByClassId(classId));
+        } else {
+            //单场测验批改
+            classList = classService.findByExamPlanId(epId);
+            classList.forEach(classEntity -> classStudentMap.put(classEntity.getId(), studentService.findByClassId(classEntity.getId())));
+        }
+        return ResultDto.buildSuccessData(getCorretData(epId, classList, classStudentMap));
+    }
+
+
+    /**
+     * 获取测验批改的信息
+     */
+    private Map<String, Object> getCorretData(Long epId, List<ClassEntity> classList,
+                                              Map<Long, List<Student>> classStudentMap) {
+        Map<String, Object> res = new HashMap<>(14);
+        ExamPlan examPlan = examPlanService.find(epId);
+        //拼接必要数据
+        res.put("courseName", examPlan.getCourseName());
+        res.put("examName", examPlan.getEpName());
+        res.put("durationTime", examPlan.getDuration());
+        res.put("startTime", examPlan.getStartTime());
+        res.put("vId", examPlan.getVId());
+
+        //题目名称/简介
+        List<WorktableQuestion> questionList = questionService.findByWorkingTableVid(examPlan.getVId());
+        Map<Long, WorktableQuestion> worktableQuestionMap = questionList.stream().collect(Collectors.toMap(WorktableQuestion::getPId, WorktableQuestion -> WorktableQuestion));
+
+        //总编译正确次数
+        int cmpRightTotal = 0;
+        //总编译错误次数
+        int cmpErrorTotal = 0;
+        //总运行正确次数
+        int runRightTotal = 0;
+        //总运行错误次数
+        int runErrorTotal = 0;
+
+
+        //表格数据
+        List<ExamCorrectDto> examCorrectDtoList = new ArrayList<>();
+        //学生数据查询参数
+        Map<String, Object> params = new HashMap<>(3);
+        params.put("vid", examPlan.getVId());
+
+        int totalStudent = 0;
+        for (ClassEntity classEntity : classList) {
+            totalStudent += classStudentMap.get(classEntity.getId()).size();
+            params.put("cid", classEntity.getId());
+            //一次查出一个班级的学生答案数据
+            List<Exercise> serviceList = exerciseService.findList(params);
+            Map<Long, List<Exercise>> exerciseMap = serviceList.stream().collect(Collectors.groupingBy(Exercise::getSid));
+            List<ScoreTable> scoreTableList = scoreTableService.findList(params);
+            Map<Long, ScoreTable> studentScore = scoreTableList.stream().collect(Collectors.toMap(ScoreTable::getSid, ScoreTable -> ScoreTable));
+            //获取学生数据并关联
+//            studentService.findByClassId(classEntity.getId())
+//           将student查询提出，减少查询
+            for (Student student : classStudentMap.get(classEntity.getId())) {
+                ExamCorrectDto examCorrectDto = new ExamCorrectDto();
+                //学生信息
+//                BeanUtils.copyProperties(student, examCorrectDto);
+                examCorrectDto.setId(student.getId());
+                examCorrectDto.setUsername(student.getUsername());
+                examCorrectDto.setSex(student.getSex());
+                examCorrectDto.setName(student.getName());
+                //班级信息
+                examCorrectDto.setClassId(classEntity.getId());
+                examCorrectDto.setClassName(classEntity.getName());
+                List<Exercise> exerciseslist = exerciseMap.getOrDefault(student.getId(), Collections.emptyList());
+                ExamCorrectDto.AnswerStatus[] answerStatus = new ExamCorrectDto.AnswerStatus[exerciseslist.size()];
+                //编译正确次数
+                int cmpRightCount = 0;
+                //编译错误次数
+                int cmpErrorCount = 0;
+                //运行正确次数
+                int runRightCount = 0;
+                //运行错误次数
+                int runErrorCount = 0;
+                for (int index = 0; index < exerciseslist.size(); index++) {
+                    Exercise exercise = exerciseslist.get(index);
+                    answerStatus[index] = new ExamCorrectDto.AnswerStatus(exercise.getPid(), exercise.getEid(), exercise.getExerciseStatus(), exercise.getAccumTime());
+                    cmpRightCount += exercise.getCmpRightCount();
+                    cmpErrorCount += exercise.getCmpErrorCount();
+                    runRightCount += exercise.getRunRightCount();
+                    runErrorCount += exercise.getRunErrCount();
+                    /**
+                     *  统计每道题的做题情况，
+                     *  注：此时张存总数，最后再求平均
+                     */
+                    WorktableQuestion worktableQuestion = worktableQuestionMap.get(exercise.getPid());
+                    if (null != worktableQuestion) {
+                        worktableQuestion.countData(exercise);
+                    }
+                }
+                //增加总次数
+                cmpRightTotal += cmpRightCount;
+                cmpErrorTotal += cmpErrorCount;
+                runRightTotal += runRightCount;
+                runErrorTotal += runErrorCount;
+
+                //关联数据
+                examCorrectDto.setAnswerStatuses(answerStatus);
+                examCorrectDto.setCmpRightCount(cmpRightCount);
+                examCorrectDto.setCmpErrorCount(cmpErrorCount);
+                examCorrectDto.setRunRightCount(runRightCount);
+                examCorrectDto.setRunErrorCount(runErrorCount);
+                examCorrectDtoList.add(examCorrectDto);
+                ScoreTable scoreTable = studentScore.get(student.getId());
+                if (scoreTable != null) {
+                    examCorrectDto.setScore(scoreTable.getScore());
+                    examCorrectDto.setCompletedNum(scoreTable.getPassNum());
+                }
+
+            }
+
+        }
+        res.put("data", examCorrectDtoList);
+        res.put("cmpRightavg", ExcelUtils.reservedTwoDigits(cmpRightTotal * 1.0 / examCorrectDtoList.size()));
+        res.put("cmpErroravg", ExcelUtils.reservedTwoDigits(cmpErrorTotal * 1.0 / examCorrectDtoList.size()));
+        res.put("runRightavg", ExcelUtils.reservedTwoDigits(runRightTotal * 1.0 / examCorrectDtoList.size()));
+        res.put("runErroravg", ExcelUtils.reservedTwoDigits(runErrorTotal * 1.0 / examCorrectDtoList.size()));
+
+        //计算平均值
+        if(totalStudent != 0) {
+            for (WorktableQuestion worktableQuestion : questionList) {
+                worktableQuestion.countAvg(totalStudent);
+            }
+        }
+
+        res.put("questionList", questionList);
+        res.put("questionNum", questionList.size());
+        res.put("totalScore", questionList.stream().mapToDouble(WorktableQuestion::getScore).sum());
+
+        return res;
+    }
+
+
+    /***
+     * 导出测验信息
+     * @param classId
+     * @param courseId
+     * @param epId
+     * @param response
+     * @throws IOException
+     */
+    @GetMapping("/download")
+    public void download(@RequestParam Long classId, Long courseId, Long epId, HttpServletResponse response) throws IOException {
+        List<Map<String, Object>> examParamList = Collections.synchronizedList(new ArrayList<>());
+        List classList = new ArrayList(1);
+        classList.add(classService.find(classId));
+        Map<Long, List<Student>> classStudentMap = new HashMap<>(1);
+        classStudentMap.put(classId, studentService.findByClassId(classId));
+        if (Objects.nonNull(epId)) {
+            //一场历史测验
+            examParamList.add(getCorretData(epId, classList, classStudentMap));
+        } else {
+            List<ExamPlan> examPlanList;
+            if (Objects.nonNull(courseId)) {
+                //一个班级对应课程的所有历史测验
+                examPlanList = examPlanService.findHistroryByClassIdAndCourseId(classId, courseId);
+            } else {
+                //一个班级所有历史测验
+                examPlanList = examPlanService.findHistroryByClassId(classId);
+            }
+            examPlanList.parallelStream().forEach(examPlan -> examParamList.add(getCorretData(examPlan.getEpId(), classList, classStudentMap)));
+        }
+        response.setContentType("application/octet-stream");
+        response.setHeader("Content-disposition", "attachment;filename=examSituation.xlsx");
+        response.flushBuffer();
+        ServletOutputStream outputStream = response.getOutputStream();
+        //导出excel
+        Workbook workbook = ExcelUtils.exportToExcel(examParamList);
+        workbook.write(outputStream);
+        outputStream.flush();
+        outputStream.close();
+        ExcelUtils.close(workbook);
+    }
+
+}

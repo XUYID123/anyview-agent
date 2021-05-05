@@ -1,0 +1,33 @@
+package com.anyview.exam.service.Impl;
+
+import com.anyview.dao.CourseDao;
+import com.anyview.entity.Course;
+import com.anyview.exam.service.CourseService;
+import com.anyview.service.impl.BaseServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.PostConstruct;
+import java.util.List;
+
+/**
+ * @Author CZM
+ * @create 2020/11/9
+ */
+@Service
+public class CourseServiceImpl extends BaseServiceImpl<Long, Course> implements CourseService {
+
+    @Autowired
+    private CourseDao courseDao;
+
+    @Override
+    @PostConstruct
+    protected void setBaseDao() {
+        this.baseDao = courseDao;
+    }
+
+    @Override
+    public List<Course> findByClassId(Long classId) {
+        return courseDao.findByClassId(classId);
+    }
+}

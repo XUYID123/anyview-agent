@@ -1,0 +1,385 @@
+package com.anyview.exam.controller;
+
+
+import com.alibaba.fastjson.JSONObject;
+import com.anyview.constants.EnumConstants;
+import com.anyview.constants.ExamplanEnum;
+import com.anyview.constants.OperateMessage;
+import com.anyview.dto.*;
+import com.anyview.entity.*;
+import com.anyview.exam.service.*;
+import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.utils.JwtUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+
+@RestController
+@RequestMapping("/exam")
+@Slf4j
+public class ExamPlanController {
+
+    @Autowired
+    private ExamPlanService examPlanService;
+
+    @Autowired
+    private WebsocketController websocketController;
+
+    @Autowired
+    private RedisService redisService;
+
+    @Autowired
+    private StudentService studentService;
+
+    @Autowired
+    private ExerciseService exerciseService;
+
+    @Autowired
+    private QuestionService questionService;
+
+    @Autowired
+    private ClassService classService;
+
+    @Autowired
+    private SchemeService schemeService;
+
+    @Autowired
+    private ScoreTableService scoreTableService;
+
+    private static Map<Integer, ExamplanEnum.OperationEnum> oprateMap;
+
+    static {
+        oprateMap = new HashMap<>();
+        Arrays.stream(ExamplanEnum.OperationEnum.values()).forEach(item-> oprateMap.put(item.getValue(), item));
+    }
+
+    /**
+     * 根据测验id查询
+     *
+     * @param epId
+     * @return
+     */
+    @GetMapping("/list/{epId}")
+    public ResultDto<?> findById(@PathVariable("epId") Long epId) {
+        ExamPlan examPlan = examPlanService.findDetailedExamByEpId(epId);
+        Map<String, Object> res = new HashMap<>(4);
+        //班级
+        List<ClassEntity> classEntityList = classService.findByExamPlanId(epId);
+
+        //课程
+        Map<String, Object> course = new HashMap<>(2);
+        course.put("id", examPlan.getCourseId());
+        course.put("name", examPlan.getCourseName());
+
+        //测验题目表
+        Map<String, Object> scheme = new HashMap<>(2);
+        scheme.put("id", examPlan.getVId());
+        scheme.put("name", examPlan.getSchemeName());
+
+        res.put("examPlan", examPlan);
+        res.put("course", course);
+        res.put("class",classEntityList);
+        res.put("scheme", scheme);
+        return ResultDto.buildSuccessData(res);
+    }
+
+    /**
+     * 分页查询
+     *
+     * @param pageable
+     * @return
+     */
+    @GetMapping("/list")
+    public ResultDto<AnyviewPageInfo<ExamPlan>> list(AnyviewPageable pageable, @RequestParam(required = false) String epName,
+                                              @RequestHeader("token") String token,
+                                              String sortPropertyName, String sortRule) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("sortPropertyName", sortPropertyName);
+        map.put("sortRule", sortRule);
+        map.put("epName", epName);
+        UserInfo user = JwtUtil.getCurrentUser(token);
+        //教师只能看自己的，管理员能看本校的
+        if(EnumConstants.authorityEnum.teacher.getValue().equals(user.getRoleId())) {
+            map.put("createPersonRoleId", user.getRoleId());
+            map.put("createPersonId", user.getId());
+        }
+        map.put("schoolId", user.getSchoolId());
+        pageable.setParams(map);
+        return ResultDto.buildSuccessData(new AnyviewPageInfo(examPlanService.findByPage(pageable).getList()));
+    }
+
+
+
+    /**
+     * 测验批改下拉框数据获取
+     * @param courseId
+     * @param classId
+     * @return
+     */
+    @GetMapping("/selectList")
+    public ResultDto<List<ExamPlan>> list(@RequestParam Long courseId, @RequestParam Long classId) {
+        return ResultDto.buildSuccessData(examPlanService.findHistroryByClassIdAndCourseId(classId, courseId));
+    }
+
+    /**
+     * 删除
+     * @param epIds
+     * @return
+     */
+    @DeleteMapping("/operate")
+    public ResultDto<?> delete(@RequestParam("epIds") Long[] epIds) {
+        return examPlanService.deleteAll(epIds) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    }
+
+    /**
+     * 修改测验
+     *
+     * @param examPlan
+     * @param classIds
+     * @param token
+     * @return
+     */
+    @PutMapping("/operate")
+    public ResultDto<?> update(ExamPlan examPlan, Long[] classIds, @RequestHeader("token") String token, Integer time) {
+        UserInfo user = JwtUtil.getCurrentUser(token);
+        Long result = 0L;
+        if(examPlan.getOperation() == null) {
+            //更新测验信息
+            examPlan.setUpdatePersonId(user.getId());
+            examPlan.setUpdatePersonRoleId(user.getRoleId());
+            result = examPlanService.update(examPlan, classIds);
+        } else {
+            //更新测验状态
+            ExamSocketMsg<List<ExamPlan>> examSocketMsg = null;
+            List<ExamPlan> content = new ArrayList<>(1);
+            Integer operation = examPlan.getOperation();
+            examPlan = examPlanService.findDetailedExamByEpId(examPlan.getEpId());
+            examPlan.setOperation(operation);
+            examPlan.setUpdatePersonId(user.getId());
+            examPlan.setUpdatePersonRoleId(user.getRoleId());
+            content.add(examPlan);
+            ExamplanEnum.OperationEnum operationEnum = oprateMap.get(operation);
+            switch (operationEnum) {
+                case prepared:
+                    examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.prepare.getValue());
+                    examPlan.setStartTime(new Date(System.currentTimeMillis() + (time == null ? 0 : time) * 60 * 1000));
+                    examPlan.setDoneTime(0);
+                    result = examPlanService.update(examPlan);
+                    studentService.updateLoginStatusByExampleId(examPlan.getEpId());
+                    examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.prepareExam.getType(), content);
+                    break;
+                case start:
+                    examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.starting.getValue());
+                    examPlan.setDoneTime(0);
+                    examPlan.setStartTime(new Date());
+                    result = examPlanService.update(examPlan);
+                    examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.startExam.getType(), content);
+                    break;
+                case delayed:
+                    examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.starting.getValue());
+                    examPlan.setDuration(examPlan.getDuration() + (time == null ? 0 : time));
+                    result = examPlanService.update(examPlan);
+                    examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.delayExam.getType(), content);
+                    break;
+                case end:
+                    examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.end.getValue());
+                    result = examPlanService.update(examPlan);
+                    examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.endExam.getType(), content);
+                    break;
+                default:
+                    //……
+            }
+            if (result > 0) {
+                //更新redis
+                redisService.setExamPlan(examSocketMsg.getContent().get(0), examPlanService.findClassIdsByEpId(examPlan.getEpId()));
+                //推送给学生
+                websocketController.sendToStudent(examSocketMsg);
+            }
+        }
+        return result > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    }
+
+
+    /**
+     * 添加
+     *
+     * @param examPlan
+     * @return
+     */
+    @PostMapping("/operate")
+    public ResultDto<?> insert(ExamPlan examPlan, Long[] classIds, @RequestHeader("token") String token) {
+        UserInfo user = JwtUtil.getCurrentUser(token);
+        Date curentTime = new Date();
+        examPlan.setUpdateDate(curentTime);
+        examPlan.setUpdatePersonId(user.getId());
+        examPlan.setUpdatePersonRoleId(user.getRoleId());
+        examPlan.setCreateDate(curentTime);
+        examPlan.setCreatePersonId(user.getId());
+        examPlan.setCreatePersonRoleId(user.getRoleId());
+        return examPlanService.insert(examPlan, classIds) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    }
+
+
+    /**
+     * 检查考试名称是否存在(同一老师只能的考试名称唯一)
+     */
+    @GetMapping(value = "/checkExamName")
+    public ResultDto<Boolean> checkExamName(@RequestParam String epName, Long epId, @RequestHeader("token") String token) {
+        UserInfo currentUser = JwtUtil.getCurrentUser(token);
+        Map<String, Object> params = new HashMap<>();
+        params.put("epName",epName);
+        params.put("createPersonRoleId", currentUser.getRoleId());
+        params.put("createPersonId",currentUser.getId());
+        ExamPlan examPlan = examPlanService.find(params);
+        return ResultDto.buildSuccessData(examPlan == null || Objects.equals(examPlan.getEpId(), epId) ? false : true);
+    }
+
+
+    /**
+     * 查看测验状态
+     *
+     * @param epId
+     * @return
+     */
+    @GetMapping("/examStatus/{epId}")
+    public ResultDto<?> examStatus(@PathVariable("epId") Long epId) {
+        Map<String,Object> map = new HashMap<>();
+        ExamPlan examPlan = examPlanService.find(epId);
+
+        List<WorktableQuestion> questionList = questionService.findByWorkingTableVid(examPlan.getVId());
+        Map<Long, WorktableQuestion> worktableQuestionMap = questionList.stream().collect(Collectors.toMap(WorktableQuestion::getPId, WorktableQuestion -> WorktableQuestion));
+
+        int questionNum = questionList.size();
+        //对应题目完成的学生数
+        int[] completedStudentNum = new int[questionNum];
+        List<Long> classIdsByEpId = examPlanService.findClassIdsByEpId(epId);
+
+        //参数集，用于查出学生做题数据
+        Map<String, Object> params = new HashMap<>(1);
+        params.put("vid", examPlan.getVId());
+
+        //一次性查出当前测验题目表所有班级的所有学生答案，减少sql次数
+        List<Exercise> exerciseList = exerciseService.findList(params);
+        //按学生分组
+        Map<Long, List<Exercise>> classExerciseMap = exerciseList.stream().collect(Collectors.groupingBy(Exercise::getSid));
+
+        //存储测验相关所有学生
+        List<StudentExercise> studentExerciseList = new ArrayList<>();
+        //按班级为单位遍历
+        classIdsByEpId.forEach(classId->{
+            List<StudentExercise> studentExercisesByClassId = studentService.findStudentExercisesByClassId(classId);
+            for(int index = 0; index < questionNum; index++) {
+                for (StudentExercise student: studentExercisesByClassId) {
+                    if (student.getExerciseStatus() == null) {
+                        student.setExerciseStatus(new Integer[questionNum]);
+                        student.setExerciseId(new Long[questionNum]);
+                    }
+                    for(Exercise exercise: classExerciseMap.getOrDefault(student.getId(), Collections.emptyList())) {
+                        if(questionList.get(index).getPId().equals(exercise.getPid())) {
+                            student.getExerciseId()[index] = exercise.getEid();
+                            student.getExerciseStatus()[index] = exercise.getExerciseStatus();
+                            //做题过程中掉线
+                            if(Objects.equals(0, student.getLoginStatus())) {
+                                student.setLoginStatus(3);
+                            }
+                            if(exercise.getExerciseStatus().equals(2)) {
+                                //对应题目的学生完成数加一
+                                completedStudentNum[index]++;
+                                student.setCompletedNum(1+student.getCompletedNum());
+                                //增加该学生获得分数
+                                student.setTotalScore(student.getTotalScore()+
+                                        (exercise.getScore()>0?exercise.getScore():questionList.get(index).getScore()));
+                            }
+                            //统计每道题目的做题情况
+                            questionList.get(index).countData(exercise);
+                        }
+                    }
+                }
+            }
+            studentExerciseList.addAll(studentExercisesByClassId);
+        });
+        map.put("examPlan", examPlan);
+        //计算平均值
+        questionList.stream().forEach(e->e.countAvg(studentExerciseList.size()));
+        map.put("questionList",questionList);
+        map.put("completedStudentNum", completedStudentNum);
+        map.put("studentExerciseList", studentExerciseList);
+        //服务器当前时间，用户教师页面倒计时显示计算
+        map.put("currentTime",new Date());
+        return ResultDto.buildSuccessData(map);
+    }
+
+    @GetMapping("/getHistoryExam")
+    public ResultDto<?> getHistoryExam(String timestamp){
+        List<ExamPlan> examPlanList = examPlanService.getHistoryExamPlanBySid(ExamApplicationHelper.getCurrentUserInfo().getId());
+        return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.getHistoryExamRes.getType(),examPlanList,timestamp));
+    }
+
+    @GetMapping("/getExamPlan")
+    public ResultDto<?> getExamPlan(String timestamp){
+        List<ExamPlan> currentExamPlans = new ArrayList<>();
+        //解决存在多班级情况
+        studentService.findClassBySid(ExamApplicationHelper.getCurrentUserInfo().getId()).forEach(classId -> {
+            ExamPlan examPlan = redisService.getExamPlan(classId);
+            if (examPlan != null) {
+                //当前学生对应这场测验的班级id
+                examPlan.setClassId(classId);
+                currentExamPlans.add(examPlan);
+            }
+        });
+        if (currentExamPlans.size()==0){
+            return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.noUsedableExamRes.getType(),timestamp));
+        }
+        return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(examPlanService.getCurrentExamStatus(currentExamPlans.get(0).getExamStatus()),currentExamPlans,timestamp));
+    }
+
+    @PostMapping("/getOneScheme")
+    public ResultDto<?> getOneScheme(String examReInfoJsonStr,String timestamp){
+        ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
+        Scheme scheme = schemeService.findAndCatalog(examReInfo.getVId(), ExamApplicationHelper.getCurrentUserInfo().getId(), examReInfo.getClassId());
+
+        return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.getOneSchemeRes.getType(),scheme,timestamp));
+    }
+
+    @PostMapping("/changeExercise")
+    public ResultDto<?> changeExercise(String examReInfoJsonStr,String timestamp){
+        ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
+        Exercise exercise = exerciseService.find(examReInfo.getNextExerciseId());
+        //更改状态为进行中
+        exercise.setExerciseStatus(1);
+        exerciseService.update(exercise);
+
+        return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.changeExerciseRes.getType(),"请求切换题目成功",timestamp));
+    }
+
+    @PostMapping("/submitExam")
+    public ResultDto<?> submitExam(String examReInfoJsonStr,String timestamp){
+
+        ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
+        Long userId=ExamApplicationHelper.getCurrentUserInfo().getId();
+        //保存成绩表
+        if(scoreTableService.insert(new ScoreTable(userId, examReInfo.getVId(), examReInfo.getClassId())) > 0) {
+            //将学生状态改为已交卷状态
+            studentService.updateLoginStatus(userId, 2);
+            return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitSuccessRes.getType(), timestamp));
+        }
+        return ResultDto.buildSimpleErrorMessage("交卷失败，请联系管理员或者教师");
+    }
+
+    @PostMapping("/checkIfSubmited")
+    public ResultDto<?> checkIfSubmited(String examReInfoJsonStr,String timestamp){
+        ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
+        ScoreTable bySVC = scoreTableService.findBySVC(ExamApplicationHelper.getCurrentUserInfo().getId(), examReInfo.getVId(), examReInfo.getClassId());
+        //未交卷
+        if (bySVC == null) {
+            return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.unSubmitRes.getType(), timestamp));
+        } else {
+            return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitedRes.getType(), timestamp));
+        }
+    }
+
+}

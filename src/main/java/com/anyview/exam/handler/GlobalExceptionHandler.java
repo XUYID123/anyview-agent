@@ -1,0 +1,61 @@
+package com.anyview.exam.handler;
+
+import com.anyview.constants.ResultCodeEnum;
+import com.anyview.dto.ResultDto;
+import io.jsonwebtoken.ExpiredJwtException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.format.datetime.DateFormatter;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.NoHandlerFoundException;
+
+/**
+ * @Author CZM
+ * @create 2020/10/27
+ */
+@RestControllerAdvice
+@Slf4j
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(Exception.class)
+    public ResultDto<?> exceptionHandler(Exception exception) {
+        log.error("未知错误：{},{}",exception.getClass().getName() ,exception.getMessage());
+        exception.printStackTrace();
+        return ResultDto.buildErrorMessage(ResultCodeEnum.ERROR.getCode(), ResultCodeEnum.ERROR.getMessage());
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResultDto<?> parameterExceptionHandler(MissingServletRequestParameterException exception) {
+        log.error("错误请求：{},{}",exception.getClass().getName() ,exception.getMessage());
+        exception.printStackTrace();
+        return ResultDto.buildErrorMessage(ResultCodeEnum.BAG_REQUEST.getCode(), ResultCodeEnum.BAG_REQUEST.getMessage());
+    }
+
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public ResultDto<?> notFountHandler(NoHandlerFoundException exception) {
+        log.error("404错误:{},{}",exception.getClass().getName(), exception.getMessage());
+        exception.printStackTrace();
+        return ResultDto.buildErrorMessage(ResultCodeEnum.NOT_FOUND.getCode(), ResultCodeEnum.NOT_FOUND.getMessage());
+    }
+
+
+    @ExceptionHandler(ExpiredJwtException.class)
+    public ResultDto<?> expiredHandler(ExpiredJwtException exception) {
+        log.error("token超时错误:{},{}",exception.getClass().getName(), exception.getMessage());
+        exception.printStackTrace();
+        return ResultDto.buildErrorMessage(ResultCodeEnum.IDENTITY_INVALID.getCode(), ResultCodeEnum.IDENTITY_INVALID.getMessage());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResultDto<?> illegalArgumentHandler(IllegalArgumentException exception) {
+        log.error("非法参数:{},{}", exception.getClass().getName(), exception.getMessage());
+        exception.printStackTrace();
+        return ResultDto.buildErrorMessage(ResultCodeEnum.BAG_REQUEST.getCode(), ResultCodeEnum.BAG_REQUEST.getMessage());
+    }
+
+    @InitBinder
+    public void handleException(WebDataBinder binder) {
+        binder.addCustomFormatter(new DateFormatter("yyyy-MM-dd HH:mm:ss"));
+    }
+}

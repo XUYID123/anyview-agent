@@ -1,0 +1,39 @@
+server:
+  port: 9002
+
+spring:
+  application:
+    name: exam-service
+  profiles:
+    active: dev  # dev | product
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    type: com.alibaba.druid.pool.DruidDataSource
+
+  #出现错误时, 直接抛出异常
+  mvc:
+   throw-exception-if-no-handler-found: true
+  #不要为我们工程中的资源文件建立映射
+  resources:
+   add-mappings: false
+  # 控制器返回json
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    default-property-inclusion: non_null
+    time-zone: Asia/Shanghai
+
+mybatis:
+  mapper-locations: classpath:mappers/*.xml
+  type-aliases-package: com.anyview.entity
+
+#测验刷新频率
+scheduled:
+  frequency: 30
+  cron: "0/${scheduled.frequency} * * * * ?"
+
+
+logging:
+  level:
+#    root: DEBUG
+    com.anyview.dao: DEBUG

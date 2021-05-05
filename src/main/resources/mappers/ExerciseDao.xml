@@ -142,6 +142,53 @@
 		</if>
 	</sql>
 
+	<sql id="order_column">
+		<choose>
+			<when test="sortPropertyName == 'eid'">exercise.EID</when>
+			<when test="sortPropertyName == 'sid'">exercise.SID</when>
+			<when test="sortPropertyName == 'vid'">exercise.VID</when>
+			<when test="sortPropertyName == 'pid'">exercise.PID</when>
+			<when test="sortPropertyName == 'cid'">exercise.CID</when>
+			<when test="sortPropertyName == 'accumTime'">exercise.AccumTime</when>
+			<when test="sortPropertyName == 'score'">exercise.Score</when>
+			<when test="sortPropertyName == 'paperScore'">exercise.paperScore</when>
+			<when test="sortPropertyName == 'attitudeScore'">exercise.attitudeScore</when>
+			<when test="sortPropertyName == 'runErrCount'">exercise.RunErrCount</when>
+			<when test="sortPropertyName == 'cmpRightCount'">exercise.CmpRightCount</when>
+			<when test="sortPropertyName == 'cmpErrorCount'">exercise.CmpErrorCount</when>
+			<when test="sortPropertyName == 'runRightCount'">exercise.RunRightCount</when>
+			<!-- 学生信息 -->
+			<when test="sortPropertyName == 'className'">className</when>
+			<when test="sortPropertyName == 'username'">username</when>
+			<when test="sortPropertyName == 'name'">name</when>
+			<!-- 题目信息 -->
+			<when test="sortPropertyName == 'VPName'">VPName</when>
+			<when test="sortPropertyName == 'subject'">problem.PMemo</when>
+			<when test="sortPropertyName == 'difficulty'">problem.Degree</when>
+			<!-- 平均值 -->
+			<when test="sortPropertyName == 'passNum'">passNum</when>
+			<when test="sortPropertyName == 'compRightAvg'">compRightAvg</when>
+			<when test="sortPropertyName == 'compErrorAvg'">compErrorAvg</when>
+			<when test="sortPropertyName == 'runRightAvg'">runRightAvg</when>
+			<when test="sortPropertyName == 'runErrorAvg'">runErrorAvg</when>
+			<when test="sortPropertyName == 'accumTimeAvg'">accumTimeAvg</when>
+			<when test="sortPropertyName == 'allCompRightAvg'">allCompRightAvg</when>
+			<when test="sortPropertyName == 'allCompErrorAvg'">allCompErrorAvg</when>
+			<when test="sortPropertyName == 'allRunRightAvg'">allRunRightAvg</when>
+			<when test="sortPropertyName == 'allRunErrorAvg'">allRunErrorAvg</when>
+			<when test="sortPropertyName == 'allAccumTimeAvg'">allAccumTimeAvg</when>
+			<otherwise>exercise.EID</otherwise>
+		</choose>
+	</sql>
+
+	<sql id="order_rule">
+		<choose>
+			<when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+			<when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+			<otherwise>ASC</otherwise>
+		</choose>
+	</sql>
+
 	<update id="update">
         update exercisetable set <include refid="set_column"/> where EID = #{eid}
     </update>
@@ -166,7 +213,7 @@
 		INNER JOIN studenttable AS st ON st.SID = et.SID
 		<where>
 			st.Enabled = 1
-			<if test="useEnalbed == true">
+			<if test="useEnabled == true">
 				AND et.Enabled = 1
 			</if>
 			<if test="eid != null and eid !=''">
@@ -175,7 +222,7 @@
 			<if test="pid != null and pid !=''" >
 				AND et.PID = #{pid}
 			</if>
-			<if test="vid != null and vid" >
+			<if test="vid != null" >
 				AND et.VID = #{vid}
 			</if>
 			<if test="sid != null" >
@@ -232,6 +279,14 @@
 				 separator="," close=")">
 			#{cId}
 		</foreach>
+		<if test="search != null and search != ''">
+			AND (
+			ct.Cname LIKE CONCAT("%"+#{search}+"%")
+			OR st.Sno LIKE CONCAT("%"+#{search}+"%")
+			OR st.Sname LIKE CONCAT("%"+#{search}+"%")
+			)
+		</if>
+		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
 	</select>
 
     <select id="countExercisesByQuestionIdOrBankId" resultType="java.lang.Integer">
@@ -335,5 +390,52 @@
 		AND SID = #{studentId}
 		AND VID = #{schemeId}
 		AND CID = #{classId}
+	</select>
+
+	<select id="getAvgDateOrderByProblemId" resultType="com.anyview.dto.SchemeDetailDto">
+		SELECT
+		exercise.PID,
+		exercise.VID,
+		problem.PName VPName,
+		problem.PMemo subject,
+		problem.Degree difficulty,
+		<!-- 计算已通过的平均值 -->
+		COUNT(IF(exercise.ExerciseStatus=2,exercise.EID,NULL)) passNum,
+		AVG(IF(exercise.ExerciseStatus=2,exercise.CmpRightCount,NULL)) compRightAvg,
+		AVG(IF(exercise.ExerciseStatus=2,exercise.CmpErrorCount,NULL)) compErrorAvg,
+		AVG(IF(exercise.ExerciseStatus=2,exercise.RunRightCount,NULL)) runRightAvg,
+		AVG(IF(exercise.ExerciseStatus=2,exercise.RunErrCount,NULL)) runErrorAvg,
+		AVG(IF(exercise.ExerciseStatus=2,exercise.AccumTime,NULL)) accumTimeAvg,
+		<!-- 计算全部的平均值 -->
+		AVG(exercise.CmpRightCount) allCompRightAvg,
+		AVG(exercise.CmpErrorCount) allCompErrorAvg,
+		AVG(exercise.RunRightCount) allRunRightAvg,
+		AVG(exercise.CmpRightCount) allRunErrorAvg,
+		AVG(exercise.AccumTime) allAccumTimeAvg
+		FROM exercisetable exercise
+		INNER JOIN studenttable student ON exercise.SID = student.SID
+		INNER JOIN problemtable problem ON problem.PID = exercise.PID
+		WHERE exercise.Enabled = 1
+		AND student.Enabled = 1
+		<if test="schemeId != null">
+			AND exercise.VID = #{schemeId}
+		</if>
+		<if test="classIds != null and classIds.size > 0">
+			AND exercise.CID IN
+			<foreach collection="classIds" item="cid" open="(" separator="," close=")">
+				#{cid}
+			</foreach>
+		</if>
+		<if test="problemIds != null and problemIds.size > 0">
+			AND exercise.PID IN
+			<foreach collection="problemIds" item="pid" open="(" separator="," close=")">
+				#{pid}
+			</foreach>
+		</if>
+		<if test="search != null and search != ''">
+			AND (VPName LIKE CONCAT("%",#{search},"%") OR subject LIKE CONCAT("%",#{search},"%"))
+		</if>
+		GROUP BY exercise.PID
+		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
 	</select>
 </mapper> 

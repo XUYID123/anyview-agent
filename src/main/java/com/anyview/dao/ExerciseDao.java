@@ -1,5 +1,6 @@
 package com.anyview.dao;
 
+import com.anyview.dto.SchemeDetailDto;
 import com.anyview.entity.Exercise;
 import org.apache.ibatis.annotations.Param;
 
@@ -89,4 +90,11 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 	 * @return
 	 */
 	Integer countPassExerciseNum(@Param("schemeId") Long schemeId, @Param("studentId")Long studentId, @Param("classId")Long classId);
+
+	/**
+	 * 获取平均值，通过作业表id和班级id，可模糊查询
+	 * @param param <schemeId>, [classIds数组]，[problemIds数组], [search]
+	 * @return
+	 */
+	List<SchemeDetailDto> getAvgDateOrderByProblemId(Map<String,Object> param);
 }

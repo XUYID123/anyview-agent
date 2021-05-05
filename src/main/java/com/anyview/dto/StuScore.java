@@ -1,5 +1,6 @@
 package com.anyview.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,6 +16,10 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@JsonIgnoreProperties({
+        "passNumInt",
+        "allNumInt"
+})
 public class StuScore {
     /* 学生ID */
     private Long sid;
@@ -52,12 +57,22 @@ public class StuScore {
     private Float attitudeScore = 0F;
     /* 已完成题数 eg:19/25 */
     private String passNum;
+
+    /**
+     * 通过的题数    --方便排序
+     */
+    private Integer passNumInt;
+    /**
+     * 总的题数      --方便排序
+     */
+    private Integer allNumInt;
+
     /* 开始时间 */
     private Date startTime;
     /* 通过时间 */
     private Date passTime;
     /* 在线时长：秒*/
-    private Integer totalTime = 0;
+    private Long totalTime = 0L;
     /* 上次登录时间 */
     private Date lastLoginTime;
     /* 登录IP */
@@ -69,7 +84,7 @@ public class StuScore {
     /* 是否可修改 0-否 1-是 当scoreTable为人工评态度分 则不可修改小题态度分 */
     private int attitudeReadOnly = 1;
 
-    public StuScore(Long sid, Long vid, Long cid, String className, String username, String name, String sex, Float score, Float paperScore, Float attitudeScore, String passNum, Integer totalTime, Integer compRightCount, Integer compErrorCount, Integer runRightCount, Integer runErrorCount, List<String> chapters, int pageReadOnly, int attitudeReadOnly) {
+    public StuScore(Long sid, Long vid, Long cid, String className, String username, String name, String sex, Float score, Float paperScore, Float attitudeScore, String passNum, Long totalTime, Integer compRightCount, Integer compErrorCount, Integer runRightCount, Integer runErrorCount, List<String> chapters, int pageReadOnly, int attitudeReadOnly) {
         this.sid = sid;
         this.vid = vid;
         this.cid = cid;

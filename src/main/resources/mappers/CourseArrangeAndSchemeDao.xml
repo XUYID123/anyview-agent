@@ -181,5 +181,21 @@
 		WHERE VID = #{VID}  AND  TID = #{TID}
 	</select>
 
+	<select id="findAllClassIdsBySchemeIdAndSchoolId" resultType="java.lang.Long">
+		SELECT ca.CID
+		FROM course_arrange ca
+		INNER JOIN scheme_course_arrange sca ON sca.CTCID = ca.ID
+		INNER JOIN classtable class ON ca.CID = class.CID
+		INNER JOIN major ON major.id = class.MID
+		INNER JOIN collegetable college ON college.CeID = major.college_id
+		WHERE ca.Enabled = 1
+		AND class.Enabled = 1
+		<if test="schemeId != null">
+			AND sca.VID = #{schemeId}
+		</if>
+		<if test="schoolId != null">
+			AND college.UnID = #{schoolId}
+		</if>
+	</select>
 
 </mapper> 

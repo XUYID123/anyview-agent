@@ -29,4 +29,12 @@ public interface CourseArrangeAndSchemeDao extends BaseDao<Long,CourseArrangeAnd
 	List<CourseArrangeAndScheme> findByTidAndVid(Map<String,Object> map);
 
     List<CourseArrangeAndScheme> findByTid(@Param("teacherId") Long teacherId, @Param("term") String term);
+
+	/**
+	 * 根据作业表id获取全部相关班级id
+	 * @param schemeId
+	 * @param schoolId
+	 * @return
+	 */
+	List<Long> findAllClassIdsBySchemeIdAndSchoolId(@Param("schemeId") Long schemeId, @Param("schoolId") Long schoolId);
 }

@@ -55,8 +55,8 @@ public class SchemeDetailDto implements Serializable {
 	//平均运行错误次数
 	private Float runErrorAvg = 0f;
 
-	//平均做题时长（分钟）
-	private Integer accumTimeAvg = 0;
+	//平均做题时长（秒）
+	private Long accumTimeAvg = 0L;
 
 	//所有同学
 	//平均编译正确次数
@@ -72,7 +72,7 @@ public class SchemeDetailDto implements Serializable {
 	private Float allRunErrorAvg;
 
 	//平均做题时长
-	private Integer allAccumTimeAvg;
+	private Long allAccumTimeAvg;
 
 
 }

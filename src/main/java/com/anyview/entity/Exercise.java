@@ -63,7 +63,7 @@ public class Exercise implements AnyviewEntity {
     /**
      * 完成题目所花时间（秒）
      */
-    private Long accumTime;
+    private Long accumTime = 0L;
 
     /**
      * 首次完成时间
@@ -78,44 +78,44 @@ public class Exercise implements AnyviewEntity {
     /**
      * 综合分
      */
-    private Float score;
+    private Float score = 0f;
 
     /**
      * 卷面分
      */
-    private Float paperScore;
+    private Float paperScore = 0f;
 
     /**
      * 态度分
      */
-    private Float attitudeScore;
+    private Float attitudeScore = 0f;
 
     private String examCode;
 
     /**
      * 运行错误次数
      **/
-    private Integer runErrCount;
+    private Integer runErrCount = 0;
 
     /**
      * 编译次数
      **/
-    private Integer cmpCount;
+    private Integer cmpCount = 0;
 
     /**
      * 编译正确次数
      **/
-    private Integer cmpRightCount;
+    private Integer cmpRightCount = 0;
 
     /**
      * 编译错误次数
      **/
-    private Integer cmpErrorCount;
+    private Integer cmpErrorCount = 0;
 
     /**
      * 运行正确次数
      **/
-    private Integer runRightCount;
+    private Integer runRightCount = 0;
 
     /** 最后一次完成时间 */
     private Date lastPastTime;

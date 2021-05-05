@@ -319,4 +319,34 @@
         GROUP BY s.VID,e.CID
     </select>
 
+    <select id="findSchemeByUnIdAndCourseIdAndTerm" resultMap="SchemeResultMap">
+        SELECT scheme.*
+        FROM scheme_course_arrange sca
+        INNER JOIN course_arrange ca ON ca.ID = sca.CTCID
+        INNER JOIN schemetable scheme ON scheme.VID = sca.VID
+        INNER JOIN teachertable teacher ON teacher.TID = ca.TID
+        WHERE ca.Enabled = 1 AND scheme.Enabled = 1 AND scheme.Kind = 0
+          AND scheme.Status = 1 AND teacher.Enabled = 1
+          <if test="unId != null">
+              AND teacher.UnID = #{unId}
+          </if>
+          <if test="term != null and term != ''">
+              AND ca.Term LIKE CONCAT("%",#{term},"%")
+          </if>
+          <if test="courseId != null">
+              AND ca.CourseID = #{courseId}
+          </if>
+          <if test="updatedBy != null and updatedBy != ''">
+              AND scheme.updatedBy LIKE CONCAT("%",#{updatedBy},"%")
+          </if>
+          <if test="schemeName != null and schemeName != ''">
+              AND scheme.VName LIKE CONCAT("%",#{schemeName},"%")
+          </if>
+          <if test="visit != null">
+              AND scheme.Visit = #{visit}
+          </if>
+        GROUP BY scheme.VID
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
+
 </mapper>

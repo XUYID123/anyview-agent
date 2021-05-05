@@ -1,5 +1,6 @@
 package com.anyview.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,6 +15,10 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({
+        "passNumInt",
+        "allNumInt"
+})
 public class SchemeClassDto implements Serializable {
 
 //    private static final long serialVersionUID = 8801879234825687445L;
@@ -30,4 +35,22 @@ public class SchemeClassDto implements Serializable {
     /* 章节情况 */
     private List<String> chapters;
 
+    /**
+     * 已完成题目数，方便排序
+     */
+    private Integer passNumInt;
+
+    /**
+     * 题目总数，方便排序
+     */
+    private Integer allNumInt;
+
+    public SchemeClassDto(Long cid, Long vid, String className, Integer studentAmount, String passNum, List<String> chapters) {
+        this.cid = cid;
+        this.vid = vid;
+        this.className = className;
+        this.studentAmount = studentAmount;
+        this.passNum = passNum;
+        this.chapters = chapters;
+    }
 }

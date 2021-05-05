@@ -244,17 +244,43 @@
 	<select id="termList" parameterType="java.lang.Long" resultType="java.lang.String">
 		SELECT ca.Term
 		FROM course_arrange AS ca
+		INNER JOIN teachertable AS t ON t.TID = ca.TID
 		INNER JOIN scheme_course_arrange AS sca ON sca.CTCID = ca.ID
 		INNER JOIN schemetable AS s ON s.VID = sca.VID
 		WHERE ca.Enabled = 1
-		  AND ca.TID = #{teacherId}
-		  <!-- 未删除 -->
+		<if test="TID != null">
+			AND ca.TID = #{TID}
+		</if>
+		<if test="UnID != null">
+			AND t.UnID = #{UnID}
+		</if>
+		  <!-- 教师未停用 -->
+		  AND t.Enabled = 1
+		  <!-- 作业表未删除 -->
 		  AND s.Enabled = 1
-		  <!-- 作业表 -->
+		  <!-- 类型为作业表 -->
 		  AND s.Kind = 0
-		  <!-- 已启用 -->
+		  <!-- 作业表已启用 -->
 		  AND s.Status = 1
 		GROUP BY ca.Term
+	</select>
+
+	<select id="findListBySchoolIdAndTerm" resultMap="CourseArrangeResultMap">
+		SELECT courseArrange.CourseID, course.CourseName
+		FROM course_arrange courseArrange
+		INNER JOIN coursetable course ON course.CourseID = courseArrange.CourseID
+		INNER JOIN teachertable teacher ON teacher.TID = courseArrange.TID
+		INNER JOIN scheme_course_arrange sca ON sca.CTCID = courseArrange.ID
+		WHERE courseArrange.Enabled = 1
+		  AND teacher.Enabled = 1
+		  <if test="UnID != null">
+			  AND teacher.UnID = #{UnID}
+		  </if>
+		  <if test="Term != null and Term != ''">
+			  AND courseArrange.Term = #{Term}
+		  </if>
+		GROUP BY courseArrange.CourseID
+		ORDER BY course.CourseName ASC
 	</select>
 
 	<select id="listCourseArrangeByStudentId" resultMap="CourseArrangeResultMap">

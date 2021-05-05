@@ -1,0 +1,63 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: gateway-service
+  profiles:
+    active: fortress  # dev | product
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    type: com.alibaba.druid.pool.DruidDataSource
+
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          #表明gateway开启服务注册和发现的功能，
+          #并且spring cloud gateway自动根据服务发现为每一个服务创建了一个router，
+          #这个router将以服务名开头的请求路径转发到对应的服务。
+      routes:
+        - id: exam_routh
+          uri: lb://exam-service
+          predicates:
+            - Path=/**
+        - id: scheme_routh
+          uri: lb://scheme-service
+          predicates:
+            - Path=/**
+        - id: user_routh
+          uri: lb://user-service
+          predicates:
+            - Path=/**
+        - id: exercise_routh
+          uri: lb://exercise-service
+          predicates:
+            - Path=/**
+        - id: gdb_routh
+          uri: lb://gdb-service
+          predicates:
+            - Path=/**
+        - id: detection_routh
+          uri: lb://detection-service
+          predicates:
+            - Path=/**
+
+mybatis:
+  mapper-locations: classpath:mappers/*.xml
+  type-aliases-package: com.anyview.entity
+
+
+# 放行路径，以此结尾路径直接放行
+release-path:
+    endWith:
+      - /favicon.ico
+      - /login
+      - /school/list
+      - /forgot
+      - /template
+      - /rsa
+      - /exercise/reload
+      - /student/updateOnlineTime

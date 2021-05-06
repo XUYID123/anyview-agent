@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.TeacherDao">
+
+	<resultMap id="TeacherResultMap" type="com.anyview.entity.Teacher">
+		<id property="id" column="TID"/>
+		<result property="schoolId" column="UnID"/>
+		<result property="collegeId" column="CID"/>
+		<result property="sex" column="TSex"/>
+		<result property="username" column="TNo"/>
+		<result property="password" column="TPsw"/>
+		<result property="name" column="TName"/>
+		<result property="email" column="EMAIL"/>
+
+		<result property="createdDate" column="CreateTime"/>
+		<result property="updatedDate" column="UpdateTime"/>
+		<result property="createdBy" column="Creater"/>
+		<result property="updatedBy" column="Updater"/>
+		<result property="enabled" column="Enabled"/>
+		<result property="idOfCreatedBy" column="CreatePersonId"/>
+		<result property="idOfUpdatedBy" column="UpdatePersonId"/>
+
+		<result property="collegeName" column="CeName"/>
+		<result property="schoolName" column="UnName"/>
+	</resultMap>
+
+	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+	<sql id="base_column">
+		TID
+		,TSex
+		,CID
+		,UnID
+		,TNo
+		,Enabled
+		,TPsw
+		,TName
+		,IS_LOCKED
+		,LOCKED_DATE
+		,LOGIN_FAILURE_COUNT
+		,LAST_LOGIN_DATE
+		,LAST_LOGIN_IP
+		,CreateTime
+		,CreatePersonId
+		,UpdateTime
+		,UpdatePersonId
+		,EMAIL
+	</sql>
+
+	<sql id="base_value_column">
+		#{id}
+		,#{sex}
+		,#{collegeId}
+		,#{schoolId}
+		,#{username}
+		,#{enabled}
+		,#{password}
+		,#{name}
+		,#{isLocked}
+		,#{lockedDate}
+		,#{loginFailureCount}
+		,#{lastLoginDate}
+		,#{lastLoginIp}
+		,#{createdDate}
+		,#{idOfCreatedBy}
+		,#{updatedDate}
+		,#{idOfUpdatedBy}
+		,#{email}
+	</sql>
+
+	<sql id="set_column">
+		<if test="id != null">
+			TID = #{id},
+		</if>
+		<if test="sex != null">
+			TSex = #{sex},
+		</if>
+		<if test="collegeId != null">
+			CID = #{collegeId},
+		</if>
+		<if test="schoolId != null">
+			UnID = #{schoolId},
+		</if>
+		<if test="username != null">
+			TNo = #{username},
+		</if>
+		<if test="password != null">
+			TPsw = #{password},
+		</if>
+		<if test="name != null">
+			TName = #{name},
+		</if>
+		<if test="isLocked != null">
+			IS_LOCKED = #{isLocked},
+		</if>
+		<if test="lockedDate != null">
+			LOCKED_DATE = #{lockedDate},
+		</if>
+		<if test="loginFailureCount != null">
+			LOGIN_FAILURE_COUNT = #{loginFailureCount},
+		</if>
+		<if test="lastLoginDate != null">
+			LAST_LOGIN_DATE = #{lastLoginDate},
+		</if>
+		<if test="lastLoginIp != null">
+			LAST_LOGIN_IP = #{lastLoginIp},
+		</if>
+		<if test="createdDate != null">
+			CreateTime = #{createdDate},
+		</if>
+		<if test="idOfCreatedBy != null">
+			CreatePersonId = #{idOfCreatedBy},
+		</if>
+		<if test="updatedDate != null">
+			UpdateTime =#{updatedDate},
+		</if>
+		<if test="idOfUpdatedBy != null">
+			UpdatePersonId = #{idOfUpdatedBy},
+		</if>
+		<if test="email != null">
+			EMAIL = #{email},
+		</if>
+	</sql>
+
+	<select id="find" resultMap="TeacherResultMap">
+		SELECT *
+		FROM teachertable
+		WHERE TID = #{id}
+	</select>
+
+	<insert id="insert" parameterType="com.anyview.entity.Teacher" useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO teachertable
+		(<include refid="base_column"/>)
+		VALUES
+		(<include refid="base_value_column"/>)
+	</insert>
+
+	<update id="update" parameterType="com.anyview.entity.Teacher">
+		UPDATE teachertable
+		<set>
+			<include refid="set_column"/>
+		</set>
+		WHERE TID = #{id}
+	</update>
+
+	<delete id="delete">
+		UPDATE teachertable
+		SET Enabled = 0
+		WHERE TID = #{id}
+	</delete>
+
+	<select id="findByParams" resultMap="TeacherResultMap">
+		SELECT
+			teacher.*,
+			CONCAT(college.CeName, IF(college.Enabled = 0 , '(已删除)', '')) AS CeName,
+			CONCAT(school.UnName, IF(school.Enabled = 0 , '(已删除)', '')) AS UnName
+		FROM teachertable 			AS teacher
+		INNER JOIN collegetable 	AS college 	ON college.CeID = teacher.CID
+		INNER JOIN universitytable 	AS school 	ON school.UnID = college.UnID
+		<where>
+			<if test="useEnabled != false">
+				AND teacher.Enabled = 1
+			</if>
+			<if test="id != null">
+				AND teacher.TID = #{id}
+			</if>
+			<if test="collegeId != null ">
+				AND college.CeID = #{collegeId}
+			</if>
+			<if test="schoolId != null">
+				AND teacher.UnID = #{schoolId}
+			</if>
+			<if test="username != null and username !=''">
+				AND teacher.TNo = #{username}
+			</if>
+		</where>
+	</select>
+
+	<!-- 设置排序对应 -->
+	<sql id="order_column">
+		<choose>
+			<when test="sortPropertyName == 'id'">TID</when>
+			<when test="sortPropertyName == 'name'">TName</when>
+			<when test="sortPropertyName == 'sex'">TSex</when>
+			<when test="sortPropertyName == 'username'">TNo</when>
+			<when test="sortPropertyName == 'email'">EMAIL</when>
+			<when test="sortPropertyName == 'createdDate'">CreateTime</when>
+			<when test="sortPropertyName == 'createdBy'">Creater</when>
+			<when test="sortPropertyName == 'updatedDate'">UpdateTime</when>
+			<when test="sortPropertyName == 'updatedBy'">Updater</when>
+
+			<when test="sortPropertyName == 'collegeName'">CeName</when>
+			<when test="sortPropertyName == 'schoolName'">UnName</when>
+			<otherwise>TID</otherwise>
+		</choose>
+	</sql>
+
+	<!-- 排序规则 -->
+	<sql id="order_rule">
+		<choose>
+			<when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+			<when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+			<otherwise>ASC</otherwise>
+		</choose>
+	</sql>
+
+	<select id="findByPage" resultMap="TeacherResultMap">
+		SELECT
+			teacher.*,
+			CONCAT(college.CeName , IF(college.Enabled = 0 , '(已删除)' , '') ) 	AS 	CeName,
+			CONCAT(school.UnName , IF(school.Enabled = 0 , '(已删除)' , '')	)	AS	UnName,
+			m1.NAME AS Creater,
+			m2.NAME AS Updater
+		FROM teachertable 			AS teacher
+		INNER JOIN collegetable 	AS college 	ON college.CeID = teacher.CID
+		INNER JOIN universitytable 	AS school 	ON school.UnID = college.UnID
+		INNER JOIN managertable 	AS m1 		ON m1.MID = teacher.CreatePersonId
+		INNER JOIN managertable 	AS m2 		ON m2.MID = teacher.UpdatePersonId
+		WHERE teacher.Enabled = 1
+		<!-- 以下4个为搜索框内容 -->
+		<if test="username != null and username != ''">
+			AND teacher.TNo LIKE CONCAT('%',#{username},'%')
+		</if>
+		<if test="name != null and name != ''">
+			AND teacher.TName LIKE CONCAT('%',#{name},'%')
+		</if>
+		<if test="schoolName != null and schoolName != ''">
+			AND school.UnName LIKE CONCAT('%',#{schoolName},'%')
+		</if>
+		<if test="collegeName != null and collegeName != ''">
+			AND college.CeName LIKE CONCAT('%',#{collegeName},'%')
+		</if>
+		<!-- schoolIds为数组 -->
+		<if test="schoolIds != null and schoolIds.size() > 0">
+			AND teacher.UnID IN (<foreach collection="schoolIds" item="schoolId" separator=",">#{schoolId}</foreach>)
+		</if>
+		<!-- collegeIds为数组 -->
+		<if test="collegeIds != null and collegeIds.size() > 0">
+			AND college.CeID IN (<foreach collection="collegeIds" item="collegeId" separator=",">#{collegeId}</foreach>)
+		</if>
+		<!-- 排序 -->
+		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+	</select>
+
+</mapper>

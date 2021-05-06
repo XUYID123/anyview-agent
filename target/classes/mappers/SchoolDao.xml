@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.SchoolDao">
+
+	<resultMap type="com.anyview.entity.School" id="SchoolResult">
+		<!-- id主键手动装配 -->
+		<id property="id" column="UnID"/>
+		<result property="name" column="UnName"/>
+		<result property="enabled" column="Enabled"/>
+		<result property="createdDate" column="CreateTime"/>
+		<result property="updatedDate" column="UpdateTime"/>
+		<result property="updatedBy" column="Updater"/>
+		<result property="createdBy" column="Creater"/>
+		<result property="code" column="code"/>
+	</resultMap>
+
+	<!-- 将需要排序的属性名转为对应的列 -->
+	<sql id="order_column">
+		<choose>
+			<when test="sortPropertyName == 'name'">UnName</when>
+			<when test="sortPropertyName == 'createdDate'">CreateTime</when>
+			<when test="sortPropertyName == 'updatedDate'">UpdateTime</when>
+			<when test="sortPropertyName == 'updatedBy'">Updater</when>
+			<when test="sortPropertyName == 'createdBy'">Creater</when>
+			<when test="sortPropertyName == 'code'">school_code</when>
+			<otherwise>school_name</otherwise>
+		</choose>
+	</sql>
+
+	<!-- 排序规则 -->
+	<sql id="order_rule">
+		<choose>
+			<when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+			<when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+			<otherwise>ASC</otherwise>
+		</choose>
+	</sql>
+
+	<!-- 查询管理学校表 -->
+	<select id="findByPage" parameterType="com.anyview.entity.School" resultMap="SchoolResult">
+		SELECT
+			school.*,
+		    systemSchool.school_code AS code
+		FROM universitytable AS school
+		INNER JOIN system_school AS systemSchool ON systemSchool.school_name = school.UnName
+		WHERE school.Enabled = 1
+		<if test="name != null and name != ''">
+			AND school.UnName LIKE CONCAT('%',#{name},'%')
+		</if>
+		<if test="code != null and code != ''">
+			AND systemSchool.school_code LIKE CONCAT('%',#{code},'%')
+		</if>
+		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+	</select>
+
+	<!-- 插入管理学校数据 -->
+	<insert id="insert">
+		INSERT INTO universitytable
+		(UnName, Updater, UpdateTime, Creater, CreateTime)
+		VALUES
+		(#{name}, #{updatedBy}, #{updatedDate}, #{createdBy}, #{createdDate})
+		ON DUPLICATE KEY UPDATE Enabled = 1
+	</insert>
+
+	<!-- 删除管理学校 -->
+	<update id="delete" parameterType="java.lang.Long">
+		UPDATE universitytable
+		SET Enabled = 0
+		WHERE UnID = #{id}
+	</update>
+
+	<select id="find" parameterType="java.lang.Long" resultMap="SchoolResult">
+		SELECT *
+		FROM universitytable
+		WHERE UnID = #{id}
+	</select>
+
+	<select id="findByParams" resultMap="SchoolResult">
+		SELECT * FROM universitytable
+		<where>
+			Enabled = 1
+			<if test="id != null and id != ''">
+				AND UnID = #{id}
+			</if>
+			<if test="name != null and name != ''">
+				AND UnName = #{name}
+			</if>
+		</where>
+	</select>
+
+	<!-- 根据题库id获取其公开的大学的名称-->
+	<select id="findSchoolsNameByQuestionBankId" resultType="java.lang.String">
+		SELECT UnName
+		FROM universitytable
+		WHERE Enabled = 1
+	  	AND UnID IN (SELECT uid
+	  				 FROM problemlib_university
+	  				 WHERE lid = #{questionBankId})
+	</select>
+
+	<select id="countAllSchools" resultType="java.lang.Integer">
+		SELECT COUNT(*)
+		FROM  universitytable
+	</select>
+
+	<select id="findSchoolsNameByQuestionId" resultType="java.lang.String">
+		SELECT UnName
+		FROM universitytable
+		WHERE Enabled = 1
+		  AND UnID IN (SELECT uid
+					   FROM problem_university
+					   WHERE pid = #{questionId})
+	</select>
+	<select id="findSchoolIdbyCourseId" resultType="java.lang.Long">
+		SELECT u.UnID
+		FROM universitytable AS u
+		LEFT JOIN collegetable AS ce ON ce.UnID=u.UnID
+		LEFT JOIN coursetable AS cs ON cs.CeID=ce.CeID
+		WHERE u.Enabled = 1
+		AND cs.CourseID=#{courseId}
+		GROUP BY u.UnID
+	</select>
+
+</mapper>

@@ -1,2 +1,10 @@
-target/
+.idea/
 *.iml
+basic/target/
+user/target/
+exam/target/
+gdb/target/
+scheme/target/
+detection/target/
+*/target/
+.gitlab-ci.yml 

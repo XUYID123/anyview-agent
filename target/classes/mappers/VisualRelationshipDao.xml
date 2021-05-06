@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.VisualRelationshipDao">
+	<resultMap type="com.anyview.entity.VisualRelationship"
+			   id="VisualRelationshipeResult">
+		<!-- id主键手动装配 -->
+		<id property="id" column="ID"></id>
+		<result property="type" column="type"/>
+		<result property="data" column="data"/>
+		<result property="pointer" column="pointer"/>
+		<result property="sizeName" column="size_name"/>
+		<result property="method" column="method"/>
+		<result property="methodName" column="name"/>
+	</resultMap>
+
+	<sql id="base_column">
+		ID, type, data, pointer, method,size_name
+	</sql>
+	<sql id="set_column">
+		    #{type},
+			#{data},
+			#{pointer},
+			#{method},
+		    #{sizeName}
+	</sql>
+	<!-- 排序规则 -->
+	<sql id="order_rule">
+		<choose>
+			<when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+			<when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+			<otherwise>ASC</otherwise>
+		</choose>
+	</sql>
+	
+	
+	<select id="find" resultMap="VisualRelationshipeResult">
+		SELECT
+		<include refid="base_column"/>
+		from visual_relationship_table
+		where ID = #{id};
+	</select>
+
+
+
+
+	<!-- 插入变量数据-->
+	<insert id="insert" parameterType="com.anyview.entity.VisualRelationship">
+		<!--配置插入操作后获得数据的id ,keyProperty的值为实体类的属性id -->
+		insert into visual_relationship_table
+		(type, data, pointer, method, size_name)
+		values
+		(<include refid="set_column"/>)
+	</insert>
+
+	<select id="findByPage" resultMap="VisualRelationshipeResult">
+		select * from visual_relationship_table
+		<if test="type != null and type !=''">
+			where type like concat('%',#{type},'%')
+		</if>
+		order by type <include refid="order_rule"/>
+	</select>
+
+
+	<!-- 修改变量数据 -->
+	<update id="update" parameterType="com.anyview.entity.VisualRelationship">
+		update visual_relationship_table
+		set type =#{type},
+			data=#{data},
+			pointer=#{pointer},
+			size_name=#{sizeName},
+			method=#{method}
+		where ID = #{id}
+	</update>
+
+	<!-- 根据id删除 -->
+	<delete id="delete" parameterType="Long">
+		delete
+		from visual_relationship_table
+		where ID = #{id}
+	</delete>
+
+	<!--根据变量类型查询-->
+	<select id="findByType" parameterType="String" resultType="com.anyview.entity.VisualRelationship">
+		select
+		<include refid="base_column"/>
+		from visual_relationship_table where type = #{type};
+	</select>
+
+	<!--根据方法id查询方法名-->
+	<select id="findByMethodId" resultType="java.lang.String">
+		select name from visual_type_table where  ID = #{methodId}
+	</select>
+
+	<!--添加时查询id，name是否已经存在-->
+	<select id="findByParams" resultMap="VisualRelationshipeResult">
+		select
+		<include refid="base_column"></include>
+		from visual_relationship_table
+		<where>
+		<if test="id != null and id !=''">
+			AND ID = #{id}
+		</if>
+		<if test="type != null and type !=''">
+			AND type = #{type}
+		</if>
+		</where>
+	</select>
+
+	<select id="getByID" resultType="com.anyview.entity.VisualRelationship">
+        select * from visual_relationship_table where ID=#{ID}
+    </select>
+
+	<select id="getByType" resultType="com.anyview.entity.VisualRelationship">
+        select * from visual_relationship_table where type=#{Type}
+    </select>
+
+	<select id="getAll" resultType="com.anyview.entity.VisualRelationship" resultMap="VisualRelationshipeResult">
+        select * from visual_relationship_table
+    </select>
+
+</mapper>

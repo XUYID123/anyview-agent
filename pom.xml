@@ -171,6 +171,16 @@
 		</dependency>
 	</dependencies>
 
+    <!-- omitted xml -->
+    <distributionManagement>
+        <repository>
+            <!--必须与 settings.xml 的 id 一致-->
+            <id>anyview-team-anyview-private</id>
+            <name>private</name>
+            <url>https://anyview-team-maven.pkg.coding.net/repository/anyview/private/</url>
+        </repository>
+    </distributionManagement>
+    
 	<build>
 		<plugins>
 			<plugin>

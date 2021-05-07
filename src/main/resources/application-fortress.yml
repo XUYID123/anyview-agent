@@ -5,8 +5,8 @@ spring:
 
   redis:
     host: anyview.gdut.edu.cn
-    port: 6379
-    password: rp123456
+    port: 9008
+    password: ANYview123456.*.
 
   cloud:
     nacos:

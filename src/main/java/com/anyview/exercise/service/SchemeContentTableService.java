@@ -14,4 +14,11 @@ public interface SchemeContentTableService extends BaseService<Long, SchemeConte
     List<SchemeContentTable> findByVidClean(Long vid);
 
     int getCountByVid(Long vid);
+
+    /**
+     * 根据作业表id获取所有SchemeContentTable
+     * @param vId 作业表id
+     * @return
+     */
+    List<SchemeContentTable> getContentByvId(Long vId);
 }

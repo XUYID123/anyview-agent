@@ -1,0 +1,111 @@
+package com.anyview.exercise.controller;
+
+import com.alibaba.fastjson.JSONObject;
+import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.dto.ResultDto;
+import com.anyview.exercise.dto.DetectionResultDto;
+import com.anyview.exercise.service.DetectionService;
+import com.anyview.exercise.service.ExerciseService;
+import com.anyview.exercise.service.StudentService;
+import com.anyview.exercise.utils.PageUtil;
+import com.anyview.exercise.utils.SortComparator;
+import com.anyview.utils.JwtUtil;
+import org.dom4j.DocumentException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+
+/**
+ * @Author hwy
+ * @Date 2021/4/10
+ */
+
+@RestController
+@RequestMapping("/detection")
+public class DetectionController {
+
+    @Autowired
+    ExerciseService exerciseService;
+    @Autowired
+    StudentService studentService;
+    @Autowired
+    DetectionService detectionService;
+
+    private static String SORT_DESC = "desc";
+    private static String UPLOAD_PATH = "/var/my_anyview1/detection-file/";
+
+    /**
+     * 单人检测
+     * @param token
+     * @param vId 作业表id
+     * @param pId 题目id
+     * @param sId 学生id
+     * @param pageNumber 当前页码
+     * @param pageSize 每页显示数
+     * @param sortPropertyName 排序属性
+     * @param sortRule 排序规则
+     * @return
+     * @throws DocumentException
+     */
+    @PostMapping("/single")
+    public ResultDto<?> singleDetection(@RequestHeader("token") String token, @RequestParam("vId") Long vId,
+                                        @RequestParam("pId") Long pId, @RequestParam("sId") Long sId,
+                                        Integer pageNumber, Integer pageSize,
+                                        String sortPropertyName, String sortRule) throws DocumentException, ExecutionException, InterruptedException {
+        //创建检测报告的路径
+        String subPath = "DetectionResult"
+                +"/"+ JwtUtil.getCurrentUser(token).getId()
+                +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(new Date());
+        Future<List<DetectionResultDto>> singleAsyncResult = detectionService.singleDetection(vId, pId, sId, subPath);
+        List<DetectionResultDto> drDtoList = singleAsyncResult.get();
+        //排序
+        drDtoList.sort(new SortComparator(sortPropertyName,"similarity"));
+        if (SORT_DESC.equalsIgnoreCase(sortRule)){
+            Collections.reverse(drDtoList);
+        }
+        //分页
+        AnyviewPageInfo<DetectionResultDto> pageInfo = PageUtil.toPage(drDtoList, pageNumber, pageSize);
+        return ResultDto.buildSuccessData(pageInfo);
+    }
+
+    /**
+     * 导入文件
+     * @param multipartFile 上传的文件
+     * @return
+     * @throws IOException
+     */
+    @PostMapping("/import")
+    public ResultDto<JSONObject> importFile(@RequestParam("file") MultipartFile multipartFile) throws IOException {
+        File file = new File(UPLOAD_PATH + "tempFileDir");
+        JSONObject jsonObject = detectionService.importFile(multipartFile, file);
+        return ResultDto.buildSuccessData(jsonObject);
+    }
+
+    /**
+     * 两两检测
+     * @param token
+     * @param map 包含待检测答案及相关信息的map
+     * @return
+     */
+    @PostMapping("/pair")
+    public ResultDto<DetectionResultDto> pairDetection(@RequestHeader("token") String token,
+                                                       @RequestBody Map<String,String> map){
+        //创建检测报告的路径
+        String subPath = "DetectionResult"
+                +"/"+ JwtUtil.getCurrentUser(token).getId()
+                +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(new Date());
+        DetectionResultDto drDto = detectionService.pairDetection(map, subPath);
+        return ResultDto.buildSuccessData(drDto);
+    }
+
+}

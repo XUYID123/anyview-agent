@@ -49,4 +49,9 @@ public class SchemeContentTableServiceImpl extends BaseServiceImpl<Long, SchemeC
     public int getCountByVid(Long vid) {
         return schemeContentTableDao.getCountByVid(vid);
     }
+
+    @Override
+    public List<SchemeContentTable> getContentByvId(Long vId) {
+        return schemeContentTableDao.getContentBySchemeId(vId);
+    }
 }

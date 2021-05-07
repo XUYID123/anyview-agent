@@ -10,6 +10,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 @Service
 public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements SchemeService {
 
@@ -32,4 +36,12 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         return schemeDao.simpleFind(vid);
     }
 
+    @Override
+    public List<Scheme> getByCourseId(Long courseId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("type", "0");
+        params.put("courseId", courseId);
+        params.put("status",1);
+        return schemeDao.findByParams(params);
+    }
 }

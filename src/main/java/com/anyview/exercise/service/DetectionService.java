@@ -1,0 +1,49 @@
+package com.anyview.exercise.service;
+
+import com.alibaba.fastjson.JSONObject;
+import com.anyview.exercise.dto.DetectionResultDto;
+import org.dom4j.DocumentException;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Future;
+
+/**
+ * @Author hwy
+ * @Date 2021/4/19
+ */
+
+public interface DetectionService {
+
+    /**
+     * 单人检测
+     * @param vId 作业表id
+     * @param pId 题目id
+     * @param sId 学生id
+     * @param subPath 检测报告的部分路径
+     * @return
+     * @throws DocumentException
+     */
+    Future<List<DetectionResultDto>> singleDetection(Long vId, Long pId, Long sId, String subPath) throws DocumentException;
+
+    /**
+     * 导入文件
+     * @param multipartFile 上传的源文件
+     * @param file 目标文件
+     * @return
+     * @throws IOException
+     */
+    JSONObject importFile(MultipartFile multipartFile, File file) throws IOException;
+
+    /**
+     * 两两检测
+     * @param map 包含待检测答案及相关信息的map
+     * @param subPath 检测报告的部分路径
+     * @return
+     */
+    DetectionResultDto pairDetection(Map<String, String> map, String subPath);
+
+}

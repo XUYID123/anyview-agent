@@ -1,5 +1,6 @@
 package com.anyview.exercise.service.impl;
 
+import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
@@ -560,4 +561,34 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         }
     }
 
+    @Override
+    public List<Exercise> getExListByPC(Long cId, Long pId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("useEnabled", true);
+        params.put("exerciseStatus", SchemeEnum.statusEnum.start);
+        params.put("cid", cId);
+        params.put("pid", pId);
+        return exerciseDao.findByParams(params);
+    }
+
+    @Override
+    public Exercise getExercise(Long pId, Long vId, Long sId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("pid", pId);
+        params.put("vid", vId);
+        params.put("sid", sId);
+        List<Exercise> exercises = exerciseDao.findByParams(params);
+        if (exercises.size()==0){
+            return null;
+        }else {
+            return exercises.get(0);
+        }
+    }
+
+    @Override
+    public List<Exercise> getExListByPId(Long pId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("pid", pId);
+        return exerciseDao.findByParams(params);
+    }
 }

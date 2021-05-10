@@ -117,7 +117,7 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public DetectionResultDto pairDetection(Map<String, String> map, String subPath) {
+    public DetectionResultDto pairDetectionImport(Map<String, String> map, String subPath) {
         DetectionResult dr;
         String file1name = map.get("name1");
         String file2name = map.get("name2");
@@ -151,4 +151,40 @@ public class DetectionServiceImpl implements DetectionService {
         return drDto;
     }
 
+    @Override
+    public DetectionResultDto pairDetectionOnline(Long vId, Long pId, Long sId1, Long sId2, String subPath) throws DocumentException {
+        DetectionResult dr;
+        Student stu1 = studentService.simpleFind(sId1);
+        Student stu2 = studentService.simpleFind(sId2);
+        String file1name = stu1.getUsername()+"_"+stu1.getName();
+        String file2name = stu2.getUsername()+"_"+stu2.getName();
+        String answer1 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, sId1).getContent()).getRootElement().getText();
+        String answer2 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, sId2).getContent()).getRootElement().getText();
+        File output=new File(SERVER_PATH + subPath);
+        output.mkdirs();
+
+        //调用AnyviewC编译器进行文法编译
+        AnyviewC anyc = new AnyviewC();
+        FileGrammar fg1 = anyc.ac(answer1);
+        FileGrammar fg2 = anyc.ac(answer2);
+        //文法失败情况下使用GST算法
+        if (fg1.isFlag()==false || fg2.isFlag()==false){
+            GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
+            dr = gstGeneral.gstCompere(file1name,file2name,answer1, answer2, 10);
+        } else {
+            RowSelected rs = RowSelected.getRowSelected();
+            dr = rs.rowSelected(file1name,file2name,answer1, answer2, fg1, fg2, 0.75);
+        }
+        //生成检测报告
+        try {
+            HtmlReport hr = HtmlReport.getHtmlReport();
+            hr.generateReport(output, dr, 0);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        DetectionResultDto drDto = new DetectionResultDto();
+        BeanUtils.copyProperties(dr, drDto);
+        drDto.setPath(REQUEST_PATH + subPath + "/detection"+0+"/index.html");
+        return drDto;
+    }
 }

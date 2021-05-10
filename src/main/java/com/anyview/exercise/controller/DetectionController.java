@@ -92,19 +92,43 @@ public class DetectionController {
     }
 
     /**
-     * 两两检测
+     * 两两检测（上传检测）
      * @param token
      * @param map 包含待检测答案及相关信息的map
      * @return
      */
-    @PostMapping("/pair")
-    public ResultDto<DetectionResultDto> pairDetection(@RequestHeader("token") String token,
-                                                       @RequestBody Map<String,String> map){
+    @PostMapping("/pairImport")
+    public ResultDto<DetectionResultDto> pairDetectionImport(@RequestHeader("token") String token,
+                                                             @RequestBody Map<String,String> map){
         //创建检测报告的路径
         String subPath = "DetectionResult"
                 +"/"+ JwtUtil.getCurrentUser(token).getId()
                 +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(new Date());
-        DetectionResultDto drDto = detectionService.pairDetection(map, subPath);
+        DetectionResultDto drDto = detectionService.pairDetectionImport(map, subPath);
+        return ResultDto.buildSuccessData(drDto);
+    }
+
+    /**
+     * 两两检测（在线检测）
+     * @param token
+     * @param vId 作业表id
+     * @param pId 题目id
+     * @param sId1 学生1id
+     * @param sId2 学生2id
+     * @return
+     * @throws DocumentException
+     */
+    @GetMapping("/pairOnline")
+    public ResultDto<DetectionResultDto> pairDetectionOnline(@RequestHeader("token") String token,
+                                                             @RequestParam("vId") Long vId,
+                                                             @RequestParam("pId") Long pId,
+                                                             @RequestParam("sId1") Long sId1,
+                                                             @RequestParam("sId2") Long sId2) throws DocumentException {
+        //创建检测报告的路径
+        String subPath = "DetectionResult"
+                +"/"+ JwtUtil.getCurrentUser(token).getId()
+                +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(new Date());
+        DetectionResultDto drDto = detectionService.pairDetectionOnline(vId, pId, sId1, sId2, subPath);
         return ResultDto.buildSuccessData(drDto);
     }
 

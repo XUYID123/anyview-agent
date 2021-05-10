@@ -39,11 +39,23 @@ public interface DetectionService {
     JSONObject importFile(MultipartFile multipartFile, File file) throws IOException;
 
     /**
-     * 两两检测
+     * 两两检测（上传检测）
      * @param map 包含待检测答案及相关信息的map
      * @param subPath 检测报告的部分路径
      * @return
      */
-    DetectionResultDto pairDetection(Map<String, String> map, String subPath);
+    DetectionResultDto pairDetectionImport(Map<String, String> map, String subPath);
+
+    /**
+     * 两两检测（在线检测）
+     * @param vId 作业表id
+     * @param pId 题目id
+     * @param sId1 学生1id
+     * @param sId2 学生2id
+     * @param subPath 检测报告的部分路径
+     * @return
+     * @throws DocumentException
+     */
+    DetectionResultDto pairDetectionOnline(Long vId, Long pId, Long sId1, Long sId2, String subPath) throws DocumentException;
 
 }

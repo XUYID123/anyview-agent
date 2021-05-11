@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.DetectionSingleRecordDao">
+
+    <resultMap id="singleRecordResultMap" type="com.anyview.entity.DetectionSingleRecord">
+        <id property="id" column="ID"/>
+        <result property="singleId" column="singleID"/>
+        <result property="fileNameA" column="fileNameA"/>
+        <result property="fileNameB" column="fileNameB"/>
+        <result property="pName" column="PName"/>
+        <result property="similarity" column="similarity"/>
+        <result property="count" column="count"/>
+        <result property="avg" column="avg"/>
+        <result property="cluster" column="cluster"/>
+        <result property="path" column="path"/>
+    </resultMap>
+
+    <insert id="saveSingleRecord" parameterType="com.anyview.entity.DetectionSingleRecord">
+        INSERT INTO detection_single_record
+        (singleID, fileNameA, fileNameB, PName, similarity, count, avg, cluster, path)
+        VALUES(#{singleId},#{fileNameA},#{fileNameB},#{PName},#{similarity},#{count},#{avg},#{cluster},#{path})
+    </insert>
+
+    <select id="findBySingleId" resultMap="singleRecordResultMap">
+        SELECT *
+        FROM detection_single_record
+        WHERE singleID = #{singleId}
+    </select>
+
+</mapper>

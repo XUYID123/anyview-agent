@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.DetectionSingleDao">
+
+    <resultMap id="singleResultMap" type="com.anyview.entity.DetectionSingle">
+        <id property="id" column="ID"/>
+        <result property="createId" column="createID"/>
+        <result property="createTime" column="createTime"/>
+        <result property="fileName" column="fileName"/>
+        <result property="pName" column="PName"/>
+        <result property="similarity" column="similarity"/>
+        <result property="count" column="count"/>
+        <result property="avg" column="avg"/>
+        <result property="cluster" column="cluster"/>
+    </resultMap>
+
+    <insert id="saveSingle" parameterType="com.anyview.entity.DetectionSingle">
+        INSERT INTO detection_single
+        (ID, createID, createTime, fileName, PName, similarity, count, avg, cluster)
+        VALUES(#{id},#{createId},#{createTime},#{fileName},#{pName},#{similarity},#{count},#{avg},#{cluster})
+    </insert>
+
+    <select id="findByCreateId" resultMap="singleResultMap">
+        SELECT *
+        FROM detection_single
+        WHERE createID = #{createId}
+    </select>
+
+</mapper>

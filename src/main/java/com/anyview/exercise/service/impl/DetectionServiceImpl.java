@@ -1,14 +1,15 @@
 package com.anyview.exercise.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
-import com.anyview.entity.DetectionResult;
-import com.anyview.entity.Exercise;
-import com.anyview.entity.FileGrammar;
-import com.anyview.entity.Student;
+import com.anyview.dao.DetectionSingleDao;
+import com.anyview.dao.DetectionSingleRecordDao;
+import com.anyview.entity.*;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.service.DetectionService;
 import com.anyview.exercise.service.ExerciseService;
+import com.anyview.exercise.service.QuestionService;
 import com.anyview.exercise.service.StudentService;
+import com.anyview.utils.JwtUtil;
 import com.anyview.utils.similarCalculations.AnyviewC;
 import com.anyview.utils.similarCalculations.GSTGeneral;
 import com.anyview.utils.similarCalculations.HtmlReport;
@@ -23,10 +24,10 @@ import org.springframework.scheduling.annotation.AsyncResult;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import java.io.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.text.SimpleDateFormat;
+import java.util.*;
 import java.util.concurrent.Future;
 
 /**
@@ -41,19 +42,30 @@ public class DetectionServiceImpl implements DetectionService {
     ExerciseService exerciseService;
     @Autowired
     StudentService studentService;
+    @Autowired
+    QuestionService questionService;
+    @Autowired
+    DetectionSingleDao detectionSingleDao;
+    @Autowired
+    DetectionSingleRecordDao detectionSingleRecordDao;
 
     private static String SERVER_PATH = "/var/my_anyview1/detection-file/";
     private static String REQUEST_PATH = "/detection-file/";
 
     @Override
     @Async
-    public Future<List<DetectionResultDto>> singleDetection(Long vId, Long pId, Long sId, String subPath) throws DocumentException {
+    public Future<List<DetectionResultDto>> singleDetection(Long vId, Long pId, Long sId, Long createId, Date date) throws DocumentException {
         FileGrammar fg1, fg2;
+        DetectionSingleRecord singleRecord;
+        double similaritySum=0.0, countSum=0.0, avgSum=0.0, clusterSum=0.0;
+        String singleId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
         List<DetectionResultDto> drDtoList = new ArrayList<>();
+        String pName = questionService.getById(pId).getName();
         List<Exercise> exList = exerciseService.getExListByPId(pId);
         String answer1 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, sId).getContent()).getRootElement().getText();
         Student stu1 = studentService.simpleFind(sId);
         String file1name = stu1.getUsername()+"_"+stu1.getName();
+        String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date);
         File output=new File(SERVER_PATH + subPath);
         output.mkdirs();
 
@@ -75,6 +87,11 @@ public class DetectionServiceImpl implements DetectionService {
                     RowSelected rs = RowSelected.getRowSelected();
                     dr = rs.rowSelected(file1name,file2name,answer1, answer2, fg1, fg2, 0.75);
                 }
+                //计算整个检测各个数据的平均值
+                similaritySum += dr.getSimilarity();
+                countSum = dr.getCount();
+                avgSum += dr.getAvg();
+                clusterSum += dr.getCluster();
                 //生成检测报告
                 try {
                     HtmlReport hr = HtmlReport.getHtmlReport();
@@ -86,9 +103,44 @@ public class DetectionServiceImpl implements DetectionService {
                 BeanUtils.copyProperties(dr, drDto);
                 drDto.setPath(REQUEST_PATH + subPath + "/detection"+i+"/index.html");
                 drDtoList.add(drDto);
+                //保存每两份答案的检测结果
+                singleRecord = new DetectionSingleRecord();
+                singleRecord.setSingleId(singleId);
+                singleRecord.setFileNameA(file1name);
+                singleRecord.setFileNameB(file2name);
+                singleRecord.setPName(pName);
+                singleRecord.setSimilarity(drDto.getSimilarity());
+                singleRecord.setCount(drDto.getCount());
+                singleRecord.setAvg(drDto.getAvg());
+                singleRecord.setCluster(drDto.getCluster());
+                singleRecord.setPath(drDto.getPath());
+                detectionSingleRecordDao.saveSingleRecord(singleRecord);
             }
         }
+        //保存本次检测信息
+        DetectionSingle single = new DetectionSingle();
+        single.setId(singleId);
+        single.setCreateId(createId);
+        single.setCreateTime(date);
+        single.setFileName(file1name);
+        single.setPName(pName);
+        single.setSimilarity(similaritySum/exList.size());
+        single.setCount(countSum/exList.size());
+        single.setAvg(avgSum/exList.size());
+        single.setCluster(clusterSum/exList.size());
+        detectionSingleDao.saveSingle(single);
+
         return new AsyncResult<>(drDtoList);
+    }
+
+    @Override
+    public List<DetectionSingle> getSingle(Long createId) {
+        return detectionSingleDao.findByCreateId(createId);
+    }
+
+    @Override
+    public List<DetectionSingleRecord> getSingleRecord(String singleId) {
+        return detectionSingleRecordDao.findBySingleId(singleId);
     }
 
     @Override

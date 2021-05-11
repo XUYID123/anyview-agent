@@ -3,6 +3,8 @@ package com.anyview.exercise.controller;
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.ResultDto;
+import com.anyview.entity.DetectionSingle;
+import com.anyview.entity.DetectionSingleRecord;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.service.DetectionService;
 import com.anyview.exercise.service.ExerciseService;
@@ -15,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.xml.transform.Result;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -62,11 +65,9 @@ public class DetectionController {
                                         @RequestParam("pId") Long pId, @RequestParam("sId") Long sId,
                                         Integer pageNumber, Integer pageSize,
                                         String sortPropertyName, String sortRule) throws DocumentException, ExecutionException, InterruptedException {
-        //创建检测报告的路径
-        String subPath = "DetectionResult"
-                +"/"+ JwtUtil.getCurrentUser(token).getId()
-                +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(new Date());
-        Future<List<DetectionResultDto>> singleAsyncResult = detectionService.singleDetection(vId, pId, sId, subPath);
+        Date date = new Date();
+        Long createId = JwtUtil.getCurrentUser(token).getId();
+        Future<List<DetectionResultDto>> singleAsyncResult = detectionService.singleDetection(vId, pId, sId, createId, date);
         List<DetectionResultDto> drDtoList = singleAsyncResult.get();
         //排序
         drDtoList.sort(new SortComparator(sortPropertyName,"similarity"));
@@ -75,6 +76,54 @@ public class DetectionController {
         }
         //分页
         AnyviewPageInfo<DetectionResultDto> pageInfo = PageUtil.toPage(drDtoList, pageNumber, pageSize);
+        return ResultDto.buildSuccessData(pageInfo);
+    }
+
+    /**
+     * 获取历史单人检测信息
+     * @param token
+     * @param pageNumber
+     * @param pageSize
+     * @param sortPropertyName
+     * @param sortRule
+     * @return
+     */
+    @GetMapping("/getSingle")
+    public ResultDto<?> getSingle(@RequestHeader("token") String token,
+                                  Integer pageNumber, Integer pageSize,
+                                  String sortPropertyName, String sortRule){
+        List<DetectionSingle> singleList = detectionService.getSingle(JwtUtil.getCurrentUser(token).getId());
+        //排序
+        singleList.sort(new SortComparator(sortPropertyName,"similarity"));
+        if (SORT_DESC.equalsIgnoreCase(sortRule)){
+            Collections.reverse(singleList);
+        }
+        //分页
+        AnyviewPageInfo<DetectionSingle> pageInfo = PageUtil.toPage(singleList, pageNumber, pageSize);
+        return ResultDto.buildSuccessData(pageInfo);
+    }
+
+    /**
+     * 获取历史单人检测结果
+     * @param singleId 单人检测信息表id
+     * @param pageNumber
+     * @param pageSize
+     * @param sortPropertyName
+     * @param sortRule
+     * @return
+     */
+    @GetMapping("getSingleRecord")
+    public ResultDto<?> getSingleRecord(@RequestParam("singleId") String singleId,
+                                        Integer pageNumber, Integer pageSize,
+                                        String sortPropertyName, String sortRule){
+        List<DetectionSingleRecord> singleRecordList = detectionService.getSingleRecord(singleId);
+        //排序
+        singleRecordList.sort(new SortComparator(sortPropertyName,"similarity"));
+        if (SORT_DESC.equalsIgnoreCase(sortRule)){
+            Collections.reverse(singleRecordList);
+        }
+        //分页
+        AnyviewPageInfo<DetectionSingleRecord> pageInfo = PageUtil.toPage(singleRecordList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
     }
 

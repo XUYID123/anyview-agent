@@ -1,12 +1,15 @@
 package com.anyview.exercise.service;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.entity.DetectionSingle;
+import com.anyview.entity.DetectionSingleRecord;
 import com.anyview.exercise.dto.DetectionResultDto;
 import org.dom4j.DocumentException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Future;
@@ -23,11 +26,26 @@ public interface DetectionService {
      * @param vId 作业表id
      * @param pId 题目id
      * @param sId 学生id
-     * @param subPath 检测报告的部分路径
+     * @param createId 检测操作者id
+     * @param date 检测时间
      * @return
      * @throws DocumentException
      */
-    Future<List<DetectionResultDto>> singleDetection(Long vId, Long pId, Long sId, String subPath) throws DocumentException;
+    Future<List<DetectionResultDto>> singleDetection(Long vId, Long pId, Long sId, Long createId, Date date) throws DocumentException;
+
+    /**
+     * 获取历史单人检测信息
+     * @param createId 检测操作者id
+     * @return
+     */
+    List<DetectionSingle> getSingle(Long createId);
+
+    /**
+     * 获取历史单人检测结果
+     * @param singleId
+     * @return
+     */
+    List<DetectionSingleRecord> getSingleRecord(String singleId);
 
     /**
      * 导入文件

@@ -18,11 +18,24 @@
         <result property="path" column="path"/>
     </resultMap>
 
-    <insert id="saveSingleRecord" parameterType="com.anyview.entity.DetectionSingleRecord">
-        INSERT INTO detection_single_record
-        (singleID, fileNameA, fileNameB, PName, similarity, count, avg, cluster, path)
-        VALUES(#{singleId},#{fileNameA},#{fileNameB},#{PName},#{similarity},#{count},#{avg},#{cluster},#{path})
+    <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+    <sql id="base_column">
+        ID, singleID, fileNameA, fileNameB, PName, similarity, count, avg, cluster, path
+    </sql>
+
+    <sql id="base_value_column">
+        #{id},#{singleId},#{fileNameA},#{fileNameB},#{pName},#{similarity},#{count},#{avg},#{cluster},#{path}
+    </sql>
+
+    <insert id="insert" parameterType="com.anyview.entity.DetectionSingleRecord">
+        INSERT INTO detection_single_record (<include refid="base_column"/>)
+        VALUES (<include refid="base_value_column"/>)
     </insert>
+
+    <delete id="deleteRecord" parameterType="java.lang.String">
+        DELETE FROM detection_single_record
+        WHERE singleID = #{singleId}
+    </delete>
 
     <select id="findBySingleId" resultMap="singleRecordResultMap">
         SELECT *

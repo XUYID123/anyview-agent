@@ -10,9 +10,7 @@ import java.util.List;
  * @Date 2021/5/10
  */
 
-public interface DetectionSingleDao extends BaseDao<Long, DetectionSingle> {
-
-    int saveSingle(DetectionSingle detectionSingle);
+public interface DetectionSingleDao extends BaseDao<String, DetectionSingle> {
 
     List<DetectionSingle> findByCreateId(@Param("createId") Long createId);
 }

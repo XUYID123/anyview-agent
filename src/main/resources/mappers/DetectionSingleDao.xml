@@ -17,11 +17,24 @@
         <result property="cluster" column="cluster"/>
     </resultMap>
 
-    <insert id="saveSingle" parameterType="com.anyview.entity.DetectionSingle">
-        INSERT INTO detection_single
-        (ID, createID, createTime, fileName, PName, similarity, count, avg, cluster)
-        VALUES(#{id},#{createId},#{createTime},#{fileName},#{pName},#{similarity},#{count},#{avg},#{cluster})
+    <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+    <sql id="base_column">
+        ID, createID, createTime, fileName, PName, similarity, count, avg, cluster
+    </sql>
+
+    <sql id="base_value_column">
+        #{id},#{createId},#{createTime},#{fileName},#{pName},#{similarity},#{count},#{avg},#{cluster}
+    </sql>
+
+    <insert id="insert" parameterType="com.anyview.entity.DetectionSingle">
+        INSERT INTO detection_single (<include refid="base_column"/>)
+        VALUES (<include refid="base_value_column"/>)
     </insert>
+
+    <delete id="delete" parameterType="java.lang.String">
+        DELETE FROM detection_single
+        WHERE ID = #{id}
+    </delete>
 
     <select id="findByCreateId" resultMap="singleResultMap">
         SELECT *

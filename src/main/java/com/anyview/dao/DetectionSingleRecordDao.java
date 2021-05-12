@@ -13,7 +13,7 @@ import java.util.List;
 
 public interface DetectionSingleRecordDao extends BaseDao<Long, DetectionSingleRecord> {
 
-    int saveSingleRecord(DetectionSingleRecord detectionSingleRecord);
+    Long deleteRecord(@Param("singleId") String singleId);
 
     List<DetectionSingleRecord> findBySingleId(@Param("singleId") String singleId);
 }

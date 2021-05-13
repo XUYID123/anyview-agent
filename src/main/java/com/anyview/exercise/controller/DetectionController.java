@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.OperateMessage;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.ResultDto;
+import com.anyview.entity.DetectionPair;
 import com.anyview.entity.DetectionSingle;
 import com.anyview.entity.DetectionSingleRecord;
 import com.anyview.exercise.dto.DetectionResultDto;
@@ -11,7 +12,6 @@ import com.anyview.exercise.service.DetectionService;
 import com.anyview.exercise.service.ExerciseService;
 import com.anyview.exercise.service.StudentService;
 import com.anyview.exercise.utils.PageUtil;
-import com.anyview.exercise.utils.SortComparator;
 import com.anyview.exercise.utils.SortUtil;
 import com.anyview.utils.JwtUtil;
 import org.dom4j.DocumentException;
@@ -21,8 +21,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -152,11 +150,9 @@ public class DetectionController {
     @PostMapping("/pairImport")
     public ResultDto<DetectionResultDto> pairDetectionImport(@RequestHeader("token") String token,
                                                              @RequestBody Map<String,String> map){
-        //创建检测报告的路径
-        String subPath = "DetectionResult"
-                +"/"+ JwtUtil.getCurrentUser(token).getId()
-                +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(new Date());
-        DetectionResultDto drDto = detectionService.pairDetectionImport(map, subPath);
+        Date date = new Date();
+        Long createId = JwtUtil.getCurrentUser(token).getId();
+        DetectionResultDto drDto = detectionService.pairDetectionImport(map, createId, date);
         return ResultDto.buildSuccessData(drDto);
     }
 
@@ -176,12 +172,42 @@ public class DetectionController {
                                                              @RequestParam("pId") Long pId,
                                                              @RequestParam("sId1") Long sId1,
                                                              @RequestParam("sId2") Long sId2) throws DocumentException {
-        //创建检测报告的路径
-        String subPath = "DetectionResult"
-                +"/"+ JwtUtil.getCurrentUser(token).getId()
-                +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(new Date());
-        DetectionResultDto drDto = detectionService.pairDetectionOnline(vId, pId, sId1, sId2, subPath);
+        Date date = new Date();
+        Long createId = JwtUtil.getCurrentUser(token).getId();
+        DetectionResultDto drDto = detectionService.pairDetectionOnline(vId, pId, sId1, sId2, createId, date);
         return ResultDto.buildSuccessData(drDto);
+    }
+
+    /**
+     * 获取历史两两检测结果
+     * @param token
+     * @param pageNumber
+     * @param pageSize
+     * @param sortPropertyName
+     * @param sortRule
+     * @return
+     */
+    @GetMapping("/getPair")
+    public ResultDto<?> getPair(@RequestHeader("token") String token,
+                                Integer pageNumber, Integer pageSize,
+                                String sortPropertyName, String sortRule){
+        List<DetectionPair> pairList = detectionService.getPair(JwtUtil.getCurrentUser(token).getId());
+        //排序
+        SortUtil.sortPairList(pairList, sortPropertyName, sortRule, "createTime");
+        //分页
+        AnyviewPageInfo<DetectionPair> pageInfo = PageUtil.toPage(pairList, pageNumber, pageSize);
+        return ResultDto.buildSuccessData(pageInfo);
+    }
+
+    /**
+     * 删除两两检测记录
+     * @param ids 两两检测结果表id
+     * @return
+     */
+    @GetMapping("/deletePair")
+    public ResultDto<?> deletePair(@RequestParam("Ids") Long[] ids){
+        Long result = detectionService.deletePair(ids);
+        return (result>0) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
 }

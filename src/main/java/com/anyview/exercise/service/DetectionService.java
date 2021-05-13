@@ -1,6 +1,7 @@
 package com.anyview.exercise.service;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.entity.DetectionPair;
 import com.anyview.entity.DetectionSingle;
 import com.anyview.entity.DetectionSingleRecord;
 import com.anyview.exercise.dto.DetectionResultDto;
@@ -65,10 +66,11 @@ public interface DetectionService {
     /**
      * 两两检测（上传检测）
      * @param map 包含待检测答案及相关信息的map
-     * @param subPath 检测报告的部分路径
+     * @param createId 检测操作者id
+     * @param date 检测时间
      * @return
      */
-    DetectionResultDto pairDetectionImport(Map<String, String> map, String subPath);
+    DetectionResultDto pairDetectionImport(Map<String, String> map, Long createId, Date date);
 
     /**
      * 两两检测（在线检测）
@@ -76,10 +78,25 @@ public interface DetectionService {
      * @param pId 题目id
      * @param sId1 学生1id
      * @param sId2 学生2id
-     * @param subPath 检测报告的部分路径
+     * @param createId 检测操作者id
+     * @param date 检测时间
      * @return
      * @throws DocumentException
      */
-    DetectionResultDto pairDetectionOnline(Long vId, Long pId, Long sId1, Long sId2, String subPath) throws DocumentException;
+    DetectionResultDto pairDetectionOnline(Long vId, Long pId, Long sId1, Long sId2, Long createId, Date date) throws DocumentException;
+
+    /**
+     * 获取历史两两检测结果
+     * @param createId 检测操作者id
+     * @return
+     */
+    List<DetectionPair> getPair(Long createId);
+
+    /**
+     * 删除两两检测记录
+     * @param ids
+     * @return
+     */
+    Long deletePair(Long[] ids);
 
 }

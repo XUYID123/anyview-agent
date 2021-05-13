@@ -9,7 +9,6 @@ import com.anyview.exercise.service.DetectionService;
 import com.anyview.exercise.service.ExerciseService;
 import com.anyview.exercise.service.QuestionService;
 import com.anyview.exercise.service.StudentService;
-import com.anyview.utils.JwtUtil;
 import com.anyview.utils.similarCalculations.AnyviewC;
 import com.anyview.utils.similarCalculations.GSTGeneral;
 import com.anyview.utils.similarCalculations.HtmlReport;
@@ -24,7 +23,6 @@ import org.springframework.scheduling.annotation.AsyncResult;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
 import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -114,7 +112,7 @@ public class DetectionServiceImpl implements DetectionService {
                 singleRecord.setAvg(drDto.getAvg());
                 singleRecord.setCluster(drDto.getCluster());
                 singleRecord.setPath(drDto.getPath());
-                detectionSingleRecordDao.saveSingleRecord(singleRecord);
+                detectionSingleRecordDao.insert(singleRecord);
             }
         }
         //保存本次检测信息
@@ -128,7 +126,7 @@ public class DetectionServiceImpl implements DetectionService {
         single.setCount(countSum/exList.size());
         single.setAvg(avgSum/exList.size());
         single.setCluster(clusterSum/exList.size());
-        detectionSingleDao.saveSingle(single);
+        detectionSingleDao.insert(single);
 
         return new AsyncResult<>(drDtoList);
     }
@@ -141,6 +139,16 @@ public class DetectionServiceImpl implements DetectionService {
     @Override
     public List<DetectionSingleRecord> getSingleRecord(String singleId) {
         return detectionSingleRecordDao.findBySingleId(singleId);
+    }
+
+    @Override
+    public Long[] deleteSingle(String[] singleIds) {
+        Long[] result = new Long[]{0L,0L};
+        for (String singleId : singleIds) {
+            result[0] += detectionSingleDao.delete(singleId);
+            result[1] += detectionSingleRecordDao.deleteRecord(singleId);
+        }
+        return result;
     }
 
     @Override

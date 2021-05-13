@@ -1,6 +1,7 @@
 package com.anyview.exercise.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.constants.OperateMessage;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.DetectionSingle;
@@ -17,7 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.xml.transform.Result;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
@@ -125,6 +125,17 @@ public class DetectionController {
         //分页
         AnyviewPageInfo<DetectionSingleRecord> pageInfo = PageUtil.toPage(singleRecordList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
+    }
+
+    /**
+     * 删除单人检测记录
+     * @param singIds 单人检测信息表id
+     * @return
+     */
+    @GetMapping("/deleteSingle")
+    public ResultDto<?> deleteSingle(@RequestParam("singleIds") String[] singIds){
+        Long[] result = detectionService.deleteSingle(singIds);
+        return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
     /**

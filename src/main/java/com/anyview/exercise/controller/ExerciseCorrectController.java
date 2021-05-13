@@ -392,7 +392,7 @@ public class ExerciseCorrectController {
         }
 
         if (Objects.isNull(sortPropertyName)) {
-            sortPropertyName = "ClassName";
+            sortPropertyName = "className";
             sortRule = "ASC";
         }
         paramMap.put("sortPropertyName",sortPropertyName);

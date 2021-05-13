@@ -12,6 +12,7 @@ import com.anyview.exercise.service.ExerciseService;
 import com.anyview.exercise.service.StudentService;
 import com.anyview.exercise.utils.PageUtil;
 import com.anyview.exercise.utils.SortComparator;
+import com.anyview.exercise.utils.SortUtil;
 import com.anyview.utils.JwtUtil;
 import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,10 +71,7 @@ public class DetectionController {
         Future<List<DetectionResultDto>> singleAsyncResult = detectionService.singleDetection(vId, pId, sId, createId, date);
         List<DetectionResultDto> drDtoList = singleAsyncResult.get();
         //排序
-        drDtoList.sort(new SortComparator(sortPropertyName,"similarity"));
-        if (SORT_DESC.equalsIgnoreCase(sortRule)){
-            Collections.reverse(drDtoList);
-        }
+        SortUtil.sortListDetectionResultDto(drDtoList, sortPropertyName, sortRule, "similarity");
         //分页
         AnyviewPageInfo<DetectionResultDto> pageInfo = PageUtil.toPage(drDtoList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
@@ -94,10 +92,7 @@ public class DetectionController {
                                   String sortPropertyName, String sortRule){
         List<DetectionSingle> singleList = detectionService.getSingle(JwtUtil.getCurrentUser(token).getId());
         //排序
-        singleList.sort(new SortComparator(sortPropertyName,"similarity"));
-        if (SORT_DESC.equalsIgnoreCase(sortRule)){
-            Collections.reverse(singleList);
-        }
+        SortUtil.sortSingleList(singleList, sortPropertyName, sortRule, "createTime");
         //分页
         AnyviewPageInfo<DetectionSingle> pageInfo = PageUtil.toPage(singleList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
@@ -118,10 +113,7 @@ public class DetectionController {
                                         String sortPropertyName, String sortRule){
         List<DetectionSingleRecord> singleRecordList = detectionService.getSingleRecord(singleId);
         //排序
-        singleRecordList.sort(new SortComparator(sortPropertyName,"similarity"));
-        if (SORT_DESC.equalsIgnoreCase(sortRule)){
-            Collections.reverse(singleRecordList);
-        }
+        SortUtil.sortSingleRecordList(singleRecordList, sortPropertyName, sortRule, "similarity");
         //分页
         AnyviewPageInfo<DetectionSingleRecord> pageInfo = PageUtil.toPage(singleRecordList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);

@@ -160,7 +160,8 @@
 			<!-- 学生信息 -->
 			<when test="sortPropertyName == 'className'">className</when>
 			<when test="sortPropertyName == 'username'">username</when>
-			<when test="sortPropertyName == 'name'">name</when>
+			<when test="sortPropertyName == 'name'">studentName</when>
+			<when test="sortPropertyName == 'sex'">studentSex</when>
 			<!-- 题目信息 -->
 			<when test="sortPropertyName == 'VPName'">VPName</when>
 			<when test="sortPropertyName == 'subject'">problem.PMemo</when>
@@ -190,8 +191,8 @@
 	</sql>
 
 	<update id="update">
-        update exercisetable set <include refid="set_column"/> where EID = #{eid}
-    </update>
+		update exercisetable set <include refid="set_column"/> where EID = #{eid}
+	</update>
 
 	<select id="find" resultMap="exerciseResultMap">
 		SELECT *
@@ -261,35 +262,35 @@
 		GROUP BY et.EID
 	</select>
 
-   <!--关联studenttable，class_studenttable，classtable-->
+	<!--关联studenttable，class_studenttable，classtable-->
 	<select id="findByVPC" resultMap="exerciseResultMap">
-		SELECT  et.*,
-		st.SName,
-		st.Ssex,
-		st.Sno,  <!-- 学号 -->
-		ct.Cname
-		FROM exercisetable AS et
-		LEFT JOIN studenttable AS st ON st.SID = et.SID
-		LEFT JOIN classtable AS ct ON ct.CID = et.CID
-		WHERE et.Enabled = 1 AND st.Enabled = 1
-		AND et.VID = #{vId}
-		AND et.PID = #{pId}
-		AND et.CID IN
+		SELECT  exercise.*,
+		student.SName AS studentName,
+		student.Ssex AS studentSex,
+		student.Sno AS username,  <!-- 学号 -->
+		class.Cname AS className
+		FROM exercisetable AS exercise
+		LEFT JOIN studenttable AS student ON student.SID = exercise.SID
+		LEFT JOIN classtable AS class ON class.CID = exercise.CID
+		WHERE exercise.Enabled = 1 AND student.Enabled = 1
+		AND exercise.VID = #{vId}
+		AND exercise.PID = #{pId}
+		AND exercise.CID IN
 		<foreach item="cId" index="index" collection="cIds" open="("
 				 separator="," close=")">
 			#{cId}
 		</foreach>
 		<if test="search != null and search != ''">
 			AND (
-			ct.Cname LIKE CONCAT("%"+#{search}+"%")
-			OR st.Sno LIKE CONCAT("%"+#{search}+"%")
-			OR st.Sname LIKE CONCAT("%"+#{search}+"%")
+			class.Cname LIKE CONCAT("%"+#{search}+"%")
+			OR student.Sno LIKE CONCAT("%"+#{search}+"%")
+			OR student.Sname LIKE CONCAT("%"+#{search}+"%")
 			)
 		</if>
 		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
 	</select>
 
-    <select id="countExercisesByQuestionIdOrBankId" resultType="java.lang.Integer">
+	<select id="countExercisesByQuestionIdOrBankId" resultType="java.lang.Integer">
 		SELECT
 		COUNT(*)
 		FROM exercisetable AS et

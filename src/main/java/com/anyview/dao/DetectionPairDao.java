@@ -1,0 +1,16 @@
+package com.anyview.dao;
+
+import com.anyview.entity.DetectionPair;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+/**
+ * @Author hwy
+ * @Date 2021/5/12
+ */
+
+public interface DetectionPairDao extends BaseDao<Long, DetectionPair> {
+
+    List<DetectionPair> findByCreateId(@Param("createId") Long createId);
+}

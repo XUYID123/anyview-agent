@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.DetectionPairDao">
+
+    <resultMap id="pairResultMap" type="com.anyview.entity.DetectionPair">
+        <id property="id" column="ID"/>
+        <result property="createId" column="createID"/>
+        <result property="createTime" column="createTime"/>
+        <result property="fileNameA" column="fileNameA"/>
+        <result property="fileNameB" column="fileNameB"/>
+        <result property="pName" column="PName"/>
+        <result property="similarity" column="similarity"/>
+        <result property="count" column="count"/>
+        <result property="avg" column="avg"/>
+        <result property="cluster" column="cluster"/>
+        <result property="path" column="path"/>
+    </resultMap>
+
+    <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+    <sql id="base_column">
+        ID, createID, createTime, fileNameA, fileNameB, PName, similarity, count, avg, cluster, path
+    </sql>
+
+    <sql id="base_value_column">
+        #{id},#{createId},#{createTime},#{fileNameA},#{fileNameB},#{pName},#{similarity},#{count},#{avg},#{cluster},#{path}
+    </sql>
+
+    <insert id="insert" parameterType="com.anyview.entity.DetectionPair">
+        INSERT INTO detection_pair (<include refid="base_column"/>)
+        VALUES (<include refid="base_value_column"/>)
+    </insert>
+
+    <delete id="delete" parameterType="java.lang.Long">
+        DELETE FROM detection_pair
+        WHERE ID = #{id}
+    </delete>
+
+    <select id="findByCreateId" resultMap="pairResultMap">
+        SELECT *
+        FROM detection_pair
+        WHERE createID = #{createId}
+    </select>
+
+</mapper>

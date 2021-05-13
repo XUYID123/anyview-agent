@@ -42,10 +42,16 @@ public interface DetectionService {
 
     /**
      * 获取历史单人检测结果
-     * @param singleId
+     * @param singleId 单人检测信息表id
      * @return
      */
     List<DetectionSingleRecord> getSingleRecord(String singleId);
+
+    /**
+     * 删除单人检测记录
+     * @param singleIds 单人检测记录表id数组
+     */
+    Long[] deleteSingle(String[] singleIds);
 
     /**
      * 导入文件

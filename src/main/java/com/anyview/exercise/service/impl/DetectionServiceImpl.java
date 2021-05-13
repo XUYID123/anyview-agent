@@ -1,6 +1,7 @@
 package com.anyview.exercise.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.dao.DetectionPairDao;
 import com.anyview.dao.DetectionSingleDao;
 import com.anyview.dao.DetectionSingleRecordDao;
 import com.anyview.entity.*;
@@ -46,6 +47,8 @@ public class DetectionServiceImpl implements DetectionService {
     DetectionSingleDao detectionSingleDao;
     @Autowired
     DetectionSingleRecordDao detectionSingleRecordDao;
+    @Autowired
+    DetectionPairDao detectionPairDao;
 
     private static String SERVER_PATH = "/var/my_anyview1/detection-file/";
     private static String REQUEST_PATH = "/detection-file/";
@@ -177,12 +180,13 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public DetectionResultDto pairDetectionImport(Map<String, String> map, String subPath) {
+    public DetectionResultDto pairDetectionImport(Map<String, String> map, Long createId, Date date) {
         DetectionResult dr;
         String file1name = map.get("name1");
         String file2name = map.get("name2");
         String answer1 = map.get("content1");
         String answer2 = map.get("content2");
+        String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date);
         File output=new File(SERVER_PATH + subPath);
         output.mkdirs();
 
@@ -208,11 +212,25 @@ public class DetectionServiceImpl implements DetectionService {
         DetectionResultDto drDto = new DetectionResultDto();
         BeanUtils.copyProperties(dr, drDto);
         drDto.setPath(REQUEST_PATH + subPath + "/detection"+0+"/index.html");
+
+        //保存本次检测结果
+        DetectionPair pair = new DetectionPair();
+        pair.setCreateId(createId);
+        pair.setCreateTime(date);
+        pair.setFileNameA(file1name);
+        pair.setFileNameB(file2name);
+        pair.setSimilarity(drDto.getSimilarity());
+        pair.setCount(drDto.getCount());
+        pair.setAvg(drDto.getAvg());
+        pair.setCluster(drDto.getCluster());
+        pair.setPath(drDto.getPath());
+        detectionPairDao.insert(pair);
+
         return drDto;
     }
 
     @Override
-    public DetectionResultDto pairDetectionOnline(Long vId, Long pId, Long sId1, Long sId2, String subPath) throws DocumentException {
+    public DetectionResultDto pairDetectionOnline(Long vId, Long pId, Long sId1, Long sId2, Long createId, Date date) throws DocumentException {
         DetectionResult dr;
         Student stu1 = studentService.simpleFind(sId1);
         Student stu2 = studentService.simpleFind(sId2);
@@ -220,6 +238,7 @@ public class DetectionServiceImpl implements DetectionService {
         String file2name = stu2.getUsername()+"_"+stu2.getName();
         String answer1 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, sId1).getContent()).getRootElement().getText();
         String answer2 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, sId2).getContent()).getRootElement().getText();
+        String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date);
         File output=new File(SERVER_PATH + subPath);
         output.mkdirs();
 
@@ -245,6 +264,35 @@ public class DetectionServiceImpl implements DetectionService {
         DetectionResultDto drDto = new DetectionResultDto();
         BeanUtils.copyProperties(dr, drDto);
         drDto.setPath(REQUEST_PATH + subPath + "/detection"+0+"/index.html");
+
+        //保存本次检测结果
+        DetectionPair pair = new DetectionPair();
+        pair.setCreateId(createId);
+        pair.setCreateTime(date);
+        pair.setFileNameA(file1name);
+        pair.setFileNameB(file2name);
+        pair.setPName(questionService.getById(pId).getName());
+        pair.setSimilarity(drDto.getSimilarity());
+        pair.setCount(drDto.getCount());
+        pair.setAvg(drDto.getAvg());
+        pair.setCluster(drDto.getCluster());
+        pair.setPath(drDto.getPath());
+        detectionPairDao.insert(pair);
+
         return drDto;
+    }
+
+    @Override
+    public List<DetectionPair> getPair(Long createId) {
+        return detectionPairDao.findByCreateId(createId);
+    }
+
+    @Override
+    public Long deletePair(Long[] ids) {
+        Long result = 0L;
+        for (Long id : ids) {
+            result += detectionPairDao.delete(id);
+        }
+        return result;
     }
 }

@@ -158,10 +158,10 @@
 			<when test="sortPropertyName == 'cmpErrorCount'">exercise.CmpErrorCount</when>
 			<when test="sortPropertyName == 'runRightCount'">exercise.RunRightCount</when>
 			<!-- 学生信息 -->
-			<when test="sortPropertyName == 'className'">className</when>
-			<when test="sortPropertyName == 'username'">username</when>
-			<when test="sortPropertyName == 'name'">studentName</when>
-			<when test="sortPropertyName == 'sex'">studentSex</when>
+			<when test="sortPropertyName == 'className'">Cname</when>
+			<when test="sortPropertyName == 'username'">Sno</when>
+			<when test="sortPropertyName == 'name'">Sname</when>
+			<when test="sortPropertyName == 'sex'">Ssex</when>
 			<!-- 题目信息 -->
 			<when test="sortPropertyName == 'VPName'">VPName</when>
 			<when test="sortPropertyName == 'subject'">problem.PMemo</when>
@@ -265,10 +265,10 @@
 	<!--关联studenttable，class_studenttable，classtable-->
 	<select id="findByVPC" resultMap="exerciseResultMap">
 		SELECT  exercise.*,
-		student.SName AS studentName,
-		student.Ssex AS studentSex,
-		student.Sno AS username,  <!-- 学号 -->
-		class.Cname AS className
+		student.SName,
+		student.Ssex,
+		student.Sno,  <!-- 学号 -->
+		class.Cname
 		FROM exercisetable AS exercise
 		LEFT JOIN studenttable AS student ON student.SID = exercise.SID
 		LEFT JOIN classtable AS class ON class.CID = exercise.CID

@@ -5,7 +5,6 @@ import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.School;
 import com.anyview.exercise.service.SchoolService;
-import com.anyview.exercise.utils.SortComparator;
 import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;

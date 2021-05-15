@@ -959,11 +959,11 @@ public class ExerciseCorrectController {
             accumTimeList.add(atPro);
         }
         // 按名称排序
-        cmpRightList.sort(new SortComparator("name","name"));
-        cmpErrorList.sort(new SortComparator("name","name"));
-        runRightList.sort(new SortComparator("name","name"));
-        runErrorList.sort(new SortComparator("name","name"));
-        accumTimeList.sort(new SortComparator("name","name"));
+        cmpRightList.sort(new SortComparator(VisualDto.class, "name","asc","name"));
+        cmpErrorList.sort(new SortComparator(VisualDto.class, "name","asc","name"));
+        runRightList.sort(new SortComparator(VisualDto.class, "name","asc","name"));
+        runErrorList.sort(new SortComparator(VisualDto.class, "name","asc","name"));
+        accumTimeList.sort(new SortComparator(VisualDto.class, "name","asc","name"));
         resMap.put("cmpRightList",cmpRightList);
         resMap.put("comErrorList",cmpErrorList);
         resMap.put("runRightList",runRightList);

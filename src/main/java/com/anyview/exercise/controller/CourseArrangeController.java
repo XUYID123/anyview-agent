@@ -77,7 +77,7 @@ public class CourseArrangeController {
             course.setName(courseArrange.getCourseName());
             courses.add(course);
         });
-        courses.sort(new SortComparator("name","name"));
+        courses.sort(new SortComparator(CourseArrange.class,"name","asc","name"));
         return ResultDto.buildSuccessData(courses);
     }
 

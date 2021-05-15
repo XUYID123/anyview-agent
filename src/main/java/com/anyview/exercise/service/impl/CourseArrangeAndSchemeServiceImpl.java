@@ -9,7 +9,6 @@ import com.anyview.entity.Scheme;
 import com.anyview.exercise.service.CourseArrangeAndSchemeService;
 import com.anyview.exercise.utils.ExerciseHelper;
 import com.anyview.exercise.utils.PageUtil;
-import com.anyview.exercise.utils.SortComparator;
 import com.anyview.exercise.utils.SortUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.AnyviewSystemUtil;

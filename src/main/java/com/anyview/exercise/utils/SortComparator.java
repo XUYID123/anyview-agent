@@ -1,75 +1,226 @@
 package com.anyview.exercise.utils;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
+import lombok.extern.slf4j.Slf4j;
+
+import java.lang.reflect.Field;
 import java.text.Collator;
 import java.util.Comparator;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
- * @Author xql
- * @description 做题数据排序的Comparator
+ * 做题数据排序的Comparator
+ *      （1）指定属性名排序
+ *      （2）已有类型：见下方枚举类Type
+ *      （2）如果没有对应类型，自行
+ *          a、在枚举类里添加
+ *          b、在compare(Object v1, Object v2, String fieldType)里添加判断
+ *
+ * @author xql
+ * @date 2021.5.15
  */
+@Slf4j
 public class SortComparator implements Comparator<Object> {
 
-    private String sortPropertyName;
-    // 中文比较
-    Collator collator = Collator.getInstance(Locale.SIMPLIFIED_CHINESE);
+    /**
+     * 根据sortPropertyName获取的需要排序的属性
+     */
+    private Field field;
 
-    private String defaultPropertyName;
+    /**
+     * 是否降序
+     */
+    private boolean desc;
+
+
+    /**
+     * 中文比较
+     */
+    private static Collator collator = Collator.getInstance(Locale.SIMPLIFIED_CHINESE);
+
+    /**
+     * 属性类型的枚举
+     */
+    private enum Type {
+
+        // 字符串
+        STRING("class " + String.class.getName()),
+
+        // int
+        INT("class " + int.class.getName()),
+
+        // Integer
+        INTEGER("class " + Integer.class.getName()),
+
+        // long
+        LONG("class " + long.class.getName()),
+
+        // Long
+        LONG_BIG("class " + Long.class.getName()),
+
+        // float
+        FLOAT("class " + float.class.getName()),
+
+        // Float
+        FLOAT_BIG("class " + Float.class.getName()),
+
+        // double
+        DOUBLE("class " + double.class.getName()),
+
+        // Double
+        DOUBLE_BIG("class " + Double.class.getName());
+
+        private final String value;
+
+        Type(String value) {
+            this.value = value;
+        }
+
+        String getValue() {
+            return this.value;
+        }
+
+    }
+
 
     @Override
     public int compare(Object o1, Object o2) {
-        Method method;
-        // 首字母大写
-        if (sortPropertyName == null || sortPropertyName.equals("")) {
-            sortPropertyName = defaultPropertyName;
-        }
-        sortPropertyName = sortPropertyName.substring(0, 1).toUpperCase() + sortPropertyName.substring(1);
+
+        int result = 0;
+
+        // 暴力反射
+        field.setAccessible(true);
+
         try {
-            // 拿到对应方法
-            method = o1.getClass().getMethod("get" + sortPropertyName);
-            Object v1 = method.invoke(o1);
-            Object v2 = method.invoke(o2);
-            // 判空
-            if (null == v1 && null == v2) return 0;
-            if (null == v1) return -1;
-            if (null == v2) return 1;
-            // 数字比较
-            if (v1 instanceof Long) return Long.compare((long) v1, (long) v2);
-            if (v1 instanceof Integer) return Integer.compare((int) v1, (int) v2);
-            if (v1 instanceof Float) return Float.compare((float) v1, (float) v2);
-            String s1 = v1.toString();
-            String s2 = v2.toString();
-            // xx/xx形式
-            if (s1.contains("/")) {
-                int index1 = s1.indexOf("/");
-                String sf1 = s1.substring(0, index1);
-                String se1 = s1.substring(index1 +1);
-                int index2 = s2.indexOf("/");
-                String sf2 = s2.substring(0, index2);
-                String se2 = s2.substring(index2 +1);
-                try {
-                    int a1 = Integer.parseInt(sf1);
-                    int b1 = Integer.parseInt(se1);
-                    int a2 = Integer.parseInt(sf2);
-                    int b2 = Integer.parseInt(se2);
-                    if (a1 == a2) return b1 - b2;
-                    return a1 - a2;
-                } catch (Exception e) {
-                    return collator.compare(s1, s2);
-                }
+
+            Object v1 = field.get(o1);
+
+            Object v2 = field.get(o2);
+
+            // 判空，默认null比其他值小
+            if (Objects.isNull(v1) && Objects.nonNull(v2)) {
+
+                result = desc ? 1 : -1;
+
+            } else if (Objects.isNull(v2) && Objects.nonNull(v1)) {
+
+                result = desc ? -1 : 1;
+
+            } else if (Objects.nonNull(v1)) {
+
+                String fieldType = field.getGenericType().toString();
+
+                result = compare(v1, v2, fieldType);
+
             }
-            // 其他形式均字符比较
-            return collator.compare(s1, s2);
-        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
-            e.printStackTrace();
+
+            field.setAccessible(false);
+
+        } catch (IllegalAccessException e) {
+
+            log.error(e.getMessage());
+
         }
-        return 0;
+
+        return result;
+
     }
 
-    public SortComparator(String sortPropertyName, String defaultPropertyName) {
-        this.sortPropertyName = sortPropertyName;
-        this.defaultPropertyName = defaultPropertyName;
+    /**
+     * 构造器
+     * @param cla 需要排序的类
+     * @param sortPropertyName 排序名，忽略大小写，最好跟属性名完全一致
+     * @param sortRule 排序规则
+     * @param defaultPropertyName 默认排序名，当排序名为空时使用
+     * @param <T> 泛形
+     */
+    public <T> SortComparator(Class<T> cla,
+                              String sortPropertyName,
+                              String sortRule,
+                              String defaultPropertyName)
+    {
+
+        // 指定默认属性
+        if (Objects.isNull(sortPropertyName) || sortPropertyName.length() == 0) {
+
+            sortPropertyName = defaultPropertyName;
+
+        }
+
+        Field[] fields = cla.getDeclaredFields();
+
+        // 属性配对
+        for (Field field : fields) {
+
+            String fieldName = field.getName();
+
+            if (fieldName.equalsIgnoreCase(sortPropertyName)) {
+
+                this.field = field;
+                break;
+
+            }
+
+        }
+
+        this.desc = "desc".equalsIgnoreCase(sortRule);
     }
+
+
+    /**
+     * 根据属性名对比v1，v2
+     * @param v1 值1
+     * @param v2 值2
+     * @param fieldType 属性名
+     * @return 比较结果
+     */
+    private int compare(Object v1, Object v2, String fieldType) {
+
+        int result;
+
+        if (Type.STRING.getValue().equals(fieldType)) {
+
+            result = collator.compare(v1, v2);
+
+        } else if (Type.INT.getValue().equals(fieldType)) {
+
+            result = (int) v1 - (int) v2;
+
+        } else if (Type.INTEGER.getValue().equals(fieldType)) {
+
+            result = Integer.compare((Integer) v1, (Integer) v2);
+
+        } else if (Type.LONG.getValue().equals(fieldType)) {
+
+            result = Long.compare((long) v1, (long) v2);
+
+        } else if (Type.LONG_BIG.getValue().equals(fieldType)) {
+
+            result = Long.compare((Long) v1, (Long) v2);
+
+        } else if (Type.FLOAT.getValue().equals(fieldType)) {
+
+            result = Float.compare((float) v1, (float) v2);
+
+        } else if (Type.FLOAT_BIG.getValue().equals(fieldType)) {
+
+            result = Float.compare((Float) v1, (Float) v2);
+
+        } else if (Type.DOUBLE.getValue().equals(fieldType)) {
+
+            result = Double.compare((double) v1, (double) v2);
+
+        } else if (Type.DOUBLE_BIG.getValue().equals(fieldType)) {
+
+            result = Double.compare((Double) v1, (Double) v2);
+
+        } else {
+
+            result = 0;
+
+        }
+
+        return desc ? -result : result;
+    }
+
 }

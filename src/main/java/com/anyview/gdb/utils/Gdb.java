@@ -178,7 +178,7 @@ public class Gdb {
         if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1)) changeBp("add");
 
         //开始运行
-        writer.write("r\n");
+        writer.write("run\n");
         writer.flush();
         gdbReader.flush(data);
 
@@ -499,8 +499,9 @@ public class Gdb {
         s = new StringBuilder();
         data.setLineNum(lineNum);
     }*/
+
     private void setLineNum() throws IOException {
-        if (!data.isEnd()) {
+        if (!data.isEnd() && !data.isNeedInput()) {
             List<String> bts = getBackTrace(false);
             if (bts.size() > 0) {
                 String line = bts.get(0);
@@ -540,7 +541,7 @@ public class Gdb {
             fileName = "Dx.cpp";
             function = "main";
         }
-
+        System.out.println("redirect " + function + " " + fileName);
 
         //获取学生入口函数名
         if (funcName.equals("") && status.contains("Debug") && fileName.equals(stuFileName)) {
@@ -614,12 +615,11 @@ public class Gdb {
             return;
         }
 
-        System.out.println("redirect " + function + " " + fileName + " " + data.isEnd());
         //停在非学生文件
         if (!fileName.equals(stuFileName) && !data.isEnd()) {
             String mainFileName = "Dx.cpp";
 
-            //停在主文件
+            //停在主文件 && !function.contains("visit")
             if (fileName.equals(mainFileName)) {
                 assert !funcName.equals("");
                 if (status.equals("Debug")) {
@@ -628,7 +628,7 @@ public class Gdb {
                     gdbReader.read(data);
                 }
 
-                writer.write("c\n");
+                writer.write("continue\n");
                 writer.flush();
                 gdbReader.flush(data);
                 if (data.isEnd()) return;
@@ -647,7 +647,7 @@ public class Gdb {
                         //System.out.println("======= line num =======");
                         //System.out.println(lastLineNum + " " + newLineNum + " " + newLineNum.equals(lastLineNum));
                         if (newLineNum.equals(lastLineNum) && !data.isEnd()) {
-                            writer.write("n\n");
+                            writer.write("next\n");
                             writer.flush();
                             gdbReader.flush(data);
                         }
@@ -669,7 +669,7 @@ public class Gdb {
                             gdbReader.read(data);
                         }
 
-                        writer.write("c\n");
+                        writer.write("continue\n");
                         writer.flush();
                         gdbReader.flush(data);
                         if (data.isEnd()) {
@@ -679,13 +679,13 @@ public class Gdb {
                     if (status.contains("Repeat")) {
                         switch (status) {
                             case "RepeatRun":
-                                writer.write("c\n");
+                                writer.write("continue\n");
                                 writer.flush();
                                 gdbReader.flush(data);
                                 break;
                             case "RepeatRunSingle":
                                 if (order < errorOrder && data.getOutput().isEmpty()) {
-                                    writer.write("c\n");
+                                    writer.write("continue\n");
                                     writer.flush();
                                     gdbReader.flush(data);
                                 }
@@ -701,7 +701,7 @@ public class Gdb {
                                             gdbReader.read(data);
                                         }
                                     }
-                                    writer.write("c\n");
+                                    writer.write("continue\n");
                                     writer.flush();
                                     gdbReader.flush(data);
                                 }

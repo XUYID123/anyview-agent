@@ -356,6 +356,7 @@ public class AnalLocal {
                 writer.flush();
                 String value = gdbReader.read(data);
                 int size = Integer.parseInt(value.substring(value.indexOf("=") + 2).trim());
+                if (size < 0) size = 0;
                 List<Variate> arr = new ArrayList<>(size);
                 for (int i = 0; i < size; i++) {
                     Variate elem = new Variate();

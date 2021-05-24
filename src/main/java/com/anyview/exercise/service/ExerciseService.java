@@ -102,4 +102,13 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
      * @return
      */
     List<Exercise> getExListByPId(Long pId);
+
+    /**
+     * 获取一道题的一个班级学生的答案
+     * @param cId 班级id
+     * @param vId 作业表id
+     * @param pId 题目id
+     * @return
+     */
+    List<Exercise> getExListByCVP(Long cId, Long vId, Long pId);
 }

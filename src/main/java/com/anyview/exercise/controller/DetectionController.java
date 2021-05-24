@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.OperateMessage;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.ResultDto;
+import com.anyview.entity.BatchDetectionResult;
 import com.anyview.entity.DetectionPair;
 import com.anyview.entity.DetectionSingle;
 import com.anyview.entity.DetectionSingleRecord;
@@ -21,9 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
@@ -43,7 +42,6 @@ public class DetectionController {
     @Autowired
     DetectionService detectionService;
 
-    private static String SORT_DESC = "desc";
     private static String UPLOAD_PATH = "/var/my_anyview1/detection-file/";
 
     /**
@@ -68,11 +66,7 @@ public class DetectionController {
         Long createId = JwtUtil.getCurrentUser(token).getId();
         Future<List<DetectionResultDto>> singleAsyncResult = detectionService.singleDetection(vId, pId, sId, createId, date);
         List<DetectionResultDto> drDtoList = singleAsyncResult.get();
-        //排序
-        SortUtil.sortListDetectionResultDto(drDtoList, sortPropertyName, sortRule, "similarity");
-        //分页
-        AnyviewPageInfo<DetectionResultDto> pageInfo = PageUtil.toPage(drDtoList, pageNumber, pageSize);
-        return ResultDto.buildSuccessData(pageInfo);
+        return ResultDto.buildSuccessData(drDtoList);
     }
 
     /**
@@ -208,6 +202,45 @@ public class DetectionController {
     public ResultDto<?> deletePair(@RequestParam("Ids") Long[] ids){
         Long result = detectionService.deletePair(ids);
         return (result>0) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    }
+
+    /**
+     * 批量检测（上传检测）
+     * @param token
+     * @param multipartFiles 上传的文件
+     * @return
+     * @throws IOException
+     * @throws ExecutionException
+     * @throws InterruptedException
+     */
+    @PostMapping("/batchImport")
+    public ResultDto<List<BatchDetectionResult>> batchDetectionImport(@RequestHeader("token") String token,
+                                                                      @RequestParam("file") MultipartFile[] multipartFiles) throws IOException, ExecutionException, InterruptedException {
+        Date date = new Date();
+        Long createId = JwtUtil.getCurrentUser(token).getId();
+        Future<List<BatchDetectionResult>> batchAsyncResult = detectionService.batchDetectionImport(multipartFiles, createId, date);
+        List<BatchDetectionResult> batchDetectionResults = batchAsyncResult.get();
+        return ResultDto.buildSuccessData(batchDetectionResults);
+    }
+
+    /**
+     * 批量检测（在线检测）
+     * @param token
+     * @param cIds 班级id
+     * @param courseId 课程id
+     * @param vId 作业表id
+     * @return
+     */
+    @GetMapping("/batchOnline")
+    public ResultDto<?> batchDetectionOnline(@RequestHeader("token") String token,
+                                             @RequestParam("cIds") Long[] cIds,
+                                             @RequestParam("courseId") Long courseId,
+                                             @RequestParam("vId") Long vId) throws ExecutionException, InterruptedException, DocumentException {
+        Date date = new Date();
+        Long createId = JwtUtil.getCurrentUser(token).getId();
+        Future<List<DetectionResultDto>> batchAsyncResult = detectionService.batchDetectionOnline(cIds, courseId, vId, createId, date);
+        List<DetectionResultDto> drDtoList = batchAsyncResult.get();
+        return ResultDto.buildSuccessData(drDtoList);
     }
 
 }

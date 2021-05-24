@@ -1,6 +1,7 @@
 package com.anyview.exercise.service;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.entity.BatchDetectionResult;
 import com.anyview.entity.DetectionPair;
 import com.anyview.entity.DetectionSingle;
 import com.anyview.entity.DetectionSingleRecord;
@@ -98,5 +99,26 @@ public interface DetectionService {
      * @return
      */
     Long deletePair(Long[] ids);
+
+    /**
+     * 批量检测（上传检测）
+     * @param multipartFiles 上传的文件
+     * @param createId 检测操作者id
+     * @param date 检测时间
+     * @return
+     * @throws IOException
+     */
+    Future<List<BatchDetectionResult>> batchDetectionImport(MultipartFile[] multipartFiles, Long createId, Date date) throws IOException;
+
+    /**
+     * 批量检测（在线检测）
+     * @param cIds 班级id
+     * @param courseId 课程id
+     * @param vId 作业表id
+     * @param createId 检测操作者id
+     * @param date 检测时间
+     * @return
+     */
+    Future<List<DetectionResultDto>> batchDetectionOnline(Long[] cIds, Long courseId, Long vId, Long createId, Date date) throws DocumentException;
 
 }

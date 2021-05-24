@@ -1,15 +1,12 @@
 package com.anyview.exercise.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
-import com.anyview.dao.DetectionPairDao;
-import com.anyview.dao.DetectionSingleDao;
-import com.anyview.dao.DetectionSingleRecordDao;
+import com.anyview.constants.DetectionEnum;
+import com.anyview.dao.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.DetectionResultDto;
-import com.anyview.exercise.service.DetectionService;
-import com.anyview.exercise.service.ExerciseService;
-import com.anyview.exercise.service.QuestionService;
-import com.anyview.exercise.service.StudentService;
+import com.anyview.exercise.service.*;
+import com.anyview.exercise.utils.BatchDetection;
 import com.anyview.utils.similarCalculations.AnyviewC;
 import com.anyview.utils.similarCalculations.GSTGeneral;
 import com.anyview.utils.similarCalculations.HtmlReport;
@@ -23,6 +20,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.AsyncResult;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.commons.CommonsMultipartFile;
 
 import java.io.*;
 import java.text.SimpleDateFormat;
@@ -44,11 +42,21 @@ public class DetectionServiceImpl implements DetectionService {
     @Autowired
     QuestionService questionService;
     @Autowired
+    SchemeService schemeService;
+    @Autowired
+    SchemeContentTableService schemeContentTableService;
+    @Autowired
+    CourseArrangeDao courseArrangeDao;
+    @Autowired
     DetectionSingleDao detectionSingleDao;
     @Autowired
     DetectionSingleRecordDao detectionSingleRecordDao;
     @Autowired
     DetectionPairDao detectionPairDao;
+    @Autowired
+    DetectionBatchDao detectionBatchDao;
+    @Autowired
+    DetectionBatchRecordDao detectionBatchRecordDao;
 
     private static String SERVER_PATH = "/var/my_anyview1/detection-file/";
     private static String REQUEST_PATH = "/detection-file/";
@@ -294,5 +302,206 @@ public class DetectionServiceImpl implements DetectionService {
             result += detectionPairDao.delete(id);
         }
         return result;
+    }
+
+    @Override
+    @Async
+    public Future<List<BatchDetectionResult>> batchDetectionImport(MultipartFile[] multipartFiles,Long createId, Date date) throws IOException {
+        //保存本次检测信息
+        String batchId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
+        DetectionBatch batch = new DetectionBatch();
+        batch.setId(batchId);
+        batch.setType(DetectionEnum.BatchTypeEnum.batchImport.getValue());
+        batch.setCreateId(createId);
+        batch.setCreateTime(date);
+        detectionBatchDao.insert(batch);
+
+        //获取文件的上一级目录名称
+        List<Map<String,Object>> mapList = new ArrayList<>();
+        for (MultipartFile file : multipartFiles) {
+            if (file instanceof CommonsMultipartFile){
+                Map<String,Object> map = new HashMap<>();
+                CommonsMultipartFile f = (CommonsMultipartFile) file;
+                String name = f.getFileItem().getName();
+                String[] split = name.split("/");
+                String folderName = split[split.length-2];
+                map.put("folder",folderName);
+                map.put("file",file);
+                mapList.add(map);
+            }
+        }
+        //set收集所有出现过的文件夹名（去重）
+        Set<Object> folderSet = new HashSet<>();
+        for (Map<String, Object> tmp : mapList) {
+            folderSet.add(tmp.get("folder"));
+        }
+        //遍历set，根据文件夹名对文件进行归类
+        Map<String,Object> resultMap = new HashMap<>();
+        Iterator<Object> it0 = folderSet.iterator();
+        while (it0.hasNext()){
+            String sortFolder = (String) it0.next();
+            List<Map<String, Object>> sortList = new ArrayList<>();
+            for (Map<String, Object> tmp : mapList) {
+                if (sortFolder.equals(tmp.get("folder"))){
+                    sortList.add(tmp);
+                }
+            }
+            resultMap.put(sortFolder,sortList);
+        }
+        //遍历resultMap，将同一文件夹下的文件封装为文件数组，（逐个文件夹）上传至服务器并检测
+        Iterator<Object> it = folderSet.iterator();
+        List<BatchDetectionResult> batchDetectionResults = new ArrayList<>();
+        while (it.hasNext()){
+            String folder = (String) it.next();
+            List<Map<String,Object>> fileList = (List<Map<String,Object>>) resultMap.get(folder);
+            File[] files = new File[fileList.size()];
+            String fileCode = UUID.randomUUID().toString().replace("-", "").toLowerCase();
+            for (int i=0; i<fileList.size(); i++){
+                CommonsMultipartFile file = (CommonsMultipartFile) fileList.get(i).get("file");
+                File uploadFile = new File(SERVER_PATH +"fileUpload"+"/"+fileCode+"/"+file.getOriginalFilename());
+                FileUtils.copyInputStreamToFile(file.getInputStream(),uploadFile);
+                FileUtils.lineIterator(uploadFile,"GBK");
+                files[i] = uploadFile;
+            }
+            BatchDetection batchDetection = new BatchDetection(files, SERVER_PATH, createId, date);
+            try {
+                List<BatchDetectionResult> result = batchDetection.Detection();
+                batchDetectionResults.addAll(result);
+
+            } catch (Exception e) {
+                e.getCause();
+            }
+        }
+        //保存每两份答案的检测结果
+        for (BatchDetectionResult bdr : batchDetectionResults) {
+            DetectionBatchRecord batchRecord = new DetectionBatchRecord();
+            batchRecord.setBatchId(batchId);
+            batchRecord.setFileNameA(bdr.getFileAname());
+            batchRecord.setFileNameB(bdr.getFileBname());
+            batchRecord.setSimilarity(bdr.getSimilarity());
+            batchRecord.setCount(bdr.getCount());
+            batchRecord.setAvg(bdr.getAvg());
+            batchRecord.setCluster(bdr.getCluster());
+            batchRecord.setPath(bdr.getOutputLocal());
+            detectionBatchRecordDao.insert(batchRecord);
+        }
+        return new AsyncResult<>(batchDetectionResults);
+    }
+
+    @Override
+    @Async
+    public Future<List<DetectionResultDto>> batchDetectionOnline(Long[] cIds, Long courseId, Long vId, Long createId, Date date) throws DocumentException {
+        //保存本次检测信息
+        String batchId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
+        DetectionBatch batch = new DetectionBatch();
+        batch.setId(batchId);
+        batch.setType(DetectionEnum.BatchTypeEnum.batchOnline.getValue());
+        batch.setCreateId(createId);
+        batch.setCreateTime(date);
+
+        List<DetectionResultDto> drDtoList = new ArrayList<>();
+        for (Long cId : cIds) {
+            //课程缺省时查询所有课程和作业表
+            if (courseId == null){
+                Map<String,Object> cIdMap = new HashMap<>();
+                cIdMap.put("classId", cId);
+                List<CourseArrange> caList = courseArrangeDao.findByParams(cIdMap);
+                //获取每门课程下的所有作业表
+                for (CourseArrange ca : caList) {
+                    List<Scheme> schemeList = schemeService.getByCourseId(ca.getCourseId());
+                    //获取每个作业表下的所有题目
+                    for (Scheme scheme : schemeList) {
+                        drDtoList = batchCheck(batch, cId, ca.getCourseId(), scheme.getId(), batchId, createId, date);
+                    }
+                }
+            }else {
+                //作业表缺省时查询所有作业表
+                if (vId == null){
+                    List<Scheme> schemeList = schemeService.getByCourseId(courseId);
+                    //获取每个作业表下的所有题目
+                    for (Scheme scheme : schemeList) {
+                        drDtoList = batchCheck(batch, cId, courseId, scheme.getId(), batchId, createId, date);
+                    }
+                }else {
+                    drDtoList = batchCheck(batch, cId, courseId, vId, batchId, createId, date);
+                }
+            }
+        }
+        return new AsyncResult<>(drDtoList);
+    }
+
+    /**
+     * 每份作业表中所有答案两两进行检测 (batchDetectionOnline用)
+     */
+    private List<DetectionResultDto> batchCheck(DetectionBatch batch, Long cId, Long courseId, Long vId, String batchId, Long createId, Date date) throws DocumentException {
+        int counter = 0;
+        DetectionResult dr;
+        List<DetectionResultDto> drDtoList = new ArrayList<>();
+
+        String batchCode = UUID.randomUUID().toString().replace("-", "").toLowerCase();
+        batch.setBatchCode(batchCode);
+        batch.setCId(cId);
+        batch.setCourseId(courseId);
+        batch.setVId(vId);
+        detectionBatchDao.insert(batch);
+
+        String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date) +"/"+ batchCode;
+        File output = new File(SERVER_PATH + subPath);
+        output.mkdirs();
+
+        List<SchemeContentTable> sctList = schemeContentTableService.getContentByvId(vId);
+        for (SchemeContentTable sct : sctList) {
+            Long pId = sct.getPid();
+            List<Exercise> exList = exerciseService.getExListByCVP(cId, vId, pId);
+
+            for (int i=0; i<exList.size()-1; i++) {
+                Student stu1 = studentService.simpleFind(exList.get(i).getSid());
+                String file1name = stu1.getUsername()+"_"+stu1.getName();
+                String answer1 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, exList.get(i).getSid()).getContent()).getRootElement().getText();
+                for (int j=i+1; j<(exList.size()-1-i); j++){
+                    Student stu2 = studentService.simpleFind(exList.get(j).getSid());
+                    String file2name = stu2.getUsername()+"_"+stu2.getName();
+                    String answer2 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, exList.get(j).getSid()).getContent()).getRootElement().getText();
+                    //调用AnyviewC编译器进行文法编译
+                    AnyviewC anyc = new AnyviewC();
+                    FileGrammar fg1 = anyc.ac(answer1);
+                    FileGrammar fg2 = anyc.ac(answer2);
+                    //文法失败情况下使用GST算法
+                    if (fg1.isFlag()==false || fg2.isFlag()==false){
+                        GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
+                        dr = gstGeneral.gstCompere(file1name,file2name,answer1, answer2, 10);
+                    } else {
+                        RowSelected rs = RowSelected.getRowSelected();
+                        dr = rs.rowSelected(file1name,file2name,answer1, answer2, fg1, fg2, 0.75);
+                    }
+                    //生成检测报告
+                    try {
+                        HtmlReport hr = HtmlReport.getHtmlReport();
+                        hr.generateReport(output, dr, counter);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    DetectionResultDto drDto = new DetectionResultDto();
+                    BeanUtils.copyProperties(dr, drDto);
+                    drDto.setPath(REQUEST_PATH + subPath + "/detection"+counter+"/index.html");
+                    counter++;
+                    drDtoList.add(drDto);
+
+                    //保存每两份答案的检测结果
+                    DetectionBatchRecord batchRecord = new DetectionBatchRecord();
+                    batchRecord.setBatchId(batchId);
+                    batchRecord.setPId(pId);
+                    batchRecord.setSIdA(stu1.getId());
+                    batchRecord.setSIdB(stu2.getId());
+                    batchRecord.setSimilarity(drDto.getSimilarity());
+                    batchRecord.setCount(drDto.getCount());
+                    batchRecord.setAvg(drDto.getAvg());
+                    batchRecord.setCluster(drDto.getCluster());
+                    batchRecord.setPath(drDto.getPath());
+                    detectionBatchRecordDao.insert(batchRecord);
+                }
+            }
+        }
+        return drDtoList;
     }
 }

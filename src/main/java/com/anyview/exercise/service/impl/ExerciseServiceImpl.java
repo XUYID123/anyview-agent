@@ -591,4 +591,13 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         params.put("pid", pId);
         return exerciseDao.findByParams(params);
     }
+
+    @Override
+    public List<Exercise> getExListByCVP(Long cId, Long vId, Long pId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("cid", cId);
+        params.put("vid", vId);
+        params.put("pid", pId);
+        return exerciseDao.findByParams(params);
+    }
 }

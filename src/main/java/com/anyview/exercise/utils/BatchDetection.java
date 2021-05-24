@@ -8,7 +8,9 @@ import com.anyview.utils.similarCalculations.FileUtil;
 import com.anyview.utils.similarCalculations.Reporter;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -22,18 +24,18 @@ public class BatchDetection implements CallBack {
     private Integer gst_k=10;
     public List<BatchDetectionResult> batchDetectionResults;
     private File[] files;
-    private String contextPath;
-    //存放需要检测的文档的信息
-    //BaseDetectionInfo baseInfo = new BaseDetectionInfo(new File(".\\"), new File(".\\"));
+    private Long createId;
+    private Date date;
     BaseDetectionInfo baseInfo;
 
-    public BatchDetection(File[] files, String contextPath){
-        this.files=files;
-        this.contextPath=contextPath;
-        baseInfo = new BaseDetectionInfo(new File(".\\"), new File(contextPath));
+    public BatchDetection(File[] files, String serverPath, Long createId, Date date){
+        this.files = files;
+        this.createId = createId;
+        this.date = date;
+        baseInfo = new BaseDetectionInfo(new File(".\\"), new File(serverPath));
     }
 
-    public List<BatchDetectionResult> Detection() throws Exception {
+    public List<BatchDetectionResult> Detection() {
         ArrayList children = new ArrayList();
         FileUtil.getFolder(this.files, children, DetectionEnum.LanguageEnum.C);
         //children包含了各个文件路径的集合
@@ -79,11 +81,9 @@ public class BatchDetection implements CallBack {
     public void endCalculater(List<BatchDetectionResult> batchDetectionResults, List<DetectionResult> drs) {
         this.batchDetectionResults=batchDetectionResults;
         System.out.println("代码相似度计算完成，正在生成检测报告......\n");
-        //生成报告
-        //System.out.println(baseInfo.getOutputPath().toString());
-        String uuid = batchDetectionResults.get(0).getUuid();
-        Reporter reporter = new Reporter(drs, baseInfo.getOutputPath(), BatchDetection.this, uuid);
-        //System.out.println(contextPath);
+        String folderCode = batchDetectionResults.get(0).getFolderCode();
+        String createTime = new SimpleDateFormat("yyyyMMddhhmmss").format(date);
+        Reporter reporter = new Reporter(drs, baseInfo.getOutputPath(), BatchDetection.this, folderCode, createId, createTime);
         Thread report = new Thread(reporter);
         report.start();
     }

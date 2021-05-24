@@ -14,8 +14,8 @@ public class BatchDetectionResult {
     /** 标记符 */
     private Integer id;
 
-    /** 文件夹标记符uuid */
-    private String uuid;
+    /** 文件夹标记符 */
+    private String folderCode;
 
     /** 相似度 */
     private Double similarity = 0.0;

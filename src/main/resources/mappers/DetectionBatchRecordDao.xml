@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.DetectionBatchRecordDao">
+
+    <resultMap id="batchRecordResultMap" type="com.anyview.entity.DetectionBatchRecord">
+        <id property="id" column="ID"/>
+        <result property="batchId" column="batchID"/>
+        <result property="pId" column="PID"/>
+        <result property="sIdA" column="SIDa"/>
+        <result property="sIdB" column="SIDb"/>
+        <result property="fileNameA" column="fileNameA"/>
+        <result property="fileNameB" column="fileNameB"/>
+        <result property="similarity" column="similarity"/>
+        <result property="count" column="count"/>
+        <result property="avg" column="avg"/>
+        <result property="cluster" column="cluster"/>
+        <result property="path" column="path"/>
+    </resultMap>
+
+    <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+    <sql id="base_column">
+        ID, batchID, PID, SIDa, SIDb, fileNameA, fileNameB, similarity, count, avg, cluster, path
+    </sql>
+
+    <sql id="base_value_column">
+        #{id},#{batchId},#{pId},#{sIdA},#{sIdB},#{fileNameA},#{fileNameB},#{similarity},#{count},#{avg},#{cluster},#{path}
+    </sql>
+
+    <insert id="insert" parameterType="com.anyview.entity.DetectionBatchRecord">
+        INSERT INTO detection_batch_record (<include refid="base_column"/>)
+        VALUES (<include refid="base_value_column"/>)
+    </insert>
+
+</mapper>

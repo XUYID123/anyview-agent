@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.DetectionBatchDao">
+
+    <resultMap id="batchResultMap" type="com.anyview.entity.DetectionBatch">
+        <id property="id" column="ID"/>
+        <result property="type" column="type"/>
+        <result property="batchCode" column="batchCode"/>
+        <result property="createId" column="createID"/>
+        <result property="createTime" column="createTime"/>
+        <result property="cId" column="CID"/>
+        <result property="courseId" column="CourseID"/>
+        <result property="vId" column="VID"/>
+    </resultMap>
+
+    <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+    <sql id="base_column">
+        ID, type, batchCode, createID, createTime, CID, CourseID, VID
+    </sql>
+
+    <sql id="base_value_column">
+        #{id},#{type},#{batchCode},#{createId},#{createTime},#{cId},#{courseId},#{vId}
+    </sql>
+
+    <insert id="insert" parameterType="com.anyview.entity.DetectionBatch">
+        INSERT INTO detection_batch (<include refid="base_column"/>)
+        VALUES (<include refid="base_value_column"/>)
+    </insert>
+
+</mapper>

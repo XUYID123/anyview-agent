@@ -519,17 +519,22 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             scoreDaoParam.put("sid",exercise.getSid());
             scoreDaoParam.put("vid",schemeId);
             scoreDaoParam.put("cid",exercise.getCid());
-            ScoreTable scoreTable = scoreTableDao.findByParams(scoreDaoParam).get(0);
 
-            if (scoreTable != null) {
+            List<ScoreTable> scoreTables = scoreTableDao.findByParams(scoreDaoParam);
+
+            if (Objects.nonNull(scoreTables) && scoreTables.size() > 0) {
                 if (Objects.nonNull(teacherId)) {
                     //人工评分过则不允许再修改，设0则不可修改
+                    ScoreTable scoreTable = scoreTables.get(0);
                     detail.setPageReadOnly(parseIfNull(scoreTable.getManualPaperScore(),0)==1 ? 0 : 1);
                     detail.setAttitudeReadOnly(parseIfNull(scoreTable.getManualAttitudeScore(),0)==1 ? 0 : 1);
                 } else {
                     detail.setPageReadOnly(0);
                     detail.setAttitudeReadOnly(0);
                 }
+            } else {
+                detail.setPageReadOnly(0);
+                detail.setAttitudeReadOnly(0);
             }
             details.add(detail);
         }

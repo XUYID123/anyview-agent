@@ -6,7 +6,6 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Teacher;
 import com.anyview.service.BaseService;
-import org.omg.CORBA.OBJ_ADAPTER;
 
 import java.util.*;
 

@@ -12,6 +12,8 @@ import java.util.List;
 
 public interface DetectionBatchRecordDao extends BaseDao<Long, DetectionBatchRecord> {
 
+    Long deleteRecord(@Param("batchId") String batchId);
+
     List<DetectionBatchRecord> findImportByBatchId(@Param("batchId") String batchId);
 
     List<DetectionBatchRecord> findOnlineBySP(@Param("batchId") String batchId, @Param("sId") Long sId, @Param("pId") Long pId);

@@ -34,6 +34,11 @@
         VALUES (<include refid="base_value_column"/>)
     </insert>
 
+    <delete id="deleteRecord" parameterType="java.lang.String">
+        DELETE FROM detection_batch_record
+        WHERE batchID = #{batchId}
+    </delete>
+
     <select id="findImportByBatchId" resultMap="batchRecordResultMap">
         SELECT *
         FROM detection_batch_record

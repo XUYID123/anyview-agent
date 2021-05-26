@@ -23,13 +23,13 @@ public class DetectionBatchDetailDto {
     /** 检测时间（用于排序） */
     private Date createTime;
 
-    /** 班级ID */
-    private Long[] classId;
+    /** 班级名称 */
+    private String[] cName;
 
-    /** 课程ID */
-    private Long courseId;
+    /** 课程名称 */
+    private String courseName;
 
-    /** 作业表ID */
-    private Long vId;
+    /** 作业表名称 */
+    private String vName;
 
 }

@@ -47,6 +47,12 @@ public class DetectionServiceImpl implements DetectionService {
     @Autowired
     SchemeContentTableService schemeContentTableService;
     @Autowired
+    ClassDao classDao;
+    @Autowired
+    CourseDao courseDao;
+    @Autowired
+    SchemeDao schemeDao;
+    @Autowired
     CourseArrangeDao courseArrangeDao;
     @Autowired
     DetectionSingleDao detectionSingleDao;
@@ -542,18 +548,18 @@ public class DetectionServiceImpl implements DetectionService {
             }
             //判断每个检测批次的缺省项
             DetectionBatchDetailDto batchDto = new DetectionBatchDetailDto();
-            Long[] classId = new Long[cIdSet.size()];
+            String[] cName = new String[cIdSet.size()];
             Iterator<Object> it1 = cIdSet.iterator();
             for (int i=0; it1.hasNext(); i++){
-                classId[i] = (Long) it1.next();
+                cName[i] = classDao.find((Long) it1.next()).getName();
             }
-            batchDto.setClassId(classId);
+            batchDto.setCName(cName);
             if (courseIdSet.size()==1){
                 Iterator<Object> it2 = courseIdSet.iterator();
-                batchDto.setCourseId((Long) it2.next());
+                batchDto.setCourseName(courseDao.find((Long) it2.next()).getName());
                 if (vIdSet.size()==1){
                     Iterator<Object> it3 = vIdSet.iterator();
-                    batchDto.setVId((Long) it3.next());
+                    batchDto.setVName(schemeDao.find((Long) it3.next()).getName());
                 }
             }
             batchDto.setBatchCode(batchCode);

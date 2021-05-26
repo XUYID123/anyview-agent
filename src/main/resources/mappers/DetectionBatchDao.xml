@@ -30,4 +30,17 @@
         VALUES (<include refid="base_value_column"/>)
     </insert>
 
+    <select id="findBatch" resultMap="batchResultMap">
+        SELECT *
+        FROM  detection_batch
+        WHERE createID = #{createId}
+        AND type = #{type}
+    </select>
+
+    <select id="findBatchDetail" resultMap="batchResultMap">
+        SELECT *
+        FROM detection_batch
+        WHERE batchCode = #{batchCode}
+    </select>
+
 </mapper>

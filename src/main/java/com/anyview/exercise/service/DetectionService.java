@@ -50,6 +50,7 @@ public interface DetectionService {
     /**
      * 删除单人检测记录
      * @param singleIds 单人检测记录表id数组
+     * @return
      */
     Long[] deleteSingle(String[] singleIds);
 
@@ -156,4 +157,17 @@ public interface DetectionService {
      */
     List<DetectionBatchRecord> getBatchRecordOnline(String batchId, Long sId, Long pId);
 
+    /**
+     * 删除批量检测记录（上传检测）
+     * @param batchIds 批量检测记录表id数组
+     * @return
+     */
+    Long[] deleteBatchImport(String[] batchIds);
+
+    /**
+     * 删除批量检测记录（在线检测）
+     * @param batchCodes 批量检测批号数组
+     * @return
+     */
+    Long[] deleteBatchOnline(String[] batchCodes);
 }

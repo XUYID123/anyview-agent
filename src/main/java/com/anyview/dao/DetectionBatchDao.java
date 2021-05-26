@@ -12,6 +12,10 @@ import java.util.List;
 
 public interface DetectionBatchDao extends BaseDao<String, DetectionBatch> {
 
+    Long deleteByBatchCode(@Param("batchCode") String batchCode);
+
+    List<String> findIdByCode(@Param("batchCode") String batchCode);
+
     List<DetectionBatch> findBatch(@Param("createId") Long createId, @Param("type") Integer type);
 
     List<DetectionBatch> findBatchDetail(@Param("batchCode") String batchCode);

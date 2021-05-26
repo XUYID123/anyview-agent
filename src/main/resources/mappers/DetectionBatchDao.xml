@@ -30,9 +30,25 @@
         VALUES (<include refid="base_value_column"/>)
     </insert>
 
+    <delete id="delete" parameterType="java.lang.String">
+        DELETE FROM detection_batch
+        WHERE ID = #{id}
+    </delete>
+
+    <delete id="deleteByBatchCode" parameterType="java.lang.String">
+        DELETE FROM detection_batch
+        WHERE batchCode = #{batchCode}
+    </delete>
+
+    <select id="findIdByCode" resultType="java.lang.String">
+        SELECT DISTINCT ID
+        FROM detection_batch
+        WHERE batchCode = #{batchCode}
+    </select>
+
     <select id="findBatch" resultMap="batchResultMap">
         SELECT *
-        FROM  detection_batch
+        FROM detection_batch
         WHERE createID = #{createId}
         AND type = #{type}
     </select>

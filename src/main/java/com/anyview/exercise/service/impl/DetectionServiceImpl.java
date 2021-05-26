@@ -573,4 +573,27 @@ public class DetectionServiceImpl implements DetectionService {
         return detectionBatchRecordDao.findOnlineBySP(batchId, sId, pId);
     }
 
+    @Override
+    public Long[] deleteBatchImport(String[] batchIds) {
+        Long[] result = new Long[]{0L,0L};
+        for (String batchId : batchIds) {
+            result[0] += detectionBatchDao.delete(batchId);
+            result[1] += detectionBatchRecordDao.deleteRecord(batchId);
+        }
+        return result;
+    }
+
+    @Override
+    public Long[] deleteBatchOnline(String[] batchCodes) {
+        Long[] result = new Long[]{0L,0L};
+        for (String batchCode : batchCodes) {
+            List<String> idList = detectionBatchDao.findIdByCode(batchCode);
+            for (String id : idList) {
+                result[1] += detectionBatchRecordDao.deleteRecord(id);
+            }
+            result[0] += detectionBatchDao.deleteByBatchCode(batchCode);
+        }
+        return result;
+    }
+
 }

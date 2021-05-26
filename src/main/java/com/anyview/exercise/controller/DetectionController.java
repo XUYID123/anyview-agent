@@ -300,7 +300,7 @@ public class DetectionController {
 
     /**
      * 获取历史批量检测信息详情（在线检测）
-     * @param batchCode
+     * @param batchCode 检测批号
      * @param pageNumber
      * @param pageSize
      * @return
@@ -332,6 +332,28 @@ public class DetectionController {
         //排序
         SortUtil.sortBatchRecordList(batchRecordList, sortPropertyName, sortRule, "similarity");
         return ResultDto.buildSuccessData(batchRecordList);
+    }
+
+    /**
+     * 删除批量检测记录（上传检测）
+     * @param batchIds 批量检测信息表id
+     * @return
+     */
+    @GetMapping("/deleteBatchImport")
+    public ResultDto<?> deleteBatchImport(@RequestParam("batchIds") String[] batchIds){
+        Long[] result = detectionService.deleteBatchImport(batchIds);
+        return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    }
+
+    /**
+     * 删除批量检测记录（在线检测）
+     * @param batchCodes 批量检测批号
+     * @return
+     */
+    @GetMapping("/deleteBatchOnline")
+    public ResultDto<?> deleteBatchOnline(@RequestParam("batchCodes") String[] batchCodes){
+        Long[] result = detectionService.deleteBatchOnline(batchCodes);
+        return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
 }

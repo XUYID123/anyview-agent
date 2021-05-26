@@ -1,6 +1,9 @@
 package com.anyview.dao;
 
 import com.anyview.entity.DetectionBatchRecord;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * @Author hwy
@@ -8,5 +11,9 @@ import com.anyview.entity.DetectionBatchRecord;
  */
 
 public interface DetectionBatchRecordDao extends BaseDao<Long, DetectionBatchRecord> {
+
+    List<DetectionBatchRecord> findImportByBatchId(@Param("batchId") String batchId);
+
+    List<DetectionBatchRecord> findOnlineBySP(@Param("batchId") String batchId, @Param("sId") Long sId, @Param("pId") Long pId);
 
 }

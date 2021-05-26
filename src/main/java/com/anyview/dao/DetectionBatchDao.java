@@ -1,6 +1,9 @@
 package com.anyview.dao;
 
 import com.anyview.entity.DetectionBatch;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * @Author hwy
@@ -9,4 +12,7 @@ import com.anyview.entity.DetectionBatch;
 
 public interface DetectionBatchDao extends BaseDao<String, DetectionBatch> {
 
+    List<DetectionBatch> findBatch(@Param("createId") Long createId, @Param("type") Integer type);
+
+    List<DetectionBatch> findBatchDetail(@Param("batchCode") String batchCode);
 }

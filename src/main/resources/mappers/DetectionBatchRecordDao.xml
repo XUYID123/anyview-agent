@@ -34,4 +34,19 @@
         VALUES (<include refid="base_value_column"/>)
     </insert>
 
+    <select id="findImportByBatchId" resultMap="batchRecordResultMap">
+        SELECT *
+        FROM detection_batch_record
+        WHERE batchID = #{batchId}
+    </select>
+
+    <select id="findOnlineBySP" resultMap="batchRecordResultMap">
+        SELECT *
+        FROM detection_batch_record
+        WHERE batchID = #{batchId}
+        AND PID = #{pId}
+        AND SIDa = #{sId}
+        OR SIDb = #{sId}
+    </select>
+
 </mapper>

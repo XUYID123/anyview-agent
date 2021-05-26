@@ -4,10 +4,8 @@ import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.OperateMessage;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.ResultDto;
-import com.anyview.entity.BatchDetectionResult;
-import com.anyview.entity.DetectionPair;
-import com.anyview.entity.DetectionSingle;
-import com.anyview.entity.DetectionSingleRecord;
+import com.anyview.entity.*;
+import com.anyview.exercise.dto.DetectionBatchDetailDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.service.DetectionService;
 import com.anyview.exercise.service.ExerciseService;
@@ -50,18 +48,12 @@ public class DetectionController {
      * @param vId 作业表id
      * @param pId 题目id
      * @param sId 学生id
-     * @param pageNumber 当前页码
-     * @param pageSize 每页显示数
-     * @param sortPropertyName 排序属性
-     * @param sortRule 排序规则
      * @return
      * @throws DocumentException
      */
     @PostMapping("/single")
     public ResultDto<?> singleDetection(@RequestHeader("token") String token, @RequestParam("vId") Long vId,
-                                        @RequestParam("pId") Long pId, @RequestParam("sId") Long sId,
-                                        Integer pageNumber, Integer pageSize,
-                                        String sortPropertyName, String sortRule) throws DocumentException, ExecutionException, InterruptedException {
+                                        @RequestParam("pId") Long pId, @RequestParam("sId") Long sId) throws DocumentException, ExecutionException, InterruptedException {
         Date date = new Date();
         Long createId = JwtUtil.getCurrentUser(token).getId();
         Future<List<DetectionResultDto>> singleAsyncResult = detectionService.singleDetection(vId, pId, sId, createId, date);
@@ -241,6 +233,105 @@ public class DetectionController {
         Future<List<DetectionResultDto>> batchAsyncResult = detectionService.batchDetectionOnline(cIds, courseId, vId, createId, date);
         List<DetectionResultDto> drDtoList = batchAsyncResult.get();
         return ResultDto.buildSuccessData(drDtoList);
+    }
+
+    /**
+     * 获取历史批量检测信息（上传检测）
+     * @param token
+     * @param pageNumber
+     * @param pageSize
+     * @param sortPropertyName
+     * @param sortRule
+     * @return
+     */
+    @GetMapping("/getBatchImport")
+    public ResultDto<?> getImportBatch(@RequestHeader("token") String token,
+                                 Integer pageNumber, Integer pageSize,
+                                 String sortPropertyName, String sortRule){
+        List<DetectionBatch> batchList = detectionService.getBatchImport(JwtUtil.getCurrentUser(token).getId());
+        //排序
+        SortUtil.sortBatchList(batchList, sortPropertyName, sortRule, "createTime");
+        //分页
+        AnyviewPageInfo<DetectionBatch> pageInfo = PageUtil.toPage(batchList, pageNumber, pageSize);
+        return ResultDto.buildSuccessData(pageInfo);
+    }
+
+    /**
+     * 获取历史批量检测结果（上传检测）
+     * @param batchId 批量检测信息表id
+     * @param pageNumber
+     * @param pageSize
+     * @param sortPropertyName
+     * @param sortRule
+     * @return
+     */
+    @GetMapping("/getBatchRecordImport")
+    public ResultDto<?> getImportBatchRecord(@RequestParam("batchId") String batchId,
+                                             Integer pageNumber, Integer pageSize,
+                                             String sortPropertyName, String sortRule){
+        List<DetectionBatchRecord> batchRecordList = detectionService.getBatchRecordImport(batchId);
+        //排序
+        SortUtil.sortBatchRecordList(batchRecordList, sortPropertyName, sortRule, "similarity");
+        //分页
+        AnyviewPageInfo<DetectionBatchRecord> pageInfo = PageUtil.toPage(batchRecordList, pageNumber, pageSize);
+        return ResultDto.buildSuccessData(pageInfo);
+    }
+
+    /**
+     * 获取历史批量检测信息（在线检测）
+     * @param token
+     * @param pageNumber
+     * @param pageSize
+     * @param sortPropertyName
+     * @param sortRule
+     * @return
+     */
+    @GetMapping("/getBatchOnline")
+    public ResultDto<?> getOnlineBatch(@RequestHeader("token") String token,
+                                       Integer pageNumber, Integer pageSize,
+                                       String sortPropertyName, String sortRule){
+        List<DetectionBatchDetailDto> batchDtoList = detectionService.getBatchOnline(JwtUtil.getCurrentUser(token).getId());
+        //排序
+        SortUtil.sortBatchDtoList(batchDtoList, sortPropertyName, sortRule, "createTime");
+        //分页
+        AnyviewPageInfo<DetectionBatchDetailDto> pageInfo = PageUtil.toPage(batchDtoList, pageNumber, pageSize);
+        return ResultDto.buildSuccessData(pageInfo);
+    }
+
+    /**
+     * 获取历史批量检测信息详情（在线检测）
+     * @param batchCode
+     * @param pageNumber
+     * @param pageSize
+     * @return
+     */
+    @GetMapping("/getBatchDetail")
+    public ResultDto<?> getBatchDetail(@RequestParam("batchCode") String batchCode,
+                                       Integer pageNumber, Integer pageSize){
+        List<DetectionBatch> batchList = detectionService.getBatchDetail(batchCode);
+        //分页
+        AnyviewPageInfo<DetectionBatch> pageInfo = PageUtil.toPage(batchList, pageNumber, pageSize);
+        return ResultDto.buildSuccessData(pageInfo);
+    }
+
+    /**
+     * 获取历史批量检测结果（在线检测）
+     * @param batchId 批量检测信息表id
+     * @param sId 学生id
+     * @param pId 题目id
+     * @param sortPropertyName
+     * @param sortRule
+     * @return
+     */
+    @GetMapping("/getBatchRecordOnline")
+    public ResultDto<?> getBatchRecordOnline(@RequestParam("batchId") String batchId,
+                                             @RequestParam("sId") Long sId,
+                                             @RequestParam("pId") Long pId,
+                                             String sortPropertyName, String sortRule){
+        List<DetectionBatchRecord> batchRecordList = detectionService.getBatchRecordOnline(batchId, sId, pId);
+        //排序
+        SortUtil.sortBatchRecordList(batchRecordList, sortPropertyName, sortRule, "similarity");
+        return ResultDto.buildSuccessData(batchRecordList);
     }
 
 }

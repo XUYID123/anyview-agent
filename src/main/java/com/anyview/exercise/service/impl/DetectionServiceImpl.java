@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.DetectionEnum;
 import com.anyview.dao.*;
 import com.anyview.entity.*;
+import com.anyview.exercise.dto.DetectionBatchDetailDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.service.*;
 import com.anyview.exercise.utils.BatchDetection;
@@ -392,9 +393,9 @@ public class DetectionServiceImpl implements DetectionService {
     @Async
     public Future<List<DetectionResultDto>> batchDetectionOnline(Long[] cIds, Long courseId, Long vId, Long createId, Date date) throws DocumentException {
         //保存本次检测信息
-        String batchId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
+        String batchCode = UUID.randomUUID().toString().replace("-", "").toLowerCase();
         DetectionBatch batch = new DetectionBatch();
-        batch.setId(batchId);
+        batch.setBatchCode(batchCode);
         batch.setType(DetectionEnum.BatchTypeEnum.batchOnline.getValue());
         batch.setCreateId(createId);
         batch.setCreateTime(date);
@@ -411,7 +412,7 @@ public class DetectionServiceImpl implements DetectionService {
                     List<Scheme> schemeList = schemeService.getByCourseId(ca.getCourseId());
                     //获取每个作业表下的所有题目
                     for (Scheme scheme : schemeList) {
-                        drDtoList = batchCheck(batch, cId, ca.getCourseId(), scheme.getId(), batchId, createId, date);
+                        drDtoList = batchCheck(batch, cId, ca.getCourseId(), scheme.getId(), createId, date);
                     }
                 }
             }else {
@@ -420,10 +421,10 @@ public class DetectionServiceImpl implements DetectionService {
                     List<Scheme> schemeList = schemeService.getByCourseId(courseId);
                     //获取每个作业表下的所有题目
                     for (Scheme scheme : schemeList) {
-                        drDtoList = batchCheck(batch, cId, courseId, scheme.getId(), batchId, createId, date);
+                        drDtoList = batchCheck(batch, cId, courseId, scheme.getId(), createId, date);
                     }
                 }else {
-                    drDtoList = batchCheck(batch, cId, courseId, vId, batchId, createId, date);
+                    drDtoList = batchCheck(batch, cId, courseId, vId, createId, date);
                 }
             }
         }
@@ -433,19 +434,19 @@ public class DetectionServiceImpl implements DetectionService {
     /**
      * 每份作业表中所有答案两两进行检测 (batchDetectionOnline用)
      */
-    private List<DetectionResultDto> batchCheck(DetectionBatch batch, Long cId, Long courseId, Long vId, String batchId, Long createId, Date date) throws DocumentException {
+    private List<DetectionResultDto> batchCheck(DetectionBatch batch, Long cId, Long courseId, Long vId, Long createId, Date date) throws DocumentException {
         int counter = 0;
         DetectionResult dr;
         List<DetectionResultDto> drDtoList = new ArrayList<>();
 
-        String batchCode = UUID.randomUUID().toString().replace("-", "").toLowerCase();
-        batch.setBatchCode(batchCode);
+        String batchId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
+        batch.setId(batchId);
         batch.setCId(cId);
         batch.setCourseId(courseId);
         batch.setVId(vId);
         detectionBatchDao.insert(batch);
 
-        String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date) +"/"+ batchCode;
+        String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date) +"/"+ batchId;
         File output = new File(SERVER_PATH + subPath);
         output.mkdirs();
 
@@ -504,4 +505,72 @@ public class DetectionServiceImpl implements DetectionService {
         }
         return drDtoList;
     }
+
+    @Override
+    public List<DetectionBatch> getBatchImport(Long createId) {
+        return detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue());
+    }
+
+    @Override
+    public List<DetectionBatchRecord> getBatchRecordImport(String batchId) {
+        return detectionBatchRecordDao.findImportByBatchId(batchId);
+    }
+
+    @Override
+    public List<DetectionBatchDetailDto> getBatchOnline(Long createId) {
+        List<DetectionBatchDetailDto> batchDtoList = new ArrayList<>();
+        //按batchCode收集
+        Set<Object> batchCodeSet = new HashSet<>();
+        List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue());
+        for (DetectionBatch batch : batchList) {
+            batchCodeSet.add(batch.getBatchCode());
+        }
+        Iterator<Object> it = batchCodeSet.iterator();
+        while (it.hasNext()){
+            Date createTime = null;
+            Set<Object> cIdSet = new HashSet<>();
+            Set<Object> courseIdSet = new HashSet<>();
+            Set<Object> vIdSet = new HashSet<>();
+            String batchCode = (String) it.next();
+            for (DetectionBatch batch : batchList) {
+                if (batch.getBatchCode().equals(batchCode)){
+                    cIdSet.add(batch.getCId());
+                    courseIdSet.add(batch.getCourseId());
+                    vIdSet.add(batch.getVId());
+                    createTime = batch.getCreateTime();
+                }
+            }
+            //判断每个检测批次的缺省项
+            DetectionBatchDetailDto batchDto = new DetectionBatchDetailDto();
+            Long[] classId = new Long[cIdSet.size()];
+            Iterator<Object> it1 = cIdSet.iterator();
+            for (int i=0; it1.hasNext(); i++){
+                classId[i] = (Long) it1.next();
+            }
+            batchDto.setClassId(classId);
+            if (courseIdSet.size()==1){
+                Iterator<Object> it2 = courseIdSet.iterator();
+                batchDto.setCourseId((Long) it2.next());
+                if (vIdSet.size()==1){
+                    Iterator<Object> it3 = vIdSet.iterator();
+                    batchDto.setVId((Long) it3.next());
+                }
+            }
+            batchDto.setBatchCode(batchCode);
+            batchDto.setCreateTime(createTime);
+            batchDtoList.add(batchDto);
+        }
+        return batchDtoList;
+    }
+
+    @Override
+    public List<DetectionBatch> getBatchDetail(String batchCode) {
+        return detectionBatchDao.findBatchDetail(batchCode);
+    }
+
+    @Override
+    public List<DetectionBatchRecord> getBatchRecordOnline(String batchId, Long sId, Long pId) {
+        return detectionBatchRecordDao.findOnlineBySP(batchId, sId, pId);
+    }
+
 }

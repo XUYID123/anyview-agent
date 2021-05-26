@@ -1,10 +1,8 @@
 package com.anyview.exercise.service;
 
 import com.alibaba.fastjson.JSONObject;
-import com.anyview.entity.BatchDetectionResult;
-import com.anyview.entity.DetectionPair;
-import com.anyview.entity.DetectionSingle;
-import com.anyview.entity.DetectionSingleRecord;
+import com.anyview.entity.*;
+import com.anyview.exercise.dto.DetectionBatchDetailDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import org.dom4j.DocumentException;
 import org.springframework.web.multipart.MultipartFile;
@@ -120,5 +118,42 @@ public interface DetectionService {
      * @return
      */
     Future<List<DetectionResultDto>> batchDetectionOnline(Long[] cIds, Long courseId, Long vId, Long createId, Date date) throws DocumentException;
+
+    /**
+     * 获取历史批量检测信息（上传检测）
+     * @param createId 检测操作者id
+     * @return
+     */
+    List<DetectionBatch> getBatchImport(Long createId);
+
+    /**
+     * 获取历史批量检测结果（上传检测）
+     * @param batchId 批量检测信息表id
+     * @return
+     */
+    List<DetectionBatchRecord> getBatchRecordImport(String batchId);
+
+    /**
+     * 获取历史批量检测信息（在线检测）
+     * @param createId 检测操作者id
+     * @return
+     */
+    List<DetectionBatchDetailDto> getBatchOnline(Long createId);
+
+    /**
+     * 获取历史批量检测信息详情（在线检测）
+     * @param batchCode 检测批号
+     * @return
+     */
+    List<DetectionBatch> getBatchDetail(String batchCode);
+
+    /**
+     * 获取历史批量检测结果（在线检测）
+     * @param batchId 批量检测信息表id
+     * @param sId 学生id
+     * @param pId 题目id
+     * @return
+     */
+    List<DetectionBatchRecord> getBatchRecordOnline(String batchId, Long sId, Long pId);
 
 }

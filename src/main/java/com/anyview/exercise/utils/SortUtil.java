@@ -4,17 +4,13 @@ import com.anyview.dto.SchemeClassDto;
 import com.anyview.dto.SchemeDetailDto;
 import com.anyview.dto.StuExerciseDetail;
 import com.anyview.dto.StuScore;
-import com.anyview.entity.DetectionPair;
-import com.anyview.entity.DetectionSingle;
-import com.anyview.entity.DetectionSingleRecord;
-import com.anyview.entity.Scheme;
+import com.anyview.entity.*;
+import com.anyview.exercise.dto.DetectionBatchDetailDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.dto.VisualDto;
 
-import java.lang.reflect.Method;
 import java.text.Collator;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * exercise排序工具类
@@ -279,6 +275,13 @@ public abstract class SortUtil {
         }
     }
 
+    /**
+     * 对DetectionPair集合进行排序
+     * @param list
+     * @param sortPropertyName
+     * @param sortRule
+     * @param defaultSortPropertyName
+     */
     public static void sortPairList(List<DetectionPair> list, String sortPropertyName, String sortRule, String defaultSortPropertyName){
         if (Objects.isNull(sortPropertyName)) {
             sortPropertyName = defaultSortPropertyName;
@@ -298,4 +301,70 @@ public abstract class SortUtil {
             Collections.reverse(list);
         }
     }
+
+    /**
+     * 对DetectionBatch集合进行排序
+     * @param list
+     * @param sortPropertyName
+     * @param sortRule
+     * @param defaultSortPropertyName
+     */
+    public static void sortBatchList(List<DetectionBatch> list, String sortPropertyName, String sortRule, String defaultSortPropertyName){
+        if (Objects.isNull(sortPropertyName)) {
+            sortPropertyName = defaultSortPropertyName;
+        }
+        switch (sortPropertyName.toLowerCase()){
+            case "createtime": list.sort(Comparator.comparing(DetectionBatch::getCreateTime)); break;
+            default:break;
+        }
+        if (SORT_DESC.equalsIgnoreCase(sortRule)) {
+            Collections.reverse(list);
+        }
+    }
+
+    /**
+     * 对DetectionBatchRecord集合进行排序
+     * @param list
+     * @param sortPropertyName
+     * @param sortRule
+     * @param defaultSortPropertyName
+     */
+    public static void sortBatchRecordList(List<DetectionBatchRecord> list, String sortPropertyName, String sortRule, String defaultSortPropertyName){
+        if (Objects.isNull(sortPropertyName)) {
+            sortPropertyName = defaultSortPropertyName;
+        }
+        switch (sortPropertyName.toLowerCase()){
+            case "filenamea": list.sort((o1, o2) -> collator.compare(o1.getFileNameA(),o2.getFileNameA())); break;
+            case "filenameb": list.sort((o1, o2) -> collator.compare(o1.getFileNameB(),o2.getFileNameB())); break;
+            case "similarity": list.sort(Comparator.comparing(DetectionBatchRecord::getSimilarity));
+            case "count": list.sort(Comparator.comparing(DetectionBatchRecord::getCount)); break;
+            case "avg": list.sort(Comparator.comparing(DetectionBatchRecord::getAvg)); break;
+            case "cluster": list.sort(Comparator.comparing(DetectionBatchRecord::getCluster)); break;
+            default:break;
+        }
+        if (SORT_DESC.equalsIgnoreCase(sortRule)) {
+            Collections.reverse(list);
+        }
+    }
+
+    /**
+     * 对DetectionBatchDetailDto集合进行排序
+     * @param list
+     * @param sortPropertyName
+     * @param sortRule
+     * @param defaultSortPropertyName
+     */
+    public static void sortBatchDtoList(List<DetectionBatchDetailDto> list, String sortPropertyName, String sortRule, String defaultSortPropertyName){
+        if (Objects.isNull(sortPropertyName)) {
+            sortPropertyName = defaultSortPropertyName;
+        }
+        switch (sortPropertyName.toLowerCase()){
+            case "createtime": list.sort(Comparator.comparing(DetectionBatchDetailDto::getCreateTime)); break;
+            default:break;
+        }
+        if (SORT_DESC.equalsIgnoreCase(sortRule)) {
+            Collections.reverse(list);
+        }
+    }
+    
 }

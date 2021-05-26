@@ -108,7 +108,7 @@ public class DetectionController {
      * @param singIds 单人检测信息表id
      * @return
      */
-    @GetMapping("/deleteSingle")
+    @DeleteMapping("/deleteSingle")
     public ResultDto<?> deleteSingle(@RequestParam("singleIds") String[] singIds){
         Long[] result = detectionService.deleteSingle(singIds);
         return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
@@ -190,7 +190,7 @@ public class DetectionController {
      * @param ids 两两检测结果表id
      * @return
      */
-    @GetMapping("/deletePair")
+    @DeleteMapping("/deletePair")
     public ResultDto<?> deletePair(@RequestParam("Ids") Long[] ids){
         Long result = detectionService.deletePair(ids);
         return (result>0) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
@@ -339,7 +339,7 @@ public class DetectionController {
      * @param batchIds 批量检测信息表id
      * @return
      */
-    @GetMapping("/deleteBatchImport")
+    @DeleteMapping("/deleteBatchImport")
     public ResultDto<?> deleteBatchImport(@RequestParam("batchIds") String[] batchIds){
         Long[] result = detectionService.deleteBatchImport(batchIds);
         return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
@@ -350,7 +350,7 @@ public class DetectionController {
      * @param batchCodes 批量检测批号
      * @return
      */
-    @GetMapping("/deleteBatchOnline")
+    @DeleteMapping("/deleteBatchOnline")
     public ResultDto<?> deleteBatchOnline(@RequestParam("batchCodes") String[] batchCodes){
         Long[] result = detectionService.deleteBatchOnline(batchCodes);
         return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);

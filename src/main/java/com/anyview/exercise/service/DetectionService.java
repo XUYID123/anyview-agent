@@ -3,6 +3,7 @@ package com.anyview.exercise.service;
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.DetectionBatchDetailDto;
+import com.anyview.exercise.dto.DetectionBatchDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import org.dom4j.DocumentException;
 import org.springframework.web.multipart.MultipartFile;
@@ -139,14 +140,14 @@ public interface DetectionService {
      * @param createId 检测操作者id
      * @return
      */
-    List<DetectionBatchDetailDto> getBatchOnline(Long createId);
+    List<DetectionBatchDto> getBatchOnline(Long createId);
 
     /**
      * 获取历史批量检测信息详情（在线检测）
      * @param batchCode 检测批号
      * @return
      */
-    List<DetectionBatch> getBatchDetail(String batchCode);
+    List<DetectionBatchDetailDto> getBatchDetail(String batchCode);
 
     /**
      * 获取历史批量检测结果（在线检测）

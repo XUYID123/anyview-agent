@@ -5,7 +5,7 @@ import com.anyview.dto.SchemeDetailDto;
 import com.anyview.dto.StuExerciseDetail;
 import com.anyview.dto.StuScore;
 import com.anyview.entity.*;
-import com.anyview.exercise.dto.DetectionBatchDetailDto;
+import com.anyview.exercise.dto.DetectionBatchDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.dto.VisualDto;
 
@@ -348,18 +348,18 @@ public abstract class SortUtil {
     }
 
     /**
-     * 对DetectionBatchDetailDto集合进行排序
+     * 对DetectionBatchDto集合进行排序
      * @param list
      * @param sortPropertyName
      * @param sortRule
      * @param defaultSortPropertyName
      */
-    public static void sortBatchDtoList(List<DetectionBatchDetailDto> list, String sortPropertyName, String sortRule, String defaultSortPropertyName){
+    public static void sortBatchDtoList(List<DetectionBatchDto> list, String sortPropertyName, String sortRule, String defaultSortPropertyName){
         if (Objects.isNull(sortPropertyName)) {
             sortPropertyName = defaultSortPropertyName;
         }
         switch (sortPropertyName.toLowerCase()){
-            case "createtime": list.sort(Comparator.comparing(DetectionBatchDetailDto::getCreateTime)); break;
+            case "createtime": list.sort(Comparator.comparing(DetectionBatchDto::getCreateTime)); break;
             default:break;
         }
         if (SORT_DESC.equalsIgnoreCase(sortRule)) {

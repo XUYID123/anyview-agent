@@ -6,6 +6,7 @@ import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.DetectionBatchDetailDto;
+import com.anyview.exercise.dto.DetectionBatchDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.service.DetectionService;
 import com.anyview.exercise.service.ExerciseService;
@@ -108,7 +109,7 @@ public class DetectionController {
      * @param singIds 单人检测信息表id
      * @return
      */
-    @DeleteMapping("/deleteSingle")
+    @GetMapping("/deleteSingle")
     public ResultDto<?> deleteSingle(@RequestParam("singleIds") String[] singIds){
         Long[] result = detectionService.deleteSingle(singIds);
         return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
@@ -190,7 +191,7 @@ public class DetectionController {
      * @param ids 两两检测结果表id
      * @return
      */
-    @DeleteMapping("/deletePair")
+    @GetMapping("/deletePair")
     public ResultDto<?> deletePair(@RequestParam("Ids") Long[] ids){
         Long result = detectionService.deletePair(ids);
         return (result>0) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
@@ -290,11 +291,11 @@ public class DetectionController {
     public ResultDto<?> getOnlineBatch(@RequestHeader("token") String token,
                                        Integer pageNumber, Integer pageSize,
                                        String sortPropertyName, String sortRule){
-        List<DetectionBatchDetailDto> batchDtoList = detectionService.getBatchOnline(JwtUtil.getCurrentUser(token).getId());
+        List<DetectionBatchDto> batchDtoList = detectionService.getBatchOnline(JwtUtil.getCurrentUser(token).getId());
         //排序
         SortUtil.sortBatchDtoList(batchDtoList, sortPropertyName, sortRule, "createTime");
         //分页
-        AnyviewPageInfo<DetectionBatchDetailDto> pageInfo = PageUtil.toPage(batchDtoList, pageNumber, pageSize);
+        AnyviewPageInfo<DetectionBatchDto> pageInfo = PageUtil.toPage(batchDtoList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
     }
 
@@ -308,9 +309,9 @@ public class DetectionController {
     @GetMapping("/getBatchDetail")
     public ResultDto<?> getBatchDetail(@RequestParam("batchCode") String batchCode,
                                        Integer pageNumber, Integer pageSize){
-        List<DetectionBatch> batchList = detectionService.getBatchDetail(batchCode);
+        List<DetectionBatchDetailDto> detailDtoList = detectionService.getBatchDetail(batchCode);
         //分页
-        AnyviewPageInfo<DetectionBatch> pageInfo = PageUtil.toPage(batchList, pageNumber, pageSize);
+        AnyviewPageInfo<DetectionBatchDetailDto> pageInfo = PageUtil.toPage(detailDtoList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
     }
 
@@ -327,11 +328,14 @@ public class DetectionController {
     public ResultDto<?> getBatchRecordOnline(@RequestParam("batchId") String batchId,
                                              @RequestParam("sId") Long sId,
                                              @RequestParam("pId") Long pId,
+                                             Integer pageNumber, Integer pageSize,
                                              String sortPropertyName, String sortRule){
         List<DetectionBatchRecord> batchRecordList = detectionService.getBatchRecordOnline(batchId, sId, pId);
         //排序
         SortUtil.sortBatchRecordList(batchRecordList, sortPropertyName, sortRule, "similarity");
-        return ResultDto.buildSuccessData(batchRecordList);
+        //分页
+        AnyviewPageInfo<DetectionBatchRecord> pageInfo = PageUtil.toPage(batchRecordList, pageNumber, pageSize);
+        return ResultDto.buildSuccessData(pageInfo);
     }
 
     /**
@@ -339,7 +343,7 @@ public class DetectionController {
      * @param batchIds 批量检测信息表id
      * @return
      */
-    @DeleteMapping("/deleteBatchImport")
+    @GetMapping("/deleteBatchImport")
     public ResultDto<?> deleteBatchImport(@RequestParam("batchIds") String[] batchIds){
         Long[] result = detectionService.deleteBatchImport(batchIds);
         return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
@@ -350,7 +354,7 @@ public class DetectionController {
      * @param batchCodes 批量检测批号
      * @return
      */
-    @DeleteMapping("/deleteBatchOnline")
+    @GetMapping("/deleteBatchOnline")
     public ResultDto<?> deleteBatchOnline(@RequestParam("batchCodes") String[] batchCodes){
         Long[] result = detectionService.deleteBatchOnline(batchCodes);
         return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);

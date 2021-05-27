@@ -5,6 +5,7 @@ import com.anyview.constants.DetectionEnum;
 import com.anyview.dao.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.DetectionBatchDetailDto;
+import com.anyview.exercise.dto.DetectionBatchDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.service.*;
 import com.anyview.exercise.utils.BatchDetection;
@@ -523,8 +524,8 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public List<DetectionBatchDetailDto> getBatchOnline(Long createId) {
-        List<DetectionBatchDetailDto> batchDtoList = new ArrayList<>();
+    public List<DetectionBatchDto> getBatchOnline(Long createId) {
+        List<DetectionBatchDto> batchDtoList = new ArrayList<>();
         //按batchCode收集
         Set<Object> batchCodeSet = new HashSet<>();
         List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue());
@@ -547,7 +548,7 @@ public class DetectionServiceImpl implements DetectionService {
                 }
             }
             //判断每个检测批次的缺省项
-            DetectionBatchDetailDto batchDto = new DetectionBatchDetailDto();
+            DetectionBatchDto batchDto = new DetectionBatchDto();
             String[] cName = new String[cIdSet.size()];
             Iterator<Object> it1 = cIdSet.iterator();
             for (int i=0; it1.hasNext(); i++){
@@ -570,8 +571,18 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public List<DetectionBatch> getBatchDetail(String batchCode) {
-        return detectionBatchDao.findBatchDetail(batchCode);
+    public List<DetectionBatchDetailDto> getBatchDetail(String batchCode) {
+        List<DetectionBatchDetailDto> detailDtoList = new ArrayList<>();
+        List<DetectionBatch> detailList = detectionBatchDao.findBatchDetail(batchCode);
+        for (DetectionBatch detail : detailList) {
+            DetectionBatchDetailDto detailDto = new DetectionBatchDetailDto();
+            BeanUtils.copyProperties(detail, detailDto);
+            detailDto.setCName(classDao.find(detail.getCId()).getName());
+            detailDto.setCourseName(courseDao.find(detail.getCourseId()).getName());
+            detailDto.setVName(schemeDao.find(detail.getVId()).getName());
+            detailDtoList.add(detailDto);
+        }
+        return detailDtoList;
     }
 
     @Override

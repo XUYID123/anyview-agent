@@ -65,6 +65,12 @@ public class DebugController {
         return ResultDto.buildSuccessMessage("初始化成功！");
     }
 
+    @GetMapping("/releaseGdb")
+    public ResultDto<?> releaseGdb(){
+        return codeServiceHttp.releaseGdb(GdbApplicationHelper.getCurrentUserInfo().getId())
+                ?ResultDto.buildSuccessMessage("释放成功"):ResultDto.buildSimpleErrorMessage("释放失败");
+    }
+
     @PostMapping("/start")
     public ResultDto<?> start(DebugFormat debugFormat){
         Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();

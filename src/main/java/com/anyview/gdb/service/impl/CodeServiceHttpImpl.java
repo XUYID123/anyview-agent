@@ -644,6 +644,12 @@ public class CodeServiceHttpImpl implements CodeServiceHttp {
 //        data.setErrorOrder(new HashMap<>(errorOrder));
     }
 
+    @Override
+    public Boolean releaseGdb(Long id) {
+        gdbMap.remove(id);
+        return gdbMap.get(id)==null;
+    }
+
     private void kill(Long userId) {
         Thread killer = new Killer(userId.toString());
         //killer.setDaemon(true);

@@ -87,4 +87,6 @@ public interface CodeServiceHttp {
 
     
     public void setRandom(Data data);
+
+    Boolean releaseGdb(Long id);
 }

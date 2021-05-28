@@ -592,13 +592,13 @@ public class DetectionServiceImpl implements DetectionService {
         List<DetectionBatchRecord> recordList = detectionBatchRecordDao.findOnlineBySP(batchId, sId, pId);
         for (DetectionBatchRecord record : recordList) {
             DetectionBatchRecordDto recordDto = new DetectionBatchRecordDto();
-            String sName = null;
+            Student student = null;
             if (record.getSIdA().equals(sId)){
-                sName = studentService.find(record.getSIdB()).getName();
+                student = studentService.find(record.getSIdB());
             }else if (record.getSIdB().equals(sId)){
-                sName = studentService.find(record.getSIdA()).getName();
+                student = studentService.find(record.getSIdA());
             }
-            recordDto.setSName(sName);
+            recordDto.setSName(student.getUsername()+"_"+student.getName());
             recordDto.setSimilarity(record.getSimilarity());
             recordDto.setCount(record.getCount());
             recordDto.setAvg(record.getAvg());

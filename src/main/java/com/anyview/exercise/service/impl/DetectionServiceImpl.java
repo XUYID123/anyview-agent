@@ -6,6 +6,7 @@ import com.anyview.dao.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.DetectionBatchDetailDto;
 import com.anyview.exercise.dto.DetectionBatchDto;
+import com.anyview.exercise.dto.DetectionBatchRecordDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.service.*;
 import com.anyview.exercise.utils.BatchDetection;
@@ -586,8 +587,26 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public List<DetectionBatchRecord> getBatchRecordOnline(String batchId, Long sId, Long pId) {
-        return detectionBatchRecordDao.findOnlineBySP(batchId, sId, pId);
+    public List<DetectionBatchRecordDto> getBatchRecordOnline(String batchId, Long sId, Long pId) {
+        List<DetectionBatchRecordDto> recordDtoList = new ArrayList<>();
+        List<DetectionBatchRecord> recordList = detectionBatchRecordDao.findOnlineBySP(batchId, sId, pId);
+        for (DetectionBatchRecord record : recordList) {
+            DetectionBatchRecordDto recordDto = new DetectionBatchRecordDto();
+            String sName = null;
+            if (record.getSIdA().equals(sId)){
+                sName = studentService.find(record.getSIdB()).getName();
+            }else if (record.getSIdB().equals(sId)){
+                sName = studentService.find(record.getSIdA()).getName();
+            }
+            recordDto.setSName(sName);
+            recordDto.setSimilarity(record.getSimilarity());
+            recordDto.setCount(record.getCount());
+            recordDto.setAvg(record.getAvg());
+            recordDto.setCluster(record.getCluster());
+            recordDto.setPath(record.getPath());
+            recordDtoList.add(recordDto);
+        }
+        return recordDtoList;
     }
 
     @Override

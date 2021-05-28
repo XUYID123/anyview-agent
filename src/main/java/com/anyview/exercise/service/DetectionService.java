@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.DetectionBatchDetailDto;
 import com.anyview.exercise.dto.DetectionBatchDto;
+import com.anyview.exercise.dto.DetectionBatchRecordDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import org.dom4j.DocumentException;
 import org.springframework.web.multipart.MultipartFile;
@@ -156,7 +157,7 @@ public interface DetectionService {
      * @param pId 题目id
      * @return
      */
-    List<DetectionBatchRecord> getBatchRecordOnline(String batchId, Long sId, Long pId);
+    List<DetectionBatchRecordDto> getBatchRecordOnline(String batchId, Long sId, Long pId);
 
     /**
      * 删除批量检测记录（上传检测）

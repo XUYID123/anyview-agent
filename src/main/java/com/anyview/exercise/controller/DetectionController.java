@@ -7,6 +7,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.DetectionBatchDetailDto;
 import com.anyview.exercise.dto.DetectionBatchDto;
+import com.anyview.exercise.dto.DetectionBatchRecordDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.service.DetectionService;
 import com.anyview.exercise.service.ExerciseService;
@@ -330,11 +331,11 @@ public class DetectionController {
                                              @RequestParam("pId") Long pId,
                                              Integer pageNumber, Integer pageSize,
                                              String sortPropertyName, String sortRule){
-        List<DetectionBatchRecord> batchRecordList = detectionService.getBatchRecordOnline(batchId, sId, pId);
+        List<DetectionBatchRecordDto> recordDtoList = detectionService.getBatchRecordOnline(batchId, sId, pId);
         //排序
-        SortUtil.sortBatchRecordList(batchRecordList, sortPropertyName, sortRule, "similarity");
+        SortUtil.sortBatchRecordDtoList(recordDtoList, sortPropertyName, sortRule, "similarity");
         //分页
-        AnyviewPageInfo<DetectionBatchRecord> pageInfo = PageUtil.toPage(batchRecordList, pageNumber, pageSize);
+        AnyviewPageInfo<DetectionBatchRecordDto> pageInfo = PageUtil.toPage(recordDtoList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
     }
 

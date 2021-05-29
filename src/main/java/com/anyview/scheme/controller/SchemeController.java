@@ -260,7 +260,7 @@ public class SchemeController {
 			jsonObject.put("doc", question.getSubject());
 
 			// 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
-			jsonObject.put("stuCode", exercise.getAccumTime() != null ?
+			jsonObject.put("stuCode", exercise.getAccumTime() != null && exercise.getAccumTime() != 0?
 									  SchemeXMLUtil.exerciseContent(exercise.getContent()) :
 									  question.getStuAnswer().replace("Allinclude.h", "allinclude.h")
 			);

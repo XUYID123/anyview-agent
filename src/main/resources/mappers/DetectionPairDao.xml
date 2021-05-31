@@ -38,6 +38,12 @@
         WHERE ID = #{id}
     </delete>
 
+    <select id="find" resultMap="pairResultMap">
+        SELECT *
+        FROM detection_pair
+        WHERE ID = #{id}
+    </select>
+
     <select id="findByCreateId" resultMap="pairResultMap">
         SELECT *
         FROM detection_pair

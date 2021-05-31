@@ -14,7 +14,7 @@ public interface DetectionBatchRecordDao extends BaseDao<Long, DetectionBatchRec
 
     Long deleteRecord(@Param("batchId") String batchId);
 
-    List<DetectionBatchRecord> findImportByBatchId(@Param("batchId") String batchId);
+    List<DetectionBatchRecord> findByBatchId(@Param("batchId") String batchId);
 
     List<DetectionBatchRecord> findOnlineBySP(@Param("batchId") String batchId, @Param("sId") Long sId, @Param("pId") Long pId);
 

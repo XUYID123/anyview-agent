@@ -39,7 +39,7 @@
         WHERE batchID = #{batchId}
     </delete>
 
-    <select id="findImportByBatchId" resultMap="batchRecordResultMap">
+    <select id="findByBatchId" resultMap="batchRecordResultMap">
         SELECT *
         FROM detection_batch_record
         WHERE batchID = #{batchId}

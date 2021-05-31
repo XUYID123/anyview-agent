@@ -3,6 +3,7 @@ package com.anyview.entity;
 import com.anyview.constants.EnumConstants;
 import com.anyview.dto.CatalogInfo;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -18,6 +19,7 @@ import java.util.Objects;
 		"superManagerTable",
 		"teacherTable"
 })
+@AllArgsConstructor
 public class Scheme implements AnyviewEntity {
 
 	/** 作业表ID */

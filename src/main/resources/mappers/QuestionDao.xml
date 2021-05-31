@@ -566,7 +566,7 @@
         AND sc.Enabled = 1
         AND s.VID = #{schemeId}
         <if test="questionName != null and questionName != ''">
-            AND p.PName=#{questionName}
+            AND p.PName LIKE CONCAT('%',#{questionName},'%')
         </if>
         GROUP BY p.PID
         <!-- 排序设置,即使不在map中设置sortPropertyName和sortRule,也不会报错 -->

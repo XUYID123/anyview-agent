@@ -1,6 +1,7 @@
 package com.anyview.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -11,6 +12,7 @@ import java.util.Date;
  */
 @Data
 @NoArgsConstructor
+@AllArgsConstructor
 public class SchemeContentTable implements AnyviewEntity {
 	/** 作业内容表id */
 	private Long id;

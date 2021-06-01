@@ -109,7 +109,7 @@ public interface DetectionService {
      * @return
      * @throws IOException
      */
-    Future<List<BatchDetectionResult>> batchDetectionImport(MultipartFile[] multipartFiles, Long createId, Date date) throws IOException;
+    Future<List<BatchDetectionResult>> batchDetectionImport(List<MultipartFile> multipartFiles, Long createId, Date date) throws IOException;
 
     /**
      * 批量检测（在线检测）

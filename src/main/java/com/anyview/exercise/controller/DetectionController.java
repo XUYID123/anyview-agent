@@ -19,7 +19,10 @@ import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
+import org.springframework.web.multipart.commons.CommonsMultipartResolver;
 
+import javax.servlet.http.HttpServletRequest;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
@@ -201,7 +204,6 @@ public class DetectionController {
     /**
      * 批量检测（上传检测）
      * @param token
-     * @param multipartFiles 上传的文件
      * @return
      * @throws IOException
      * @throws ExecutionException
@@ -209,7 +211,13 @@ public class DetectionController {
      */
     @PostMapping("/batchImport")
     public ResultDto<List<BatchDetectionResult>> batchDetectionImport(@RequestHeader("token") String token,
-                                                                      @RequestParam("file") MultipartFile[] multipartFiles) throws IOException, ExecutionException, InterruptedException {
+                                                                      HttpServletRequest request) throws IOException, ExecutionException, InterruptedException {
+        CommonsMultipartResolver commonsMultipartResolver = new CommonsMultipartResolver(request.getSession().getServletContext());
+        List<MultipartFile> multipartFiles = new ArrayList<>();
+        if (commonsMultipartResolver.isMultipart(request)){
+            MultipartHttpServletRequest multipartHttpServletRequest = (MultipartHttpServletRequest) request;
+            multipartFiles = multipartHttpServletRequest.getFiles("file");
+        }
         Date date = new Date();
         Long createId = JwtUtil.getCurrentUser(token).getId();
         Future<List<BatchDetectionResult>> batchAsyncResult = detectionService.batchDetectionImport(multipartFiles, createId, date);

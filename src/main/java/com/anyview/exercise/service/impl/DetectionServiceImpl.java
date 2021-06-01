@@ -326,7 +326,7 @@ public class DetectionServiceImpl implements DetectionService {
 
     @Override
     @Async
-    public Future<List<BatchDetectionResult>> batchDetectionImport(MultipartFile[] multipartFiles,Long createId, Date date) throws IOException {
+    public Future<List<BatchDetectionResult>> batchDetectionImport(List<MultipartFile> multipartFiles,Long createId, Date date) throws IOException {
         //保存本次检测信息
         String batchId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
         DetectionBatch batch = new DetectionBatch();

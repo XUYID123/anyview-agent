@@ -204,6 +204,7 @@ public class DetectionController {
     /**
      * 批量检测（上传检测）
      * @param token
+     * @param multipartFiles 上传的文件
      * @return
      * @throws IOException
      * @throws ExecutionException
@@ -211,13 +212,7 @@ public class DetectionController {
      */
     @PostMapping("/batchImport")
     public ResultDto<List<BatchDetectionResult>> batchDetectionImport(@RequestHeader("token") String token,
-                                                                      HttpServletRequest request) throws IOException, ExecutionException, InterruptedException {
-        CommonsMultipartResolver commonsMultipartResolver = new CommonsMultipartResolver(request.getSession().getServletContext());
-        List<MultipartFile> multipartFiles = new ArrayList<>();
-        if (commonsMultipartResolver.isMultipart(request)){
-            MultipartHttpServletRequest multipartHttpServletRequest = (MultipartHttpServletRequest) request;
-            multipartFiles = multipartHttpServletRequest.getFiles("file");
-        }
+                                                                      @RequestParam("file") List<MultipartFile> multipartFiles) throws IOException, ExecutionException, InterruptedException {
         Date date = new Date();
         Long createId = JwtUtil.getCurrentUser(token).getId();
         Future<List<BatchDetectionResult>> batchAsyncResult = detectionService.batchDetectionImport(multipartFiles, createId, date);

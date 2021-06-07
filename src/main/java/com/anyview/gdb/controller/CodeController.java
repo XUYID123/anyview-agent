@@ -67,18 +67,23 @@ public class CodeController {
     }
 
 
+    //编译题目
     public SocketMsg compileCode(CompileFormat compileFormat) throws TransformerConfigurationException {
         SocketMsg socketMsg = new SocketMsg<>(SocketMsgEnum.CompileRes.getType());
         Integer EID = compileFormat.getEID();
+        //获取用户做题记录对象
         Exercise exercise = exerciseService.getExercise(EID);
         QuestionRes questionRes = compileFormat.getQuestionRes();
         String fullName = questionRes.getQuestionFullName();
+        //用户题目文件夹在服务器上的路径
         String path = "/var/my_anyview1/linux_any/" + ID + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         String answerCode = compileFormat.getStuCode();
         String cmpResult;
         boolean isTeacher = compileFormat.getIsTeacher();
         File filePath = new File(path);
+        //判断题目文件是否已经存在，若存在则说明当前用户已经编译过本题。
         if (filePath.exists()) {
+            //用户之前已经编译过，执行此函数
             cmpResult = codeService.compile(compileFormat);
         } else {
             if (exercise == null) {
@@ -86,10 +91,12 @@ public class CodeController {
                 return socketMsg;
             }
             Question question = questionService.getById(exercise.getPid());
+            //用户之前没编译过，执行此函数
             cmpResult = codeService.compile(compileFormat, question.getContent());
         }
 
         Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
+        //设置当前题目的状态，有编译失败，有编译成功，有通过题目三种状态，具体分别是什么忘记了。
         exercise.setExerciseStatus(1);
         if (cmpResult.contains("编译中断")) {
             dtoMap.put("result", "编译中断!<br>");
@@ -107,8 +114,10 @@ public class CodeController {
 
             xmlUtil = new XMLUtil();
             String xml = xmlUtil.stringToXML_String(answerCode);
+            //保存用户的答案
             exercise.setContent(xml);
             exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
+            //更新数据库的用户做题记录
             exerciseService.updateExercise(exercise);
         }
 
@@ -158,33 +167,40 @@ public class CodeController {
 
     }
 
+    //题目运行
     public SocketMsg runGroup(RunFormat runFormat) {
         SocketMsg socketMsg = new SocketMsg<>(SocketMsgEnum.RunGroupRes.getType());
         Integer eId = runFormat.getEID();
+        //获取
         Exercise exercise = exerciseService.getExercise(eId);
         Date randomUpdateTime = exercise.getRandomUpdateTime();
         Question question = questionService.getById(exercise.getPid());
         Date questionUpdateTime = question.getUpdatedDate();
         boolean isTeacher = runFormat.getIsTeacher();
         errorOrder = new HashMap<>();
+        //随机值更新时间为空说明之前用户没做过这道题目;随机值更新时间比题目更新时间早，说明这道题目的做题数据需要归零
         if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
             exercise.setRandom(0);
             exercise.setErrorOrder("{}");
             exercise.setRandomUpdateTime(getDate());
             exerciseService.saveRandom(exercise);
         } else if (exercise.getErrorOrder() != null) {
+            //如果这道题目有错误的做题数据，需要把错误数据变成Map类型
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
         }
-
+        //给随机值种子和做题错误数据赋值codeService，codeService利用这两个数据来调试和运行
         getRandom(exercise);
-        Data data = codeService.runGroup(runFormat);
 
+        Data data = codeService.runGroup(runFormat);
 
         Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
+
+        //是否通过题目的状态
         dtoMap.put("passed", passed);
         if (passed)
             exercise.setExerciseStatus(2);
+
         socketMsg.setContent(wrapData(false, dtoMap, data));
 
         boolean endedExam = isEndedExam(exercise);
@@ -208,6 +224,7 @@ public class CodeController {
         String wpStr = exercise.getWatchpoints();
         boolean isTeacher = debugFormat.getIsTeacher();
         List<String> wp_list = new ArrayList<>();
+
         if (wpStr != null && !isTeacher) {
             Map<String, String> watchpoints = JSON.toJavaObject(JSON.parseObject(wpStr), Map.class);
             for (int i = 1; i < watchpoints.size() + 1; i++) {
@@ -228,10 +245,14 @@ public class CodeController {
         getRandom(exercise);
         Data data = codeService.startDebug(debugFormat, visualTypes, visualRelationships, wp_list);
         if (!isTeacher) {
+            //如果已经调试完
             if (data.isEnd()) {
+                //这里主要往数据库保存exercise的随机值，随机值更新时间，错误数据(运行完肯定会更新错误数据)
                 setRandom(data, exercise);
+                //这里主要往数据库保存exercise的正确运行次数，错误运行次数，代码出错次数等等
                 saveRecord(data, exercise);
             }
+            //这里主要往数据库保存exercise的断点信息
             exercise.setBreakpoints(JSON.toJSONString(debugFormat.getBp().split(",")));
             exerciseService.savePoints(exercise);
         }
@@ -483,7 +504,6 @@ public class CodeController {
         Map<String, String> errorOrder = new HashMap<>();
         if (exercise.getErrorOrder() != null)
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
-
         codeService.setRandom(randomSeed, errorOrder);
     }
 

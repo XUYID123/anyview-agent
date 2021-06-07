@@ -115,6 +115,7 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     public String compile(CompileFormat compileFormat) {
+        //原子操作
         AtomicReference<String> cmpResult = new AtomicReference<>("");
         QuestionRes questionRes = compileFormat.getQuestionRes();
         String fullName = questionRes.getQuestionFullName();

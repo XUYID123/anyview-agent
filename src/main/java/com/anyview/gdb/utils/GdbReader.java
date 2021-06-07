@@ -44,25 +44,30 @@ public class GdbReader {
         String exception, result = "";
         int size = 1024 * 4;
 
+        //用来存储读取结果，一次读取4M的内容
         CharBuffer charBuffer = CharBuffer.allocate(size);
         try {
-            while (reader.read(charBuffer) != -1) {
+
+            while (reader.read(charBuffer) != -1) {//通过read函数把输出赋值给charBuffer
                 String temp = new String(charBuffer.array());
                 temp = temp.replaceAll("[\u0000]", "");
                 System.out.print(temp);
+
                 s.append(temp);
+                //如果一次性读取4M都没读取万输出的话，则程序似乎存在死循环，打印字符数量溢满
                 if (!charBuffer.hasRemaining()) {
                     data.setException("程序似乎存在死循环，打印字符数量溢满.");
+                    //存在死循环，则本次运行结束
                     data.setEnd(true);
                     data.setOutput(temp);
                     return result.replace("(gdb)", "");
                 }
-                charBuffer = CharBuffer.allocate(size);
 
                 if (s.toString().trim().endsWith("(gdb)")) {//读取结束标志
                     result = s.toString().replace("(gdb)", "");
                     break;
                 }
+                charBuffer = CharBuffer.allocate(size);
             }
 
             if ((index = result.indexOf("Program received signal")) != -1) {//调试异常
@@ -94,6 +99,7 @@ public class GdbReader {
         } catch (IOException e) {
             //e.printStackTrace();
         }
+        //返回经处理后的读取结果(已经判断是否有错误的提示输出)
         return result;
     }
 
@@ -107,6 +113,7 @@ public class GdbReader {
         String s = read(data);
         if (data.getException().isEmpty() && !data.isEnd()) {
             try {
+                //在java调用gdb是全缓存的，也就是说你在Dx.cpp里面的输出要塞满缓存区才会输出到打印到IDEA的控制台。但可以通过执行下列命令，提前输出Dx.cpp中的print函数输出
                 writer.write("call (void)fflush(0)\n");//清空缓存，获取标准输出
                 writer.flush();
                 String out = read(data);
@@ -126,6 +133,7 @@ public class GdbReader {
         String result = "";
         try {
             Thread.sleep(300);
+            //ready函数就是看缓冲区是否有数据
             while (reader.ready()) {
                 reader.read(charBuffer);
                 String temp = new String(charBuffer.array());

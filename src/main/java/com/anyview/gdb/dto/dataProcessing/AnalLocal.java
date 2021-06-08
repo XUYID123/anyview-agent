@@ -16,7 +16,7 @@ public class AnalLocal {
 
     private BufferedWriter writer;
 
-    private List<String> idList = new ArrayList<>();
+    private Map<String,Variate> idList = new HashMap();
 
     private GdbReader gdbReader;
 
@@ -205,7 +205,7 @@ public class AnalLocal {
      * @throws IOException
      */
     public Variate getVariate(String name) throws IOException {
-        idList = new ArrayList<>();
+        idList = new HashMap<>();
         Variate variate = new Variate();
         variate.setName(name);
 
@@ -235,7 +235,7 @@ public class AnalLocal {
         if (!variates.isEmpty()) {//变量不为空
             //一行变量一行变量的分析
             for (String variate : variates) {
-                idList = new ArrayList<>();
+                idList = new HashMap<>();
 
                 Variate var = new Variate();
                 int index = variate.indexOf("=");
@@ -283,15 +283,21 @@ public class AnalLocal {
             int lastIndex = typeLines.length - 1;
 
             if (typeLines[lastIndex].contains("*")) {//结构体指针
-                if ((idList.contains(var.getValue()) && typeLines[0].contains("struct")) || idList.size() > 200) {//存在循环结构或超出最大长度
-                    var.setInnerObj("");
+                if ((idList.containsKey(var.getValue()) && typeLines[0].contains("struct")) || idList.size() > 200) {//存在循环结构或超出最大长度
+                    Variate cvar =(Variate)clone(idList.get(var.getValue()));
+                    if(cvar.getInnerObj()!=null){
+                        var.setInnerObj(cvar.getInnerObj());
+                    }else{
+                        var.setInnerObj(cvar);
+                    }
                     return var;
                 } else {
                     //把这个结构体指针的地址存到idList，来做是否循环结构的判断，后续又遇到这个地址的话，说明之前已经分析过了，不用再分析了
                     String id = var.getValue();
-                    idList.add(id);
+
                     //对结构体指针进行处理，主要对它的innerobj赋值
                     var = dealPointer(var);
+                        idList.put(id,var);
                     if (var.getInnerObj() != null)
                         try {
                             //dealPointer之后的innerobj是一个varite，里面包含了name，type，value。但我们只要它的innerobj，所以执行下面操作。
@@ -318,13 +324,18 @@ public class AnalLocal {
                         var = dealArray(var);//指针数组
                 }
                 else {//指针
-                    if (idList.contains(var.getValue())) {//循环结构
-                        var.setInnerObj("");
+                    if (idList.containsKey(var.getValue())) {//循环结构
+                        Variate cvar =(Variate)clone(idList.get(var.getValue()));
+                        if(cvar.getInnerObj()!=null){
+                            var.setInnerObj(cvar.getInnerObj());
+                        }else{
+                            var.setInnerObj(cvar);
+                        }
                         return var;
                     } else {
                         String id = var.getValue();
-                        idList.add(id);
                         var = dealPointer(var);
+                            idList.put(id,var);
                     }
                 }
             }
@@ -661,5 +672,27 @@ public class AnalLocal {
         }
         return false;
     }
+
+    @SuppressWarnings("unchecked")
+    private  <T extends Serializable> T clone(T obj){
+        T cloneObj = null;
+        try {
+            //写入字节流
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ObjectOutputStream obs = new ObjectOutputStream(out);
+            obs.writeObject(obj);
+            obs.close();
+            //分配内存，写入原始对象，生成新对象
+            ByteArrayInputStream ios = new ByteArrayInputStream(out.toByteArray());
+            ObjectInputStream ois = new ObjectInputStream(ios);
+            //返回生成的新对象
+            cloneObj = (T) ois.readObject();
+            ois.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return cloneObj;
+    }
+
 
 }

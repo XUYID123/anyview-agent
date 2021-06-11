@@ -12,5 +12,7 @@ import java.util.List;
 
 public interface DetectionSingleDao extends BaseDao<String, DetectionSingle> {
 
+    Long clear(@Param("id")String id);
+
     List<DetectionSingle> findByCreateId(@Param("createId") Long createId);
 }

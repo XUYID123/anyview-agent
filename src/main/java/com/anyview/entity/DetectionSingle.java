@@ -44,4 +44,7 @@ public class DetectionSingle implements AnyviewEntity {
     /** 特征值 */
     private Double cluster;
 
+    /** 状态（0不可用，1可用） */
+    private Integer status;
+
 }

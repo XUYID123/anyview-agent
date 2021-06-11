@@ -36,6 +36,12 @@
         WHERE ID = #{id}
     </delete>
 
+    <update id="clear" parameterType="java.lang.String">
+        UPDATE detection_single
+        SET status = 0
+        WHERE ID = #{id}
+    </update>
+
     <select id="findByCreateId" resultMap="singleResultMap">
         SELECT *
         FROM detection_single

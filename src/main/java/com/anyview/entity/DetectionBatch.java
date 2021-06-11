@@ -40,4 +40,7 @@ public class DetectionBatch implements AnyviewEntity {
     /** 作业表ID（上传检测该项为空） */
     private Long vId;
 
+    /** 状态（0不可用，1可用） */
+    private Integer status;
+
 }

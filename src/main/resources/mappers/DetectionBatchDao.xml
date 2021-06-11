@@ -40,6 +40,18 @@
         WHERE batchCode = #{batchCode}
     </delete>
 
+    <update id="clearById" parameterType="java.lang.String">
+        UPDATE detection_batch
+        SET status = 0
+        WHERE ID = #{id}
+    </update>
+
+    <update id="clearByBatchCode" parameterType="java.lang.String">
+        UPDATE detection_batch
+        SET status = 0
+        WHERE batchCode = #{batchCode}
+    </update>
+
     <select id="findIdByCode" resultType="java.lang.String">
         SELECT DISTINCT ID
         FROM detection_batch

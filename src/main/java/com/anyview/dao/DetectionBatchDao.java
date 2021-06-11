@@ -14,6 +14,10 @@ public interface DetectionBatchDao extends BaseDao<String, DetectionBatch> {
 
     Long deleteByBatchCode(@Param("batchCode") String batchCode);
 
+    Long clearById(@Param("id")String id);
+
+    Long clearByBatchCode(@Param("batchCode") String batchCode);
+
     List<String> findIdByCode(@Param("batchCode") String batchCode);
 
     List<DetectionBatch> findBatch(@Param("createId") Long createId, @Param("type") Integer type);

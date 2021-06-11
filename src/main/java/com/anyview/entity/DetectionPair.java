@@ -50,4 +50,7 @@ public class DetectionPair implements AnyviewEntity {
     /** 检测结果保存路径 */
     private String path;
 
+    /** 状态（0不可用，1可用） */
+    private Integer status;
+
 }

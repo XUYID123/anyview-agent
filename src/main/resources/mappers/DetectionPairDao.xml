@@ -21,11 +21,11 @@
 
     <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
     <sql id="base_column">
-        ID, createID, createTime, fileNameA, fileNameB, PName, similarity, count, avg, cluster, path
+        ID, createID, createTime, fileNameA, fileNameB, PName, similarity, count, avg, cluster, path, status
     </sql>
 
     <sql id="base_value_column">
-        #{id},#{createId},#{createTime},#{fileNameA},#{fileNameB},#{pName},#{similarity},#{count},#{avg},#{cluster},#{path}
+        #{id},#{createId},#{createTime},#{fileNameA},#{fileNameB},#{pName},#{similarity},#{count},#{avg},#{cluster},#{path},#{status}
     </sql>
 
     <insert id="insert" parameterType="com.anyview.entity.DetectionPair">
@@ -37,6 +37,12 @@
         DELETE FROM detection_pair
         WHERE ID = #{id}
     </delete>
+
+    <update id="clear" parameterType="java.lang.Long">
+        UPDATE detection_pair
+        SET status = 0
+        WHERE ID = #{id}
+    </update>
 
     <select id="find" resultMap="pairResultMap">
         SELECT *

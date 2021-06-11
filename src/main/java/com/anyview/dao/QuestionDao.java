@@ -15,6 +15,12 @@ import java.util.Map;
 public interface QuestionDao extends BaseDao<Long, Question>{
 
 	/**
+	 * 根据题库id获取题目的基本信息
+	 * @param bankId 题库id
+	 * @return
+	 */
+	List<Question> findSimpleQuestionByBankId(@Param("bankId") Long bankId);
+	/**
 	 * 根据题库id删除题目
 	 * @param bankId 题库id
 	 * @return 删除数量

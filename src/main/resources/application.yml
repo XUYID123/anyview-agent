@@ -4,7 +4,7 @@ server:
 # spring
 spring:
   application:
-    name: scheme-service-l
+    name: scheme-service
   profiles:
     active: dev  # dev | product
   datasource:

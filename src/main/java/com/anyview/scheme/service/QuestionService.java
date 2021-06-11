@@ -9,6 +9,7 @@ import com.github.pagehelper.PageInfo;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,13 @@ import java.util.Map;
  */
 public interface QuestionService extends BaseService<Long, Question> {
 
+
+	/**
+	 * 获取bankId下的题目excel表格
+	 * @param outputStream controller层的响应流
+	 * @param bankId 题库id
+	 */
+	void getQuestionExcelFromBankId(OutputStream outputStream, Long bankId);
 	/**
 	 * 根据语言类型获取对应的文件内容
 	 * @param multipartFile 文件

@@ -1,5 +1,6 @@
 package com.anyview.scheme.service.impl;
 
+import com.alibaba.excel.ExcelWriter;
 import com.anyview.constants.EnumConstants;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
@@ -14,6 +15,7 @@ import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.QuestionAndKnowledgePointService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
+import com.anyview.scheme.utils.question.GenerateQuestionsExcel;
 import com.anyview.scheme.utils.questionBank.ExcelAnalyseUtil;
 import com.anyview.scheme.utils.questionBank.ZipFileUtils;
 import com.anyview.scheme.utils.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
@@ -29,6 +31,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.util.*;
 
 /**
@@ -105,6 +108,11 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		}
 
 		return question;
+	}
+
+	@Override
+	public void getQuestionExcelFromBankId(OutputStream outputStream, Long bankId) {
+		GenerateQuestionsExcel.generate(outputStream, questionDao.findSimpleQuestionByBankId(bankId));
 	}
 
 	@Override

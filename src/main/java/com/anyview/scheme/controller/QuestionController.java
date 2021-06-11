@@ -1,11 +1,14 @@
 package com.anyview.scheme.controller;
 
+import com.alibaba.excel.EasyExcel;
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.FileDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
+import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.dto.InsertAndUpdateQuestionInfo;
+import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.utils.DateFormatTransformUtil;
 import com.anyview.scheme.utils.SchemeApplicationHelper;
@@ -14,6 +17,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
@@ -27,6 +34,8 @@ public class QuestionController {
     @Autowired
     private QuestionService questionService;
 
+    @Autowired
+    private QuestionBankService questionBankService;
     /**
      * 根据题目id获取题目信息
      * @param id
@@ -35,6 +44,20 @@ public class QuestionController {
     @GetMapping("/get")
     public ResultDto<Question> getQuestionById(@RequestParam("id") Long id) {
         return ResultDto.buildSuccessData(questionService.find(id));
+    }
+
+    @GetMapping("/download/{bankId}")
+    public void download(@PathVariable("bankId")Long bankId,
+                         HttpServletResponse response) throws IOException {
+        QuestionBank questionBank = questionBankService.find(bankId);
+        String fileName = questionBank.getName() +
+                new SimpleDateFormat("yyyyMMddHHmmss").format(questionBank.getUpdatedDate());
+
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setCharacterEncoding("utf-8");
+        String finalFileName = URLEncoder.encode(fileName, "UTF-8").replaceAll("\\+", "%20");
+        response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + finalFileName + ".xlsx");
+        questionService.getQuestionExcelFromBankId(response.getOutputStream(),bankId);
     }
 
     /**

@@ -154,7 +154,7 @@ public class DetectionServiceImpl implements DetectionService {
         if (singleList.size() > SINGLE_LIMIT){
             SortUtil.sortSingleList(singleList, "createTime", "asc", "createTime");
             String[] delete = new String[]{singleList.get(0).getId()};
-            deleteSingle(delete);
+            clearSingle(delete);
         }
 
         return new AsyncResult<>(drDtoList);
@@ -171,18 +171,28 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public Long[] deleteSingle(String[] singleIds) {
+    public Long[] clearSingle(String[] singleIds) {
         Long[] result = new Long[]{0L,0L};
         for (String singleId : singleIds) {
             //删除服务器上的检测报告
             DetectionSingleRecord singleRecord = detectionSingleRecordDao.findBySingleId(singleId).get(0);
             String[] split = singleRecord.getPath().split("/");
             boolean flag = FileUtil.deleteDir(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3]));
-            //删除数据库中记录
+            //将信息表记录置为不可用并删除结果
             if (flag){
-                result[0] += detectionSingleDao.delete(singleId);
+                result[0] += detectionSingleDao.clear(singleId);
                 result[1] += detectionSingleRecordDao.deleteRecord(singleId);
             }
+        }
+        return result;
+    }
+
+    @Override
+    public Long deleteSingle(String[] singleIds) {
+        Long result = 0L;
+        for (String singleId : singleIds) {
+            //删除信息表记录
+            result += detectionSingleDao.delete(singleId);
         }
         return result;
     }
@@ -321,17 +331,27 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public Long deletePair(Long[] ids) {
+    public Long clearPair(Long[] ids) {
         Long result = 0L;
         for (Long id : ids) {
             //删除服务器上的检测报告
             DetectionPair pair = detectionPairDao.find(id);
             String[] split = pair.getPath().split("/");
             boolean flag = FileUtil.deleteDir(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3]));
-            //删除数据库中记录
-            if (flag){
-                result += detectionPairDao.delete(id);
+            //将数据库记录置为不可用
+            if (flag) {
+                result += detectionPairDao.clear(id);
             }
+        }
+        return result;
+    }
+
+    @Override
+    public Long deletePair(Long[] ids) {
+        Long result = 0L;
+        for (Long id : ids) {
+            //删除数据库记录
+            result += detectionPairDao.delete(id);
         }
         return result;
     }
@@ -431,11 +451,11 @@ public class DetectionServiceImpl implements DetectionService {
         if (batchList.size() > BATCH_LIMIT){
             SortUtil.sortBatchList(batchList, "createTime", "asc", "createTime");
             if (batchList.get(0).getType().equals(DetectionEnum.BatchTypeEnum.batchOnline.getValue())){
-                String[] delete = new String[]{batchList.get(0).getBatchCode()};
-                deleteBatchOnline(delete);
+                String[] clear = new String[]{batchList.get(0).getBatchCode()};
+                clearBatchOnline(clear);
             }else if (batchList.get(0).getType().equals(DetectionEnum.BatchTypeEnum.batchImport.getValue())){
-                String[] delete = new String[]{batchList.get(0).getId()};
-                deleteBatchImport(delete);
+                String[] clear = new String[]{batchList.get(0).getId()};
+                clearBatchImport(clear);
             }
         }
         return new AsyncResult<>(batchDetectionResults);
@@ -493,11 +513,11 @@ public class DetectionServiceImpl implements DetectionService {
         if (batchList.size() > BATCH_LIMIT){
             SortUtil.sortBatchList(batchList, "createTime", "asc", "createTime");
             if (batchList.get(0).getType().equals(DetectionEnum.BatchTypeEnum.batchOnline.getValue())){
-                String[] delete = new String[]{batchList.get(0).getBatchCode()};
-                deleteBatchOnline(delete);
+                String[] clear = new String[]{batchList.get(0).getBatchCode()};
+                clearBatchOnline(clear);
             }else if (batchList.get(0).getType().equals(DetectionEnum.BatchTypeEnum.batchImport.getValue())){
-                String[] delete = new String[]{batchList.get(0).getId()};
-                deleteBatchImport(delete);
+                String[] clear = new String[]{batchList.get(0).getId()};
+                clearBatchImport(clear);
             }
         }
         return new AsyncResult<>(drDtoList);
@@ -675,16 +695,16 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public Long[] deleteBatchImport(String[] batchIds) {
+    public Long[] clearBatchImport(String[] batchIds) {
         Long[] result = new Long[]{0L,0L};
         for (String batchId : batchIds) {
             //删除服务器上的检测报告
             DetectionBatchRecord batchRecord = detectionBatchRecordDao.findByBatchId(batchId).get(0);
             String[] split = batchRecord.getPath().split("/");
             boolean flag = FileUtil.deleteDir(new File(SERVER_PATH + split[split.length-6] + "/" + split[split.length-5] + "/" + split[split.length-4]));
-            //删除数据库中记录
+            //将信息表记录置为不可用并删除结果
             if (flag){
-                result[0] += detectionBatchDao.delete(batchId);
+                result[0] += detectionBatchDao.clearById(batchId);
                 result[1] += detectionBatchRecordDao.deleteRecord(batchId);
             }
         }
@@ -692,7 +712,17 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public Long[] deleteBatchOnline(String[] batchCodes) {
+    public Long deleteBatchImport(String[] batchIds) {
+        Long result = 0L;
+        for (String batchId : batchIds) {
+            //删除信息表记录
+            result += detectionBatchDao.delete(batchId);
+        }
+        return result;
+    }
+
+    @Override
+    public Long[] clearBatchOnline(String[] batchCodes) {
         Long[] result = new Long[]{0L,0L};
         for (String batchCode : batchCodes) {
             List<String> idList = detectionBatchDao.findIdByCode(batchCode);
@@ -700,13 +730,23 @@ public class DetectionServiceImpl implements DetectionService {
             DetectionBatchRecord batchRecord = detectionBatchRecordDao.findByBatchId(idList.get(0)).get(0);
             String[] split = batchRecord.getPath().split("/");
             boolean flag = FileUtil.deleteDir(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ split[split.length-4]));
-            //删除数据库中记录
+            //将信息表记录置为不可用并删除结果
             if (flag){
-                result[0] += detectionBatchDao.deleteByBatchCode(batchCode);
+                result[0] += detectionBatchDao.clearByBatchCode(batchCode);
                 for (String id : idList) {
                     result[1] += detectionBatchRecordDao.deleteRecord(id);
                 }
             }
+        }
+        return result;
+    }
+
+    @Override
+    public Long deleteBatchOnline(String[] batchCodes) {
+        Long result = 0L;
+        for (String batchCode : batchCodes) {
+            //删除信息表记录
+            result += detectionBatchDao.deleteByBatchCode(batchCode);
         }
         return result;
     }

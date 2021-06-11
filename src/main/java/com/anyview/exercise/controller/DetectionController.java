@@ -19,10 +19,8 @@ import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.MultipartHttpServletRequest;
-import org.springframework.web.multipart.commons.CommonsMultipartResolver;
 
-import javax.servlet.http.HttpServletRequest;
+import javax.xml.transform.Result;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
@@ -109,14 +107,25 @@ public class DetectionController {
     }
 
     /**
+     * 清除单人检测结果
+     * @param singIds 单人检测信息表id
+     * @return
+     */
+    @GetMapping("/clearSingle")
+    public ResultDto<?> clearSingle(@RequestParam("singleIds") String[] singIds){
+        Long[] result = detectionService.clearSingle(singIds);
+        return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    }
+
+    /**
      * 删除单人检测记录
      * @param singIds 单人检测信息表id
      * @return
      */
     @GetMapping("/deleteSingle")
     public ResultDto<?> deleteSingle(@RequestParam("singleIds") String[] singIds){
-        Long[] result = detectionService.deleteSingle(singIds);
-        return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        Long result = detectionService.deleteSingle(singIds);
+        return (result>0) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
     /**
@@ -188,6 +197,17 @@ public class DetectionController {
         //分页
         AnyviewPageInfo<DetectionPair> pageInfo = PageUtil.toPage(pairList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
+    }
+
+    /**
+     * 清除两两检测结果
+     * @param ids 两两检测结果表id
+     * @return
+     */
+    @GetMapping("/clearPair")
+    public ResultDto<?> clearPair(@RequestParam("Ids") Long[] ids){
+        Long result = detectionService.clearPair(ids);
+        return (result>0) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
     /**
@@ -343,13 +363,35 @@ public class DetectionController {
     }
 
     /**
+     * 清除批量检测结果（上传检测）
+     * @param batchIds 批量检测信息表id
+     * @return
+     */
+    @GetMapping("/clearBatchImport")
+    public ResultDto<?> clearBatchImport(@RequestParam("batchIds") String[] batchIds){
+        Long[] result = detectionService.clearBatchImport(batchIds);
+        return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    }
+
+    /**
      * 删除批量检测记录（上传检测）
      * @param batchIds 批量检测信息表id
      * @return
      */
     @GetMapping("/deleteBatchImport")
     public ResultDto<?> deleteBatchImport(@RequestParam("batchIds") String[] batchIds){
-        Long[] result = detectionService.deleteBatchImport(batchIds);
+        Long result = detectionService.deleteBatchImport(batchIds);
+        return (result>0) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    }
+
+    /**
+     * 清除批量检测结果（在线检测）
+     * @param batchCodes 批量检测批号
+     * @return
+     */
+    @GetMapping("/clearBatchOnline")
+    public ResultDto<?> clearBatchOnline(@RequestParam("batchCodes") String[] batchCodes){
+        Long[] result = detectionService.clearBatchOnline(batchCodes);
         return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
@@ -360,8 +402,8 @@ public class DetectionController {
      */
     @GetMapping("/deleteBatchOnline")
     public ResultDto<?> deleteBatchOnline(@RequestParam("batchCodes") String[] batchCodes){
-        Long[] result = detectionService.deleteBatchOnline(batchCodes);
-        return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        Long result = detectionService.deleteBatchOnline(batchCodes);
+        return (result>0) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
 }

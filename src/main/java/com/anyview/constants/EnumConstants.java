@@ -56,4 +56,32 @@ public class EnumConstants {
 		}
 	}
 
+	// 公开级别
+	public enum questionType {
+
+		secrecy("编程题", 0),
+		schoolOpen("填空题", 1),
+		openAll("改错题", 2),
+		ownSchoolOpen("例题", 3);
+		private int id;
+
+		private String name;
+
+		private questionType(
+				String name,
+				int id
+		) {
+			this.name = name;
+			this.id = id;
+		}
+
+		public int getId() {
+			return id;
+		}
+
+		public String getName() {
+			return name;
+		}
+	}
+
 }

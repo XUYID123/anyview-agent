@@ -130,6 +130,11 @@ public class Question implements AnyviewEntity {
 	private List<FileDto> files;
 
 	/**
+	 * 接收知识点的名字和编号 用于写入excel
+	 */
+	private String numberAndNameOfKnowledgePoints;
+
+	/**
 	 *分数
 	 */
 	private Float score;

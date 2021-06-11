@@ -59,10 +59,10 @@ public class EnumConstants {
 	// 公开级别
 	public enum questionType {
 
-		secrecy("编程题", 0),
-		schoolOpen("填空题", 1),
-		openAll("改错题", 2),
-		ownSchoolOpen("例题", 3);
+		ProgrammingQuestion("编程题", 0),
+		FillInTheBlankQuestion("填空题", 1),
+		CorrectingMistakeQuestion("改错题", 2),
+		Example("例题", 3);
 		private int id;
 
 		private String name;

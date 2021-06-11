@@ -25,7 +25,7 @@ public class ExcelQuestionReceiver {
 
     /** 题目名称 */
     @ExcelProperty(value = "题目名称",index = 0)
-    @ColumnWidth(10)
+    @ColumnWidth(11)
     private String name;
 
 
@@ -38,6 +38,7 @@ public class ExcelQuestionReceiver {
      * 知识点编号 + 知识点名，“；”分隔
      */
     @ExcelProperty(value = "知识点", index = 2)
+    @ColumnWidth(68)
     private String knowledgePointNames;
 
     /** 难度 */
@@ -50,7 +51,7 @@ public class ExcelQuestionReceiver {
 
     /** 更新者 */
     @ExcelProperty(value = "更新者", index = 5)
-    @ColumnWidth(10)
+    @ColumnWidth(11)
     private String updatedBy;
 
     /** 更新日期 */

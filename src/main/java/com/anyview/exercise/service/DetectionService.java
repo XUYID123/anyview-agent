@@ -50,11 +50,18 @@ public interface DetectionService {
     List<DetectionSingleRecord> getSingleRecord(String singleId);
 
     /**
-     * 删除单人检测记录
-     * @param singleIds 单人检测记录表id数组
+     * 清除单人检测结果
+     * @param singleIds 单人检测信息表id数组
      * @return
      */
-    Long[] deleteSingle(String[] singleIds);
+    Long[] clearSingle(String[] singleIds);
+
+    /**
+     * 删除单人检测记录
+     * @param singleIds 单人检测信息表id数组
+     * @return
+     */
+    Long deleteSingle(String[] singleIds);
 
     /**
      * 导入文件
@@ -95,8 +102,15 @@ public interface DetectionService {
     List<DetectionPair> getPair(Long createId);
 
     /**
+     * 清除两两检测结果
+     * @param ids 两两检测记录表id数组
+     * @return
+     */
+    Long clearPair(Long[] ids);
+
+    /**
      * 删除两两检测记录
-     * @param ids
+     * @param ids 两两检测记录表id数组
      * @return
      */
     Long deletePair(Long[] ids);
@@ -160,16 +174,30 @@ public interface DetectionService {
     List<DetectionBatchRecordDto> getBatchRecordOnline(String batchId, Long sId, Long pId);
 
     /**
-     * 删除批量检测记录（上传检测）
-     * @param batchIds 批量检测记录表id数组
+     * 清除批量检测结果（上传检测）
+     * @param batchIds 批量检测信息表id数组
      * @return
      */
-    Long[] deleteBatchImport(String[] batchIds);
+    Long[] clearBatchImport(String[] batchIds);
+
+    /**
+     * 删除批量检测记录（上传检测）
+     * @param batchIds 批量检测信息表id数组
+     * @return
+     */
+    Long deleteBatchImport(String[] batchIds);
+
+    /**
+     * 清除批量检测结果（在线检测）
+     * @param batchCodes 批量检测批号数组
+     * @return
+     */
+    Long[] clearBatchOnline(String[] batchCodes);
 
     /**
      * 删除批量检测记录（在线检测）
      * @param batchCodes 批量检测批号数组
      * @return
      */
-    Long[] deleteBatchOnline(String[] batchCodes);
+    Long deleteBatchOnline(String[] batchCodes);
 }

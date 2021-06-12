@@ -174,30 +174,16 @@ public interface DetectionService {
     List<DetectionBatchRecordDto> getBatchRecordOnline(String batchId, Long sId, Long pId);
 
     /**
-     * 清除批量检测结果（上传检测）
-     * @param batchIds 批量检测信息表id数组
-     * @return
-     */
-    Long[] clearBatchImport(String[] batchIds);
-
-    /**
-     * 删除批量检测记录（上传检测）
-     * @param batchIds 批量检测信息表id数组
-     * @return
-     */
-    Long deleteBatchImport(String[] batchIds);
-
-    /**
-     * 清除批量检测结果（在线检测）
+     * 清除批量检测结果
      * @param batchCodes 批量检测批号数组
      * @return
      */
-    Long[] clearBatchOnline(String[] batchCodes);
+    Long[] clearBatch(String[] batchCodes);
 
     /**
-     * 删除批量检测记录（在线检测）
+     * 删除批量检测记录
      * @param batchCodes 批量检测批号数组
      * @return
      */
-    Long deleteBatchOnline(String[] batchCodes);
+    Long deleteBatch(String[] batchCodes);
 }

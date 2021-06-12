@@ -450,13 +450,8 @@ public class DetectionServiceImpl implements DetectionService {
         //若超出额定值，则删除最早一批次的检测记录
         if (batchList.size() > BATCH_LIMIT){
             SortUtil.sortBatchList(batchList, "createTime", "asc", "createTime");
-            if (batchList.get(0).getType().equals(DetectionEnum.BatchTypeEnum.batchOnline.getValue())){
-                String[] clear = new String[]{batchList.get(0).getBatchCode()};
-                clearBatchOnline(clear);
-            }else if (batchList.get(0).getType().equals(DetectionEnum.BatchTypeEnum.batchImport.getValue())){
-                String[] clear = new String[]{batchList.get(0).getId()};
-                clearBatchImport(clear);
-            }
+            String[] clear = new String[]{batchList.get(0).getBatchCode()};
+            clearBatch(clear);
         }
         return new AsyncResult<>(batchDetectionResults);
     }
@@ -512,13 +507,8 @@ public class DetectionServiceImpl implements DetectionService {
         //若超出额定值，则删除最早一批次的检测记录
         if (batchList.size() > BATCH_LIMIT){
             SortUtil.sortBatchList(batchList, "createTime", "asc", "createTime");
-            if (batchList.get(0).getType().equals(DetectionEnum.BatchTypeEnum.batchOnline.getValue())){
-                String[] clear = new String[]{batchList.get(0).getBatchCode()};
-                clearBatchOnline(clear);
-            }else if (batchList.get(0).getType().equals(DetectionEnum.BatchTypeEnum.batchImport.getValue())){
-                String[] clear = new String[]{batchList.get(0).getId()};
-                clearBatchImport(clear);
-            }
+            String[] clear = new String[]{batchList.get(0).getBatchCode()};
+            clearBatch(clear);
         }
         return new AsyncResult<>(drDtoList);
     }
@@ -695,34 +685,7 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public Long[] clearBatchImport(String[] batchIds) {
-        Long[] result = new Long[]{0L,0L};
-        for (String batchId : batchIds) {
-            //删除服务器上的检测报告
-            DetectionBatchRecord batchRecord = detectionBatchRecordDao.findByBatchId(batchId).get(0);
-            String[] split = batchRecord.getPath().split("/");
-            boolean flag = FileUtil.deleteDir(new File(SERVER_PATH + split[split.length-6] + "/" + split[split.length-5] + "/" + split[split.length-4]));
-            //将信息表记录置为不可用并删除结果
-            if (flag){
-                result[0] += detectionBatchDao.clearById(batchId);
-                result[1] += detectionBatchRecordDao.deleteRecord(batchId);
-            }
-        }
-        return result;
-    }
-
-    @Override
-    public Long deleteBatchImport(String[] batchIds) {
-        Long result = 0L;
-        for (String batchId : batchIds) {
-            //删除信息表记录
-            result += detectionBatchDao.delete(batchId);
-        }
-        return result;
-    }
-
-    @Override
-    public Long[] clearBatchOnline(String[] batchCodes) {
+    public Long[] clearBatch(String[] batchCodes) {
         Long[] result = new Long[]{0L,0L};
         for (String batchCode : batchCodes) {
             List<String> idList = detectionBatchDao.findIdByCode(batchCode);
@@ -742,7 +705,7 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public Long deleteBatchOnline(String[] batchCodes) {
+    public Long deleteBatch(String[] batchCodes) {
         Long result = 0L;
         for (String batchCode : batchCodes) {
             //删除信息表记录

@@ -31,12 +31,12 @@ public class FileText {
     /** 文本文本内容 */
     private String textContent = "";
 
-    private File file;
+    private File file = null;
 
     public FileText(File file){
         this.file = file;
-        this.setTextContent();
         this.setLineTextByFile();
+        this.setTextContent();
     }
 
     /**

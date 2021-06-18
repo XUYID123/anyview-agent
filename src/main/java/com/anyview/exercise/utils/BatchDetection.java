@@ -6,6 +6,7 @@ import com.anyview.utils.similarCalculations.AnyviewC;
 import com.anyview.utils.similarCalculations.Calculater;
 import com.anyview.utils.similarCalculations.FileUtil;
 import com.anyview.utils.similarCalculations.Reporter;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -19,6 +20,7 @@ import java.util.List;
  * @Date 2021/4/8
  */
 
+@Slf4j
 public class BatchDetection implements CallBack {
 
     private Integer gst_k=10;
@@ -39,33 +41,33 @@ public class BatchDetection implements CallBack {
         ArrayList children = new ArrayList();
         FileUtil.getFolder(this.files, children, DetectionEnum.LanguageEnum.C);
         //children包含了各个文件路径的集合
-        System.out.println("children.size:"+children.size());
+        log.info("children.size = "+children.size());
         if (children.size() <= 1) {
             return null;
         } else {
-            System.out.println("START");
+            log.info("开始检测");
 
             baseInfo.initFileTexts();
-            System.out.println("正在读取文件......\n");
+            log.info("正在读取文件......\n");
             for (int i = 0; i < children.size(); i++) {
-                System.out.println(children.get(i).toString());
+                log.info(children.get(i).toString());
                 FileText ft = new FileText(new File(children.get(i).toString()));
                 //每个文档的内容
                 baseInfo.addFileText(ft);
             }
             List<FileGrammar> fileGrammars = new ArrayList<>();
-            System.out.println("文件读取完成，正在调用AnyviewC编译器进行文法编译......\n");
+            log.info("文件读取完成，正在调用AnyviewC编译器进行文法编译......\n");
             AnyviewC anyc = new AnyviewC();
             for (FileText fileText : baseInfo.getFileTexts()) {
                 FileGrammar fileGrammar = anyc.ac(fileText.getTextContent());
                 fileGrammar.setFileTexts(fileText);
                 fileGrammars.add(fileGrammar);
             }
-            System.out.println("文法编译完成，正在计算代码相似度......\n");
+            log.info("文法编译完成，正在计算代码相似度......\n");
             List<BatchDetectionResult> batchDetectionResults =new ArrayList<>();
             Calculater calculater = new Calculater(fileGrammars, gst_k, batchDetectionResults, BatchDetection.this);
             Thread calculate = new Thread(calculater);
-            System.out.println("6666666");
+            log.info("启动相似度计算进程calculate");
             calculate.start();
             //暂时设置休眠，等待批量检测完毕。不然batchDetectionResults可能返回空
 
@@ -80,7 +82,7 @@ public class BatchDetection implements CallBack {
     @Override
     public void endCalculater(List<BatchDetectionResult> batchDetectionResults, List<DetectionResult> drs) {
         this.batchDetectionResults=batchDetectionResults;
-        System.out.println("代码相似度计算完成，正在生成检测报告......\n");
+        log.info("代码相似度计算完成，正在生成检测报告......\n");
         String folderCode = batchDetectionResults.get(0).getFolderCode();
         String createTime = new SimpleDateFormat("yyyyMMddhhmmss").format(date);
         Reporter reporter = new Reporter(drs, baseInfo.getOutputPath(), BatchDetection.this, folderCode, createId, createTime);

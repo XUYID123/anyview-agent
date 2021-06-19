@@ -27,7 +27,7 @@ public class Reporter implements Runnable {
     }
 
     public Reporter(List<DetectionResult> drs, File baseDir, CallBack callBack, String folderCode, Long createId, String createTime) {
-        String path = baseDir.toString() + "DetectionResult"+"/"+createId+"/"+createTime+"/"+folderCode;
+        String path = baseDir.toString() + "/DetectionResult" +"/"+ createId +"/"+ createTime +"/"+ folderCode;
         File output = new File(path);
         output.mkdirs();
 
@@ -42,7 +42,7 @@ public class Reporter implements Runnable {
         try {
             for (int i = 0; i < drs.size(); i++) {
                 DetectionResult dr = drs.get(i);
-                htmlReport.generateReport(baseDir, dr, i + 1);
+                htmlReport.generateReport(baseDir, dr, i);
             }
             callBack.endReport();
         } catch (Exception e) {

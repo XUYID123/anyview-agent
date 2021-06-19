@@ -22,7 +22,7 @@ public class DetectionBatch implements AnyviewEntity {
     /** 检测方式（0在线，1上传） */
     private Integer type;
 
-    /** 检测批号（上传检测该项为空） */
+    /** 检测批号 */
     private String batchCode;
 
     /** 检测操作者ID */

@@ -65,15 +65,12 @@ public class BatchDetection implements CallBack {
             }
             log.info("文法编译完成，正在计算代码相似度......\n");
             List<BatchDetectionResult> batchDetectionResults =new ArrayList<>();
-            Calculater calculater = new Calculater(fileGrammars, gst_k, batchDetectionResults, BatchDetection.this);
+            String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date);
+            Calculater calculater = new Calculater(fileGrammars, gst_k, subPath, batchDetectionResults, BatchDetection.this);
             Thread calculate = new Thread(calculater);
             log.info("启动相似度计算进程calculate");
             calculate.start();
             //暂时设置休眠，等待批量检测完毕。不然batchDetectionResults可能返回空
-
-            while (calculate.isAlive()){
-                System.out.println("s");
-            }
 
             return batchDetectionResults;
         }

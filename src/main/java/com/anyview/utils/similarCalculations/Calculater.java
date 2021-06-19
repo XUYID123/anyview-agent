@@ -25,10 +25,13 @@ public class Calculater implements Runnable{
     private List<DetectionResult> drs = null;
     private List<FileGrammar> fileGrammars = null;
     private Integer gst_k = 0;
+    private String subPath;
     private List<BatchDetectionResult> batchDetectionResults = null;
     private GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
     private RowSelected rs = RowSelected.getRowSelected();
     private CallBack callBack;
+
+    private static String REQUEST_PATH = "/detection-file/";
 
     /**
      * 禁用默认构造器
@@ -37,10 +40,11 @@ public class Calculater implements Runnable{
 
     }
 
-    public Calculater(List<FileGrammar> fileGrammars, Integer gst_k,
+    public Calculater(List<FileGrammar> fileGrammars, Integer gst_k, String subPath,
                       List<BatchDetectionResult> batchDetectionResults, CallBack callBack) {
         this.fileGrammars = fileGrammars;
         this.gst_k = gst_k;
+        this.subPath = subPath;
         this.batchDetectionResults = batchDetectionResults;
         this.callBack = callBack;
     }
@@ -65,7 +69,7 @@ public class Calculater implements Runnable{
                 }
                 //构建值对象
                 BatchDetectionResult bdr = new BatchDetectionResult();
-                bdr.setId(++id);
+                bdr.setId(id);
                 bdr.setFolderCode(folderCode);
                 bdr.setAvg(Double.parseDouble(df.format(dr.getAvg())));
                 bdr.setCluster(Double.parseDouble(df.format(dr.getCluster())));
@@ -73,8 +77,10 @@ public class Calculater implements Runnable{
                 bdr.setCount(dr.getCount());
                 bdr.setFileAname(dr.getBatchFileTextA().getFile().getName());
                 bdr.setFileBname(dr.getBatchFileTextB().getFile().getName());
+                bdr.setOutputLocal(REQUEST_PATH + subPath +"/"+ folderCode + "/detection"+id+"/index.html");
                 batchDetectionResults.add(bdr);
                 drs.add(dr);
+                id++;
             }
         }
         //批量报告结果设置完成后重新置为0

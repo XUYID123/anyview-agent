@@ -430,10 +430,11 @@ public class DetectionServiceImpl implements DetectionService {
             batchRecord.setPath(bdr.getOutputLocal());
             detectionBatchRecordDao.insert(batchRecord);
         }
-        //保存本次检测信息
+        //保存本次检测信息（上传检测的批号同id）
         DetectionBatch batch = new DetectionBatch();
         batch.setId(batchId);
         batch.setType(DetectionEnum.BatchTypeEnum.batchImport.getValue());
+        batch.setBatchCode(batchId);
         batch.setCreateId(createId);
         batch.setCreateTime(date);
         detectionBatchDao.insert(batch);

@@ -640,6 +640,7 @@ public class DetectionServiceImpl implements DetectionService {
                     batchDto.setVName(schemeDao.find((Long) it3.next()).getName());
                 }
             }
+            batchDto.setStatus(detectionBatchDao.findBatchDetail(batchCode).get(0).getStatus());
             batchDto.setBatchCode(batchCode);
             batchDto.setCreateTime(createTime);
             batchDtoList.add(batchDto);

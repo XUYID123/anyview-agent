@@ -32,4 +32,7 @@ public class DetectionBatchDto {
     /** 作业表名称 */
     private String vName;
 
+    /** 状态（0不可用，1可用）*/
+    private Integer status;
+
 }

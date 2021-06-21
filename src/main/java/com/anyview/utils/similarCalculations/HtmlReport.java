@@ -3,6 +3,7 @@ package com.anyview.utils.similarCalculations;
 import com.anyview.entity.DetectionResult;
 import com.anyview.entity.LineText;
 import com.anyview.entity.MatchedTile;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.text.DecimalFormat;
@@ -12,6 +13,7 @@ import java.util.Iterator;
 /**
  * 生成检测报告，单例模式，IO繁忙型
  */
+@Slf4j
 public class HtmlReport {
 
     /**
@@ -199,7 +201,7 @@ public class HtmlReport {
      * @throws Exception
      */
     private void generateFiles(File out, DetectionResult dR, int counter) throws Exception {
-        System.out.println("1111111111-------------------------------");
+        log.info("根据行号生成两份对比报告的页面......");
         PrintStream psa = new PrintStream(new FileOutputStream(
             out.getPath() + File.separator + "filea-" + counter + ".html"));
         PrintStream psb = new PrintStream(new FileOutputStream(

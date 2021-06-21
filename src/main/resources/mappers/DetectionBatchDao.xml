@@ -14,6 +14,7 @@
         <result property="cId" column="CID"/>
         <result property="courseId" column="CourseID"/>
         <result property="vId" column="VID"/>
+        <result property="status" column="status"/>
     </resultMap>
 
     <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->

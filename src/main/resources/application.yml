@@ -19,8 +19,8 @@ spring:
   servlet:
     multipart:
       resolve-lazily: false
-      max-file-size: 1024MB
-      max-request-size: 1024MB
+      max-file-size: 4028MB
+      max-request-size: 4028MB
 
 # mybatis
 mybatis:

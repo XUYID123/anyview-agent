@@ -13,6 +13,9 @@ spring:
 
   cloud:
     gateway:
+      httpclient:
+        websocket:
+          max-frame-payload-length: 52428800
       discovery:
         locator:
           enabled: true

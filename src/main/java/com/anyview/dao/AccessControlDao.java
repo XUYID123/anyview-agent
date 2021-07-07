@@ -18,4 +18,7 @@ public interface AccessControlDao extends BaseDao<Long, AccessControl>{
      */
     Set<String> findUrlByRoleId(Long roleId);
 
+    Long addUrl(String url);
+
+    Long addUrlToRole(Long roleId, Long accessId);
 }

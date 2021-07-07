@@ -83,7 +83,7 @@
 		WHERE CID = #{id}
 	</select>
 
-	<insert id="insert" parameterType="com.anyview.entity.ClassEntity">
+	<insert id="insert" parameterType="com.anyview.entity.ClassEntity" useGeneratedKeys="true" keyProperty="id">
 		INSERT INTO classtable
 		(<include refid="base_column"/>)
 		VALUES

@@ -4,6 +4,7 @@ package com.anyview.dto;
 import com.anyview.entity.base.MultiRoleControllable;
 import com.anyview.entity.base.Recoverable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -39,6 +40,10 @@ public class UserInfo extends MultiRoleControllable implements Serializable {
 	 * 学校id
 	 */
 	protected Long schoolId;
+
+	public UserInfo(String name) {
+		this.name = name;
+	}
 
 	public UserInfo(User user) {
 		id = user.getId();

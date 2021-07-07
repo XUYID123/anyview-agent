@@ -12,6 +12,14 @@
     <sql id="base_column">
         id , roleId
     </sql>
+    <insert id="addUrl">
+        INSERT INTO access_control(url)
+        VALUES(#{url})
+    </insert>
+    <insert id="addUrlToRole">
+        INSERT INTO access_control_role(roleId,accessId)
+        VALUES(#{roleId},#{accessId})
+    </insert>
 
     <select id="findUrlByRoleId" resultType="java.lang.String">
         select a.url from access_control  a

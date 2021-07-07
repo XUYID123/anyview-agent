@@ -3,6 +3,7 @@ package com.anyview.entity;
 import com.anyview.entity.base.MultiRoleControllable;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -15,6 +16,7 @@ import java.util.Objects;
 @EqualsAndHashCode(callSuper = true)
 @Data
 @NoArgsConstructor
+@AllArgsConstructor
 @JsonIgnoreProperties(value = {
 		"thisTerm",
 		"classId",

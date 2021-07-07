@@ -1,6 +1,7 @@
 package com.anyview.entity;
 
 import com.anyview.entity.base.SingleRoleControllable;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -11,6 +12,7 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(callSuper = true)
 @Data
 @NoArgsConstructor
+@AllArgsConstructor
 public class ClassEntity extends SingleRoleControllable implements AnyviewEntity {
 
 	/** 班级ID */

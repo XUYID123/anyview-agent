@@ -36,9 +36,6 @@ public class GenerateQuestionsExcel {
     private void generate() {
         ExcelWriter excelWriter = null;
         excelWriter = EasyExcel.write(outputStream, ExcelQuestionReceiver.class).build();
-        if (questions.size() == 0) {
-            throw new RuntimeException("当前题库没有题目可导出");
-        }
 
         try {
 

@@ -148,4 +148,5 @@
             <url>https://anyview-team-maven.pkg.coding.net/repository/anyview/public/</url>
         </repository>
     </distributionManagement>
+    
 </project>

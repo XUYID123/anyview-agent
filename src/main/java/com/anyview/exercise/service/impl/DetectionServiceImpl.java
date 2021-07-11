@@ -149,7 +149,7 @@ public class DetectionServiceImpl implements DetectionService {
         detectionSingleDao.insert(single);
 
         //检查历史记录数量是否在额定值内
-        List<DetectionSingle> singleList = detectionSingleDao.findByCreateId(createId);
+        List<DetectionSingle> singleList = detectionSingleDao.findByCreateId(createId, 1);
         //若超出额定值，则删除最早一次的检测记录
         if (singleList.size() > SINGLE_LIMIT){
             SortUtil.sortSingleList(singleList, "createTime", "asc", "createTime");
@@ -162,7 +162,7 @@ public class DetectionServiceImpl implements DetectionService {
 
     @Override
     public List<DetectionSingle> getSingle(Long createId) {
-        return detectionSingleDao.findByCreateId(createId);
+        return detectionSingleDao.findByCreateId(createId, null);
     }
 
     @Override
@@ -441,8 +441,8 @@ public class DetectionServiceImpl implements DetectionService {
 
         //检查历史记录数量是否在额定值内
         List<DetectionBatch> batchList = new ArrayList<>();
-        batchList.addAll(detectionBatchDao.findBatch(createId,DetectionEnum.BatchTypeEnum.batchOnline.getValue()));
-        batchList.addAll(detectionBatchDao.findBatch(createId,DetectionEnum.BatchTypeEnum.batchImport.getValue()));
+        batchList.addAll(detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue(), 1));
+        batchList.addAll(detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue(), 1));
         //按检测批号去重
         Set<DetectionBatch> batchSet = new TreeSet<>(Comparator.comparing(DetectionBatch::getBatchCode));
         batchSet.addAll(batchList);
@@ -498,8 +498,8 @@ public class DetectionServiceImpl implements DetectionService {
 
         //检查历史记录数量是否在额定值内
         List<DetectionBatch> batchList = new ArrayList<>();
-        batchList.addAll(detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue()));
-        batchList.addAll(detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue()));
+        batchList.addAll(detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue(), 1));
+        batchList.addAll(detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue(), 1));
         //按检测批号去重
         Set<DetectionBatch> batchSet = new TreeSet<>(Comparator.comparing(DetectionBatch::getBatchCode));
         batchSet.addAll(batchList);
@@ -532,67 +532,68 @@ public class DetectionServiceImpl implements DetectionService {
             Long pId = sct.getPid();
             List<Exercise> exList = exerciseService.getExListByCVP(cId, vId, pId);
 
-            for (int i=0; i<exList.size()-1; i++) {
-                Student stu1 = studentService.simpleFind(exList.get(i).getSid());
-                String file1name = stu1.getUsername()+"_"+stu1.getName();
-                String answer1 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, exList.get(i).getSid()).getContent()).getRootElement().getText();
-                for (int j=i+1; j<(exList.size()-1-i); j++){
-                    Student stu2 = studentService.simpleFind(exList.get(j).getSid());
-                    String file2name = stu2.getUsername()+"_"+stu2.getName();
-                    String answer2 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, exList.get(j).getSid()).getContent()).getRootElement().getText();
-                    //调用AnyviewC编译器进行文法编译
-                    AnyviewC anyc = new AnyviewC();
-                    FileGrammar fg1 = anyc.ac(answer1);
-                    FileGrammar fg2 = anyc.ac(answer2);
-                    //文法失败情况下使用GST算法
-                    if (fg1.isFlag()==false || fg2.isFlag()==false){
-                        GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
-                        dr = gstGeneral.gstCompere(file1name,file2name,answer1, answer2, 10);
-                    } else {
-                        RowSelected rs = RowSelected.getRowSelected();
-                        dr = rs.rowSelected(file1name,file2name,answer1, answer2, fg1, fg2, 0.75);
-                    }
-                    //生成检测报告
-                    try {
-                        HtmlReport hr = HtmlReport.getHtmlReport();
-                        hr.generateReport(output, dr, counter);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                    DetectionResultDto drDto = new DetectionResultDto();
-                    BeanUtils.copyProperties(dr, drDto);
-                    drDto.setPath(REQUEST_PATH + subPath + "/detection"+counter+"/index.html");
-                    counter++;
-                    drDtoList.add(drDto);
+            if (!exList.isEmpty()){
+                for (int i=0; i<exList.size()-1; i++) {
+                    Student stu1 = studentService.simpleFind(exList.get(i).getSid());
+                    String file1name = stu1.getUsername()+"_"+stu1.getName();
+                    String answer1 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, exList.get(i).getSid()).getContent()).getRootElement().getText();
+                    for (int j=i+1; j<(exList.size()-1-i); j++){
+                        Student stu2 = studentService.simpleFind(exList.get(j).getSid());
+                        String file2name = stu2.getUsername()+"_"+stu2.getName();
+                        String answer2 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, exList.get(j).getSid()).getContent()).getRootElement().getText();
+                        //调用AnyviewC编译器进行文法编译
+                        AnyviewC anyc = new AnyviewC();
+                        FileGrammar fg1 = anyc.ac(answer1);
+                        FileGrammar fg2 = anyc.ac(answer2);
+                        //文法失败情况下使用GST算法
+                        if (fg1.isFlag()==false || fg2.isFlag()==false){
+                            GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
+                            dr = gstGeneral.gstCompere(file1name,file2name,answer1, answer2, 10);
+                        } else {
+                            RowSelected rs = RowSelected.getRowSelected();
+                            dr = rs.rowSelected(file1name,file2name,answer1, answer2, fg1, fg2, 0.75);
+                        }
+                        //生成检测报告
+                        try {
+                            HtmlReport hr = HtmlReport.getHtmlReport();
+                            hr.generateReport(output, dr, counter);
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                        DetectionResultDto drDto = new DetectionResultDto();
+                        BeanUtils.copyProperties(dr, drDto);
+                        drDto.setPath(REQUEST_PATH + subPath + "/detection"+counter+"/index.html");
+                        counter++;
+                        drDtoList.add(drDto);
 
-                    //保存每两份答案的检测结果
-                    DetectionBatchRecord batchRecord = new DetectionBatchRecord();
-                    batchRecord.setBatchId(batchId);
-                    batchRecord.setPId(pId);
-                    batchRecord.setSIdA(stu1.getId());
-                    batchRecord.setSIdB(stu2.getId());
-                    batchRecord.setSimilarity(drDto.getSimilarity());
-                    batchRecord.setCount(drDto.getCount());
-                    batchRecord.setAvg(drDto.getAvg());
-                    batchRecord.setCluster(drDto.getCluster());
-                    batchRecord.setPath(drDto.getPath());
-                    detectionBatchRecordDao.insert(batchRecord);
+                        //保存每两份答案的检测结果
+                        DetectionBatchRecord batchRecord = new DetectionBatchRecord();
+                        batchRecord.setBatchId(batchId);
+                        batchRecord.setPId(pId);
+                        batchRecord.setSIdA(stu1.getId());
+                        batchRecord.setSIdB(stu2.getId());
+                        batchRecord.setSimilarity(drDto.getSimilarity());
+                        batchRecord.setCount(drDto.getCount());
+                        batchRecord.setAvg(drDto.getAvg());
+                        batchRecord.setCluster(drDto.getCluster());
+                        batchRecord.setPath(drDto.getPath());
+                        detectionBatchRecordDao.insert(batchRecord);
+                    }
                 }
+                //保存本次检测信息
+                batch.setId(batchId);
+                batch.setCId(cId);
+                batch.setCourseId(courseId);
+                batch.setVId(vId);
+                detectionBatchDao.insert(batch);
             }
         }
-        //保存本次检测信息
-        batch.setId(batchId);
-        batch.setCId(cId);
-        batch.setCourseId(courseId);
-        batch.setVId(vId);
-        detectionBatchDao.insert(batch);
-
         return drDtoList;
     }
 
     @Override
     public List<DetectionBatch> getBatchImport(Long createId) {
-        return detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue());
+        return detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue(), null);
     }
 
     @Override
@@ -605,7 +606,7 @@ public class DetectionServiceImpl implements DetectionService {
         List<DetectionBatchDto> batchDtoList = new ArrayList<>();
         //按batchCode收集
         Set<Object> batchCodeSet = new HashSet<>();
-        List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue());
+        List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue(), null);
         for (DetectionBatch batch : batchList) {
             batchCodeSet.add(batch.getBatchCode());
         }

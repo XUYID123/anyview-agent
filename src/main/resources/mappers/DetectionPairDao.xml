@@ -21,11 +21,11 @@
 
     <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
     <sql id="base_column">
-        ID, createID, createTime, fileNameA, fileNameB, PName, similarity, count, avg, cluster, path, status
+        ID, createID, createTime, fileNameA, fileNameB, PName, similarity, count, avg, cluster, path
     </sql>
 
     <sql id="base_value_column">
-        #{id},#{createId},#{createTime},#{fileNameA},#{fileNameB},#{pName},#{similarity},#{count},#{avg},#{cluster},#{path},#{status}
+        #{id},#{createId},#{createTime},#{fileNameA},#{fileNameB},#{pName},#{similarity},#{count},#{avg},#{cluster},#{path}
     </sql>
 
     <insert id="insert" parameterType="com.anyview.entity.DetectionPair">

@@ -54,7 +54,7 @@
     </update>
 
     <select id="findIdByCode" resultType="java.lang.String">
-        SELECT DISTINCT ID
+        SELECT ID
         FROM detection_batch
         WHERE batchCode = #{batchCode}
     </select>
@@ -64,6 +64,9 @@
         FROM detection_batch
         WHERE createID = #{createId}
         AND type = #{type}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
     </select>
 
     <select id="findBatchDetail" resultMap="batchResultMap">

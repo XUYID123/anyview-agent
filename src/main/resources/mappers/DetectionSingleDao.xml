@@ -47,6 +47,9 @@
         SELECT *
         FROM detection_single
         WHERE createID = #{createId}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
     </select>
 
 </mapper>

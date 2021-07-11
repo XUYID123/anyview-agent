@@ -20,7 +20,7 @@ public interface DetectionBatchDao extends BaseDao<String, DetectionBatch> {
 
     List<String> findIdByCode(@Param("batchCode") String batchCode);
 
-    List<DetectionBatch> findBatch(@Param("createId") Long createId, @Param("type") Integer type);
+    List<DetectionBatch> findBatch(@Param("createId") Long createId, @Param("type") Integer type, @Param("status") Integer status);
 
     List<DetectionBatch> findBatchDetail(@Param("batchCode") String batchCode);
 }

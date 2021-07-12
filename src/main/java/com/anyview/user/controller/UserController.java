@@ -4,12 +4,10 @@ import com.alibaba.fastjson.JSONObject;
 import com.anyview.dao.SystemModuleDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
+import com.anyview.entity.Manager;
 import com.anyview.entity.Student;
 import com.anyview.entity.SystemModule;
-import com.anyview.user.service.AutoClassHandler;
-import com.anyview.user.service.ClassService;
-import com.anyview.user.service.StudentService;
-import com.anyview.user.service.UserService;
+import com.anyview.user.service.*;
 import com.anyview.user.service.impl.AutoClassHandlerImpl;
 import com.anyview.user.utils.AnyviewSecurityUtil;
 import com.anyview.user.utils.ApplicationHelper;
@@ -18,6 +16,7 @@ import com.anyview.user.utils.RedisUtil;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
@@ -45,6 +44,9 @@ public class UserController {
     private ClassService classService;
 
     @Autowired
+    private ManagerService managerService;
+
+    @Autowired
     private AutoClassHandler autoClassHandler;
 
     /**
@@ -58,12 +60,17 @@ public class UserController {
      */
     @PostMapping("register")
     public ResultDto<?> register(String password, String email, String name, String sex) {
+        Manager superManager=managerService.find("username","admin");
         Student student = new Student(name, email, password, email, sex, "正常");
         student.setCreatedDate(new Date());
         student.setUpdatedDate(new Date());
+        student.setIdOfCreatedBy(superManager.getId());
+        student.setIdOfUpdatedBy(superManager.getId());
+        student.setRoleIdOfCreatedBy(superManager.getRoleId());
+        student.setRoleIdOfUpdatedBy(superManager.getRoleId());
         String courseName="体验课程";
 		Long classId = autoClassHandler.getClassId(courseName);
-		RedisStrongUtil.hincr(courseName,"count",1D);
+
 
 		studentService.insert(student,Arrays.asList(classId));
 		return ResultDto.buildSuccessData("注册成功");

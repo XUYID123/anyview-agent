@@ -1,9 +1,11 @@
 package com.anyview.user.utils;
 
+import com.anyview.user.provider.BeanProvider;
 import com.sun.org.apache.xpath.internal.operations.Bool;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.swing.text.StyledEditorKit;
@@ -21,12 +23,8 @@ import java.util.concurrent.TimeUnit;
 public class RedisStrongUtil {
 
 
-    private static RedisTemplate<String,Object> redisTemplate;
+    private static RedisTemplate<String,Object> redisTemplate = BeanProvider.redisTemplate;
 
-    @Autowired
-    private void setRedisTemplate(RedisTemplate<String,Object> redisTemplate){
-        RedisStrongUtil.redisTemplate=redisTemplate;
-    }
 
     // =============================common============================
     /**

@@ -7,6 +7,5 @@ package com.anyview.user.service;
  */
 public interface AutoClassHandler {
     Long getClassId(String classType);
-    void initClass(String classType);
-    void iterateClass(String classType);
+    void iterateClass(String classType,Long num);
 }

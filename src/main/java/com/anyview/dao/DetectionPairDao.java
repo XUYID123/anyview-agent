@@ -14,5 +14,5 @@ public interface DetectionPairDao extends BaseDao<Long, DetectionPair> {
 
     Long clear(@Param("id")Long id);
 
-    List<DetectionPair> findByCreateId(@Param("createId") Long createId);
+    List<DetectionPair> findByCreateId(@Param("createId") Long createId, @Param("status") Integer status);
 }

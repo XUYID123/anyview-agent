@@ -54,6 +54,9 @@
         SELECT *
         FROM detection_pair
         WHERE createID = #{createId}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
     </select>
 
 </mapper>

@@ -68,7 +68,8 @@ public class DetectionServiceImpl implements DetectionService {
     private static String SERVER_PATH = "/var/my_anyview1/detection-file/";
     private static String REQUEST_PATH = "/detection-file/";
     private static Integer SINGLE_LIMIT = 10;
-    private static Integer BATCH_LIMIT = 3;
+    private static Integer PAIR_LIMIT = 100;
+    private static Integer BATCH_LIMIT = 2;
 
     @Override
     @Async
@@ -153,8 +154,8 @@ public class DetectionServiceImpl implements DetectionService {
         //若超出额定值，则删除最早一次的检测记录
         if (singleList.size() > SINGLE_LIMIT){
             SortUtil.sortSingleList(singleList, "createTime", "asc", "createTime");
-            String[] delete = new String[]{singleList.get(0).getId()};
-            clearSingle(delete);
+            String[] clear = new String[]{singleList.get(0).getId()};
+            clearSingle(clear);
         }
 
         return new AsyncResult<>(drDtoList);
@@ -269,6 +270,14 @@ public class DetectionServiceImpl implements DetectionService {
         pair.setPath(drDto.getPath());
         detectionPairDao.insert(pair);
 
+        //检查历史记录数量是否在额定值内
+        List<DetectionPair> pairList = detectionPairDao.findByCreateId(createId, 1);
+        //若超出额定值，则删除最早一次的检测记录
+        if (pairList.size() > PAIR_LIMIT){
+            SortUtil.sortPairList(pairList, "createTime", "asc", "createTime");
+            Long[] clear = new Long[]{pairList.get(0).getId()};
+            clearPair(clear);
+        }
         return drDto;
     }
 
@@ -322,12 +331,20 @@ public class DetectionServiceImpl implements DetectionService {
         pair.setPath(drDto.getPath());
         detectionPairDao.insert(pair);
 
+        //检查历史记录数量是否在额定值内
+        List<DetectionPair> pairList = detectionPairDao.findByCreateId(createId, 1);
+        //若超出额定值，则删除最早一次的检测记录
+        if (pairList.size() > PAIR_LIMIT){
+            SortUtil.sortPairList(pairList, "createTime", "asc", "createTime");
+            Long[] clear = new Long[]{pairList.get(0).getId()};
+            clearPair(clear);
+        }
         return drDto;
     }
 
     @Override
     public List<DetectionPair> getPair(Long createId) {
-        return detectionPairDao.findByCreateId(createId);
+        return detectionPairDao.findByCreateId(createId, null);
     }
 
     @Override
@@ -440,14 +457,7 @@ public class DetectionServiceImpl implements DetectionService {
         detectionBatchDao.insert(batch);
 
         //检查历史记录数量是否在额定值内
-        List<DetectionBatch> batchList = new ArrayList<>();
-        batchList.addAll(detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue(), 1));
-        batchList.addAll(detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue(), 1));
-        //按检测批号去重
-        Set<DetectionBatch> batchSet = new TreeSet<>(Comparator.comparing(DetectionBatch::getBatchCode));
-        batchSet.addAll(batchList);
-        batchList.clear();
-        batchList = new ArrayList<>(batchSet);
+        List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue(), 1);
         //若超出额定值，则删除最早一批次的检测记录
         if (batchList.size() > BATCH_LIMIT){
             SortUtil.sortBatchList(batchList, "createTime", "asc", "createTime");
@@ -497,9 +507,7 @@ public class DetectionServiceImpl implements DetectionService {
         }
 
         //检查历史记录数量是否在额定值内
-        List<DetectionBatch> batchList = new ArrayList<>();
-        batchList.addAll(detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue(), 1));
-        batchList.addAll(detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue(), 1));
+        List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue(), 1);
         //按检测批号去重
         Set<DetectionBatch> batchSet = new TreeSet<>(Comparator.comparing(DetectionBatch::getBatchCode));
         batchSet.addAll(batchList);

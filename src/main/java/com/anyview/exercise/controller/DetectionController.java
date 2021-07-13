@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 
 /**
  * @Author hwy
@@ -55,8 +56,10 @@ public class DetectionController {
      * @throws DocumentException
      */
     @PostMapping("/single")
-    public ResultDto<?> singleDetection(@RequestHeader("token") String token, @RequestParam("vId") Long vId,
-                                        @RequestParam("pId") Long pId, @RequestParam("sId") Long sId) throws DocumentException, ExecutionException, InterruptedException {
+    public ResultDto<?> singleDetection(@RequestHeader("token") String token,
+                                        @RequestParam("vId") Long vId,
+                                        @RequestParam("pId") Long pId,
+                                        @RequestParam("sId") Long sId) throws DocumentException, ExecutionException, InterruptedException {
         Date date = new Date();
         Long createId = JwtUtil.getCurrentUser(token).getId();
         Future<List<DetectionResultDto>> singleAsyncResult = detectionService.singleDetection(vId, pId, sId, createId, date);
@@ -88,6 +91,7 @@ public class DetectionController {
     /**
      * 获取历史单人检测结果
      * @param singleId 单人检测信息表id
+     * @param search
      * @param pageNumber
      * @param pageSize
      * @param sortPropertyName
@@ -96,13 +100,19 @@ public class DetectionController {
      */
     @GetMapping("getSingleRecord")
     public ResultDto<?> getSingleRecord(@RequestParam("singleId") String singleId,
+                                        String search,
                                         Integer pageNumber, Integer pageSize,
                                         String sortPropertyName, String sortRule){
         List<DetectionSingleRecord> singleRecordList = detectionService.getSingleRecord(singleId);
+        List<DetectionSingleRecord> resList = singleRecordList;
+        //筛选
+        if (search != null && !"".equals(search)){
+            resList = singleRecordList.stream().filter(e -> e.getFileNameB().contains(search)).collect(Collectors.toList());
+        }
         //排序
-        SortUtil.sortSingleRecordList(singleRecordList, sortPropertyName, sortRule, "similarity");
+        SortUtil.sortSingleRecordList(resList, sortPropertyName, sortRule, "similarity");
         //分页
-        AnyviewPageInfo<DetectionSingleRecord> pageInfo = PageUtil.toPage(singleRecordList, pageNumber, pageSize);
+        AnyviewPageInfo<DetectionSingleRecord> pageInfo = PageUtil.toPage(resList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
     }
 
@@ -181,6 +191,7 @@ public class DetectionController {
     /**
      * 获取历史两两检测结果
      * @param token
+     * @param search
      * @param pageNumber
      * @param pageSize
      * @param sortPropertyName
@@ -189,13 +200,19 @@ public class DetectionController {
      */
     @GetMapping("/getPair")
     public ResultDto<?> getPair(@RequestHeader("token") String token,
+                                String search,
                                 Integer pageNumber, Integer pageSize,
                                 String sortPropertyName, String sortRule){
         List<DetectionPair> pairList = detectionService.getPair(JwtUtil.getCurrentUser(token).getId());
+        List<DetectionPair> resList = pairList;
+        //筛选
+        if (search != null && !"".equals(search)){
+            resList = pairList.stream().filter(e -> (e.getFileNameA().contains(search) || e.getFileNameB().contains(search))).collect(Collectors.toList());
+        }
         //排序
-        SortUtil.sortPairList(pairList, sortPropertyName, sortRule, "createTime");
+        SortUtil.sortPairList(resList, sortPropertyName, sortRule, "createTime");
         //分页
-        AnyviewPageInfo<DetectionPair> pageInfo = PageUtil.toPage(pairList, pageNumber, pageSize);
+        AnyviewPageInfo<DetectionPair> pageInfo = PageUtil.toPage(resList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
     }
 
@@ -292,13 +309,19 @@ public class DetectionController {
      */
     @GetMapping("/getBatchRecordImport")
     public ResultDto<?> getImportBatchRecord(@RequestParam("batchId") String batchId,
+                                             String search,
                                              Integer pageNumber, Integer pageSize,
                                              String sortPropertyName, String sortRule){
         List<DetectionBatchRecord> batchRecordList = detectionService.getBatchRecordImport(batchId);
+        List<DetectionBatchRecord> resList = batchRecordList;
+        //筛选
+        if (search != null && !"".equals(search)){
+            resList = batchRecordList.stream().filter(e -> (e.getFileNameA().contains(search) || e.getFileNameB().contains(search))).collect(Collectors.toList());
+        }
         //排序
-        SortUtil.sortBatchRecordList(batchRecordList, sortPropertyName, sortRule, "similarity");
+        SortUtil.sortBatchRecordList(resList, sortPropertyName, sortRule, "similarity");
         //分页
-        AnyviewPageInfo<DetectionBatchRecord> pageInfo = PageUtil.toPage(batchRecordList, pageNumber, pageSize);
+        AnyviewPageInfo<DetectionBatchRecord> pageInfo = PageUtil.toPage(resList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
     }
 

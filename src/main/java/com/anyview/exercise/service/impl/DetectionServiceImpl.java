@@ -588,14 +588,15 @@ public class DetectionServiceImpl implements DetectionService {
                         detectionBatchRecordDao.insert(batchRecord);
                     }
                 }
-                //保存本次检测信息
-                batch.setId(batchId);
-                batch.setCId(cId);
-                batch.setCourseId(courseId);
-                batch.setVId(vId);
-                detectionBatchDao.insert(batch);
             }
         }
+        //保存本次检测信息
+        batch.setId(batchId);
+        batch.setCId(cId);
+        batch.setCourseId(courseId);
+        batch.setVId(vId);
+        detectionBatchDao.insert(batch);
+
         return drDtoList;
     }
 

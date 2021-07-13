@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -40,6 +41,8 @@ public class QuestionController {
         for (SchemeContentTable sct : sctList) {
             questionList.add(questionService.getById(sct.getPid()));
         }
+        //默认按题目名称升序排列
+        questionList.sort(Comparator.comparing(Question::getName));
         return ResultDto.buildSuccessData(questionList);
     }
 

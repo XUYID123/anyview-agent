@@ -14,7 +14,7 @@ public class Data {
 
     private List<Variable> variables = new ArrayList<>();//局部变量
 
-    private StringBuilder output = new StringBuilder();//标准输出
+    private StringBuilder output = new StringBuilder();//标准输出，只获取代码的输出，不获取gdb的输出
 
     private String exception = "";//调试异常信息
 

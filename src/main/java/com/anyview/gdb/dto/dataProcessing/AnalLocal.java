@@ -284,6 +284,7 @@ public class AnalLocal {
 
             if (typeLines[lastIndex].contains("*")) {//结构体指针
                 if ((idList.containsKey(var.getValue()) && typeLines[0].contains("struct")) || idList.size() > 200) {//存在循环结构或超出最大长度
+                    if(idList.get(var.getValue())!=null){
                     Variate cvar =(Variate)clone(idList.get(var.getValue()));
                     if(cvar.getInnerObj()!=null){
                         var.setInnerObj(cvar.getInnerObj());
@@ -291,13 +292,17 @@ public class AnalLocal {
                         var.setInnerObj(cvar);
                     }
                     return var;
+                    }else {
+                        var.setInnerObj(null);
+                    }
+
                 } else {
                     //把这个结构体指针的地址存到idList，来做是否循环结构的判断，后续又遇到这个地址的话，说明之前已经分析过了，不用再分析了
                     String id = var.getValue();
-
+                    idList.put(id,null);
                     //对结构体指针进行处理，主要对它的innerobj赋值
                     var = dealPointer(var);
-                        idList.put(id,var);
+                    idList.put(id,var);
                     if (var.getInnerObj() != null)
                         try {
                             //dealPointer之后的innerobj是一个varite，里面包含了name，type，value。但我们只要它的innerobj，所以执行下面操作。
@@ -325,6 +330,7 @@ public class AnalLocal {
                 }
                 else {//指针
                     if (idList.containsKey(var.getValue())) {//循环结构
+                        if(idList.get(var.getValue())!=null){
                         Variate cvar =(Variate)clone(idList.get(var.getValue()));
                         if(cvar.getInnerObj()!=null){
                             var.setInnerObj(cvar.getInnerObj());
@@ -332,10 +338,15 @@ public class AnalLocal {
                             var.setInnerObj(cvar);
                         }
                         return var;
+                        }
+                        else {
+                            var.setInnerObj(null);
+                        }
                     } else {
                         String id = var.getValue();
+                        idList.put(id,null);
                         var = dealPointer(var);
-                            idList.put(id,var);
+                        idList.put(id,var);
                     }
                 }
             }

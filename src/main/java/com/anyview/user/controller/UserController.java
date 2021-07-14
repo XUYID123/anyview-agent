@@ -49,6 +49,9 @@ public class UserController {
     @Autowired
     private AutoClassHandler autoClassHandler;
 
+    @Autowired
+    private SchoolService schoolService;
+
     /**
      * 在请求头中 , 通过这个属性 , 可以获取到请求到网关的用户的ip地址
      */
@@ -60,8 +63,12 @@ public class UserController {
      */
     @PostMapping("register")
     public ResultDto<?> register(String password, String email, String name, String sex) {
+        //如果邮箱已被注册
+        if (studentService.find("username","email")!=null){
+            return ResultDto.buildSimpleErrorMessage("该邮箱已被注册！");
+        }
         Manager superManager=managerService.find("username","admin");
-        Student student = new Student(name, email, password, email, sex, "正常");
+        Student student = new Student(name, email, password, email, sex, "正常",schoolService.find("name","游客大学").getId());
         student.setCreatedDate(new Date());
         student.setUpdatedDate(new Date());
         student.setIdOfCreatedBy(superManager.getId());
@@ -70,7 +77,6 @@ public class UserController {
         student.setRoleIdOfUpdatedBy(superManager.getRoleId());
         String courseName="体验课程";
 		Long classId = autoClassHandler.getClassId(courseName);
-
 
 		studentService.insert(student,Arrays.asList(classId));
 		return ResultDto.buildSuccessData("注册成功");

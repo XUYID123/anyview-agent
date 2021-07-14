@@ -15,6 +15,7 @@ import com.anyview.user.utils.RedisStrongUtil;
 import com.anyview.user.utils.RedisUtil;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
+import com.anyview.utils.similarCalculations.AnyviewCVisitor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.web.bind.annotation.*;
@@ -62,13 +63,15 @@ public class UserController {
      * 游客注册
      */
     @PostMapping("register")
-    public ResultDto<?> register(String password, String email, String name, String sex) {
+    public ResultDto<?> register(String password, String email, String name, String sex) throws Exception{
         //如果邮箱已被注册
         if (studentService.find("username","email")!=null){
             return ResultDto.buildSimpleErrorMessage("该邮箱已被注册！");
         }
         Manager superManager=managerService.find("username","admin");
-        Student student = new Student(name, email, password, email, sex, "正常",schoolService.find("name","游客大学").getId());
+        //解密
+        password = AnyviewSecurityUtil.decrypt(password);
+        Student student = new Student(name, email, null, email, sex, "正常",schoolService.find("name","游客大学").getId());
         student.setCreatedDate(new Date());
         student.setUpdatedDate(new Date());
         student.setIdOfCreatedBy(superManager.getId());
@@ -79,6 +82,8 @@ public class UserController {
 		Long classId = autoClassHandler.getClassId(courseName);
 
 		studentService.insert(student,Arrays.asList(classId));
+		student.setPassword(AnyviewSystemUtil.encodePassword(Objects.requireNonNull(student.getId())+password));
+		studentService.update(student);
 		return ResultDto.buildSuccessData("注册成功");
     }
 

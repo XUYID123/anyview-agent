@@ -142,13 +142,15 @@ public class Gdb {
         ProcessBuilder processBuilder = new ProcessBuilder("gdb", "-x", "init.gdb", dir + "Dx");
         processBuilder.directory(new File(dir));
         p = processBuilder.start();
-        //输出流，往GDB里面写命令
+        //输出流，往GDB里面写命令，字符流
         writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
-        //输入流，读取GDB的输出
+        //输入流，读取GDB的输出，字符流
         reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
+
 
         //把输出流和输入流都给Gdbreader统一管理
         gdbReader = new GdbReader(reader, writer);
+
         //这里读的就是"gdb", "-x", "init.gdb", dir + "Dx"这句话gdb的输出，判断有没有错误提示(如果有的话就结束)。把结果赋值给data
         gdbReader.read(data);
 
@@ -363,7 +365,7 @@ public class Gdb {
      */
     private void changeBp(String action) throws IOException {
         if (breakPoints.isEmpty()) return;
-
+//b 是 break缩写
         String cmd = action.equals("add") ? "b " : "clear ";
 
         for (String b : breakPoints) {
@@ -758,9 +760,7 @@ public class Gdb {
     private void judgeResult() throws IOException {
         //无论正确与否，order都要加1，因为你执行到这步肯定已经执行完了一组数据
         order += 1;
-
         //下面746-753行是对这次运行是否正确，以及不同运行状态下对本次运行结果的取舍问题
-
         //data.getOutput().replace(outputText, "")这步是把check函数之前的输出先暂时隐藏，只看本次结果是否有riht或者error，以此判断是否正确
         boolean flag = data.getOutput().replace(outputText, "").contains("=RIGHT=");
         //保存输出结果，如果不包含repeat(既第一次运行或者调试)把之前的运行结果添加至outputText(gdb类里面的)

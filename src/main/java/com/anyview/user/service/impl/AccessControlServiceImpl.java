@@ -35,4 +35,9 @@ public class AccessControlServiceImpl implements AccessControlService {
         Set<String> urls = accessControlDao.findUrlByRoleId(roleId);
         RedisStrongUtil.sSet("access_" + roleId,urls);
     }
+
+    @Override
+    public Long findUrlId(String url) {
+        return accessControlDao.findUrlId(url);
+    }
 }

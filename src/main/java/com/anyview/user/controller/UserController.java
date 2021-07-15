@@ -7,6 +7,7 @@ import com.anyview.dto.User;
 import com.anyview.entity.Manager;
 import com.anyview.entity.Student;
 import com.anyview.entity.SystemModule;
+import com.anyview.user.provider.BeanProvider;
 import com.anyview.user.service.*;
 import com.anyview.user.service.impl.AutoClassHandlerImpl;
 import com.anyview.user.utils.AnyviewSecurityUtil;
@@ -17,9 +18,11 @@ import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
 import com.anyview.utils.similarCalculations.AnyviewCVisitor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.web.bind.annotation.*;
 
+import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -58,15 +61,28 @@ public class UserController {
      */
     private static final String REQUEST_IP_HEADER = "x-forwarded-for";
 
+    /**
+     * 注册时，根据发送验证码给用户
+     */
+    @GetMapping("sendAuthCode")
+    public ResultDto<?> send(String email) throws MessagingException {
+        ApplicationHelper.sendAuthCode(email);
+        return ResultDto.buildSuccessMessage("验证码将在一分钟内发送到你所注册的邮箱，请到你所注册的邮箱查收验证码！");
+    }
+
 
     /**
      * 游客注册
      */
-    @PostMapping("register")
-    public ResultDto<?> register(String password, String email, String name, String sex) throws Exception{
+    @PostMapping("/register")
+    public ResultDto<?> register(String password, String email, String name, String sex,String authCode) throws Exception{
         //如果邮箱已被注册
         if (studentService.find("username","email")!=null){
             return ResultDto.buildSimpleErrorMessage("该邮箱已被注册！");
+        }
+        //如果验证码错误
+        if(!authCode.equals(RedisStrongUtil.get(email))){
+            return ResultDto.buildSimpleErrorMessage("验证码错误！");
         }
         Manager superManager=managerService.find("username","admin");
         //解密

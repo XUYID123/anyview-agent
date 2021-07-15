@@ -14,4 +14,6 @@ public interface AccessControlService {
     Long addUrlToRole(Long roleId, Long accessId);
 
     void updateRedis(Long roleId);
+
+    Long findUrlId(String url);
 }

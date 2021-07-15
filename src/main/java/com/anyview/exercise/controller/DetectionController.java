@@ -391,8 +391,9 @@ public class DetectionController {
      * @return
      */
     @GetMapping("/clearBatch")
-    public ResultDto<?> clearBatch(@RequestParam("batchCodes") String[] batchCodes){
-        Long[] result = detectionService.clearBatch(batchCodes);
+    public ResultDto<?> clearBatch(@RequestParam("batchCodes") String[] batchCodes) throws ExecutionException, InterruptedException {
+        Future<Long[]> asyncResult = detectionService.clearBatch(batchCodes);
+        Long[] result = asyncResult.get();
         return ((result[0]>0)&&(result[1]>0)) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 

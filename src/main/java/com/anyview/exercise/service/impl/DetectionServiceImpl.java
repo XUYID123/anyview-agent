@@ -697,7 +697,8 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public Long[] clearBatch(String[] batchCodes) {
+    @Async
+    public Future<Long[]> clearBatch(String[] batchCodes) {
         Long[] result = new Long[]{0L,0L};
         for (String batchCode : batchCodes) {
             List<String> idList = detectionBatchDao.findIdByCode(batchCode);
@@ -713,7 +714,7 @@ public class DetectionServiceImpl implements DetectionService {
                 }
             }
         }
-        return result;
+        return new AsyncResult<>(result);
     }
 
     @Override

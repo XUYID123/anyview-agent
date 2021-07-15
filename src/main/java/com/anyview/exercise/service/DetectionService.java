@@ -178,7 +178,7 @@ public interface DetectionService {
      * @param batchCodes 批量检测批号数组
      * @return
      */
-    Long[] clearBatch(String[] batchCodes);
+    Future<Long[]> clearBatch(String[] batchCodes);
 
     /**
      * 删除批量检测记录

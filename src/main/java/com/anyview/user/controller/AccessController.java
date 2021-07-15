@@ -28,15 +28,10 @@ public class AccessController {
     }
 
     @PostMapping("addUrlToRole")
-    public ResultDto<?> addUrlToRole(Long roleId,Long accessId){
-        try {
-            if (accessControlService.addUrlToRole(roleId,accessId)>1){
-                RedisStrongUtil.del("access_" + roleId);
-                return ResultDto.buildSuccessData("添加成功");
-            }
-        } catch (Exception exception) {
-            exception.printStackTrace();
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+    public ResultDto<?> addUrlToRole(Long roleId,String url){
+        if (accessControlService.addUrlToRole(roleId,accessControlService.findUrlId(url))>0){
+            RedisStrongUtil.del("access_" + roleId);
+            return ResultDto.buildSuccessData("添加成功");
         }
         return ResultDto.buildSimpleErrorMessage("添加失败");
     }

@@ -26,4 +26,8 @@
         inner join access_control_role  b on a.id = b.accessId where b.roleId = #{roleId}
     </select>
 
+    <select id="findUrlId" resultType="java.lang.Long">
+        SELECT ac.id FROM access_control AS  ac WHERE url=#{url}
+    </select>
+
 </mapper>

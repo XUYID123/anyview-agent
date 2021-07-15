@@ -21,4 +21,6 @@ public interface AccessControlDao extends BaseDao<Long, AccessControl>{
     Long addUrl(String url);
 
     Long addUrlToRole(Long roleId, Long accessId);
+
+    Long findUrlId(String url);
 }

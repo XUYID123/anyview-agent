@@ -70,16 +70,21 @@ public class UserController {
         return ResultDto.buildSuccessMessage("验证码将在一分钟内发送到你所注册的邮箱，请到你所注册的邮箱查收验证码！");
     }
 
+    /**
+     * 判断该邮箱是否已经被注册
+     * @param email
+     * @return
+     */
+    @GetMapping("isRegistered")
+    public ResultDto<?> isRegistered(String email){
+        return ResultDto.buildSuccessData(studentService.find("username",email)==null?false:true);
+    }
 
     /**
      * 游客注册
      */
     @PostMapping("/register")
     public ResultDto<?> register(String password, String email, String name, String sex,String authCode) throws Exception{
-        //如果邮箱已被注册
-        if (studentService.find("username","email")!=null){
-            return ResultDto.buildSimpleErrorMessage("该邮箱已被注册！");
-        }
         //如果验证码错误
         if(!authCode.equals(RedisStrongUtil.get(email))){
             return ResultDto.buildSimpleErrorMessage("验证码错误！");

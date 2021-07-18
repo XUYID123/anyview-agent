@@ -22,4 +22,11 @@ public interface ClassAndStudentService extends BaseService<Long, ClassAndStuden
      * @return
      */
     List<ClassAndStudent> getsIdsBycId(Long classId);
+
+    /**
+     * 学生数
+     * @param classId 班级id
+     * @return
+     */
+    int getStudentCountInClass(Long classId);
 }

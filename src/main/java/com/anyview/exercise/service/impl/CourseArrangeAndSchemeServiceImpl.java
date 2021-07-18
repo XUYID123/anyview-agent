@@ -7,13 +7,12 @@ import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.entity.Scheme;
 import com.anyview.exercise.service.CourseArrangeAndSchemeService;
-import com.anyview.exercise.utils.ExerciseHelper;
-import com.anyview.exercise.utils.PageUtil;
-import com.anyview.exercise.utils.SortUtil;
+import com.anyview.exercise.util.ExerciseHelper;
+import com.anyview.exercise.util.PageUtil;
+import com.anyview.exercise.util.SortComparator;
+import com.anyview.exercise.util.SortUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.AnyviewSystemUtil;
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -54,9 +53,7 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
         List<String> terms;
         // 选择当前和历史全部
         if (ALL_TERM.equals(term)) {
-            HashMap<String, Object> termParamMap = new HashMap<>();
-            termParamMap.put("TID",map.get("teacherId"));
-            terms = courseArrangeDao.termList(termParamMap)
+            terms = courseArrangeDao.termList((Long) map.get("teacherId"), null)
                                     .stream()
                                     // 筛选不大于当前学期的
                                     .filter(t -> currentTerm.compareTo(t) >= 0)
@@ -104,7 +101,7 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
         }
         List<Scheme> schemes = collect.size() > 0 ? collect : new ArrayList<>(schemeList);
         if (schemes.size() > 0) {
-            SortUtil.sortListScheme(schemes,sortPropertyName,sortRule,"updatedDate");
+            schemes.sort(new SortComparator(Scheme.class, sortPropertyName, sortRule, "updatedDate"));
         }
         AnyviewPageInfo<Scheme> pageInfo = PageUtil.toPage(schemes, pageNumber, pageSize);
         HashMap<String, Object> resMap = new HashMap<>();

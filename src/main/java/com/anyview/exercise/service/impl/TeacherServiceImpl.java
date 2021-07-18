@@ -17,4 +17,9 @@ public class TeacherServiceImpl extends BaseServiceImpl<Long, Teacher> implement
     public void setBaseDao(){
         this.baseDao = this.teacherDao;
     }
+
+    @Override
+    public int getCountInCollege(Long collegeId) {
+        return teacherDao.getCountByCollegeId(collegeId);
+    }
 }

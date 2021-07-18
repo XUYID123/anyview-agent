@@ -46,4 +46,9 @@ public class ClassAndStudentServiceImpl extends BaseServiceImpl<Long, ClassAndSt
         params.put("cid",classId);
         return classAndStudentDao.findByParams(params);
     }
+
+    @Override
+    public int getStudentCountInClass(Long classId) {
+        return classAndStudentDao.howManyStudents(classId);
+    }
 }

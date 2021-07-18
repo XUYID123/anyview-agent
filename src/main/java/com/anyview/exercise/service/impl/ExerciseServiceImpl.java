@@ -4,9 +4,10 @@ import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exercise.service.CommonService;
 import com.anyview.exercise.service.ExerciseService;
-import com.anyview.exercise.utils.ExerciseHelper;
-import com.anyview.exercise.utils.PageUtil;
+import com.anyview.exercise.util.ExerciseHelper;
+import com.anyview.exercise.util.PageUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +17,7 @@ import javax.annotation.PostConstruct;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.anyview.exercise.utils.ExerciseHelper.*;
+import static com.anyview.exercise.util.ExerciseHelper.*;
 
 @Service
 public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> implements ExerciseService {
@@ -47,6 +48,9 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     @Autowired
     private CourseArrangeAndSchemeDao courseArrangeAndSchemeDao;
+    
+    @Autowired
+    private CommonService commonService;
 
     @Override
     public  List<Exercise> simpleFindByVPC(Long vid, List<Long> problemIds, List<Long> classIds){
@@ -93,7 +97,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     @Override
     public List<Exercise> findByVidAndCids(Long vid, List<Long> cids) {
-        return exerciseDao.findListByVCs(vid,cids);
+        return exerciseDao.findListBySchemeIdAndClassIds(vid,cids,true);
     }
 
     @Override
@@ -107,7 +111,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         Scheme scheme = schemeDao.find(vid);
         List<SchemeContentTable> schemeContentTableList = schemeContentTableDao.findByVidClean(vid);
         // 根据章节分组
-        Map<Integer, List<SchemeContentTable>> sctMapByChapter = sctListGroupByChapter(schemeContentTableList);
+        Map<Integer, List<SchemeContentTable>> sctMapByChapter = commonService.sctListGroupByChapter(schemeContentTableList);
         // 多个班
         ArrayList<Long> cids = new ArrayList<>(cid.length);
         Collections.addAll(cids,cid);
@@ -285,7 +289,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         List<SchemeContentTable> schemeContentTableList = schemeContentTableDao.findByVidClean(schemeId);
         int questionCount = schemeContentTableList.size();
         // 根据章节分组
-        Map<Integer, List<SchemeContentTable>> sctMapByChapter = sctListGroupByChapter(schemeContentTableList);
+        Map<Integer, List<SchemeContentTable>> sctMapByChapter = commonService.sctListGroupByChapter(schemeContentTableList);
         // 返回给前端的学生完成情况的对象
         List<StuScore> stuScores = new LinkedList<>();
         // 默认态度分占30%
@@ -504,11 +508,12 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         for (Exercise exercise : exercises) {
 
             // 解析
-            ExerciseHelper.parseXml(exercise);
+            commonService.parseXml(exercise);
 
             ExerciseDetail detail = new ExerciseDetail();
             BeanUtils.copyProperties(exercise,detail);
             // 不能copy的字段
+            detail.setStudentId(exercise.getSid());
             detail.setEContent(exercise.getContent());
             detail.setClassName(exercise.getClassName());
             detail.setUsername(exercise.getUsername());

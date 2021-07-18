@@ -1,4 +1,4 @@
-package com.anyview.exercise.utils;
+package com.anyview.exercise.util;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;

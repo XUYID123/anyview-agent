@@ -2,7 +2,6 @@ package com.anyview.exercise.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.EnumConstants;
-import com.anyview.constants.ExamplanEnum;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ExerciseDetail;
 import com.anyview.dto.ResultDto;
@@ -11,17 +10,16 @@ import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.VisualDto;
 import com.anyview.exercise.service.*;
-import com.anyview.exercise.utils.*;
+import com.anyview.exercise.util.*;
 import com.anyview.utils.JwtUtil;
 import org.dom4j.DocumentException;
-import org.dom4j.DocumentHelper;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.anyview.exercise.utils.ExerciseHelper.*;
+import static com.anyview.exercise.util.ExerciseHelper.*;
 
 /**
  * @author ljr
@@ -61,6 +59,9 @@ public class ExerciseCorrectController {
 
     @Autowired
     private CourseArrangeService courseArrangeService;
+
+    @Autowired
+    private CommonService commonService;
 
     /**
      * 降序
@@ -237,7 +238,7 @@ public class ExerciseCorrectController {
         // 作业表涉及的内容
         List<SchemeContentTable> schemeContentTableList = schemeContentTableService.findByVidClean(vid);
         // 将内容根据章节分组
-        Map<Integer, List<SchemeContentTable>> sctMapByChapter = sctListGroupByChapter(schemeContentTableList);
+        Map<Integer, List<SchemeContentTable>> sctMapByChapter = commonService.sctListGroupByChapter(schemeContentTableList);
         // 班级
         HashMap<Long, String> classes = new HashMap<>();
         // 总人数
@@ -339,7 +340,7 @@ public class ExerciseCorrectController {
             problems.add(pro);
         }
         // 按名称排序
-        SortUtil.sortListVisualDto(problems,"name","asc","name");
+        problems.sort(new SortComparator(VisualDto.class, "name", "asc", "name"));
         resMap.put("classes",classes);
         resMap.put("problems",problems);
         return ResultDto.buildSuccessData(resMap);
@@ -536,7 +537,7 @@ public class ExerciseCorrectController {
             return ResultDto.buildSimpleErrorMessage("作业表未添加题目，无法批改");
         }
         // 将内容根据章节分组
-        Map<Integer, List<SchemeContentTable>> sctMapByChapter = sctListGroupByChapter(schemeContentTableList);
+        Map<Integer, List<SchemeContentTable>> sctMapByChapter = commonService.sctListGroupByChapter(schemeContentTableList);
 
         // 948ms
         for (Long cid : classIds) {
@@ -577,7 +578,7 @@ public class ExerciseCorrectController {
             }
             // 排序
             if (dtos.size() > 0) {
-                SortUtil.sortListSchemeClassDto(dtos,sortPropertyName,sortRule,"className");
+                dtos.sort(new SortComparator(SchemeClassDto.class, sortPropertyName, sortRule, "className"));
             }
             // 分页
             return ResultDto.buildSuccessData(PageUtil.toPage(dtos,pageNumber,pageSize));
@@ -631,7 +632,7 @@ public class ExerciseCorrectController {
             resList = (stuScores).stream().filter(e -> (e.getClassName().contains(search) || e.getUsername().contains(search) || e.getName().contains(search))).collect(Collectors.toList());
         }
         // 排序
-        SortUtil.sortListStuScore(resList,sortPropertyName,sortRule,"classname");
+        resList.sort(new SortComparator(StuScore.class, sortPropertyName, sortRule, "classname"));
         // 分页
         AnyviewPageInfo<StuScore> pageInfo = PageUtil.toPage(resList, pageNumber, pageSize);
 
@@ -685,10 +686,11 @@ public class ExerciseCorrectController {
             Long pid = exercise.getPid();
             Question question = questionMapByPid.get(pid);
             // 解析exercise的xml学生答案
-            ExerciseHelper.parseXml(exercise);
+            commonService.parseXml(exercise);
             StuExerciseDetail detail = new StuExerciseDetail();
             // 复制已有
             BeanUtils.copyProperties(exercise, detail);
+            detail.setQuestionId(exercise.getPid());
             detail.setEContent(exercise.getContent());
             detail.setEComment(exercise.getComment());
             detail.setAccumTime(parseIfNull(detail.getAccumTime(),0L));
@@ -704,7 +706,20 @@ public class ExerciseCorrectController {
             // 班级平均情况SchemeDetailDto
             SchemeDetailDto dto = new SchemeDetailDto();
             Map<String, Object> map = exerciseService.toCountExercises(exerciseMapByPid.get(pid));
-            ExerciseHelper.setSchemeDetailDto(dto,map);
+            int passNum = (int) map.get("passNum");
+            dto.setPassNum(passNum);
+            dto.setCompRightAvg(((float) map.get("compRightAvg")));
+            dto.setCompErrorAvg(((float) map.get("compErrorAvg")));
+            dto.setRunRightAvg(((float) map.get("runRightAvg")));
+            dto.setRunErrorAvg(((float) map.get("runErrorAvg")));
+            // 秒
+            dto.setAccumTimeAvg(((Long) map.get("accumTimeAvg")));
+
+            dto.setAllCompRightAvg(((float) map.get("allCompRightAvg")));
+            dto.setAllCompErrorAvg(((float) map.get("allCompErrorAvg")));
+            dto.setAllRunRightAvg(((float) map.get("allRunRightAvg")));
+            dto.setAllRunErrorAvg(((float) map.get("allRunErrorAvg")));
+            dto.setAllAccumTimeAvg(((Long) map.get("allAccumTimeAvg")));
             dto.setSubject(question.getSubject());
             dto.setStdAnswer(question.getStdAnswer());
             detail.setSchemeDetailDto(dto);
@@ -726,7 +741,7 @@ public class ExerciseCorrectController {
             resList = stuDetailExerciseList.stream().filter(e -> (e.getChapter().contains(search) || e.getQuestionName().contains(search) || e.getPSubject().contains(search))).collect(Collectors.toList());
         }
         // 排序
-        SortUtil.sortListStuExerciseDetail(resList,sortPropertyName,sortRule,"chapter");
+        resList.sort(new SortComparator(StuExerciseDetail.class, sortPropertyName, sortRule, "chapter"));
         // 分页
         AnyviewPageInfo<StuExerciseDetail> pageInfo = PageUtil.toPage(resList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
@@ -753,7 +768,7 @@ public class ExerciseCorrectController {
         }
         // 获取内容并按章节分组
         List<SchemeContentTable> schemeContentTables = schemeContentTableService.findByVidClean(vid);
-        Map<Integer, List<SchemeContentTable>> sctMapByChapter = sctListGroupByChapter(schemeContentTables);
+        Map<Integer, List<SchemeContentTable>> sctMapByChapter = commonService.sctListGroupByChapter(schemeContentTables);
         // 合班做题数据
         List<Exercise> allExercises = exerciseService.findByVidAndCids(vid, cids);
         Map<Long, List<Exercise>> allExerciseMap = allExercises.stream().collect(Collectors.groupingBy(Exercise::getPid));

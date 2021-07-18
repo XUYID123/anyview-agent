@@ -1,4 +1,4 @@
-package com.anyview.exercise.utils;
+package com.anyview.exercise.util;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;

@@ -1,4 +1,4 @@
-package com.anyview.exercise.utils;
+package com.anyview.exercise.util;
 
 import com.anyview.dto.AnyviewPageInfo;
 

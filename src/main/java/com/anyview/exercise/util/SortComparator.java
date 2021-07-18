@@ -1,4 +1,4 @@
-package com.anyview.exercise.utils;
+package com.anyview.exercise.util;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -114,8 +114,6 @@ public class SortComparator implements Comparator<Object> {
 
             }
 
-            field.setAccessible(false);
-
         } catch (IllegalAccessException e) {
 
             log.error(e.getMessage());
@@ -154,7 +152,7 @@ public class SortComparator implements Comparator<Object> {
 
             String fieldName = field.getName();
 
-            if (fieldName.equalsIgnoreCase(sortPropertyName)) {
+            if (fieldName.equals(sortPropertyName)) {
 
                 this.field = field;
                 break;
@@ -164,6 +162,28 @@ public class SortComparator implements Comparator<Object> {
         }
 
         this.desc = "desc".equalsIgnoreCase(sortRule);
+    }
+
+    /**
+     * 构造器
+     * @param cla 集合里的对象的类
+     * @param sortPropertyName 排序的依据字段名, 非空
+     * @param sortRule 排序的规则 asc或desc
+     * @param <T> 泛型
+     */
+    public <T> SortComparator(Class<T> cla, String sortPropertyName, String sortRule) {
+        this(cla, sortPropertyName, sortRule, sortPropertyName);
+    }
+
+    /**
+     * 构造器
+     * -- 默认升序asc
+     * @param cla 集合里的对象的类
+     * @param sortPropertyName 排序的依据字段名, 非空
+     * @param <T> 泛型
+     */
+    public <T> SortComparator(Class<T> cla, String sortPropertyName) {
+        this(cla, sortPropertyName, "ASC", sortPropertyName);
     }
 
 

@@ -6,8 +6,8 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.StuScore;
 import com.anyview.entity.*;
 import com.anyview.exercise.service.*;
-import com.anyview.exercise.utils.ExcelUtil;
-import com.anyview.exercise.utils.ExerciseHelper;
+import com.anyview.exercise.util.ExcelUtil;
+import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.utils.JwtUtil;
 import org.apache.poi.hssf.usermodel.*;
 import org.apache.poi.ss.usermodel.*;
@@ -21,7 +21,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.anyview.exercise.utils.ExerciseHelper.*;
+import static com.anyview.exercise.util.ExerciseHelper.*;
 
 /**
  * @author xql

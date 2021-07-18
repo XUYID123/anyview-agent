@@ -8,7 +8,7 @@ import com.anyview.entity.Course;
 import com.anyview.entity.CourseArrange;
 import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.service.CourseService;
-import com.anyview.exercise.utils.SortComparator;
+import com.anyview.exercise.util.SortComparator;
 import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/courseArrange")

@@ -263,4 +263,23 @@
 			#{id}
 		</foreach>
 	</select>
+
+    <select id="findListByClassIdsAndClassName" resultMap="ClassEntityResultMap">
+		SELECT *
+		FROM classtable
+		<where>
+			<if test="classIds != null and classIds.size() > 0">
+				AND CID IN
+				<foreach collection="classIds" item="classId" open="(" separator="," close=")">
+					#{classId}
+				</foreach>
+			</if>
+			<if test="className != null and className != ''">
+				AND Cname LIKE CONCAT("%",#{className},"%")
+			</if>
+			<if test="enabled != false">
+				AND Enabled = 1
+			</if>
+		</where>
+	</select>
 </mapper>

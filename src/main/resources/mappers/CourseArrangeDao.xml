@@ -248,11 +248,11 @@
 		INNER JOIN scheme_course_arrange AS sca ON sca.CTCID = ca.ID
 		INNER JOIN schemetable AS s ON s.VID = sca.VID
 		WHERE ca.Enabled = 1
-		<if test="TID != null">
-			AND ca.TID = #{TID}
+		<if test="teacherId != null">
+			AND ca.TID = #{teacherId}
 		</if>
-		<if test="UnID != null">
-			AND t.UnID = #{UnID}
+		<if test="schoolId != null">
+			AND t.UnID = #{schoolId}
 		</if>
 		  <!-- 教师未停用 -->
 		  AND t.Enabled = 1
@@ -296,5 +296,164 @@
 		<if test="studentId != null">
 			AND cs.SID = #{studentId}
 		</if>
+	</select>
+
+	<select id="findList" resultMap="CourseArrangeResultMap">
+		SELECT
+			courseArrange.*,
+			class.Cname,
+			teacher.TName,
+			course.CourseName
+		FROM course_arrange 		AS courseArrange
+		INNER JOIN classtable 		AS class 	ON class.CID = courseArrange.CID
+		INNER JOIN teachertable 	AS teacher 	ON teacher.TID = courseArrange.TID
+		INNER JOIN coursetable 		AS course 	ON course.CourseID = courseArrange.CourseID
+		<where>
+			<if test="useEnabled != false">
+				AND courseArrange.Enabled = 1
+			</if>
+			<if test="teacherId != null">
+				AND courseArrange.TID = #{teacherId}
+			</if>
+			<if test="search != null and search != ''">
+				AND (
+					class.Cname LIKE CONCAT("%",#{search},"%")
+					OR course.CourseName LIKE CONCAT("%",#{search},"%")
+				)
+			</if>
+			<if test="startTerm != null and endTerm != null">
+				AND (
+					courseArrange.Term &gt;= #{startTerm} <!-- 大于 -->
+					AND courseArrange.Term &lt;= #{endstart} <!-- 小于 -->
+				)
+			</if>
+		</where>
+		GROUP BY courseArrange.ID
+	</select>
+
+    <select id="findListByCollegeId" resultMap="CourseArrangeResultMap">
+		SELECT
+			courseArrange.*,
+			class.Cname,
+			teacher.TName,
+			course.CourseName
+		FROM course_arrange 		AS courseArrange
+		INNER JOIN classtable 		AS class 	ON class.CID = courseArrange.CID
+		INNER JOIN teachertable 	AS teacher 	ON teacher.TID = courseArrange.TID
+		INNER JOIN coursetable 		AS course 	ON course.CourseID = courseArrange.CourseID
+		<where>
+			<if test="useEnabled != false">
+				AND courseArrange.Enabled = 1
+			</if>
+			<if test="collegeId != null">
+				AND teacher.CID = #{collegeId}
+			</if>
+			<if test="search != null and search != ''">
+				AND course.CourseName LIKE CONCAT("%",#{search},"%")
+			</if>
+			<if test="startTerm != null and endTerm != null">
+				AND (
+				courseArrange.Term &gt;= #{startTerm} <!-- 大于 -->
+				AND courseArrange.Term &lt;= #{endstart} <!-- 小于 -->
+				)
+			</if>
+		</where>
+		GROUP BY courseArrange.ID
+	</select>
+
+    <select id="findListByCourseArrangeIdsAndTerm" resultMap="CourseArrangeResultMap">
+		SELECT *
+		FROM course_arrange
+		<where>
+			<if test="caIds != null and caIds.size() > 0">
+				AND ID IN
+				<foreach collection="caIds" item="caId" open="(" separator="," close=")">
+					#{caId}
+				</foreach>
+			</if>
+			<if test="term != null and term != ''">
+				AND Term LIKE CONCAT("%",term,"%")
+			</if>
+			<if test="enabled != false">
+				AND Enabled = 1
+			</if>
+		</where>
+	</select>
+
+    <select id="findListByCourseIdAndTerm" resultMap="CourseArrangeResultMap">
+		SELECT *
+		FROM course_arrange
+		<where>
+			<if test="courseId != null">
+				AND CourseID = #{courseId}
+			</if>
+			<if test="term != null and term != ''">
+				AND Term LIKE CONCAT("%",#{term},"%")
+			</if>
+			<if test="enabled != false">
+				AND Enabled = 1
+			</if>
+		</where>
+	</select>
+
+    <select id="findListByTeacherIdAndTerm" resultMap="CourseArrangeResultMap">
+		SELECT *
+		FROM course_arrange
+		<where>
+			<if test="teacherId != null">
+				AND TID = #{teacherId}
+			</if>
+			<if test="term != null and term != ''">
+				AND Term LIKE CONCAT("%",#{term},"%")
+			</if>
+			<if test="enabled != false">
+				AND Enabled = 1
+			</if>
+		</where>
+	</select>
+
+	<select id="allTermList" resultType="java.lang.String">
+		SELECT Term
+		FROM course_arrange
+		GROUP BY Term
+		ORDER BY Term
+	</select>
+
+    <select id="countAllCourseByCollegeId" resultType="java.lang.Integer">
+		SELECT COUNT(DISTINCT ca.CourseID)
+		FROM course_arrange ca
+		INNER JOIN coursetable course on ca.CourseID = course.CourseID
+		WHERE course.CeID = #{collegeId}
+		  AND course.Enabled = 1
+		  AND ca.Enabled = 1
+	</select>
+
+    <select id="countAllCourseBySchoolId" resultType="java.lang.Integer">
+		SELECT COUNT(DISTINCT ca.CourseID)
+		FROM course_arrange ca
+		INNER JOIN coursetable course on ca.CourseID = course.CourseID
+		INNER JOIN collegetable college on course.CeID = college.CeID
+		INNER JOIN universitytable u on college.UnID = u.UnID
+		WHERE u.UnID = #{schoolId}
+		  AND course.Enabled = 1
+		  AND college.Enabled = 1
+		  AND ca.Enabled = 1
+	</select>
+
+	<select id="termListByCollegeId" resultType="java.lang.String">
+		SELECT ca.Term
+		FROM course_arrange AS ca
+		INNER JOIN coursetable c on ca.CourseID = c.CourseID
+		INNER JOIN scheme_course_arrange AS sca ON sca.CTCID = ca.ID
+		INNER JOIN schemetable AS s ON s.VID = sca.VID
+		WHERE ca.Enabled = 1
+		AND c.CeID = #{collegeId}
+		<!-- 作业表未删除 -->
+		AND s.Enabled = 1
+		<!-- 类型为作业表 -->
+		AND s.Kind = 0
+		<!-- 作业表已启用 -->
+		AND s.Status = 1
+		GROUP BY ca.Term
 	</select>
 </mapper>

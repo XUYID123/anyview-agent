@@ -78,7 +78,16 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 
 	void saveExam(int eid);
 
-	List<Exercise> findListByVCs(@Param("vid") Long vid, @Param("cids") List<Long> cids);
+	/**
+	 * 列表
+	 * @param schemeId 作业表id
+	 * @param classIds 班级id集合
+	 * @param enabled 是否有效
+	 * @return
+	 */
+	List<Exercise> findListBySchemeIdAndClassIds(@Param("schemeId") Long schemeId,
+												 @Param("classIds") List<Long> classIds,
+												 @Param("enabled") boolean enabled);
 
     List<Exercise> findListByVPsCs(@Param("vid") Long vid, @Param("pids") List<Long> pids, @Param("cids") List<Long> cids);
 
@@ -97,4 +106,12 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 	 * @return
 	 */
 	List<SchemeDetailDto> getAvgDateOrderByProblemId(Map<String,Object> param);
+
+	/**
+	 * 统计指定作业表、班级下的已完成题数
+	 * @param schemeId
+	 * @param classId
+	 * @return
+	 */
+	int countPassBySchemeIdAndClassId(@Param("schemeId") Long schemeId, @Param("classId") Long classId);
 }

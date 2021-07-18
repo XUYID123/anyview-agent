@@ -66,4 +66,15 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 	 * @return
 	 */
 	List<ClassEntity> findListByIds(List<Long> ids);
+
+	/**
+	 * 列表
+	 * @param classIds 班级id集合
+	 * @param className 模糊查询: 班级名
+	 * @param enabled 是否有效
+	 * @return
+	 */
+    List<ClassEntity> findListByClassIdsAndClassName(@Param("classIds") List<Long> classIds,
+													 @Param("className") String className,
+													 @Param("enabled") boolean enabled);
 }

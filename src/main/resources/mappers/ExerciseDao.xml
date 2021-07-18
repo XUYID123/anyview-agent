@@ -366,12 +366,23 @@
 		where EID=#{eid}
 	</update>
 
-	<select id="findListByVCs" resultMap="exerciseResultMap">
-		SELECT * FROM exercisetable
-		WHERE VID = #{vid} AND CID IN
-		<foreach collection="cids" item="cid" separator="," open="(" close=")">
-			#{cid}
-		</foreach>
+	<select id="findListBySchemeIdAndClassIds" resultMap="exerciseResultMap">
+		SELECT *
+		FROM exercisetable
+		<where>
+			<if test="schemeId != null">
+				AND VID = #{schemeId}
+			</if>
+			<if test="classIds != null and classIds.size() > 0">
+				AND CID IN
+				<foreach collection="classIds" item="classId" separator="," open="(" close=")">
+					#{classId}
+				</foreach>
+			</if>
+			<if test="enabled != false">
+				AND Enabled = 1
+			</if>
+		</where>
 	</select>
 
 	<select id="findListByVPsCs" resultMap="exerciseResultMap">
@@ -438,5 +449,19 @@
 		</if>
 		GROUP BY exercise.PID
 		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+	</select>
+
+    <select id="countPassBySchemeIdAndClassId" resultType="java.lang.Integer">
+		SELECT COUNT(*)
+		FROM exercisetable
+		WHERE
+			Enabled = 1
+			AND ExerciseStatus = 2
+			<if test="schemeId != null">
+				AND VID = #{schemeId}
+			</if>
+			<if test="classId != null">
+				AND CID = #{classId}
+			</if>
 	</select>
 </mapper> 

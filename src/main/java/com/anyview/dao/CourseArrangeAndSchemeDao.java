@@ -24,6 +24,11 @@ public interface CourseArrangeAndSchemeDao extends BaseDao<Long,CourseArrangeAnd
 
 	List<CourseArrangeAndScheme> findByTidAndTerm(Map<String,Object> map);
 
+	/**
+	 * 列表
+	 * @param schemeId 作业表id
+	 * @return
+	 */
 	List<CourseArrangeAndScheme> findBySchemeId(Long schemeId);
 
 	List<CourseArrangeAndScheme> findByTidAndVid(Map<String,Object> map);
@@ -37,4 +42,18 @@ public interface CourseArrangeAndSchemeDao extends BaseDao<Long,CourseArrangeAnd
 	 * @return
 	 */
 	List<Long> findAllClassIdsBySchemeIdAndSchoolId(@Param("schemeId") Long schemeId, @Param("schoolId") Long schoolId);
+
+	/**
+	 * 列表
+	 * @param courseArrangeIds 课程安排id集合
+	 * @return
+	 */
+    List<CourseArrangeAndScheme> findListByCourseArrangeIds(List<Long> courseArrangeIds);
+
+	/**
+	 * 指定学院下全部的CourseArrangeAndScheme
+	 * @param collegeId 指定学院id
+	 * @return
+	 */
+	List<CourseArrangeAndScheme> findListByCollegeId(@Param("collegeId") Long collegeId);
 }

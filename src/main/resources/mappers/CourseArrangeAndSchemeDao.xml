@@ -198,4 +198,31 @@
 		</if>
 	</select>
 
+    <select id="findListByCourseArrangeIds" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT *
+		FROM scheme_course_arrange
+		<where>
+			<if test="courseArrangeIds != null and courseArrangeIds.size() > 0">
+				AND CTCID IN
+				<foreach collection="courseArrangeIds" item="CTCID" open="(" separator="," close=")">
+					#{CTCID}
+				</foreach>
+			</if>
+		</where>
+	</select>
+
+    <select id="findListByCollegeId" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT sca.ID, sca.CTCID, sca.VID, sca.CID
+	    FROM scheme_course_arrange sca
+		INNER JOIN course_arrange ca on sca.CTCID = ca.ID
+	    INNER JOIN coursetable c on ca.CourseID = c.CourseID
+		INNER JOIN schemetable s on sca.VID = s.VID
+		WHERE s.Enabled = 1
+		AND ca.Enabled = 1
+		AND c.Enabled = 1
+		AND s.Status = 1
+		AND s.Kind = 0
+		AND c.CeID = #{collegeId}
+	</select>
+
 </mapper> 

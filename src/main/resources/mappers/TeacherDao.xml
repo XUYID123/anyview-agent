@@ -244,4 +244,18 @@
 		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
 	</select>
 
+    <select id="getCountByCollegeId" resultType="java.lang.Integer">
+		SELECT COUNT(*)
+		FROM teachertable
+		WHERE Enabled = 1
+		AND CID = #{collegeId}
+	</select>
+
+    <select id="findListByCollegeId" resultMap="TeacherResultMap">
+		SELECT TID, TName, TNo, TSex
+        FROM teachertable
+		WHERE CID = #{collegeId}
+		AND Enabled = 1
+	</select>
+
 </mapper>

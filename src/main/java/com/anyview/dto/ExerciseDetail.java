@@ -22,6 +22,8 @@ public class ExerciseDetail {
     private String className;
     /** 学号 */
     private String username;
+    /** 学生id */
+    private Long studentId;
     /** 姓名 */
     private String name;
     /** 性别 */

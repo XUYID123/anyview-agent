@@ -261,8 +261,10 @@
 		and PID=#{questionId}
 	</delete>
 
-	<select id="getCountByVid" resultType="int" parameterType="java.lang.Long">
-		SELECT count(1) FROM SchemeContentTable
-		WHERE Enabled = 1 AND VID = #{vid}
+	<select id="getCountBySchemeId" resultType="int">
+		SELECT count(*)
+		FROM SchemeContentTable
+		WHERE Enabled = 1
+		  AND VID = #{schemeId}
 	</select>
 </mapper>

@@ -75,12 +75,26 @@
 		</where>
 	</select>
 
-	<!-- xql: 根据班级cid返回班级学生数目 -->
+	<!-- 根据班级cid返回班级学生数目 -->
 	<select id="howManyStudents" resultType="int">
-		SELECT COUNT(1) FROM class_studenttable AS cs
+		SELECT COUNT(*)
+		FROM class_studenttable AS cs
 		INNER JOIN studenttable AS s
 		ON cs.SID = s.SID
 		where Enabled = 1 AND CID = #{cid}
+	</select>
+
+    <select id="findListByClassIds" resultMap="ClassAndStudentResultMap">
+		SELECT *
+		FROM class_studenttable
+		<where>
+			<if test="classIds != null and classIds.size() > 0">
+				AND CID IN
+				<foreach collection="classIds" item="classId" open="(" separator="," close=")">
+					#{classId}
+				</foreach>
+			</if>
+		</where>
 	</select>
 
 </mapper>

@@ -20,6 +20,8 @@ public class StuExerciseDetail {
     private Long eid;
     // 章名 
     private String chapter;
+    /** 题目id */
+    private Long questionId;
     // 题目编号 
     private String questionName;
     // 题目简介 

@@ -2,6 +2,7 @@ package com.anyview.dao;
 
 
 import com.anyview.entity.Course;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -20,4 +21,23 @@ public interface CourseDao extends BaseDao<Long, Course> {
      * @return
      */
     List<Course> findByClassId(Long classId);
+
+	/**
+	 * 列表
+	 * @param courseIds 课程id
+	 * @param enabled 是否有效
+	 * @return
+	 */
+    List<Course> findListByCourseIDs(@Param("courseIds") List<Long> courseIds, @Param("enabled") boolean enabled);
+
+	/**
+	 * 列表
+	 * @param collegeId 学院id
+	 * @param courseName 模糊查询: 课程名
+	 * @param enabled 是否有效
+	 * @return
+	 */
+    List<Course> findListByCeID(@Param("collegeId") Long collegeId,
+								@Param("courseName") String courseName,
+								@Param("enabled") boolean enabled);
 }

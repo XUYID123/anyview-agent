@@ -272,13 +272,15 @@
 		AND class.CID = #{classId}
 	</select>
 
-    <select id="findByCourseArrangeId" resultMap="SchemeResultMap">
+    <select id="findSchemesOfHomeworkByCourseArrangeId" resultMap="SchemeResultMap">
 		SELECT s.*
 		FROM schemetable 					AS s
 	 	INNER JOIN scheme_course_arrange 	AS sc 	ON sc.VID = s.VID
 	 	INNER JOIN course_arrange 			AS ca 	ON sc.CTCID = ca.ID
 		WHERE s.Enabled = 1
-		AND ca.ID = #{courseArrangeId}
+		  AND s.Kind = 0
+		  AND s.Status = 1
+		  AND ca.ID = #{courseArrangeId}
 	</select>
 
     <select id="findNumOfVid" resultType="int">
@@ -347,6 +349,39 @@
           </if>
         GROUP BY scheme.VID
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
+
+    <select id="findListBySchemeIdsAndSchemeName" resultMap="SchemeResultMap">
+        SELECT *
+        FROM schemetable
+        <where>
+            <if test="schemeIds != null and schemeIds.size() > 0">
+                AND VID IN
+                <foreach collection="schemeIds" item="schemeId" open="(" separator="," close=")">
+                    #{schemeId}
+                </foreach>
+            </if>
+            <if test="schemeName != null and schemeName != ''">
+                VName LIKE CONCAT("%",#{schemeName},"%")
+            </if>
+            <if test="enabled != false">
+                AND Enabled = 1
+            </if>
+        </where>
+    </select>
+
+    <select id="findSchemesOfHomeWorkByCollegeId" resultMap="SchemeResultMap">
+        SELECT s.*
+        FROM schemetable s
+        INNER JOIN scheme_course_arrange sca ON sca.VID = s.VID
+        INNER JOIN course_arrange ca ON ca.ID = sca.CTCID
+        INNER JOIN coursetable c ON c.CourseID = ca.CourseID
+        WHERE s.Enabled = 1
+        AND s.Status = 1
+        AND s.Kind = 0
+        AND ca.Enabled = 1
+        AND c.Enabled = 1
+        AND c.CeID = #{collegeId}
     </select>
 
 </mapper>

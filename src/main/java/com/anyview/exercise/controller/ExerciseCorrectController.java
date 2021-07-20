@@ -632,7 +632,7 @@ public class ExerciseCorrectController {
             resList = (stuScores).stream().filter(e -> (e.getClassName().contains(search) || e.getUsername().contains(search) || e.getName().contains(search))).collect(Collectors.toList());
         }
         // 排序
-        resList.sort(new SortComparator(StuScore.class, sortPropertyName, sortRule, "classname"));
+        resList.sort(new SortComparator(StuScore.class, sortPropertyName, sortRule, "className"));
         // 分页
         AnyviewPageInfo<StuScore> pageInfo = PageUtil.toPage(resList, pageNumber, pageSize);
 

@@ -445,7 +445,7 @@
 			</foreach>
 		</if>
 		<if test="search != null and search != ''">
-			AND (VPName LIKE CONCAT("%",#{search},"%") OR subject LIKE CONCAT("%",#{search},"%"))
+			AND (problem.PName LIKE CONCAT("%",#{search},"%") OR problem.PMemo LIKE CONCAT("%",#{search},"%"))
 		</if>
 		GROUP BY exercise.PID
 		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>

@@ -491,6 +491,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         Long teacherId = (Long) param.get("teacherId");
         Long schemeId = (Long) param.get("schemeId");
         Long problemId = (Long) param.get("problemId");
+        String search = (String) param.get("search");
         List<Long> classIds = (List<Long>) param.get("classIds");
 
         // 获取做题数据
@@ -506,6 +507,12 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         // 封装
         List<ExerciseDetail>  details = new ArrayList<>();
         for (Exercise exercise : exercises) {
+
+            if (search != null && search.length() > 0) {
+                if (!exercise.getClassName().contains(search) && !exercise.getUsername().contains(search) && !exercise.getName().contains(search)) {
+                    continue;
+                }
+            }
 
             // 解析
             commonService.parseXml(exercise);

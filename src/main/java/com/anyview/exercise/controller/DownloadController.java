@@ -144,8 +144,9 @@ public class DownloadController {
         }
         try {
             //设置响应头
-            response.setHeader("content-disposition", "attachment;filename="+"download.zip");
             response.setContentType("application/zip");
+            response.addHeader("content-disposition", "attachment;filename="+"download.zip");
+            response.addHeader("Access-Control-Expose-Headers", "Content-Disposition");
             ZipOutputStream out = new ZipOutputStream(response.getOutputStream());
             File inputFileName = new File(path);
             zip(out, inputFileName, "");

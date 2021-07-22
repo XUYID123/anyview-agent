@@ -3,6 +3,8 @@ package com.anyview.exercise.controller;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.exercise.service.*;
+import com.anyview.exercise.util.ZipUtil;
+import org.apache.tools.zip.ZipOutputStream;
 import org.dom4j.Document;
 import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
@@ -19,7 +21,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.zip.ZipOutputStream;
 
 /**
  * @Author hwy
@@ -147,10 +148,10 @@ public class DownloadController {
             response.setContentType("application/zip");
             response.addHeader("content-disposition", "attachment;filename="+"download.zip");
             response.addHeader("Access-Control-Expose-Headers", "Content-Disposition");
-            ZipOutputStream out = new ZipOutputStream(response.getOutputStream());
-            File inputFileName = new File(path);
-            zip(out, inputFileName, "");
-            out.close();
+            ZipOutputStream zos = new ZipOutputStream(response.getOutputStream());
+            File inputFile = new File(path);
+            ZipUtil.toZip(inputFile, zos, true);
+            zos.close();
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -160,27 +161,6 @@ public class DownloadController {
 
         //进度清零
         process.remove(seed);
-    }
-
-    //zip压缩文件
-    private void zip(ZipOutputStream out, File f, String base) throws Exception {
-        if (f.isDirectory()) {
-            File[] fl = f.listFiles();
-            out.putNextEntry(new org.apache.tools.zip.ZipEntry(base + "/"));
-            base = base.length() == 0 ? "" : base + "/";
-            for (int i = 0; i < fl.length; i++) {
-                zip(out, fl[i], base + fl[i].getName());
-            }
-        }
-        else {
-            out.putNextEntry(new org.apache.tools.zip.ZipEntry(base));
-            FileInputStream in = new FileInputStream(f);
-            int b;
-            while ( (b = in.read()) != -1) {
-                out.write(b);
-            }
-            in.close();
-        }
     }
 
     //递归删除文件夹

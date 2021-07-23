@@ -1,4 +1,4 @@
-package com.anyview.scheme.utils;
+package com.anyview.scheme.util;
 
 import com.anyview.entity.VisualRelationship;
 import com.anyview.entity.VisualType;
@@ -8,10 +8,8 @@ import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.PostConstruct;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;

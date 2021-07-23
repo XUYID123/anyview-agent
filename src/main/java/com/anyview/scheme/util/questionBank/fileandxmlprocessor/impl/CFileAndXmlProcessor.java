@@ -1,18 +1,14 @@
-package com.anyview.scheme.utils.questionBank.fileandxmlprocessor.impl;
+package com.anyview.scheme.util.questionBank.fileandxmlprocessor.impl;
 
 import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
-import com.anyview.scheme.utils.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
-import com.anyview.scheme.utils.questionBank.FileAndXmlProcessingUtil;
+import com.anyview.scheme.util.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
+import com.anyview.scheme.util.questionBank.FileAndXmlProcessingUtil;
 import org.dom4j.DocumentException;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
-
 
 
 /**

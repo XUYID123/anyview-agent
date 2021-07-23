@@ -2,19 +2,13 @@ package com.anyview.scheme.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
 import com.anyview.dao.VisualRelationshipDao;
 import com.anyview.dao.VisualTypeDao;
-import com.anyview.dto.AnyviewPageInfo;
-import com.anyview.dto.AnyviewPageable;
 import com.anyview.entity.*;
 import com.anyview.scheme.service.VisualRelationshipService;
 import com.anyview.scheme.service.VisualTypeService;
-import com.anyview.scheme.utils.KpExcelUtil;
-import com.anyview.scheme.utils.VisualUtil;
+import com.anyview.scheme.util.VisualUtil;
 import com.anyview.service.impl.BaseServiceImpl;
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +20,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -128,7 +121,7 @@ public class VisualRelationshipServiceImpl extends BaseServiceImpl<Long, VisualR
                 return resultMap;
             }
         }
-        resultMap.put(KpExcelUtil.COMPLETED,"新增" + typeSaveCount + "可视化方法类型，更新了" + typeUpdateCount + "可视化方法类型"
+        resultMap.put(VisualUtil.COMPLETED,"新增" + typeSaveCount + "可视化方法类型，更新了" + typeUpdateCount + "可视化方法类型"
                       +" 新增" + relationSaveCount + "变量类型，更新了" + relationUpdateCount + "变量类型" );
         return resultMap;
     }

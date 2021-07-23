@@ -1,25 +1,16 @@
 package com.anyview.scheme.service.impl;
 
-import com.anyview.constants.ResultCodeEnum;
-import com.anyview.dao.BaseDao;
 import com.anyview.dao.CatalogDao;
 import com.anyview.dto.CatalogInfo;
-import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
-import com.anyview.entity.ClassEntity;
 import com.anyview.scheme.service.CatalogService;
 import com.anyview.scheme.service.ClassService;
-import com.anyview.scheme.utils.SchemeApplicationHelper;
-import com.anyview.service.BaseService;
 import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
-import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * @author jingshanccc

@@ -1,4 +1,4 @@
-package com.anyview.scheme.utils;
+package com.anyview.scheme.util;
 
 import java.text.DateFormat;
 import java.text.ParseException;

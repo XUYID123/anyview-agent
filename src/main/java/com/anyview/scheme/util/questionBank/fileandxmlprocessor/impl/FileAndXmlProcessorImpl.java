@@ -1,8 +1,8 @@
-package com.anyview.scheme.utils.questionBank.fileandxmlprocessor.impl;
+package com.anyview.scheme.util.questionBank.fileandxmlprocessor.impl;
 
 import com.anyview.dto.FileDto;
-import com.anyview.scheme.utils.questionBank.FileAndXmlProcessingUtil;
-import com.anyview.scheme.utils.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
+import com.anyview.scheme.util.questionBank.FileAndXmlProcessingUtil;
+import com.anyview.scheme.util.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import org.dom4j.DocumentException;
 
 import java.io.IOException;

@@ -1,12 +1,11 @@
 package com.anyview.scheme.controller;
 
-import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.VisualRelationship;
 import com.anyview.entity.VisualType;
 import com.anyview.scheme.service.VisualRelationshipService;
 import com.anyview.scheme.service.VisualTypeService;
-import com.anyview.scheme.utils.VisualUtil;
+import com.anyview.scheme.util.VisualUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;

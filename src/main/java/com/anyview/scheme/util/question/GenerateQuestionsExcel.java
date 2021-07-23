@@ -1,17 +1,14 @@
-package com.anyview.scheme.utils.question;
+package com.anyview.scheme.util.question;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.write.metadata.WriteSheet;
-import com.alibaba.excel.write.style.column.LongestMatchColumnWidthStyleStrategy;
 import com.anyview.constants.EnumConstants;
 import com.anyview.entity.Question;
 
 import java.io.OutputStream;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 

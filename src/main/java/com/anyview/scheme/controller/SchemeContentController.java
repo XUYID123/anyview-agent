@@ -8,9 +8,7 @@ import com.anyview.scheme.service.ClassService;
 import com.anyview.scheme.service.SchemeContentService;
 import com.anyview.scheme.service.SchemeService;
 import com.anyview.scheme.service.UserFeignService;
-import com.anyview.scheme.utils.SchemeApplicationHelper;
-import com.google.j2objc.annotations.AutoreleasePool;
-import org.checkerframework.checker.units.qual.A;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 

@@ -1,19 +1,14 @@
 package com.anyview.scheme.controller;
 
-import com.alibaba.fastjson.JSONObject;
-import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.CatalogInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
-import com.anyview.entity.ClassEntity;
 import com.anyview.scheme.service.CatalogService;
-import com.anyview.scheme.service.ClassService;
-import com.anyview.scheme.utils.SchemeApplicationHelper;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @author dada

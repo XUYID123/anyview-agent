@@ -45,4 +45,9 @@ public class SectionServiceImpl extends BaseServiceImpl<Long, Section> implement
 	public List<Section> findKpById(Long id){
 		return sectionDao.findKpById(id);
 	}
+
+	@Override
+	public List<Section> findBySystemCourseId(Long courseId) {
+		return sectionDao.findBySystemCourseId(courseId);
+	}
 }

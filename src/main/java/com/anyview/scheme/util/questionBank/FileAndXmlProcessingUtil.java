@@ -1,8 +1,8 @@
-package com.anyview.scheme.utils.questionBank;
+package com.anyview.scheme.util.questionBank;
 
 
 import com.anyview.dto.FileDto;
-import com.anyview.scheme.utils.DateFormatTransformUtil;
+import com.anyview.scheme.util.DateFormatTransformUtil;
 import lombok.SneakyThrows;
 import org.dom4j.*;
 
@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import static com.anyview.scheme.utils.questionBank.ZipFileUtils.*;
+import static com.anyview.scheme.util.questionBank.ZipFileUtils.*;
 
 /**
  * @author dada

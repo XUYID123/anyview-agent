@@ -1,6 +1,8 @@
 package com.anyview.scheme.handler;
 
+import com.alibaba.excel.exception.ExcelAnalysisException;
 import com.anyview.dto.ResultDto;
+import com.anyview.scheme.exception.ImportantErrorException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -22,5 +24,17 @@ public class GlobalExceptionHandler {
 		t.printStackTrace();
 		return ResultDto.buildSimpleErrorMessage(t.getMessage());
 	}
+
+	/**
+	 * 全局异常处理
+	 * @param t
+	 * @return
+	 */
+	@ExceptionHandler({ImportantErrorException.class, ExcelAnalysisException.class})
+	public ResultDto<?> handlerForImportantError(Throwable t) {
+		t.printStackTrace();
+		return ResultDto.buildImportantErrorMessage(t.getMessage());
+	}
+
 
 }

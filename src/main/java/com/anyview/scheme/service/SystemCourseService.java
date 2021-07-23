@@ -11,7 +11,7 @@ import java.util.Map;
 
 public interface SystemCourseService extends BaseService<Long, SystemCourse>{
 
-	HashMap<String,String> addOrEdit(SystemCourse systemCourse, MultipartFile file) throws Exception;
+	ResultDto addOrEdit(SystemCourse systemCourse, MultipartFile file);
 
 	int check(Long id);
 

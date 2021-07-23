@@ -1,4 +1,4 @@
-package com.anyview.scheme.utils;
+package com.anyview.scheme.util;
 
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.web.multipart.MultipartFile;

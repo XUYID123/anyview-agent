@@ -1,4 +1,4 @@
-package com.anyview.scheme.utils.questionBank;
+package com.anyview.scheme.util.questionBank;
 
 import java.io.IOException;
 import java.io.InputStream;

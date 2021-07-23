@@ -1,4 +1,4 @@
-package com.anyview.scheme.utils.questionBank;
+package com.anyview.scheme.util.questionBank;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelReader;
@@ -7,7 +7,7 @@ import com.alibaba.excel.exception.ExcelAnalysisException;
 import com.alibaba.excel.read.metadata.ReadSheet;
 import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.Question;
-import com.anyview.scheme.utils.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
+import com.anyview.scheme.util.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import org.springframework.util.StringUtils;
 
 import java.io.InputStream;
@@ -143,7 +143,7 @@ public class ExcelAnalyseUtil {
     }
 
     private ReadSheet getReadSheetOfSubjectOrHead(Map<Integer, Map<Integer, String>> workBook, String sheetName) {
-        return EasyExcel.readSheet(sheetName).registerReadListener(new MyAnalysisEventListener<Map<Integer, String>>() {
+        return EasyExcel.readSheet(sheetName).registerReadListener(new AnalysisEventListenerAdapter<Map<Integer, String>>() {
             @Override
             public void invoke(Map<Integer, String> integerStringMap, AnalysisContext analysisContext) {
                 //将列索引存在map
@@ -156,7 +156,7 @@ public class ExcelAnalyseUtil {
 
     private ReadSheet getReadSheetOfAttrs() {
         return EasyExcel.readSheet(ATTRS_SHEET_NAME).
-                registerReadListener(new MyAnalysisEventListener<Map<Integer, String>>() {
+                registerReadListener(new AnalysisEventListenerAdapter<Map<Integer, String>>() {
                     @Override
                     public void invoke(Map<Integer, String> integerStringMap, AnalysisContext analysisContext) {
                         attrs.add(integerStringMap);
@@ -166,7 +166,7 @@ public class ExcelAnalyseUtil {
 
     private ReadSheet getReadSheetOfKnowledgePoints() {
         return EasyExcel.readSheet(KNOWLEDGE_POINTS_SHEET_NAME).head(KnowledgePoint.class).
-                registerReadListener(new MyAnalysisEventListener<KnowledgePoint>() {
+                registerReadListener(new AnalysisEventListenerAdapter<KnowledgePoint>() {
                     @Override
                     public void invoke(KnowledgePoint knowledgePoint, AnalysisContext analysisContext) {
                         knowledgePoints.add(knowledgePoint);

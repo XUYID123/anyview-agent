@@ -1,9 +1,9 @@
-package com.anyview.scheme.utils.questionBank;
+package com.anyview.scheme.util.questionBank;
 
 import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
-import com.anyview.scheme.utils.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
+import com.anyview.scheme.util.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.multipart.MultipartFile;

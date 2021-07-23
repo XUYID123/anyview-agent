@@ -6,7 +6,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.CourseArrange;
 import com.anyview.scheme.service.CourseArrangeService;
 import com.anyview.scheme.service.UserFeignService;
-import com.anyview.scheme.utils.SchemeApplicationHelper;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

@@ -5,7 +5,6 @@ import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.scheme.service.*;
-import com.anyview.scheme.utils.KpExcelUtil;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -78,19 +77,7 @@ public class KnowledgePointController {
      */
     @PostMapping("/operate")
     public ResultDto addOrEdit(MultipartFile file,SystemCourse systemCourse){
-       HashMap<String,String> map=null;
-        try {
-           map= systemCourseService.addOrEdit(systemCourse, file);
-        }catch(Exception e){
-            e.printStackTrace();
-        }
-        if(map.get(KpExcelUtil.COMPLETED)!=null){  //成功更新知识点集名称并返回提示删除的知识点
-            return ResultDto.buildSuccessData(map.get(KpExcelUtil.COMPLETED));
-        }
-        if(map.get(KpExcelUtil.FAILURE)!=null){
-            return ResultDto.buildImportantErrorMessage(map.get(KpExcelUtil.FAILURE));
-        }
-        return null;
+        return systemCourseService.addOrEdit(systemCourse,file);
     }
     /**
      * 删除知识点集合（删除知识点集合内所有知识点）

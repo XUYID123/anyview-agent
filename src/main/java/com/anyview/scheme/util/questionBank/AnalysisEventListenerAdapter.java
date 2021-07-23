@@ -1,4 +1,4 @@
-package com.anyview.scheme.utils.questionBank;
+package com.anyview.scheme.util.questionBank;
 
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.event.AnalysisEventListener;
@@ -8,7 +8,7 @@ import com.alibaba.excel.event.AnalysisEventListener;
  * @author dada
  * @date 2020/11/8-16:34
  */
-public abstract class MyAnalysisEventListener<T> extends AnalysisEventListener<T> {
+public abstract class AnalysisEventListenerAdapter<T> extends AnalysisEventListener<T> {
     @Override
     public void doAfterAllAnalysed(AnalysisContext analysisContext) {}
 }

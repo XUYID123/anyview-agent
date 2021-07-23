@@ -1,15 +1,8 @@
-package com.anyview.scheme.utils;
+package com.anyview.scheme.util;
 
-import com.anyview.constants.EnumConstants;
 import com.anyview.dto.CurrentUserInfo;
-import com.anyview.dto.User;
 import com.anyview.dto.UserInfo;
-import com.anyview.scheme.provider.BeanProvider;
 import org.springframework.stereotype.Component;
-
-import java.util.Collections;
-import java.util.Map;
-import java.util.Objects;
 
 /**
  * 全局工具

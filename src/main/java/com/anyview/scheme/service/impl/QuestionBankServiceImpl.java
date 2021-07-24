@@ -15,7 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import com.anyview.scheme.util.questionBank.QuestionBankUtil;
+import com.anyview.scheme.service.excel.questionBank.QuestionBankUtil;
 
 import javax.annotation.PostConstruct;
 import java.io.IOException;

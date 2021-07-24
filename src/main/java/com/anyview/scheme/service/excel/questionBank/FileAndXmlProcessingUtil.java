@@ -1,4 +1,4 @@
-package com.anyview.scheme.util.questionBank;
+package com.anyview.scheme.service.excel.questionBank;
 
 
 import com.anyview.dto.FileDto;
@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import static com.anyview.scheme.util.questionBank.ZipFileUtils.*;
+import static com.anyview.scheme.util.ZipFileUtils.*;
 
 /**
  * @author dada

@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -153,6 +154,11 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
     @Override
     public AnyviewPageInfo<SchoolStatisticsDto> listOfSchoolStatistics(String startTerm, String endTerm, String schoolName, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
         setMapIfNull();
+        if (startTerm == null || endTerm == null) {
+            List<String> terms = courseArrangeDao.allTermList();
+            startTerm = terms.get(0);
+            endTerm = terms.get(terms.size() - 1);
+        }
         List<School> schools = schoolDao.findSchoolsByName(schoolName);
         LinkedList<SchoolStatisticsDto> dtos = new LinkedList<>();
         SchoolStatisticsDto dto;
@@ -263,6 +269,55 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
         }
         dtos.sort(new SortComparator(SchemeAndCourseArrangeStatisticsDto.class, sortPropertyName, sortRule, "courseName"));
         return PageUtil.toPage(dtos, pageNumber, pageSize);
+    }
+
+    @Override
+    public List<String> termsListOfAllSchool() {
+        return courseArrangeDao.allTermList();
+    }
+
+    @Override
+    public List<String> termsListOfSchool(Long schoolId) {
+        setMapIfNull();
+        Map<String, SchoolStatistics> statisticsMap = schoolStatisticsMap.get(schoolId);
+        List<String> terms = new ArrayList<>(statisticsMap.keySet());
+        Collections.sort(terms);
+        return terms;
+    }
+
+    @Override
+    public List<String> termsListOfCollege(Long collegeId) {
+        setMapIfNull();
+        Map<String, CourseStatistics> statisticsMap = courseStatisticsMap.get(collegeId);
+        List<String> terms = new ArrayList<>(statisticsMap.keySet());
+        Collections.sort(terms);
+        return terms;
+    }
+
+    @Override
+    public List<String> termsListOfCourse(Long courseId) {
+        setMapIfNull();
+        Map<String, CourseStatistics> statisticsMap = courseStatisticsMap.get(courseId);
+        List<String> terms = new ArrayList<>(statisticsMap.keySet());
+        Collections.sort(terms);
+        return terms;
+    }
+
+    @Override
+    public List<String> termsListOfTeacher(Long teacherId) {
+        setMapIfNull();
+        Map<String, TeacherStatistics> statisticsMap = teacherStatisticsMap.get(teacherId);
+        List<String> terms = new ArrayList<>(statisticsMap.keySet());
+        Collections.sort(terms);
+        return terms;
+    }
+
+    @Override
+    public List<String> termsListOfScheme(Long schemeId) {
+        Map<String, SchemeStatistics> statisticsMap = schemeStatisticsMap.get(schemeId);
+        List<String> terms = new ArrayList<>(statisticsMap.keySet());
+        Collections.sort(terms);
+        return terms;
     }
 
     private void setMapIfNull() {

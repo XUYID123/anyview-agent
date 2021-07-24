@@ -10,6 +10,8 @@ import com.anyview.exercise.dto.dataStatistics.SchemeAndCourseArrangeStatisticsD
 import com.anyview.exercise.dto.dataStatistics.SchoolStatisticsDto;
 import com.anyview.service.BaseService;
 
+import java.util.List;
+
 /**
  * 数据统计的服务层接口
  * @author xql
@@ -27,8 +29,8 @@ public interface StatisticsService extends BaseService<Long, Exercise> {
      * 学校数据统计列表
      * 对全部学校的数据进行统计
      * 过程：遍历每个学期，将每个学期的学校统计进行整合，最后排序分页
-     * @param startTerm 开始学期
-     * @param endTerm 结束学期
+     * @param startTerm 开始学期, 为null则全部学期
+     * @param endTerm 结束学期, 为null则全部学期
      * @param schoolName 模糊查询：学校名。为null时则查询全部
      *                   用于筛选出包含关键字的学校
      * @param sortPropertyName 排序的依据名
@@ -146,4 +148,45 @@ public interface StatisticsService extends BaseService<Long, Exercise> {
                                                                                                        String sortRule,
                                                                                                        Integer pageNumber,
                                                                                                        Integer pageSize);
+
+    /**
+     * 全部学校的学期
+     * @return 全部学校的学期列表
+     */
+    List<String> termsListOfAllSchool();
+
+    /**
+     * 指定学校的学期
+     * @param schoolId 指定学校
+     * @return 学期列表
+     */
+    List<String> termsListOfSchool(Long schoolId);
+
+    /**
+     * 指定学院的学期
+     * @param collegeId 指定学院
+     * @return 学期列表
+     */
+    List<String> termsListOfCollege(Long collegeId);
+
+    /**
+     * 指定课程的学期
+     * @param courseId 指定课程
+     * @return 学期列表
+     */
+    List<String> termsListOfCourse(Long courseId);
+
+    /**
+     * 指定教师的学期
+     * @param teacherId 指定教师
+     * @return 学期列表
+     */
+    List<String> termsListOfTeacher(Long teacherId);
+
+    /**
+     * 指定作业表的学期
+     * @param schemeId 指定作业表
+     * @return 学期列表
+     */
+    List<String> termsListOfScheme(Long schemeId);
 }

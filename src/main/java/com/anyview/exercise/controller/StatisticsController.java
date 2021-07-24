@@ -2,6 +2,7 @@ package com.anyview.exercise.controller;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.dto.ResultDto;
+import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.service.StatisticsService;
 import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.utils.JwtUtil;
@@ -19,6 +20,9 @@ public class StatisticsController {
 
     @Autowired
     private StatisticsService statisticsService;
+
+    @Autowired
+    private CourseArrangeService courseArrangeService;
 
     /**
      * 重新进行全部的数据统计
@@ -48,8 +52,8 @@ public class StatisticsController {
      */
     @GetMapping("/list-school")
     public ResultDto<?> listOfSchoolStatistics(@RequestHeader("token") String token,
-                                               @RequestParam String startTerm,
-                                               @RequestParam String endTerm,
+                                               String startTerm,
+                                               String endTerm,
                                                String schoolName,
                                                String sortPropertyName,
                                                String sortRule,
@@ -61,8 +65,40 @@ public class StatisticsController {
         if (!EnumConstants.authorityEnum.superManager.getValue().equals(roleId)) {
             return ExerciseHelper.notPermission();
         }
+        if ("".equals(startTerm) || "".equals(endTerm)) {
+            startTerm = endTerm = null;
+        }
         return ResultDto.buildSuccessData(statisticsService.listOfSchoolStatistics(
                 startTerm, endTerm, schoolName, sortPropertyName, sortRule, pageNumber, pageSize));
+    }
+
+    /**
+     * 学期选择列表
+     * @param schoolId
+     * @param collegeId
+     * @param courseId
+     * @param teacherId
+     * @param schemeId
+     * @return
+     */
+    @GetMapping("/list-term")
+    public ResultDto<?> listOfTerms(@RequestHeader("token") String token, Long schoolId, Long collegeId, Long courseId, Long teacherId, Long schemeId) {
+        if (schoolId != null) {
+            return ResultDto.buildSuccessData(statisticsService.termsListOfSchool(schoolId));
+        }
+        if (collegeId != null) {
+            return ResultDto.buildSuccessData(statisticsService.termsListOfCollege(collegeId));
+        }
+        if (courseId != null) {
+            return ResultDto.buildSuccessData(statisticsService.termsListOfCourse(courseId));
+        }
+        if (teacherId != null) {
+            return ResultDto.buildSuccessData(statisticsService.termsListOfTeacher(teacherId));
+        }
+        if (schemeId != null) {
+            return ResultDto.buildSuccessData(statisticsService.termsListOfScheme(schemeId));
+        }
+        return ResultDto.buildSuccessData(statisticsService.termsListOfAllSchool());
     }
 
     /**

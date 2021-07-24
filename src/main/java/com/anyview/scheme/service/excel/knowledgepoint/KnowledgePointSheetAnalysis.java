@@ -62,7 +62,7 @@ public class KnowledgePointSheetAnalysis extends ExcelAnalysisForASheetTemplate<
 
     @Override
     protected void doWhenInvoke(KnowledgePoint knowledgePoint, AnalysisContext context) {
-        Integer rowIndex = context.readRowHolder().getRowIndex();
+        Integer rowIndex = context.readRowHolder().getRowIndex() + 1;
 
         if (StringUtils.isEmpty(knowledgePoint.getNumber().trim())) {
             String message = String.format("sheet[%s]第%d行的number为空，请检查",
@@ -71,7 +71,7 @@ public class KnowledgePointSheetAnalysis extends ExcelAnalysisForASheetTemplate<
         }
 
         if (knowledgePoint.getSectionId() == null) {
-            String message = String.format("sheet[%s]第%d行的找不到对应number的节，请检查",
+            String message = String.format("sheet[%s]第%d行知识点找不到所属节对应的[所属节]，请检查",
                     sheetName,rowIndex);
             throw new ExcelAnalysisException(message);
         }

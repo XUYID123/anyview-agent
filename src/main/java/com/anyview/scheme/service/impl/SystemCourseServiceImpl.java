@@ -136,7 +136,6 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 						analysisForSection.getSaveNum(),analysisForSection.getUpdateNum(),
 						analysisForKnowledgePoint.getSaveNum(),analysisForKnowledgePoint.getUpdateNum());
 
-				TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
 				return ResultDto.buildSuccessData(message);
 			} catch (IOException e) {
 				e.printStackTrace();

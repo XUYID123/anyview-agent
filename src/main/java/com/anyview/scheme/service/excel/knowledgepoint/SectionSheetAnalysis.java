@@ -59,7 +59,7 @@ public class SectionSheetAnalysis extends ExcelAnalysisForASheetTemplate<Section
 
     @Override
     protected void doWhenInvoke(Section section, AnalysisContext context) {
-        Integer rowIndex = context.readRowHolder().getRowIndex();
+        Integer rowIndex = context.readRowHolder().getRowIndex() + 1;
 
         if (StringUtils.isEmpty(section.getNumber().trim())) {
             String message = String.format("sheet[%s]第%d行的number为空，请检查",
@@ -68,7 +68,7 @@ public class SectionSheetAnalysis extends ExcelAnalysisForASheetTemplate<Section
         }
 
         if (section.getChapterId() == null) {
-            String message = String.format("sheet[%s]第%d行的找不到对应number的章，请检查",
+            String message = String.format("sheet[%s]第%d行节找不到对应的[所属章]，请检查",
                     sheetName,rowIndex);
             throw new ExcelAnalysisException(message);
         }

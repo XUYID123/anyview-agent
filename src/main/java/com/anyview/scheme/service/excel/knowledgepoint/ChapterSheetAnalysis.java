@@ -50,7 +50,7 @@ public class ChapterSheetAnalysis extends ExcelAnalysisForASheetTemplate<Chapter
 
     @Override
     protected void doWhenInvoke(Chapter chapter, AnalysisContext context) {
-        Integer rowIndex = context.readRowHolder().getRowIndex();
+        Integer rowIndex = context.readRowHolder().getRowIndex() + 1;
 
         if (StringUtils.isEmpty(chapter.getNumber().trim())) {
             String message = String.format("sheet[%s]第%d行的number为空，请检查",

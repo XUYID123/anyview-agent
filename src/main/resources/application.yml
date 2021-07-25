@@ -6,7 +6,7 @@ spring:
   application:
     name: scheme-service
   profiles:
-    active: dev  # dev | product
+    active: dev-res  # dev | product
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root

@@ -17,6 +17,8 @@ public class ExerciseApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(ExerciseApplication.class, args);
+		//防止发送邮件的附件名过长而导致乱码
+		System.getProperties().setProperty("mail.mime.splitlongparameters", "false");
 	}
 
 }

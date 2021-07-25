@@ -6,6 +6,7 @@ spring:
     host: 61.174.243.15
     password: ANYview123456.*.
     port: 9008
+
   cloud:
     nacos:
       discovery:

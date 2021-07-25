@@ -2,6 +2,7 @@ package com.anyview.exercise.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.DetectionEnum;
+import com.anyview.constants.EnumConstants;
 import com.anyview.dao.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.DetectionBatchDetailDto;
@@ -10,19 +11,32 @@ import com.anyview.exercise.dto.DetectionBatchRecordDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.service.*;
 import com.anyview.exercise.util.BatchDetection;
+import com.anyview.exercise.util.ExcelUtil;
 import com.anyview.exercise.util.SortUtil;
+import com.anyview.exercise.util.ZipUtil;
 import com.anyview.utils.similarCalculations.*;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
+import org.apache.poi.common.usermodel.HyperlinkType;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.streaming.SXSSFCell;
+import org.apache.poi.xssf.streaming.SXSSFRow;
+import org.apache.poi.xssf.streaming.SXSSFSheet;
+import org.apache.poi.xssf.streaming.SXSSFWorkbook;
+import org.apache.tools.zip.ZipOutputStream;
 import org.dom4j.DocumentException;
 import org.dom4j.DocumentHelper;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.AsyncResult;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.commons.CommonsMultipartFile;
 
+import javax.mail.internet.MimeMessage;
 import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -34,6 +48,7 @@ import java.util.concurrent.Future;
  */
 
 @Service
+@Slf4j
 public class DetectionServiceImpl implements DetectionService {
 
     @Autowired
@@ -53,6 +68,10 @@ public class DetectionServiceImpl implements DetectionService {
     @Autowired
     SchemeDao schemeDao;
     @Autowired
+    TeacherService teacherService;
+    @Autowired
+    ManagerService managerService;
+    @Autowired
     CourseArrangeDao courseArrangeDao;
     @Autowired
     DetectionSingleDao detectionSingleDao;
@@ -64,12 +83,15 @@ public class DetectionServiceImpl implements DetectionService {
     DetectionBatchDao detectionBatchDao;
     @Autowired
     DetectionBatchRecordDao detectionBatchRecordDao;
+    @Autowired
+    JavaMailSender mailSender;
 
     private static String SERVER_PATH = "/var/my_anyview1/detection-file/";
     private static String REQUEST_PATH = "/detection-file/";
     private static Integer SINGLE_LIMIT = 10;
     private static Integer PAIR_LIMIT = 100;
     private static Integer BATCH_LIMIT = 2;
+    private static String FROM_EMAIL = "ad_progview@foxmail.com";
 
     @Override
     @Async
@@ -374,6 +396,147 @@ public class DetectionServiceImpl implements DetectionService {
             result += detectionPairDao.delete(id);
         }
         return result;
+    }
+
+    @Override
+    public void mailPair(Long createId, Long roleId, Long[] ids) {
+        for (Long id : ids) {
+            DetectionPair pair = detectionPairDao.find(id);
+            String[] split = pair.getPath().split("/");
+
+            //将检测报告复制到临时目录下
+            String fileName = split[split.length-3] + "_两两检测";
+            File srcDir = new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3]);
+            File destDir = new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + "/检测报告");
+            try {
+                FileUtils.copyDirectory(srcDir, destDir);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+            //导出检测结果excel
+            File excelFile;
+            FileOutputStream out = null;
+            SXSSFWorkbook wb = null;
+            try {
+                excelFile = new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName +"/"+ fileName+ ".xlsx");
+                wb = new SXSSFWorkbook();
+                SXSSFSheet sheet = wb.createSheet();
+                //全局单元格样式
+                CellStyle style = wb.createCellStyle();
+                style.setAlignment(HorizontalAlignment.CENTER);
+                style.setVerticalAlignment(VerticalAlignment.CENTER);
+                //表头字体样式
+                Font font = wb.createFont();
+                font.setFontName("等线");
+                font.setFontHeightInPoints((short) 11);
+                font.setBold(true);
+                //写入表头，赋予样式
+                SXSSFRow row = sheet.createRow(0);
+                String[] columnName = {"学生1","学生2","题目编号","相似度","相同字符数","平均值","特征值","检测报告"};
+                style.setFont(font);
+                for (short i=0; i<columnName.length; i++){
+                    Cell c = row.createCell(i);
+                    c.setCellValue(columnName[i]);
+                    c.setCellStyle(style);
+                }
+                //内容字体样式（在表头样式的基础上取消加粗）
+                font.setBold(false);
+                //写入内容
+                row = sheet.createRow(1);
+                row.createCell((short) 0).setCellValue(pair.getFileNameA());
+                row.createCell((short) 1).setCellValue(pair.getFileNameB());
+                row.createCell((short) 2).setCellValue(pair.getPName());
+                row.createCell((short) 3).setCellValue(ExcelUtil.keepTwoDecimalPlaces(pair.getSimilarity()*100)+"%");
+                row.createCell((short) 4).setCellValue(pair.getCount());
+                row.createCell((short) 5).setCellValue(ExcelUtil.keepTwoDecimalPlaces(pair.getAvg()));
+                row.createCell((short) 6).setCellValue(ExcelUtil.keepTwoDecimalPlaces(pair.getCluster()));
+                //设置超链接
+                SXSSFCell cell = row.createCell((short) 7);
+                Hyperlink hyperlink = wb.getCreationHelper().createHyperlink(HyperlinkType.FILE);
+                hyperlink.setAddress("检测报告/" + split[split.length-2] +"/"+ split[split.length-1]);
+                cell.setHyperlink(hyperlink);
+                cell.setCellValue("点击查看");
+                //赋予内容样式
+                style.setFont(font);
+                for (short i=0; i<columnName.length; i++){
+                    row.getCell(i).setCellStyle(style);
+                }
+                //最后设置自适应列宽
+                sheet.trackAllColumnsForAutoSizing();
+                for (short i=0; i<columnName.length; i++){
+                    sheet.autoSizeColumn(i);
+                    //调整中文自适应列宽
+                    sheet.setColumnWidth(i, sheet.getColumnWidth(i)*17/10);
+                }
+                //冻结首行
+                sheet.createFreezePane(columnName.length, 1);
+                //写入文件
+                out = new FileOutputStream(excelFile);
+                wb.write(out);
+                out.flush();
+            } catch (IOException e) {
+                log.error("export IOException", e);
+            } finally {
+                try {
+                    if (out != null) {
+                        out.close();
+                    }
+                    //删除之前保存的临时文件
+                    if (wb != null) {
+                        wb.dispose();
+                    }
+                } catch (IOException e) {
+                    log.error("流关闭异常", e);
+                }
+            }
+
+            //打压缩包
+            try {
+                ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + ".zip")));
+                File inputFile = new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName +"/");
+                ZipUtil.toZip(inputFile, zos, true);
+                zos.close();
+            } catch (Exception e) {
+                log.error("压缩文件异常", e);
+            }
+        }
+
+        //发送邮件
+        String toEmail;
+        if (roleId.equals(EnumConstants.authorityEnum.teacher.getValue())){
+            toEmail = teacherService.find(createId).getEmail();
+        }else {
+            toEmail = managerService.find(createId).getEmail();
+        }
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
+            helper.setSubject("[Anyview System] 检测报告");
+            helper.setText("请及时查收附件");
+            helper.setFrom(FROM_EMAIL);
+            helper.setTo(toEmail);
+            for (Long id : ids) {
+                String[] split = detectionPairDao.find(id).getPath().split("/");
+                String fileName = split[split.length-3] + "_两两检测";
+                helper.addAttachment(fileName + ".zip", new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + ".zip"));
+            }
+            mailSender.send(mimeMessage);
+        } catch (Exception e) {
+            log.error("邮件发送异常", e);
+        }
+
+        //删除临时文件夹和生成的zip包
+        try {
+            for (Long id : ids) {
+                String[] split = detectionPairDao.find(id).getPath().split("/");
+                String fileName = split[split.length-3] + "_两两检测";
+                FileUtils.deleteDirectory(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + "/"));
+                FileUtils.forceDelete(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + ".zip"));
+            }
+        } catch (IOException e) {
+            log.error("文件删除异常", e);
+        }
     }
 
     @Override

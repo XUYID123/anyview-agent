@@ -239,6 +239,21 @@ public class DetectionController {
     }
 
     /**
+     * 发送两两检测报告邮件
+     * @param token
+     * @param ids 两两检测结果表id
+     * @return
+     */
+    @GetMapping("/mailPair")
+    public ResultDto<?> mailPair(@RequestHeader("token") String token,
+                                 @RequestParam("Ids") Long[] ids){
+        Long createId = JwtUtil.getCurrentUser(token).getId();
+        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
+        detectionService.mailPair(createId, roleId, ids);
+        return ResultDto.buildSuccessData("发送完毕");
+    }
+
+    /**
      * 批量检测（上传检测）
      * @param token
      * @param multipartFiles 上传的文件

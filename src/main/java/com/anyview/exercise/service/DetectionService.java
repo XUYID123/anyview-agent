@@ -116,6 +116,14 @@ public interface DetectionService {
     Long deletePair(Long[] ids);
 
     /**
+     * 发送两两检测报告邮件
+     * @param createId 检测操作者id
+     * @param roleId 检测操作者角色
+     * @param ids 两两检测记录表id数组
+     */
+    void mailPair(Long createId, Long roleId, Long[] ids);
+
+    /**
      * 批量检测（上传检测）
      * @param multipartFiles 上传的文件
      * @param createId 检测操作者id

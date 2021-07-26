@@ -196,17 +196,16 @@ public class DetectionServiceImpl implements DetectionService {
     @Override
     public Long[] clearSingle(String[] singleIds) {
         Long[] result = new Long[]{0L,0L};
-        //将信息表记录置为不可用（status置0）
         for (String singleId : singleIds) {
-            result[0] += detectionSingleDao.clear(singleId);
-        }
-        for (String singleId : singleIds) {
+            //置“正在清除”标志位
+            detectionSingleDao.isClearing(singleId);
             //删除服务器上的检测报告
             DetectionSingleRecord singleRecord = detectionSingleRecordDao.findBySingleId(singleId).get(0);
             String[] split = singleRecord.getPath().split("/");
             boolean flag = FileUtil.deleteDir(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3]));
-            //删除结果
+            //将信息表记录置为不可用并删除结果
             if (flag){
+                result[0] += detectionSingleDao.clear(singleId);
                 result[1] += detectionSingleRecordDao.deleteRecord(singleId);
             }
         }
@@ -375,15 +374,17 @@ public class DetectionServiceImpl implements DetectionService {
     @Override
     public Long clearPair(Long[] ids) {
         Long result = 0L;
-        //将数据库记录置为不可用（status置0）
         for (Long id : ids) {
-            result += detectionPairDao.clear(id);
-        }
-        //删除服务器上的检测报告
-        for (Long id : ids) {
+            //置“正在清除”标志位
+            detectionPairDao.isClearing(id);
+            //删除服务器上的检测报告
             DetectionPair pair = detectionPairDao.find(id);
             String[] split = pair.getPath().split("/");
-            FileUtil.deleteDir(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3]));
+            boolean flag = FileUtil.deleteDir(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3]));
+            //将数据库记录置为不可用
+            if (flag) {
+                result += detectionPairDao.clear(id);
+            }
         }
         return result;
     }
@@ -695,6 +696,7 @@ public class DetectionServiceImpl implements DetectionService {
         int counter = 0;
         DetectionResult dr;
         List<DetectionResultDto> drDtoList = new ArrayList<>();
+        boolean emptyFlag = true;
 
         String batchId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
         String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date) +"/"+ batchId;
@@ -707,6 +709,7 @@ public class DetectionServiceImpl implements DetectionService {
             List<Exercise> exList = exerciseService.getExListByCVP(cId, vId, pId);
 
             if (!exList.isEmpty()){
+                emptyFlag = false;
                 for (int i=0; i<exList.size()-1; i++) {
                     Student stu1 = studentService.simpleFind(exList.get(i).getSid());
                     String file1name = stu1.getUsername()+"_"+stu1.getName();
@@ -757,12 +760,13 @@ public class DetectionServiceImpl implements DetectionService {
             }
         }
         //保存本次检测信息
-        batch.setId(batchId);
-        batch.setCId(cId);
-        batch.setCourseId(courseId);
-        batch.setVId(vId);
-        detectionBatchDao.insert(batch);
-
+        if (!emptyFlag){
+            batch.setId(batchId);
+            batch.setCId(cId);
+            batch.setCourseId(courseId);
+            batch.setVId(vId);
+            detectionBatchDao.insert(batch);
+        }
         return drDtoList;
     }
 
@@ -866,18 +870,17 @@ public class DetectionServiceImpl implements DetectionService {
     @Async
     public Future<Long[]> clearBatch(String[] batchCodes) {
         Long[] result = new Long[]{0L,0L};
-        //将信息表记录置为不可用（status置0）
         for (String batchCode : batchCodes) {
-            result[0] += detectionBatchDao.clearByBatchCode(batchCode);
-        }
-        for (String batchCode : batchCodes) {
-            List<String> idList = detectionBatchDao.findIdByCode(batchCode);
+            //置“正在清除”标志位
+            detectionBatchDao.isClearing(batchCode);
             //删除服务器上（整个批次）的检测报告
+            List<String> idList = detectionBatchDao.findIdByCode(batchCode);
             DetectionBatchRecord batchRecord = detectionBatchRecordDao.findByBatchId(idList.get(0)).get(0);
             String[] split = batchRecord.getPath().split("/");
             boolean flag = FileUtil.deleteDir(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ split[split.length-4]));
-            //删除结果
+            //将信息表记录置为不可用并删除结果
             if (flag){
+                result[0] += detectionBatchDao.clearByBatchCode(batchCode);
                 for (String id : idList) {
                     result[1] += detectionBatchRecordDao.deleteRecord(id);
                 }

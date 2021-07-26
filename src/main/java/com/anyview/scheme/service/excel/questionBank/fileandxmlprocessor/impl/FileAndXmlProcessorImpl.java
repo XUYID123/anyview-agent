@@ -22,12 +22,12 @@ public abstract class FileAndXmlProcessorImpl implements FileAndXmlProcessor {
 
     @Override
     public List<FileDto> checkAndGetValidFileDtos(List<ZipEntry> zipEntries, ZipFile zipFile, String questionName){
-        return fileAndXmlProcessingUtil.checkAndGetValidFileDtos(zipEntries, zipFile,questionName);
+        return fileAndXmlProcessingUtil.checkAndGetValidFileDtosWhenQuestionBankModify(zipEntries, zipFile,questionName);
     }
 
     @Override
     public List<FileDto> checkAndGetValidFileDtos(List<FileDto> fileDtos, String questionName) {
-        return fileAndXmlProcessingUtil.checkAndFilterFilesForFileDtos(fileDtos,questionName);
+        return fileAndXmlProcessingUtil.checkAndFilterFilesForFileDtosWhenQuestionModify(fileDtos,questionName);
     }
 
     @Override

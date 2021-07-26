@@ -101,8 +101,7 @@ public class QuestionBankUtil {
     private Set<Map.Entry<String, List<ZipEntry>>> getFileNameToZipEntriesEntrySetFromZipFile() {
         //过滤掉不是在zip文件中最外一层的文件夹内的文件，并以文件夹名称分组
         Map<String, List<ZipEntry>> questionFileNameToZipEntries =
-                zipFile.stream().filter(this::filterQuestionFileInOutermostFolder).
-                        collect(Collectors.groupingBy(this::getFrontFileName));
+                zipFile.stream().collect(Collectors.groupingBy(this::getFrontFileName));
 
         if (questionFileNameToZipEntries.size() == 0) {
             throw new RuntimeException("导入的题库文件为空，导入失败");
@@ -112,13 +111,6 @@ public class QuestionBankUtil {
         return questionFileNameToZipEntries.entrySet();
     }
 
-    /**
-     * 排除掉对应为题目文件夹的zipEntry
-     */
-    private boolean filterQuestionFileInOutermostFolder(ZipEntry zipEntry) {
-        String name = zipEntry.getName();
-        return name.split("/").length == 2 && name.lastIndexOf("/") != name.length() - 1;
-    }
 
     /**
      * 获取到文件的最外围文件名
@@ -140,6 +132,8 @@ public class QuestionBankUtil {
 
         //检测文件 和 生成xml字符串
         FileAndXmlProcessor fileAndXmlProcessor = FileAndXmlProcessor.checkLanguageAndGetXmlMaker(question.getLanguage());
+
+        zipEntries = fileAndXmlProcessor.firstFilterForZip(zipEntries);
         List<FileDto> fileDtos = fileAndXmlProcessor.checkAndGetValidFileDtos(zipEntries, zipFile, questionFolderName);
         fileAndXmlProcessor.makeXml(question,fileDtos);
 

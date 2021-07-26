@@ -4,11 +4,14 @@ import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessingUtil;
+import com.anyview.scheme.util.ZipFileUtils;
 import org.dom4j.DocumentException;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.zip.ZipEntry;
 
 
 /**
@@ -43,6 +46,26 @@ public class CFileAndXmlProcessor extends FileAndXmlProcessorImpl implements Fil
         String xml = fileAndXmlProcessingUtil.makeXml(fileDtos);
         setAndGetSpecificXmlContent(question, xml);
     }
+
+    /**
+     * 初次zip文件过滤
+     * 其余位置的文件全部过滤
+     *  -------最外层 第0层
+     *      |---第1层的文件都保留
+     */
+    @Override
+    public List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries) {
+        int targetDepth = 1;
+
+        return zipEntries.stream().
+                filter(zipEntry ->
+                        ZipFileUtils.isFile(zipEntry)
+                                && ZipFileUtils.isTargetDepth(zipEntry,targetDepth)).
+                collect(Collectors.toList());
+    }
+
+
+
     /**
      * 设置和获取xml中的特殊内容
      * @param question 题目对象

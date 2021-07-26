@@ -9,8 +9,96 @@ import java.util.zip.ZipFile;
 /**
  * @author dada
  * @date 2020/11/9-1:11
+ * ZipName的各种样式
+ * zip目录不能有任何中文
+ * PY01TH03/
+ * PY01TH03/Attr.xlsx
+ * PY01TH03/Dx.py
+ * PY01TH03/Tools.py
+ * PY01TH03/__pycache__/
+ * PY01TH03/__pycache__/Dx.cpython-38.pyc
+ * PY01TH03/__pycache__/Stds.cpython-38.pyc
+ * PY01TH03/__pycache__/Tools.cpython-38.pyc
  */
 public class ZipFileUtils {
+
+    /**
+     * 判断该entry是否为文件夹
+     * @param zipEntry
+     * @return
+     */
+    public static boolean isDirectory(ZipEntry zipEntry) {
+        return zipEntry.getName().endsWith("/");
+    }
+
+    /**
+     * 判断该entry是否为文件
+     * @param zipEntry
+     * @return
+     */
+    public static boolean isFile(ZipEntry zipEntry) {
+        return !zipEntry.getName().endsWith("/");
+    }
+
+    /**
+     * 获取该entry深度 以最外的压缩包为第0层
+     * @param zipEntry
+     * @return
+     */
+    public static int getDepth(ZipEntry zipEntry) {
+        return zipEntry.getName().split("/").length -1;
+    }
+
+    /**
+     * 判断该entry是否为目标深度 以最外的压缩包为第0层
+     * @param zipEntry
+     * @return
+     */
+    public static boolean isTargetDepth(ZipEntry zipEntry, int targetDepth) {
+        return getDepth(zipEntry) == targetDepth;
+    }
+
+    /**
+     * 获取父目录名
+     * @param zipEntry
+     * @return
+     */
+    public static String getFatherDirectoryName(ZipEntry zipEntry) {
+        String[] names = zipEntry.getName().split("/");
+        if (names.length == 1) {
+            return null;
+        }
+        return names[names.length - 2];
+    }
+
+    /**
+     * 判断父目录是否为目标目录
+     * 支持正则表达式
+     * @param zipEntry
+     * @return
+     */
+    public static boolean isTargetFatherDirectoryName(ZipEntry zipEntry,String targetFatherDirectoryName) {
+        String[] names = zipEntry.getName().split("/");
+        if (names.length == 1) {
+            return false;
+        }
+        return names[names.length - 2].matches(targetFatherDirectoryName);
+    }
+
+    /**
+     * 判断父目录是否为目标目录
+     * 且判断是否是目标深度
+     * 支持正则表达式
+     * @param zipEntry
+     * @return
+     */
+    public static boolean isTargetFatherDirectoryNameAndDepth(ZipEntry zipEntry,String targetFatherDirectoryName,int targetDepth) {
+        String[] names = zipEntry.getName().split("/");
+        if (names.length == 1) {
+            return false;
+        }
+        return names[names.length - 2].matches(targetFatherDirectoryName) && getDepth(zipEntry) == targetDepth;
+    }
     /**
      * 获取文件原来内容
      * @param zipEntry zip条目
@@ -123,7 +211,7 @@ public class ZipFileUtils {
     }
 
     /**
-     * 判断是否为对应目标文件
+     * 判断是否为对应目标文件（支持正则匹配）
      * @param queriedFileName 传入文件名
      * @param targetFileName 目标文件名
      * @return
@@ -147,7 +235,7 @@ public class ZipFileUtils {
         String suffixOfQueriedFileName = queriedFileName.substring(lastIndexOfPointOfQueriedFileName + 1);
 
 
-        return prefixOfTargetFileName.equals(prefixOfQueriedFileName) && suffixOfTargetFileName.equalsIgnoreCase(suffixOfQueriedFileName);
+        return prefixOfQueriedFileName.matches(prefixOfTargetFileName) && suffixOfTargetFileName.equalsIgnoreCase(suffixOfQueriedFileName);
     }
 
     /**
@@ -185,4 +273,5 @@ public class ZipFileUtils {
     private static boolean isNotAValidIndex(int index) {
         return index == -1;
     }
+
 }

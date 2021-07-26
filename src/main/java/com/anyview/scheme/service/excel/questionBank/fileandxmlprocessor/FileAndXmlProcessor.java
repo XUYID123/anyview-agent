@@ -94,4 +94,11 @@ public interface FileAndXmlProcessor {
      * @throws DocumentException xml字符串转换document对象异常
      */
     List<FileDto> getFiles(String xml) throws DocumentException;
+
+
+    /**
+     * 获取该语言的zip过滤机制
+     * @return
+     */
+    List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries);
 }

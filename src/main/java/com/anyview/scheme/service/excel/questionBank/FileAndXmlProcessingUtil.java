@@ -2,7 +2,11 @@ package com.anyview.scheme.service.excel.questionBank;
 
 
 import com.anyview.dto.FileDto;
+import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.command.CommandForAFile;
+import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.command.CommandForFiles;
+import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.command.EmptyCommand;
 import com.anyview.scheme.util.DateFormatTransformUtil;
+import com.anyview.scheme.util.ZipFileUtils;
 import lombok.SneakyThrows;
 import org.dom4j.*;
 
@@ -58,37 +62,51 @@ public class FileAndXmlProcessingUtil {
     private final Map<String, List<String>> typeToRequiredFileNames;
 
     /**
+     * 对题目更新添加的时候的特殊过滤或检查操作
+     */
+    private final CommandForFiles specialCommandForQuestionModify;
+
+    /**
+     * 对题目题库添加的时候的特殊过滤或检查操作
+     */
+    private final CommandForFiles specialCommandForQuestionBankModify;
+
+
+    /**
+     * 对传入的单个文件检测时候的特殊操作（在更新或添加题目界面中的导入题目）
+     */
+    private final CommandForAFile specialCommandForQuestionCheck;
+
+    /**
      * 构造者模式
-     *
      * @param builder
      */
-    public FileAndXmlProcessingUtil(Builder builder) {
+    private FileAndXmlProcessingUtil(Builder builder) {
         this.includeFileTypeToGetFileContentType = builder.includeFileTypeToGetFileContentType;
         this.includeFileNames = builder.includeFileNames;
         this.excludeFileNames = builder.excludeFileNames;
         this.typeToRequiredFileNames = builder.typeToRequiredFileNames;
+        this.specialCommandForQuestionCheck = builder.specialCommandForQuestionCheck;
+        this.specialCommandForQuestionBankModify = builder.specialCommandForQuestionBankModify;
+        this.specialCommandForQuestionModify = builder.specialCommandForQuestionModify;
     }
 
     /***
      * 构建类
      */
     public static class Builder {
-        /**
-         * 必须文件类及对应需要获取到的内容
-         */
+
         private final Map<String, Boolean> includeFileTypeToGetFileContentType = new HashMap<>();
-        /**
-         * 必须文件
-         */
+
         private final List<String> includeFileNames = new LinkedList<>();
-        /**
-         * 不必须文件
-         */
+
         private final List<String> excludeFileNames = new LinkedList<>();
-        /**
-         * 单独添加的时候对应类所只需要的文件
-         */
+
         private final Map<String, List<String>> typeToRequiredFileNames = new HashMap<>();
+
+        private CommandForFiles specialCommandForQuestionModify = new EmptyCommand();
+        private CommandForFiles specialCommandForQuestionBankModify = new EmptyCommand();
+        private CommandForAFile specialCommandForQuestionCheck = new EmptyCommand();
 
 
         public Builder includeFileType(Map<String, Boolean> typeToContentType) {
@@ -116,13 +134,28 @@ public class FileAndXmlProcessingUtil {
             return this;
         }
 
+        public Builder specialCommandForQuestionModify(CommandForFiles command) {
+            specialCommandForQuestionModify = command;
+            return this;
+        }
+
+        public Builder specialCommandForQuestionBankModify(CommandForFiles command) {
+            specialCommandForQuestionBankModify = command;
+            return this;
+        }
+
+        public Builder specialCommandForQuestionCheck(CommandForAFile command) {
+            specialCommandForQuestionCheck = command;
+            return this;
+        }
+
         public FileAndXmlProcessingUtil build() {
             return new FileAndXmlProcessingUtil(this);
         }
     }
 
     /**
-     * 外部直接获取构造类667888
+     * 外部直接获取构造类
      *
      * @return
      */
@@ -146,7 +179,10 @@ public class FileAndXmlProcessingUtil {
         judgeIfIsExcludeFileAndThrowException(filename);
         judgeIfIsExcludeFileForOneTypeAndThrowException(filename, fileType);
 
-        return new FileDto(filename, lastUpdateDate, getFileValueFromInputStreamAccordingToType(inputStream, fileType),judgeIfIsRequiredFile(filename));
+        FileDto fileDto = new FileDto(filename, lastUpdateDate, getFileValueFromInputStreamAccordingToType(inputStream, fileType), judgeIfIsRequiredFile(filename));
+
+        specialCommandForQuestionCheck.invoke(fileDto);
+        return fileDto;
     }
 
 
@@ -156,7 +192,7 @@ public class FileAndXmlProcessingUtil {
      * @param questionName 题目名称 用于报错
      * @return 过滤过后的zipEntry集合
      */
-    public List<FileDto> checkAndFilterFilesForFileDtos(List<FileDto> fileDtos, String questionName) {
+    public List<FileDto> checkAndFilterFilesForFileDtosWhenQuestionModify(List<FileDto> fileDtos, String questionName) {
         //创建一个map来装文件名，并设置其为不存在
         Map<String, Boolean> ifHasFiles = new HashMap<>(includeFileNames.size());
         includeFileNames.forEach(name -> ifHasFiles.put(name, NOT_CONTAIN_THIS_FILE));
@@ -181,7 +217,10 @@ public class FileAndXmlProcessingUtil {
             }
         }).collect(Collectors.toList());
 
+
         checkIfIncludeFileComplete(questionName, ifHasFiles);
+
+        files = specialCommandForQuestionModify.invoke(files);
         return files;
     }
 
@@ -193,7 +232,7 @@ public class FileAndXmlProcessingUtil {
      * @param questionName 题目名称 用于报错
      * @return 过滤过后的zipEntry集合
      */
-    public List<FileDto> checkAndGetValidFileDtos(List<ZipEntry> zipEntries, ZipFile zipFile, String questionName) {
+    public List<FileDto> checkAndGetValidFileDtosWhenQuestionBankModify(List<ZipEntry> zipEntries, ZipFile zipFile, String questionName) {
         //创建一个map来装文件名，并设置该文件暂且为不存在
         Map<String, Boolean> ifHasFiles = new HashMap<>(includeFileNames.size());
         includeFileNames.forEach(name -> ifHasFiles.put(name, NOT_CONTAIN_THIS_FILE));
@@ -231,6 +270,7 @@ public class FileAndXmlProcessingUtil {
         
         checkIfIncludeFileComplete(questionName, ifHasFiles);
 
+        fileDtos = specialCommandForQuestionBankModify.invoke(fileDtos);
         return fileDtos;
 
     }
@@ -253,7 +293,7 @@ public class FileAndXmlProcessingUtil {
 
     private boolean judgeIfIsExcludeFile(String filename) {
         for (String excludeFileName : excludeFileNames) {
-            if (excludeFileName.equals(filename)) {
+            if (ZipFileUtils.isTargetFile(filename,excludeFileName)) {
                 return true;
             }
         }
@@ -262,7 +302,7 @@ public class FileAndXmlProcessingUtil {
 
     private void judgeIfIsExcludeFileAndThrowException(String filename) {
         if (judgeIfIsExcludeFile(filename)) {
-            throw new RuntimeException(excludeFileNames + "将在编译时由后端生成，无需上传");
+            throw new RuntimeException(filename + "将在编译时由后端生成，无需上传");
         }
     }
 

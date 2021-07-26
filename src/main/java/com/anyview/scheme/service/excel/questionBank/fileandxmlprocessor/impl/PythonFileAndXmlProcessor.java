@@ -4,9 +4,12 @@ import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessingUtil;
+import com.anyview.scheme.util.ZipFileUtils;
 import org.dom4j.DocumentException;
 
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.zip.ZipEntry;
 
 /**
  * @author dada
@@ -22,14 +25,16 @@ public class PythonFileAndXmlProcessor extends FileAndXmlProcessorImpl implement
         //pyc获取文件字节码数组字符串
         fileTypeToContentType.put("py", FileAndXmlProcessingUtil.FILE_STRING);
         fileTypeToContentType.put("pyc", FileAndXmlProcessingUtil.FILE_BYTE_ARRAY_STRING);
-        //必须文件"Dx.pyc","Tools.pyc","Stds.py"
-        //排除文件"Stds.pyc","Stu.pyc"
-        //单个添加时的py类型文件所需文件名Stds.py"
+        //必须文件"Stds.py","Dx.py","Tools.py"
+        //排除文件正则婆婆匹配
+        // "^Stds\\..+|Stds$.pyc","^Stu\\..+|Stu$.pyc","^Dx\\..+|Dx$.pyc","^Tools\\..+|Stu$.pyc"
+        //py文件只要"Stds.py","Tools.py","Dx.py"其他过滤
         super.fileAndXmlProcessingUtil = FileAndXmlProcessingUtil.getFileAndXmlProcessingUtilBuilder()
-                .includeFile("Dx.pyc","Tools.pyc","Stds.py")
+                .includeFile("Stds.py","Dx.py","Tools.py")
                 .includeFileType(fileTypeToContentType)
-                .excludeFile("Stds.pyc","Stu.pyc")
-                .typeToRequiredFile("py","Stds.py")
+                .excludeFile("^Stds\\..+|Stds$.pyc","^Stu\\..+|Stu$.pyc","^Dx\\..+|Dx$.pyc"
+                        ,"^Tools\\..+|Stu$.pyc")
+                .typeToRequiredFile("py","Stds.py","Tools.py","Dx.py")
                 .build();
     }
 
@@ -38,6 +43,27 @@ public class PythonFileAndXmlProcessor extends FileAndXmlProcessorImpl implement
         String xml = fileAndXmlProcessingUtil.makeXml(fileDtos);
         setAndGetSpecificXmlContent(question, xml);
     }
+
+    /**
+     * 初次zip文件过滤
+     * 其余位置的文件全部过滤
+     *  -------最外层 第0层
+     *      |---第一层的文件都保留
+     *      |---__pycache__
+     *          |--该文件夹的文件都保留
+     */
+    @Override
+    public List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries) {
+        String allowFolderName = "__pycache__";
+        return zipEntries.stream().
+                filter(zipEntry ->
+                        ZipFileUtils.isFile(zipEntry)
+                        && (ZipFileUtils.isTargetDepth(zipEntry,1)
+                            || (ZipFileUtils.isTargetFatherDirectoryName(zipEntry,allowFolderName)
+                                && ZipFileUtils.isTargetDepth(zipEntry,2)))).
+                collect(Collectors.toList());
+    }
+
 
     private void setAndGetSpecificXmlContent(Question question, String xml) {
         try {

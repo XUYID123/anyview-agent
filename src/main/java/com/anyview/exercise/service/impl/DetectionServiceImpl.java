@@ -821,6 +821,7 @@ public class DetectionServiceImpl implements DetectionService {
                 }
             }
             batchDto.setStatus(detectionBatchDao.findBatchDetail(batchCode).get(0).getStatus());
+            batchDto.setIsClearing(detectionBatchDao.findBatchDetail(batchCode).get(0).getIsClearing());
             batchDto.setBatchCode(batchCode);
             batchDto.setCreateTime(createTime);
             batchDtoList.add(batchDto);

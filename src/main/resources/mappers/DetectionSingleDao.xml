@@ -16,6 +16,7 @@
         <result property="avg" column="avg"/>
         <result property="cluster" column="cluster"/>
         <result property="status" column="status"/>
+        <result property="isClearing" column="isClearing"/>
     </resultMap>
 
     <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
@@ -40,6 +41,12 @@
     <update id="clear" parameterType="java.lang.String">
         UPDATE detection_single
         SET status = 0
+        WHERE ID = #{id}
+    </update>
+
+    <update id="isClearing" parameterType="java.lang.String">
+        UPDATE detection_single
+        SET isClearing = 1
         WHERE ID = #{id}
     </update>
 

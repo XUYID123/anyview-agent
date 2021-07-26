@@ -47,4 +47,7 @@ public class DetectionSingle implements AnyviewEntity {
     /** 状态（0不可用，1可用） */
     private Integer status;
 
+    /** clear状态（1正在clear中） */
+    private Integer isClearing;
+
 }

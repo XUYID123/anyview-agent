@@ -1,7 +1,7 @@
 spring:
   datasource:
     url: jdbc:mysql://anyview.gdut.edu.cn:10010/anyview_system?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    password: mp123456
+    password: mp123456*.*
 
   redis:
     host: anyview.gdut.edu.cn

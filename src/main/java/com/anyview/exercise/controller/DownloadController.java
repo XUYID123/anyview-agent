@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -112,14 +113,14 @@ public class DownloadController {
                 List<Exercise> exList = exerciseService.getExListByPC(classIds[i], pidList.get(j));
                 if (exList.isEmpty() != true){
                     Question question = questionService.getById(pidList.get(j));
-                    String folderPath = path +"/"+ className +"/"+ courseName +"/"+ vName +"/"+ question.getName();
+                    String folderPath = new String((path +"/"+ className +"/"+ courseName +"/"+ vName +"/"+ question.getName()).getBytes(StandardCharsets.UTF_8));
                     File folder = new File(folderPath);
                     folder.mkdirs();
 
                     //遍历一道题目的所有学生答案
                     for (int k=0; k<exList.size(); k++){
                         Long sid = exList.get(k).getSid();
-                        File file = new File(folderPath +"/"+ sNo.get(sid) +"_"+ sName.get(sid) +".c");
+                        File file = new File(new String((folderPath +"/"+ sNo.get(sid) +"_"+ sName.get(sid) +".c").getBytes(StandardCharsets.UTF_8)));
                         try{
                             FileOutputStream fos = new FileOutputStream(file);
                             OutputStreamWriter osw = new OutputStreamWriter(fos, "GBK");

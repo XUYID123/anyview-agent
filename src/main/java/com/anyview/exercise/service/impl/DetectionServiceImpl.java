@@ -38,6 +38,7 @@ import org.springframework.web.multipart.commons.CommonsMultipartFile;
 
 import javax.mail.internet.MimeMessage;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.Future;
@@ -406,9 +407,9 @@ public class DetectionServiceImpl implements DetectionService {
             String[] split = pair.getPath().split("/");
 
             //将检测报告复制到临时目录下
-            String fileName = split[split.length-3] + "_两两检测";
+            String fileName = new String((split[split.length-3] + "_两两检测").getBytes(StandardCharsets.UTF_8));
             File srcDir = new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3]);
-            File destDir = new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + "/检测报告");
+            File destDir = new File(new String((SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + "/检测报告").getBytes(StandardCharsets.UTF_8)));
             try {
                 FileUtils.copyDirectory(srcDir, destDir);
             } catch (IOException e) {
@@ -531,7 +532,7 @@ public class DetectionServiceImpl implements DetectionService {
         try {
             for (Long id : ids) {
                 String[] split = detectionPairDao.find(id).getPath().split("/");
-                String fileName = split[split.length-3] + "_两两检测";
+                String fileName = new String((split[split.length-3] + "_两两检测").getBytes(StandardCharsets.UTF_8));
                 FileUtils.deleteDirectory(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + "/"));
                 FileUtils.forceDelete(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + ".zip"));
             }

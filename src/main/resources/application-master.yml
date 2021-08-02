@@ -4,7 +4,7 @@ spring:
     password: mp123456*.*
 
   redis:
-    host: anyview.gdut.edu.cn
+    host: 172.31.0.34
     port: 9008
     password: ANYview123456.*.
 

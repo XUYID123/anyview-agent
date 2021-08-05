@@ -351,7 +351,7 @@
 		AND student.Enabled = 1
 	</select>
 
-	<select id="getCountByCollegeId" resultType="int">
+	<select id="getCountBySchoolId" resultType="int">
 		SELECT COUNT(DISTINCT cs.SID)
 		FROM class_studenttable cs
 		INNER JOIN classtable class ON class.CID = cs.CID

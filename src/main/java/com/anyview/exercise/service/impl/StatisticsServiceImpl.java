@@ -275,6 +275,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
         }
         dtos.sort(new SortComparator(SchemeAndCourseArrangeStatisticsDto.class, sortPropertyName, sortRule, "courseName"));
         return PageUtil.toPage(dtos, pageNumber, pageSize);
+
     }
 
     @Override
@@ -364,7 +365,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
         dto.setSchemeCount(schemeDao.getCountBySchoolId(school.getId(), SchemeEnum.typeEnum.working.getValue()));
         dto.setQuestionCount(schemeContentTableDao.getCountBySchoolId(school.getId(), SchemeEnum.typeEnum.working.getValue()));
         return dto;
-        
+
     }
 
     /**

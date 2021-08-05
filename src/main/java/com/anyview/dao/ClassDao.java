@@ -77,4 +77,11 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
     List<ClassEntity> findListByClassIdsAndClassName(@Param("classIds") List<Long> classIds,
 													 @Param("className") String className,
 													 @Param("enabled") boolean enabled);
+
+	/**
+	 * 获取指定学院下的全部有被课程安排关联的班级数目
+	 * @param collegeId 指定学院id
+	 * @return 班级的数目
+	 */
+    int getCountByCollegeId(@Param("collegeId") Long collegeId);
 }

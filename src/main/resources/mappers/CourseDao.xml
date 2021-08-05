@@ -200,7 +200,7 @@
 		</where>
 	</select>
 
-	<select id="findListByCeID" resultType="com.anyview.entity.Course">
+	<select id="findListByCeID" resultMap="CourseResultMap">
 		SELECT *
 		FROM coursetable
 		<where>

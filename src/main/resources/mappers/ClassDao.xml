@@ -282,4 +282,15 @@
 			</if>
 		</where>
 	</select>
+
+	<select id="getCountByCollegeId" resultType="int">
+		SELECT COUNT(DISTINCT class.CID)
+		FROM classtable class
+		INNER JOIN course_arrange ca ON class.CID = ca.CID
+		INNER JOIN major ON class.MID = major.id
+		WHERE class.Enabled = 1
+		AND ca.Enabled = 1
+		AND major.Enabled = 1
+		AND major.college_id = #{collegeId}
+	</select>
 </mapper>

@@ -351,4 +351,16 @@
 		AND student.Enabled = 1
 	</select>
 
+	<select id="getCountByCollegeId" resultType="int">
+		SELECT COUNT(DISTINCT cs.SID)
+		FROM class_studenttable cs
+		INNER JOIN classtable class ON class.CID = cs.CID
+		INNER JOIN course_arrange ca ON class.CID = ca.CID
+		INNER JOIN major ON class.MID = major.id
+		WHERE class.Enabled = 1
+		  AND ca.Enabled = 1
+		  AND major.Enabled = 1
+		  AND major.college_id = #{collegeId}
+	</select>
+
 </mapper>

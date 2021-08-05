@@ -30,4 +30,11 @@ public interface TeacherDao extends BaseDao<Long, Teacher> {
 	 * @return
 	 */
     List<Teacher> findListByCollegeId(@Param("collegeId") Long collegeId);
+
+	/**
+	 * 查询指定学校下全部教师的数量
+	 * @param schoolId 指定学校id
+	 * @return 教师数量
+	 */
+	int getCountBySchoolId(@Param("schoolId") Long schoolId);
 }

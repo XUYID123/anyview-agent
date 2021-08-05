@@ -258,4 +258,13 @@
 		AND Enabled = 1
 	</select>
 
+	<select id="getCountBySchoolId" resultType="int">
+		SELECT COUNT(*)
+		FROM teachertable teacher
+		INNER JOIN collegetable college ON teacher.CID = college.CeID
+		WHERE teacher.Enabled = 1
+		AND college.Enabled = 1
+		AND college.UnID = #{schoolId}
+	</select>
+
 </mapper>

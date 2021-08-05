@@ -79,4 +79,20 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	 * @return
 	 */
 	List<Scheme> findSchemesOfHomeWorkByCollegeId(@Param("collegeId") Long collegeId);
+
+	/**
+	 * 获取指定学校下全部有课程安排的作业表数目
+	 * @param schoolId 指定学校id
+	 * @param type 类型：0作业表，1测验表，null：全部类型
+	 * @return 作业表的数目
+	 */
+    int getCountBySchoolId(@Param("schoolId") Long schoolId, @Param("type") Integer type);
+
+	/**
+	 * 获取指定学院下的全部有课程安排的作业表数目
+	 * @param collegeId 指定学院
+	 * @param type 类型：0作业表，1测验表，null：全部类型
+	 * @return 作业表的数目
+	 */
+	int getCountByCollegeId(@Param("collegeId") Long collegeId, @Param("type") Integer type);
 }

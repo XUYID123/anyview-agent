@@ -68,4 +68,18 @@ public interface StudentDao extends BaseDao<Long, Student>{
 	 * @return
 	 */
 	Integer sumOnlineTimeByClassId(@Param("classId") Long classId);
+
+	/**
+	 * 查询指定学校下所有学生的数量
+	 * @param schoolId 指定学校
+	 * @return 学生数量
+	 */
+    int getCountBySchoolId(@Param("schoolId") Long schoolId);
+
+	/**
+	 * 获取指定学院下的全部被有课程安排的班级的学生数目
+	 * @param collegeId 指定学院id
+	 * @return 学生的数目
+	 */
+	int getCountByCollegeId(@Param("collegeId") Long collegeId);
 }

@@ -364,6 +364,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
         dto.setSchemeCount(schemeDao.getCountBySchoolId(school.getId(), SchemeEnum.typeEnum.working.getValue()));
         dto.setQuestionCount(schemeContentTableDao.getCountBySchoolId(school.getId(), SchemeEnum.typeEnum.working.getValue()));
         return dto;
+        
     }
 
     /**

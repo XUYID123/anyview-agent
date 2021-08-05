@@ -382,6 +382,39 @@
         AND ca.Enabled = 1
         AND c.Enabled = 1
         AND c.CeID = #{collegeId}
+        GROUP BY s.VID
+    </select>
+
+    <select id="getCountBySchoolId" resultType="int">
+        SELECT COUNT(DISTINCT sca.VID)
+        FROM scheme_course_arrange sca
+        INNER JOIN course_arrange ca ON sca.CTCID = ca.ID AND sca.CID = ca.CID
+        INNER JOIN schemetable scheme ON sca.VID = scheme.VID
+        INNER JOIN coursetable course on ca.CourseID = course.CourseID and scheme.CourseID = course.CourseID
+        INNER JOIN collegetable college on course.CeID = college.CeID
+        WHERE ca.Enabled = 1
+        AND scheme.Enabled = 1
+        <if test="type != null">
+            AND scheme.Kind = #{type}
+        </if>
+        AND course.Enabled = 1
+        AND college.Enabled = 1
+        AND college.UnID = #{schoolId}
+    </select>
+
+    <select id="getCountByCollegeId" resultType="int">
+        SELECT COUNT(DISTINCT sca.VID)
+        FROM scheme_course_arrange sca
+        INNER JOIN course_arrange ca ON sca.CTCID = ca.ID AND sca.CID = ca.CID
+        INNER JOIN schemetable scheme ON sca.VID = scheme.VID
+        INNER JOIN coursetable course on ca.CourseID = course.CourseID and scheme.CourseID = course.CourseID
+        WHERE ca.Enabled = 1
+        AND scheme.Enabled = 1
+        <if test="type != null">
+            AND scheme.Kind = #{type}
+        </if>
+        AND course.Enabled = 1
+        AND course.CeID = #{collegeID}
     </select>
 
 </mapper>

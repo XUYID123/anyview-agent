@@ -1,5 +1,6 @@
 package com.anyview.exercise.service.impl;
 
+import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.entity.*;
@@ -73,25 +74,25 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
      * 有课程安排和作业表的课程集
      * 数据统计结构构建阶段使用
      */
-    public Map<Long, Course> courseMap;
+    private Map<Long, Course> courseMap;
 
     /**
      * 有课程安排和作业表的教师集
      * 数据统计结构构建阶段使用
      */
-    public Map<Long, Teacher> teacherMap;
+    private Map<Long, Teacher> teacherMap;
 
     /**
      * 有课程安排和作业表的班级集
      * 数据统计结构构建阶段使用
      */
-    public Map<Long, ClassEntityBO> classEntityBOMap;
+    private Map<Long, ClassEntityBO> classEntityBOMap;
 
     /**
      * 有课程安排的作业表集
      * 数据统计结构构建阶段使用
      */
-    public Map<Long, Scheme> schemeMap;
+    private Map<Long, Scheme> schemeMap;
 
     /**
      * 全部学校数据统计集
@@ -100,7 +101,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
      *      键: 学期
      *      值: 对应学期的数据统计结果
      */
-    public Map<Long, Map<String, SchoolStatistics>> schoolStatisticsMap;
+    private Map<Long, Map<String, SchoolStatistics>> schoolStatisticsMap;
 
     /**
      * 全部学院数据统计集
@@ -109,7 +110,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
      *      键: 学期
      *      值: 对应学期的数据统计结果
      */
-    public Map<Long, Map<String, CollegeStatistics>> collegeStatisticsMap;
+    private Map<Long, Map<String, CollegeStatistics>> collegeStatisticsMap;
 
     /**
      * 全部教师数据统计集
@@ -118,7 +119,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
      *      键: 学期
      *      值: 对应学期的数据统计结果
      */
-    public Map<Long, Map<String, TeacherStatistics>> teacherStatisticsMap;
+    private Map<Long, Map<String, TeacherStatistics>> teacherStatisticsMap;
 
     /**
      * 全部课程数据统计集
@@ -127,7 +128,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
      *      键: 学期
      *      值: 对应学期的数据统计结果
      */
-    public Map<Long, Map<String, CourseStatistics>> courseStatisticsMap;
+    private Map<Long, Map<String, CourseStatistics>> courseStatisticsMap;
 
     /**
      * 全部作业表数据统计集
@@ -136,7 +137,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
      *      键: 学期
      *      值: 对应学期的数据统计结果
      */
-    public Map<Long, Map<String, SchemeStatistics>> schemeStatisticsMap;
+    private Map<Long, Map<String, SchemeStatistics>> schemeStatisticsMap;
 
     @Override
     public void statisticsAllSchools(String seed) {
@@ -173,6 +174,11 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
     @Override
     public AnyviewPageInfo<CollegeStatisticsDto> listOfCollegeStatistics(Long schoolId, String startTerm, String endTerm, String collegeName, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
         setMapIfNull();
+        if (startTerm == null || endTerm == null) {
+            List<String> terms = courseArrangeDao.allTermList();
+            startTerm = terms.get(0);
+            endTerm = terms.get(terms.size() - 1);
+        }
         List<College> colleges = collegeDao.findListBySchoolIdAndName(schoolId, collegeName);
         LinkedList<CollegeStatisticsDto> dtos = new LinkedList<>();
         CollegeStatisticsDto dto;
@@ -352,6 +358,11 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
             }
             dto.integrateSchoolStatistics(schoolStatistics);
         }
+        dto.setTeacherCount(teacherDao.getCountBySchoolId(school.getId()));
+        dto.setStudentCount(studentDao.getCountBySchoolId(school.getId()));
+        dto.setCourseCount(courseArrangeDao.countAllCourseBySchoolId(school.getId()));
+        dto.setSchemeCount(schemeDao.getCountBySchoolId(school.getId(), SchemeEnum.typeEnum.working.getValue()));
+        dto.setQuestionCount(schemeContentTableDao.getCountBySchoolId(school.getId(), SchemeEnum.typeEnum.working.getValue()));
         return dto;
     }
 
@@ -377,6 +388,12 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
             }
             dto.integrateCollegeStatistics(collegeStatistics);
         }
+        dto.setClassCount(classDao.getCountByCollegeId(college.getId()));
+        dto.setTeacherCount(teacherDao.getCountByCollegeId(college.getId()));
+        dto.setStudentCount(studentDao.getCountByCollegeId(college.getId()));
+        dto.setCourseCount(courseArrangeDao.countAllCourseByCollegeId(college.getId()));
+        dto.setSchemeCount(schemeDao.getCountByCollegeId(college.getId(), SchemeEnum.typeEnum.working.getValue()));
+        dto.setQuestionCount(schemeContentTableDao.getCountByCollegeId(college.getId(), SchemeEnum.typeEnum.working.getValue()));
         return dto;
     }
 

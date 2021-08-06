@@ -301,6 +301,6 @@
 		<if test="type != null">
 			AND scheme.Kind = #{type}
 		</if>
-		AND course.CeID = #{college}
+		AND course.CeID = #{collegeId}
 	</select>
 </mapper>

@@ -414,7 +414,7 @@
             AND scheme.Kind = #{type}
         </if>
         AND course.Enabled = 1
-        AND course.CeID = #{collegeID}
+        AND course.CeID = #{collegeId}
     </select>
 
 </mapper>

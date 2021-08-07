@@ -146,7 +146,8 @@ public class UserController {
 
             // 设置用户的登录信息(最后一次登录的时间/ip地址等)
             user.setLastLoginDate(new Date());
-            user.setLastLoginIp(request.getHeader(REQUEST_IP_HEADER));
+            // user.setLastLoginIp(request.getHeader(REQUEST_IP_HEADER));
+            user.setLastLoginIp("");
 
             // 超级管理员就没有必要整redis的了
             if (!user.isSuperManager()) {

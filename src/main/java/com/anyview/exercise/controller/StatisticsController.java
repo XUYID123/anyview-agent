@@ -5,8 +5,10 @@ import com.anyview.dto.ResultDto;
 import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.service.StatisticsService;
 import com.anyview.exercise.util.ExerciseHelper;
+import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -181,6 +183,9 @@ public class StatisticsController {
         if (!isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
+        if (null == term || term.length() <= 0) {
+            term = AnyviewSystemUtil.getThisTerm();
+        }
         return ResultDto.buildSuccessData(statisticsService.listOfSchemeCourseArrangeStatisticsByTeacherId(teacherId,
                 term, search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
@@ -210,6 +215,9 @@ public class StatisticsController {
         if (!isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
+        if (null == term || term.length() <= 0) {
+            term = AnyviewSystemUtil.getThisTerm();
+        }
         return ResultDto.buildSuccessData(statisticsService.listOfSchemeCourseArrangeStatisticsByCourseId(courseId,
                 term, search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
@@ -238,6 +246,9 @@ public class StatisticsController {
         // 仅超管和校级管理访问
         if (!isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
+        }
+        if (null == term || term.length() <= 0) {
+            term = AnyviewSystemUtil.getThisTerm();
         }
         return ResultDto.buildSuccessData(statisticsService.listOfSchemeCourseArrangeStatisticsBySchemeId(schemeId,
                 term, search, sortPropertyName, sortRule, pageNumber, pageSize));

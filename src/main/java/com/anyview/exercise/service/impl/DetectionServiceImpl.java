@@ -410,6 +410,7 @@ public class DetectionServiceImpl implements DetectionService {
             String fileName = new String((split[split.length-3] + "_两两检测").getBytes(StandardCharsets.UTF_8));
             File srcDir = new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3]);
             File destDir = new File(new String((SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + "/检测报告").getBytes(StandardCharsets.UTF_8)));
+            destDir.mkdirs();
             try {
                 FileUtils.copyDirectory(srcDir, destDir);
             } catch (IOException e) {

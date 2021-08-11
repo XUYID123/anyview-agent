@@ -14,14 +14,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @Author hwy
@@ -49,6 +45,8 @@ public class DownloadController {
     @Autowired
     private ClassAndStudentService classAndStudentService;
 
+    private static String SERVER_PATH = "/var/my_anyview1/detection-file/";
+
     /** 耗时任务的进度 key是随机值以支持并发 */
     public static final Map<String, Object> process = new HashMap<>();
 
@@ -58,7 +56,6 @@ public class DownloadController {
      * @param courseId 课程id
      * @param vId 作业表id
      * @param seed 查询本方法进度时可用的map的key
-     * @param request
      * @param response
      * @return
      */
@@ -67,7 +64,6 @@ public class DownloadController {
                          @RequestParam("courseId") Long courseId,
                          @RequestParam("vId") Long vId,
                          @RequestParam("seed") String seed,
-                         HttpServletRequest request,
                          HttpServletResponse response){
 
         //获取作业表所有题目的id
@@ -78,9 +74,9 @@ public class DownloadController {
         }
 
         //创建临时文件夹存放下载答案
-        String path=request.getServletContext().getRealPath("/")+"DownLoad";
+        String path = SERVER_PATH + "Download/" + UUID.randomUUID().toString().replace("-", "").toLowerCase();
         File tmpfile = new File(path);
-        tmpfile.mkdir();
+        tmpfile.mkdirs();
 
         process.put(seed, 0);
         //统计下载总量

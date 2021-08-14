@@ -135,27 +135,39 @@ public class StatisticsController {
     }
 
     @GetMapping("/list-teacher")
-    public ResultDto<?> listOfTeachers(@RequestHeader("token") String token, @RequestParam Long collegeId) {
+    public ResultDto<?> listOfTeachers(@RequestHeader("token") String token,
+                                       @RequestParam Long collegeId,
+                                       @RequestParam(required = false) String startTerm,
+                                       @RequestParam(required = false) String endTerm
+    ) {
         if (!isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
-        return ResultDto.buildSuccessData(statisticsService.listOfTeachers(collegeId));
+        return ResultDto.buildSuccessData(statisticsService.listOfTeachers(collegeId, startTerm, endTerm));
     }
 
     @GetMapping("/list-course")
-    public ResultDto<?> listOfCourses(@RequestHeader("token") String token, @RequestParam Long collegeId) {
+    public ResultDto<?> listOfCourses(@RequestHeader("token") String token,
+                                      @RequestParam Long collegeId,
+                                      @RequestParam(required = false) String startTerm,
+                                      @RequestParam(required = false) String endTerm
+    ) {
         if (!isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
-        return ResultDto.buildSuccessData(statisticsService.listOfCourses(collegeId));
+        return ResultDto.buildSuccessData(statisticsService.listOfCourses(collegeId, startTerm, endTerm));
     }
 
     @GetMapping("/list-scheme")
-    public ResultDto<?> listOfSchemes(@RequestHeader("token") String token, @RequestParam Long collegeId) {
+    public ResultDto<?> listOfSchemes(@RequestHeader("token") String token,
+                                      @RequestParam Long collegeId,
+                                      @RequestParam(required = false) String startTerm,
+                                      @RequestParam(required = false) String endTerm
+    ) {
         if (!isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
-        return ResultDto.buildSuccessData(statisticsService.listOfSchemes(collegeId));
+        return ResultDto.buildSuccessData(statisticsService.listOfSchemes(collegeId, startTerm, endTerm));
     }
 
     /**

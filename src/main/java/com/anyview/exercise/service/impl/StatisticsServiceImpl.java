@@ -212,12 +212,20 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
     }
 
     @Override
-    public AnyviewPageInfo<Teacher> listOfTeachers(Long collegeId) {
+    public AnyviewPageInfo<Teacher> listOfTeachers(Long collegeId, String startTerm, String endTerm) {
+        if (startTerm == null || endTerm == null) {
+            startTerm = endTerm = AnyviewSystemUtil.getThisTerm();
+        }
         statisticsIfNull();
         Map<String, CollegeStatistics> termToCollegeStatisticsMap = collegeStatisticsMap.get(collegeId);
         HashSet<Long> teacherIdSet = new HashSet<>();
-        for (CollegeStatistics statistics : termToCollegeStatisticsMap.values()) {
-            teacherIdSet.addAll(statistics.getTeacherIdSet());
+        String term = null;
+        while ((term = commonService.nextTerm(term, startTerm, endTerm)) != null) {
+            CollegeStatistics collegeStatistics = termToCollegeStatisticsMap.get(term);
+            if (collegeStatistics == null) {
+                continue;
+            }
+            teacherIdSet.addAll(collegeStatistics.getTeacherIdSet());
         }
         LinkedList<Teacher> teachers = new LinkedList<>();
         for (Long teacherId : teacherIdSet) {
@@ -228,12 +236,20 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
     }
 
     @Override
-    public AnyviewPageInfo<Course> listOfCourses(Long collegeId) {
+    public AnyviewPageInfo<Course> listOfCourses(Long collegeId, String startTerm, String endTerm) {
+        if (startTerm == null || endTerm == null) {
+            startTerm = endTerm = AnyviewSystemUtil.getThisTerm();
+        }
         statisticsIfNull();
         Map<String, CollegeStatistics> termToCollegeStatisticsMap = collegeStatisticsMap.get(collegeId);
         HashSet<Long> courseIdSet = new HashSet<>();
-        for (CollegeStatistics statistics : termToCollegeStatisticsMap.values()) {
-            courseIdSet.addAll(statistics.getCourseIdSet());
+        String term = null;
+        while ((term = commonService.nextTerm(term, startTerm, endTerm)) != null) {
+            CollegeStatistics collegeStatistics = termToCollegeStatisticsMap.get(term);
+            if (collegeStatistics == null) {
+                continue;
+            }
+            courseIdSet.addAll(collegeStatistics.getCourseIdSet());
         }
         LinkedList<Course> courses = new LinkedList<>();
         for (Long courseId : courseIdSet) {
@@ -244,12 +260,20 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
     }
 
     @Override
-    public AnyviewPageInfo<Scheme> listOfSchemes(Long collegeId) {
+    public AnyviewPageInfo<Scheme> listOfSchemes(Long collegeId, String startTerm, String endTerm) {
+        if (startTerm == null || endTerm == null) {
+            startTerm = endTerm = AnyviewSystemUtil.getThisTerm();
+        }
         statisticsIfNull();
         Map<String, CollegeStatistics> termToCollegeStatisticsMap = collegeStatisticsMap.get(collegeId);
         HashSet<Long> schemeIdSet = new HashSet<>();
-        for (CollegeStatistics statistics : termToCollegeStatisticsMap.values()) {
-            schemeIdSet.addAll(statistics.getSchemeIdSet());
+        String term = null;
+        while ((term = commonService.nextTerm(term, startTerm, endTerm)) != null) {
+            CollegeStatistics collegeStatistics = termToCollegeStatisticsMap.get(term);
+            if (collegeStatistics == null) {
+                continue;
+            }
+            schemeIdSet.addAll(collegeStatistics.getSchemeIdSet());
         }
         LinkedList<Scheme> schemes = new LinkedList<>();
         for (Long schemeId : schemeIdSet) {

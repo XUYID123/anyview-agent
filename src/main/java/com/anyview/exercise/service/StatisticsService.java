@@ -74,23 +74,29 @@ public interface StatisticsService extends BaseService<Long, Exercise> {
     /**
      * 教师列表
      * @param collegeId 指定学院id
+     * @param startTerm 开始学期. null则当前学期
+     * @param endTerm 结束学期. null则当前学期
      * @return 教师列表
      */
-    AnyviewPageInfo<Teacher> listOfTeachers(Long collegeId);
+    AnyviewPageInfo<Teacher> listOfTeachers(Long collegeId, String startTerm, String endTerm);
 
     /**
      * 课程列表
      * @param collegeId 指定学院id
+     * @param startTerm 开始学期. null则当前学期
+     * @param endTerm 结束学期. null则当前学期
      * @return 课程列表
      */
-    AnyviewPageInfo<Course> listOfCourses(Long collegeId);
+    AnyviewPageInfo<Course> listOfCourses(Long collegeId, String startTerm, String endTerm);
 
     /**
      * 作业表列表
      * @param collegeId 指定学院id
+     * @param startTerm 开始学期. null则当前学期
+     * @param endTerm 结束学期. null则当前学期
      * @return 作业表列表
      */
-    AnyviewPageInfo<Scheme> listOfSchemes(Long collegeId);
+    AnyviewPageInfo<Scheme> listOfSchemes(Long collegeId, String startTerm, String endTerm);
 
     /**
      * 指定教师下, 作业表和课程安排的数据统计列表

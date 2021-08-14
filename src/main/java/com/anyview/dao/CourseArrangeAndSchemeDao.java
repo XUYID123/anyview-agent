@@ -56,4 +56,26 @@ public interface CourseArrangeAndSchemeDao extends BaseDao<Long,CourseArrangeAnd
 	 * @return
 	 */
 	List<CourseArrangeAndScheme> findListByCollegeId(@Param("collegeId") Long collegeId);
+
+	/**
+	 * 获取指定学期区间内，指定学校的所有作业表课程安排
+	 * @param schoolId 学校
+	 * @param startTerm 开始学期。null则第一学期
+	 * @param endTerm 结束学期。null则最后学期
+	 * @return
+	 */
+	List<CourseArrangeAndScheme> findListOfHomeworkBySchoolIdAndTermInterval(@Param("schoolId") Long schoolId,
+																			 @Param("startTerm") String startTerm,
+																			 @Param("endTerm") String endTerm);
+
+	/**
+	 * 获取指定学期区间内，指定学院的所有作业表课程安排
+	 * @param collegeId 学院
+	 * @param startTerm 开始学期。null则第一学期
+	 * @param endTerm 结束学期。null则最后学期
+	 * @return
+	 */
+    List<CourseArrangeAndScheme> findListOfHomeworkByCollegeIdAndTermInterval(@Param("collegeId") Long collegeId,
+																			  @Param("startTerm") String startTerm,
+																			  @Param("endTerm") String endTerm);
 }

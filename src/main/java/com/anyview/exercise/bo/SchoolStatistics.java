@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -71,4 +73,60 @@ public class SchoolStatistics {
      * 所包含的学院列表
      */
     private List<CollegeStatistics> collegeStatisticsList;
+
+    /**
+     * 涉及的教师id
+     */
+    private HashSet<Long> teacherIdSet;
+
+    /**
+     * 涉及的课程id
+     */
+    private HashSet<Long> courseIdSet;
+
+    /**
+     * 涉及的作业表id
+     */
+    private HashSet<Long> schemeIdSet;
+
+    /**
+     * 涉及的班级id
+     */
+    private HashSet<Long> classIdSet;
+
+    /**
+     * 初始化构造器
+     * @param school 学校
+     */
+    public SchoolStatistics(School school) {
+        this.school = school;
+        this.quesPassCount = 0L;
+        this.studentCount = 0;
+        this.onlineTime = 0L;
+        this.classCount = 0;
+        this.teacherCount = 0;
+        this.courseCount = 0;
+        this.schemeCount = 0;
+        this.questionCount = 0;
+        this.quesDoneCount = 0L;
+        this.collegeStatisticsList = new LinkedList<>();
+        this.teacherIdSet = new HashSet<>();
+        this.courseIdSet = new HashSet<>();
+        this.schemeIdSet = new HashSet<>();
+        this.classIdSet = new HashSet<>();
+    }
+
+    /**
+     * 统计
+     */
+    public void statistics() {
+        this.quesPassCount = collegeStatisticsList.stream().mapToLong(CollegeStatistics::getQuesPassCount).sum();
+        this.quesDoneCount = collegeStatisticsList.stream().mapToLong(CollegeStatistics::getQuesDoneCount).sum();
+        for (CollegeStatistics collegeStatistics : collegeStatisticsList) {
+            this.schemeIdSet.addAll(collegeStatistics.getSchemeIdSet());
+            this.teacherIdSet.addAll(collegeStatistics.getTeacherIdSet());
+            this.courseIdSet.addAll(collegeStatistics.getCourseIdSet());
+            this.classIdSet.addAll(collegeStatistics.getClassIdSet());
+        }
+    }
 }

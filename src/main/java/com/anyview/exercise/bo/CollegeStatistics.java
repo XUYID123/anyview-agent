@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -71,4 +73,37 @@ public class CollegeStatistics {
      */
     private List<CourseStatistics> courseStatisticsList;
 
+    private HashSet<Long> teacherIdSet;
+
+    private HashSet<Long> courseIdSet;
+
+    private HashSet<Long> schemeIdSet;
+
+    private HashSet<Long> classIdSet;
+
+    private List<SchemeAndCourseArrangeStatistics> schemeAndCourseArrangeStatisticsList;
+
+    public CollegeStatistics(College college) {
+        this.college = college;
+        this.quesPassCount = 0L;
+        this.studentCount = 0;
+        this.onlineTime = 0L;
+        this.classCount = 0;
+        this.teacherCount = 0;
+        this.courseCount = 0;
+        this.schemeCount = 0;
+        this.questionCount = 0;
+        this.quesDoneCount = 0L;
+        this.courseStatisticsList = new LinkedList<>();
+        this.teacherIdSet = new HashSet<>();
+        this.courseIdSet = new HashSet<>();
+        this.schemeIdSet = new HashSet<>();
+        this.classIdSet = new HashSet<>();
+        this.schemeAndCourseArrangeStatisticsList = new LinkedList<>();
+    }
+
+    public void statistics() {
+        this.quesPassCount = schemeAndCourseArrangeStatisticsList.stream().mapToLong(SchemeAndCourseArrangeStatistics::getQuesPassCount).sum();
+        this.quesDoneCount = schemeAndCourseArrangeStatisticsList.stream().mapToLong(SchemeAndCourseArrangeStatistics::getQuesDoneCount).sum();
+    }
 }

@@ -67,7 +67,7 @@ public class CollegeStatisticsDto {
      */
     private Long onlineTime;
 
-    public void setAllToZore() {
+    public void setAllToZero() {
         this.classCount = 0;
         this.courseCount = 0;
         this.onlineTime = 0L;
@@ -96,5 +96,4 @@ public class CollegeStatisticsDto {
         this.quesDoneCount += collegeStatistics.getQuesDoneCount();
         this.quesPassCount += collegeStatistics.getQuesPassCount();
     }
-
 }

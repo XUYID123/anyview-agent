@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -45,5 +46,12 @@ public class TeacherStatistics {
     public void statistics() {
         this.quesDoneCount = schemeAndCourseArrangeStatisticsList.stream().mapToLong(SchemeAndCourseArrangeStatistics::getQuesDoneCount).sum();
         this.quesPassCount = schemeAndCourseArrangeStatisticsList.stream().mapToLong(SchemeAndCourseArrangeStatistics::getQuesPassCount).sum();
+    }
+
+    public TeacherStatistics(Teacher teacher) {
+        this.teacher = teacher;
+        this.quesPassCount = 0L;
+        this.quesDoneCount = 0L;
+        this.schemeAndCourseArrangeStatisticsList = new LinkedList<>();
     }
 }

@@ -33,8 +33,7 @@ public class StatisticsController {
      */
     @PostMapping("/reset")
     public ResultDto<?> resetAll(@RequestHeader("token") String token, @RequestParam(required = false) String seed) {
-        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
-        if (!EnumConstants.authorityEnum.superManager.getValue().equals(roleId)) {
+        if (!isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
         statisticsService.statisticsAllSchools(seed);

@@ -64,6 +64,14 @@ public interface DetectionService {
     Long deleteSingle(String[] singleIds);
 
     /**
+     * 发送单人检测报告邮件
+     * @param createId 检测操作者id
+     * @param roleId 检测操作者角色
+     * @param singleIds 单人检测信息表id数组
+     */
+    void mailSingle(Long createId, Long roleId, String[] singleIds);
+
+    /**
      * 导入文件
      * @param multipartFile 上传的源文件
      * @param file 目标文件

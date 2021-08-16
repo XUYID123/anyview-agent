@@ -139,6 +139,21 @@ public class DetectionController {
     }
 
     /**
+     * 发送单人检测报告邮件
+     * @param token
+     * @param singIds 单人检测信息表id数组
+     * @return
+     */
+    @GetMapping("/mailSingle")
+    public ResultDto<?> mailSingle(@RequestHeader("token") String token,
+                                   @RequestParam("singleIds") String[] singIds){
+        Long createId = JwtUtil.getCurrentUser(token).getId();
+        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
+        detectionService.mailSingle(createId, roleId, singIds);
+        return ResultDto.buildSuccessData("发送完毕");
+    }
+
+    /**
      * 导入文件
      * @param multipartFile 上传的文件
      * @return

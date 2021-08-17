@@ -149,6 +149,13 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
     }
 
     @Override
+    public void statisticsOneSchool(Long schoolId, String seed) {
+        statisticsIfNull();
+        School school = schoolDao.find(schoolId);
+        statisticsOfOneSchoolBeforeCurrentTerm(school);
+    }
+
+    @Override
     public List<String> termsListOfAllSchool() {
         statisticsIfNull();
         HashSet<String> termSet = new HashSet<>();
@@ -293,14 +300,24 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
     }
 
     @Override
-    public AnyviewPageInfo<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsByTeacherId(Long teacherId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+    public AnyviewPageInfo<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsByTeacherId(Long teacherId, String startTerm, String endTerm, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
         statisticsIfNull();
+        String term = null;
+        LinkedList<SchemeAndCourseArrangeStatisticsDto> dtos = new LinkedList<>();
+        while ((term = commonService.nextTerm(term, startTerm, endTerm)) != null) {
+            dtos.addAll(listOfSchemeCourseArrangeStatisticsOneTermByTeacherId(teacherId, term, search));
+        }
+        dtos.sort(new SortComparator(SchemeAndCourseArrangeStatisticsDto.class, sortPropertyName, sortRule, "courseName"));
+        return PageUtil.toPage(dtos, pageNumber, pageSize);
+    }
+
+    private List<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsOneTermByTeacherId(Long teacherId, String term, String search) {
         Map<String, TeacherStatistics> termToTeacherStatisticsMap = teacherStatisticsMap.get(teacherId);
         TeacherStatistics teacherStatistics = termToTeacherStatisticsMap.get(term);
-        if (teacherStatistics == null) {
-            return PageUtil.toPage(null, null, null);
-        }
         LinkedList<SchemeAndCourseArrangeStatisticsDto> dtos = new LinkedList<>();
+        if (teacherStatistics == null) {
+            return dtos;
+        }
         for (SchemeAndCourseArrangeStatistics statistics : teacherStatistics.getSchemeAndCourseArrangeStatisticsList()) {
             Course course = statistics.getCourse();
             Scheme scheme = statistics.getScheme();
@@ -313,8 +330,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
             dto.setOnlineTime(getClassEntityBO(classEntity.getId()).getOnlineTime());
             dtos.add(dto);
         }
-        dtos.sort(new SortComparator(SchemeAndCourseArrangeStatisticsDto.class, sortPropertyName, sortRule, "courseName"));
-        return PageUtil.toPage(dtos, pageNumber, pageSize);
+        return dtos;
     }
 
     @Override
@@ -327,14 +343,24 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
     }
 
     @Override
-    public AnyviewPageInfo<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsByCourseId(Long courseId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+    public AnyviewPageInfo<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsByCourseId(Long courseId, String startTerm, String endTerm, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
         statisticsIfNull();
+        String term = null;
+        LinkedList<SchemeAndCourseArrangeStatisticsDto> dtos = new LinkedList<>();
+        while ((term = commonService.nextTerm(term, startTerm, endTerm)) != null) {
+            dtos.addAll(listOfSchemeCourseArrangeStatisticsOneTermByCourseId(courseId, term, search));
+        }
+        dtos.sort(new SortComparator(SchemeAndCourseArrangeStatisticsDto.class, sortPropertyName, sortRule, "courseName"));
+        return PageUtil.toPage(dtos, pageNumber, pageSize);
+    }
+
+    private List<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsOneTermByCourseId(Long courseId, String term, String search) {
         Map<String, CourseStatistics> termToCourseStatisticsMap = courseStatisticsMap.get(courseId);
         CourseStatistics courseStatistics = termToCourseStatisticsMap.get(term);
-        if (courseStatistics == null) {
-            return PageUtil.toPage(null, null, null);
-        }
         LinkedList<SchemeAndCourseArrangeStatisticsDto> dtos = new LinkedList<>();
+        if (courseStatistics == null) {
+            return dtos;
+        }
         for (SchemeAndCourseArrangeStatistics statistics : courseStatistics.getSchemeAndCourseArrangeStatisticsList()) {
             Scheme scheme = statistics.getScheme();
             ClassEntity classEntity = statistics.getClassEntity();
@@ -346,8 +372,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
             dto.setOnlineTime(getClassEntityBO(classEntity.getId()).getOnlineTime());
             dtos.add(dto);
         }
-        dtos.sort(new SortComparator(SchemeAndCourseArrangeStatisticsDto.class, sortPropertyName, sortRule, "courseName"));
-        return PageUtil.toPage(dtos, pageNumber, pageSize);
+        return dtos;
     }
 
     @Override
@@ -360,14 +385,24 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
     }
 
     @Override
-    public AnyviewPageInfo<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsBySchemeId(Long schemeId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+    public AnyviewPageInfo<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsBySchemeId(Long schemeId, String startTerm, String endTerm, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
         statisticsIfNull();
+        String term = null;
+        LinkedList<SchemeAndCourseArrangeStatisticsDto> dtos = new LinkedList<>();
+        while ((term = commonService.nextTerm(term, startTerm, endTerm)) != null) {
+            dtos.addAll(listOfSchemeCourseArrangeStatisticsOneTermBySchemeId(schemeId, term, search));
+        }
+        dtos.sort(new SortComparator(SchemeAndCourseArrangeStatisticsDto.class, sortPropertyName, sortRule, "courseName"));
+        return PageUtil.toPage(dtos, pageNumber, pageSize);
+    }
+
+    private List<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsOneTermBySchemeId(Long schemeId, String term, String search) {
         Map<String, SchemeStatistics> termToSchemeStatisticsMap = schemeStatisticsMap.get(schemeId);
         SchemeStatistics schemeStatistics = termToSchemeStatisticsMap.get(term);
-        if (schemeStatistics == null) {
-            return PageUtil.toPage(null, null, null);
-        }
         LinkedList<SchemeAndCourseArrangeStatisticsDto> dtos = new LinkedList<>();
+        if (schemeStatistics == null) {
+            return dtos;
+        }
         for (SchemeAndCourseArrangeStatistics statistics : schemeStatistics.getSchemeAndCourseArrangeStatisticsList()) {
             Course course = statistics.getCourse();
             ClassEntity classEntity = statistics.getClassEntity();
@@ -379,20 +414,19 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
             dto.setOnlineTime(getClassEntityBO(classEntity.getId()).getOnlineTime());
             dtos.add(dto);
         }
-        dtos.sort(new SortComparator(SchemeAndCourseArrangeStatisticsDto.class, sortPropertyName, sortRule, "courseName"));
-        return PageUtil.toPage(dtos, pageNumber, pageSize);
+        return dtos;
     }
 
     private SchoolStatisticsDto statisticsOfOneSchoolSomeTerms(School school, String startTerm, String endTerm) {
         SchoolStatisticsDto dto = new SchoolStatisticsDto();
         dto.setAllToZero();
         Map<String, SchoolStatistics> termToSchoolStatisticsMap = schoolStatisticsMap.get(school.getId());
-        HashSet<Long> classIdSet = new HashSet<>();
         HashSet<Long> teacherIdSet = new HashSet<>();
         HashSet<Long> courseIdSet = new HashSet<>();
         HashSet<Long> schemeIdSet = new HashSet<>();
         String term = null;
-        long quesPassCount = 0L, quesDoneCount = 0L;
+        long quesPassCount = 0L, quesDoneCount = 0L, onlineTime = 0L;
+        int studentCount = 0;
         while ((term = commonService.nextTerm(term, startTerm, endTerm)) != null) {
             SchoolStatistics schoolStatistics = termToSchoolStatisticsMap.get(term);
             if (schoolStatistics == null) {
@@ -401,22 +435,15 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
             teacherIdSet.addAll(schoolStatistics.getTeacherIdSet());
             courseIdSet.addAll(schoolStatistics.getCourseIdSet());
             schemeIdSet.addAll(schoolStatistics.getSchemeIdSet());
-            classIdSet.addAll(schoolStatistics.getClassIdSet());
             quesDoneCount += schoolStatistics.getQuesDoneCount();
             quesPassCount += schoolStatistics.getQuesPassCount();
+            studentCount += schoolStatistics.getStudentCount();
+            onlineTime += schoolStatistics.getOnlineTime();
         }
         dto.setSchoolId(school.getId());
         dto.setSchoolName(school.getName());
         dto.setTeacherCount(teacherIdSet.size());
-        long studentCount = 0L;
-        long onlineTime = 0L;
-        for (Long classId : classIdSet) {
-            ClassEntityBO bo = getClassEntityBO(classId);
-            studentCount += bo.getClassEntity().getStudentCount();
-            onlineTime += bo.getOnlineTime();
-        }
-        dto.setClassCount(classIdSet.size());
-        dto.setStudentCount((int) studentCount);
+        dto.setStudentCount(studentCount);
         dto.setQuesDoneCount(quesDoneCount);
         dto.setCourseCount(courseIdSet.size());
         dto.setSchemeCount(schemeIdSet.size());
@@ -434,12 +461,12 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
         CollegeStatisticsDto dto = new CollegeStatisticsDto();
         dto.setAllToZero();
         Map<String, CollegeStatistics> termToCollegeStatisticsMap = collegeStatisticsMap.get(college.getId());
-        HashSet<Long> classIdSet = new HashSet<>();
         HashSet<Long> teacherIdSet = new HashSet<>();
         HashSet<Long> courseIdSet = new HashSet<>();
         HashSet<Long> schemeIdSet = new HashSet<>();
         String term = null;
-        long quesPassCount = 0L, quesDoneCount = 0L;
+        long quesPassCount = 0L, quesDoneCount = 0L, onlineTime = 0L;
+        int studentCount = 0;
         while ((term = commonService.nextTerm(term, startTerm, endTerm)) != null) {
             CollegeStatistics collegeStatistics = termToCollegeStatisticsMap.get(term);
             if (collegeStatistics == null) {
@@ -448,22 +475,15 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
             teacherIdSet.addAll(collegeStatistics.getTeacherIdSet());
             courseIdSet.addAll(collegeStatistics.getCourseIdSet());
             schemeIdSet.addAll(collegeStatistics.getSchemeIdSet());
-            classIdSet.addAll(collegeStatistics.getClassIdSet());
             quesDoneCount += collegeStatistics.getQuesDoneCount();
             quesPassCount += collegeStatistics.getQuesPassCount();
+            studentCount += collegeStatistics.getStudentCount();
+            onlineTime += collegeStatistics.getOnlineTime();
         }
         dto.setCollegeId(college.getId());
         dto.setCollegeName(college.getName());
         dto.setTeacherCount(teacherIdSet.size());
-        long studentCount = 0L;
-        long onlineTime = 0L;
-        for (Long classId : classIdSet) {
-            ClassEntityBO bo = getClassEntityBO(classId);
-            studentCount += bo.getClassEntity().getStudentCount();
-            onlineTime += bo.getOnlineTime();
-        }
-        dto.setClassCount(classIdSet.size());
-        dto.setStudentCount((int) studentCount);
+        dto.setStudentCount(studentCount);
         dto.setQuesDoneCount(quesDoneCount);
         dto.setCourseCount(courseIdSet.size());
         dto.setSchemeCount(schemeIdSet.size());
@@ -563,6 +583,10 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
             statistics.setQuesPassCount((long) exerciseDao.countPassBySchemeIdAndClassId(schemeId, classId));
             // 做题次数
             statistics.setQuesDoneCount(scheme.getQuestionCount() * classEntityBO.getClassEntity().getStudentCount());
+            // 学生人次数
+            statistics.setStudentCount(Math.toIntExact(classEntityBO.getClassEntity().getStudentCount()));
+            // 总在线时长
+            statistics.setOnlineTime(classEntityBO.getOnlineTime());
             collegeStatistics.getSchemeAndCourseArrangeStatisticsList().add(statistics);
             statisticsMapOfTeacherCourseScheme(statistics);
         }

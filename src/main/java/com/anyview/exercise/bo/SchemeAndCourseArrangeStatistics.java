@@ -47,4 +47,14 @@ public class SchemeAndCourseArrangeStatistics {
      * 做题人次
      */
     private Long quesDoneCount;
+
+    /**
+     * 学生人次数
+     */
+    private Integer studentCount;
+
+    /**
+     * 学生总在线时长
+     */
+    private Long onlineTime;
 }

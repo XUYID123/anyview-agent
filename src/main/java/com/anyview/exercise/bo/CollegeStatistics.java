@@ -105,5 +105,7 @@ public class CollegeStatistics {
     public void statistics() {
         this.quesPassCount = schemeAndCourseArrangeStatisticsList.stream().mapToLong(SchemeAndCourseArrangeStatistics::getQuesPassCount).sum();
         this.quesDoneCount = schemeAndCourseArrangeStatisticsList.stream().mapToLong(SchemeAndCourseArrangeStatistics::getQuesDoneCount).sum();
+        this.studentCount = schemeAndCourseArrangeStatisticsList.stream().mapToInt(SchemeAndCourseArrangeStatistics::getStudentCount).sum();
+        this.onlineTime = schemeAndCourseArrangeStatisticsList.stream().mapToLong(SchemeAndCourseArrangeStatistics::getOnlineTime).sum();
     }
 }

@@ -10,6 +10,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class SchemeAndCourseArrangeStatisticsDto {
 
+    private String term;
+
     private Long courseId;
 
     private Long teacherId;
@@ -35,6 +37,7 @@ public class SchemeAndCourseArrangeStatisticsDto {
     private Long onlineTime;
 
     public SchemeAndCourseArrangeStatisticsDto(SchemeAndCourseArrangeStatistics statistics) {
+        this.term = statistics.getTerm();
         this.courseId = statistics.getCourse().getId();
         this.teacherId = statistics.getTeacher().getId();
         this.classId = statistics.getClassEntity().getId();

@@ -21,9 +21,16 @@ public interface StatisticsService extends BaseService<Long, Exercise> {
 
     /**
      * 全部学校的数据统计，初始化操作
-     * @param seed 用于查询进度的种子
+     * @param seed 用于查询进度的种子（未实现）
      */
     void statisticsAllSchools(String seed);
+
+    /**
+     * 一个学校的数据统计，初始化操作
+     * @param schoolId 指定学校
+     * @param seed 用于查询进度的种子（未实现）
+     */
+    void statisticsOneSchool(Long schoolId, String seed);
 
     /**
      * 学校数据统计列表
@@ -101,7 +108,8 @@ public interface StatisticsService extends BaseService<Long, Exercise> {
     /**
      * 指定教师下, 作业表和课程安排的数据统计列表
      * @param teacherId 指定教师id
-     * @param term 指定学期
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
      * @param search 模糊查询: 班级名, 课程名, 作业表名
      * @param sortPropertyName 排序的依据字段名
      * @param sortRule 排序的规则: ASC 或 DESC
@@ -110,7 +118,8 @@ public interface StatisticsService extends BaseService<Long, Exercise> {
      * @return 排序分页后的作业表和课程安排的数据统计列表
      */
     AnyviewPageInfo<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsByTeacherId(Long teacherId,
-                                                                                                        String term,
+                                                                                                        String startTerm,
+                                                                                                        String endTerm,
                                                                                                         String search,
                                                                                                         String sortPropertyName,
                                                                                                         String sortRule,
@@ -120,7 +129,8 @@ public interface StatisticsService extends BaseService<Long, Exercise> {
     /**
      * 指定课程下, 作业表和课程安排的数据统计列表
      * @param courseId 指定课程id
-     * @param term 指定学期
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
      * @param search 模糊查询: 班级名, 作业表名
      * @param sortPropertyName 排序的依据字段名
      * @param sortRule 排序的规则: ASC 或 DESC
@@ -129,7 +139,8 @@ public interface StatisticsService extends BaseService<Long, Exercise> {
      * @return 排序分页后的作业表和课程安排的数据统计列表
      */
     AnyviewPageInfo<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsByCourseId(Long courseId,
-                                                                                                       String term,
+                                                                                                       String startTerm,
+                                                                                                       String endTerm,
                                                                                                        String search,
                                                                                                        String sortPropertyName,
                                                                                                        String sortRule,
@@ -139,7 +150,8 @@ public interface StatisticsService extends BaseService<Long, Exercise> {
     /**
      * 指定作业表下, 作业表和课程安排的数据统计列表
      * @param schemeId 指定作业表id
-     * @param term 指定学期
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
      * @param search 模糊查询: 班级名, 课程名
      * @param sortPropertyName 排序的依据字段名
      * @param sortRule 排序的规则: ASC 或 DESC
@@ -148,7 +160,8 @@ public interface StatisticsService extends BaseService<Long, Exercise> {
      * @return 排序分页后的作业表和课程安排的数据统计列表
      */
     AnyviewPageInfo<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsBySchemeId(Long schemeId,
-                                                                                                       String term,
+                                                                                                       String startTerm,
+                                                                                                       String endTerm,
                                                                                                        String search,
                                                                                                        String sortPropertyName,
                                                                                                        String sortRule,

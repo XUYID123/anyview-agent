@@ -7,6 +7,7 @@ import com.anyview.exercise.service.StatisticsService;
 import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.*;
@@ -36,7 +37,13 @@ public class StatisticsController {
         if (!isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
-        statisticsService.statisticsAllSchools(seed);
+        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
+        if (EnumConstants.authorityEnum.superManager.getValue().equals(roleId)) {
+            statisticsService.statisticsAllSchools(seed);
+        }
+        if (EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
+            statisticsService.statisticsOneSchool(JwtUtil.getCurrentUser(token).getSchoolId(), seed);
+        }
         return ResultDto.buildSuccessResult();
     }
 
@@ -172,7 +179,8 @@ public class StatisticsController {
     /**
      * 指定教师的作业表数据统计列表
      * @param teacherId 教师id
-     * @param term 模糊查询: 学期
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
      * @param search 模糊查询: 课程名, 作业表名, 班级名
      * @param sortPropertyName
      * @param sortRule
@@ -183,7 +191,8 @@ public class StatisticsController {
     @GetMapping("/list-scheme-teacher")
     public ResultDto<?> listOfSchemeCourseArrangeStatisticsByTeacherId(@RequestHeader("token") String token,
                                                                        @RequestParam Long teacherId,
-                                                                       @RequestParam String term,
+                                                                       @RequestParam String startTerm,
+                                                                       @RequestParam String endTerm,
                                                                        String search,
                                                                        String sortPropertyName,
                                                                        String sortRule,
@@ -194,17 +203,18 @@ public class StatisticsController {
         if (!isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
-        if (null == term || term.length() <= 0) {
-            term = AnyviewSystemUtil.getThisTerm();
+        if (null == startTerm || startTerm.length() <= 0 || null == endTerm || endTerm.length() <= 0) {
+            startTerm = endTerm = AnyviewSystemUtil.getThisTerm();
         }
         return ResultDto.buildSuccessData(statisticsService.listOfSchemeCourseArrangeStatisticsByTeacherId(teacherId,
-                term, search, sortPropertyName, sortRule, pageNumber, pageSize));
+                startTerm, endTerm, search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
 
     /**
      * 指定课程下的作业表数据列表
      * @param courseId 课程id
-     * @param term 模糊查询: 学期
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
      * @param search 模糊查询: 作业表名, 班级名
      * @param sortPropertyName
      * @param sortRule
@@ -215,7 +225,8 @@ public class StatisticsController {
     @GetMapping("/list-scheme-course")
     public ResultDto<?> listOfSchemeCourseArrangeStatisticsByCourseId(@RequestHeader("token") String token,
                                                                       @RequestParam Long courseId,
-                                                                      @RequestParam String term,
+                                                                      @RequestParam String startTerm,
+                                                                      @RequestParam String endTerm,
                                                                       String search,
                                                                       String sortPropertyName,
                                                                       String sortRule,
@@ -226,17 +237,18 @@ public class StatisticsController {
         if (!isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
-        if (null == term || term.length() <= 0) {
-            term = AnyviewSystemUtil.getThisTerm();
+        if (null == startTerm || startTerm.length() <= 0 || null == endTerm || endTerm.length() <= 0) {
+            startTerm = endTerm = AnyviewSystemUtil.getThisTerm();
         }
         return ResultDto.buildSuccessData(statisticsService.listOfSchemeCourseArrangeStatisticsByCourseId(courseId,
-                term, search, sortPropertyName, sortRule, pageNumber, pageSize));
+                startTerm, endTerm, search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
 
     /**
      * 列表, 指定作业表下的相关班级数据
      * @param schemeId 作业表id
-     * @param term 学期
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
      * @param search 模糊查询: 班级名, 课程名
      * @param sortPropertyName
      * @param sortRule
@@ -247,7 +259,8 @@ public class StatisticsController {
     @GetMapping("/list-class")
     public ResultDto<?> listOfSchemeCourseArrangeStatisticsBySchemeId(@RequestHeader("token") String token,
                                                                       @RequestParam Long schemeId,
-                                                                      @RequestParam String term,
+                                                                      @RequestParam String startTerm,
+                                                                      @RequestParam String endTerm,
                                                                       String search,
                                                                       String sortPropertyName,
                                                                       String sortRule,
@@ -258,11 +271,11 @@ public class StatisticsController {
         if (!isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
-        if (null == term || term.length() <= 0) {
-            term = AnyviewSystemUtil.getThisTerm();
+        if (null == startTerm || startTerm.length() <= 0 || null == endTerm || endTerm.length() <= 0) {
+            startTerm = endTerm = AnyviewSystemUtil.getThisTerm();
         }
         return ResultDto.buildSuccessData(statisticsService.listOfSchemeCourseArrangeStatisticsBySchemeId(schemeId,
-                term, search, sortPropertyName, sortRule, pageNumber, pageSize));
+                startTerm, endTerm, search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
 
     private boolean isPermissionNotLessThanTeacher(String token) {

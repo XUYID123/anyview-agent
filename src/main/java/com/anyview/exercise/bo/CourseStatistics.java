@@ -33,6 +33,16 @@ public class CourseStatistics {
     private Long quesDoneCount;
 
     /**
+     * 学生人次数
+     */
+    private Integer studentCount;
+
+    /**
+     * 学生总在线时长
+     */
+    private Long onlineTime;
+
+    /**
      * 课程安排统计列表
      */
     private List<SchemeAndCourseArrangeStatistics> schemeAndCourseArrangeStatisticsList;
@@ -43,6 +53,8 @@ public class CourseStatistics {
     public void setAllToZero() {
         this.quesPassCount = 0L;
         this.quesDoneCount = 0L;
+        this.studentCount = 0;
+        this.onlineTime = 0L;
     }
 
     /**
@@ -51,12 +63,16 @@ public class CourseStatistics {
     public void statistics() {
         this.quesDoneCount = schemeAndCourseArrangeStatisticsList.stream().mapToLong(SchemeAndCourseArrangeStatistics::getQuesDoneCount).sum();
         this.quesPassCount = schemeAndCourseArrangeStatisticsList.stream().mapToLong(SchemeAndCourseArrangeStatistics::getQuesPassCount).sum();
+        this.studentCount = schemeAndCourseArrangeStatisticsList.stream().mapToInt(SchemeAndCourseArrangeStatistics::getStudentCount).sum();
+        this.onlineTime = schemeAndCourseArrangeStatisticsList.stream().mapToLong(SchemeAndCourseArrangeStatistics::getOnlineTime).sum();
     }
 
     public CourseStatistics(Course course) {
         this.course = course;
         this.quesPassCount = 0L;
         this.quesDoneCount = 0L;
+        this.studentCount = 0;
+        this.onlineTime = 0L;
         this.schemeAndCourseArrangeStatisticsList = new LinkedList<>();
     }
 }

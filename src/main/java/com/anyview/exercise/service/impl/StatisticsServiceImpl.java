@@ -151,6 +151,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
     @Override
     public void statisticsOneSchool(Long schoolId, String seed) {
         statisticsIfNull();
+        schoolStatisticsMap.remove(schoolId);
         School school = schoolDao.find(schoolId);
         statisticsOfOneSchoolBeforeCurrentTerm(school);
     }

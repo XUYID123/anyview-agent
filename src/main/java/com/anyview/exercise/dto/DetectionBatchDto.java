@@ -38,4 +38,7 @@ public class DetectionBatchDto {
     /** clear状态（1正在clear中） */
     private Integer isClearing;
 
+    /** 检测状态（1正在检测中） */
+    private Integer isDetecting;
+
 }

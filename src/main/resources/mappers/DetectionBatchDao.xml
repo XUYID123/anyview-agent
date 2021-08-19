@@ -16,6 +16,7 @@
         <result property="vId" column="VID"/>
         <result property="status" column="status"/>
         <result property="isClearing" column="isClearing"/>
+        <result property="isDetecting" column="isDetecting"/>
     </resultMap>
 
     <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
@@ -60,6 +61,12 @@
         WHERE batchCode = #{batchCode}
     </update>
 
+    <update id="isDetecting" parameterType="java.lang.String">
+        UPDATE detection_batch
+        SET isDetecting = 0
+        WHERE batchCode = #{batchCode}
+    </update>
+
     <select id="findIdByCode" resultType="java.lang.String">
         SELECT ID
         FROM detection_batch
@@ -73,6 +80,9 @@
         AND type = #{type}
         <if test="status != null">
             AND status = #{status}
+        </if>
+        <if test="isClearing != null">
+            AND isClearing = #{isClearing}
         </if>
     </select>
 

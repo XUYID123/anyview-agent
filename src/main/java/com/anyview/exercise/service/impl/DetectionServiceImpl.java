@@ -111,6 +111,19 @@ public class DetectionServiceImpl implements DetectionService {
         File output=new File(SERVER_PATH + subPath);
         output.mkdirs();
 
+        //保存本次检测信息
+        DetectionSingle single = new DetectionSingle();
+        single.setId(singleId);
+        single.setCreateId(createId);
+        single.setCreateTime(date);
+        single.setFileName(file1name);
+        single.setPName(pName);
+        single.setSimilarity(0.0);
+        single.setCount(0.0);
+        single.setAvg(0.0);
+        single.setCluster(0.0);
+        detectionSingleDao.insert(single);
+
         for (int i=0; i<exList.size(); i++) {
             if (!(exList.get(i).getSid().equals(sId))){
                 String answer2 = DocumentHelper.parseText(exList.get(i).getContent()).getRootElement().getText();
@@ -159,21 +172,18 @@ public class DetectionServiceImpl implements DetectionService {
                 detectionSingleRecordDao.insert(singleRecord);
             }
         }
-        //保存本次检测信息
-        DetectionSingle single = new DetectionSingle();
-        single.setId(singleId);
-        single.setCreateId(createId);
-        single.setCreateTime(date);
-        single.setFileName(file1name);
-        single.setPName(pName);
+
+        //更新检测数据
         single.setSimilarity(similaritySum/exList.size());
         single.setCount(countSum/exList.size());
         single.setAvg(avgSum/exList.size());
         single.setCluster(clusterSum/exList.size());
-        detectionSingleDao.insert(single);
+        detectionSingleDao.updateData(single);
+        //检测完毕
+        detectionSingleDao.isDetecting(singleId);
 
         //检查历史记录数量是否在额定值内
-        List<DetectionSingle> singleList = detectionSingleDao.findByCreateId(createId, 1);
+        List<DetectionSingle> singleList = detectionSingleDao.findByCreateId(createId, 1, 0);
         //若超出额定值，则删除最早一次的检测记录
         if (singleList.size() > SINGLE_LIMIT){
             SortUtil.sortSingleList(singleList, "createTime", "asc", "createTime");
@@ -186,7 +196,7 @@ public class DetectionServiceImpl implements DetectionService {
 
     @Override
     public List<DetectionSingle> getSingle(Long createId) {
-        return detectionSingleDao.findByCreateId(createId, null);
+        return detectionSingleDao.findByCreateId(createId, null, null);
     }
 
     @Override
@@ -691,6 +701,16 @@ public class DetectionServiceImpl implements DetectionService {
     @Override
     @Async
     public Future<List<BatchDetectionResult>> batchDetectionImport(List<MultipartFile> multipartFiles,Long createId, Date date) throws IOException {
+        String batchId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
+        //保存本次检测信息（上传检测的批号同id）
+        DetectionBatch batch = new DetectionBatch();
+        batch.setId(batchId);
+        batch.setType(DetectionEnum.BatchTypeEnum.batchImport.getValue());
+        batch.setBatchCode(batchId);
+        batch.setCreateId(createId);
+        batch.setCreateTime(date);
+        detectionBatchDao.insert(batch);
+
         //获取文件的上一级目录名称
         List<Map<String,Object>> mapList = new ArrayList<>();
         for (MultipartFile file : multipartFiles) {
@@ -748,7 +768,6 @@ public class DetectionServiceImpl implements DetectionService {
             }
         }
 
-        String batchId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
         //保存每两份答案的检测结果
         for (BatchDetectionResult bdr : batchDetectionResults) {
             DetectionBatchRecord batchRecord = new DetectionBatchRecord();
@@ -762,17 +781,12 @@ public class DetectionServiceImpl implements DetectionService {
             batchRecord.setPath(bdr.getOutputLocal());
             detectionBatchRecordDao.insert(batchRecord);
         }
-        //保存本次检测信息（上传检测的批号同id）
-        DetectionBatch batch = new DetectionBatch();
-        batch.setId(batchId);
-        batch.setType(DetectionEnum.BatchTypeEnum.batchImport.getValue());
-        batch.setBatchCode(batchId);
-        batch.setCreateId(createId);
-        batch.setCreateTime(date);
-        detectionBatchDao.insert(batch);
+
+        //检测完毕
+        detectionBatchDao.isDetecting(batchId);
 
         //检查历史记录数量是否在额定值内
-        List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue(), 1);
+        List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue(), 1, 0);
         //若超出额定值，则删除最早一批次的检测记录
         if (batchList.size() > BATCH_LIMIT){
             SortUtil.sortBatchList(batchList, "createTime", "asc", "createTime");
@@ -807,6 +821,7 @@ public class DetectionServiceImpl implements DetectionService {
                         drDtoList = batchCheck(batch, cId, ca.getCourseId(), scheme.getId(), createId, date);
                     }
                 }
+                detectionBatchDao.isDetecting(batchCode);
             }else {
                 //作业表缺省时查询所有作业表
                 if (vId == null){
@@ -815,14 +830,16 @@ public class DetectionServiceImpl implements DetectionService {
                     for (Scheme scheme : schemeList) {
                         drDtoList = batchCheck(batch, cId, courseId, scheme.getId(), createId, date);
                     }
+                    detectionBatchDao.isDetecting(batchCode);
                 }else {
                     drDtoList = batchCheck(batch, cId, courseId, vId, createId, date);
+                    detectionBatchDao.isDetecting(batchCode);
                 }
             }
         }
 
         //检查历史记录数量是否在额定值内
-        List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue(), 1);
+        List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue(), 1, 0);
         //按检测批号去重
         Set<DetectionBatch> batchSet = new TreeSet<>(Comparator.comparing(DetectionBatch::getBatchCode));
         batchSet.addAll(batchList);
@@ -844,7 +861,6 @@ public class DetectionServiceImpl implements DetectionService {
         int counter = 0;
         DetectionResult dr;
         List<DetectionResultDto> drDtoList = new ArrayList<>();
-        boolean emptyFlag = true;
 
         String batchId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
         String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date) +"/"+ batchId;
@@ -852,12 +868,18 @@ public class DetectionServiceImpl implements DetectionService {
         output.mkdirs();
 
         List<SchemeContentTable> sctList = schemeContentTableService.getContentByvId(vId);
-        for (SchemeContentTable sct : sctList) {
-            Long pId = sct.getPid();
-            List<Exercise> exList = exerciseService.getExListByCVP(cId, vId, pId);
 
-            if (!exList.isEmpty()){
-                emptyFlag = false;
+        if (!sctList.isEmpty()){
+            //保存本次检测信息
+            batch.setId(batchId);
+            batch.setCId(cId);
+            batch.setCourseId(courseId);
+            batch.setVId(vId);
+            detectionBatchDao.insert(batch);
+
+            for (SchemeContentTable sct : sctList) {
+                Long pId = sct.getPid();
+                List<Exercise> exList = exerciseService.getExListByCVP(cId, vId, pId);
                 for (int i=0; i<exList.size()-1; i++) {
                     Student stu1 = studentService.simpleFind(exList.get(i).getSid());
                     String file1name = stu1.getUsername()+"_"+stu1.getName();
@@ -907,20 +929,12 @@ public class DetectionServiceImpl implements DetectionService {
                 }
             }
         }
-        //保存本次检测信息
-        if (!emptyFlag){
-            batch.setId(batchId);
-            batch.setCId(cId);
-            batch.setCourseId(courseId);
-            batch.setVId(vId);
-            detectionBatchDao.insert(batch);
-        }
         return drDtoList;
     }
 
     @Override
     public List<DetectionBatch> getBatchImport(Long createId) {
-        return detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue(), null);
+        return detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue(), null, null);
     }
 
     @Override
@@ -933,7 +947,7 @@ public class DetectionServiceImpl implements DetectionService {
         List<DetectionBatchDto> batchDtoList = new ArrayList<>();
         //按batchCode收集
         Set<Object> batchCodeSet = new HashSet<>();
-        List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue(), null);
+        List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue(), null, null);
         for (DetectionBatch batch : batchList) {
             batchCodeSet.add(batch.getBatchCode());
         }
@@ -970,6 +984,7 @@ public class DetectionServiceImpl implements DetectionService {
             }
             batchDto.setStatus(detectionBatchDao.findBatchDetail(batchCode).get(0).getStatus());
             batchDto.setIsClearing(detectionBatchDao.findBatchDetail(batchCode).get(0).getIsClearing());
+            batchDto.setIsDetecting(detectionBatchDao.findBatchDetail(batchCode).get(0).getIsDetecting());
             batchDto.setBatchCode(batchCode);
             batchDto.setCreateTime(createTime);
             batchDtoList.add(batchDto);

@@ -16,5 +16,11 @@ public interface DetectionSingleDao extends BaseDao<String, DetectionSingle> {
 
     Long isClearing(@Param("id")String id);
 
-    List<DetectionSingle> findByCreateId(@Param("createId") Long createId, @Param("status") Integer status);
+    Long isDetecting(@Param("id")String id);
+
+    Long updateData(DetectionSingle single);
+
+    List<DetectionSingle> findByCreateId(@Param("createId") Long createId,
+                                         @Param("status") Integer status,
+                                         @Param("isClearing") Integer isClearing);
 }

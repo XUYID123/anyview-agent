@@ -213,12 +213,19 @@ public class DetectionServiceImpl implements DetectionService {
             //删除服务器上的检测报告
             DetectionSingleRecord singleRecord = detectionSingleRecordDao.findBySingleId(singleId).get(0);
             String[] split = singleRecord.getPath().split("/");
-            boolean flag = FileUtil.deleteDir(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3]));
-            //将信息表记录置为不可用并删除结果
-            if (flag){
-                result[0] += detectionSingleDao.clear(singleId);
-                result[1] += detectionSingleRecordDao.deleteRecord(singleId);
+            try {
+                String tmpPath = SERVER_PATH + "tmp/";
+                if (!(new File(tmpPath).exists())){
+                    Runtime.getRuntime().exec("mkdir " + tmpPath);
+                }
+                Runtime.getRuntime().exec("rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3] +"/");
+            } catch (IOException e) {
+                log.error("命令删除文件异常", e);
             }
+
+            //将信息表记录置为不可用并删除结果
+            result[0] += detectionSingleDao.clear(singleId);
+            result[1] += detectionSingleRecordDao.deleteRecord(singleId);
         }
         return result;
     }
@@ -1041,13 +1048,20 @@ public class DetectionServiceImpl implements DetectionService {
             List<String> idList = detectionBatchDao.findIdByCode(batchCode);
             DetectionBatchRecord batchRecord = detectionBatchRecordDao.findByBatchId(idList.get(0)).get(0);
             String[] split = batchRecord.getPath().split("/");
-            boolean flag = FileUtil.deleteDir(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ split[split.length-4]));
-            //将信息表记录置为不可用并删除结果
-            if (flag){
-                result[0] += detectionBatchDao.clearByBatchCode(batchCode);
-                for (String id : idList) {
-                    result[1] += detectionBatchRecordDao.deleteRecord(id);
+            try {
+                String tmpPath = SERVER_PATH + "tmp/";
+                if (!(new File(tmpPath).exists())){
+                    Runtime.getRuntime().exec("mkdir " + tmpPath);
                 }
+                Runtime.getRuntime().exec("rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ split[split.length-4] +"/");
+            } catch (IOException e) {
+                log.error("命令删除文件异常", e);
+            }
+
+            //将信息表记录置为不可用并删除结果
+            result[0] += detectionBatchDao.clearByBatchCode(batchCode);
+            for (String id : idList) {
+                result[1] += detectionBatchRecordDao.deleteRecord(id);
             }
         }
         return new AsyncResult<>(result);

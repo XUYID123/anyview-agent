@@ -73,7 +73,7 @@ public class Calculater implements Runnable{
                 bdr.setFolderCode(folderCode);
                 bdr.setAvg(Double.parseDouble(df.format(dr.getAvg())));
                 bdr.setCluster(Double.parseDouble(df.format(dr.getCluster())));
-                bdr.setSimilarity(Double.parseDouble(df.format(dr.getSimilarity() * 100)));
+                bdr.setSimilarity(Double.parseDouble(df.format(dr.getSimilarity())));
                 bdr.setCount(dr.getCount());
                 bdr.setFileAname(dr.getBatchFileTextA().getFile().getName());
                 bdr.setFileBname(dr.getBatchFileTextB().getFile().getName());

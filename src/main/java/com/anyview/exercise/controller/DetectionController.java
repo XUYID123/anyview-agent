@@ -141,15 +141,15 @@ public class DetectionController {
     /**
      * 发送单人检测报告邮件
      * @param token
-     * @param singIds 单人检测信息表id数组
+     * @param singleIds 单人检测信息表id数组
      * @return
      */
     @GetMapping("/mailSingle")
     public ResultDto<?> mailSingle(@RequestHeader("token") String token,
-                                   @RequestParam("singleIds") String[] singIds){
+                                   @RequestParam("singleIds") String[] singleIds){
         Long createId = JwtUtil.getCurrentUser(token).getId();
         Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
-        detectionService.mailSingle(createId, roleId, singIds);
+        detectionService.mailSingle(createId, roleId, singleIds);
         return ResultDto.buildSuccessData("发送完毕");
     }
 
@@ -438,4 +438,12 @@ public class DetectionController {
         return (result>0) ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
+    @GetMapping("/mailBatchImport")
+    public ResultDto<?> mailBatchImport(@RequestHeader("token") String token,
+                                        @RequestParam("batchIds") String[] batchIds){
+        Long createId = JwtUtil.getCurrentUser(token).getId();
+        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
+        detectionService.mailBatchImport(createId, roleId, batchIds);
+        return ResultDto.buildSuccessData("发送完毕");
+    }
 }

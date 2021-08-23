@@ -202,4 +202,12 @@ public interface DetectionService {
      * @return
      */
     Long deleteBatch(String[] batchCodes);
+
+    /**
+     * 发送批量检测报告邮件（上传检测）
+     * @param createId 检测操作者id
+     * @param roleId 检测操作者角色
+     * @param batchIds 批量检测信息表id数组
+     */
+    void mailBatchImport(Long createId, Long roleId, String[] batchIds);
 }

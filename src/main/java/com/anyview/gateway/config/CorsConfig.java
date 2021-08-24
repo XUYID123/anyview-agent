@@ -29,6 +29,8 @@ public class CorsConfig {
         corsConfiguration.addAllowedOrigin("*");
         //是否允许携带cookie进行跨域
         corsConfiguration.setAllowCredentials(true);
+        //设置一天只发一次预检请求
+        corsConfiguration.setMaxAge(86400L);
         //对接口进行配置，“/*”代表所有，“/**”代表适配的所有接口
         source.registerCorsConfiguration("/**", corsConfiguration);
         return new CorsWebFilter(source);

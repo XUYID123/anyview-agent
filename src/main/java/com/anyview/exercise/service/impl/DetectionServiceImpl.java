@@ -1221,4 +1221,197 @@ public class DetectionServiceImpl implements DetectionService {
             log.error("文件删除异常", e);
         }
     }
+
+    @Override
+    public void mailBatchOnline(Long createId, Long roleId, String[] batchCodes) {
+        for (String batchCode : batchCodes) {
+            List<DetectionBatch> batchList = detectionBatchDao.findBatchDetail(batchCode);
+            List<String> batchIds = detectionBatchDao.findIdByCode(batchCode);
+            String[] split = null;
+            for (String batchId : batchIds) {
+                List<DetectionBatchRecord> records = detectionBatchRecordDao.findByBatchId(batchId);
+                if (!records.isEmpty()){
+                    split = records.get(0).getPath().split("/");
+                    break;
+                }
+            }
+
+            //将检测报告复制到临时目录下
+            String fileName = split[split.length-4] + "_在线批量检测";
+            File srcDir = new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ split[split.length-4]);
+            File destDir = new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + "/检测报告");
+            try {
+                FileUtils.copyDirectory(srcDir, destDir);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+            //获取各班级的学生信息map
+            TreeSet<DetectionBatch> batchSet = new TreeSet<>(Comparator.comparing(DetectionBatch::getCId));
+            batchSet.addAll(batchList);
+            List<DetectionBatch> batchCIdList = new ArrayList<>(batchSet);
+            Map<Long,Object> classStudentMap = new HashMap<>();
+            for (DetectionBatch batch : batchCIdList) {
+                Map<Long,String> studentMap = new HashMap<>();
+                List<Student> studentList = studentService.findListByClassId(batch.getCId());
+                for (Student s : studentList) {
+                    studentMap.put(s.getId(), s.getUsername()+"_"+s.getName());
+                }
+                classStudentMap.put(batch.getCId(), studentMap);
+            }
+
+            //导出检测结果excel
+            File excelFile = new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName +"/"+ fileName+ ".xlsx");
+            FileOutputStream out = null;
+            SXSSFWorkbook wb = new SXSSFWorkbook();
+            try {
+                for (int i=0; i<batchList.size(); i++){
+                    //获取当前作业表的所有题目名称map
+                    Map<Long,String> pNameMap = new HashMap<>();
+                    List<SchemeContentTable> sctList = schemeContentTableService.getContentByvId(batchList.get(i).getVId());
+                    for (SchemeContentTable sct : sctList) {
+                        pNameMap.put(sct.getPid(), questionService.getById(sct.getPid()).getName());
+                    }
+                    //设置sheet名称为作业表名
+                    SXSSFSheet sheet = wb.createSheet();
+                    wb.setSheetName(i, schemeDao.find(batchList.get(i).getVId()).getName());
+                    //全局单元格样式
+                    CellStyle style = wb.createCellStyle();
+                    style.setAlignment(HorizontalAlignment.CENTER);
+                    style.setVerticalAlignment(VerticalAlignment.CENTER);
+                    //表头字体样式
+                    Font font = wb.createFont();
+                    font.setFontName("等线");
+                    font.setFontHeightInPoints((short) 11);
+                    font.setBold(true);
+                    //写入表头，赋予样式
+                    SXSSFRow row = sheet.createRow(0);
+                    String[] columnName = {"学生1","学生2","题目编号","相似度","相同字符数","平均值","特征值","检测报告"};
+                    style.setFont(font);
+                    for (short j=0; j<columnName.length; j++){
+                        Cell c = row.createCell(j);
+                        c.setCellValue(columnName[j]);
+                        c.setCellStyle(style);
+                    }
+                    //内容字体样式（在表头样式的基础上取消加粗）
+                    font.setBold(false);
+                    style.setFont(font);
+                    //写入内容
+                    List<DetectionBatchRecord> recordList = detectionBatchRecordDao.findByBatchId(batchList.get(i).getId());
+                    Map<Long,String> studentMap = (Map<Long,String>) classStudentMap.get(batchList.get(i).getCId());
+                    for (int j=0; j<recordList.size(); j++){
+                        row = sheet.createRow(j+1);
+                        DetectionBatchRecord record = recordList.get(j);
+                        row.createCell((short) 0).setCellValue(studentMap.get(record.getSIdA()));
+                        row.createCell((short) 1).setCellValue(studentMap.get(record.getSIdB()));
+                        row.createCell((short) 2).setCellValue(pNameMap.get(record.getPId()));
+                        row.createCell((short) 3).setCellValue(ExcelUtil.keepTwoDecimalPlaces(record.getSimilarity()*100)+"%");
+                        row.createCell((short) 4).setCellValue(record.getCount());
+                        row.createCell((short) 5).setCellValue(ExcelUtil.keepTwoDecimalPlaces(record.getAvg()));
+                        row.createCell((short) 6).setCellValue(ExcelUtil.keepTwoDecimalPlaces(record.getCluster()));
+                        //设置超链接
+                        SXSSFCell cell = row.createCell((short) 6);
+                        Hyperlink hyperlink = wb.getCreationHelper().createHyperlink(HyperlinkType.FILE);
+                        String[] folderNum = record.getPath().split("/");
+                        hyperlink.setAddress("检测报告/" + folderNum[folderNum.length-3] +"/"+ folderNum[folderNum.length-2] +"/"+ split[split.length-1]);
+                        cell.setHyperlink(hyperlink);
+                        cell.setCellValue("点击查看");
+                        //赋予内容样式
+                        for (short k=0; k<columnName.length; k++){
+                            row.getCell(k).setCellStyle(style);
+                        }
+                    }
+                    //最后设置自适应列宽
+                    sheet.trackAllColumnsForAutoSizing();
+                    for (short j=0; j<columnName.length; j++){
+                        sheet.autoSizeColumn(j);
+                        //调整中文自适应列宽
+                        sheet.setColumnWidth(j, sheet.getColumnWidth(j)*17/10);
+                    }
+                    //冻结首行
+                    sheet.createFreezePane(columnName.length, 1);
+                }
+                //写入文件
+                out = new FileOutputStream(excelFile);
+                wb.write(out);
+                out.flush();
+            } catch (IOException e) {
+                log.error("export IOException", e);
+            } finally {
+                try {
+                    if (out != null) {
+                        out.close();
+                    }
+                    //删除之前保存的临时文件
+                    if (wb != null) {
+                        wb.dispose();
+                    }
+                } catch (IOException e) {
+                    log.error("流关闭异常", e);
+                }
+            }
+
+            //打压缩包
+            try {
+                ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + ".zip")));
+                File inputFile = new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName +"/");
+                ZipUtil.toZip(inputFile, zos, true);
+                zos.close();
+            } catch (Exception e) {
+                log.error("压缩文件异常", e);
+            }
+        }
+
+        //发送邮件
+        String toEmail;
+        if (roleId.equals(EnumConstants.authorityEnum.teacher.getValue())){
+            toEmail = teacherService.find(createId).getEmail();
+        }else {
+            toEmail = managerService.find(createId).getEmail();
+        }
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
+            helper.setSubject("[Anyview System] 检测报告");
+            helper.setText("请及时查收附件");
+            helper.setFrom(FROM_EMAIL);
+            helper.setTo(toEmail);
+            for (String batchCode : batchCodes) {
+                List<String> batchIds = detectionBatchDao.findIdByCode(batchCode);
+                String[] split = null;
+                for (String batchId : batchIds) {
+                    List<DetectionBatchRecord> records = detectionBatchRecordDao.findByBatchId(batchId);
+                    if (!records.isEmpty()){
+                        split = records.get(0).getPath().split("/");
+                        break;
+                    }
+                }
+                String fileName = split[split.length-4] + "_上传批量检测";
+                helper.addAttachment(fileName + ".zip", new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + ".zip"));
+            }
+            mailSender.send(mimeMessage);
+        } catch (Exception e) {
+            log.error("邮件发送异常", e);
+        }
+
+        //删除临时文件夹和生成的zip包
+        try {
+            for (String batchCode : batchCodes) {
+                List<String> batchIds = detectionBatchDao.findIdByCode(batchCode);
+                String[] split = null;
+                for (String batchId : batchIds) {
+                    List<DetectionBatchRecord> records = detectionBatchRecordDao.findByBatchId(batchId);
+                    if (!records.isEmpty()){
+                        split = records.get(0).getPath().split("/");
+                        break;
+                    }
+                }
+                String fileName = split[split.length-4] + "_上传批量检测";
+                FileUtils.deleteDirectory(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + "/"));
+                FileUtils.forceDelete(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + ".zip"));
+            }
+        } catch (IOException e){
+            log.error("文件删除异常", e);
+        }
+    }
 }

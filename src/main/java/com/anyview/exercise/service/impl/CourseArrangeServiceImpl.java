@@ -38,7 +38,7 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
         } else if (EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
             termList = courseArrangeDao.termList(null, userInfo.getSchoolId());
         } else if (EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-            termList = courseArrangeDao.termList(null, userInfo.getId());
+            termList = courseArrangeDao.termList(userInfo.getId(), null);
         } else {
             return null;
         }

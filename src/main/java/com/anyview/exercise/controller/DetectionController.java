@@ -446,4 +446,13 @@ public class DetectionController {
         detectionService.mailBatchImport(createId, roleId, batchIds);
         return ResultDto.buildSuccessData("发送完毕");
     }
+
+    @GetMapping("/mailBatchOnline")
+    public ResultDto<?> mailBatchOnline(@RequestHeader("token") String token,
+                                        @RequestParam("batchCodes") String[] batchCodes){
+        Long createId = JwtUtil.getCurrentUser(token).getId();
+        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
+        detectionService.mailBatchOnline(createId, roleId, batchCodes);
+        return ResultDto.buildSuccessData("发送完毕");
+    }
 }

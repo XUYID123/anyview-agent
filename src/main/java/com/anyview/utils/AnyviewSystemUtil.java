@@ -2,7 +2,9 @@ package com.anyview.utils;
 
 import org.apache.commons.codec.digest.DigestUtils;
 
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -50,6 +52,21 @@ public abstract class AnyviewSystemUtil {
 		return thisYear + (thisMonth == 1 ? -1 : 0) + (2 <= thisMonth && thisMonth <= 7 ? "春" : "秋");
 	}
 
+	public static String getStartCurrentTermTime(){
+		String startTime;
+		Calendar calendar = Calendar.getInstance();
+
+		int curYear = calendar.get(Calendar.YEAR);
+		int curMonth = calendar.get(Calendar.MONTH) + 1;
+		if(2 <= curMonth && curMonth <= 7) {
+			startTime=curYear+"-02-01 00:00:00";
+
+		}else {
+			startTime=(curMonth==1?(curYear-1):curYear)+"-08-01 00:00:00";
+		}
+
+		return startTime;
+	}
 	/**
 	 * 简单调用了DigestUtils的md5Hex方法
 	 * @param password

@@ -260,6 +260,9 @@
             AND scheme.CreatePersonId = #{user.id}
             AND scheme.CreatePersonRoleId = #{user.roleId}
         </if>
+        <if test="startTime !=null and startTime != '' and endTime !=null and endTime != ''" >
+            AND scheme.CreateTime BETWEEN #{startTime} AND #{endTime}
+        </if>
         GROUP BY scheme.VID
     </select>
 

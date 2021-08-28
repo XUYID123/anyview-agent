@@ -9,10 +9,12 @@ import com.anyview.exam.service.CourseService;
 import com.anyview.exam.service.ExamPlanService;
 import com.anyview.exam.service.SchemeContentService;
 import com.anyview.exam.service.SchemeService;
+import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -47,17 +49,19 @@ public class SchemeController {
         params.put("type", SchemeEnum.typeEnum.exam.getValue());
         params.put("courseId", courseId);
         params.put("status", 1);
+        params.put("startTime", AnyviewSystemUtil.getStartCurrentTermTime());
+        params.put("endTime",new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+
         List<Scheme> schemeListAll = schemeService.findList(params);
         //筛选出当前用户可用的测验表
         List<Scheme> schemeList = schemeListAll.stream().filter(scheme ->
                 // 某个作业表的创建者完全公开
                 SchemeEnum.levelEnum.openAll.getValue() == scheme.getPublicLevel()
                         // 当前登录的角色自己创建的作业表
-                        || currentUser.getRoleId().equals(scheme.getCreatePersonRoleId()) && currentUser.getId().equals(scheme.getCreatePersonId())
+                        || (currentUser.getRoleId().equals(scheme.getCreatePersonRoleId()) && currentUser.getId().equals(scheme.getCreatePersonId()))
                         //本校公开的作业表
-                        || scheme.getPublicLevel() == SchemeEnum.levelEnum.schoolOpen.getValue() && currentUser.getSchoolId().equals(scheme.getSchoolId())
+                        || (scheme.getPublicLevel() == SchemeEnum.levelEnum.schoolOpen.getValue() && currentUser.getSchoolId().equals(scheme.getSchoolId()))
         ).collect(Collectors.toList());
-
         // 课程，班级，作业表三者不能一模一样
         Map<String, Object> examParams = new HashMap<>(2);
         examParams.put("courseId", courseId);
@@ -66,7 +70,7 @@ public class SchemeController {
             examParams.put("classId", classId);
             examPlanList.addAll(examPlanService.findList(examParams));
         }
-        //已有测验安排，则先筛选
+        //已有测验安排，则过滤掉
         if (examPlanList.size() > 0) {
             Set<Long> set = examPlanList.stream().map(examPlan -> examPlan.getVId()).collect(Collectors.toSet());
             List<Scheme> collect = schemeList.stream().filter(scheme -> !set.contains(scheme.getId())).collect(Collectors.toList());
@@ -75,7 +79,6 @@ public class SchemeController {
 
         return ResultDto.buildSuccessData(schemeList);
     }
-
 
     @GetMapping("/list/{vId}")
     public ResultDto<Scheme> get(@PathVariable("vId") Long vId, @RequestHeader("token") String token) {

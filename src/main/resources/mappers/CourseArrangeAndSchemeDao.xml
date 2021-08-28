@@ -198,4 +198,89 @@
 		</if>
 	</select>
 
+    <select id="findListByCourseArrangeIds" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT *
+		FROM scheme_course_arrange
+		<where>
+			<if test="courseArrangeIds != null and courseArrangeIds.size() > 0">
+				AND CTCID IN
+				<foreach collection="courseArrangeIds" item="CTCID" open="(" separator="," close=")">
+					#{CTCID}
+				</foreach>
+			</if>
+		</where>
+	</select>
+
+    <select id="findListByCollegeId" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT sca.ID, sca.CTCID, sca.VID, sca.CID
+	    FROM scheme_course_arrange sca
+		INNER JOIN course_arrange ca on sca.CTCID = ca.ID
+	    INNER JOIN coursetable c on ca.CourseID = c.CourseID
+		INNER JOIN schemetable s on sca.VID = s.VID
+		WHERE s.Enabled = 1
+		AND ca.Enabled = 1
+		AND c.Enabled = 1
+		AND s.Status = 1
+		AND s.Kind = 0
+		AND c.CeID = #{collegeId}
+	</select>
+
+	<select id="findListOfHomeworkBySchoolIdAndTermInterval" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT sca.*
+		FROM scheme_course_arrange sca
+		INNER JOIN schemetable scheme ON sca.VID = scheme.VID
+		INNER JOIN coursetable course ON scheme.CourseID = course.CourseID
+		INNER JOIN collegetable course_college ON course.CeID = course_college.CeID
+		INNER JOIN course_arrange ca ON sca.CTCID = ca.ID
+		INNER JOIN teachertable teacher ON teacher.TID = ca.TID
+		INNER JOIN classtable class ON class.CID = sca.CID
+		INNER JOIN major ON major.id = class.MID
+		INNER JOIN collegetable class_college ON class_college.CeID = major.college_id
+		WHERE ca.Enabled = 1
+		AND scheme.Enabled = 1
+		AND scheme.Kind = 0
+		AND course.Enabled = 1
+		AND course_college.Enabled = 1
+		AND course_college.UnID = #{schoolId}
+		AND teacher.Enabled = 1
+		AND teacher.UnID = #{schoolId}
+		AND class.Enabled = 1
+		AND major.Enabled = 1
+		AND class_college.Enabled = 1
+		AND class_college.UnID = #{schoolId}
+		<if test="startTerm != null and startTerm != ''">
+			AND ca.Term &gt;= #{startTerm}
+		</if>
+		<if test="endTerm != null and endTerm != ''">
+			AND ca.Term &lt;= #{endTerm}
+		</if>
+	</select>
+
+    <select id="findListOfHomeworkByCollegeIdAndTermInterval" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT sca.*
+		FROM scheme_course_arrange sca
+		INNER JOIN schemetable scheme ON sca.VID = scheme.VID
+		INNER JOIN coursetable course ON scheme.CourseID = course.CourseID
+		INNER JOIN course_arrange ca ON sca.CTCID = ca.ID
+		INNER JOIN teachertable teacher ON teacher.TID = ca.TID
+		INNER JOIN classtable class ON class.CID = sca.CID
+		INNER JOIN major ON major.id = class.MID
+		WHERE ca.Enabled = 1
+		AND scheme.Enabled = 1
+		AND scheme.Kind = 0
+		AND course.Enabled = 1
+		AND course.CeID = #{collegeId}
+		AND teacher.Enabled = 1
+		AND teacher.CID = #{collegeId}
+		AND class.Enabled = 1
+		AND major.Enabled = 1
+		AND major.college_id = #{collegeId}
+		<if test="startTerm != null and startTerm != ''">
+			AND ca.Term &gt;= #{startTerm}
+		</if>
+		<if test="endTerm != null and endTerm != ''">
+			AND ca.Term &lt;= #{endTerm}
+		</if>
+	</select>
+
 </mapper> 

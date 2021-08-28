@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.util.Date;
+
 /**
  * 学生表(studenttable)对应的实体
  * @author pyc
@@ -23,6 +25,13 @@ public class Student extends User implements AnyviewEntity {
 
 	public Student() {
 		roleId = EnumConstants.authorityEnum.student.getValue();
+	}
+
+	public Student(String name, String username, String password, String email,String sex,String state,Long schoolId) {
+		super(name, username, password, email);
+		this.sex = sex;
+		this.state=state;
+		this.schoolId=schoolId;
 	}
 
 	/** 学生性别 */

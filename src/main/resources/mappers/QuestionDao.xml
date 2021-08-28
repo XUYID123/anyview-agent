@@ -38,6 +38,7 @@
         <result property="specificSchools" column="specific_schools"/>
         <result property="schoolIdsString" column="specific_schoolIdsString"/>
         <result property="score" column="Score"/>
+        <result property="numberAndNameOfKnowledgePoints" column="number_and_name_of_knowledgePoints"/>
 	</resultMap>
 
 	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
@@ -438,6 +439,28 @@
         AND p.LID = #{bankId}
     </select>
 
+    <select id="findSimpleQuestionByBankId" resultMap="QuestionResultMap">
+        SELECT
+             p.PID
+            ,p.PName
+            ,p.chapter
+            ,p.Degree
+            ,p.Kind
+            ,p.PMemo
+            ,p.UpdateTime
+            ,IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+            ,GROUP_CONCAT(kp.number,' ',kp.name SEPARATOR ';') AS number_and_name_of_knowledgePoints
+        FROM problemtable AS p
+        LEFT JOIN problem_knowledge_point pkp on p.PID = pkp.pid
+        LEFT JOIN knowledge_point kp on pkp.kid = kp.id
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+        WHERE p.Enabled = 1
+        AND p.LID = #{bankId}
+        GROUP BY p.PID
+        ORDER BY p.chapter ,p.PName
+    </select>
+
     <select id="findBySchemeId" resultMap="QuestionResultMap">
         SELECT
             p.PID
@@ -566,7 +589,7 @@
         AND sc.Enabled = 1
         AND s.VID = #{schemeId}
         <if test="questionName != null and questionName != ''">
-            AND p.PName=#{questionName}
+            AND p.PName LIKE CONCAT('%',#{questionName},'%')
         </if>
         GROUP BY p.PID
         <!-- 排序设置,即使不在map中设置sortPropertyName和sortRule,也不会报错 -->

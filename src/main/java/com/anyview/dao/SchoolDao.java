@@ -34,4 +34,17 @@ public interface SchoolDao extends BaseDao<Long, School> {
      * @return
      */
     Long findSchoolIdbyCourseId(Long courseId);
+
+    /**
+     * 获取全部的学校
+     * @return
+     */
+    List<School> allSchoolList();
+
+    /**
+     * 获取指定名称的学校
+     * @param schoolName 模糊查询：学校名
+     * @return
+     */
+    List<School> findSchoolsByName(@Param("schoolName") String schoolName);
 }

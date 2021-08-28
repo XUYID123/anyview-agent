@@ -121,4 +121,21 @@
 		</where>
 	</select>
 
+    <select id="findListBySchoolId" resultMap="CollegeResultMap">
+		SELECT CeID, CeName
+		FROM collegetable
+		WHERE Enabled = 1
+		AND UnID = #{schoolId}
+	</select>
+
+    <select id="findListBySchoolIdAndName" resultMap="CollegeResultMap">
+		SELECT CeID, CeName
+		FROM collegetable
+		WHERE Enabled = 1
+		  AND UnID = #{schoolId}
+		<if test="collegeName != null and collegeName != ''">
+			AND CeName LIKE CONCAT("%", #{collegeName}, "%")
+		</if>
+	</select>
+
 </mapper>

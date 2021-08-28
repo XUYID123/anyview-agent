@@ -228,7 +228,7 @@
         course.CourseName
         FROM schemetable AS scheme
         LEFT JOIN coursetable AS course ON course.CourseID = scheme.CourseID
-        INNER JOIN course_arrange AS ctc ON ctc.CourseID = scheme.CourseID
+        LEFT JOIN course_arrange AS ctc ON ctc.CourseID = scheme.CourseID
         INNER JOIN collegetable AS college ON college.CeID = course.CeID
         INNER JOIN universitytable AS school ON school.UnID = college.UnID
         WHERE scheme.Enabled = 1
@@ -260,6 +260,9 @@
             AND scheme.CreatePersonId = #{user.id}
             AND scheme.CreatePersonRoleId = #{user.roleId}
         </if>
+        <if test="startTime !=null and startTime != '' and endTime !=null and endTime != ''" >
+            AND scheme.CreateTime BETWEEN #{startTime} AND #{endTime}
+        </if>
         GROUP BY scheme.VID
     </select>
 
@@ -272,13 +275,15 @@
 		AND class.CID = #{classId}
 	</select>
 
-    <select id="findByCourseArrangeId" resultMap="SchemeResultMap">
+    <select id="findSchemesOfHomeworkByCourseArrangeId" resultMap="SchemeResultMap">
 		SELECT s.*
 		FROM schemetable 					AS s
 	 	INNER JOIN scheme_course_arrange 	AS sc 	ON sc.VID = s.VID
 	 	INNER JOIN course_arrange 			AS ca 	ON sc.CTCID = ca.ID
 		WHERE s.Enabled = 1
-		AND ca.ID = #{courseArrangeId}
+		  AND s.Kind = 0
+		  AND s.Status = 1
+		  AND ca.ID = #{courseArrangeId}
 	</select>
 
     <select id="findNumOfVid" resultType="int">
@@ -347,6 +352,72 @@
           </if>
         GROUP BY scheme.VID
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
+
+    <select id="findListBySchemeIdsAndSchemeName" resultMap="SchemeResultMap">
+        SELECT *
+        FROM schemetable
+        <where>
+            <if test="schemeIds != null and schemeIds.size() > 0">
+                AND VID IN
+                <foreach collection="schemeIds" item="schemeId" open="(" separator="," close=")">
+                    #{schemeId}
+                </foreach>
+            </if>
+            <if test="schemeName != null and schemeName != ''">
+                VName LIKE CONCAT("%",#{schemeName},"%")
+            </if>
+            <if test="enabled != false">
+                AND Enabled = 1
+            </if>
+        </where>
+    </select>
+
+    <select id="findSchemesOfHomeWorkByCollegeId" resultMap="SchemeResultMap">
+        SELECT s.*
+        FROM schemetable s
+        INNER JOIN scheme_course_arrange sca ON sca.VID = s.VID
+        INNER JOIN course_arrange ca ON ca.ID = sca.CTCID
+        INNER JOIN coursetable c ON c.CourseID = ca.CourseID
+        WHERE s.Enabled = 1
+        AND s.Status = 1
+        AND s.Kind = 0
+        AND ca.Enabled = 1
+        AND c.Enabled = 1
+        AND c.CeID = #{collegeId}
+        GROUP BY s.VID
+    </select>
+
+    <select id="getCountBySchoolId" resultType="int">
+        SELECT COUNT(DISTINCT sca.VID)
+        FROM scheme_course_arrange sca
+        INNER JOIN course_arrange ca ON sca.CTCID = ca.ID AND sca.CID = ca.CID
+        INNER JOIN schemetable scheme ON sca.VID = scheme.VID
+        INNER JOIN coursetable course on ca.CourseID = course.CourseID and scheme.CourseID = course.CourseID
+        INNER JOIN collegetable college on course.CeID = college.CeID
+        WHERE ca.Enabled = 1
+        AND scheme.Enabled = 1
+        <if test="type != null">
+            AND scheme.Kind = #{type}
+        </if>
+        AND course.Enabled = 1
+        AND college.Enabled = 1
+        AND college.UnID = #{schoolId}
+    </select>
+
+    <select id="getCountByCollegeId" resultType="int">
+        SELECT COUNT(DISTINCT sca.VID)
+        FROM scheme_course_arrange sca
+        INNER JOIN course_arrange ca ON sca.CTCID = ca.ID AND sca.CID = ca.CID
+        INNER JOIN schemetable scheme ON sca.VID = scheme.VID
+        INNER JOIN coursetable course on ca.CourseID = course.CourseID and scheme.CourseID = course.CourseID
+        WHERE ca.Enabled = 1
+        AND scheme.Enabled = 1
+        <if test="type != null">
+            AND scheme.Kind = #{type}
+        </if>
+        AND course.Enabled = 1
+        AND course.CeID = #{collegeId}
     </select>
 
 </mapper>

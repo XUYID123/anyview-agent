@@ -1,6 +1,7 @@
 package com.anyview.utils.similarCalculations;
 
 import com.anyview.constants.DetectionEnum;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -11,6 +12,7 @@ import java.util.ArrayList;
  * @Date 2021/4/10
  */
 
+@Slf4j
 public class FileUtil {
 
     public static boolean deleteDir(File dir) {
@@ -32,7 +34,7 @@ public class FileUtil {
         if (files.length > 0) {
             for (File file1 : files) {
                 if (!file1.isDirectory()) {
-                    System.out.println("不是directory");
+                    log.info("不是directory");
                     String fileName = file1.getName();
                     String prefix = fileName.substring(fileName.lastIndexOf(".") + 1);
                     switch (languageEnum.name()) {

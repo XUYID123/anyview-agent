@@ -331,7 +331,7 @@
 		select * from studenttable where SID=#{sid} AND Enabled=1
 	</select>
 
-	<update id="updateStudentLoginState" parameterType="Long">
+    <update id="updateStudentLoginState" parameterType="Long">
 		update studenttable set LoginStatus = 0 where SID=#{sid}
 	</update>
 
@@ -343,5 +343,38 @@
 		update studenttable set onlineTime=onlineTime + #{onlineTime} where SID=#{studentId}
 	</update>
 
+	<select id="sumOnlineTimeByClassId" resultType="java.lang.Integer">
+		SELECT IFNULL(SUM(onlineTime),0)   <!-- 没有学生时，sum()结果为null，返回0防止空指针异常 -->
+		FROM studenttable student
+		INNER JOIN class_studenttable cs ON student.SID = cs.SID
+		WHERE cs.CID = #{classId}
+		AND student.Enabled = 1
+	</select>
+
+	<select id="getCountBySchoolId" resultType="int">
+		SELECT COUNT(DISTINCT cs.SID)
+		FROM class_studenttable cs
+		INNER JOIN classtable class ON class.CID = cs.CID
+		INNER JOIN course_arrange ca ON class.CID = ca.CID
+		INNER JOIN major ON class.MID = major.id
+		INNER JOIN collegetable college ON major.college_id = college.CeID
+		WHERE class.Enabled = 1
+		  AND ca.Enabled = 1
+		  AND major.Enabled = 1
+		  AND college.Enabled = 1
+		  AND college.UnID = #{schoolId}
+	</select>
+
+	<select id="getCountByCollegeId" resultType="int">
+		SELECT COUNT(DISTINCT cs.SID)
+		FROM class_studenttable cs
+		INNER JOIN classtable class ON class.CID = cs.CID
+		INNER JOIN course_arrange ca ON class.CID = ca.CID
+		INNER JOIN major ON class.MID = major.id
+		WHERE class.Enabled = 1
+		  AND ca.Enabled = 1
+		  AND major.Enabled = 1
+		  AND major.college_id = #{collegeId}
+	</select>
 
 </mapper>

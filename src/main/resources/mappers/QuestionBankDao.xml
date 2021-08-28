@@ -199,7 +199,7 @@
 		,IFNULL(m2.NAME, t2.TName) AS UpdatePerson
 		FROM problemlibtable 	AS lib
 		INNER JOIN coursetable 	AS course 	ON lib.CourseID = course.CourseID
-		LEFT JOIN problemtable 	AS p 		ON p.LID = lib.LID
+		LEFT JOIN problemtable 	AS p 		ON (p.LID = lib.LID AND p.Enabled = 1)
 		LEFT JOIN problemlib_university pu ON lib.LID = pu.lid
 		LEFT JOIN universitytable u ON pu.uid = u.UnID
 		<!--获取创建者名称的外连接-->
@@ -209,7 +209,6 @@
 		LEFT JOIN teachertable 			AS t2 		ON lib.UpdatePersonRoleId = 0 AND t2.TID = lib.UpdatePersonId
 		<where>
 			lib.Enabled = 1
-			AND p.Enabled = 1
 			<!-- 下面是搜索框的东西 -->
 			<if test="courseName != null and courseName != ''">
 				AND course.CourseName 	LIKE CONCAT('%',#{courseName},'%')

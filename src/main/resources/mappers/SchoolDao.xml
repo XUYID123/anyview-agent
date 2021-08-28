@@ -122,4 +122,19 @@
 		GROUP BY u.UnID
 	</select>
 
+    <select id="allSchoolList" resultMap="SchoolResult">
+		SELECT UnID, UnName
+		FROM universitytable
+		WHERE Enabled = 1
+	</select>
+
+    <select id="findSchoolsByName" resultMap="SchoolResult">
+		SELECT UnID, UnName
+		FROM universitytable
+		WHERE Enabled = 1
+		<if test="schoolName != null and schoolName != ''">
+			AND UnName LIKE CONCAT("%", #{schoolName}, "%")
+		</if>
+	</select>
+
 </mapper>

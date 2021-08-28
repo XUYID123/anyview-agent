@@ -59,6 +59,27 @@ public interface SchemeContentTableDao extends BaseDao<Long, SchemeContentTable>
 	 */
 	Integer countSchemeByQuestionIdOrBankId(@Param("questionId") Long questionId,
 										   @Param("bankId") Long bankId);
-	// 根据作业表vid查询数目
-	int getCountByVid(Long vid);
+
+	/**
+	 * 获取指定作业表的题数
+	 * @param schemeId 作业表id
+	 * @return
+	 */
+	int getCountBySchemeId(@Param("schemeId") Long schemeId);
+
+	/**
+	 * 获取指定学校的全部题目数目
+	 * @param schoolId 指定学校id
+	 * @param type 类型：0作业表题目，1测验表题目，null：全部题目
+	 * @return 题目的数目
+	 */
+    int getCountBySchoolId(@Param("schoolId") Long schoolId, @Param("type") Integer type);
+
+	/**
+	 * 获取指定学院下的全部有课程安排的题目的题目数目
+	 * @param collegeId 指定学院id
+	 * @param type 类型：0作业表题目，1测验表题目，null，全部题目
+	 * @return 题目的数目
+	 */
+	int getCountByCollegeId(@Param("collegeId") Long collegeId, @Param("type") Integer type);
 }

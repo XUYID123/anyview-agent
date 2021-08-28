@@ -42,7 +42,7 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	 * @param courseArrangeId
 	 * @return
 	 */
-	List<Scheme> findByCourseArrangeId(Long courseArrangeId);
+	List<Scheme> findSchemesOfHomeworkByCourseArrangeId(@Param("courseArrangeId") Long courseArrangeId);
 
 	Scheme simpleFind(Long vid);
 
@@ -61,4 +61,38 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	 * @return
 	 */
 	List<Scheme> findSchemeByUnIdAndCourseIdAndTerm(Map<String,Object> param);
+
+	/**
+	 * 列表
+	 * @param schemeIds 作业表id
+	 * @param schemeName 模糊查询: 作业表名
+	 * @param enabled 是否有效
+	 * @return
+	 */
+    List<Scheme> findListBySchemeIdsAndSchemeName(@Param("schemeIds") List<Long> schemeIds,
+											@Param("schemeName") String schemeName,
+											@Param("enabled") boolean enabled);
+
+	/**
+	 * 获取学院全部的作业表
+	 * @param collegeId
+	 * @return
+	 */
+	List<Scheme> findSchemesOfHomeWorkByCollegeId(@Param("collegeId") Long collegeId);
+
+	/**
+	 * 获取指定学校下全部有课程安排的作业表数目
+	 * @param schoolId 指定学校id
+	 * @param type 类型：0作业表，1测验表，null：全部类型
+	 * @return 作业表的数目
+	 */
+    int getCountBySchoolId(@Param("schoolId") Long schoolId, @Param("type") Integer type);
+
+	/**
+	 * 获取指定学院下的全部有课程安排的作业表数目
+	 * @param collegeId 指定学院
+	 * @param type 类型：0作业表，1测验表，null：全部类型
+	 * @return 作业表的数目
+	 */
+	int getCountByCollegeId(@Param("collegeId") Long collegeId, @Param("type") Integer type);
 }

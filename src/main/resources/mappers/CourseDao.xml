@@ -183,4 +183,36 @@
 		AND course_arrange.CID = #{classId} AND coursetable.Enabled = 1
 		AND course_arrange.Enabled = 1
 	</select>
+
+    <select id="findListByCourseIDs" resultMap="CourseResultMap">
+		SELECT *
+		FROM coursetable
+		<where>
+			<if test="courseIds != null and courseIds.size() > 0">
+				AND CourseID IN
+				<foreach collection="courseIds" item="courseId" open="(" separator="," close=")">
+					#{courseId}
+				</foreach>
+			</if>
+			<if test="enabled != false">
+				AND Enabled = 1
+			</if>
+		</where>
+	</select>
+
+	<select id="findListByCeID" resultMap="CourseResultMap">
+		SELECT *
+		FROM coursetable
+		<where>
+			<if test="collegeId != null">
+				AND CeID = #{collegeId}
+			</if>
+			<if test="courseName != null and courseName != ''">
+				AND CourseName LIKE CONCAT("%", #{courseName}, "%")
+			</if>
+			<if test="enabled != false">
+				AND Enabled = 1
+			</if>
+		</where>
+	</select>
 </mapper>

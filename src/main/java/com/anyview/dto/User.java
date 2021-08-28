@@ -5,8 +5,10 @@ import com.anyview.entity.Student;
 import com.anyview.entity.Teacher;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 
 import java.util.Date;
 import java.util.Objects;
@@ -17,7 +19,10 @@ import java.util.Objects;
  */
 @EqualsAndHashCode(callSuper = false)
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public abstract class User extends UserInfo {
+
 
 	/**
 	 * 登录账号/用户名, 对老师来说是工号, 对学生来说是学号
@@ -84,4 +89,10 @@ public abstract class User extends UserInfo {
 		return lastLoginDate != null ? lastLoginDate.getTime() / 1000 * 1000 : 0;
 	}
 
+	public User(String name,String username, String password, String email) {
+		super(name);
+		this.username = username;
+		this.password = password;
+		this.email = email;
+	}
 }

@@ -24,4 +24,11 @@ public interface ClassAndStudentDao extends BaseDao<Long, ClassAndStudent> {
 	// xql
 	// 根据班级id返回学生数目
 	int howManyStudents(Long cid);
+
+	/**
+	 * 列表
+	 * @param classIds 班级id集合
+	 * @return
+	 */
+    List<ClassAndStudent> findListByClassIds(List<Long> classIds);
 }

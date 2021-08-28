@@ -218,7 +218,7 @@ public class DetectionServiceImpl implements DetectionService {
                 if (!(new File(tmpPath).exists())){
                     Runtime.getRuntime().exec("mkdir " + tmpPath);
                 }
-                Runtime.getRuntime().exec("rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3] +"/");
+                Runtime.getRuntime().exec("/bin/sh -c rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3] +"/");
             } catch (IOException e) {
                 log.error("命令删除文件异常", e);
             }
@@ -1053,7 +1053,7 @@ public class DetectionServiceImpl implements DetectionService {
                 if (!(new File(tmpPath).exists())){
                     Runtime.getRuntime().exec("mkdir " + tmpPath);
                 }
-                Runtime.getRuntime().exec("rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ split[split.length-4] +"/");
+                Runtime.getRuntime().exec("/bin/sh -c rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ split[split.length-4] +"/");
             } catch (IOException e) {
                 log.error("命令删除文件异常", e);
             }

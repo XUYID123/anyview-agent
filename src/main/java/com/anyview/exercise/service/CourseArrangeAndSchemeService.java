@@ -48,4 +48,11 @@ public interface CourseArrangeAndSchemeService extends BaseService<Long, CourseA
      * @return
      */
     List<Long> findAllClassIdsBySchemeIdAndSchoolId(Long vid, Long schoolId);
+
+    /**
+     * 根据班级id获取
+     * @param cIds 班级id
+     * @return
+     */
+    List<CourseArrangeAndScheme> findByCIds(List<Long> cIds);
 }

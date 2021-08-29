@@ -1227,7 +1227,7 @@ public class DetectionServiceImpl implements DetectionService {
         for (String batchCode : batchCodes) {
             List<DetectionBatch> batchList = detectionBatchDao.findBatchDetail(batchCode);
             List<String> batchIds = detectionBatchDao.findIdByCode(batchCode);
-            String[] split = null;
+            String[] split = new String[0];
             for (String batchId : batchIds) {
                 List<DetectionBatchRecord> records = detectionBatchRecordDao.findByBatchId(batchId);
                 if (!records.isEmpty()){
@@ -1378,7 +1378,7 @@ public class DetectionServiceImpl implements DetectionService {
             helper.setTo(toEmail);
             for (String batchCode : batchCodes) {
                 List<String> batchIds = detectionBatchDao.findIdByCode(batchCode);
-                String[] split = null;
+                String[] split = new String[0];
                 for (String batchId : batchIds) {
                     List<DetectionBatchRecord> records = detectionBatchRecordDao.findByBatchId(batchId);
                     if (!records.isEmpty()){
@@ -1398,7 +1398,7 @@ public class DetectionServiceImpl implements DetectionService {
         try {
             for (String batchCode : batchCodes) {
                 List<String> batchIds = detectionBatchDao.findIdByCode(batchCode);
-                String[] split = null;
+                String[] split = new String[0];
                 for (String batchId : batchIds) {
                     List<DetectionBatchRecord> records = detectionBatchRecordDao.findByBatchId(batchId);
                     if (!records.isEmpty()){

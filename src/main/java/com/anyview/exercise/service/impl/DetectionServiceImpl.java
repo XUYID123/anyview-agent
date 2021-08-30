@@ -845,6 +845,10 @@ public class DetectionServiceImpl implements DetectionService {
             }
         }
 
+        if (drDtoList.isEmpty()){
+            detectionBatchDao.clearByBatchCode(batchCode);
+        }
+
         //检查历史记录数量是否在额定值内
         List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchOnline.getValue(), 1, 0);
         //按检测批号去重

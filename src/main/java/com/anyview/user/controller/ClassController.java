@@ -6,6 +6,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.ClassEntity;
 import com.anyview.user.service.ClassService;
+import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -85,7 +86,9 @@ public class ClassController {
 		// 通过专业id筛选
 		params.put("majorIds", majorIds);
 
-		return ResultDto.buildSuccessData(classService.findByPage(pageNumber, pageSize, params));
+		PageInfo<ClassEntity> pageInfo = classService.findByPage(pageNumber, pageSize, params);
+		pageInfo.setList(pageInfo.getList().stream().sorted((classEntity1,classEntity2)-> classEntity2.getYear()-classEntity1.getYear()).collect(Collectors.toList()));
+		return ResultDto.buildSuccessData(pageInfo);
 	}
 
 	/**

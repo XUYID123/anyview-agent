@@ -190,7 +190,7 @@ public class ExerciseCorrectController {
         paramMap.put("search",search);
 
         // 默认排序
-        if (Objects.isNull(sortPropertyName)) {
+        if (Objects.isNull(sortPropertyName) || sortPropertyName.length() <= 0) {
             paramMap.put("sortPropertyName","VPName");
             paramMap.put("sortRule","ASC");
         }
@@ -392,7 +392,7 @@ public class ExerciseCorrectController {
             paramMap.put("search",search);
         }
 
-        if (Objects.isNull(sortPropertyName)) {
+        if (Objects.isNull(sortPropertyName) || sortPropertyName.length() <= 0) {
             sortPropertyName = "className";
             sortRule = "ASC";
         }

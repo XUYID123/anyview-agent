@@ -449,6 +449,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             }
         }
         paramMap.put("classIds",classIds);
+        paramMap.putIfAbsent("sortPropertyName", "pid");
 
         List<SchemeDetailDto> dtos = exerciseDao.getAvgDateOrderByProblemId(paramMap);
 
@@ -557,6 +558,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     @Override
     public Map<String, Object> getAvgDateOrderByProblemId(Map<String, Object> param) {
+        param.putIfAbsent("sortPropertyName", "pid");
         List<SchemeDetailDto> list = exerciseDao.getAvgDateOrderByProblemId(param);
         if (Objects.nonNull(list) && list.size() > 0) {
             SchemeDetailDto schemeDetailDto = list.get(0);

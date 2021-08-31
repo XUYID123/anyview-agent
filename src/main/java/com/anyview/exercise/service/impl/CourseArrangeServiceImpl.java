@@ -4,8 +4,9 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.dao.CourseArrangeDao;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.CourseArrange;
+import com.anyview.exercise.service.CollegeService;
 import com.anyview.exercise.service.CourseArrangeService;
-import com.anyview.exercise.utils.ExerciseHelper;
+import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,30 +25,52 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
         this.baseDao = courseArrangeDao;
     }
 
+    @Autowired
+    private CollegeService collegeService;
+
     @Override
     public List<String> termList(UserInfo userInfo, Long unId) {
         String currentTerm = ExerciseHelper.getCurrentTerm();
         Long roleId = userInfo.getRoleId();
-        HashMap<String, Object> map = new HashMap<>();
+        List<String> termList;
         if (EnumConstants.authorityEnum.superManager.getValue().equals(roleId)) {
-            map.put("UnID",unId);
+            termList = courseArrangeDao.termList(null, unId);
         } else if (EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-            map.put("UnId",userInfo.getSchoolId());
+            termList = courseArrangeDao.termList(null, userInfo.getSchoolId());
         } else if (EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-            map.put("TID",userInfo.getId());
+            termList = courseArrangeDao.termList(userInfo.getId(), null);
+        } else {
+            return null;
         }
-        return courseArrangeDao.termList(map)
-                               .stream()
-                               // 筛选不大于当前学期的
-                               .filter(term -> currentTerm.compareTo(term) >= 0)
-                               // 降序
-                               .sorted(Comparator.reverseOrder())
-                               .collect(Collectors.toList());
+        return termList.stream()
+                       // 筛选不大于当前学期的
+                       .filter(term -> currentTerm.compareTo(term) >= 0)
+                       // 降序
+                       .sorted(Comparator.reverseOrder())
+                       .collect(Collectors.toList());
     }
 
     @Override
     public List<CourseArrange> findListBySchoolIdAndTerm(Map<String, Object> param) {
         return courseArrangeDao.findListBySchoolIdAndTerm(param);
+    }
+
+    @Override
+    public List<CourseArrange> findList(Long teacherId, String search, String startTerm, String endTerm) {
+        return courseArrangeDao.findList(teacherId,search,startTerm,endTerm);
+    }
+
+    @Override
+    public List<CourseArrange> findListByCollegeId(Long collegeId, String courseName, String startTerm, String endTerm) {
+        return courseArrangeDao.findListByCollegeId(collegeId,courseName,startTerm,endTerm);
+    }
+
+    @Override
+    public List<String> termList(Long schoolId) {
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("schoolId",schoolId);
+        List<CourseArrange> courseArranges = courseArrangeDao.findByParams(map);
+        return courseArranges.stream().map(CourseArrange::getTerm).sorted().collect(Collectors.toList());
     }
 
 

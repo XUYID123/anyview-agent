@@ -27,4 +27,9 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
     public List<Question> simpleFindByPids(List<Long> pids) {
         return questionDao.simpleFindByIds(pids);
     }
+
+    @Override
+    public Question getById(Long pId) {
+        return questionDao.getById(pId);
+    }
 }

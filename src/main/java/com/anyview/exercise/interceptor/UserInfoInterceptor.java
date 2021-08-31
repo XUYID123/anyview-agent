@@ -4,6 +4,7 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.utils.JwtUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -15,6 +16,7 @@ import java.util.Objects;
  * @author xql
  * @date 2021.5.5
  */
+@Slf4j
 public class UserInfoInterceptor implements HandlerInterceptor {
 
     /**
@@ -26,6 +28,7 @@ public class UserInfoInterceptor implements HandlerInterceptor {
      */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        log.info(request.getRequestURI());
         String token = request.getHeader("token");
         boolean flag;
         // 考虑到可能存在无token的情况

@@ -6,7 +6,6 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Teacher;
 import com.anyview.service.BaseService;
-import org.omg.CORBA.OBJ_ADAPTER;
 
 import java.util.*;
 
@@ -78,4 +77,37 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
      * @return
      */
     Map<String,Object> getAvgDateOrderByProblemId(Map<String, Object> param);
+
+    /**
+     * 根据班级id和题目id获取该班所有学生该题的答案
+     * @param cId 班级id
+     * @param pId 题目id
+     * @return
+     */
+    List<Exercise> getExListByPC (Long cId, Long pId);
+
+    /**
+     * 获取单道题答案
+     * @param pId 题目id
+     * @param vId 作业表id
+     * @param sId 学生id
+     * @return
+     */
+    Exercise getExercise(Long pId, Long vId, Long sId);
+
+    /**
+     * 获取一道题所有学生的答案
+     * @param pId 题目id
+     * @return
+     */
+    List<Exercise> getExListByPId(Long pId);
+
+    /**
+     * 获取一道题的一个班级学生的答案
+     * @param cId 班级id
+     * @param vId 作业表id
+     * @param pId 题目id
+     * @return
+     */
+    List<Exercise> getExListByCVP(Long cId, Long vId, Long pId);
 }

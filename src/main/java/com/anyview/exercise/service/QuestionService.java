@@ -11,4 +11,11 @@ public interface QuestionService extends BaseService<Long, Question> {
 
     // 根据多个题目pid查询
     List<Question> simpleFindByPids(List<Long> pids);
+
+    /**
+     * 根据题目id获取实体
+     * @param pId 题目id
+     * @return
+     */
+    Question getById(Long pId);
 }

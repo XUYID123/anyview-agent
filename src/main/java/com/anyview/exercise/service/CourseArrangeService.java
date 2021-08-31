@@ -23,4 +23,31 @@ public interface CourseArrangeService extends BaseService<Long, CourseArrange> {
      * @return
      */
     List<CourseArrange> findListBySchoolIdAndTerm(Map<String,Object> param);
+
+    /**
+     * 课程安排列表
+     * @param teacherId 教师id
+     * @param search 模糊查询，课程名，班级名
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
+     * @return
+     */
+    List<CourseArrange> findList(Long teacherId, String search, String startTerm, String endTerm);
+
+    /**
+     * 课程安排列表
+     * @param collegeId 学院id
+     * @param courseName 模糊查询：课程名
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
+     * @return
+     */
+    List<CourseArrange> findListByCollegeId(Long collegeId, String courseName, String startTerm, String endTerm);
+
+    /**
+     * 学期列表
+     * @param schoolId 学校id
+     * @return
+     */
+    List<String> termList(Long schoolId);
 }

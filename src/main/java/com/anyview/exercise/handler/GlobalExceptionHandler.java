@@ -2,9 +2,11 @@ package com.anyview.exercise.handler;
 
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
+import com.anyview.exercise.exception.DataSimpleException;
 import io.jsonwebtoken.ExpiredJwtException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.datetime.DateFormatter;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -22,6 +24,25 @@ public class GlobalExceptionHandler {
         log.error("未知错误：{},{}",exception.getClass().getName() ,exception.getMessage());
         exception.printStackTrace();
         return ResultDto.buildErrorMessage(ResultCodeEnum.ERROR.getCode(), ResultCodeEnum.ERROR.getMessage());
+    }
+
+    /**
+     * 数据异常处理
+     * @param exception DataSimpleException
+     * @return ResultDto.buildSimpleErrorMessage(exception.getMessage())
+     */
+    @ExceptionHandler(DataSimpleException.class)
+    public ResultDto<?> dataSimpleExceptionhandler(DataSimpleException exception) {
+        log.error("数据异常：{},{}",exception.getClass().getName(), exception.getMessage());
+        exception.printStackTrace();
+        return ResultDto.buildSimpleErrorMessage(exception.getMessage());
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResultDto<?> methodNotSupportException(HttpRequestMethodNotSupportedException exception) {
+        log.error("错误请求: {},{}", exception.getClass().getName(), exception.getMethod());
+        exception.printStackTrace();
+        return ResultDto.buildErrorMessage(ResultCodeEnum.BAG_REQUEST.getCode(), ResultCodeEnum.BAG_REQUEST.getMessage());
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)

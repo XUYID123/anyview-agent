@@ -15,4 +15,18 @@ public interface ClassAndStudentService extends BaseService<Long, ClassAndStuden
     int howManyStudents(Long cid);
 
     List<Student> findStudentsByCid(Long classId);
+
+    /**
+     * 根据班级id获取所有学生的sid
+     * @param classId 班级id
+     * @return
+     */
+    List<ClassAndStudent> getsIdsBycId(Long classId);
+
+    /**
+     * 学生数
+     * @param classId 班级id
+     * @return
+     */
+    int getStudentCountInClass(Long classId);
 }

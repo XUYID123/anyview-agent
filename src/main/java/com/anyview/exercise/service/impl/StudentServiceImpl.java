@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
+import java.util.List;
+
 @Service
 public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implements StudentService {
     @Autowired
@@ -21,5 +23,11 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
     @Override
     public Student simpleFind(Long sid) {
         return studentDao.getStudentById(sid);
+    }
+
+    @Override
+    public List<Student> findListByClassId(Long classId) {
+        List<Student> students = studentDao.findByClassId(classId);
+        return students;
     }
 }

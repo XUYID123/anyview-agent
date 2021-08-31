@@ -10,7 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ClassAndStudentServiceImpl extends BaseServiceImpl<Long, ClassAndStudent> implements ClassAndStudentService {
@@ -38,4 +40,15 @@ public class ClassAndStudentServiceImpl extends BaseServiceImpl<Long, ClassAndSt
         return studentDao.findByClassId(classId);
     }
 
+    @Override
+    public List<ClassAndStudent> getsIdsBycId(Long classId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("cid",classId);
+        return classAndStudentDao.findByParams(params);
+    }
+
+    @Override
+    public int getStudentCountInClass(Long classId) {
+        return classAndStudentDao.howManyStudents(classId);
+    }
 }

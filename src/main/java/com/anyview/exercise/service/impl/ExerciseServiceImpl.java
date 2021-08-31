@@ -1,11 +1,13 @@
 package com.anyview.exercise.service.impl;
 
+import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exercise.service.CommonService;
 import com.anyview.exercise.service.ExerciseService;
-import com.anyview.exercise.utils.ExerciseHelper;
-import com.anyview.exercise.utils.PageUtil;
+import com.anyview.exercise.util.ExerciseHelper;
+import com.anyview.exercise.util.PageUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +17,7 @@ import javax.annotation.PostConstruct;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.anyview.exercise.utils.ExerciseHelper.*;
+import static com.anyview.exercise.util.ExerciseHelper.*;
 
 @Service
 public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> implements ExerciseService {
@@ -46,6 +48,9 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     @Autowired
     private CourseArrangeAndSchemeDao courseArrangeAndSchemeDao;
+    
+    @Autowired
+    private CommonService commonService;
 
     @Override
     public  List<Exercise> simpleFindByVPC(Long vid, List<Long> problemIds, List<Long> classIds){
@@ -92,7 +97,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     @Override
     public List<Exercise> findByVidAndCids(Long vid, List<Long> cids) {
-        return exerciseDao.findListByVCs(vid,cids);
+        return exerciseDao.findListBySchemeIdAndClassIds(vid,cids,true);
     }
 
     @Override
@@ -106,7 +111,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         Scheme scheme = schemeDao.find(vid);
         List<SchemeContentTable> schemeContentTableList = schemeContentTableDao.findByVidClean(vid);
         // 根据章节分组
-        Map<Integer, List<SchemeContentTable>> sctMapByChapter = sctListGroupByChapter(schemeContentTableList);
+        Map<Integer, List<SchemeContentTable>> sctMapByChapter = commonService.sctListGroupByChapter(schemeContentTableList);
         // 多个班
         ArrayList<Long> cids = new ArrayList<>(cid.length);
         Collections.addAll(cids,cid);
@@ -284,7 +289,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         List<SchemeContentTable> schemeContentTableList = schemeContentTableDao.findByVidClean(schemeId);
         int questionCount = schemeContentTableList.size();
         // 根据章节分组
-        Map<Integer, List<SchemeContentTable>> sctMapByChapter = sctListGroupByChapter(schemeContentTableList);
+        Map<Integer, List<SchemeContentTable>> sctMapByChapter = commonService.sctListGroupByChapter(schemeContentTableList);
         // 返回给前端的学生完成情况的对象
         List<StuScore> stuScores = new LinkedList<>();
         // 默认态度分占30%
@@ -444,6 +449,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             }
         }
         paramMap.put("classIds",classIds);
+        paramMap.putIfAbsent("sortPropertyName", "pid");
 
         List<SchemeDetailDto> dtos = exerciseDao.getAvgDateOrderByProblemId(paramMap);
 
@@ -486,6 +492,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         Long teacherId = (Long) param.get("teacherId");
         Long schemeId = (Long) param.get("schemeId");
         Long problemId = (Long) param.get("problemId");
+        String search = (String) param.get("search");
         List<Long> classIds = (List<Long>) param.get("classIds");
 
         // 获取做题数据
@@ -502,12 +509,19 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         List<ExerciseDetail>  details = new ArrayList<>();
         for (Exercise exercise : exercises) {
 
+            if (search != null && search.length() > 0) {
+                if (!exercise.getClassName().contains(search) && !exercise.getUsername().contains(search) && !exercise.getName().contains(search)) {
+                    continue;
+                }
+            }
+
             // 解析
-            ExerciseHelper.parseXml(exercise);
+            commonService.parseXml(exercise);
 
             ExerciseDetail detail = new ExerciseDetail();
             BeanUtils.copyProperties(exercise,detail);
             // 不能copy的字段
+            detail.setStudentId(exercise.getSid());
             detail.setEContent(exercise.getContent());
             detail.setClassName(exercise.getClassName());
             detail.setUsername(exercise.getUsername());
@@ -518,17 +532,22 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             scoreDaoParam.put("sid",exercise.getSid());
             scoreDaoParam.put("vid",schemeId);
             scoreDaoParam.put("cid",exercise.getCid());
-            ScoreTable scoreTable = scoreTableDao.findByParams(scoreDaoParam).get(0);
 
-            if (scoreTable != null) {
+            List<ScoreTable> scoreTables = scoreTableDao.findByParams(scoreDaoParam);
+
+            if (Objects.nonNull(scoreTables) && scoreTables.size() > 0) {
                 if (Objects.nonNull(teacherId)) {
                     //人工评分过则不允许再修改，设0则不可修改
+                    ScoreTable scoreTable = scoreTables.get(0);
                     detail.setPageReadOnly(parseIfNull(scoreTable.getManualPaperScore(),0)==1 ? 0 : 1);
                     detail.setAttitudeReadOnly(parseIfNull(scoreTable.getManualAttitudeScore(),0)==1 ? 0 : 1);
                 } else {
                     detail.setPageReadOnly(0);
                     detail.setAttitudeReadOnly(0);
                 }
+            } else {
+                detail.setPageReadOnly(0);
+                detail.setAttitudeReadOnly(0);
             }
             details.add(detail);
         }
@@ -539,6 +558,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     @Override
     public Map<String, Object> getAvgDateOrderByProblemId(Map<String, Object> param) {
+        param.putIfAbsent("sortPropertyName", "pid");
         List<SchemeDetailDto> list = exerciseDao.getAvgDateOrderByProblemId(param);
         if (Objects.nonNull(list) && list.size() > 0) {
             SchemeDetailDto schemeDetailDto = list.get(0);
@@ -560,4 +580,43 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         }
     }
 
+    @Override
+    public List<Exercise> getExListByPC(Long cId, Long pId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("useEnabled", true);
+        params.put("exerciseStatus", SchemeEnum.statusEnum.start);
+        params.put("cid", cId);
+        params.put("pid", pId);
+        return exerciseDao.findByParams(params);
+    }
+
+    @Override
+    public Exercise getExercise(Long pId, Long vId, Long sId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("pid", pId);
+        params.put("vid", vId);
+        params.put("sid", sId);
+        List<Exercise> exercises = exerciseDao.findByParams(params);
+        if (exercises.size()==0){
+            return null;
+        }else {
+            return exercises.get(0);
+        }
+    }
+
+    @Override
+    public List<Exercise> getExListByPId(Long pId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("pid", pId);
+        return exerciseDao.findByParams(params);
+    }
+
+    @Override
+    public List<Exercise> getExListByCVP(Long cId, Long vId, Long pId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("cid", cId);
+        params.put("vid", vId);
+        params.put("pid", pId);
+        return exerciseDao.findByParams(params);
+    }
 }

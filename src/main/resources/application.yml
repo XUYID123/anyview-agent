@@ -1,15 +1,25 @@
 server:
   port: 9003
+  tomcat:
+    uri-encoding: UTF-8
 spring:
   application:
     name: exercise-service
 
   profiles:
-    active: dev  # dev | product
+    active: dev-res  # dev | product
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
     type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      test-while-idle: true
+  mail:
+    username: ad_progview@foxmail.com
+    password: yksonngelgcmbhha
+    host: smtp.qq.com
+    properties:
+      mail.smtp.socketFactory.class: javax.net.ssl.SSLSocketFactory
 
 
 mybatis:

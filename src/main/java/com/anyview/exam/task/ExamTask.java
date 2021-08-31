@@ -14,6 +14,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -82,6 +83,7 @@ public class ExamTask {
                 redisService.setExamPlan(examByEpId, classIds);
                 //推送消息
                 examSocketMsg.setContent(Arrays.asList(new ExamPlan[]{examByEpId}));
+                examSocketMsg.setCurrentTime(new Date());
                 websocketController.sendExamMeaasge(examSocketMsg);
                 sendFlag = false;
             }
@@ -90,3 +92,4 @@ public class ExamTask {
     }
 
 }
+ 

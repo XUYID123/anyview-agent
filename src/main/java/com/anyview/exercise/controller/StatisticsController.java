@@ -47,6 +47,18 @@ public class StatisticsController {
         return ResultDto.buildSuccessResult();
     }
 
+    @GetMapping("/latestTime")
+    public ResultDto<?> latestResetTime(@RequestHeader("token") String token) {
+        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
+        if (EnumConstants.authorityEnum.superManager.getValue().equals(roleId)) {
+            return ResultDto.buildSuccessData(statisticsService.resetDate(null));
+        }
+        if (EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
+            return ResultDto.buildSuccessData(statisticsService.resetDate(JwtUtil.getCurrentUser(token).getSchoolId()));
+        }
+        return ExerciseHelper.notPermission();
+    }
+
     /**
      * 各个学校的数据统计列表
      * @param schoolName 模糊查询: 学校名

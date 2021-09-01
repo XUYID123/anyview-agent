@@ -20,6 +20,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -141,6 +146,13 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
      */
     private Map<Long, Map<String, SchemeStatistics>> schemeStatisticsMap;
 
+    /**
+     * 每个学校的重新数据统计的日期
+     * 键: 学校id
+     * 值: 最新的更新日期
+     */
+    private Map<Long, LocalDateTime> resetLatestTimeMap;
+
 
 
     @Override
@@ -154,6 +166,16 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
         schoolStatisticsMap.remove(schoolId);
         School school = schoolDao.find(schoolId);
         statisticsOfOneSchoolBeforeCurrentTerm(school);
+    }
+
+    @Override
+    public String resetDate(Long schoolId) {
+        statisticsIfNull();
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy年MM月dd日 HH:mm");
+        if (schoolId == null) {
+            return resetLatestTimeMap.values().stream().min(LocalDateTime::compareTo).orElse(LocalDateTime.now()).format(dtf);
+        }
+        return resetLatestTimeMap.get(schoolId).format(dtf);
     }
 
     @Override
@@ -519,6 +541,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
         courseMap = new HashMap<>(15);
         schemeMap = new HashMap<>(100);
         classEntityBOMap = new HashMap<>(30);
+        resetLatestTimeMap = new HashMap<>(10);
     }
 
     private void statisticsOfAllSchoolsBeforeCurrentTerm() {
@@ -531,6 +554,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
     }
 
     private void statisticsOfOneSchoolBeforeCurrentTerm(School school) {
+        resetLatestTimeMap.put(school.getId(), LocalDateTime.now());
         Map<String, SchoolStatistics> termToSchoolStatisticsMap = schoolStatisticsMap.computeIfAbsent(school.getId(), k -> new HashMap<>(10));
         List<College> colleges = collegeDao.findListBySchoolId(school.getId());
         // 统计相关学院

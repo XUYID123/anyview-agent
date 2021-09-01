@@ -10,6 +10,8 @@ import com.anyview.exercise.dto.dataStatistics.SchemeAndCourseArrangeStatisticsD
 import com.anyview.exercise.dto.dataStatistics.SchoolStatisticsDto;
 import com.anyview.service.BaseService;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -31,6 +33,14 @@ public interface StatisticsService extends BaseService<Long, Exercise> {
      * @param seed 用于查询进度的种子（未实现）
      */
     void statisticsOneSchool(Long schoolId, String seed);
+
+    /**
+     * (1) schoolId不为空时: 对应学校的最新统计时间
+     * (2) schoolId为空时: 所有学校的最新统计时间的最小值
+     * @param schoolId 指定学校id
+     * @return 学校的最新统计的时间. 单位: 秒(s)
+     */
+    String resetDate(Long schoolId);
 
     /**
      * 学校数据统计列表

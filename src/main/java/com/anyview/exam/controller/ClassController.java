@@ -12,7 +12,9 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Calendar;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @Author CZM
@@ -38,6 +40,10 @@ public class ClassController {
         } else if (EnumConstants.authorityEnum.schoolManager.getValue().equals(currentUser.getRoleId())){
             classEntityList = classService.findClassByManagerId(currentUser.getId());
         }
+        classEntityList=classEntityList.stream()
+                .filter(classEntity -> classEntity.getYear()>=Calendar.getInstance().get(Calendar.YEAR)-1 && classEntity.getYear()<=Calendar.getInstance().get(Calendar.YEAR))
+                .sorted((classEntity1,classEntity2)-> classEntity2.getYear()-classEntity1.getYear())
+                .collect(Collectors.toList());
         return ResultDto.buildSuccessData(classEntityList);
     }
 

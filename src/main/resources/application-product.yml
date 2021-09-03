@@ -4,7 +4,8 @@ spring:
     password: mp123456
   redis:
     host: 61.174.243.15
-    password: rp123456
+    password: ANYview123456.*.
+    port: 9008
 
   cloud:
     nacos:

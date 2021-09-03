@@ -1,232 +1,318 @@
 package com.anyview.user.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.anyview.dao.StudentDao;
 import com.anyview.dao.SystemModuleDao;
-import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
-import com.anyview.dto.UserInfo;
+import com.anyview.entity.Manager;
 import com.anyview.entity.Student;
 import com.anyview.entity.SystemModule;
-import com.anyview.user.service.StudentService;
-import com.anyview.user.service.UserService;
+import com.anyview.user.provider.BeanProvider;
+import com.anyview.user.service.*;
+import com.anyview.user.service.impl.AutoClassHandlerImpl;
 import com.anyview.user.utils.AnyviewSecurityUtil;
 import com.anyview.user.utils.ApplicationHelper;
+import com.anyview.user.utils.RedisStrongUtil;
 import com.anyview.user.utils.RedisUtil;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
+import com.anyview.utils.similarCalculations.AnyviewCVisitor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestTemplate;
 
+import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 /**
  * login module
+ *
  * @author pyc
  */
 @RestController
 public class UserController {
 
-	@Autowired
-	private SystemModuleDao systemModuleDao;
+    @Autowired
+    private SystemModuleDao systemModuleDao;
 
-	@Autowired
-	private UserService userService;
+    @Autowired
+    private UserService userService;
 
-	/** 在请求头中 , 通过这个属性 , 可以获取到请求到网关的用户的ip地址 */
-	private static final String REQUEST_IP_HEADER = "x-forwarded-for";
+    @Autowired
+    private StudentService studentService;
 
-	/**
-	 * 登录模块
-	 * @param request
-	 * @param roleId
-	 * @param schoolId
-	 * @param username
-	 * @param password 加密后的密码
-	 * @param debug    测试的时候用
-	 * @return
-	 */
-	@PostMapping("/login")
-	public ResultDto<?> anyviewLogin(
-			HttpServletRequest request,
-			Long roleId,
-			Long schoolId,
-			String username,
-			String password,
-			String debug
-	) throws Exception {
-		if (debug == null) {
-			// 先把密码解密
-			password = AnyviewSecurityUtil.decrypt(password);
-		}
+    @Autowired
+    private ClassService classService;
 
-		Map<String, Object> params = new HashMap<>();
-		params.put("roleId", roleId);
-		params.put("schoolId", schoolId);
-		params.put("username", username);
+    @Autowired
+    private ManagerService managerService;
 
-		// 判断roleId , 确定要去哪张表查 , 获取User对象
-		User user = ApplicationHelper.findByRoleIdAndParams(roleId, params);
+    @Autowired
+    private AutoClassHandler autoClassHandler;
 
-		// 密码校验成功 , 进入if块进行下一步
-		if (user != null && user.compareInputPassword(password)) {
+    @Autowired
+    private SchoolService schoolService;
 
-			// 设置用户的登录信息(最后一次登录的时间/ip地址等)
-			user.setLastLoginDate(new Date());
-			user.setLastLoginIp(request.getHeader(REQUEST_IP_HEADER));
+    /**
+     * 在请求头中 , 通过这个属性 , 可以获取到请求到网关的用户的ip地址
+     */
+    private static final String REQUEST_IP_HEADER = "x-forwarded-for";
 
-			// 超级管理员就没有必要整redis的了
-			if (!user.isSuperManager()) {
-				// 更新用户的在线状态(数据库和redis)
-				updateLoginStatus(user);
-			}
+    /**
+     * 注册时，根据发送验证码给用户
+     */
+    @GetMapping("sendAuthCode")
+    public ResultDto<?> send(String email) throws MessagingException {
+        ApplicationHelper.sendAuthCode(email);
+        return ResultDto.buildSuccessMessage("验证码将在一分钟内发送到你所注册的邮箱，请到你所注册的邮箱查收验证码！");
+    }
 
-			// 构造返回数据
-			return buildLoginSuccessDataByUser(user);
-		}
-		return ResultDto.buildSimpleErrorMessage("用户名或密码错误");
-	}
+    /**
+     * 判断该邮箱是否已经被注册
+     * @param email
+     * @return
+     */
+    @GetMapping("isRegistered")
+    public ResultDto<?> isRegistered(String email){
+        return ResultDto.buildSuccessData(studentService.find("username",email)==null?false:true);
+    }
 
-	/**
-	 * 用户退出/注销
-	 * @return
-	 */
-	@RequestMapping("/logout")
-	public ResultDto<?> anyviewLogout() {
-		userService.logout();
+    /**
+     * 游客注册
+     */
+    @PostMapping("/register")
+    public ResultDto<?> register(String password, String email, String name, String sex,String authCode) throws Exception{
+        //如果验证码错误
+        if(!authCode.equals(RedisStrongUtil.get(email))){
+            return ResultDto.buildSimpleErrorMessage("验证码错误！");
+        }
+        Manager superManager=managerService.find("username","admin");
+        //解密
+        password = AnyviewSecurityUtil.decrypt(password);
+        Student student = new Student(name, email, null, email, sex, "正常",schoolService.find("name","游客大学").getId());
+        student.setCreatedDate(new Date());
+        student.setUpdatedDate(new Date());
+        student.setIdOfCreatedBy(superManager.getId());
+        student.setIdOfUpdatedBy(superManager.getId());
+        student.setRoleIdOfCreatedBy(superManager.getRoleId());
+        student.setRoleIdOfUpdatedBy(superManager.getRoleId());
+        String courseName="体验课程";
+		Long classId = autoClassHandler.getClassId(courseName);
 
-		return ResultDto.buildSuccessMessage("已退出");
-	}
+		studentService.insert(student,Arrays.asList(classId));
+		student.setPassword(AnyviewSystemUtil.encodePassword(Objects.requireNonNull(student.getId())+password));
+		studentService.update(student);
+		return ResultDto.buildSuccessData("注册成功");
+    }
 
-	/**
-	 * 获取rsa密钥
-	 * @return
-	 */
-	@GetMapping("/rsa")
-	public ResultDto<?> getRsaKey() {
-		return ResultDto.buildSuccessData(AnyviewSecurityUtil.PUBLIC_KEY);
-	}
+    /**
+     * 登录模块
+     *
+     * @param request
+     * @param roleId
+     * @param schoolId
+     * @param username
+     * @param password 加密后的密码
+     * @param debug    测试的时候用
+     * @return
+     */
+    @PostMapping("/login")
+    public ResultDto<?> anyviewLogin(
+            HttpServletRequest request,
+            Long roleId,
+            Long schoolId,
+            String username,
+            String password,
+            String debug
+    ) throws Exception {
+        if (debug == null) {
+            // 先把密码解密
+            password = AnyviewSecurityUtil.decrypt(password);
+        }
 
-	/**
-	 * 获取系统当前学期
-	 * @return
-	 */
-	@GetMapping("/term")
-	public ResultDto<?> getThisTerm(){
-		return ResultDto.buildSuccessData(AnyviewSystemUtil.getThisTerm());
-	}
+        Map<String, Object> params = new HashMap<>();
+        params.put("roleId", roleId);
+        params.put("schoolId", schoolId);
+        params.put("username", username);
 
-	/**
-	 * 根据User对象构造响应数据
-	 * @param user
-	 * @return
-	 */
-	private ResultDto<?> buildLoginSuccessDataByUser(User user) {
-		// 开始构造数据
-		Map<String, Object> data = new HashMap<>();
+        // 判断roleId , 确定要去哪张表查 , 获取User对象
+        User user = ApplicationHelper.findByRoleIdAndParams(roleId, params);
 
-		// 侧边栏数据
-		data.put("sidebarList", getSidebarListByUser(user));
+        // 密码校验成功 , 进入if块进行下一步
+        if (user != null && user.compareInputPassword(password)) {
 
-		// token令牌
-		data.put("token", JwtUtil.buildTokenByUser(user));
+            // 设置用户的登录信息(最后一次登录的时间/ip地址等)
+            user.setLastLoginDate(new Date());
+            String xxrIp = request.getHeader(REQUEST_IP_HEADER);
+            //堡垒机存在多层代理，所以只要最后一节ip即可（真实ip），XFF获得的字段以逗号分隔
+            String readIp = "";
+            if (xxrIp != null) {
+                String[] ips = xxrIp.split(",");
+                readIp = ips[ips.length - 1].trim();
+            }
+            user.setLastLoginIp(readIp);
 
-		// 姓名
-		data.put("name", user.getName());
 
-		// 学生登录成功之后(即学生端)需要的数据
-		if (user.isStudent()) {
-			data.put("student", user);
-		}
 
-		data.put("user", user);
+            // 超级管理员就没有必要整redis的了
+            if (!user.isSuperManager()) {
+                // 更新用户的在线状态(数据库和redis)
+                updateLoginStatus(user);
+            }
 
-		data.put("term", AnyviewSystemUtil.getThisTerm());
+            // 构造返回数据
+            return buildLoginSuccessDataByUser(user);
+        }
+        return ResultDto.buildSimpleErrorMessage("用户名或密码错误");
+    }
 
-		// 构建
-		return ResultDto.buildSuccessData(data);
-	}
+    /**
+     * 用户退出/注销
+     *
+     * @return
+     */
+    @RequestMapping("/logout")
+    public ResultDto<?> anyviewLogout() {
+        userService.logout();
 
-	/**
-	 * 获取侧边栏数据
-	 * @param user
-	 * @return
-	 */
-	private List<JSONObject> getSidebarListByUser(User user) {
-		List<JSONObject> jsonList = new ArrayList<>();
-		List<SystemModule> moduleList = systemModuleDao.findByRoleId(user.getRoleId());
-		moduleList.forEach(module -> {
-			JSONObject json = new JSONObject();
-			json.put("title", module.getName());
-			json.put("index", module.getIndex());
-			jsonList.add(json);
-		});
-		return jsonList;
-	}
+        return ResultDto.buildSuccessMessage("已退出");
+    }
 
-	/**
-	 * 更新用户的在线状态(数据库和redis)
-	 * @param user
-	 */
-	private static void updateLoginStatus(User user) {
-		// 设置用户为在线状态(同时更新数据库和redis)
-		setOnline(user);
+    /**
+     * 获取rsa密钥
+     *
+     * @return
+     */
+    @GetMapping("/rsa")
+    public ResultDto<?> getRsaKey() {
+        return ResultDto.buildSuccessData(AnyviewSecurityUtil.PUBLIC_KEY);
+    }
 
-		// 指定时间后执行
-		ApplicationHelper.SCHEDULED_THREAD_POOL.schedule(() -> {
+    /**
+     * 获取系统当前学期
+     *
+     * @return
+     */
+    @GetMapping("/term")
+    public ResultDto<?> getThisTerm() {
+        return ResultDto.buildSuccessData(AnyviewSystemUtil.getThisTerm());
+    }
 
-			// 如果直到token过期时, 用户没有再次进行登录(从redis中获取的Date没有发生变化), 那么就设置为下线
-			if (Objects.equals(RedisUtil.getLastLoginTimeInRedis(user), user.getLastLoginTime())) {
+    /**
+     * 根据User对象构造响应数据
+     *
+     * @param user
+     * @return
+     */
+    private ResultDto<?> buildLoginSuccessDataByUser(User user) {
+        // 开始构造数据
+        Map<String, Object> data = new HashMap<>();
 
-				// 设置为null , 防止数据库修改
-				user.setLastLoginIp(null);
-				user.setLastLoginDate(null);
+        // 侧边栏数据
+        data.put("sidebarList", getSidebarListByUser(user));
 
-				// 设置用户为下线状态(同时更新数据库和redis)
-				setOffline(user);
-			}
+        // token令牌
+        data.put("token", JwtUtil.buildTokenByUser(user));
 
-		}, JwtUtil.EXPIRED_TIME, TimeUnit.MILLISECONDS);
-	}
+        // 姓名
+        data.put("name", user.getName());
 
-	/**
-	 * 设置为在线(同时更新数据库和redis)
-	 * @param user
-	 */
-	private static void setOnline(User user) {
-		setLoginStatus(user, true);
-	}
+        // 学生登录成功之后(即学生端)需要的数据
+        if (user.isStudent()) {
+            data.put("student", user);
+        }
 
-	/**
-	 * 设置为下线(同时更新数据库和redis)
-	 * @param user
-	 */
-	private static void setOffline(User user) {
-		setLoginStatus(user, false);
-	}
+        data.put("user", user);
 
-	/**
-	 * 设置这个用户的在线状态(同时更新数据库和redis)
-	 * @param user
-	 * @param isSetOnline 是否在线
-	 * @return
-	 */
-	private static void setLoginStatus(
-			User user,
-			boolean isSetOnline
-	) {
-		// 1. 在redis中更新用户的状态
-		RedisUtil.setLoginStatus(user, isSetOnline);
+        data.put("term", AnyviewSystemUtil.getThisTerm());
 
-		// 2. 如果是学生 , 还需要更新在数据库中的登录状态
-		if (user instanceof Student) {
-			((Student) user).setLoginStatus(isSetOnline ? 1 : 0);
-			ApplicationHelper.update(user);
-		}
-	}
+        // 构建
+        return ResultDto.buildSuccessData(data);
+    }
+
+    /**
+     * 获取侧边栏数据
+     *
+     * @param user
+     * @return
+     */
+    private List<JSONObject> getSidebarListByUser(User user) {
+        List<JSONObject> jsonList = new ArrayList<>();
+        List<SystemModule> moduleList = systemModuleDao.findByRoleId(user.getRoleId());
+        moduleList.forEach(module -> {
+            JSONObject json = new JSONObject();
+            json.put("title", module.getName());
+            json.put("index", module.getIndex());
+            jsonList.add(json);
+        });
+        return jsonList;
+    }
+
+    /**
+     * 更新用户的在线状态(数据库和redis)
+     *
+     * @param user
+     */
+    private static void updateLoginStatus(User user) {
+        // 设置用户为在线状态(同时更新数据库和redis)
+        setOnline(user);
+
+        // 指定时间后执行
+        ApplicationHelper.SCHEDULED_THREAD_POOL.schedule(() -> {
+
+            // 如果直到token过期时, 用户没有再次进行登录(从redis中获取的Date没有发生变化), 那么就设置为下线
+            if (Objects.equals(RedisUtil.getLastLoginTimeInRedis(user), user.getLastLoginTime())) {
+
+                // 设置为null , 防止数据库修改
+                user.setLastLoginIp(null);
+                user.setLastLoginDate(null);
+
+                // 设置用户为下线状态(同时更新数据库和redis)
+                setOffline(user);
+            }
+
+        }, JwtUtil.EXPIRED_TIME, TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * 设置为在线(同时更新数据库和redis)
+     *
+     * @param user
+     */
+    private static void setOnline(User user) {
+        setLoginStatus(user, true);
+    }
+
+    /**
+     * 设置为下线(同时更新数据库和redis)
+     *
+     * @param user
+     */
+    private static void setOffline(User user) {
+        setLoginStatus(user, false);
+    }
+
+    /**
+     * 设置这个用户的在线状态(同时更新数据库和redis)
+     *
+     * @param user
+     * @param isSetOnline 是否在线
+     * @return
+     */
+    private static void setLoginStatus(
+            User user,
+            boolean isSetOnline
+    ) {
+        // 1. 在redis中更新用户的状态
+        RedisUtil.setLoginStatus(user, isSetOnline);
+
+        // 2. 如果是学生 , 还需要更新在数据库中的登录状态
+        if (user instanceof Student) {
+            ((Student) user).setLoginStatus(isSetOnline ? 1 : 0);
+            ApplicationHelper.update(user);
+        }
+    }
 }

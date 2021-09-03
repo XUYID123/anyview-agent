@@ -4,6 +4,7 @@ import com.anyview.user.service.*;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Component;
@@ -48,6 +49,8 @@ public class BeanProvider implements ApplicationContextAware {
 
 	public static StringRedisTemplate stringRedisTemplate;
 
+	public static RedisTemplate<String,Object> redisTemplate;
+
 	@Override
 	public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
 		teacherService = applicationContext.getBean(TeacherService.class);
@@ -65,5 +68,6 @@ public class BeanProvider implements ApplicationContextAware {
 		servletContext = applicationContext.getBean(ServletContext.class);
 		javaMailSender = applicationContext.getBean(JavaMailSenderImpl.class);
 		stringRedisTemplate = applicationContext.getBean(StringRedisTemplate.class);
+		redisTemplate = applicationContext.getBean("redisTemplate",RedisTemplate.class);
 	}
 }

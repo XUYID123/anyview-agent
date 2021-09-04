@@ -146,12 +146,16 @@ public class UserController {
 
             // 设置用户的登录信息(最后一次登录的时间/ip地址等)
             user.setLastLoginDate(new Date());
-            String xxrIp = request.getHeader(REQUEST_IP_HEADER);
-            //堡垒机存在多层代理，所以只要第一节ip即可（真实ip），XFF获得的字段以逗号分隔
+            String xxfIp = request.getHeader(REQUEST_IP_HEADER);
+            //堡垒机存在多层代理，出现数据过长现象
             String readIp = "";
-            if (xxrIp != null) {
-                String[] ips = xxrIp.split(",");
-                readIp = ips[0].trim();
+            if (xxfIp != null) {
+                String trimIp = xxfIp.trim();
+                if(trimIp.length() > 12) {
+                    readIp = trimIp.substring(0,11);
+                } else {
+                    readIp = trimIp;
+                }
             }
             user.setLastLoginIp(readIp);
 

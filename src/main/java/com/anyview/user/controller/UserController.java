@@ -152,7 +152,7 @@ public class UserController {
             if (xxfIp != null) {
                 String trimIp = xxfIp.trim();
                 if(trimIp.length() > 12) {
-                    readIp = trimIp.substring(0,11);
+                    readIp = trimIp.substring(0,12);
                 } else {
                     readIp = trimIp;
                 }

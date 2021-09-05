@@ -38,14 +38,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Component
 public class WebsocketEndpoint  {
     //静态变量，用来记录当前在线连接数,线程安全的。
-    private static AtomicInteger onlineCount = new AtomicInteger(0);
+    private static final AtomicInteger onlineCount = new AtomicInteger(0);
 
     // concurrent包的线程安全Set，用来存放每个客户端对应的Session对象。
-    private static CopyOnWriteArraySet<Session> clients = new CopyOnWriteArraySet<>();
+    private static final CopyOnWriteArraySet<Session> clients = new CopyOnWriteArraySet<>();
     //存放所有客户端对应的codeController
-    private static Map<String, CodeController> codeControllerGroup = new ConcurrentHashMap<>();
+    private static final Map<String, CodeController> codeControllerGroup = new ConcurrentHashMap<>();
 
-    public static Map<String, Integer> sessionId_sid_map = new ConcurrentHashMap<>();
+    public static final Map<String, Integer> sessionId_sid_map = new ConcurrentHashMap<>();
     //<sid, session>map
     public static final Map<Integer, Session> sid_session_map = new ConcurrentHashMap<>();
 
@@ -256,7 +256,7 @@ public class WebsocketEndpoint  {
     private void callback(Session session) {
         //删除目录
         String id = DigestUtils.md5Hex(session.getId());
-        System.out.println(id + "断开链接");
+        log.info("{}断开连接",id);
         String path = "/var/my_anyview1/linux_any/" + id; //文件夹形式存储一道题目的所有文件
         File filePath = new File(path);
         if (filePath.exists()) {

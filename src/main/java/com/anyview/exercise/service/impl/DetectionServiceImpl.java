@@ -375,10 +375,14 @@ public class DetectionServiceImpl implements DetectionService {
 
         //删除临时文件夹和生成的zip包
         try {
+            String tmpPath = SERVER_PATH + "tmp/";
+            if (!(new File(tmpPath).exists())){
+                Runtime.getRuntime().exec("mkdir " + tmpPath);
+            }
             for (String singleId : singleIds) {
                 String[] split = detectionSingleRecordDao.findBySingleId(singleId).get(0).getPath().split("/");
                 String fileName = split[split.length-3] + "_单人检测";
-                FileUtils.deleteDirectory(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + "/"));
+                Runtime.getRuntime().exec("/bin/sh -c rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName +"/");
                 FileUtils.forceDelete(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + ".zip"));
             }
         } catch (IOException e){
@@ -1215,10 +1219,14 @@ public class DetectionServiceImpl implements DetectionService {
 
         //删除临时文件夹和生成的zip包
         try {
+            String tmpPath = SERVER_PATH + "tmp/";
+            if (!(new File(tmpPath).exists())){
+                Runtime.getRuntime().exec("mkdir " + tmpPath);
+            }
             for (String batchId : batchIds) {
                 String[] split = detectionBatchRecordDao.findByBatchId(batchId).get(0).getPath().split("/");
                 String fileName = split[split.length-4] + "_上传批量检测";
-                FileUtils.deleteDirectory(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + "/"));
+                Runtime.getRuntime().exec("/bin/sh -c rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName +"/");
                 FileUtils.forceDelete(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + ".zip"));
             }
         } catch (IOException e){
@@ -1314,7 +1322,7 @@ public class DetectionServiceImpl implements DetectionService {
                         row.createCell((short) 5).setCellValue(ExcelUtil.keepTwoDecimalPlaces(record.getAvg()));
                         row.createCell((short) 6).setCellValue(ExcelUtil.keepTwoDecimalPlaces(record.getCluster()));
                         //设置超链接
-                        SXSSFCell cell = row.createCell((short) 6);
+                        SXSSFCell cell = row.createCell((short) 7);
                         Hyperlink hyperlink = wb.getCreationHelper().createHyperlink(HyperlinkType.FILE);
                         String[] folderNum = record.getPath().split("/");
                         hyperlink.setAddress("检测报告/" + folderNum[folderNum.length-3] +"/"+ folderNum[folderNum.length-2] +"/"+ split[split.length-1]);
@@ -1400,6 +1408,10 @@ public class DetectionServiceImpl implements DetectionService {
 
         //删除临时文件夹和生成的zip包
         try {
+            String tmpPath = SERVER_PATH + "tmp/";
+            if (!(new File(tmpPath).exists())){
+                Runtime.getRuntime().exec("mkdir " + tmpPath);
+            }
             for (String batchCode : batchCodes) {
                 List<String> batchIds = detectionBatchDao.findIdByCode(batchCode);
                 String[] split = new String[0];
@@ -1411,7 +1423,7 @@ public class DetectionServiceImpl implements DetectionService {
                     }
                 }
                 String fileName = split[split.length-4] + "_上传批量检测";
-                FileUtils.deleteDirectory(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + "/"));
+                Runtime.getRuntime().exec("/bin/sh -c rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName +"/");
                 FileUtils.forceDelete(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + ".zip"));
             }
         } catch (IOException e){

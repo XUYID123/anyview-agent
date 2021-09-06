@@ -10,10 +10,7 @@ import com.anyview.exercise.dto.DetectionBatchDto;
 import com.anyview.exercise.dto.DetectionBatchRecordDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.service.*;
-import com.anyview.exercise.util.BatchDetection;
-import com.anyview.exercise.util.ExcelUtil;
-import com.anyview.exercise.util.SortUtil;
-import com.anyview.exercise.util.ZipUtil;
+import com.anyview.exercise.util.*;
 import com.anyview.utils.similarCalculations.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
@@ -218,7 +215,8 @@ public class DetectionServiceImpl implements DetectionService {
                 if (!(new File(tmpPath).exists())){
                     Runtime.getRuntime().exec("mkdir " + tmpPath);
                 }
-                Runtime.getRuntime().exec("/bin/sh -c rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3] +"/");
+                String command = "rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3] +"/";
+                ShellUtil.execShell(command);
             } catch (IOException e) {
                 log.error("命令删除文件异常", e);
             }
@@ -382,7 +380,8 @@ public class DetectionServiceImpl implements DetectionService {
             for (String singleId : singleIds) {
                 String[] split = detectionSingleRecordDao.findBySingleId(singleId).get(0).getPath().split("/");
                 String fileName = split[split.length-3] + "_单人检测";
-                Runtime.getRuntime().exec("/bin/sh -c rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName +"/");
+                String command = "rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName +"/";
+                ShellUtil.execShell(command);
                 FileUtils.forceDelete(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + ".zip"));
             }
         } catch (IOException e){
@@ -1061,7 +1060,8 @@ public class DetectionServiceImpl implements DetectionService {
                 if (!(new File(tmpPath).exists())){
                     Runtime.getRuntime().exec("mkdir " + tmpPath);
                 }
-                Runtime.getRuntime().exec("/bin/sh -c rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ split[split.length-4] +"/");
+                String command = "rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ split[split.length-4] +"/";
+                ShellUtil.execShell(command);
             } catch (IOException e) {
                 log.error("命令删除文件异常", e);
             }
@@ -1226,7 +1226,8 @@ public class DetectionServiceImpl implements DetectionService {
             for (String batchId : batchIds) {
                 String[] split = detectionBatchRecordDao.findByBatchId(batchId).get(0).getPath().split("/");
                 String fileName = split[split.length-4] + "_上传批量检测";
-                Runtime.getRuntime().exec("/bin/sh -c rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName +"/");
+                String command = "rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName +"/";
+                ShellUtil.execShell(command);
                 FileUtils.forceDelete(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + ".zip"));
             }
         } catch (IOException e){
@@ -1398,7 +1399,7 @@ public class DetectionServiceImpl implements DetectionService {
                         break;
                     }
                 }
-                String fileName = split[split.length-4] + "_上传批量检测";
+                String fileName = split[split.length-4] + "_在线批量检测";
                 helper.addAttachment(fileName + ".zip", new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + ".zip"));
             }
             mailSender.send(mimeMessage);
@@ -1422,8 +1423,9 @@ public class DetectionServiceImpl implements DetectionService {
                         break;
                     }
                 }
-                String fileName = split[split.length-4] + "_上传批量检测";
-                Runtime.getRuntime().exec("/bin/sh -c rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName +"/");
+                String fileName = split[split.length-4] + "_在线批量检测";
+                String command = "rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName +"/";
+                ShellUtil.execShell(command);
                 FileUtils.forceDelete(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + ".zip"));
             }
         } catch (IOException e){

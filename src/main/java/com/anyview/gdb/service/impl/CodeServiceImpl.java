@@ -11,6 +11,7 @@ import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.utils.Gdb;
 import com.anyview.gdb.utils.Killer;
 import com.anyview.gdb.utils.XMLUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 
 import java.io.BufferedReader;
@@ -31,6 +32,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * @create: 2019-03-19 15:38
  */
 //@Service
+@Slf4j
 public class CodeServiceImpl implements CodeService {
 
 
@@ -78,6 +80,7 @@ public class CodeServiceImpl implements CodeService {
     @Override
     //用户第一次编译当前题目，使用此方法
     public String compile(CompileFormat compileFormat, String econtent) {
+        log.info("eID为{}用户开始调用编译方法",compileFormat.getEID());
         QuestionRes questionRes = compileFormat.getQuestionRes();
         String fullName = questionRes.getQuestionFullName();
         String path = parentDir + ID + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
@@ -109,13 +112,14 @@ public class CodeServiceImpl implements CodeService {
             e.printStackTrace();
             return "编译失败：创建文件/线程失败!<br>";
         }
-
+        log.info("eID为{}用户结束调用编译方法",compileFormat.getEID());
         return compile(compileFormat);
     }
 
     @Override
     public String compile(CompileFormat compileFormat) {
         //原子操作
+        log.info("eID为{}用户开始调用编译方法",compileFormat.getEID());
         AtomicReference<String> cmpResult = new AtomicReference<>("");
         QuestionRes questionRes = compileFormat.getQuestionRes();
         String fullName = questionRes.getQuestionFullName();
@@ -230,6 +234,7 @@ public class CodeServiceImpl implements CodeService {
                 return "编译中断!<br>";
             }
         }
+        log.info("eID为{}用户结束调用编译方法",compileFormat.getEID());
         return cmpResult.get();
     }
 
@@ -241,6 +246,7 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     public Data runGroup(RunFormat runFormat) {
+        log.info("eID为{}用户开始调用运行方法",runFormat.getEID());
         AtomicReference<Data> data = new AtomicReference<>(new Data());
         String fullName = runFormat.getQuestionFullName();
         String path = parentDir + ID + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
@@ -306,6 +312,7 @@ public class CodeServiceImpl implements CodeService {
 
         data.get().replaceOutput(formatOutput(data.get()));
         p_run = data.get().getP();
+        log.info("eID为{}用户结束调用运行方法",runFormat.getEID());
         return data.get();
     }
 
@@ -330,6 +337,7 @@ public class CodeServiceImpl implements CodeService {
      */
     @Override
     public Data startDebug(DebugFormat debugFormat, List<VisualType> visualTypes, List<VisualRelationship> visualRelationships, List<String> watchPoints) {
+        log.info("eID为{}用户开始调用调试方法",debugFormat.getEID());
         AtomicReference<Data> data = new AtomicReference<>(new Data());
         String bp = debugFormat.getBp();
         String fullName = debugFormat.getQuestionFullName();
@@ -389,6 +397,7 @@ public class CodeServiceImpl implements CodeService {
         //formatOutput是对GDB的输出格式进行微调，以适应前端的显示要求
         data.get().replaceOutput(formatOutput(data.get()));
         p_debug = data.get().getP();
+        log.info("eID为{}用户结束调用调试方法",debugFormat.getEID());
         return data.get();
     }
 

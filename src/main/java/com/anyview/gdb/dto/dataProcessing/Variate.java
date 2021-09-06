@@ -1,9 +1,11 @@
 package com.anyview.gdb.dto.dataProcessing;
 
+import java.io.Serializable;
+
 /**
  * 局部变量存储结构
  */
-public class Variate<T> {
+public class Variate<T> implements Serializable {
 
     private String name = "";//变量名称
 

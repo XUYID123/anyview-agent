@@ -14,7 +14,7 @@ public class Data {
 
     private List<Variable> variables = new ArrayList<>();//局部变量
 
-    private StringBuilder output = new StringBuilder();//标准输出
+    private StringBuilder output = new StringBuilder();//标准输出，只获取代码的输出，不获取gdb的输出
 
     private String exception = "";//调试异常信息
 
@@ -175,28 +175,39 @@ public class Data {
         return data;
     }
 
+    //本质就是找到倒数第二个right或者error的下标，那么把它后面的全部不要就可以了。
     public void clearUnusefulOutput() {
+
+        //复制一份清除前的数据
         String outputText = this.output.toString();
         List<Integer> indexes = new ArrayList<>();
 
         while (outputText.contains("=RIGHT=") || outputText.contains("-ERROR-")) {
             int i = outputText.indexOf("=RIGHT=");
             int j = outputText.indexOf("-ERROR-");
+            //说明本组数据的结果是正确的
             if (i != -1) {
+                //把出现right的下标添加进indexs中
                 indexes.add(i);
+                //说明这个right我已经处理过了,再次循环就不会找到这个right了
                 outputText = outputText.replaceFirst("=RIGHT=", "=THGIR=");
             }
+            //说明本组数据的结果是错误的
             if (j != -1) {
+                //把出现error的下标添加进indexs中
                 indexes.add(j);
+                //说明这个error我已经处理过了
                 outputText = outputText.replaceFirst("-ERROR-", "-RORRE-");
             }
         }
 
         Collections.sort(indexes);
         int size = indexes.size();
+        //如果size==1说明这是第一组无关数据，可以全部清空它的输出
         if (size == 1) {
             this.output = new StringBuilder();
         } else if (size > 1) {
+            //indexes.get(size - 2)是为了得到倒数第二个error或者right的下标，倒数第二个error或者right后面的信息都是没用的，我只要前面的
             this.output = new StringBuilder(this.output.substring(0, indexes.get(size - 2) + 14) + "\n");
         }
 

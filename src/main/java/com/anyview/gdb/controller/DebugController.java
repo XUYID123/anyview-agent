@@ -12,6 +12,7 @@ import com.anyview.gdb.service.*;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.mapUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +21,7 @@ import javax.annotation.PostConstruct;
 import javax.xml.transform.TransformerConfigurationException;
 import java.io.File;
 import java.util.*;
-
+@Slf4j
 @RestController
 @RequestMapping("/debug")
 public class DebugController {
@@ -50,21 +51,24 @@ public class DebugController {
 
     private List<VisualRelationship> visualRelationships;
 
-    private XMLUtil xmlUtil;
-
     private Map errorOrder;
 
     @PostConstruct
     public void init(){
         visualTypes=visualTypeService.getAll();
         visualRelationships = visualRelationshipService.getAll();
-        xmlUtil= new XMLUtil();
     }
 
     @PutMapping("/initDebug")
     public ResultDto<?> initDebug(Integer sId){
         studentService.setLogin(sId);
         return ResultDto.buildSuccessMessage("初始化成功！");
+    }
+
+    @GetMapping("/releaseGdb")
+    public ResultDto<?> releaseGdb(){
+        return codeServiceHttp.releaseGdb(GdbApplicationHelper.getCurrentUserInfo().getId())
+                ?ResultDto.buildSuccessMessage("释放成功"):ResultDto.buildSimpleErrorMessage("释放失败");
     }
 
     @PostMapping("/start")
@@ -137,6 +141,7 @@ public class DebugController {
 
     @PostMapping("/compile")
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
+        log.info("开始编译");
         Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
         String ID=userId.toString();
         Integer eID = compileFormat.getEID();
@@ -172,15 +177,16 @@ public class DebugController {
                     exercise.setCmpErrorCount(exercise.getCmpErrorCount() + 1);
                 }
             }
-
+            XMLUtil xmlUtil=new XMLUtil();
             String xml = xmlUtil.stringToXML_String(answerCode);
             exercise.setContent(xml);
+            log.info("----------------------------------------------------");
             exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
             exerciseService.updateExercise(exercise);
         }
 
         dtoMap.put("result", cmpResult);
-
+        log.info("编译结束");
         return ResultDto.buildSuccessData(dtoMap);
     }
 
@@ -285,6 +291,7 @@ public class DebugController {
     @PostMapping("/saveStudentCode")
     public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
         Exercise exercise = exerciseService.getExercise(eID);
+        XMLUtil xmlUtil=new XMLUtil();
         exercise.setContent(xmlUtil.stringToXML_String(studentCode));
         if (exerciseService.updateExercise(exercise) == 1) {
             return ResultDto.buildSuccessMessage("保存成功");

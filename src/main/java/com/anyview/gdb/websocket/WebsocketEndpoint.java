@@ -50,6 +50,8 @@ public class WebsocketEndpoint  {
         Integer count= ONLINE_COUNT.incrementAndGet();
         log.info("有新连接加入！sessionId为{},当前在线人数为{}",sessionId ,count);
         CODE_CONTROLLER_GROUP.put(sessionId, new CodeController(sessionId));
+        log.info("当前个容器数据[CODE_CONTROLLER_GROUP]:{},[SESSION_ID_STUDENT_ID_MAP]:{},[STUDENT_ID_SESSION_MAP]:{}",
+                CODE_CONTROLLER_GROUP.size(), SESSION_ID_STUDENT_ID_MAP.size(), STUDENT_ID_SESSION_MAP.size());
     }
 
     /**
@@ -83,6 +85,8 @@ public class WebsocketEndpoint  {
         session.close();
         log.warn("未能找到[SESSION_ID_STUDENT_ID_MAP]key为{}的sessionId", sessionId);
         log.warn(error.getMessage());
+        log.info("当前个容器数据[CODE_CONTROLLER_GROUP]:{},[SESSION_ID_STUDENT_ID_MAP]:{},[STUDENT_ID_SESSION_MAP]:{}",
+                CODE_CONTROLLER_GROUP.size(), SESSION_ID_STUDENT_ID_MAP.size(), STUDENT_ID_SESSION_MAP.size());
     }
     /**
      * 实现服务器主动推送

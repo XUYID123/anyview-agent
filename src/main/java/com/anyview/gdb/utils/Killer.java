@@ -62,6 +62,7 @@ public class Killer extends Thread {
         try {
             ProcessBuilder processBuilder = new ProcessBuilder("/bin/bash");
             Process process = processBuilder.start();
+
             out = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
             in = new BufferedReader(new InputStreamReader(process.getInputStream()));
 
@@ -81,6 +82,8 @@ public class Killer extends Thread {
 
             if (cycleTime == endCycleTime)  {
                 log.info("超出杀死进程次数，放弃杀死进程");
+            } else  {
+                log.info("成功结束进程{}", this.getName());
             }
             process.destroy();
             out.close();

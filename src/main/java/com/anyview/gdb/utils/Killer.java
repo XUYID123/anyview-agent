@@ -18,7 +18,6 @@ public class Killer extends Thread {
     }
 
     private boolean isKilled(){
-        log.info("正在查询pid为{}的进程是否被杀死", pid);
         StringBuilder s = new StringBuilder();
         try {
             String info = "ps -ef | grep " + target + " | grep -v grep | awk '{print $2}'\n";
@@ -51,11 +50,9 @@ public class Killer extends Thread {
         }
 
         if(s.toString().trim().isEmpty()) {
-            log.info("成功杀死pid为{}的进程", pid);
             return true;
         } else {
             pid = s.toString();
-            log.warn("pid为{}的进程清除失败", pid);
             return false;
         }
     }
@@ -69,15 +66,21 @@ public class Killer extends Thread {
             in = new BufferedReader(new InputStreamReader(process.getInputStream()));
 
             int cycleTime = 0;
-            int endCycleTime = 2;
+            int endCycleTime = 3;
+
 
             log.info("准备杀死进程{}",pid);
-            while (!isKilled() && cycleTime <= endCycleTime){
+            while (!isKilled() && cycleTime < endCycleTime){
                 out.write("kill -9 " + pid + "\n");
                 log.info("kill -9 {}", pid);
+                log.info("成功杀死pid为{}的进程", pid);
                 out.flush();
                 cycleTime++;
                 Thread.sleep(300);
+            }
+
+            if (cycleTime == endCycleTime)  {
+                log.info("超出杀死进程次数，放弃杀死进程");
             }
             process.destroy();
             out.close();

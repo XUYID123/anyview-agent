@@ -12,3 +12,8 @@ spring:
     nacos:
       discovery:
         server-addr: anyview.gdut.edu.cn:9527
+
+logging:
+  file:
+    name: gdb.log
+    max-size: 10MB

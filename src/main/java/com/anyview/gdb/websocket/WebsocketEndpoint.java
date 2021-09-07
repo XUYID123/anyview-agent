@@ -285,6 +285,7 @@ public class WebsocketEndpoint  {
         }
     }
     private void doNothing() {
+        log.info("心跳检测");
     }
 
 

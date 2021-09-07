@@ -11,3 +11,9 @@ spring:
     nacos:
       discovery:
         server-addr: 61.174.243.25:8848
+
+logging:
+  file:
+    max-history: 7
+    name: gdb.log
+    max-size: 10MB

@@ -13,10 +13,12 @@ public class Killer extends Thread {
     private BufferedWriter out;
 
     public Killer(String target) {
-        this.target = target; //目录
+        //目录
+        this.target = target;
     }
 
     private boolean isKilled(){
+        log.info("正在查询pid为{}的进程是否被杀死", pid);
         StringBuilder s = new StringBuilder();
         try {
             String info = "ps -ef | grep " + target + " | grep -v grep | awk '{print $2}'\n";
@@ -48,9 +50,12 @@ public class Killer extends Thread {
             e.printStackTrace();
         }
 
-        if(s.toString().trim().equals("")) return true;
-        else {
+        if(s.toString().trim().isEmpty()) {
+            log.info("成功杀死pid为{}的进程", pid);
+            return true;
+        } else {
             pid = s.toString();
+            log.warn("pid为{}的进程清除失败", pid);
             return false;
         }
     }
@@ -63,16 +68,20 @@ public class Killer extends Thread {
             out = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
             in = new BufferedReader(new InputStreamReader(process.getInputStream()));
 
-            while (!isKilled()){
+            int cycleTime = 0;
+            int endCycleTime = 2;
+
+            log.info("准备杀死进程{}",pid);
+            while (!isKilled() && cycleTime <= endCycleTime){
                 out.write("kill -9 " + pid + "\n");
                 log.info("kill -9 {}", pid);
                 out.flush();
+                cycleTime++;
                 Thread.sleep(300);
             }
             process.destroy();
             out.close();
             in.close();
-
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
         }

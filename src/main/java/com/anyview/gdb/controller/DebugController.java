@@ -21,6 +21,10 @@ import javax.annotation.PostConstruct;
 import javax.xml.transform.TransformerConfigurationException;
 import java.io.File;
 import java.util.*;
+
+/**
+ * @author cjf
+ */
 @Slf4j
 @RestController
 @RequestMapping("/debug")
@@ -55,18 +59,21 @@ public class DebugController {
 
     @PostConstruct
     public void init(){
-        visualTypes=visualTypeService.getAll();
+        //todo 需修改获取方式不该直接读入
+        visualTypes = visualTypeService.getAll();
         visualRelationships = visualRelationshipService.getAll();
     }
 
     @PutMapping("/initDebug")
     public ResultDto<?> initDebug(Integer sId){
+        log.info("studentId:[{}]正在初始化DeBug",sId);
         studentService.setLogin(sId);
         return ResultDto.buildSuccessMessage("初始化成功！");
     }
 
     @GetMapping("/releaseGdb")
     public ResultDto<?> releaseGdb(){
+        log.info("studentId:[{}]释放DeBug",GdbApplicationHelper.getCurrentUserInfo().getId());
         return codeServiceHttp.releaseGdb(GdbApplicationHelper.getCurrentUserInfo().getId())
                 ?ResultDto.buildSuccessMessage("释放成功"):ResultDto.buildSimpleErrorMessage("释放失败");
     }
@@ -74,6 +81,7 @@ public class DebugController {
     @PostMapping("/start")
     public ResultDto<?> start(DebugFormat debugFormat){
         Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+        log.info("studentId:[{}]开始DeBug", userId);
         Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
         String wpStr = exercise.getWatchpoints();
         List<String> wp_list = new ArrayList<>();
@@ -111,6 +119,7 @@ public class DebugController {
     @PostMapping("/nextStep")
     public ResultDto<?> nextStep(NextStepFormat nextStepFormat){
         Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+        log.info("studentId:[{}]执行DeBug中的下一步", userId);
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
         Data data = codeServiceHttp.nextStep(cmd,userId);
@@ -127,6 +136,7 @@ public class DebugController {
     @PostMapping("/quitDebug")
     public ResultDto<?> quitDebug(QuitDebugFormat quitDebugFormat){
         Long userId= GdbApplicationHelper.getCurrentUserInfo().getId();
+        log.info("studentId:[{}]退出DeBug", userId);
         Integer eID = quitDebugFormat.getEID();
         boolean isTeacher = quitDebugFormat.getIsTeacher();
         Data data = codeServiceHttp.quitDebug(userId);

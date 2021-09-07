@@ -64,6 +64,8 @@ public class WebsocketEndpoint  {
         }
         log.warn("没有找到对应sessionId为{}的session,删除session失败", sessionId);
         callback(session);
+        log.info("当前个容器数据[CODE_CONTROLLER_GROUP]:{},[SESSION_ID_STUDENT_ID_MAP]:{},[STUDENT_ID_SESSION_MAP]:{}",
+                    CODE_CONTROLLER_GROUP.size(), SESSION_ID_STUDENT_ID_MAP.size(), STUDENT_ID_SESSION_MAP.size());
     }
     /**
      * 出现错误

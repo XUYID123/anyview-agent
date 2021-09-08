@@ -50,7 +50,6 @@ public class Killer extends Thread {
         }
 
         if(s.toString().trim().isEmpty()) {
-            log.info("成功杀死进程");
             return true;
         } else {
             pid = s.toString();
@@ -71,7 +70,7 @@ public class Killer extends Thread {
             int endCycleTime = 3;
 
 
-            log.info("Killer[{}]准备杀死进程",getName());
+            log.info("Killer线程[{}]准备杀死进程",getName());
             while (!isKilled() && cycleTime < endCycleTime){
                 out.write("kill -9 " + pid + "\n");
                 log.info("kill -9 {}", pid);
@@ -81,9 +80,9 @@ public class Killer extends Thread {
             }
 
             if (cycleTime == endCycleTime)  {
-                log.info("超出杀死进程次数，放弃杀死进程");
+                log.info("超出杀死进程次数：2，放弃杀死进程");
             } else  {
-                log.info("成功结束线程[{}]", this.getName());
+                log.info("成功结束Killer线程[{}]", this.getName());
             }
             process.destroy();
             out.close();

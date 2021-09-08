@@ -15,26 +15,8 @@ import org.springframework.context.annotation.Configuration;
 @EnableCaching
 public class GdbApplication {
 
-//
-//    /** 存放所有连接到服务的的客户端channel*/
-//    public static ChannelGroup clients = new DefaultChannelGroup(GlobalEventExecutor.INSTANCE);
-//    /** 存放所有客户端对应的codeController*/
-//    public static Map<String, CodeController> codeControllerGroup = new ConcurrentHashMap<>();
-//    public static Map<String, Integer> ctx_id_map = new ConcurrentHashMap<>();
-//
-//    public static final Map<Integer, Channel> sid_channel_map = new ConcurrentHashMap<>();
-
     public static void main(String[] args) {
         SpringApplication.run(GdbApplication.class, args);
-//        try {
-////            new WebSocketServer().start();
-////            log.info("显式启动WebSocketServer");
-//
-//        }catch (Exception e){
-//            log.info("NettyServerError:"+e.getMessage());
-//        }
     }
-
-
 }
 

@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @author ouenhai
  * @Maintainer lrd cjf
  */
-@Slf4j
+@Slf4j(topic = "websocket")
 @ServerEndpoint(value = "/websocket")
 @Component
 public class WebsocketEndpoint  {
@@ -62,7 +62,7 @@ public class WebsocketEndpoint  {
         String sessionId = DigestUtils.md5Hex(session.getId());
         Integer studentId;
         if((studentId = SESSION_ID_STUDENT_ID_MAP.remove(sessionId)) != null) {
-            if (STUDENT_ID_SESSION_MAP.remove(studentId) != null) {
+            if (STUDENT_ID_SESSION_MAP.remove(studentId) == null) {
                 log.warn("没有找到对应studentId为[{}]对应的session,删除entry失败", studentId);
             }
             log.info("sessionId为{}的连接关闭！当前在线人数为{}",sessionId, ONLINE_COUNT.decrementAndGet());
@@ -108,8 +108,13 @@ public class WebsocketEndpoint  {
             Exception {
         //todo 需重构if-else
         SocketMsg socketMsg = JSON.parseObject(message, SocketMsg.class);
-        log.info("收到客服端sessionId为{}发来消息{}，消息类型为{}",
-                DigestUtils.md5Hex(session.getId()),message,socketMsg.getType());
+        if(socketMsg.getType().equals(SocketMsgEnum.CompileReq.getType())) {
+            log.info("收到客服端sessionId为{}发来消息{}，消息类型为{}",
+                    DigestUtils.md5Hex(session.getId()),"题目内容已省略...",socketMsg.getType());
+        } else {
+            log.info("收到客服端sessionId为{}发来消息{}，消息类型为{}",
+                    DigestUtils.md5Hex(session.getId()),message,socketMsg.getType());
+        }
         SocketMsg socketRes=null;
         if (socketMsg.getType().equals(SocketMsgEnum.InitReq.getType())) {
             socketRes = new SocketMsg(SocketMsgEnum.InitRes.getType());

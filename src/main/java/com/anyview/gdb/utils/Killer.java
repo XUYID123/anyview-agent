@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.*;
 import java.nio.CharBuffer;
 
-@Slf4j
+@Slf4j(topic = "Killer")
 public class Killer extends Thread {
     private final String target;
     private String pid;
@@ -50,6 +50,7 @@ public class Killer extends Thread {
         }
 
         if(s.toString().trim().isEmpty()) {
+            log.info("成功杀死进程");
             return true;
         } else {
             pid = s.toString();
@@ -70,11 +71,10 @@ public class Killer extends Thread {
             int endCycleTime = 3;
 
 
-            log.info("准备杀死进程{}",pid);
+            log.info("Killer[{}]准备杀死进程",getName());
             while (!isKilled() && cycleTime < endCycleTime){
                 out.write("kill -9 " + pid + "\n");
                 log.info("kill -9 {}", pid);
-                log.info("成功杀死pid为{}的进程", pid);
                 out.flush();
                 cycleTime++;
                 Thread.sleep(300);
@@ -83,7 +83,7 @@ public class Killer extends Thread {
             if (cycleTime == endCycleTime)  {
                 log.info("超出杀死进程次数，放弃杀死进程");
             } else  {
-                log.info("成功结束进程{}", this.getName());
+                log.info("成功结束线程[{}]", this.getName());
             }
             process.destroy();
             out.close();

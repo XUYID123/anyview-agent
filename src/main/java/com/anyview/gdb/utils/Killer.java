@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.*;
 import java.nio.CharBuffer;
 
-@Slf4j
+@Slf4j(topic = "Killer")
 public class Killer extends Thread {
     private final String target;
     private String pid;
@@ -13,7 +13,8 @@ public class Killer extends Thread {
     private BufferedWriter out;
 
     public Killer(String target) {
-        this.target = target; //目录
+        //目录
+        this.target = target;
     }
 
     private boolean isKilled(){
@@ -48,8 +49,9 @@ public class Killer extends Thread {
             e.printStackTrace();
         }
 
-        if(s.toString().trim().equals("")) return true;
-        else {
+        if(s.toString().trim().isEmpty()) {
+            return true;
+        } else {
             pid = s.toString();
             return false;
         }
@@ -60,19 +62,31 @@ public class Killer extends Thread {
         try {
             ProcessBuilder processBuilder = new ProcessBuilder("/bin/bash");
             Process process = processBuilder.start();
+
             out = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
             in = new BufferedReader(new InputStreamReader(process.getInputStream()));
 
-            while (!isKilled()){
+            int cycleTime = 0;
+            int endCycleTime = 3;
+
+
+            log.info("Killer线程[{}]准备杀死进程",getName());
+            while (!isKilled() && cycleTime < endCycleTime){
                 out.write("kill -9 " + pid + "\n");
                 log.info("kill -9 {}", pid);
                 out.flush();
+                cycleTime++;
                 Thread.sleep(300);
+            }
+
+            if (cycleTime == endCycleTime)  {
+                log.info("超出杀死进程次数：2，放弃杀死进程");
+            } else  {
+                log.info("成功结束Killer线程[{}]", this.getName());
             }
             process.destroy();
             out.close();
             in.close();
-
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
         }

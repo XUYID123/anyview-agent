@@ -60,11 +60,15 @@ public class WebsocketEndpoint  {
     @OnClose
     public void onClose(Session session) {
         String sessionId = DigestUtils.md5Hex(session.getId());
-        if(SESSION_ID_STUDENT_ID_MAP.containsKey(sessionId)) {
-            SESSION_ID_STUDENT_ID_MAP.remove(sessionId);
+        Integer studentId;
+        if((studentId = SESSION_ID_STUDENT_ID_MAP.remove(sessionId)) != null) {
+            if (STUDENT_ID_SESSION_MAP.remove(studentId) != null) {
+                log.warn("没有找到对应studentId为[{}]对应的session,删除entry失败", studentId);
+            }
             log.info("sessionId为{}的连接关闭！当前在线人数为{}",sessionId, ONLINE_COUNT.decrementAndGet());
+        } else {
+            log.warn("没有找到对应sessionId为[{}]对应的session,删除entry失败", sessionId);
         }
-        log.warn("没有找到对应sessionId为{}的session,删除session失败", sessionId);
         callback(session);
         log.info("当前个容器数据[CODE_CONTROLLER_GROUP]:{},[SESSION_ID_STUDENT_ID_MAP]:{},[STUDENT_ID_SESSION_MAP]:{}",
                     CODE_CONTROLLER_GROUP.size(), SESSION_ID_STUDENT_ID_MAP.size(), STUDENT_ID_SESSION_MAP.size());

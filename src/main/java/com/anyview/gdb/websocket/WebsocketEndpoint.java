@@ -46,12 +46,14 @@ public class WebsocketEndpoint  {
      */
     @OnOpen
     public void onOpen(Session session)  {
+        logContainer();
+
         String sessionId =  DigestUtils.md5Hex(session.getId());
         Integer count= ONLINE_COUNT.incrementAndGet();
         log.info("有新连接加入！sessionId为{},当前在线人数为{}",sessionId ,count);
         CODE_CONTROLLER_GROUP.put(sessionId, new CodeController(sessionId));
-        log.info("当前个容器数据[CODE_CONTROLLER_GROUP]:{},[SESSION_ID_STUDENT_ID_MAP]:{},[STUDENT_ID_SESSION_MAP]:{}",
-                CODE_CONTROLLER_GROUP.size(), SESSION_ID_STUDENT_ID_MAP.size(), STUDENT_ID_SESSION_MAP.size());
+
+        logContainer();
     }
 
     /**
@@ -59,19 +61,9 @@ public class WebsocketEndpoint  {
      */
     @OnClose
     public void onClose(Session session) {
-        String sessionId = DigestUtils.md5Hex(session.getId());
-        Integer studentId;
-        if((studentId = SESSION_ID_STUDENT_ID_MAP.remove(sessionId)) != null) {
-            if (STUDENT_ID_SESSION_MAP.remove(studentId) == null) {
-                log.warn("没有找到对应studentId为[{}]对应的session,删除entry失败", studentId);
-            }
-            log.info("sessionId为{}的连接关闭！当前在线人数为{}",sessionId, ONLINE_COUNT.decrementAndGet());
-        } else {
-            log.warn("没有找到对应sessionId为[{}]对应的session,删除entry失败", sessionId);
-        }
+        logContainer();
         callback(session);
-        log.info("当前个容器数据[CODE_CONTROLLER_GROUP]:{},[SESSION_ID_STUDENT_ID_MAP]:{},[STUDENT_ID_SESSION_MAP]:{}",
-                    CODE_CONTROLLER_GROUP.size(), SESSION_ID_STUDENT_ID_MAP.size(), STUDENT_ID_SESSION_MAP.size());
+        logContainer();
     }
     /**
      * 出现错误
@@ -80,16 +72,25 @@ public class WebsocketEndpoint  {
      */
     @OnError
     public void onError(Session session, Throwable error) throws IOException {
+        logContainer();
+
+        log.warn("sessionId:{}出现异常,即将作清除session处理",session.getId());
         String sessionId=DigestUtils.md5Hex(session.getId());
         if(SESSION_ID_STUDENT_ID_MAP.containsKey(sessionId)) {
             SESSION_ID_STUDENT_ID_MAP.remove(sessionId);
             //在线数减1
             log.warn("sessionId为{}的连接出现错误！当前在线人数为{}",sessionId, ONLINE_COUNT.decrementAndGet());
+        } else {
+            log.warn("未能找到[SESSION_ID_STUDENT_ID_MAP]key为{}的sessionId", sessionId);
         }
         session.close();
-        log.warn("未能找到[SESSION_ID_STUDENT_ID_MAP]key为{}的sessionId", sessionId);
         log.warn(error.getMessage());
-        log.info("当前个容器数据[CODE_CONTROLLER_GROUP]:{},[SESSION_ID_STUDENT_ID_MAP]:{},[STUDENT_ID_SESSION_MAP]:{}",
+        logContainer();
+    }
+
+    public void logContainer() {
+        //todo 改成切面方法
+        log.info("当前容器数据[CODE_CONTROLLER_GROUP]:{},[SESSION_ID_STUDENT_ID_MAP]:{},[STUDENT_ID_SESSION_MAP]:{}",
                 CODE_CONTROLLER_GROUP.size(), SESSION_ID_STUDENT_ID_MAP.size(), STUDENT_ID_SESSION_MAP.size());
     }
     /**
@@ -260,8 +261,9 @@ public class WebsocketEndpoint  {
 
     private void callback(Session session) {
         //删除目录
-        log.info("session id:[{}]正在删除目录",session.getId());
         String sessionId = DigestUtils.md5Hex(session.getId());
+        log.info("session id:[{}]正在删除对应数据，并即将关闭session",sessionId);
+        log.info("session id:[{}]正在删除目录",sessionId);
         //文件夹形式存储一道题目的所有文件
         String path = "/var/my_anyview1/linux_any/" + sessionId;
         File filePath = new File(path);
@@ -277,13 +279,16 @@ public class WebsocketEndpoint  {
             log.info("在[SESSION_ID_STUDENT_ID_MAP]找到key为:[{}]的sessionId",sessionId);
             Integer studentId = SESSION_ID_STUDENT_ID_MAP.get(sessionId);
             STUDENT_ID_SESSION_MAP.remove(studentId);
+            log.info("将[STUDENT_ID_SESSION_MAP]中studentId为[{}]的结点删除",studentId);
             studentService.updateLoginState((long) studentId);
             SESSION_ID_STUDENT_ID_MAP.remove(sessionId);
+            log.info("将[SESSION_ID_STUDENT_ID_MAP]中sessionId为[{}]的结点删除",sessionId);
         } else {
             log.warn("在[SESSION_ID_STUDENT_ID_MAP]没有找到key为:[{}]的sessionId",sessionId);
         }
         CODE_CONTROLLER_GROUP.remove(sessionId);
-        log.info("session id:[{}]删除数据完毕",session.getId());
+        log.info("将[CODE_CONTROLLER_GROUP]中sessionId为[{}]的结点删除",sessionId);
+        log.info("session id:[{}]删除相关数据完毕",sessionId);
     }
 
     private void destroySameStuChannel(Integer studentId) throws IOException {
@@ -295,8 +300,9 @@ public class WebsocketEndpoint  {
             STUDENT_ID_SESSION_MAP.remove(studentId);
             session.close();
             log.info("关闭session，session对应属性:id：{}; sid:{}",id,studentId);
+            log.info("清理studentId为{}的原数据完毕",studentId);
         } else {
-            log.warn("在[STUDENT_ID_SESSION_MAP]没有找到key为:{}的studentId",studentId);
+            log.info("在[STUDENT_ID_SESSION_MAP]没有找到key为:{}的studentId，无需清理",studentId);
         }
     }
     private void doNothing() {

@@ -16,4 +16,4 @@ spring:
 logging:
   file:
     name: gdb.log
-    max-size: 10MB
+    max-size: 1024MB

@@ -9,16 +9,18 @@ import com.anyview.gdb.service.StudentService;
 import com.anyview.gdb.utils.FileDelete;
 import com.anyview.gdb.utils.Killer;
 import com.anyview.gdb.utils.SpringUtil;
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PreDestroy;
 import javax.websocket.*;
 import javax.websocket.server.ServerEndpoint;
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -35,11 +37,22 @@ public class WebsocketEndpoint  {
     /** 存放所有客户端对应的codeController */
     private static final Map<String, CodeController> CODE_CONTROLLER_GROUP = new ConcurrentHashMap<>();
 
+    private static final ThreadFactory namedThreadFactory = new ThreadFactoryBuilder()
+            .setNameFormat("killer-queue-thread-%d").build();
+    private static final ExecutorService THREAD_POOL =
+            new ThreadPoolExecutor(10, 30, 10, TimeUnit.SECONDS,
+                    new LinkedBlockingDeque<>(), namedThreadFactory);
+
     public static final Map<String, Integer> SESSION_ID_STUDENT_ID_MAP = new ConcurrentHashMap<>();
 
     public static final Map<Integer, Session> STUDENT_ID_SESSION_MAP = new ConcurrentHashMap<>();
 
     private final StudentService studentService = (StudentService) SpringUtil.getBean("studentServiceImpl");
+
+    @PreDestroy
+    private void closePool() {
+        THREAD_POOL.shutdown();
+    }
 
     /**
      * 连接建立成功调用的方法
@@ -52,8 +65,6 @@ public class WebsocketEndpoint  {
         Integer count= ONLINE_COUNT.incrementAndGet();
         log.info("有新连接加入！sessionId为{},当前在线人数为{}",sessionId ,count);
         CODE_CONTROLLER_GROUP.put(sessionId, new CodeController(sessionId));
-
-        logContainer();
     }
 
     /**
@@ -63,6 +74,7 @@ public class WebsocketEndpoint  {
     public void onClose(Session session) {
         logContainer();
         callback(session);
+        log.info("连接完成退出,当前连接数{}",ONLINE_COUNT.decrementAndGet());
         logContainer();
     }
     /**
@@ -83,6 +95,7 @@ public class WebsocketEndpoint  {
         } else {
             log.warn("未能找到[SESSION_ID_STUDENT_ID_MAP]key为{}的sessionId", sessionId);
         }
+        CODE_CONTROLLER_GROUP.remove(sessionId);
         session.close();
         log.warn(error.getMessage());
         logContainer();
@@ -129,6 +142,7 @@ public class WebsocketEndpoint  {
             studentService.setLogin(sid);
             socketRes.setTimestamp(socketMsg.getTimestamp());
             sendMessage(JSON.toJSONString(socketRes),session);
+            logContainer();
         }
         else if (socketMsg.getType().equals(SocketMsgEnum.DebugReq.getType())) { //调试
             DebugFormat debugFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), DebugFormat.class);
@@ -271,9 +285,8 @@ public class WebsocketEndpoint  {
             FileDelete.removeDir(filePath);
             log.info("session id:[{}]删除目录完毕",session.getId());
         }
-        //todo 修改为线程池
         Thread killer = new Killer(sessionId);
-        killer.start();
+        THREAD_POOL.submit(killer);
 
         if (SESSION_ID_STUDENT_ID_MAP.containsKey(sessionId)) {
             log.info("在[SESSION_ID_STUDENT_ID_MAP]找到key为:[{}]的sessionId",sessionId);
@@ -294,16 +307,17 @@ public class WebsocketEndpoint  {
     private void destroySameStuChannel(Integer studentId) throws IOException {
         if (STUDENT_ID_SESSION_MAP.containsKey(studentId)) {
             log.info("在[STUDENT_ID_SESSION_MAP]找到key为:{}的studentId",studentId);
-            Session session = STUDENT_ID_SESSION_MAP.get(studentId);
-            String id = DigestUtils.md5Hex(session.getId());
-            SESSION_ID_STUDENT_ID_MAP.remove(id);
-            STUDENT_ID_SESSION_MAP.remove(studentId);
+            Session session = STUDENT_ID_SESSION_MAP.remove(studentId);
+            String sessionId = DigestUtils.md5Hex(session.getId());
+            CODE_CONTROLLER_GROUP.remove(sessionId);
+            SESSION_ID_STUDENT_ID_MAP.remove(sessionId);
             session.close();
-            log.info("关闭session，session对应属性:id：{}; sid:{}",id,studentId);
+            log.info("关闭session，session对应属性:id：{}; sid:{}",sessionId,studentId);
             log.info("清理studentId为{}的原数据完毕",studentId);
         } else {
             log.info("在[STUDENT_ID_SESSION_MAP]没有找到key为:{}的studentId，无需清理",studentId);
         }
+        logContainer();
     }
     private void doNothing() {
         log.info("心跳检测");

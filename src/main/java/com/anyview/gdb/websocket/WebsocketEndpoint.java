@@ -65,8 +65,6 @@ public class WebsocketEndpoint  {
         Integer count= ONLINE_COUNT.incrementAndGet();
         log.info("有新连接加入！sessionId为{},当前在线人数为{}",sessionId ,count);
         CODE_CONTROLLER_GROUP.put(sessionId, new CodeController(sessionId));
-
-        logContainer();
     }
 
     /**
@@ -144,6 +142,7 @@ public class WebsocketEndpoint  {
             studentService.setLogin(sid);
             socketRes.setTimestamp(socketMsg.getTimestamp());
             sendMessage(JSON.toJSONString(socketRes),session);
+            logContainer();
         }
         else if (socketMsg.getType().equals(SocketMsgEnum.DebugReq.getType())) { //调试
             DebugFormat debugFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), DebugFormat.class);
@@ -318,6 +317,7 @@ public class WebsocketEndpoint  {
         } else {
             log.info("在[STUDENT_ID_SESSION_MAP]没有找到key为:{}的studentId，无需清理",studentId);
         }
+        logContainer();
     }
     private void doNothing() {
         log.info("心跳检测");

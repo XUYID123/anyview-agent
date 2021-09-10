@@ -76,6 +76,7 @@ public class WebsocketEndpoint  {
         callback(session);
         log.info("连接完成退出,当前连接数{}",ONLINE_COUNT.decrementAndGet());
         logContainer();
+        log.info(STUDENT_ID_SESSION_MAP.keySet().toString());
     }
     /**
      * 出现错误

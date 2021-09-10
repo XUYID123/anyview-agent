@@ -10,16 +10,16 @@ import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 
 @Configuration
-public class WebsocketConfiguration  implements ServletContextInitializer {
+public class WebsocketConfiguration  /**implements ServletContextInitializer **/{
     @Bean
     public ServerEndpointExporter serverEndpointExporter(){
         return  new ServerEndpointExporter();
     }
 
-    @Override
-    public void onStartup(ServletContext servletContext) throws ServletException {
-        servletContext.addListener(WebAppRootListener.class);
-        servletContext.setInitParameter("org.apache.tomcat.websocket.textBufferSize","52428800");
-        servletContext.setInitParameter("org.apache.tomcat.websocket.binaryBufferSize","52428800");
-    }
+//    @Override
+//    public void onStartup(ServletContext servletContext) throws ServletException {
+//        servletContext.addListener(WebAppRootListener.class);
+//        servletContext.setInitParameter("org.apache.tomcat.websocket.textBufferSize","5242880");
+//        servletContext.setInitParameter("org.apache.tomcat.websocket.binaryBufferSize","52428800");
+//    }
 }

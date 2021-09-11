@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @Author hwy
@@ -35,19 +36,18 @@ public class SchemeController {
     @GetMapping("/list")
     public ResultDto<List<Scheme>> getSchemeFromCourseId(@RequestParam("cIds")List<Long> cIds,
                                                          @RequestParam("courseId") Long courseId) {
-        List<CourseArrangeAndScheme> csList = courseArrangeAndSchemeService.findByCIds(cIds);
-        Set<Long> vIdSet = new HashSet<>();
-        for (CourseArrangeAndScheme cs : csList) {
-            vIdSet.add(cs.getSchemeId());
+        List<Long> vIdList = schemeService.getByCourseId(courseId).stream().map(Scheme::getId).collect(Collectors.toList());
+        for (Long cId : cIds) {
+            List<Long> listByCId = courseArrangeAndSchemeService.findByCId(cId).stream().map(CourseArrangeAndScheme::getSchemeId).collect(Collectors.toList());
+            //循环取交集
+            vIdList = vIdList.stream().filter(listByCId::contains).collect(Collectors.toList());
         }
-        List<Scheme> schemeList = schemeService.getByCourseId(courseId);
-        List<Scheme> result = new ArrayList<>();
-        for (Scheme scheme : schemeList) {
-            if (vIdSet.contains(scheme.getId())){
-                result.add(scheme);
-            }
+
+        List<Scheme> schemeList = new ArrayList<>();
+        for (Long vId : vIdList) {
+            schemeList.add(schemeService.simpleFind(vId));
         }
-        return ResultDto.buildSuccessData(result);
+        return ResultDto.buildSuccessData(schemeList);
     }
 
 }

@@ -51,8 +51,8 @@ public interface CourseArrangeAndSchemeService extends BaseService<Long, CourseA
 
     /**
      * 根据班级id获取
-     * @param cIds 班级id
+     * @param cId 班级id
      * @return
      */
-    List<CourseArrangeAndScheme> findByCIds(List<Long> cIds);
+    List<CourseArrangeAndScheme> findByCId(Long cId);
 }

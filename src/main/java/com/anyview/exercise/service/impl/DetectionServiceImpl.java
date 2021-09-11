@@ -39,6 +39,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 
 /**
  * @Author hwy
@@ -71,6 +72,8 @@ public class DetectionServiceImpl implements DetectionService {
     ManagerService managerService;
     @Autowired
     CourseArrangeDao courseArrangeDao;
+    @Autowired
+    private CourseArrangeAndSchemeDao courseArrangeAndSchemeDao;
     @Autowired
     DetectionSingleDao detectionSingleDao;
     @Autowired
@@ -823,22 +826,30 @@ public class DetectionServiceImpl implements DetectionService {
                 Map<String,Object> cIdMap = new HashMap<>();
                 cIdMap.put("classId", cId);
                 List<CourseArrange> caList = courseArrangeDao.findByParams(cIdMap);
+                List<Long> vIdList = courseArrangeAndSchemeDao.findByParams(cIdMap).stream().map(CourseArrangeAndScheme::getSchemeId).collect(Collectors.toList());
                 //获取每门课程下的所有作业表
                 for (CourseArrange ca : caList) {
                     List<Scheme> schemeList = schemeService.getByCourseId(ca.getCourseId());
                     //获取每个作业表下的所有题目
                     for (Scheme scheme : schemeList) {
-                        drDtoList = batchCheck(batch, cId, ca.getCourseId(), scheme.getId(), createId, date);
+                        if (vIdList.contains(scheme.getId())){
+                            drDtoList = batchCheck(batch, cId, ca.getCourseId(), scheme.getId(), createId, date);
+                        }
                     }
                 }
                 detectionBatchDao.isDetecting(batchCode);
             }else {
                 //作业表缺省时查询所有作业表
+                Map<String,Object> cIdMap = new HashMap<>();
+                cIdMap.put("classId", cId);
+                List<Long> vIdList = courseArrangeAndSchemeDao.findByParams(cIdMap).stream().map(CourseArrangeAndScheme::getSchemeId).collect(Collectors.toList());
                 if (vId == null){
                     List<Scheme> schemeList = schemeService.getByCourseId(courseId);
                     //获取每个作业表下的所有题目
                     for (Scheme scheme : schemeList) {
-                        drDtoList = batchCheck(batch, cId, courseId, scheme.getId(), createId, date);
+                        if (vIdList.contains(scheme.getId())){
+                            drDtoList = batchCheck(batch, cId, courseId, scheme.getId(), createId, date);
+                        }
                     }
                     detectionBatchDao.isDetecting(batchCode);
                 }else {

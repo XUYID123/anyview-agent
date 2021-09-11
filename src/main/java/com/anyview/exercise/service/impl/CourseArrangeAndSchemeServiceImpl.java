@@ -156,9 +156,9 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
     }
 
     @Override
-    public List<CourseArrangeAndScheme> findByCIds(List<Long> cIds) {
+    public List<CourseArrangeAndScheme> findByCId(Long cId) {
         Map<String,Object> map = new HashMap<>();
-        map.put("classIds", cIds);
+        map.put("classId", cId);
         return courseArrangeAndSchemeDao.findByParams(map);
     }
 }

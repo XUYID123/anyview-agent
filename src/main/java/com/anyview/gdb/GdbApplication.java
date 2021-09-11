@@ -1,6 +1,7 @@
 package com.anyview.gdb;
 
 
+import com.anyview.gdb.utils.ReleaseSource;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
@@ -17,6 +18,8 @@ public class GdbApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(GdbApplication.class, args);
+        ReleaseSource.releaseDx();
+        ReleaseSource.releaseCodeService();
     }
 }
 

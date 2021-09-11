@@ -1,4 +1,4 @@
-package com.anyview.gdb.util;
+package com.anyview.gdb.utils;
 
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.UserInfo;

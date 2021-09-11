@@ -1,4 +1,4 @@
-package com.anyview.gdb.util;
+package com.anyview.gdb.utils;
 
 import com.anyview.gdb.dto.dataProcessing.Data;
 

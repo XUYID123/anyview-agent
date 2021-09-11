@@ -11,7 +11,7 @@ import com.anyview.gdb.dto.dataProcessing.Data;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.XMLUtil;
-import com.anyview.gdb.utils.mapUtil;
+import com.anyview.gdb.utils.MapUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -173,7 +173,7 @@ public class DebugController {
             cmpResult = codeServiceHttp.compile(compileFormat, question.getContent(),userId);
         }
 
-        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
+        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
         exercise.setExerciseStatus(1);
         if (cmpResult.contains("编译中断")) {
             dtoMap.put("result", "编译中断!<br>");
@@ -223,7 +223,7 @@ public class DebugController {
         Data data = codeServiceHttp.runGroup(runFormat,userId);
 
 
-        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
+        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
         dtoMap.put("passed", passed);
         if(passed)
@@ -399,7 +399,7 @@ public class DebugController {
         if (data.getStatus().contains("Run")) {
             boolean endedExam = debugService.isEndedExam(exercise);
             debugService.saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
-            dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
+            dtoMap = MapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
             boolean passed = exercise.getFirstPastCode() != null;
             dtoMap.put("passed", passed);
             return ResultDto.buildSuccessData(debugService.wrapData(false, dtoMap, data));

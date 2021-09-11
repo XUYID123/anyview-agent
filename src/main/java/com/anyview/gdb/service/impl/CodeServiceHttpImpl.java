@@ -7,10 +7,11 @@ import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.dto.dataProcessing.Data;
 import com.anyview.gdb.enums.SocketMsgEnum;
+import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.CodeServiceHttp;
 import com.anyview.gdb.utils.Gdb;
 import com.anyview.gdb.utils.Killer;
-import com.anyview.gdb.utils.XmlUtil;
+import com.anyview.gdb.utils.XMLUtil;
 import org.dom4j.DocumentException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -82,7 +83,7 @@ public class CodeServiceHttpImpl implements CodeServiceHttp {
         }
 
         try {
-            files = XmlUtil.getFiles(econtent);
+            files = XMLUtil.getFiles(econtent);
             System.out.println(files.keySet());
             for (String fileName : files.keySet()) {
                 if (fileName.endsWith(".o")) {

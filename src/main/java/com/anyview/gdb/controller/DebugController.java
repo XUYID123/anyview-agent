@@ -10,8 +10,8 @@ import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.Data;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.utils.GdbApplicationHelper;
-import com.anyview.gdb.utils.XmlUtil;
-import com.anyview.gdb.utils.MapUtil;
+import com.anyview.gdb.utils.XMLUtil;
+import com.anyview.gdb.utils.mapUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -173,7 +173,7 @@ public class DebugController {
             cmpResult = codeServiceHttp.compile(compileFormat, question.getContent(),userId);
         }
 
-        Map<String, Object> dtoMap = MapUtil.setFieldValueToMap(exercise, "cmprightcount", "cmperrorcount");
+        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
         exercise.setExerciseStatus(1);
         if (cmpResult.contains("编译中断")) {
             dtoMap.put("result", "编译中断!<br>");
@@ -187,8 +187,8 @@ public class DebugController {
                     exercise.setCmpErrorCount(exercise.getCmpErrorCount() + 1);
                 }
             }
-            XmlUtil xmlUtil=new XmlUtil();
-            String xml = xmlUtil.codeToXml(answerCode);
+            XMLUtil xmlUtil=new XMLUtil();
+            String xml = xmlUtil.stringToXML_String(answerCode);
             exercise.setContent(xml);
             log.info("----------------------------------------------------");
             exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
@@ -223,7 +223,7 @@ public class DebugController {
         Data data = codeServiceHttp.runGroup(runFormat,userId);
 
 
-        Map<String, Object> dtoMap = MapUtil.setFieldValueToMap(exercise, "runerrcount", "runrightcount");
+        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
         dtoMap.put("passed", passed);
         if(passed)
@@ -301,8 +301,8 @@ public class DebugController {
     @PostMapping("/saveStudentCode")
     public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
         Exercise exercise = exerciseService.getExercise(eID);
-        XmlUtil xmlUtil=new XmlUtil();
-        exercise.setContent(xmlUtil.codeToXml(studentCode));
+        XMLUtil xmlUtil=new XMLUtil();
+        exercise.setContent(xmlUtil.stringToXML_String(studentCode));
         if (exerciseService.updateExercise(exercise) == 1) {
             return ResultDto.buildSuccessMessage("保存成功");
         } else {
@@ -354,7 +354,7 @@ public class DebugController {
         String code = type == 0 ? exercise.getFirstPastCode() : exercise.getLastPastCode();
         if (code != null) {
             try {
-                code = XmlUtil.exerciseContent(code);
+                code = XMLUtil.exerciseContent(code);
             } catch (DocumentException e) {
                 e.printStackTrace();
             }
@@ -399,7 +399,7 @@ public class DebugController {
         if (data.getStatus().contains("Run")) {
             boolean endedExam = debugService.isEndedExam(exercise);
             debugService.saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
-            dtoMap = MapUtil.setFieldValueToMap(exercise, "runerrcount", "runrightcount");
+            dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
             boolean passed = exercise.getFirstPastCode() != null;
             dtoMap.put("passed", passed);
             return ResultDto.buildSuccessData(debugService.wrapData(false, dtoMap, data));

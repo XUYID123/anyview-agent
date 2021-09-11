@@ -1,6 +1,6 @@
 package com.anyview.gdb.interceptor;
 
-import com.anyview.gdb.utils.GdbApplicationHelper;
+import com.anyview.gdb.util.GdbApplicationHelper;
 import com.anyview.utils.JwtUtil;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;

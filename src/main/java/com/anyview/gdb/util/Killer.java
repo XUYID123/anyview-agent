@@ -1,4 +1,4 @@
-package com.anyview.gdb.utils;
+package com.anyview.gdb.util;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import lombok.extern.slf4j.Slf4j;

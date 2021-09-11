@@ -8,9 +8,9 @@ import com.anyview.entity.VisualRelationship;
 import com.anyview.entity.VisualType;
 import com.anyview.gdb.enums.SocketMsgEnum;
 import com.anyview.gdb.service.CodeService;
-import com.anyview.gdb.utils.Gdb;
-import com.anyview.gdb.utils.Killer;
-import com.anyview.gdb.utils.XmlUtil;
+import com.anyview.gdb.util.Gdb;
+import com.anyview.gdb.util.Killer;
+import com.anyview.gdb.util.XmlUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 

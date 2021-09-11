@@ -1,4 +1,4 @@
-package com.anyview.gdb.utils;
+package com.anyview.gdb.util;
 
 import com.anyview.gdb.dto.QuestionRes;
 import org.dom4j.Document;

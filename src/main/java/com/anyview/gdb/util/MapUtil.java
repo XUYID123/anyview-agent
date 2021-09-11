@@ -1,8 +1,7 @@
-package com.anyview.gdb.utils;
+package com.anyview.gdb.util;
 
 import lombok.extern.slf4j.Slf4j;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.HashMap;

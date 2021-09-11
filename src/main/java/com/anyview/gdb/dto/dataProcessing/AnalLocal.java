@@ -3,7 +3,7 @@ package com.anyview.gdb.dto.dataProcessing;
 import com.alibaba.fastjson.JSON;
 import com.anyview.entity.VisualRelationship;
 import com.anyview.entity.VisualType;
-import com.anyview.gdb.utils.GdbReader;
+import com.anyview.gdb.util.GdbReader;
 
 import java.io.*;
 import java.util.*;

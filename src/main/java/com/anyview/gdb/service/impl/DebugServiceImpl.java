@@ -2,12 +2,13 @@ package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.entity.Exercise;
+import com.anyview.gdb.controller.DebugController;
 import com.anyview.gdb.dto.ChangeBpOrWpFormat;
 import com.anyview.gdb.dto.dataProcessing.Data;
-import com.anyview.gdb.service.CodeServiceHttp;
 import com.anyview.gdb.service.DebugService;
 import com.anyview.gdb.service.ExerciseService;
-import org.checkerframework.checker.units.qual.A;
+import com.anyview.gdb.utils.GdbApplicationHelper;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,8 +19,6 @@ import java.util.*;
 @Transactional
 public class DebugServiceImpl implements DebugService {
 
-    @Autowired
-    private CodeServiceHttp codeServiceHttp;
 
     @Autowired
     private ExerciseService exerciseService;
@@ -29,9 +28,11 @@ public class DebugServiceImpl implements DebugService {
         Map<String, String> errorOrder = new HashMap<>();
         if (exercise.getErrorOrder() != null)
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
-
-        codeServiceHttp.setRandom(randomSeed, errorOrder);
+        DebugController.SID_CODESERVICE_WITH_CACHE.
+                get(DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString()))
+                .getCodeService().setRandom(randomSeed,errorOrder);
     }
+
 
     public void setRandom(Data data, Exercise exercise) {
         long randomSeed = data.getRandomSeed();

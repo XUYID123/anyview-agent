@@ -12,7 +12,7 @@ import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.utils.SpringUtil;
 import com.anyview.gdb.utils.XMLUtil;
-import com.anyview.gdb.utils.mapUtil;
+import com.anyview.gdb.utils.MapUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -95,7 +95,7 @@ public class CodeController {
             cmpResult = codeService.compile(compileFormat, question.getContent());
         }
 
-        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
+        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
         //设置当前题目的状态，有编译失败，有编译成功，有通过题目三种状态，具体分别是什么忘记了。
         exercise.setExerciseStatus(1);
         if (cmpResult.contains("编译中断")) {
@@ -193,7 +193,7 @@ public class CodeController {
 
         Data data = codeService.runGroup(runFormat);
 
-        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
+        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
 
         //是否通过题目的状态
@@ -310,7 +310,7 @@ public class CodeController {
         if (data.getStatus().contains("Run")) {
             boolean endedExam = isEndedExam(exercise);
             saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
-            dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
+            dtoMap = MapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
             boolean passed = exercise.getFirstPastCode() != null;
             dtoMap.put("passed", passed);
             socketMsg.setContent(wrapData(false, dtoMap, data));
@@ -565,13 +565,6 @@ public class CodeController {
         Exercise exercise = exerciseService.getExercise(eID);
         if (exercise.getBreakpoints() != null)
             socketMsg.setContent(JSON.parseArray(exercise.getBreakpoints()));
-        return socketMsg;
-    }
-
-    public SocketMsg getWatchpoints(Integer eID) {
-        SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.GetWatchpointsRes.getType());
-        Exercise exercise = exerciseService.getExercise(eID);
-        socketMsg.setContent(JSON.parseObject(exercise.getWatchpoints()));
         return socketMsg;
     }
 

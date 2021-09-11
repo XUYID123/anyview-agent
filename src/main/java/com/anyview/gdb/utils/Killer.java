@@ -1,21 +1,33 @@
 package com.anyview.gdb.utils;
 
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.nio.CharBuffer;
+import java.util.concurrent.*;
 
+/**
+ * @Maintainer lrd
+ */
 @Slf4j(topic = "Killer")
-public class Killer extends Thread {
+public class Killer implements Runnable {
+    /** 目录  */
     private final String target;
     private String pid;
     private BufferedReader in;
     private BufferedWriter out;
 
     public Killer(String target) {
-        //目录
         this.target = target;
     }
+
+    private static final ThreadFactory NAMED_THREAD_FACTORY = new ThreadFactoryBuilder()
+            .setNameFormat("killer-queue-thread-%d").build();
+    /** killer线程池 */
+    public static final ExecutorService KILLER_THREAD_POOL
+        = new ThreadPoolExecutor(10, Integer.MAX_VALUE, 10,
+            TimeUnit.SECONDS, new LinkedBlockingQueue<>(), NAMED_THREAD_FACTORY);
 
     private boolean isKilled(){
         StringBuilder s = new StringBuilder();
@@ -70,7 +82,7 @@ public class Killer extends Thread {
             int endCycleTime = 3;
 
 
-            log.info("Killer线程[{}]准备杀死进程",getName());
+            log.info("Killer线程准备杀死进程");
             while (!isKilled() && cycleTime < endCycleTime){
                 out.write("kill -9 " + pid + "\n");
                 log.info("kill -9 {}", pid);
@@ -82,7 +94,7 @@ public class Killer extends Thread {
             if (cycleTime == endCycleTime)  {
                 log.info("超出杀死进程次数：2，放弃杀死进程");
             } else  {
-                log.info("成功结束Killer线程[{}]", this.getName());
+                log.info("成功结束killer");
             }
             process.destroy();
             out.close();

@@ -1,12 +1,14 @@
 package com.anyview.gdb.utils;
 
+import lombok.extern.slf4j.Slf4j;
+
 import java.io.File;
 
 /**
  *  作用：通道关闭的时候删除整个文件目录
  *  author：permission
  */
-
+@Slf4j
 public class FileDelete {
     public static String dirToFile(String dirname){
         String filename=new String("");
@@ -21,10 +23,10 @@ public class FileDelete {
             if(file.isDirectory()){
                 removeDir(file);
             }else{
-                System.out.println(file+":"+file.delete());
+                log.info(file+":"+file.delete());
             }
         }
-        System.out.println(dir+":"+dir.delete());
+        log.info(dir+":"+dir.delete());
     }
 
 }

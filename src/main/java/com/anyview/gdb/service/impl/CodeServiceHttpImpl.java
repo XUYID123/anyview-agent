@@ -651,14 +651,7 @@ public class CodeServiceHttpImpl implements CodeServiceHttp {
     }
 
     private void kill(Long userId) {
-        Thread killer = new Killer(userId.toString());
-        //killer.setDaemon(true);
-        try {
-            killer.start();
-            killer.join();
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
+        new Killer(userId.toString()).run();
     }
 
     public void clearRandom() {

@@ -261,9 +261,7 @@ public class Gdb {
         if (writer != null) writer.close();
         if (p != null) p.destroy();
 
-        Thread killer = new Killer(ID);
-        killer.setDaemon(true);
-        killer.start();
+        Killer.KILLER_THREAD_POOL.submit(new Killer(ID));
         data.setEnd(true);
     }
 

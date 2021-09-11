@@ -9,12 +9,10 @@ import com.anyview.gdb.service.StudentService;
 import com.anyview.gdb.utils.FileDelete;
 import com.anyview.gdb.utils.Killer;
 import com.anyview.gdb.utils.SpringUtil;
-import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PreDestroy;
 import javax.websocket.*;
 import javax.websocket.server.ServerEndpoint;
 import java.io.File;
@@ -37,22 +35,11 @@ public class WebsocketEndpoint  {
     /** 存放所有客户端对应的codeController */
     private static final Map<String, CodeController> CODE_CONTROLLER_GROUP = new ConcurrentHashMap<>();
 
-    private static final ThreadFactory namedThreadFactory = new ThreadFactoryBuilder()
-            .setNameFormat("killer-queue-thread-%d").build();
-    private static final ExecutorService THREAD_POOL =
-            new ThreadPoolExecutor(10, 30, 10, TimeUnit.SECONDS,
-                    new LinkedBlockingDeque<>(), namedThreadFactory);
-
     public static final Map<String, Integer> SESSION_ID_STUDENT_ID_MAP = new ConcurrentHashMap<>();
 
     public static final Map<Integer, Session> STUDENT_ID_SESSION_MAP = new ConcurrentHashMap<>();
 
     private final StudentService studentService = (StudentService) SpringUtil.getBean("studentServiceImpl");
-
-    @PreDestroy
-    private void closePool() {
-        THREAD_POOL.shutdown();
-    }
 
     /**
      * 连接建立成功调用的方法
@@ -76,6 +63,7 @@ public class WebsocketEndpoint  {
         callback(session);
         log.info("连接完成退出,当前连接数{}",ONLINE_COUNT.decrementAndGet());
         logContainer();
+        log.info(STUDENT_ID_SESSION_MAP.keySet().toString());
     }
     /**
      * 出现错误
@@ -285,8 +273,7 @@ public class WebsocketEndpoint  {
             FileDelete.removeDir(filePath);
             log.info("session id:[{}]删除目录完毕",session.getId());
         }
-        Thread killer = new Killer(sessionId);
-        THREAD_POOL.submit(killer);
+        Killer.KILLER_THREAD_POOL.submit(new Killer(sessionId));
 
         if (SESSION_ID_STUDENT_ID_MAP.containsKey(sessionId)) {
             log.info("在[SESSION_ID_STUDENT_ID_MAP]找到key为:[{}]的sessionId",sessionId);

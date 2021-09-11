@@ -655,14 +655,7 @@ public class CodeServiceImpl implements CodeService {
     }
 
     private void kill() {
-        Thread killer = new Killer(ID);
-        //killer.setDaemon(true);
-        try {
-            killer.start();
-            killer.join();
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
+        new Killer(ID).run();
     }
 
     public void clearRandom() {

@@ -568,13 +568,6 @@ public class CodeController {
         return socketMsg;
     }
 
-    public SocketMsg getWatchpoints(Integer eID) {
-        SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.GetWatchpointsRes.getType());
-        Exercise exercise = exerciseService.getExercise(eID);
-        socketMsg.setContent(JSON.parseObject(exercise.getWatchpoints()));
-        return socketMsg;
-    }
-
     private Map<String, Object> wrapData(boolean debug, Map<String, Object> dtoMap, Data data) {
         dtoMap.put("end", data.isEnd());
         dtoMap.put("output", data.getOutput());

@@ -26,12 +26,35 @@ import java.util.Map;
  * @author jingshanccc
  * @description:
  * @create: 2019-03-21 22:21
+ *
+<?xml version="1.0" encoding="UTF-8"?>
+<problem>
+    <doc>
+    //题目描述subject
+    </doc>
+    <h-files>
+        <h-file ID="allinclude.h" filename="allinclude.h" size="2.2">
+        //h文件内容
+        </h-file>
+    </h-files>
+    <cpp-files>
+        <cpp-file ID="Stds.cpp" filename="Stds.cpp" size="0.7">
+        ...
+        </cpp-file>
+    </cpp-files>
+    <o-files>
+        <o-file ID="Dx.o" filename="Dx.o" size="89.6">
+        o文件的字节数组字符串
+        </o-file>
+    </o-files>
+</problem>
+
  */
-public class XMLUtil {
+public class XmlUtil {
     private org.w3c.dom.Document doc;
     private DocumentBuilder builder = null;
 
-    public XMLUtil() {
+    public XmlUtil() {
         // 初始化xml解析工厂
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         // 创建DocumentBuilder
@@ -52,18 +75,16 @@ public class XMLUtil {
         return document.asXML();
     }
 
-    public String stringToXML_String(String code) throws TransformerConfigurationException {
-        /**
-         *  @Author: permission
-         *  @Description: 将code代码转为xml格式，再转为string类型存放。说明: doc.createElement("元素名")、element.setAttribute("属性名","属性值")、element.setTextContent("标签间内容")；
-         *  @Date: 2019/9/6 23:32
-         *  @Param [code]
-         *  @Return: java.lang.String
-         */
-
+    /**
+     * 将code代码转为xml格式，再转为string类型存放。说明: doc.createElement("元素名")、
+     * element.setAttribute("属性名","属性值")、element.setTextContent("标签间内容")；
+     * @param code 代码
+     * @return  xml字符串
+     * @throws TransformerConfigurationException
+     */
+    public String codeToXml(String code) throws TransformerConfigurationException {
         org.w3c.dom.Element myOne = doc.createElement("econtent");
         myOne.setTextContent(code);
-        // System.out.println("xml code is :\n" + code);
         doc.appendChild(myOne);
         // 把doc内容输出到具体的xml文件或者转化为string
         TransformerFactory formerFactory = TransformerFactory.newInstance();
@@ -82,17 +103,26 @@ public class XMLUtil {
         return writer.toString();
     }
 
-    //解析作业题目
+    /**
+     * 解析作业题目
+     * @param fullName 题目全程
+     * @param xmlContent
+     * @return
+     * @throws DocumentException
+     */
     public static QuestionRes parseProblemXMLToString(String fullName, String xmlContent) throws DocumentException {
         Document document;
         if (StringUtils.isEmpty(xmlContent)) {
             return null;
-        } else document = DocumentHelper.parseText(xmlContent);
+        } else {
+            document = DocumentHelper.parseText(xmlContent);
+        }
 
         QuestionRes questionRes = new QuestionRes();
         questionRes.setQuestionFullName(fullName);
 
-        Element problem = document.getRootElement();//<problem>
+        //<problem>标签
+        Element problem = document.getRootElement();
         List<Element> problemElements = problem.elements();
         for (Element problemChild : problemElements) {
             String problemChildName = problemChild.getName();
@@ -104,8 +134,9 @@ public class XMLUtil {
                     List<Element> cppFiles = problemChild.elements();
                     for (Element file : cppFiles) {
                         String fileName = file.attributeValue("filename");
-                        if (fileName.equals("Stu.cpp"))
+                        if ("Stu.cpp".equals(fileName)) {
                             questionRes.setStuCode(file.getText().replace("Allinclude.h", "allinclude.h"));
+                        }
                     }
                     break;
 
@@ -122,11 +153,14 @@ public class XMLUtil {
         Document document;
         if (StringUtils.isEmpty(xmlContent)) {
             return null;
-        } else document = DocumentHelper.parseText(xmlContent);
+        } else {
+            document = DocumentHelper.parseText(xmlContent);
+        }
 
         Map<String, String> questionFiles = new HashMap<>();
 
-        Element problem = document.getRootElement();//<problem>
+        //<problem>
+        Element problem = document.getRootElement();
         List<Element> problemElements = problem.elements();
         for (Element problemChild : problemElements) {
             String problemChildName = problemChild.getName();
@@ -139,7 +173,9 @@ public class XMLUtil {
                     List<Element> cppFiles = problemChild.elements();
                     for (Element file : cppFiles) {
                         String fileName = file.attributeValue("filename");
-                        if (fileName.equals("Stu.cpp")) continue;
+                        if ("Stu.cpp".equals(fileName)) {
+                            continue;
+                        }
                         String content = file.getText();
                         if(!fileName.endsWith(".o")) {
                             String bom = "锘�";
@@ -157,18 +193,24 @@ public class XMLUtil {
                 default:
                     break;
             }
-
         }
 
         return questionFiles;
     }
 
-    //获取exercise表的内容 包含题目和学生答案，更多是获取学生作业的作用
+    /**
+     * 获取exercise表的内容 包含题目和学生答案，更多是获取学生作业的作用
+     * @param xmlContent xml字符串
+     * @return 获取根元素内容
+     * @throws DocumentException
+     */
     public static String exerciseContent(String xmlContent) throws DocumentException {
         Document document;
         if (StringUtils.isEmpty(xmlContent)) {
             return null;
-        } else document = DocumentHelper.parseText(xmlContent);
+        } else {
+            document = DocumentHelper.parseText(xmlContent);
+        }
         return document.getRootElement().getText();
     }
 
@@ -189,12 +231,11 @@ public class XMLUtil {
             doc = builder.parse(new java.io.ByteArrayInputStream(xml.getBytes()));
             // 递归解析Element
             element = doc.getDocumentElement();
-        } catch (SAXException e) {
-            e.printStackTrace();
-        } catch (IOException e) {
+        } catch (SAXException | IOException e) {
             e.printStackTrace();
         }
-        return parseElement(element);//这个类被重写了，原本的w3c库中就有一个这样的类了
+        //这个类被重写了，原本的w3c库中就有一个这样的类了
+        return parseElement(element);
     }
 
     public static String parseElement(org.w3c.dom.Element element) {

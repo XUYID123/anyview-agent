@@ -10,7 +10,7 @@ import com.anyview.gdb.enums.SocketMsgEnum;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.utils.Gdb;
 import com.anyview.gdb.utils.Killer;
-import com.anyview.gdb.utils.XMLUtil;
+import com.anyview.gdb.utils.XmlUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 
@@ -93,7 +93,7 @@ public class CodeServiceImpl implements CodeService {
         //下面这个循环相当于复制这道题目的所有文件到用户对应eid的文件夹里面去。
         try {
             //把econtent转化成一个个文件，包括tool.o，std.o等文件
-            files = XMLUtil.getFiles(econtent);
+            files = XmlUtil.getFiles(econtent);
             System.out.println(files.keySet());
             for (String fileName : files.keySet()) {
                 //找到所有以.o为结尾的文件，用gdb来编译，生成本道题目的Dx.exe文件

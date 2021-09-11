@@ -10,9 +10,9 @@ import com.anyview.entity.VisualType;
 import com.anyview.gdb.enums.SocketMsgEnum;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
-import com.anyview.gdb.utils.SpringUtil;
-import com.anyview.gdb.utils.XMLUtil;
-import com.anyview.gdb.utils.mapUtil;
+import com.anyview.gdb.config.ApplicationConfig;
+import com.anyview.gdb.utils.XmlUtil;
+import com.anyview.gdb.utils.MapUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -33,19 +33,19 @@ import java.util.*;
 public class CodeController {
     private final String ID;
 
-    private ExerciseService exerciseService = (ExerciseService) SpringUtil.getBean("exerciseServiceImpl");
+    private ExerciseService exerciseService = (ExerciseService) ApplicationConfig.getBean("exerciseServiceImpl");
 
-    private QuestionService questionService = (QuestionService) SpringUtil.getBean("questionServiceImpl");
+    private QuestionService questionService = (QuestionService) ApplicationConfig.getBean("questionServiceImpl");
 
-    private VisualRelationshipService visualRelationshipService = (VisualRelationshipService) SpringUtil.getBean("visualRelationshipServiceImpl");
+    private VisualRelationshipService visualRelationshipService = (VisualRelationshipService) ApplicationConfig.getBean("visualRelationshipServiceImpl");
 
-    private VisualTypeService visualTypeService = (VisualTypeService) SpringUtil.getBean("visualTypeServiceImpl");
+    private VisualTypeService visualTypeService = (VisualTypeService) ApplicationConfig.getBean("visualTypeServiceImpl");
 
     private CodeService codeService;//(CodeService) SpringUtil.getBean("codeServiceImpl");
 
-    private RedisTemplate redisTemplate = (RedisTemplate) SpringUtil.getBean("redisTemplate");
+    private RedisTemplate redisTemplate = (RedisTemplate) ApplicationConfig.getBean("redisTemplate");
 
-    private XMLUtil xmlUtil = new XMLUtil();
+    private XmlUtil xmlUtil = new XmlUtil();
 
     private List<VisualType> visualTypes;
 
@@ -95,7 +95,7 @@ public class CodeController {
             cmpResult = codeService.compile(compileFormat, question.getContent());
         }
 
-        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
+        Map<String, Object> dtoMap = MapUtil.setFieldValueToMap(exercise, "cmprightcount", "cmperrorcount");
         //设置当前题目的状态，有编译失败，有编译成功，有通过题目三种状态，具体分别是什么忘记了。
         exercise.setExerciseStatus(1);
         if (cmpResult.contains("编译中断")) {
@@ -112,8 +112,8 @@ public class CodeController {
                 }
             }
 
-            xmlUtil = new XMLUtil();
-            String xml = xmlUtil.stringToXML_String(answerCode);
+            xmlUtil = new XmlUtil();
+            String xml = xmlUtil.codeToXml(answerCode);
             //保存用户的答案
             exercise.setContent(xml);
             exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
@@ -193,7 +193,7 @@ public class CodeController {
 
         Data data = codeService.runGroup(runFormat);
 
-        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
+        Map<String, Object> dtoMap = MapUtil.setFieldValueToMap(exercise, "runerrcount", "runrightcount");
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
 
         //是否通过题目的状态
@@ -310,7 +310,7 @@ public class CodeController {
         if (data.getStatus().contains("Run")) {
             boolean endedExam = isEndedExam(exercise);
             saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
-            dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
+            dtoMap = MapUtil.setFieldValueToMap(exercise, "runerrcount", "runrightcount");
             boolean passed = exercise.getFirstPastCode() != null;
             dtoMap.put("passed", passed);
             socketMsg.setContent(wrapData(false, dtoMap, data));
@@ -457,9 +457,9 @@ public class CodeController {
 
 
     public SocketMsg saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
-        xmlUtil = new XMLUtil();
+        xmlUtil = new XmlUtil();
         Exercise exercise = exerciseService.getExercise(eID);
-        exercise.setContent(xmlUtil.stringToXML_String(studentCode));
+        exercise.setContent(xmlUtil.codeToXml(studentCode));
         SocketMsg socketRes;
         if (exerciseService.updateExercise(exercise) == 1) {
             socketRes = new SocketMsg(89, "保存成功");
@@ -488,7 +488,7 @@ public class CodeController {
         String code = type == 0 ? exercise.getFirstPastCode() : exercise.getLastPastCode();
         if (code != null) {
             try {
-                code = XMLUtil.exerciseContent(code);
+                code = XmlUtil.exerciseContent(code);
             } catch (DocumentException e) {
                 e.printStackTrace();
             }

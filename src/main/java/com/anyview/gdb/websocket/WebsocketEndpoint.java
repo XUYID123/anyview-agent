@@ -8,7 +8,7 @@ import com.anyview.gdb.enums.SocketMsgEnum;
 import com.anyview.gdb.service.StudentService;
 import com.anyview.gdb.utils.FileDelete;
 import com.anyview.gdb.utils.Killer;
-import com.anyview.gdb.utils.SpringUtil;
+import com.anyview.gdb.config.ApplicationConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.stereotype.Component;
@@ -39,7 +39,7 @@ public class WebsocketEndpoint  {
 
     public static final Map<Integer, Session> STUDENT_ID_SESSION_MAP = new ConcurrentHashMap<>();
 
-    private final StudentService studentService = (StudentService) SpringUtil.getBean("studentServiceImpl");
+    private final StudentService studentService = (StudentService) ApplicationConfig.getBean("studentServiceImpl");
 
     /**
      * 连接建立成功调用的方法

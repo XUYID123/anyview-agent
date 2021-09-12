@@ -100,6 +100,7 @@ public class DebugController {
     @PostMapping("/start")
     public ResultDto<?> start(DebugFormat debugFormat){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        SID_DX.put(sId,System.currentTimeMillis());
         log.info("http-gdb-[{}]：开始调试",sId);
         Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
         String wpStr = exercise.getWatchpoints();

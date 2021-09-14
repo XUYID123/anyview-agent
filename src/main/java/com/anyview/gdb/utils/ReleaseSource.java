@@ -21,9 +21,9 @@ public class ReleaseSource {
 
     private static final ScheduledExecutorService SCHEDULED_EXECUTOR_SERVICE = Executors.newScheduledThreadPool(2);
 
-    private static final Long CACHE_DX_TIMESTAMP = 10*60*1000L;
+    private static final Long CACHE_DX_TIMESTAMP = 15*60*1000L;
 
-    private static final Long CACHE_CODESERVICE_TIMESTAMP = 60*60*1000L;
+    private static final Long CACHE_CODESERVICE_TIMESTAMP = 120*60*1000L;
 
     public static void releaseDx(){
         SCHEDULED_EXECUTOR_SERVICE.scheduleAtFixedRate(()->{

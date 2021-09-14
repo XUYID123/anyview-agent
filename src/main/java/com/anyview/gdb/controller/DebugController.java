@@ -76,10 +76,8 @@ public class DebugController {
     public ResultDto<?> initDebug(Integer userId){
         String sId = DigestUtils.md5Hex(userId.toString());
         log.info("http-gdb-[{}]：初始化学生信息",sId);
-        if (!SID_CODESERVICE_WITH_CACHE.containsKey(sId)) {
-            //根据wb版本的gdb，id加密，避免线程被杀掉
-            SID_CODESERVICE_WITH_CACHE.put(sId,new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis()));
-        }
+        //根据wb版本的gdb，id加密，避免线程被杀掉
+        SID_CODESERVICE_WITH_CACHE.put(sId,new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis()));
         studentService.setLogin(userId);
         return ResultDto.buildSuccessMessage("初始化成功！");
     }

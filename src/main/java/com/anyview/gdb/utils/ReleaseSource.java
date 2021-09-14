@@ -33,7 +33,6 @@ public class ReleaseSource {
                     String sId = dx.getKey();
                     log.info("http-gdb-[{}]：用户在规定时间未进行调试相关操作，系统杀死dx进程",sId);
                     DebugController.SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().quitDebug();
-                    DebugController.SID_DX.remove(dx.getKey());
                 }
             }
             log.info("http-gdb：定时清除过期的Dx进程完毕");

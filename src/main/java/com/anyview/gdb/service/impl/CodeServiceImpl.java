@@ -1,6 +1,7 @@
 package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.gdb.controller.DebugController;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.dto.dataProcessing.Data;
@@ -467,6 +468,9 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     public Data quitDebug() {
+        if(DebugController.SID_DX.containsKey(ID)) {
+            DebugController.SID_DX.remove(ID);
+        }
         Data data = new Data();
         gdb.gdbReader.setInterrupted(true);
         try {

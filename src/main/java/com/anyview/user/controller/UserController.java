@@ -1,6 +1,7 @@
 package com.anyview.user.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.constants.RedisKeys;
 import com.anyview.dao.SystemModuleDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
@@ -214,12 +215,13 @@ public class UserController {
     private ResultDto<?> buildLoginSuccessDataByUser(User user) {
         // 开始构造数据
         Map<String, Object> data = new HashMap<>();
+        String token = JwtUtil.buildTokenByUser(user);
 
         // 侧边栏数据
         data.put("sidebarList", getSidebarListByUser(user));
 
         // token令牌
-        data.put("token", JwtUtil.buildTokenByUser(user));
+        data.put("token", token);
 
         // 姓名
         data.put("name", user.getName());
@@ -227,6 +229,7 @@ public class UserController {
         // 学生登录成功之后(即学生端)需要的数据
         if (user.isStudent()) {
             data.put("student", user);
+            RedisStrongUtil.hset(RedisKeys.STUDENT_LOGIN_TOKEN_HASH_KEY,RedisKeys.getRedisHashKey(user),token);
         }
 
         data.put("user", user);
@@ -269,6 +272,10 @@ public class UserController {
 
             // 如果直到token过期时, 用户没有再次进行登录(从redis中获取的Date没有发生变化), 那么就设置为下线
             if (Objects.equals(RedisUtil.getLastLoginTimeInRedis(user), user.getLastLoginTime())) {
+                //如果是学生，需要清除redis的缓存
+                if(user.isStudent()) {
+                    RedisStrongUtil.hdel(RedisKeys.STUDENT_LOGIN_TOKEN_HASH_KEY,RedisKeys.getRedisHashKey(user));
+                }
 
                 // 设置为null , 防止数据库修改
                 user.setLastLoginIp(null);

@@ -17,6 +17,7 @@ import org.springframework.core.Ordered;
 import org.springframework.http.server.PathContainer;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
@@ -58,15 +59,17 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
                 return chain.filter(exchange);
             }
             UserInfo user = null;
-            List<String> token = request.getHeaders().get("token");
-            if (token != null && !"".equals(token.get(0))) {
-                Claims body = JwtUtil.getBody(token.get(0));
+            List<String> tokens = request.getHeaders().get("token");
+            if (!CollectionUtils.isEmpty(tokens) && !"".equals(tokens.get(0))) {
+                Claims body = JwtUtil.getBody(tokens.get(0));
                 user = JwtUtil.getCurrentUser(body);
-                Long lastLoginTime = JwtUtil.getIssuedAt(body).getTime();
-//                if(!accessControlService.isCurrentUser(user, lastLoginTime)) {
-//                    //当前旧token的用户已经再次登陆，此token失效
-//                    throw new InvalidException(ResultCodeEnum.IDENTITY_INVALID.getMessage());
-//                }
+                if(user.isStudent()){
+                    if(!accessControlService.isCurrentUser(user, tokens.get(0))) {
+                        //当前旧token的用户已经再次登陆，此token失效
+                        throw new InvalidException(ResultCodeEnum.IDENTITY_INVALID.getMessage());
+                    }
+                }
+
             } else {
                 throw new ValidatorException(ResultCodeEnum.NOT_TOKEN_REQUEST.getMessage());
             }

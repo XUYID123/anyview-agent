@@ -274,10 +274,10 @@ public class Gdb {
     public Data end() throws IOException {
         data = new Data();
         quit();
-
         data.setP(p);
         data.setErrorOrder(errorOrderMap);
         data.setRandomSeed(randomSeed);
+        data.setStatus("quitDebug");
         return data;
     }
 
@@ -767,8 +767,6 @@ public class Gdb {
         else if (order < errorOrder) data.clearUnusefulOutput();
             //在重复调试或者运作中，当前的运行数据是错误数据，除了要把之前的运行结果添加至outputText(gdb类里面的)，还要添加一个换行符号
         else outputText.append(data.getOutput().replace(outputText, "").trim()).append("\n");
-
-
         //如果错了
         if (!flag) {
             //运行错误次数加1
@@ -932,29 +930,17 @@ public class Gdb {
         //处理获取的运行结果，删去不必要的信息
         dealOutput();
         data.setP(p);
-        if (data.isEnd()) data.setOrder(order);
-        else data.setOrder(order + 1);
 
+        if (data.isEnd())
+            data.setOrder(order);
+        else
+            data.setOrder(order + 1);
         if (!data.getException().equals("")) {
             outputText.append(data.getOutput()).append("<br>--------ERROR--------");
             errorOrderMap.put(String.valueOf(order + 1), getErrorResult() + "<br>" + data.getException());
         }
-        /* 只剩下最后一组错误数据时，将其状态更新为未被禁用 */
-        int count = 0;
-        String orderRecord = "";
-        for (String o : errorOrderMap.keySet()) {
-            if (errorOrderMap.get(o).charAt(0) != '1') {
-                count++;
-                orderRecord = o;
-            }
-        }
 
-        if (count == 1) {
-            StringBuilder errorResult = new StringBuilder(errorOrderMap.get(orderRecord));
-            errorResult.setCharAt(1, '0');
-            errorOrderMap.replace(orderRecord, errorResult.toString());
-        }
-        data.setErrorOrder(new HashMap<>(errorOrderMap));
+
 
         if (status.contains("Repeat") && order == errorOrder - 1 && !data.getOutput().trim().equals("")
                 && !outputText.toString().contains(data.getOutput().trim())) {

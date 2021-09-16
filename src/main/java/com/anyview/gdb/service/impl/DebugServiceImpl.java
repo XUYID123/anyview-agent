@@ -37,7 +37,7 @@ public class DebugServiceImpl implements DebugService {
     public void setRandom(Data data, Exercise exercise) {
 
         Map<String,String> errorOrderMap=data.getErrorOrder();
-        if(data.getException().isEmpty()&&data.getError_num()==0&&errorOrderMap.size()>0){
+        if(data.getException().isEmpty()&&data.getError_num()==0&&errorOrderMap.size()>0&&!(data.getStatus()=="quitDebug")){
             List<String> keySet=new ArrayList<>(errorOrderMap.keySet());
             for(String o:keySet){
                 if(errorOrderMap.get(o).charAt(0)!='1'&&errorOrderMap.get(o).charAt(1)!='1'){

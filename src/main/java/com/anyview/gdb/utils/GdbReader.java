@@ -71,6 +71,8 @@ public class GdbReader {
             }
 
             if ((index = result.indexOf("Program received signal")) != -1) {//调试异常
+                writer.write("bt" + "\n");
+                writer.flush();
                 exception = result.substring(index)
                         .replace("\n", "<br>")
                         .replace("Stu.cpp:", "")
@@ -78,6 +80,9 @@ public class GdbReader {
                         .replace("SIGFPE", "SIGFPE(错误的算术运算)")
                         .replace("SIGILL", "SIGILL(非法指令)")
                         .replace("SIGSEGV", "SIGSEGV(非法访问内存)");
+                if(!read(data).contains("at Stu")){
+                    exception=exception+" The exception occur in the end of StudentCode----";
+                }
                 data.setException(exception);
                 data.setEnd(true);
             }

@@ -15,3 +15,4 @@ logging:
   file:
     max-history: 2
     name: exam.log
+    max-size: 1GB

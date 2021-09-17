@@ -16,3 +16,4 @@ logging:
   file:
     max-history: 2
     name: user.log
+    max-size: 1GB

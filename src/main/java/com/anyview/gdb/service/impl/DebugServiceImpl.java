@@ -35,6 +35,33 @@ public class DebugServiceImpl implements DebugService {
 
 
     public void setRandom(Data data, Exercise exercise) {
+
+        Map<String,String> errorOrderMap=data.getErrorOrder();
+        if(data.getException().isEmpty()&&data.getError_num()==0&&errorOrderMap.size()>0&&!(data.getStatus()=="quitDebug")){
+            List<String> keySet=new ArrayList<>(errorOrderMap.keySet());
+            for(String o:keySet){
+                if(errorOrderMap.get(o).charAt(0)!='1'&&errorOrderMap.get(o).charAt(1)!='1'){
+                    errorOrderMap.remove(o);
+                }
+            }
+        }
+        /* 只剩下最后一组错误数据时，将其状态更新为未被禁用 */
+        int count = 0;
+        String orderRecord = "";
+        for (String o : errorOrderMap.keySet()) {
+            if (errorOrderMap.get(o).charAt(0) != '1') {
+                count++;
+                orderRecord = o;
+            }
+        }
+
+        if (count == 1) {
+            StringBuilder errorResult = new StringBuilder(errorOrderMap.get(orderRecord));
+            errorResult.setCharAt(1, '0');
+            errorOrderMap.replace(orderRecord, errorResult.toString());
+        }
+        data.setErrorOrder(new HashMap<>(errorOrderMap));
+
         long randomSeed = data.getRandomSeed();
         Map<String, String> errorOrder = data.getErrorOrder();
         List<String> keySet = new ArrayList<>(errorOrder.keySet());

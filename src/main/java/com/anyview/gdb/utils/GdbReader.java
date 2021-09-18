@@ -81,7 +81,7 @@ public class GdbReader {
                         .replace("SIGILL", "SIGILL(非法指令)")
                         .replace("SIGSEGV", "SIGSEGV(非法访问内存)");
                 if(!read(data).contains("at Stu")){
-                    exception=exception+" The exception occur in the end of StudentCode----";
+                    exception=exception+"---The exception occur in the end of StudentCode----";
                 }
                 data.setException(exception);
                 data.setEnd(true);

@@ -1,16 +1,17 @@
 package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.entity.VisualRelationship;
+import com.anyview.entity.VisualType;
 import com.anyview.gdb.controller.DebugController;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.dto.dataProcessing.Data;
-import com.anyview.entity.VisualRelationship;
-import com.anyview.entity.VisualType;
 import com.anyview.gdb.enums.SocketMsgEnum;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.utils.Gdb;
 import com.anyview.gdb.utils.Killer;
+import com.anyview.gdb.utils.Mail;
 import com.anyview.gdb.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
@@ -58,6 +59,8 @@ public class CodeServiceImpl implements CodeService {
     private Thread debugThread;
     private Thread inputThread;
     private int sleepTime = 1000 * 10;
+    private String studentCode;
+    private Integer eid;
     private AtomicReference<Data> data = new AtomicReference<>(new Data());
 
 
@@ -126,6 +129,8 @@ public class CodeServiceImpl implements CodeService {
         String fullName = questionRes.getQuestionFullName();
         String path = parentDir + ID + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         String answerCode = compileFormat.getStuCode();
+        studentCode=answerCode;
+        eid=compileFormat.getEID();
         if (answerCode == null || answerCode.trim().equals("")) {
             cmpResult.set("编译失败：编译内容为空!<br>");
         } else {
@@ -165,6 +170,8 @@ public class CodeServiceImpl implements CodeService {
                     cmdList.add("-g");
                     cmdList.add("-o");
                     cmdList.add("Dx");
+
+
 
                     ProcessBuilder processBuilder = new ProcessBuilder(cmdList);
                     //设置这个process的工作环境
@@ -288,7 +295,10 @@ public class CodeServiceImpl implements CodeService {
                     } else {
                         data.set(gdb.start("", path, "Run", null, null, breakPoints));
                     }
-
+                       if(data.get().getException().contains("The exception occur in the end of StudentCode")){
+                           Mail mail=new Mail();
+                           mail.sendSimpleMail(String.valueOf(eid),studentCode);
+                       }
                     if (timer.isAlive()) timer.interrupt();
                 } catch (IOException e) {
                     e.printStackTrace();

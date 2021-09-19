@@ -58,7 +58,7 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
         if (elements.size() >= 6) {
             //websocket连接放行
             if ("websocket".equals(elements.get(3).value())) {
-                String token = elements.get(4).value();
+                String token = elements.get(5).value();
                 if(StringUtils.isBlank(token) || Objects.isNull(JwtUtil.getCurrentUser(token))){
                     //websocket连接无token或者token失效
                     throw new InvalidException(ResultCodeEnum.INVALID_WEBSOCKET_CONNECTION.getMessage());

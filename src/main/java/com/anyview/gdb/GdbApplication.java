@@ -20,6 +20,8 @@ public class GdbApplication {
         SpringApplication.run(GdbApplication.class, args);
         ReleaseSource.releaseDx();
         ReleaseSource.releaseCodeService();
+
+
     }
 }
 

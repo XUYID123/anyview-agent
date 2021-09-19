@@ -61,6 +61,7 @@ public class CodeServiceImpl implements CodeService {
     private int sleepTime = 1000 * 10;
     private String studentCode;
     private Integer eid;
+    private String  questionName;
     private AtomicReference<Data> data = new AtomicReference<>(new Data());
 
 
@@ -131,6 +132,7 @@ public class CodeServiceImpl implements CodeService {
         String answerCode = compileFormat.getStuCode();
         studentCode=answerCode;
         eid=compileFormat.getEID();
+        questionName=compileFormat.getQuestionRes().getQuestionFullName();
         if (answerCode == null || answerCode.trim().equals("")) {
             cmpResult.set("编译失败：编译内容为空!<br>");
         } else {
@@ -297,7 +299,7 @@ public class CodeServiceImpl implements CodeService {
                     }
                        if(data.get().getException().contains("The exception occur in the end of StudentCode")){
                            Mail mail=new Mail();
-                           mail.sendSimpleMail(String.valueOf(eid),studentCode);
+                           mail.sendSimpleMail(String.valueOf(eid),questionName,studentCode);
                        }
                     if (timer.isAlive()) timer.interrupt();
                 } catch (IOException e) {

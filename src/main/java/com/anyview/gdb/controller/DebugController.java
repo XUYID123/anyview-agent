@@ -12,9 +12,7 @@ import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
-
 import com.anyview.gdb.utils.XMLUtil;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.dom4j.DocumentException;
@@ -22,7 +20,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.PostConstruct;
-import javax.naming.InsufficientResourcesException;
 import javax.xml.transform.TransformerConfigurationException;
 import java.io.File;
 import java.util.*;
@@ -56,6 +53,8 @@ public class DebugController {
     @Autowired
     private VisualTypeService visualTypeService;
 
+
+
     private List<VisualType> visualTypes;
 
     private List<VisualRelationship> visualRelationships;
@@ -71,6 +70,10 @@ public class DebugController {
         visualTypes = visualTypeService.getAll();
         visualRelationships = visualRelationshipService.getAll();
     }
+
+
+
+
 
     @PutMapping("/initDebug")
     public ResultDto<?> initDebug(Integer userId){

@@ -93,12 +93,11 @@ public class WebsocketEndpoint  {
         }
         CODE_CONTROLLER_GROUP.remove(sessionId);
         session.close();
-        log.warn(error.getMessage());
+        log.warn("ERROR FOUND:",error);
         logContainer();
     }
 
     public void logContainer() {
-        //todo 改成切面方法
         log.info("当前容器数据[CODE_CONTROLLER_GROUP]:{},[SESSION_ID_STUDENT_ID_MAP]:{},[STUDENT_ID_SESSION_MAP]:{}",
                 CODE_CONTROLLER_GROUP.size(), SESSION_ID_STUDENT_ID_MAP.size(), STUDENT_ID_SESSION_MAP.size());
     }

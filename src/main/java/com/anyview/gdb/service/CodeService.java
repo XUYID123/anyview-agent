@@ -14,9 +14,9 @@ import java.util.Map;
  */
 public interface CodeService {
 
-    String compile(CompileFormat compileFormat, String econtent);
+    String compile(CompileFormat compileFormat, String econtent,String username);
 
-    String compile(CompileFormat compileFormat);
+    String compile(CompileFormat compileFormat,String username);
 
     void interruptCompile();
 

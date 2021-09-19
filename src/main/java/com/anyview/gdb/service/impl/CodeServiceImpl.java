@@ -63,7 +63,8 @@ public class CodeServiceImpl implements CodeService {
     private Integer eid;
     private String  questionName;
     private AtomicReference<Data> data = new AtomicReference<>(new Data());
-
+    private Mail mail=new Mail();
+    private String username;
 
     public CodeServiceImpl(String id) {
         ID = id;
@@ -84,10 +85,11 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     //用户第一次编译当前题目，使用此方法
-    public String compile(CompileFormat compileFormat, String econtent) {
+    public String compile(CompileFormat compileFormat, String econtent,String username) {
         log.info("eID为{}用户开始调用编译方法",compileFormat.getEID());
         QuestionRes questionRes = compileFormat.getQuestionRes();
         String fullName = questionRes.getQuestionFullName();
+        this.username=username;
         String path = parentDir + ID + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         Map<String, String> files;
         File filePath = new File(path);
@@ -118,13 +120,14 @@ public class CodeServiceImpl implements CodeService {
             return "编译失败：创建文件/线程失败!<br>";
         }
         log.info("eID为{}用户结束调用编译方法",compileFormat.getEID());
-        return compile(compileFormat);
+        return compile(compileFormat,username);
     }
 
     @Override
-    public String compile(CompileFormat compileFormat) {
+    public String compile(CompileFormat compileFormat,String username) {
         //原子操作
         log.info("eID为{}用户开始调用编译方法",compileFormat.getEID());
+        this.username=username;
         AtomicReference<String> cmpResult = new AtomicReference<>("");
         QuestionRes questionRes = compileFormat.getQuestionRes();
         String fullName = questionRes.getQuestionFullName();
@@ -298,8 +301,7 @@ public class CodeServiceImpl implements CodeService {
                         data.set(gdb.start("", path, "Run", null, null, breakPoints));
                     }
                        if(data.get().getException().contains("The exception occur in the end of StudentCode")){
-                           Mail mail=new Mail();
-                           mail.sendSimpleMail(String.valueOf(eid),questionName,studentCode);
+                           mail.sendSimpleMail(String.valueOf(eid),questionName,studentCode,username);
                        }
                     if (timer.isAlive()) timer.interrupt();
                 } catch (IOException e) {

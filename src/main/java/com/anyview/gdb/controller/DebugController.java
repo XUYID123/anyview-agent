@@ -2,10 +2,7 @@ package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.dto.ResultDto;
-import com.anyview.entity.Exercise;
-import com.anyview.entity.Question;
-import com.anyview.entity.VisualRelationship;
-import com.anyview.entity.VisualType;
+import com.anyview.entity.*;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.Data;
 import com.anyview.gdb.service.*;
@@ -178,6 +175,7 @@ public class DebugController {
         CodeService codeService = SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService();
         Integer eID = compileFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
+        Student student= studentService.getStudentById(exercise.getSid());
         QuestionRes questionRes = compileFormat.getQuestionRes();
         String fullName = questionRes.getQuestionFullName();
         String path = "/var/my_anyview1/linux_any/" + sId + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
@@ -186,7 +184,7 @@ public class DebugController {
         boolean isTeacher = compileFormat.getIsTeacher();
         File filePath = new File(path);
         if (filePath.exists()) {
-            cmpResult = codeService.compile(compileFormat);
+            cmpResult = codeService.compile(compileFormat,student.getUsername());
         } else {
             if (exercise == null) {
                 return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eID);

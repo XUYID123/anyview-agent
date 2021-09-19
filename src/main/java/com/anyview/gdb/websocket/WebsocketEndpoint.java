@@ -126,7 +126,8 @@ public class WebsocketEndpoint  {
             if(!accessControlService.isCurrentUser(user, token)) {
                 log.warn("用户{}被强制登出，因该账号在其他地方登录",user.getName());
                 //当前旧token的用户已经再次登陆，此token失效
-                socketRes.setType(SocketMsgEnum.ForcedToLogoutRes.getType());
+                socketRes=new SocketMsg(SocketMsgEnum.ForcedToLogoutRes.getType());
+                socketRes.setTimestamp(socketMsg.getTimestamp());
                 sendMessage(JSON.toJSONString(socketRes),session);
             }
         }

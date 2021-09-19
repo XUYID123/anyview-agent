@@ -16,4 +16,4 @@ logging:
   file:
     max-history: 2
     name: gdb.log
-    max-size: 10MB
+    max-size: 1GB

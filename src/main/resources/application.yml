@@ -5,7 +5,7 @@ spring:
     name: gdb-service
 
   profiles:
-    active: develop  # dev | product
+    active: develop
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root

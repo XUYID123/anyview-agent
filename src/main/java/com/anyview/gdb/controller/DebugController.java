@@ -73,12 +73,13 @@ public class DebugController {
     }
 
     @PutMapping("/initDebug")
-    public ResultDto<?> initDebug(Integer userId){
+    public ResultDto<?> initDebug(){
+        Long userId = GdbApplicationHelper.getCurrentUserInfo().getId();
         String sId = DigestUtils.md5Hex(userId.toString());
         log.info("http-gdb-[{}]：初始化学生信息",sId);
         //根据wb版本的gdb，id加密，避免线程被杀掉
         SID_CODESERVICE_WITH_CACHE.put(sId,new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis()));
-        studentService.setLogin(userId);
+        studentService.setLogin(Math.toIntExact(userId));
         return ResultDto.buildSuccessMessage("初始化成功！");
     }
 
@@ -404,7 +405,8 @@ public class DebugController {
     }
 
     @PostMapping("/interruptRun")
-    public ResultDto<?> interruptRun(Long userId) {
+    public ResultDto<?> interruptRun() {
+        Long userId = GdbApplicationHelper.getCurrentUserInfo().getId();
         String sId = DigestUtils.md5Hex(userId.toString());
         log.info("http-gdb-[{}]：终止运行",sId);
         SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().interruptRun();

@@ -1,5 +1,6 @@
 package com.anyview.exam.websocket;
 
+import com.alibaba.fastjson.JSON;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamSocketMsg;
@@ -57,25 +58,7 @@ public class WebsocketServer {
 
     @OnOpen
     public void onOpen(Session session, @PathParam("token") String token) {
-        UserInfo currentUser = null;
-        try {
-            currentUser = JwtUtil.getCurrentUser(token);
-        }catch (ExpiredJwtException e) {
-            //捕获token超时，返回消系让前端知道
-            this.session = session;
-            try {
-                session.getBasicRemote().sendText(objectMapper.writeValueAsString(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.expiredToken.getType())));
-            } catch (IOException ioException) {
-                log.error("websocket连接token超时异常");
-            } finally {
-                try {
-                    session.close();
-                } catch (IOException ioException) {
-                    log.error("websocket关闭异常");
-                }
-            }
-        }
-
+        UserInfo currentUser = JwtUtil.getCurrentUser(token);
 
         this.roleId = currentUser.getRoleId();
         this.userId = currentUser.getId();

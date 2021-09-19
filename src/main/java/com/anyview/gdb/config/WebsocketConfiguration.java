@@ -1,5 +1,8 @@
-package com.anyview.gdb.websocket;
+package com.anyview.gdb.config;
 
+import com.anyview.gdb.service.AccessControlService;
+import com.anyview.gdb.websocket.WebsocketEndpoint;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +22,10 @@ public class WebsocketConfiguration  implements ServletContextInitializer{
         return  new ServerEndpointExporter();
     }
 
+    @Autowired
+    public void setAccessControlService(AccessControlService accessControlService){
+        WebsocketEndpoint.accessControlService=accessControlService;
+    }
     @Override
     public void onStartup(ServletContext servletContext) throws ServletException {
         servletContext.addListener(WebAppRootListener.class);

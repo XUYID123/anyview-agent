@@ -46,8 +46,7 @@ public class WebsocketEndpoint  {
 
     private final StudentService studentService = (StudentService) SpringUtil.getBean("studentServiceImpl");
 
-    @Autowired
-    private AccessControlService accessControlService;
+    public static AccessControlService accessControlService;
 
     /**
      * 连接建立成功调用的方法

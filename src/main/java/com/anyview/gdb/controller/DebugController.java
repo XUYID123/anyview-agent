@@ -2,19 +2,14 @@ package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.dto.ResultDto;
-import com.anyview.entity.Exercise;
-import com.anyview.entity.Question;
-import com.anyview.entity.VisualRelationship;
-import com.anyview.entity.VisualType;
+import com.anyview.entity.*;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.Data;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
-
 import com.anyview.gdb.utils.XMLUtil;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.dom4j.DocumentException;
@@ -22,7 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.PostConstruct;
-import javax.naming.InsufficientResourcesException;
 import javax.xml.transform.TransformerConfigurationException;
 import java.io.File;
 import java.util.*;
@@ -56,6 +50,8 @@ public class DebugController {
     @Autowired
     private VisualTypeService visualTypeService;
 
+
+
     private List<VisualType> visualTypes;
 
     private List<VisualRelationship> visualRelationships;
@@ -71,6 +67,10 @@ public class DebugController {
         visualTypes = visualTypeService.getAll();
         visualRelationships = visualRelationshipService.getAll();
     }
+
+
+
+
 
     @PutMapping("/initDebug")
     public ResultDto<?> initDebug(){
@@ -175,6 +175,7 @@ public class DebugController {
         CodeService codeService = SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService();
         Integer eID = compileFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
+        Student student= studentService.getStudentById(exercise.getSid());
         QuestionRes questionRes = compileFormat.getQuestionRes();
         String fullName = questionRes.getQuestionFullName();
         String path = "/var/my_anyview1/linux_any/" + sId + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
@@ -183,7 +184,7 @@ public class DebugController {
         boolean isTeacher = compileFormat.getIsTeacher();
         File filePath = new File(path);
         if (filePath.exists()) {
-            cmpResult = codeService.compile(compileFormat);
+            cmpResult = codeService.compile(compileFormat,student.getUsername());
         } else {
             if (exercise == null) {
                 return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eID);

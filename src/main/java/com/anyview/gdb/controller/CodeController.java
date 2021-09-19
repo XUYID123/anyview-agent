@@ -1,12 +1,9 @@
 package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.entity.*;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.Data;
-import com.anyview.entity.Exercise;
-import com.anyview.entity.Question;
-import com.anyview.entity.VisualRelationship;
-import com.anyview.entity.VisualType;
 import com.anyview.gdb.enums.SocketMsgEnum;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
@@ -34,6 +31,8 @@ public class CodeController {
     private final String ID;
 
     private ExerciseService exerciseService = (ExerciseService) SpringUtil.getBean("exerciseServiceImpl");
+
+    private StudentService studentService= (StudentService) SpringUtil.getBean("studentServiceImpl");
 
     private QuestionService questionService = (QuestionService) SpringUtil.getBean("questionServiceImpl");
 
@@ -73,6 +72,7 @@ public class CodeController {
         Integer EID = compileFormat.getEID();
         //获取用户做题记录对象
         Exercise exercise = exerciseService.getExercise(EID);
+        Student student= studentService.getStudentById(exercise.getSid());
         QuestionRes questionRes = compileFormat.getQuestionRes();
         String fullName = questionRes.getQuestionFullName();
         //用户题目文件夹在服务器上的路径
@@ -84,7 +84,7 @@ public class CodeController {
         //判断题目文件是否已经存在，若存在则说明当前用户已经编译过本题。
         if (filePath.exists()) {
             //用户之前已经编译过，执行此函数
-            cmpResult = codeService.compile(compileFormat);
+            cmpResult = codeService.compile(compileFormat,student.getUsername());
         } else {
             if (exercise == null) {
                 socketMsg.setContent("ERROR: can not fetch exercise where EID=" + EID);
@@ -92,7 +92,7 @@ public class CodeController {
             }
             Question question = questionService.getById(exercise.getPid());
             //用户之前没编译过，执行此函数
-            cmpResult = codeService.compile(compileFormat, question.getContent());
+            cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
         }
 
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");

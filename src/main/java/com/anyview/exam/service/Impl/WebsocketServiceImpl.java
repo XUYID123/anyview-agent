@@ -1,21 +1,26 @@
 package com.anyview.exam.service.Impl;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamReInfo;
 import com.anyview.dto.ExamSocketMsg;
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.ExamPlan;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Scheme;
 import com.anyview.entity.ScoreTable;
 import com.anyview.exam.service.*;
 import com.anyview.exam.websocket.WebsocketServer;
+import com.anyview.utils.JwtUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 
 @Service
+@Slf4j
 public class WebsocketServiceImpl implements WebsocketService {
 
     @Autowired
@@ -36,7 +41,10 @@ public class WebsocketServiceImpl implements WebsocketService {
     @Autowired
     private StudentService studentService;
 
-    private static Map<Integer, ExamplanEnum.ExamSocketMsgType> typeMap;
+    @Autowired
+    private AccessControlService accessControlService;
+
+    private final static Map<Integer, ExamplanEnum.ExamSocketMsgType> typeMap;
 
     static {
         typeMap = new HashMap<>();
@@ -46,6 +54,16 @@ public class WebsocketServiceImpl implements WebsocketService {
     @Override
     public void dealwithMessage(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer) {
         ExamReInfo examReInfo = null;
+        //判断账号是否已经在其他地方登陆
+        String token = examSocketMsg.getToken();
+        UserInfo user = JwtUtil.getCurrentUser(token);
+        if(user.isStudent()){
+            if(!accessControlService.isCurrentUser(user, token)) {
+                log.warn("用户{}被强制登出，因该账号在其他地方登录",user.getName());
+                //当前旧token的用户已经再次登陆，此token失效
+                websocketServer.sendObjectMessgae(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.forcedToLogoutRes.getType()));
+            }
+        }
         switch (Objects.requireNonNull(typeMap.get(examSocketMsg.getType()))) {
             //成功接收消息回复
             case receivedSuccessfully:

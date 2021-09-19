@@ -2,15 +2,20 @@ package com.anyview.gdb.websocket;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.constants.ResultCodeEnum;
+import com.anyview.dto.UserInfo;
 import com.anyview.gdb.controller.CodeController;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.enums.SocketMsgEnum;
+import com.anyview.gdb.service.AccessControlService;
 import com.anyview.gdb.service.StudentService;
 import com.anyview.gdb.utils.FileDelete;
 import com.anyview.gdb.utils.Killer;
 import com.anyview.gdb.utils.SpringUtil;
+import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.websocket.*;
@@ -26,7 +31,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @Maintainer lrd cjf
  */
 @Slf4j(topic = "websocket")
-@ServerEndpoint(value = "/websocket")
+@ServerEndpoint(value = "/websocket/{token}")
 @Component
 public class WebsocketEndpoint  {
     /**静态变量，用来记录当前在线连接数,线程安全的 */
@@ -40,6 +45,9 @@ public class WebsocketEndpoint  {
     public static final Map<Integer, Session> STUDENT_ID_SESSION_MAP = new ConcurrentHashMap<>();
 
     private final StudentService studentService = (StudentService) SpringUtil.getBean("studentServiceImpl");
+
+    @Autowired
+    private AccessControlService accessControlService;
 
     /**
      * 连接建立成功调用的方法
@@ -110,6 +118,18 @@ public class WebsocketEndpoint  {
             Exception {
         //todo 需重构if-else
         SocketMsg socketMsg = JSON.parseObject(message, SocketMsg.class);
+        SocketMsg socketRes=null;
+        //判断账号是否已经在其他地方登陆
+        String token = socketMsg.getToken();
+        UserInfo user = JwtUtil.getCurrentUser(token);
+        if(user.isStudent()){
+            if(!accessControlService.isCurrentUser(user, token)) {
+                log.warn("用户{}被强制登出，因该账号在其他地方登录",user.getName());
+                //当前旧token的用户已经再次登陆，此token失效
+                socketRes.setType(SocketMsgEnum.ForcedToLogoutRes.getType());
+                sendMessage(JSON.toJSONString(socketRes),session);
+            }
+        }
         if(socketMsg.getType().equals(SocketMsgEnum.CompileReq.getType())) {
             log.info("收到客服端sessionId为{}发来消息{}，消息类型为{}",
                     DigestUtils.md5Hex(session.getId()),"题目内容已省略...",socketMsg.getType());
@@ -117,7 +137,6 @@ public class WebsocketEndpoint  {
             log.info("收到客服端sessionId为{}发来消息{}，消息类型为{}",
                     DigestUtils.md5Hex(session.getId()),message,socketMsg.getType());
         }
-        SocketMsg socketRes=null;
         if (socketMsg.getType().equals(SocketMsgEnum.InitReq.getType())) {
             socketRes = new SocketMsg(SocketMsgEnum.InitRes.getType());
             Integer sid = JSON.toJavaObject((JSONObject) socketMsg.getContent(), InitFormat.class).getSID();

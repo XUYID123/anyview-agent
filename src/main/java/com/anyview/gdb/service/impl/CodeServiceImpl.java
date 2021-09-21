@@ -16,6 +16,7 @@ import com.anyview.gdb.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 
+import javax.persistence.criteria.CriteriaBuilder;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -300,9 +301,32 @@ public class CodeServiceImpl implements CodeService {
                     } else {
                         data.set(gdb.start("", path, "Run", null, null, breakPoints));
                     }
-                       if(data.get().getException().contains("The exception occur in the end of StudentCode")){
-                           mail.sendSimpleMail(String.valueOf(eid),questionName,studentCode,username);
+
+                    //清除学生代码外的异常数据
+                    Map<String,String> errorOrderMap=data.get().getErrorOrder();
+                    if(data.get().getException().isEmpty()&&data.get().getError_num()==0&&errorOrderMap.size()>0){
+                        List<String> keySet=new ArrayList<>(errorOrderMap.keySet());
+                        for(String o:keySet){
+                            if(errorOrderMap.get(o).charAt(0)!='1'&&errorOrderMap.get(o).charAt(1)!='1'){
+                                errorOrderMap.remove(o);
+                            }
+                        }
+                    }
+                        data.get().setErrorOrder(new HashMap<>(errorOrderMap));
+                    //判断是否需要发邮件
+                        errorOrderMap=data.get().getErrorOrder();
+                       Integer textDataNumber=0;
+                       for (String key : errorOrderMap.keySet()) {
+                           textDataNumber=Integer.parseInt(key);
+                        }
+                       //只要发现错误数据组数超过测试数据组数就发邮件
+                       if((data.get().getException().isEmpty()&&this.gdb.getCheckNumber()<textDataNumber)||(data.get().getError_num()==0&&this.gdb.getCheckNumber()<textDataNumber&&data.get().getException().contains("please check your code"))){
+                           mail.sendSimpleMail(String.valueOf(eid),questionName+"测试数据组数为:"+this.gdb.getCheckNumber()+"错误数据下标为"+textDataNumber,studentCode,username);
                        }
+                       if(data.get().getError_num()==0&&this.gdb.getCheckNumber()<textDataNumber&&data.get().getException().contains("please check your code"))
+                           data.get().setException(data.get().getException()+"虽然您的程序已经通过所有测试数据，但仍然存在运行时异常，往往与堆中内存的分配和访问有关\n");
+                       if(data.get().getException().contains("please check your code"))
+                           data.get().setException(data.get().getException().replace("please check your code",""));
                     if (timer.isAlive()) timer.interrupt();
                 } catch (IOException e) {
                     e.printStackTrace();
@@ -320,6 +344,7 @@ public class CodeServiceImpl implements CodeService {
                     data.get().setException("运行中断!<br>");
                 }
             } finally {
+                gdb.setCheckNumber(0);
                 checkData(data);
             }
 
@@ -339,6 +364,7 @@ public class CodeServiceImpl implements CodeService {
         kill();
         try {
             gdb.quit();
+            gdb.setCheckNumber(0);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -466,6 +492,32 @@ public class CodeServiceImpl implements CodeService {
 
         data.get().replaceOutput(formatOutput(data.get()));
         p_debug = data.get().getP();
+        //如果运行结束了，判断是否需要发邮件
+        if(data.get().isEnd()){
+            Map<String,String> errorOrderMap=data.get().getErrorOrder();
+            if(data.get().getException().isEmpty()&&data.get().getError_num()==0&&errorOrderMap.size()>0){
+                List<String> keySet=new ArrayList<>(errorOrderMap.keySet());
+                for(String o:keySet){
+                    if(errorOrderMap.get(o).charAt(0)!='1'&&errorOrderMap.get(o).charAt(1)!='1'){
+                        errorOrderMap.remove(o);
+                    }
+                }
+            }
+            data.get().setErrorOrder(new HashMap<>(errorOrderMap));
+            errorOrderMap=data.get().getErrorOrder();
+            Integer textDataNumber=0;
+            for (String key : errorOrderMap.keySet()) {
+                textDataNumber=Integer.parseInt(key);
+            }
+            if((data.get().getException().isEmpty()&&this.gdb.getCheckNumber()<textDataNumber)||(data.get().getError_num()==0&&this.gdb.getCheckNumber()<textDataNumber&&data.get().getException().contains("please check your code"))){
+                mail.sendSimpleMail(String.valueOf(eid),questionName+"测试数据组数为:"+this.gdb.getCheckNumber()+"错误数据下标为"+textDataNumber,studentCode,username);
+            }
+            if(data.get().getError_num()==0&&this.gdb.getCheckNumber()<textDataNumber&&data.get().getException().contains("please check your code"))
+                data.get().setException(data.get().getException()+"虽然您的程序已经通过所有测试数据，但仍然存在运行时异常，往往与堆中内存的分配和访问有关\n");
+            if(data.get().getException().contains("please check your code"))
+                data.get().setException(data.get().getException().replace("please check your code",""));
+            gdb.setCheckNumber(0);
+        }
         return data.get();
     }
 
@@ -497,6 +549,7 @@ public class CodeServiceImpl implements CodeService {
         } catch (Exception e) {
             e.printStackTrace();
         }
+        gdb.setCheckNumber(0);
         return data;
     }
 

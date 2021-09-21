@@ -190,7 +190,7 @@ public class DebugController {
                 return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eID);
             }
             Question question = questionService.getById(exercise.getPid());
-            cmpResult = codeService.compile(compileFormat, question.getContent());
+            cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
         }
 
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");

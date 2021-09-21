@@ -41,22 +41,21 @@ public class Gdb {
     private String lineNum;//行号
 
     private String status;
-
     private String cmd;
-
     private int errorOrder;
-
     private Map<String, String> errorOrderMap;
 
+
     private List<Integer> errorOrderList;
-
     private StringBuilder outputText = new StringBuilder();
-
     private Data data;
-
     private List<VisualType> visualTypes;
     private List<VisualRelationship> visualRelationships;
     private List<String> freedAddresses;
+
+
+
+    private Integer checkNumber=0;
 
 
     private boolean anyview_main = false;
@@ -67,6 +66,17 @@ public class Gdb {
 
     public List<String> getFreedAddresses() {
         return freedAddresses;
+    }
+
+    public void setCheckNumber(Integer checkNumber) {
+        this.checkNumber = checkNumber;
+    }
+
+    public Integer getCheckNumber() {
+        return checkNumber;
+    }
+    public List<Integer> getErrorOrderList() {
+        return errorOrderList;
     }
 
     private void configGdb(String dir) throws IOException {
@@ -660,6 +670,8 @@ public class Gdb {
             }
             //停在非主文件，也就是Tool.cpp文件中，直接退出
             else {
+                //进入check函数次数，用于统计测试数据组数(没有exception的情况下)
+                checkNumber++;
                 writer.write("finish\n");
                 writer.flush();
                 gdbReader.flush(data);
@@ -683,11 +695,11 @@ public class Gdb {
                     //if (function.contains("check_exec_printf")) {
                     judgeResult();
                     freedAddresses = new ArrayList<>();
-                    if (status.contains("Repeat") && order == errorOrder) {//已运行完最后一个错误数据组，因为在  judgeResult已经获取了下一组错误数据
-                        //如果还是相等，说明已经没有下一组数据了
-                        quit();
-                        return;
-                    }
+//                    if (status.contains("Repeat") && order == errorOrder) {//已运行完最后一个错误数据组，因为在  judgeResult已经获取了下一组错误数据
+//                        //如果还是相等，说明已经没有下一组数据了
+//                        quit();
+//                        return;
+//                    }
                     //没有错误数据的调试或者运行
                     if (status.equals("Debug") || status.equals("Run")) {
                         if (status.equals("Debug") && !cmd.equals("continue\n")) {
@@ -764,9 +776,11 @@ public class Gdb {
         //保存输出结果，如果不包含repeat(既第一次运行或者调试)把之前的运行结果添加至outputText(gdb类里面的)
         if (!status.contains("Repeat")) outputText.append(data.getOutput().replace(outputText, ""));
         //在重复调试或者运作中，如果当前的运行数据不是错误数据，则这组数据的输出要做处理
-        else if (order < errorOrder) data.clearUnusefulOutput();
+        else if (order < errorOrder)
+            data.clearUnusefulOutput();
             //在重复调试或者运作中，当前的运行数据是错误数据，除了要把之前的运行结果添加至outputText(gdb类里面的)，还要添加一个换行符号
-        else outputText.append(data.getOutput().replace(outputText, "").trim()).append("\n");
+        else if(order == errorOrder)
+            outputText.append(data.getOutput().replace(outputText, "").trim()).append("\n");
         //如果错了
         if (!flag) {
             //运行错误次数加1
@@ -805,7 +819,7 @@ public class Gdb {
             int right = 0, error = 0;
 
             for (Integer i : errorOrderList) {
-                if (errorOrderMap.get(String.valueOf(i)).charAt(0) == '0') error++;
+                if (errorOrderMap.get(String.valueOf(i)).charAt(0) != '1') error++;
                 else right++;
 
                 if (i == order) break;
@@ -937,7 +951,7 @@ public class Gdb {
             data.setOrder(order + 1);
         if (!data.getException().equals("")) {
             outputText.append(data.getOutput()).append("<br>--------ERROR--------");
-            errorOrderMap.put(String.valueOf(order + 1), getErrorResult() + "<br>" + data.getException());
+            errorOrderMap.put(String.valueOf(order + 1), getErrorResult() + "<br>" + data.getException().replace("please check your code",""));
         }
 
 

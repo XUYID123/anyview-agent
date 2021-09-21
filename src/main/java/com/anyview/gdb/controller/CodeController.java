@@ -1,18 +1,15 @@
 package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.entity.*;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.Data;
-import com.anyview.entity.Exercise;
-import com.anyview.entity.Question;
-import com.anyview.entity.VisualRelationship;
-import com.anyview.entity.VisualType;
 import com.anyview.gdb.enums.SocketMsgEnum;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.utils.SpringUtil;
 import com.anyview.gdb.utils.XMLUtil;
-import com.anyview.gdb.utils.mapUtil;
+import com.anyview.gdb.utils.MapUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -34,6 +31,8 @@ public class CodeController {
     private final String ID;
 
     private ExerciseService exerciseService = (ExerciseService) SpringUtil.getBean("exerciseServiceImpl");
+
+    private StudentService studentService= (StudentService) SpringUtil.getBean("studentServiceImpl");
 
     private QuestionService questionService = (QuestionService) SpringUtil.getBean("questionServiceImpl");
 
@@ -73,6 +72,7 @@ public class CodeController {
         Integer EID = compileFormat.getEID();
         //获取用户做题记录对象
         Exercise exercise = exerciseService.getExercise(EID);
+        Student student= studentService.getStudentById(exercise.getSid());
         QuestionRes questionRes = compileFormat.getQuestionRes();
         String fullName = questionRes.getQuestionFullName();
         //用户题目文件夹在服务器上的路径
@@ -84,7 +84,7 @@ public class CodeController {
         //判断题目文件是否已经存在，若存在则说明当前用户已经编译过本题。
         if (filePath.exists()) {
             //用户之前已经编译过，执行此函数
-            cmpResult = codeService.compile(compileFormat);
+            cmpResult = codeService.compile(compileFormat,student.getUsername());
         } else {
             if (exercise == null) {
                 socketMsg.setContent("ERROR: can not fetch exercise where EID=" + EID);
@@ -92,10 +92,10 @@ public class CodeController {
             }
             Question question = questionService.getById(exercise.getPid());
             //用户之前没编译过，执行此函数
-            cmpResult = codeService.compile(compileFormat, question.getContent());
+            cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
         }
 
-        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
+        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
         //设置当前题目的状态，有编译失败，有编译成功，有通过题目三种状态，具体分别是什么忘记了。
         exercise.setExerciseStatus(1);
         if (cmpResult.contains("编译中断")) {
@@ -193,7 +193,7 @@ public class CodeController {
 
         Data data = codeService.runGroup(runFormat);
 
-        Map<String, Object> dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
+        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
 
         //是否通过题目的状态
@@ -259,7 +259,6 @@ public class CodeController {
 
         Map<String, Object> dtoMap = new HashMap<>();
         socketMsg.setContent(wrapData(true, dtoMap, data));
-
         return socketMsg;
     }
 
@@ -310,7 +309,7 @@ public class CodeController {
         if (data.getStatus().contains("Run")) {
             boolean endedExam = isEndedExam(exercise);
             saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
-            dtoMap = mapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
+            dtoMap = MapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
             boolean passed = exercise.getFirstPastCode() != null;
             dtoMap.put("passed", passed);
             socketMsg.setContent(wrapData(false, dtoMap, data));
@@ -508,6 +507,32 @@ public class CodeController {
     }
 
     private void setRandom(Data data, Exercise exercise) {
+        Map<String,String> errorOrderMap=data.getErrorOrder();
+        if(data.getException().isEmpty()&&data.getError_num()==0&&errorOrderMap.size()>0&&!(data.getStatus()=="quitDebug")){
+            List<String> keySet=new ArrayList<>(errorOrderMap.keySet());
+            for(String o:keySet){
+                if(errorOrderMap.get(o).charAt(0)!='1'&&errorOrderMap.get(o).charAt(1)!='1'){
+                    errorOrderMap.remove(o);
+                }
+            }
+        }
+        /* 只剩下最后一组错误数据时，将其状态更新为未被禁用 */
+        int count = 0;
+        String orderRecord = "";
+        for (String o : errorOrderMap.keySet()) {
+            if (errorOrderMap.get(o).charAt(0) != '1') {
+                count++;
+                orderRecord = o;
+            }
+        }
+
+        if (count == 1) {
+            StringBuilder errorResult = new StringBuilder(errorOrderMap.get(orderRecord));
+            errorResult.setCharAt(1, '0');
+            errorOrderMap.replace(orderRecord, errorResult.toString());
+        }
+        data.setErrorOrder(new HashMap<>(errorOrderMap));
+
         long randomSeed = data.getRandomSeed();
         Map<String, String> errorOrder = data.getErrorOrder();
         List<String> keySet = new ArrayList<>(errorOrder.keySet());
@@ -565,13 +590,6 @@ public class CodeController {
         Exercise exercise = exerciseService.getExercise(eID);
         if (exercise.getBreakpoints() != null)
             socketMsg.setContent(JSON.parseArray(exercise.getBreakpoints()));
-        return socketMsg;
-    }
-
-    public SocketMsg getWatchpoints(Integer eID) {
-        SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.GetWatchpointsRes.getType());
-        Exercise exercise = exerciseService.getExercise(eID);
-        socketMsg.setContent(JSON.parseObject(exercise.getWatchpoints()));
         return socketMsg;
     }
 

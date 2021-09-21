@@ -2,12 +2,13 @@ package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.entity.Exercise;
+import com.anyview.gdb.controller.DebugController;
 import com.anyview.gdb.dto.ChangeBpOrWpFormat;
 import com.anyview.gdb.dto.dataProcessing.Data;
-import com.anyview.gdb.service.CodeServiceHttp;
 import com.anyview.gdb.service.DebugService;
 import com.anyview.gdb.service.ExerciseService;
-import org.checkerframework.checker.units.qual.A;
+import com.anyview.gdb.utils.GdbApplicationHelper;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,8 +19,6 @@ import java.util.*;
 @Transactional
 public class DebugServiceImpl implements DebugService {
 
-    @Autowired
-    private CodeServiceHttp codeServiceHttp;
 
     @Autowired
     private ExerciseService exerciseService;
@@ -29,11 +28,40 @@ public class DebugServiceImpl implements DebugService {
         Map<String, String> errorOrder = new HashMap<>();
         if (exercise.getErrorOrder() != null)
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
-
-        codeServiceHttp.setRandom(randomSeed, errorOrder);
+        DebugController.SID_CODESERVICE_WITH_CACHE.
+                get(DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString()))
+                .getCodeService().setRandom(randomSeed,errorOrder);
     }
 
+
     public void setRandom(Data data, Exercise exercise) {
+
+        Map<String,String> errorOrderMap=data.getErrorOrder();
+        if(data.getException().isEmpty()&&data.getError_num()==0&&errorOrderMap.size()>0&&!(data.getStatus()=="quitDebug")){
+            List<String> keySet=new ArrayList<>(errorOrderMap.keySet());
+            for(String o:keySet){
+                if(errorOrderMap.get(o).charAt(0)!='1'&&errorOrderMap.get(o).charAt(1)!='1'){
+                    errorOrderMap.remove(o);
+                }
+            }
+        }
+        /* 只剩下最后一组错误数据时，将其状态更新为未被禁用 */
+        int count = 0;
+        String orderRecord = "";
+        for (String o : errorOrderMap.keySet()) {
+            if (errorOrderMap.get(o).charAt(0) != '1') {
+                count++;
+                orderRecord = o;
+            }
+        }
+
+        if (count == 1) {
+            StringBuilder errorResult = new StringBuilder(errorOrderMap.get(orderRecord));
+            errorResult.setCharAt(1, '0');
+            errorOrderMap.replace(orderRecord, errorResult.toString());
+        }
+        data.setErrorOrder(new HashMap<>(errorOrderMap));
+
         long randomSeed = data.getRandomSeed();
         Map<String, String> errorOrder = data.getErrorOrder();
         List<String> keySet = new ArrayList<>(errorOrder.keySet());

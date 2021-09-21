@@ -10,7 +10,7 @@ import java.util.Map;
  * @Date: Create in 22:22 2019/9/10
  * @Modified By:
  */
-public class mapUtil {
+public class MapUtil {
 
 
     public static Map<String, Object> obj2Map(Object obj, String... list) {

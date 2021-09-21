@@ -216,7 +216,7 @@ public class DebugController {
         }
 
         dtoMap.put("result", cmpResult);
-        log.info("http-gdb-[{}]：初始化学生信息",sId);
+        log.info("http-gdb-[{}]：编译结束",sId);
         return ResultDto.buildSuccessData(dtoMap);
     }
 
@@ -325,6 +325,7 @@ public class DebugController {
 
     @PostMapping("/saveStudentCode")
     public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
+        log.info("http-gdb-[{}]：保存学生代码","eid:"+eID);
         Exercise exercise = exerciseService.getExercise(eID);
         XMLUtil xmlUtil=new XMLUtil();
         exercise.setContent(xmlUtil.stringToXML_String(studentCode));

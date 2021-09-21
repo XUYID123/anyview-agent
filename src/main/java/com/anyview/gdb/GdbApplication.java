@@ -23,7 +23,6 @@ public class GdbApplication {
         ReleaseSource.releaseDx();
         ReleaseSource.releaseCodeService();
 
-
     }
 }
 

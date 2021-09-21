@@ -12,9 +12,9 @@ public class Mail {
         // 设置邮件主题
         message.setSubject("学生代码产生异常通知");
         // 设置邮件发送者，这个跟application.yml中设置的要一致
-        message.setFrom("1157875619@qq.com");
+        message.setFrom("ad_progview@foxmail.com");
         // 设置邮件接收者，可以有多个接收者，中间用逗号隔开，以下类似
-        message.setTo("17876892429@163.com","99537380@qq.com","804732618@qq.com");
+        message.setTo("17876892429@163.com","sqsavage@163.com","804732618@qq.com");
         // 设置邮件发送日期
         message.setSentDate(new Date());
         // 设置邮件的正文
@@ -26,10 +26,10 @@ public class Mail {
 
     public JavaMailSenderImpl constructSender(){
         JavaMailSenderImpl MailSender=new JavaMailSenderImpl();
-        MailSender.setUsername("1157875619@qq.com");
+        MailSender.setUsername("ad_progview@foxmail.com");
         MailSender.setPort(587);
         MailSender.setHost("smtp.qq.com");
-        MailSender.setPassword("vzqlelsuqjjphefc");
+        MailSender.setPassword("yksonngelgcmbhha");
         MailSender.setDefaultEncoding("UTF-8");
         return  MailSender;
     }

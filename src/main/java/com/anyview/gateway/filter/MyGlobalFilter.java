@@ -9,6 +9,7 @@ import com.anyview.gateway.service.AccessControlService;
 import com.anyview.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -17,10 +18,12 @@ import org.springframework.core.Ordered;
 import org.springframework.http.server.PathContainer;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @Author CZM
@@ -55,18 +58,25 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
         if (elements.size() >= 6) {
             //websocket连接放行
             if ("websocket".equals(elements.get(3).value())) {
+                String token = elements.get(5).value();
+                if(StringUtils.isBlank(token) || Objects.isNull(JwtUtil.getCurrentUser(token))){
+                    //websocket连接无token或者token失效
+                    throw new InvalidException(ResultCodeEnum.INVALID_WEBSOCKET_CONNECTION.getMessage());
+                }
                 return chain.filter(exchange);
             }
             UserInfo user = null;
-            List<String> token = request.getHeaders().get("token");
-            if (token != null && !"".equals(token.get(0))) {
-                Claims body = JwtUtil.getBody(token.get(0));
+            List<String> tokens = request.getHeaders().get("token");
+            if (!CollectionUtils.isEmpty(tokens) && !"".equals(tokens.get(0))) {
+                Claims body = JwtUtil.getBody(tokens.get(0));
                 user = JwtUtil.getCurrentUser(body);
-                Long lastLoginTime = JwtUtil.getIssuedAt(body).getTime();
-//                if(!accessControlService.isCurrentUser(user, lastLoginTime)) {
-//                    //当前旧token的用户已经再次登陆，此token失效
-//                    throw new InvalidException(ResultCodeEnum.IDENTITY_INVALID.getMessage());
-//                }
+                if(user.isStudent()){
+                    if(!accessControlService.isCurrentUser(user, tokens.get(0))) {
+                        //当前旧token的用户已经再次登陆，此token失效
+                        throw new InvalidException(ResultCodeEnum.IDENTITY_INVALID.getMessage());
+                    }
+                }
+
             } else {
                 throw new ValidatorException(ResultCodeEnum.NOT_TOKEN_REQUEST.getMessage());
             }

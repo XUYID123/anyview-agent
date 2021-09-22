@@ -24,6 +24,8 @@ public class ExamSocketMsg<T> implements Serializable {
 
     private Date currentTime;
 
+    private String token;
+
 
     public ExamSocketMsg(Integer type, T content, Date currentTime, String timestamp) {
         this.type = type;

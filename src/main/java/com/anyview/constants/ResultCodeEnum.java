@@ -1,7 +1,5 @@
 package com.anyview.constants;
 
-import org.omg.CORBA.DynAnyPackage.Invalid;
-
 /**
  * @Author CZM
  * @create 2020/10/25 19:55
@@ -20,8 +18,7 @@ public enum ResultCodeEnum {
     SchemeRes(31,"作业表响应"),
     QuestionRes(41,"题目内容响应"),
     UpdateAccumTimeRes(70, "更新学生做题时间"),
-    NOT_TOKEN_REQUEST(401,"非法请求头！，缺少token"),
-    INVALID_WEBSOCKET_CONNECTION(406,"非法websocket连接，缺少token或token无效");
+    NOT_TOKEN_REQUEST(401,"非法请求头！，缺少token");
 
     private Integer code;
     private String message;

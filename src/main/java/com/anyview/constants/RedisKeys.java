@@ -21,11 +21,6 @@ public class RedisKeys {
 	public static final String LOGIN_DATE_HASH_KEY = "LastLoginDateHash";
 
 	/**
-	 * 学生的token缓存
-	 */
-	public static final String STUDENT_LOGIN_TOKEN_HASH_KEY = "StudentLastLoginTokenHash";
-
-	/**
 	 * 获取这个用户在Hash里面的位置
 	 * @param user
 	 * @return

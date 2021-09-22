@@ -134,9 +134,7 @@ public class ExamplanEnum {
 		unSubmitRes(219,"未提交响应"),
 		receivedSuccessfully(222, "成功接收消息推送"),
 		heartBeatReq(117, "心跳包请求"),
-		forcedToLogoutRes(119,"强制登出响应"),
 		expiredToken(-1,"token超时失效");
-
 		private Integer type;
 		private String message;
 		private ExamSocketMsgType(Integer type, String message) {

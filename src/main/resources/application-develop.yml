@@ -11,3 +11,9 @@ spring:
     nacos:
       discovery:
         server-addr: 61.174.243.15:9527
+
+logging:
+  file:
+    max-history: 2
+    name: user.log
+    max-size: 1GB

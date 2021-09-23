@@ -4,10 +4,10 @@ import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
+import com.anyview.scheme.util.FileNameUtil;
 import com.anyview.scheme.util.ZipFileUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -22,8 +22,8 @@ import java.util.zip.ZipFile;
  * @author dada
  * @date 2020/11/7-19:21
  */
+@Slf4j
 public class QuestionBankUtil {
-    private final static Logger LOGGER = LoggerFactory.getLogger(QuestionBankUtil.class);
     private final static String ZIP_TYPE = "zip";
     private final QuestionBank questionBank;
     private final MultipartFile zip;
@@ -46,8 +46,12 @@ public class QuestionBankUtil {
         this.zip = zip;
     }
 
+
+    /**
+     * 中multipartFile文件中获取question
+     */
     private List<Question> getQuestionsFromMultipartFile() throws IOException {
-        LOGGER.info("开始解析{}文件", zip.getOriginalFilename());
+        log.info("开始解析{}文件", zip.getOriginalFilename());
 
         try {
             judgeIfValidZip();
@@ -61,6 +65,9 @@ public class QuestionBankUtil {
         }
     }
 
+    /**
+     * 用于判断文件是否是一个合理的文件
+     */
     private void judgeIfValidZip() {
         //判断文件是否为空
         if (zip.getSize() <= 0) {
@@ -73,29 +80,40 @@ public class QuestionBankUtil {
         }
     }
 
-    private void transformMultipartFileToZipFile() {
+    /**
+     * 把zip文件装换成zipFile对象
+     */
+    private void transformMultipartFileToZipFile() throws IOException {
         try {
             String originalFile = zip.getOriginalFilename();
+            //获取无.zip的文件名称
             String[] filename = Objects.requireNonNull(originalFile).split("\\.");
-            tempFile = File.createTempFile("temp", filename[1]);
+            //这里有问题，文件名称会出现重复的情况，如果在同一时间出现两个人
+            tempFile = File.createTempFile("temp", FileNameUtil.getFileName(filename[1]));
             zip.transferTo(tempFile);
             zipFile = new ZipFile(Objects.requireNonNull(tempFile), Charset.forName("gbk"));
         } catch (IOException e) {
-            e.printStackTrace();
+            //这里如果出现lo异常，先打印然后新整一个抛出
+            log.error("ERROR", e);
+            throw new IOException();
         }
     }
 
+    /**
+     * 进行文件的解析
+     * 把zipFile对象转换成question对象
+     */
     private List<Question> getQuestionsFromZipFile() throws IOException {
-        LOGGER.info("开始解析{}文件", zip.getOriginalFilename());
+        log.info("开始解析{}文件", zip.getOriginalFilename());
 
         List<Question> questions = new LinkedList<>();
 
         //遍历键值对
         for (Map.Entry<String, List<ZipEntry>> entry : getFileNameToZipEntriesEntrySetFromZipFile()) {
             questionFolderName = entry.getKey();
-
+            //判断文件名称是否合理
             judgeQuestionFolderNameIfValid();
-
+            //根据entry中的value，来获取question对象
             Question question = getQuestionFromZipEntries(entry.getValue());
             //继承数据的设值
             question.setBankId(questionBank.getId());
@@ -106,6 +124,9 @@ public class QuestionBankUtil {
         return questions;
     }
 
+    /**
+     * 获取以最外层文件名做为key，文件夹内的zipEntry的list做为value的map
+     */
     private Set<Map.Entry<String, List<ZipEntry>>> getFileNameToZipEntriesEntrySetFromZipFile() {
         //过滤掉不是在zip文件中最外一层的文件夹内的文件，并以文件夹名称分组
         Map<String, List<ZipEntry>> questionFileNameToZipEntries =
@@ -125,9 +146,15 @@ public class QuestionBankUtil {
      */
     private String getFrontFileName(ZipEntry zipEntry) {
         String file = zipEntry.getName();
-        return file.substring(0,file.indexOf('/'));
+        if (file.contains("/")){
+            return file.substring(0,file.indexOf("/"));
+        }
+       return file;
     }
 
+    /**
+     * 用正则表达式判断文件名称是否合理
+     */
     private void judgeQuestionFolderNameIfValid() {
         String REGEX_OF_FOLDER = "^[A-Za-z0-9_-]+$";
         if (!questionFolderName.matches(REGEX_OF_FOLDER)) {
@@ -135,11 +162,17 @@ public class QuestionBankUtil {
         }
     }
 
+    /**
+     * 根据zipEntries中的attrs文件，和程序文件生成question对象
+     */
     private Question getQuestionFromZipEntries(List<ZipEntry> zipEntries) throws IOException {
+        //从zipEntries中的attr文件中获取question
         Question question = getQuestionAfterAnalysingTheExcel(zipEntries);
 
         //检测文件 和 生成xml字符串
-        FileAndXmlProcessor fileAndXmlProcessor = FileAndXmlProcessor.checkLanguageAndGetXmlMaker(question.getLanguage());
+        FileAndXmlProcessor fileAndXmlProcessor ;
+        fileAndXmlProcessor = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage());
+
 
         zipEntries = fileAndXmlProcessor.firstFilterForZip(zipEntries);
         List<FileDto> fileDtos = fileAndXmlProcessor.checkAndGetValidFileDtos(zipEntries, zipFile, questionFolderName);
@@ -148,10 +181,14 @@ public class QuestionBankUtil {
         return question;
     }
 
+    /**
+     * 从attr文件中获取question
+     */
     private Question getQuestionAfterAnalysingTheExcel(List<ZipEntry> zipEntries) throws IOException {
         for (ZipEntry zipEntry : zipEntries) {
+            //通过attr文件生成question对象
             if (isAttrExcel(zipEntry)) {
-                return ExcelAnalyseUtil.invoke((zipFile.getInputStream(zipEntry)),questionFolderName);
+                return ExcelAnalyseUtil.invoke(zipFile.getInputStream(zipEntry),questionFolderName);
             }
         }
 

@@ -8,9 +8,10 @@ import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
-import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,9 +24,10 @@ import java.util.*;
 import java.util.function.Consumer;
 
 /**
- * @author dada
+ * @author dada fzw
  * @date 2020/11/18-23:08
  */
+@Slf4j
 @Service
 @Transactional
 public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> implements QuestionBankService {
@@ -59,22 +61,22 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     @Override
     public AnyviewPageInfo<QuestionBank> findByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
         List<QuestionBank> questionBanks;
+        //判断是否要进行分页
         if(pageNumber != null && pageSize != null) {
-            Page page = PageHelper.startPage(pageNumber,pageSize);
+            PageHelper.startPage(pageNumber,pageSize);
         }
+
+        //获取用户
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        params.put("user", userInfo);
         questionBanks = questionBankDao.findByPage(params);
-
-        UserInfo userInfo = (UserInfo) params.get("user");
-
         Long userId = userInfo.getId();
         //根据不同角色 赋予不同遍历执行方法
         Consumer<QuestionBank> questionBankConsumer = null;
         if (userInfo.isSuperManager()) {
-            questionBankConsumer = questionBank -> {
-                questionBank.setIsWritable(true);
-            };
+            questionBankConsumer = questionBank -> questionBank.setIsWritable(true);
         }
-        //todo 少了这个题目是否是本校的判断
+
         if (userInfo.isSchoolManager()) {
             questionBankConsumer = questionBank -> {
                 boolean checkIfIsWritable = (questionBank.isTeacherBank() && questionBank.getSchoolId().equals(userInfo.getSchoolId()))
@@ -95,7 +97,13 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
         }
 
         //赋值各个题目对应大学列表
-        questionBanks.forEach(questionBankConsumer);
+        if (questionBankConsumer != null){
+            questionBanks.forEach(questionBankConsumer);
+        }else{
+            //这里，判断是否是学生，如果，
+            log.warn("用户:{}，职位:{}，由于不是老师或管理员，无法获取题库",  userInfo.getName(),userInfo.getRoleId());
+            throw new RuntimeException("无法获取角色，或者角色是学生");
+        }
 
         return new AnyviewPageInfo<>(questionBanks);
     }
@@ -133,7 +141,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             //并添加入数据库 并返回数据
             return saveProblems(questionBank, schoolIds, userInfo, questions);
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("ERROR", e);
             throw new RuntimeException("系统异常");
         }
     }
@@ -191,12 +199,12 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
                 //检测题目重名问题
                 checkIfRepeatQuestionName(questions);
                 //并添加入数据库 并返回数据
-                return saveProblems(questionBank, schoolIds, userInfo,questions);
+                return saveProblems(questionBank, schoolIds, userInfo, questions);
             }
 
             return "更新题库信息完毕";
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("ERROR", e);
             throw new RuntimeException("系统异常");
         }
     }

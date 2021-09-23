@@ -6,6 +6,7 @@ import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl.CF
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl.PythonFileAndXmlProcessor;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.dom4j.*;
 
 import java.io.IOException;
@@ -16,7 +17,9 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * @author dada
+ * 文件相关的处理器接口
+ * 可以对fileDto对象进行操作
+ * @author dada fzw
  * @date 2020/11/20-21:49
  */
 public interface FileAndXmlProcessor {
@@ -53,39 +56,6 @@ public interface FileAndXmlProcessor {
      */
      FileDto getFileValue(String fileName, Date last_update_date, InputStream inputStream) throws IOException;
 
-    @AllArgsConstructor
-    @Getter
-    enum XmlMaker{
-        /** c语言 xml生成*/
-        C_PROCESSOR(1,"C",new CFileAndXmlProcessor()),
-        /** python xml生成*/
-        PYTHON_PROCESSOR(3,"Python",new PythonFileAndXmlProcessor());
-
-        private final Integer language;
-        private final String languageName;
-        private final FileAndXmlProcessor fileAndXmlProcessor;
-    }
-
-    /**
-     * 根据语言获取对应策略类
-     * @param language
-     * @return
-     */
-    static FileAndXmlProcessor checkLanguageAndGetXmlMaker(Integer language) {
-        StringBuilder errorTip = new StringBuilder();
-        XmlMaker[] xmlMakers = XmlMaker.values();
-
-        errorTip.append("无法处理[");
-        for (XmlMaker xmlMaker : xmlMakers) {
-            errorTip.append(" ").append(xmlMaker.getLanguageName()).append(" ");
-            if (xmlMaker.getLanguage().equals(language)) {
-                return xmlMaker.getFileAndXmlProcessor();
-            }
-        }
-        errorTip.append("]外的语言内容");
-
-        throw new RuntimeException(errorTip.toString());
-    }
 
     /**
      * 根据xml字符串获取filedto列表

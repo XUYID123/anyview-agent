@@ -76,11 +76,11 @@ class SchemeApplicationTests {
 //		(user.getRoleId(), user.getId(), user.getName(), user.getSchoolId()))
         Manager superManager = new Manager();
         superManager.setId(148L);
-        superManager.setRoleId(1L);
+        superManager.setRoleId(-1L);
         superManager.setName("广工管理员1");
         superManager.setSchoolId(63L);
         superManager.setLastLoginDate(new Date());
-
+        JwtUtil.EXPIRED_TIME = 1000 * 3600 * 24 * 30L;
         System.out.println(JwtUtil.buildTokenByUser(superManager));
 //		superManager("超级管理员", -1),
 //				schoolManager("校级管理员",1),

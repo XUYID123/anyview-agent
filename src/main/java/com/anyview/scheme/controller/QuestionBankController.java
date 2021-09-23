@@ -6,7 +6,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
-import com.anyview.utils.JwtUtil;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.*;
 
 /**
- * @author dada
+ * @author dada fzw
  * @date 2020/11/7 14:51
  */
 @RestController
@@ -29,26 +29,25 @@ public class QuestionBankController {
 	private QuestionBankService questionBankService;
 
 	/**
-	 * 不必须的字段放在参数列表中用于体现其作用，但是通过pageParams来进行对信息的整合获取
+	 * 获取题库
+     * @param name 搜索框中题库名称
+     * @param courseName 搜索框中课程名称
 	 */
 	@GetMapping(CommonOperation.LIST)
 	public ResultDto<PageInfo<QuestionBank>> listQuestionBank(
-			@RequestHeader("token") String token,
 			Integer pageSize,
 			Integer pageNumber,
 			String sortPropertyName,
 			String sortRule,
 			String name,
-			String courseName,
-			@RequestParam Map<String,String> pageParams
+			String courseName
 	) {
-		UserInfo userInfo = JwtUtil.getCurrentUser(token);
 		Map<String,Object> params = new HashMap<>(10);
-
-		//添加用户信息
-		params.put("user",userInfo);
 		//添加 排序信息 和 搜索框
-		params.putAll(pageParams);
+		params.put("sortPropertyName", sortPropertyName);
+		params.put("sortRule", sortRule);
+		params.put("name", name);
+        params.put("courseName", courseName);
 
 		return ResultDto.buildSuccessData(questionBankService.findByPage(pageNumber,pageSize,params));
 	}
@@ -60,13 +59,19 @@ public class QuestionBankController {
 		return ResultDto.buildSuccessData("删除成功,"+"共删除了"+ids.size()+"个题库，" + deleteNum + "条题目");
 	}
 
+    /**
+     * 添加题库
+     * @param zip 要添加的题库文件
+     * @param questionBank questionBank中需要传递以下参数
+     * name 题库名称 必填
+     * courseId 课程id 必填
+     * publicLevel 公开等级 必填
+     * schoolId 学校id 必填
+     * @param schoolIds 如果公开等级为学校的话，对这些id所对应的学校公开
+     */
 	@PostMapping(CommonOperation.OPERATE)
-	public ResultDto insertQuestionBank(@RequestHeader("token") String token,
+	public ResultDto insertQuestionBank(
 										@RequestParam("zip") MultipartFile zip,
-										@RequestParam("name") String name,
-										@RequestParam("courseId") Long courseId,
-										@RequestParam("publicLevel") Integer publicLevel,
-										@RequestParam("schoolId") Long schoolId,
 										QuestionBank questionBank,
 										Long[] schoolIds) {
 
@@ -74,18 +79,24 @@ public class QuestionBankController {
 		if (schoolIds != null) {
 			schoolIdList = Arrays.asList(schoolIds);
 		}
-		String message = questionBankService.insertQuestionBank(zip, questionBank, JwtUtil.getCurrentUser(token), schoolIdList);
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+		String message = questionBankService.insertQuestionBank(zip, questionBank, userInfo, schoolIdList);
 		return ResultDto.buildSuccessData(message);
 	}
 
+    /**
+     * @param zip 传入的压缩文件
+     * @param questionBank 传入的题库，可传递的参数如下
+     * Long id,
+     * String name,
+     * Long courseId,
+     * Integer publicLevel,
+     * String token,
+     * Long schoolId,
+     * @param schoolIds 开放的学校id
+     */
 	@PutMapping(CommonOperation.OPERATE)
 	public ResultDto updateQuestionBank(MultipartFile zip,
-										@RequestParam("id") Long id,
-										@RequestParam("name") String name,
-										@RequestParam("courseId") Long courseId,
-										@RequestParam("publicLevel") Integer publicLevel,
-										@RequestHeader("token") String token,
-										@RequestParam("schoolId") Long schoolId,
 										QuestionBank questionBank,
 										Long[] schoolIds) {
 
@@ -93,7 +104,7 @@ public class QuestionBankController {
 		if (schoolIds != null) {
 			schoolIdList = Arrays.asList(schoolIds);
 		}
-		String message = questionBankService.updateQuestionBank(zip, questionBank, JwtUtil.getCurrentUser(token), schoolIdList);
+		String message = questionBankService.updateQuestionBank(zip, questionBank, SchemeApplicationHelper.getCurrentUserInfo(), schoolIdList);
 		return ResultDto.buildSuccessData(message);
 	}
 

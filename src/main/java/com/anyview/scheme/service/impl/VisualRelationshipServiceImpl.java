@@ -10,6 +10,7 @@ import com.anyview.scheme.service.VisualTypeService;
 import com.anyview.scheme.util.VisualUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.support.ManagedMap;
@@ -21,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.PostConstruct;
 import java.util.*;
 
+@Slf4j
 @Service
 @Transactional
 public class VisualRelationshipServiceImpl extends BaseServiceImpl<Long, VisualRelationship> implements VisualRelationshipService {
@@ -110,7 +112,7 @@ public class VisualRelationshipServiceImpl extends BaseServiceImpl<Long, VisualR
             }
             vr = null;
         }catch (Exception e){
-            e.printStackTrace();
+            log.error("ERROR", e);
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             if(vt != null){
                 resultMap.put(VisualUtil.FAILURE,"保存ID为:" + vt.getId()+",名称为:" + vt.getName() + "的可视化方法时出错，请检查该行数据");
@@ -132,42 +134,48 @@ public class VisualRelationshipServiceImpl extends BaseServiceImpl<Long, VisualR
      */
     private List<VisualRelationship> changeType(List<VisualRelationship> visualRelationshipList){
         for (VisualRelationship vrs:visualRelationshipList){
-            if(vrs.getData() != null){   //对查询到的数据域进行json-->string
+            //对查询到的数据域进行json-->string
+            if(vrs.getData() != null){
                 JSONArray jsonDatas = (JSONArray)JSONArray.parse(vrs.getData());
                 StringBuilder datas = new StringBuilder();
                 for(int i = 0; i < jsonDatas.size(); i++){
-                    if (i == 0)
+                    if (i == 0) {
                         datas.append(jsonDatas.getString(i));
-                    else
+                    } else {
                         datas.append("/"+jsonDatas.getString(i));
+                    }
                 }
                 vrs.setData(datas.toString());
             }
-            if(vrs.getPointer() != null){   //对查询到的指针域进行json-->string
+            //对查询到的指针域进行json-->string
+            if(vrs.getPointer() != null){
                 JSONArray jsonPointers = (JSONArray)JSONArray.parse(vrs.getPointer());
                 StringBuilder pointers = new StringBuilder();
                 for(int p = 0; p < jsonPointers.size(); p++){
-                    if (p > 0)
+                    if (p > 0) {
                         pointers.append("/"+jsonPointers.getString(p));
-                    else
+                    } else {
                         pointers.append(jsonPointers.getString(p));
+                    }
 
                 }
                 vrs.setPointer(pointers.toString());
             }
 
             /**可视化方法名*/
-            if(vrs.getMethod() != null){   //方法id-->方法名
+            if(vrs.getMethod() != null){
+                //方法id-->方法名
                 JSONArray methodNum = (JSONArray)JSONArray.parse(vrs.getMethod());
                 StringBuilder methodName = new StringBuilder();
                 HashMap<String,Object> map=new HashMap<>();
                 for(int m = 0; m < methodNum.size(); m++){
                     map.put("id",methodNum.getString(m));
                     VisualType visualType =visualTypeService.find(map);
-                    if(m > 0)
+                    if(m > 0) {
                         methodName.append("；"+visualType.getName());
-                    else
+                    } else {
                         methodName.append(visualType.getName());
+                    }
                     map.clear();
                 }
                 vrs.setMethodName(methodName.toString());
@@ -189,29 +197,37 @@ public class VisualRelationshipServiceImpl extends BaseServiceImpl<Long, VisualR
      * 数组转JSON
      * @param visualRelationship
      */
+    @Override
     public void changeToJSNOArray(VisualRelationship visualRelationship){
         if (visualRelationship.getData()!=null){
             String[] datas = visualRelationship.getData().split("/");
             JSONArray jsData = new JSONArray();
-            for(int i = 0; i < datas.length; i++)
-                if(StringUtils.isNotBlank(datas[i]))//排除多个/以及头尾/情况,isNotEmpty
+            for(int i = 0; i < datas.length; i++) {
+                //排除多个/以及头尾/情况,isNotEmpty
+                if(StringUtils.isNotBlank(datas[i])){
                     jsData.add(datas[i]);
+                }
+            }
             visualRelationship.setData(jsData.toJSONString());
         }
         if (visualRelationship.getPointer()!=null){
             String[] points = visualRelationship.getPointer().split("/");
             JSONArray jsPoint = new JSONArray();
-            for(int p = 0; p < points.length; p++)
-                if (StringUtils.isNotBlank(points[p]))
+            for(int p = 0; p < points.length; p++) {
+                if (StringUtils.isNotBlank(points[p])) {
                     jsPoint.add(points[p]);
+                }
+            }
             visualRelationship.setPointer(jsPoint.toJSONString());
         }
         if (visualRelationship.getMethod()!=null){
             String[] methods = visualRelationship.getMethod().split("[,/]");
             JSONArray jsMethod = new JSONArray();
-            for(int m = 0; m < methods.length; m++)
-                if(StringUtils.isNotBlank(methods[m]))
+            for(int m = 0; m < methods.length; m++) {
+                if(StringUtils.isNotBlank(methods[m])) {
                     jsMethod.add(methods[m]);
+                }
+            }
             visualRelationship.setMethod(jsMethod.toJSONString());
         }
         if(visualRelationship.getSizeName()!=null){

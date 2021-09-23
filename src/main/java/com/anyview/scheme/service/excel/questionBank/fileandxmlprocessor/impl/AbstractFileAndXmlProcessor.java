@@ -1,7 +1,7 @@
 package com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl;
 
 import com.anyview.dto.FileDto;
-import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessingUtil;
+import com.anyview.entity.Question;
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import org.dom4j.DocumentException;
 
@@ -13,10 +13,11 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * @author dada
+ * 文件相关的抽象类
+ * @author dada fzw
  * @date 2021/3/4-1:03
  */
-public abstract class FileAndXmlProcessorImpl implements FileAndXmlProcessor {
+public abstract class AbstractFileAndXmlProcessor implements FileAndXmlProcessor {
 
     protected FileAndXmlProcessingUtil fileAndXmlProcessingUtil;
 
@@ -39,4 +40,10 @@ public abstract class FileAndXmlProcessorImpl implements FileAndXmlProcessor {
     public List<FileDto> getFiles(String xml) throws DocumentException {
         return fileAndXmlProcessingUtil.getFiles(xml);
     }
+
+    @Override
+    public abstract void makeXml(Question question, List<FileDto> fileDtos);
+
+    @Override
+    public abstract List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries);
 }

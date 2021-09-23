@@ -16,24 +16,21 @@ import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.SectionService;
 import com.anyview.scheme.service.SystemCourseService;
 import com.anyview.scheme.service.excel.knowledgepoint.ChapterSheetAnalysis;
-import com.anyview.scheme.service.excel.knowledgepoint.ExcelAnalysisForASheetTemplate;
 import com.anyview.scheme.service.excel.knowledgepoint.KnowledgePointSheetAnalysis;
 import com.anyview.scheme.service.excel.knowledgepoint.SectionSheetAnalysis;
 import com.anyview.service.impl.BaseServiceImpl;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @Transactional
 public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse> implements SystemCourseService {
@@ -138,7 +135,7 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 
 				return ResultDto.buildSuccessData(message);
 			} catch (IOException e) {
-				e.printStackTrace();
+                log.error("ERROR", e);
 				throw new ImportantErrorException("excel文件解析异常");
 			} finally {
 				if (excelReader != null) {

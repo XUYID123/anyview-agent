@@ -35,10 +35,10 @@ pagehelper:
   reasonable: true
   support-methods-arguments: true
 
-# dao包debug
+#日志配置
 logging:
-  level:
-    com.anyview.dao: debug
+  config: classpath:logback-spring.xml
+
 # 设置 feign 客户端超时时间（OpenFeign 默认支持 ribbon）
 ribbon:
   # 值的是建立连接所用的时间，使用与网络状态正常的情况，两端连接所用的时间

@@ -2,9 +2,8 @@ package com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl;
 
 import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
-import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
-import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessingUtil;
 import com.anyview.scheme.util.ZipFileUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 
 import java.util.*;
@@ -12,10 +11,11 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 
 /**
- * @author dada
+ * @author dada fzw
  * @date 2020/11/20-21:56
  */
-public class PythonFileAndXmlProcessor extends FileAndXmlProcessorImpl implements FileAndXmlProcessor {
+@Slf4j
+public class PythonFileAndXmlProcessor extends AbstractFileAndXmlProcessor {
 
 
     {
@@ -30,11 +30,11 @@ public class PythonFileAndXmlProcessor extends FileAndXmlProcessorImpl implement
         // "^Stds\\..+|Stds$.pyc","^Stu\\..+|Stu$.pyc","^Dx\\..+|Dx$.pyc","^Tools\\..+|Stu$.pyc"
         //py文件只要"Stds.py","Tools.py","Dx.py"其他过滤
         super.fileAndXmlProcessingUtil = FileAndXmlProcessingUtil.getFileAndXmlProcessingUtilBuilder()
-                .includeFile("Stds.py","Dx.py","Tools.py")
+                .includeFile("Stds.py","Dx.py")
                 .includeFileType(fileTypeToContentType)
                 .excludeFile("^Stds\\..+|Stds$.pyc","^Stu\\..+|Stu$.pyc","^Dx\\..+|Dx$.pyc"
-                        ,"^Tools\\..+|Stu$.pyc")
-                .typeToRequiredFile("py","Stds.py","Tools.py","Dx.py")
+                        ,"^Tools\\..+|Tools$.pyc")
+                .typeToRequiredFile("py","Stds.py","Dx.py")
                 .build();
     }
 
@@ -73,7 +73,7 @@ public class PythonFileAndXmlProcessor extends FileAndXmlProcessorImpl implement
             String stdAns = fileAndXmlProcessingUtil.getSpecificContentById("py-file","Stds.py", xml);
             question.setStdAnswer(stdAns);
         } catch (DocumentException e) {
-            e.printStackTrace();
+            log.warn("WARN", e);
             throw new RuntimeException("文件名为[" + question.getName()+ "]解析中出现异常");
         }
         question.setContent(xml);

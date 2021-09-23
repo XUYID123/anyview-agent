@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
  * 全局设置
+ * 异常说明，io异常，先在抛出的地方捕获并进行日志打印，继续抛出，传到异常处理的地方，给用户一些有善提醒
  * @author pyc
  * @date 2020/10/30 13:49
  */
@@ -35,6 +36,8 @@ public class GlobalExceptionHandler {
 		t.printStackTrace();
 		return ResultDto.buildImportantErrorMessage(t.getMessage());
 	}
+
+
 
 
 }

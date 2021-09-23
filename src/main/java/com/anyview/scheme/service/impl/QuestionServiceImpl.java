@@ -16,12 +16,14 @@ import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.excel.question.GenerateQuestionsExcel;
 import com.anyview.scheme.service.excel.questionBank.ExcelAnalyseUtil;
+import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessorUtil;
 import com.anyview.scheme.util.ZipFileUtils;
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -37,6 +39,7 @@ import java.util.*;
  * @author pyc
  * @date 2020/11/7 14:51
  */
+@Slf4j
 @Service
 @Transactional
 public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> implements QuestionService {
@@ -99,10 +102,11 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 
 		//解析xml字符串获取文件内容
 		try {
-			List<FileDto> files = FileAndXmlProcessor.checkLanguageAndGetXmlMaker(question.getLanguage()).getFiles(questionDao.findContentById(id));
+			List<FileDto> files = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage()).getFiles(questionDao.findContentById(id));
 			Collections.sort(files);
 			question.setFiles(files);
 		} catch (DocumentException e) {
+            log.error("ERROR", e);
 			throw new RuntimeException("系统解析文件异常");
 		}
 
@@ -121,10 +125,10 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 				throw new RuntimeException("该文件大小为0，添加失败");
 			}
 
-			return FileAndXmlProcessor.checkLanguageAndGetXmlMaker(language)
+			return FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(language)
 					.getFileValue(multipartFile.getOriginalFilename(), lastUpdateDate, multipartFile.getInputStream());
 		} catch (IOException e) {
-			e.printStackTrace();
+			log.error("ERROR", e);
 			throw new RuntimeException("系统异常");
 		}
 	}
@@ -162,7 +166,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 			question.setKnowledgePointList(knowledgePointListWithConcreteContent);
 			return question;
 		} catch (IOException e) {
-			e.printStackTrace();
+            log.error("ERROR", e);
 			throw new RuntimeException("获取excel中题目信息出现系统异常");
 		}
 	}
@@ -178,7 +182,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		question.setEnabled(true);
 		question.setPublicLevel(getRealPublicLevel(question.getPublicLevel(),schoolIds));
 		//获取文件dto 生成xml字符串
-		FileAndXmlProcessor xmlMaker = FileAndXmlProcessor.checkLanguageAndGetXmlMaker(question.getLanguage());
+		FileAndXmlProcessor xmlMaker = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage());
 		xmlMaker.checkAndGetValidFileDtos(fileDtos,question.getName());
 		xmlMaker.makeXml(question,fileDtos);
 

@@ -14,7 +14,7 @@ import java.util.UUID;
  * @author pyc
  * @date 2020/11/6 15:36
  */
-public class FileUtil {
+public class FileNameUtil {
 
 	public static final List<String> ATTR_EXCEL_LIST = Arrays.asList("Attr.xlsx", "Attr.xls");
 
@@ -84,5 +84,15 @@ public class FileUtil {
 		}
 		return null;
 	}
+
+    /**
+     * 生成文件名称
+     * @param filename 原始文件名称
+     * @return 生成的文件名称
+     */
+    public static String getFileName(String filename){
+        String uuidFileName = UUID.randomUUID().toString().replace("-","");
+        return uuidFileName+filename;
+    }
 
 }

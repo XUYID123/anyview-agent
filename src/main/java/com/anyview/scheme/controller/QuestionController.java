@@ -11,6 +11,7 @@ import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -22,9 +23,11 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
- * @author cjf lrd
+ * 单个题目的管理
+ * @author cjf lrd fzw
  */
 
+@Slf4j
 @RestController
 @RequestMapping("/question")
 public class QuestionController {
@@ -72,7 +75,7 @@ public class QuestionController {
             questionService.saveQuestion(info.getSchoolIds(), SchemeApplicationHelper.getCurrentUserInfo()
                 , info.getFiles(), info.getQuestion());
         } catch (RuntimeException e) {
-            e.printStackTrace();
+            log.info("WARN", e);
             return ResultDto.buildImportantErrorMessage(e.getMessage());
         }
 

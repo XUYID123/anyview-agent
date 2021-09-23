@@ -7,7 +7,7 @@ import com.alibaba.excel.exception.ExcelAnalysisException;
 import com.alibaba.excel.read.metadata.ReadSheet;
 import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.Question;
-import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
 import java.io.InputStream;
@@ -26,6 +26,7 @@ import java.util.*;
  * 而非空行中的空列则不会跳过，空列设定为null
  * 而后根据stream api进行过滤和遍历获取并进行值的可行性判断
  */
+@Slf4j
 public class ExcelAnalyseUtil {
 
     /**
@@ -52,6 +53,8 @@ public class ExcelAnalyseUtil {
     private final String QUESTION_DIFFICULTY_ATTR_NAME = "难度";
 
     private final String QUESTION_LANGUAGE_ATTR_NAME = "编程语言";
+
+    private final String QUESTION_IS_RECURSION = "是否递归";
 
     private final int MAX_OF_CHAPTER = 19;
 
@@ -111,10 +114,15 @@ public class ExcelAnalyseUtil {
         checkAndSetQuestionLanguage();
         checkAndSetQuestionType();
         checkAndSetQuestionKnowledgePoints();
-
+        checkAndSetQuestionIsRecursion();
+        checkAndSetQuestionStuAnswer();
         return question;
     }
 
+    /**
+     * 从excel中读取数据
+     * @param is
+     */
     private void readExcel(InputStream is) {
         ExcelReader excelReader = null;
         try {
@@ -124,7 +132,7 @@ public class ExcelAnalyseUtil {
                     getReadSheetOfAttrs(), getReadSheetOfKnowledgePoints());
         } catch (ExcelAnalysisException e) {
             //捕捉映射到knowledgePoint类的数据不对应的异常
-            e.printStackTrace();
+            log.warn("WARN", e);
             throw new RuntimeException(tip + "Attr.xls中knowledgePoint包含异常数据");
         } finally {
             //结束读取
@@ -142,6 +150,9 @@ public class ExcelAnalyseUtil {
         return getReadSheetOfSubjectOrHead(head, HEAD_SHEET_NAME);
     }
 
+    /**
+     * 从subject工作簿，或者head工作簿中获取readSheet对象
+     */
     private ReadSheet getReadSheetOfSubjectOrHead(Map<Integer, Map<Integer, String>> workBook, String sheetName) {
         return EasyExcel.readSheet(sheetName).registerReadListener(new AnalysisEventListenerAdapter<Map<Integer, String>>() {
             @Override
@@ -154,6 +165,9 @@ public class ExcelAnalyseUtil {
         //headRowNumber(0)指的是没有列头读数据
     }
 
+    /**
+     * 从attr工作簿中获取readSheet对象
+     */
     private ReadSheet getReadSheetOfAttrs() {
         return EasyExcel.readSheet(ATTRS_SHEET_NAME).
                 registerReadListener(new AnalysisEventListenerAdapter<Map<Integer, String>>() {
@@ -164,6 +178,9 @@ public class ExcelAnalyseUtil {
                 }).build();
     }
 
+    /**
+     * 从knowledgePoints工作簿中获取readSheet对象
+     */
     private ReadSheet getReadSheetOfKnowledgePoints() {
         return EasyExcel.readSheet(KNOWLEDGE_POINTS_SHEET_NAME).head(KnowledgePoint.class).
                 registerReadListener(new AnalysisEventListenerAdapter<KnowledgePoint>() {
@@ -174,16 +191,20 @@ public class ExcelAnalyseUtil {
                 }).build();
     }
 
+    /**
+     * 从head,subject,attrs,中获取不需要进行检验的数据并配置到question中
+     */
     private void setQuestionAttrsWithOutChecking() {
-        question.setStuAnswer(getSubjectOrHeadValue(head, HEAD_SHEET_NAME));
+        //设置题目
         question.setSubject(getSubjectOrHeadValue(subject, SUBJECT_SHEET_NAME));
+        //设置题目名称
         question.setName(getAttrStringValue(QUESTION_NAME_ATTR_NAME, attrs));
+        //设置题目简介
         question.setRemark(getAttrStringValue(QUESTION_REMARK_ATTR_NAME, attrs));
     }
 
     /**
      * Subject或head数据的获取
-     *
      * @param rowIndexToMapOfColIndexToValue excel的行索引->(excel的列索引->单元格中的值)
      * @param sheetName
      * @return
@@ -240,9 +261,63 @@ public class ExcelAnalyseUtil {
 
     private void checkAndSetQuestionLanguage() {
         Integer language = getAttrIntegerValue(QUESTION_LANGUAGE_ATTR_NAME, attrs);
-        FileAndXmlProcessor.checkLanguageAndGetXmlMaker(language);
+        FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(language);
 
         question.setLanguage(language);
+    }
+
+    private void checkAndSetQuestionIsRecursion() {
+        Integer isRecursion = getAttrIntegerValue(QUESTION_IS_RECURSION, attrs);
+        if (isRecursion != 1 && isRecursion != 0){
+            throw new RuntimeException(getIsRecursionErrorTip());
+        }
+        question.setIsRecursion(isRecursion);
+    }
+
+    /**
+     * 检查和设置学生答题模板
+     * 注意，检查规则为，判断是否含有匹配
+     * 还有只有python语言有这个模块，只有python要判断
+     * ####AV_DisplayArea_BEGIN
+     * ####AV_DisplayArea_END
+     */
+    private void checkAndSetQuestionStuAnswer(){
+        //判断是何种语言
+        Integer language = getAttrIntegerValue(QUESTION_LANGUAGE_ATTR_NAME, attrs);
+        if (!language.equals(FileAndXmlProcessorUtil.XmlMaker.PYTHON_PROCESSOR.getLanguage())){
+            //设置学生答题模板
+            question.setStuAnswer(getSubjectOrHeadValue(head, HEAD_SHEET_NAME));
+        } else{
+            checkHeadIsPythonType();
+            question.setStuAnswer(getSubjectOrHeadValue(head, HEAD_SHEET_NAME));
+        }
+
+    }
+
+    /**
+     * 判断head的格式是否是python专有的格式
+     */
+    private void checkHeadIsPythonType(){
+        String headValue = getSubjectOrHeadValue(head, HEAD_SHEET_NAME);
+        int beginIndex = headValue.indexOf("####AV_DisplayArea_BEGIN");
+        int endIndex = headValue.indexOf("####AV_DisplayArea_END");
+        if (beginIndex == -1){
+            throw new RuntimeException(tip + "文件中的head内容中" + "不含有####AV_DisplayArea_BEGIN");
+        }
+        if (endIndex == -1) {
+            throw new RuntimeException(tip + "文件中的head内容中" + "不含有####AV_DisplayArea_END");
+        }
+        //判断是否在一行的开头
+        if (headValue.charAt(beginIndex - 1) != '\n'){
+            throw new RuntimeException(tip + "文件中的head内容中" + "####AV_DisplayArea_BEGIN不在一行的开头");
+        }
+        if (headValue.charAt(endIndex - 1) != '\n'){
+            throw new RuntimeException(tip + "文件中的head内容中" + "####AV_DisplayArea_END不在一行的开头");
+        }
+        //判断####AV_DisplayArea_BEGIN是否在不含有####AV_DisplayArea_END之前
+        if (beginIndex >= endIndex){
+            throw new RuntimeException(tip + "文件中的head内容中" + "####AV_DisplayArea_END不应该在####AV_DisplayArea_BEGIN之前");
+        }
     }
 
     private String getChapterErrorTip() {
@@ -255,6 +330,10 @@ public class ExcelAnalyseUtil {
 
     private String getDifficultyErrorTip() {
         return getErrorTip(MIN_OF_DIFFICULTY, MAX_OF_DIFFICULTY, QUESTION_DIFFICULTY_ATTR_NAME);
+    }
+
+    private String getIsRecursionErrorTip() {
+        return getErrorTip(0, 1, QUESTION_IS_RECURSION);
     }
 
     private String getErrorTip(int from, int to, String attrName) {
@@ -271,10 +350,6 @@ public class ExcelAnalyseUtil {
 
     /**
      * 获取到各属性名
-     *
-     * @param attrName
-     * @param colIndexToValue
-     * @return
      * @throws RuntimeException
      */
     private String getAttrStringValue(String attrName, List<Map<Integer, String>> colIndexToValue) {
@@ -290,10 +365,6 @@ public class ExcelAnalyseUtil {
 
     /**
      * 获取整型数据
-     *
-     * @param attrName
-     * @param colIndexToValue
-     * @return
      * @throws RuntimeException
      */
     private Integer getAttrIntegerValue(String attrName, List<Map<Integer, String>> colIndexToValue) {
@@ -306,9 +377,6 @@ public class ExcelAnalyseUtil {
 
     /**
      * 判空
-     *
-     * @param s
-     * @return
      */
     private boolean isNullOrBlank(String s) {
         return StringUtils.isEmpty(s) || StringUtils.isEmpty(s.trim());

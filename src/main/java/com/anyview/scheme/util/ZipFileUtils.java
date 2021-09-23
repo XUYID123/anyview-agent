@@ -234,7 +234,6 @@ public class ZipFileUtils {
         String prefixOfQueriedFileName = queriedFileName.substring(0, lastIndexOfPointOfQueriedFileName);
         String suffixOfQueriedFileName = queriedFileName.substring(lastIndexOfPointOfQueriedFileName + 1);
 
-
         return prefixOfQueriedFileName.matches(prefixOfTargetFileName) && suffixOfTargetFileName.equalsIgnoreCase(suffixOfQueriedFileName);
     }
 

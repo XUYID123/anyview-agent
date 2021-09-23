@@ -1,5 +1,6 @@
 package com.anyview.scheme;
 
+import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -12,6 +13,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 
 import javax.servlet.ServletContext;
 
+@Slf4j
 @EnableAsync
 @EnableDiscoveryClient
 @SpringBootApplication
@@ -21,7 +23,7 @@ import javax.servlet.ServletContext;
 public class SchemeApplication {
 
 	public static void main(String[] args) {
-		System.out.println("当前部署路径: " + SpringApplication.run(SchemeApplication.class, args).getBean(ServletContext.class).getRealPath("/"));
+	    log.info("当前部署路径: " + SpringApplication.run(SchemeApplication.class, args).getBean(ServletContext.class).getRealPath("/"));
 	}
 
 	@Bean

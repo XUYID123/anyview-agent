@@ -1,4 +1,4 @@
-package com.anyview.scheme.service.excel.questionBank;
+package com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl;
 
 
 import com.anyview.dto.FileDto;
@@ -58,6 +58,7 @@ public class FileAndXmlProcessingUtil {
     private final List<String> excludeFileNames;
     /**
      * 单独添加的时候对应类所只需要的文件
+     * 比如说：py stu.py stus.py 说明py文件只能有这两个
      */
     private final Map<String, List<String>> typeToRequiredFileNames;
 
@@ -365,6 +366,9 @@ public class FileAndXmlProcessingUtil {
         return FILE_BYTE_ARRAY_STRING.equals(value);
     }
 
+    /**
+     * 检测是否包含必要文件
+     */
     private void checkIfIncludeFileComplete(String questionName, Map<String, Boolean> ifHasFiles) {
         //遍历检测是否缺失文件 若有缺失则报异常
         StringBuilder errorMessage = new StringBuilder();
@@ -501,7 +505,7 @@ public class FileAndXmlProcessingUtil {
     public String getSpecificContentById(String name, String id, String xml) throws DocumentException {
         Document document = DocumentHelper.parseText(xml);
         try {
-            Node node = document.selectSingleNode("/problem/" + name + "s/" + name + "[@ID='" + id + "']");
+            Node node = document.selectSingleNode(String.format("/problem/%ss/%s[@ID='%s']", name, name, id));
             if (node == null) {
                 return null;
             }

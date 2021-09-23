@@ -5,6 +5,7 @@ import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import com.anyview.scheme.util.ZipFileUtils;
+import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,6 +29,7 @@ public class QuestionBankUtil {
     private final MultipartFile zip;
     private ZipFile zipFile;
     private String questionFolderName;
+    private File tempFile;
 
     /**
      * 题库解析主操作函数
@@ -44,12 +46,19 @@ public class QuestionBankUtil {
         this.zip = zip;
     }
 
-    public List<Question> getQuestionsFromMultipartFile() throws IOException {
+    private List<Question> getQuestionsFromMultipartFile() throws IOException {
         LOGGER.info("开始解析{}文件", zip.getOriginalFilename());
 
-        judgeIfValidZip();
-        transformMultipartFileToZipFile();
-        return getQuestionsFromZipFile();
+        try {
+            judgeIfValidZip();
+            transformMultipartFileToZipFile();
+            return getQuestionsFromZipFile();
+        } finally {
+            if (zipFile != null) {
+                zipFile.close();
+                FileUtils.deleteQuietly(tempFile);
+            }
+        }
     }
 
     private void judgeIfValidZip() {
@@ -68,10 +77,9 @@ public class QuestionBankUtil {
         try {
             String originalFile = zip.getOriginalFilename();
             String[] filename = Objects.requireNonNull(originalFile).split("\\.");
-            File file = File.createTempFile("temp", filename[1]);
-            zip.transferTo(file);
-            zipFile = new ZipFile(Objects.requireNonNull(file), Charset.forName("gbk"));
-            file.deleteOnExit();
+            tempFile = File.createTempFile("temp", filename[1]);
+            zip.transferTo(tempFile);
+            zipFile = new ZipFile(Objects.requireNonNull(tempFile), Charset.forName("gbk"));
         } catch (IOException e) {
             e.printStackTrace();
         }

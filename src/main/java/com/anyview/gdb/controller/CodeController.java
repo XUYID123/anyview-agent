@@ -61,11 +61,6 @@ public class CodeController {
         visualTypes = visualTypeService.getAll();
     }
 
-    public String getID() {
-        return ID;
-    }
-
-
     //编译题目
     public SocketMsg compileCode(CompileFormat compileFormat) throws TransformerConfigurationException {
         SocketMsg socketMsg = new SocketMsg<>(SocketMsgEnum.CompileRes.getType());

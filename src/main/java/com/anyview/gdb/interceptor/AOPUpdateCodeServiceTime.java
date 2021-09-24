@@ -2,6 +2,8 @@ package com.anyview.gdb.interceptor;
 
 import com.anyview.gdb.controller.DebugController;
 import com.anyview.gdb.dto.CodeServiceWithCache;
+import com.anyview.gdb.exception.LackOfSourceException;
+import com.anyview.gdb.exception.LackOfSourceException;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -33,11 +35,12 @@ public class AOPUpdateCodeServiceTime {
         Map<String, CodeServiceWithCache> sidCodeserviceWithCache = DebugController.SID_CODESERVICE_WITH_CACHE;
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         CodeServiceWithCache codeServiceWithCache = sidCodeserviceWithCache.get(sId);
-        if(codeServiceWithCache!=null){
+        if(codeServiceWithCache!=null) {
             codeServiceWithCache.setCreateOrChangeTime(System.currentTimeMillis());
             sidCodeserviceWithCache.put(sId,codeServiceWithCache);
             log.info("http-gdb-[{}]：刷新codeService缓存时间",sId);
+        }else {
+            throw new LackOfSourceException("缺少编译调试相关资源，请尝试重新登录！如未解决请联系管理员");
         }
     }
-
 }

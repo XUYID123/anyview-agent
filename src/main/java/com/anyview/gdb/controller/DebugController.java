@@ -50,12 +50,9 @@ public class DebugController {
     @Autowired
     private VisualTypeService visualTypeService;
 
-
-
     private List<VisualType> visualTypes;
 
     private List<VisualRelationship> visualRelationships;
-
 
     public static final Map<String,CodeServiceWithCache> SID_CODESERVICE_WITH_CACHE = new ConcurrentHashMap<>();
 
@@ -332,7 +329,7 @@ public class DebugController {
         if (exerciseService.updateExercise(exercise) == 1) {
             return ResultDto.buildSuccessMessage("保存成功");
         } else {
-            return ResultDto.buildSimpleErrorMessage("保存失败");
+            return ResultDto.buildSimpleErrorMessage("保存失败，请尝试重新保存");
         }
 
     }
@@ -395,7 +392,7 @@ public class DebugController {
         Exercise exercise = exerciseService.getExercise(eID);
         if (exercise.getBreakpoints() != null)
             return ResultDto.buildSuccessData(JSON.parseArray(exercise.getBreakpoints()));
-        return ResultDto.buildSimpleErrorMessage("获取失败");
+        return ResultDto.buildSimpleErrorMessage("获取失败，请刷新页面");
     }
 
     @PostMapping("/interruptCompile")

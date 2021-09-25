@@ -20,7 +20,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.xml.transform.Result;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
@@ -299,12 +298,11 @@ public class DetectionController {
     public ResultDto<?> batchDetectionOnline(@RequestHeader("token") String token,
                                              @RequestParam("cIds") Long[] cIds,
                                              @RequestParam("courseId") Long courseId,
-                                             @RequestParam("vId") Long vId) throws ExecutionException, InterruptedException, DocumentException {
+                                             @RequestParam("vId") Long vId) throws DocumentException {
         Date date = new Date();
         Long createId = JwtUtil.getCurrentUser(token).getId();
-        Future<List<DetectionResultDto>> batchAsyncResult = detectionService.batchDetectionOnline(cIds, courseId, vId, createId, date);
-        List<DetectionResultDto> drDtoList = batchAsyncResult.get();
-        return ResultDto.buildSuccessData(drDtoList);
+        detectionService.batchDetectionOnline(cIds, courseId, vId, createId, date);
+        return ResultDto.buildSuccessData("检测已开始");
     }
 
     /**

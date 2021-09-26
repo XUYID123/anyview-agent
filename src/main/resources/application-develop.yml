@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:mysql://61.174.243.15:10010/anyview_system?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://61.174.243.15:10011/anyview_system?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     password: mp123456*.*
   redis:
     host: 61.174.243.15

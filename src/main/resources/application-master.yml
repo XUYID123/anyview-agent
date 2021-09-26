@@ -12,3 +12,9 @@ spring:
     nacos:
       discovery:
         server-addr: anyview.gdut.edu.cn:9527
+
+logging:
+  file:
+    max-history: 15
+    name: exam.log
+    max-size: 20MB

@@ -77,7 +77,7 @@ public class VisualRelationshipServiceImpl extends BaseServiceImpl<Long, VisualR
                 VisualType visualType = visualTypeDao.find(vt.getId());
                 if (visualType != null) {
                     vt.setId(visualType.getId());
-                    visualTypeDao.update(vt);
+                    visualTypeService.update(vt, visualType.getId());
                     typeUpdateCount++;
                 } else {
                     visualTypeDao.insert(vt);

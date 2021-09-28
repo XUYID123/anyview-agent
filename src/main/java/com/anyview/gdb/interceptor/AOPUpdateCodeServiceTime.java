@@ -31,12 +31,14 @@ public class AOPUpdateCodeServiceTime {
 
     private static final String INIT_METHOD_NAME="initDebug";
 
+    private static final String RELEASE_METHOD_NAME="releaseCodeService";
+
     @Pointcut(value = "execution(* com.anyview.gdb.controller.DebugController.*(..))")
     private void beforePointcutDebugController(){}
 
     @Before(value = "beforePointcutDebugController()")
     public void beforeDebugController(JoinPoint joinPoint){
-        if(!INIT_METHOD_NAME.equals(joinPoint.getSignature().getName())){
+        if(!INIT_METHOD_NAME.equals(joinPoint.getSignature().getName()) || !RELEASE_METHOD_NAME.equals(joinPoint.getSignature().getName())){
             Map<String, CodeServiceWithCache> sidCodeserviceWithCache = DebugController.SID_CODESERVICE_WITH_CACHE;
             String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
             CodeServiceWithCache codeServiceWithCache = sidCodeserviceWithCache.get(sId);
@@ -44,8 +46,6 @@ public class AOPUpdateCodeServiceTime {
                 codeServiceWithCache.setCreateOrChangeTime(System.currentTimeMillis());
                 sidCodeserviceWithCache.put(sId,codeServiceWithCache);
                 log.info("http-gdb-[{}]：刷新codeService缓存时间",sId);
-            }else {
-                throw new LackOfSourceException("缺少编译调试相关资源，请尝试重新登录！如未解决请联系管理员");
             }
         }
     }

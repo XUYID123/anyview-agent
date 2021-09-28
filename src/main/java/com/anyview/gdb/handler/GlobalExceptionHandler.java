@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 @Slf4j
 public class GlobalExceptionHandler {
     @ExceptionHandler(Throwable.class)
-    public ResultDto<?> exceptionHandler(Exception e){
-        log.error("出现异常{}",e);
-        return ResultDto.buildSimpleErrorMessage(e.getMessage());
+    public ResultDto<?> exceptionHandler(Throwable t){
+        log.error("出现异常",t);
+        return ResultDto.buildSimpleErrorMessage(t.getMessage());
     }
 }

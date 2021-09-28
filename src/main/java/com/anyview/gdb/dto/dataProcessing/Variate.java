@@ -16,6 +16,17 @@ public class Variate<T> implements Serializable {
     private T innerObj = null;//变量的值所指向的复杂对象
 
 
+    private Integer isCite=0;//变量是否为引用变量，0为非引用变量，1为引用变量
+                             //2也为引用变量，说明此时第二次解析此变量以及子变量
+
+    public Integer getIsCite() {
+        return isCite;
+    }
+
+    public void setIsCite(Integer isCite) {
+        this.isCite = isCite;
+    }
+
     public void setName(String name) {
         this.name = name;
     }

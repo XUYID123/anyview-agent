@@ -48,7 +48,7 @@ public class StudentServiceImpl implements StudentService {
 
 
     @Override
-    public void setLogin(int sid) {
+    public void setLogin(long sid) {
         studentDao.setLogin(sid);
     }
 

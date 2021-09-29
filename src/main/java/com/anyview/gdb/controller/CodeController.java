@@ -52,13 +52,30 @@ public class CodeController {
 
     private Map errorOrder;
 
-    public CodeController(String ID) {
+    private String username;
+
+    private Date lastUseDate;
+
+    public CodeController(String ID, String username, Date lastUseDate) {
         this.ID = ID;
         this.codeService = new CodeServiceImpl(ID);
+        this.username = username;
+        this.lastUseDate = new Date();
 
         visualRelationships = visualRelationshipService.getAll();
 
         visualTypes = visualTypeService.getAll();
+    }
+
+    public String getUserMessage() {
+        if(new Date().getTime() - lastUseDate.getTime() > 1000 * 60 * 10) {
+            return "username:[" + username + "]," + "lastUseDate:[" + lastUseDate + "]\n";
+        }
+        return "";
+    }
+
+    public void updateControllerUserMessage() {
+        this.lastUseDate = new Date();
     }
 
     //编译题目

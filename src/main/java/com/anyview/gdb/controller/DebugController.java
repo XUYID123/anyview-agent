@@ -76,7 +76,7 @@ public class DebugController {
         log.info("http-gdb-[{}]：初始化学生信息",sId);
 
         SID_CODESERVICE_WITH_CACHE.put(sId,new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis()));
-        studentService.setLogin(Math.toIntExact(userId));
+        studentService.setLogin(userId);
 
         return ResultDto.buildSuccessResult();
     }

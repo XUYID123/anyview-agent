@@ -50,12 +50,9 @@ public class DebugController {
     @Autowired
     private VisualTypeService visualTypeService;
 
-
-
     private List<VisualType> visualTypes;
 
     private List<VisualRelationship> visualRelationships;
-
 
     public static final Map<String,CodeServiceWithCache> SID_CODESERVICE_WITH_CACHE = new ConcurrentHashMap<>();
 
@@ -77,23 +74,19 @@ public class DebugController {
         Long userId = GdbApplicationHelper.getCurrentUserInfo().getId();
         String sId = DigestUtils.md5Hex(userId.toString());
         log.info("http-gdb-[{}]：初始化学生信息",sId);
-        //根据wb版本的gdb，id加密，避免线程被杀掉
+
         SID_CODESERVICE_WITH_CACHE.put(sId,new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis()));
-        studentService.setLogin(Math.toIntExact(userId));
-        return ResultDto.buildSuccessMessage("初始化成功！");
+        studentService.setLogin(userId);
+
+        return ResultDto.buildSuccessResult();
     }
 
     @GetMapping("/release")
     public ResultDto<?> releaseCodeService(){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         log.info("http-gdb-[{}]：释放学生的codeService",sId);
-        CodeServiceWithCache codeServiceWithCache = SID_CODESERVICE_WITH_CACHE.remove(sId);
-        if(codeServiceWithCache==null) {
-            log.error("http-gdb-[{}]：释放学生的codeService失败，不存在该学生对应的codeService",sId);
-            return ResultDto.buildSimpleErrorMessage("释放失败");
-        }
-        log.info("http-gdb：释放学生id为[{}]的codeService成功",sId);
-        return ResultDto.buildSuccessMessage("释放成功");
+        SID_CODESERVICE_WITH_CACHE.remove(sId);
+        return ResultDto.buildSuccessResult();
     }
 
     @PostMapping("/start")
@@ -121,7 +114,8 @@ public class DebugController {
         }
 
         debugService.getRandom(exercise);
-        Data data = SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().startDebug(debugFormat, visualTypes, visualRelationships, wp_list);
+
+        Data data = getCodeServiceFromCache(sId).startDebug(debugFormat, visualTypes, visualRelationships, wp_list);
         if (!debugFormat.getIsTeacher()) {
             if (data.isEnd()) {
                 debugService.setRandom(data, exercise);
@@ -141,7 +135,8 @@ public class DebugController {
         log.info("http-gdb-[{}]：下一行",sId);
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
-        Data data = SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().nextStep(cmd);
+
+        Data data = getCodeServiceFromCache(sId).nextStep(cmd);
 
         if (data.isEnd() && !isTeacher) {
             Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
@@ -158,21 +153,23 @@ public class DebugController {
         log.info("http-gdb-[{}]：终止调试",sId);
         Integer eID = quitDebugFormat.getEID();
         boolean isTeacher = quitDebugFormat.getIsTeacher();
-        Data data = SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().quitDebug();
+
+
+        Data data = getCodeServiceFromCache(sId).quitDebug();
         if (!isTeacher) {
-            SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().setRandom(data);
+            getCodeServiceFromCache(sId).setRandom(data);
             Exercise exercise = exerciseService.getExercise(eID);
             debugService.setRandom(data, exercise);
             debugService.saveRecord(data, exercise);
         }
-        return ResultDto.buildSuccessMessage("终止调试成功！");
+        return ResultDto.buildSuccessResult();
     }
 
     @PostMapping("/compile")
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         log.info("http-gdb-[{}]：编译",sId);
-        CodeService codeService = SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService();
+        CodeService codeService = getCodeServiceFromCache(sId);
         Integer eID = compileFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
         Student student= studentService.getStudentById(exercise.getSid());
@@ -241,7 +238,7 @@ public class DebugController {
         }
 
         debugService.getRandom(exercise);
-        Data data = SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().runGroup(runFormat);
+        Data data = getCodeServiceFromCache(sId).runGroup(runFormat);
 
 
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
@@ -262,14 +259,14 @@ public class DebugController {
         log.info("http-gdb-[{}]：增删断点",sId);
         boolean isTeacher = changeBpOrWpFormat.getIsTeacher();
         if (!isTeacher) debugService.saveBp(changeBpOrWpFormat);
-        return ResultDto.buildSuccessData(SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().changeBp(changeBpOrWpFormat).getContent());
+        return ResultDto.buildSuccessData(getCodeServiceFromCache(sId).changeBp(changeBpOrWpFormat).getContent());
     }
 
     @PostMapping("/getFollowVariate")
     public ResultDto<?> getFollowVariate(String name){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         log.info("http-gdb-[{}]：继续展开变量信息",sId);
-        return ResultDto.buildSuccessData(SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().getFollowVariate(name).getContent());
+        return ResultDto.buildSuccessData(getCodeServiceFromCache(sId).getFollowVariate(name).getContent());
     }
 
     @PostMapping("/setWatchPoint")
@@ -320,7 +317,7 @@ public class DebugController {
             exercise.setWatchpoints(JSON.toJSONString(watchpoints));
             exerciseService.savePoints(exercise);
         }
-        return ResultDto.buildSuccessData(SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().setWatchPoint(changeBpOrWpFormat).getContent());
+        return ResultDto.buildSuccessData(getCodeServiceFromCache(sId).setWatchPoint(changeBpOrWpFormat).getContent());
     }
 
     @PostMapping("/saveStudentCode")
@@ -332,7 +329,7 @@ public class DebugController {
         if (exerciseService.updateExercise(exercise) == 1) {
             return ResultDto.buildSuccessMessage("保存成功");
         } else {
-            return ResultDto.buildSimpleErrorMessage("保存失败");
+            return ResultDto.buildSimpleErrorMessage("保存失败，请尝试重新保存");
         }
 
     }
@@ -366,7 +363,7 @@ public class DebugController {
         if (action.equals("remove") && exercise.getExerciseStatus() != 2) {
             return ResultDto.buildSimpleErrorMessage("failed");
         }
-        errorOrder = SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().handleErrorOrder(order, action, errorOrder);
+        errorOrder = getCodeServiceFromCache(sId).handleErrorOrder(order, action, errorOrder);
         if (errorOrder.isEmpty()) exercise.setRandom(0);
         exercise.setErrorOrder(JSON.toJSONString(errorOrder));
 
@@ -395,14 +392,14 @@ public class DebugController {
         Exercise exercise = exerciseService.getExercise(eID);
         if (exercise.getBreakpoints() != null)
             return ResultDto.buildSuccessData(JSON.parseArray(exercise.getBreakpoints()));
-        return ResultDto.buildSimpleErrorMessage("获取失败");
+        return ResultDto.buildSimpleErrorMessage("获取失败，请刷新页面");
     }
 
     @PostMapping("/interruptCompile")
     public ResultDto<?> interruptCompile() {
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         log.info("http-gdb-[{}]：终止编译",sId);
-        SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().interruptCompile();
+        getCodeServiceFromCache(sId).interruptCompile();
         return ResultDto.buildSuccessMessage("终止编译成功！");
     }
 
@@ -411,7 +408,7 @@ public class DebugController {
         Long userId = GdbApplicationHelper.getCurrentUserInfo().getId();
         String sId = DigestUtils.md5Hex(userId.toString());
         log.info("http-gdb-[{}]：终止运行",sId);
-        SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().interruptRun();
+        getCodeServiceFromCache(sId).interruptRun();
         return ResultDto.buildSuccessMessage("终止运行成功！");
     }
 
@@ -424,7 +421,7 @@ public class DebugController {
         String inputStr = exeInputFormat.getInputStr();
         boolean isTeacher = exeInputFormat.getIsTeacher();
 
-        Data data = SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().exeInput(inputStr);
+        Data data = getCodeServiceFromCache(sId).exeInput(inputStr);
         if (data.isEnd() && !isTeacher) {
             debugService.setRandom(data, exercise);
             debugService.saveRecord(data, exercise);
@@ -450,7 +447,16 @@ public class DebugController {
     public ResultDto<?> interruptInput() {
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         log.info("http-gdb-[{}]：终止程序输入",sId);
-        SID_CODESERVICE_WITH_CACHE.get(sId).getCodeService().interruptInput();
+        getCodeServiceFromCache(sId).interruptInput();
         return ResultDto.buildSuccessMessage("终止程序输入成功！");
+    }
+
+    private CodeService getCodeServiceFromCache(String sId){
+        CodeServiceWithCache codeServiceWithCache = SID_CODESERVICE_WITH_CACHE.get(sId);
+        if(codeServiceWithCache == null) {
+            codeServiceWithCache = new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis());
+            SID_CODESERVICE_WITH_CACHE.put(sId,codeServiceWithCache);
+        }
+        return codeServiceWithCache.getCodeService();
     }
 }

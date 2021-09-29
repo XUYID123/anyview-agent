@@ -250,6 +250,8 @@ public class AnalLocal {
                     writer.write("whatis " + name + "\n");//变量类型
                     writer.flush();
                     var.setType(gdbReader.read(data).replace("type = ", "").trim());
+                    if(var.getType().contains("&"))
+                        var.setIsCite(1);//说明此变量是引用变量
                     //你只是获取了这个变量的名字和类型和值(有可能是具体的值，也有可能是地址)，classify是为了解析这个value为地址，解析出来之后赋值给var的innerObj
                     //如果vallue是具体的值，那classify之后是null，也就是说var的innerObj为空
                     varList.add(classify(var));//对变量分类处理
@@ -268,7 +270,16 @@ public class AnalLocal {
      * @throws IOException
      */
     private Variate classify(Variate var) throws IOException {
-        writer.write("ptype " + var.getName() + "\n");
+        if(var.getIsCite()==2) {
+            //说明在第二次解析引用变量，此时要加多*。这里是为了补救引用变量解析的bug
+            writer.write("ptype *" + var.getName() + "\n");
+            //第3次及以上解析引用变量就正常解析便可
+            var.setIsCite(var.getIsCite()+1);
+        }
+        else
+            writer.write("ptype " + var.getName() + "\n");
+        if(var.getIsCite()==1)
+            var.setIsCite(var.getIsCite()+1);
         writer.flush();
         String type = gdbReader.read(data).replace("type = ", "").trim();
 
@@ -463,6 +474,7 @@ public class AnalLocal {
 
             //这个ptobj的type应该是要赋值*(pointer.getName)的type，这里写错了，但没关系，后面都会清除无用信息
             ptObj.setType(type);
+            ptObj.setIsCite(pointer.getIsCite());
             //获取这个指针所指向对象的具体内容(例 print *p)
             writer.write("p " + ptObj.getName() + "\n");//值
             writer.flush();

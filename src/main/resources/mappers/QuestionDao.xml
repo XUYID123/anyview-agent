@@ -14,6 +14,7 @@
 		<result property="difficulty" column="Degree" />
 		<result property="type" column="Kind" />
 		<result property="remark" column="PMemo" />
+        <result property="isRecursion" column="IsRecursion"/>
 
 		<result property="subject" column="subject"/>
 		<result property="stdAnswer" column="std_answer"/>
@@ -51,6 +52,7 @@
 		,Degree
 		,Kind
 		,PMemo
+		,IsRecursion
 		,subject
 		,std_answer
 		,stu_answer
@@ -74,6 +76,7 @@
 		,#{difficulty}
 		,#{type}
 		,#{remark}
+		,#{isRecursion}
 		,#{subject}
 		,#{stdAnswer}
 		,#{stuAnswer}
@@ -109,6 +112,9 @@
         </if>
         <if test="remark != null and remark != ''">
             PMemo = #{remark},
+        </if>
+        <if test="isRecursion != null and isRecursion != ''">
+            IsRecursion = #{isRecursion},
         </if>
         <if test="bankId != null and bankId > 0">
             LID = #{bankId},
@@ -182,6 +188,7 @@
                p.PMemo,
                p.LID,
                p.Enabled,
+               p.IsRecursion,
                p.subject,
                p.std_answer,
                p.stu_answer,
@@ -213,6 +220,7 @@
             ,p.Degree
             ,p.Kind
             ,p.PMemo
+            ,p.IsRecursion
             ,p.subject
             ,p.std_answer
             ,p.stu_answer
@@ -250,6 +258,9 @@
             </if>
             <if test="difficulty != null">
                 AND p.Degree = #{difficulty}
+            </if>
+            <if test="isRecursion != null">
+                AND p.IsRecursion = #{isRecursion}
             </if>
             <if test="type != null">
                 AND p.Kind = #{type}

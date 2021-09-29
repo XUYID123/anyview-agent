@@ -57,6 +57,9 @@ public class Question implements AnyviewEntity {
 	/** 备注 */
 	private String remark;
 
+	/** 是否递归 */
+	private Integer isRecursion;
+
 	/** 题库ID */
 	private Long bankId;
 

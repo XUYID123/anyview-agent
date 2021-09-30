@@ -17,6 +17,7 @@ import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import javax.websocket.Session;
 import javax.xml.transform.TransformerConfigurationException;
 import java.io.File;
 import java.util.*;
@@ -52,30 +53,13 @@ public class CodeController {
 
     private Map errorOrder;
 
-    private String username;
 
-    private Date lastUseDate;
-
-    public CodeController(String ID, String username, Date lastUseDate) {
+    public CodeController(String ID) {
         this.ID = ID;
         this.codeService = new CodeServiceImpl(ID);
-        this.username = username;
-        this.lastUseDate = new Date();
-
         visualRelationships = visualRelationshipService.getAll();
 
         visualTypes = visualTypeService.getAll();
-    }
-
-    public String getUserMessage() {
-        if(new Date().getTime() - lastUseDate.getTime() > 1000 * 60 * 10) {
-            return "username:[" + username + "]," + "lastUseDate:[" + lastUseDate + "]\n";
-        }
-        return "";
-    }
-
-    public void updateControllerUserMessage() {
-        this.lastUseDate = new Date();
     }
 
     //编译题目

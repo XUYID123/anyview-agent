@@ -8,10 +8,7 @@ import com.anyview.gdb.dto.*;
 import com.anyview.gdb.enums.SocketMsgEnum;
 import com.anyview.gdb.service.AccessControlService;
 import com.anyview.gdb.service.StudentService;
-import com.anyview.gdb.utils.FileDelete;
-import com.anyview.gdb.utils.Killer;
 import com.anyview.gdb.utils.SpringUtil;
-import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.stereotype.Component;
@@ -19,10 +16,12 @@ import org.springframework.stereotype.Component;
 import javax.websocket.*;
 import javax.websocket.server.PathParam;
 import javax.websocket.server.ServerEndpoint;
-import java.io.File;
 import java.io.IOException;
-import java.util.Date;
+import java.time.LocalTime;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -38,8 +37,7 @@ public class WebsocketEndpoint  {
     private static final AtomicInteger ONLINE_COUNT = new AtomicInteger(0);
 
     /** 存放所有客户端对应的codeController */
-    private static final Map<String, CodeController> SESSION_ID_TO_CODE_CONTROLLER = new ConcurrentHashMap<>();
-
+    private static final Map<String, CodeControllerHelper> SESSION_ID_TO_CODE_CONTROLLER = new ConcurrentHashMap<>();
 
     private final StudentService studentService = (StudentService) SpringUtil.getBean("studentServiceImpl");
 
@@ -50,15 +48,27 @@ public class WebsocketEndpoint  {
     static {
         SCHEDULE_TASK_TO_LOG.scheduleAtFixedRate(() -> {
             StringBuilder logBuilder = new StringBuilder();
+            int size = SESSION_ID_TO_CODE_CONTROLLER.size();
             logBuilder.append("\n---------------websocket连接报告-------------\n")
                     .append("|当前在线人数:").append(ONLINE_COUNT.get()).append("\n")
-                    .append("|当前容器数量:").append(SESSION_ID_TO_CODE_CONTROLLER.size()).append("\n");
+                    .append("|当前容器数量:").append(size).append("\n");
+            int wasteNum = 0;
+            int outDated = 0;
 
+            LocalTime now = LocalTime.now();
+            for(CodeControllerHelper helper : SESSION_ID_TO_CODE_CONTROLLER.values()) {
+                if (!accessControlService.isCurrentUser(helper.getUserInfo(),helper.getToken())) {
+                    wasteNum++;
+                    logBuilder.append("waste：").append(helper.getMessage());
+                } else if (helper.getLastUsedTime().plusMinutes(5).isBefore(now)) {
+                    outDated++;
+                    logBuilder.append("outdated：").append(helper.getMessage());
+                }
 
-            for(CodeController codeController : SESSION_ID_TO_CODE_CONTROLLER.values()) {
-                logBuilder.append(codeController.getUserMessage());
             }
-            logBuilder.append("--------------------------------------------\n");
+            logBuilder.append("数据总个数:[").append(size).append("],无效个数:[").append(wasteNum)
+                    .append("],疑似超时个数:").append(outDated);
+            logBuilder.append("\n---------------------------------------------\n");
             log.info(logBuilder.toString());
         },2, 2, TimeUnit.MINUTES);
     }
@@ -73,9 +83,8 @@ public class WebsocketEndpoint  {
         String sessionId =  DigestUtils.md5Hex(session.getId());
         log.info("有新连接加入,sessionId为{},当前在线人数为{}",sessionId , ONLINE_COUNT.incrementAndGet());
 
-        UserInfo user = JwtUtil.getCurrentUser(token);
         SESSION_ID_TO_CODE_CONTROLLER.put(sessionId
-                , new CodeController(sessionId, user.getName(), new Date()));
+            , new CodeControllerHelper(session, new CodeController(sessionId), token));
     }
 
     /**
@@ -92,20 +101,24 @@ public class WebsocketEndpoint  {
      * @param error
      */
     @OnError
-    public void onError(Session session, Throwable error) throws IOException {
+    public void onError(Session session, Throwable error) {
         log.warn("sessionId:[{}]出现异常,即将作清除session处理",session.getId());
+        log.warn("websocket消息发送出现异常:",error);
 
-        if(session.isOpen()) {
+        try {
             session.close();
+        } catch (IOException e) {
+            log.warn("关闭session出现异常:",e);
+            callback(session);
+            log.info("异常处理完毕,当前连接数{}",ONLINE_COUNT.decrementAndGet());
         }
-        log.warn("ERROR FOUND:",error);
     }
 
 
     /**
      * 实现服务器主动推送
      */
-    public void sendMessage(String message,Session session) throws IOException {
+    public void sendMessage(String message,Session session) {
         log.info("服务器向sessionId:[{}]客户端发送消息",DigestUtils.md5Hex(session.getId()));
         session.getAsyncRemote().sendText(message);
     }
@@ -114,156 +127,181 @@ public class WebsocketEndpoint  {
      *
      * @param message 客户端发送过来的消息*/
     @OnMessage
-    public void onMessage(String message, Session session) throws
-            Exception {
+    public void onMessage(String message, Session session) throws Exception {
         //todo 需重构if-else
-        SocketMsg socketMsg = JSON.parseObject(message, SocketMsg.class);
-        SocketMsg socketRes=null;
+        CodeControllerHelper codeControllerProxy = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId()));
+        SocketMsg<?> socketMessage = JSON.parseObject(message, SocketMsg.class);
+        SocketMsg<?> socketResponse = null;
         //判断账号是否已经在其他地方登陆
-        String token = socketMsg.getToken();
-        UserInfo user = JwtUtil.getCurrentUser(token);
+        String token = socketMessage.getToken();
+
+        UserInfo user = codeControllerProxy.getUserInfo();
         if(user.isStudent()){
             if(!accessControlService.isCurrentUser(user, token)) {
-                log.warn("用户[{}]被强制登出，因该账号在其他地方登录",user.getName());
+                log.info("用户[{}]被强制登出，因该账号在其他地方登录",user.getName());
                 //当前旧token的用户已经再次登陆，此token失效
-                socketRes=new SocketMsg(SocketMsgEnum.ForcedToLogoutRes.getType());
-                socketRes.setTimestamp(socketMsg.getTimestamp());
-                sendMessage(JSON.toJSONString(socketRes),session);
+                socketResponse = new SocketMsg<>(SocketMsgEnum.ForcedToLogoutRes.getType());
+                socketResponse.setTimestamp(socketMessage.getTimestamp());
+                if (session.isOpen()) {
+                    sendMessage(JSON.toJSONString(socketResponse),session);
+                }
+                return;
             }
         }
-        log.info("收到客服端sessionId为{}发来消息，消息类型为{}",
-                DigestUtils.md5Hex(session.getId()),socketMsg.getType());
-        SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).updateControllerUserMessage();
+        log.info("收到客户端sessionId为{}发来消息，消息类型为{}",
+                DigestUtils.md5Hex(session.getId()),socketMessage.getType());
 
-        if (socketMsg.getType().equals(SocketMsgEnum.InitReq.getType())) {
-            socketRes = new SocketMsg(SocketMsgEnum.InitRes.getType());
-//            Integer sid = JSON.toJavaObject((JSONObject) socketMsg.getContent(), InitFormat.class).getSID();
+        CodeController codeController = codeControllerProxy.getCodeController();
+        codeControllerProxy.updateMessage();
+
+        if (socketMessage.getType().equals(SocketMsgEnum.InitReq.getType())) {
+            socketResponse = new SocketMsg<>(SocketMsgEnum.InitRes.getType());
             studentService.setLogin(user.getId());
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
         }
-        else if (socketMsg.getType().equals(SocketMsgEnum.DebugReq.getType())) { //调试
-            DebugFormat debugFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), DebugFormat.class);
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).startDebug(debugFormat);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        else if (socketMessage.getType().equals(SocketMsgEnum.DebugReq.getType())) {
+            //调试
+            DebugFormat debugFormat = JSON.toJavaObject((JSONObject) socketMessage.getContent(), DebugFormat.class);
+            socketResponse = codeController.startDebug(debugFormat);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.StepReq.getType())) { //下一行，跳入自定义函数
-            NextStepFormat nextStepFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), NextStepFormat.class);
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).nextStep(nextStepFormat);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.StepReq.getType())) {
+            //下一行，跳入自定义函数
+            NextStepFormat nextStepFormat = JSON.toJavaObject((JSONObject) socketMessage.getContent(), NextStepFormat.class);
+            socketResponse = codeController.nextStep(nextStepFormat);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.NextReq.getType())) { //下一行
-            NextStepFormat nextStepFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), NextStepFormat.class);
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).nextStep(nextStepFormat);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.NextReq.getType())) {
+            //下一行
+            NextStepFormat nextStepFormat = JSON.toJavaObject((JSONObject) socketMessage.getContent(), NextStepFormat.class);
+            socketResponse = codeController.nextStep(nextStepFormat);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.QuitDebugReq.getType())) { //终止调试
-            QuitDebugFormat quitDebugFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), QuitDebugFormat.class);
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).quitDebug(quitDebugFormat);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.QuitDebugReq.getType())) {
+            //终止调试
+            QuitDebugFormat quitDebugFormat = JSON.toJavaObject((JSONObject) socketMessage.getContent(), QuitDebugFormat.class);
+            socketResponse = codeController.quitDebug(quitDebugFormat);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.CompileReq.getType())) { //编译
-            CompileFormat compileFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), CompileFormat.class);
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).compileCode(compileFormat);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.CompileReq.getType())) {
+            //编译
+            CompileFormat compileFormat = JSON.toJavaObject((JSONObject) socketMessage.getContent(), CompileFormat.class);
+            socketResponse = codeController.compileCode(compileFormat);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.RunGroupReq.getType())) {//成组运行
-            RunFormat runFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), RunFormat.class);
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).runGroup(runFormat);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.RunGroupReq.getType())) {
+            //成组运行
+            RunFormat runFormat = JSON.toJavaObject((JSONObject) socketMessage.getContent(), RunFormat.class);
+            socketResponse = codeController.runGroup(runFormat);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.ContinueReq.getType())) {   //继续调试
-            NextStepFormat nextStepFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), NextStepFormat.class);
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).nextStep(nextStepFormat);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.ContinueReq.getType())) {
+            //继续调试
+            NextStepFormat nextStepFormat = JSON.toJavaObject((JSONObject) socketMessage.getContent(), NextStepFormat.class);
+            socketResponse = codeController.nextStep(nextStepFormat);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.ChangeBPReq.getType())) {//增删断点
-            ChangeBpOrWpFormat changeBpOrWpFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), ChangeBpOrWpFormat.class);
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).changeBp(changeBpOrWpFormat);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.ChangeBPReq.getType())) {
+            //增删断点
+            ChangeBpOrWpFormat changeBpOrWpFormat = JSON.toJavaObject((JSONObject) socketMessage.getContent(), ChangeBpOrWpFormat.class);
+            socketResponse = codeController.changeBp(changeBpOrWpFormat);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.GetFollowVariateReq.getType())) {//继续展开变量信息
-            String name = (String) socketMsg.getContent();
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).getFollowVariate(name);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.GetFollowVariateReq.getType())) {
+            //继续展开变量信息
+            String name = (String) socketMessage.getContent();
+            socketResponse = codeController.getFollowVariate(name);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.SetWatchPointReq.getType())) {//设置观察点
-            ChangeBpOrWpFormat changeBporWpFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), ChangeBpOrWpFormat.class);
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).setWatchPoint(changeBporWpFormat);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.SetWatchPointReq.getType())) {
+            //设置观察点
+            ChangeBpOrWpFormat changeBporWpFormat = JSON.toJavaObject((JSONObject) socketMessage.getContent(), ChangeBpOrWpFormat.class);
+            socketResponse = codeController.setWatchPoint(changeBporWpFormat);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.SaveCodeReq.getType())) {//保存学生答案
-            SaveCodeFormat saveCodeFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), SaveCodeFormat.class);
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).saveStudentCode(saveCodeFormat.getEID(), saveCodeFormat.getStudentCode());
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.SaveCodeReq.getType())) {
+            //保存学生答案
+            SaveCodeFormat saveCodeFormat = JSON.toJavaObject((JSONObject) socketMessage.getContent(), SaveCodeFormat.class);
+            socketResponse = codeController.saveStudentCode(saveCodeFormat.getEID(), saveCodeFormat.getStudentCode());
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.GetErrorOrderReq.getType())) {//获取错误数据集
-            Integer eId = JSON.toJavaObject((JSONObject) socketMsg.getContent(), EID.class).getEID();
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).getErrorOrder(eId);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.GetErrorOrderReq.getType())) {
+            //获取错误数据集
+            Integer eId = JSON.toJavaObject((JSONObject) socketMessage.getContent(), EID.class).getEID();
+            socketResponse = codeController.getErrorOrder(eId);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.HandleOrderReq.getType())) {//启用或禁用错误数据组
-            HandleErrorOrderFormat handleErrorOrderFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), HandleErrorOrderFormat.class);
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).handleErrorOrder(handleErrorOrderFormat.getOrder(),
+        } else if (socketMessage.getType().equals(SocketMsgEnum.HandleOrderReq.getType())) {
+            //启用或禁用错误数据组
+            HandleErrorOrderFormat handleErrorOrderFormat = JSON.toJavaObject((JSONObject) socketMessage.getContent(), HandleErrorOrderFormat.class);
+            socketResponse = codeController.handleErrorOrder(handleErrorOrderFormat.getOrder(),
                     handleErrorOrderFormat.getAction(), handleErrorOrderFormat.getEID());
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.GetFirstPastCodeReq.getType())) {//获取第一次通过代码
-            Integer eId = JSON.toJavaObject((JSONObject) socketMsg.getContent(), EID.class).getEID();
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).getPastCode(eId, 0);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.GetFirstPastCodeReq.getType())) {
+            //获取第一次通过代码
+            Integer eId = JSON.toJavaObject((JSONObject) socketMessage.getContent(), EID.class).getEID();
+            socketResponse = codeController.getPastCode(eId, 0);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.GetLastPastCodeReq.getType())) {//获取上一次通过代码
-            Integer eId = JSON.toJavaObject((JSONObject) socketMsg.getContent(), EID.class).getEID();
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).getPastCode(eId, 1);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.GetLastPastCodeReq.getType())) {
+            //获取上一次通过代码
+            Integer eId = JSON.toJavaObject((JSONObject) socketMessage.getContent(), EID.class).getEID();
+            socketResponse = codeController.getPastCode(eId, 1);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
         }
-        else if (socketMsg.getType().equals(SocketMsgEnum.GetBreakpointsReq.getType())) {//获取断点
-            Integer eId = JSON.toJavaObject((JSONObject) socketMsg.getContent(), EID.class).getEID();
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).getBreakpoints(eId);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        else if (socketMessage.getType().equals(SocketMsgEnum.GetBreakpointsReq.getType())) {
+            //获取断点
+            Integer eId = JSON.toJavaObject((JSONObject) socketMessage.getContent(), EID.class).getEID();
+            socketResponse = codeController.getBreakpoints(eId);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
         }
-        else if (socketMsg.getType().equals(SocketMsgEnum.InterruptCompReq.getType())) {//终止编译
-            Integer eId = JSON.toJavaObject((JSONObject) socketMsg.getContent(), EID.class).getEID();
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).interruptCompile(eId);
-            sendMessage(JSON.toJSONString(socketRes),session);
+        else if (socketMessage.getType().equals(SocketMsgEnum.InterruptCompReq.getType())) {
+            //终止编译
+            Integer eId = JSON.toJavaObject((JSONObject) socketMessage.getContent(), EID.class).getEID();
+            socketResponse = codeController.interruptCompile(eId);
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.InterruptRunReq.getType())) {//终止运行
-            Integer eId = JSON.toJavaObject((JSONObject) socketMsg.getContent(), EID.class).getEID();
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).interruptRun(eId);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.InterruptRunReq.getType())) {
+            //终止运行
+            Integer eId = JSON.toJavaObject((JSONObject) socketMessage.getContent(), EID.class).getEID();
+            socketResponse = codeController.interruptRun(eId);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.ExeInputReq.getType())) {//程序输入
-            ExeInputFormat exeInputFormat = JSON.toJavaObject((JSONObject) socketMsg.getContent(), ExeInputFormat.class);
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).exeInput(exeInputFormat);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.ExeInputReq.getType())) {
+            //程序输入
+            ExeInputFormat exeInputFormat = JSON.toJavaObject((JSONObject) socketMessage.getContent(), ExeInputFormat.class);
+            socketResponse = codeController.exeInput(exeInputFormat);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.InterruptInputReq.getType())) {//终止程序输入
-            Integer eId = JSON.toJavaObject((JSONObject) socketMsg.getContent(), EID.class).getEID();
-            socketRes = SESSION_ID_TO_CODE_CONTROLLER.get(DigestUtils.md5Hex(session.getId())).interruptInput(eId);
-            socketRes.setTimestamp(socketMsg.getTimestamp());
-            sendMessage(JSON.toJSONString(socketRes),session);
+        } else if (socketMessage.getType().equals(SocketMsgEnum.InterruptInputReq.getType())) {
+            //终止程序输入
+            Integer eId = JSON.toJavaObject((JSONObject) socketMessage.getContent(), EID.class).getEID();
+            socketResponse = codeController.interruptInput(eId);
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            sendMessage(JSON.toJSONString(socketResponse),session);
 
-        } else if (socketMsg.getType().equals(SocketMsgEnum.HeartBeatReq.getType())) {
+        } else if (socketMessage.getType().equals(SocketMsgEnum.HeartBeatReq.getType())) {
             //心跳包请求
             doNothing();
         }
@@ -272,19 +310,12 @@ public class WebsocketEndpoint  {
     private void callback(Session session) {
         //删除目录
         String sessionId = DigestUtils.md5Hex(session.getId());
-        log.info("session id:[{}]正在删除对应数据，并即将关闭session",sessionId);
-        //文件夹形式存储一道题目的所有文件
-        String path = "/var/my_anyview1/linux_any/" + sessionId;
-        File filePath = new File(path);
-        if (filePath.exists()) {
-            FileDelete.removeDir(filePath);
-            log.info("session id:[{}]删除目录完毕",session.getId());
+        CodeControllerHelper codeControllerProxy = SESSION_ID_TO_CODE_CONTROLLER.remove(sessionId);
+        if(Objects.isNull(codeControllerProxy)) {
+            log.error("!!!!----删除sessionId为[{}],原id为[{}]的CodeController失败----!!!!",sessionId,session.getId());
+        } else {
+            codeControllerProxy.clean();
         }
-        Killer.KILLER_THREAD_POOL.submit(new Killer(sessionId));
-
-        SESSION_ID_TO_CODE_CONTROLLER.remove(sessionId);
-
-        log.info("session id:[{}]删除相关数据完毕",sessionId);
     }
 
     private void doNothing() {

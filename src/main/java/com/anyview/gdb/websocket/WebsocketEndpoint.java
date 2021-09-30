@@ -18,10 +18,7 @@ import javax.websocket.server.PathParam;
 import javax.websocket.server.ServerEndpoint;
 import java.io.IOException;
 import java.time.LocalTime;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -55,12 +52,12 @@ public class WebsocketEndpoint  {
             int wasteNum = 0;
             int outDated = 0;
 
-            LocalTime now = LocalTime.now();
+            Date now = new Date();
             for(CodeControllerHelper helper : SESSION_ID_TO_CODE_CONTROLLER.values()) {
                 if (!accessControlService.isCurrentUser(helper.getUserInfo(),helper.getToken())) {
                     wasteNum++;
                     logBuilder.append("waste：").append(helper.getMessage());
-                } else if (helper.getLastUsedTime().plusMinutes(5).isBefore(now)) {
+                } else if (helper.getLastUsedTime().getTime() - now.getTime() > 1000 * 60 * 5) {
                     outDated++;
                     logBuilder.append("outdated：").append(helper.getMessage());
                 }

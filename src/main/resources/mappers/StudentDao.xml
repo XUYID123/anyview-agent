@@ -335,7 +335,7 @@
 		update studenttable set LoginStatus = 0 where SID=#{sid}
 	</update>
 
-	<update id="setLogin">
+	<update id="setLogin" parameterType="long">
 		update studenttable set LoginStatus=1 where SID=#{sid}
 	</update>
 

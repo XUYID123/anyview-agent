@@ -52,7 +52,9 @@ public interface StudentDao extends BaseDao<Long, Student>{
 
 	Student getStudentById(Long id);
 
-	void setLogin(long sid);
+
+	void setLogin(Long sid);
+
 
 	/**
 	 * 更新学生在线时长

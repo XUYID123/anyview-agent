@@ -14,5 +14,5 @@ public interface StudentService {
 
 
 
-    void setLogin(long sid);
+    void setLogin(Long sid);
 }

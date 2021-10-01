@@ -19,6 +19,7 @@ public class FileDelete {
 
     public static void removeDir(File dir) {
         File[] files=dir.listFiles();
+
         for(File file:files){
             if(file.isDirectory()){
                 removeDir(file);

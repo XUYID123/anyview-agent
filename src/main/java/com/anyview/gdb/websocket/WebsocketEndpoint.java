@@ -40,7 +40,7 @@ public class WebsocketEndpoint  {
     /** 存放所有客户端对应的codeController */
     private static final Map<String, CodeControllerHelper> SESSION_ID_TO_CODE_CONTROLLER = new ConcurrentHashMap<>();
 
-    private final StudentService studentService = (StudentService) SpringUtil.getBean("studentServiceImpl");
+    public static  StudentService studentService;
 
     public static AccessControlService accessControlService;
 

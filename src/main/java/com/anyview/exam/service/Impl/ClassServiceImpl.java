@@ -4,6 +4,7 @@ import com.anyview.dao.ClassDao;
 import com.anyview.entity.ClassEntity;
 import com.anyview.exam.service.ClassService;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,12 +29,12 @@ public class ClassServiceImpl extends BaseServiceImpl<Long, ClassEntity> impleme
 
     @Override
     public List<ClassEntity> findTeachClassByTeacherId(Long teacherId) {
-        return classDao.findTeachClassByTeacherIdAndTerm(teacherId, null);
+        return classDao.findTeachClassByTeacherIdAndTerm(teacherId, AnyviewSystemUtil.getThisTerm());
     }
 
     @Override
     public List<ClassEntity> findClassByManagerId(Long managerId) {
-        return classDao.findClassByManagerId(managerId);
+        return classDao.findClassByManagerId(managerId, AnyviewSystemUtil.getThisTerm());
     }
 
     @Override

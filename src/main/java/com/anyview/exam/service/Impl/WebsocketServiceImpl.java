@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamReInfo;
 import com.anyview.dto.ExamSocketMsg;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.ExamPlan;
 import com.anyview.entity.Exercise;
@@ -125,6 +126,10 @@ public class WebsocketServiceImpl implements WebsocketService {
             //交卷请求
             case submitExamReq:
                 examReInfo = JSONObject.parseObject(examSocketMsg.getContent().toString(), ExamReInfo.class);
+                //判断当前测验状态是否可交卷
+                Integer examStatus = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId()).getExamStatus();
+                if(!ExamplanEnum.ExamStatusEnum.starting.getValue().equals(examStatus) || !ExamplanEnum.ExamStatusEnum.end.getValue().equals(examStatus))
+                    websocketServer.sendObjectMessgae(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitFailRes.getType(), examSocketMsg.getTimestamp()));
                 //保存成绩表
                 if(scoreTableService.insert(new ScoreTable(websocketServer.getUserId(), examReInfo.getVId(), examReInfo.getClassId())) > 0) {
                     //将学生状态改为已交卷状态

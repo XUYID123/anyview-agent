@@ -267,6 +267,27 @@
 		</foreach>
 	</insert>
 
+	<select id="findByClassesAndKind" resultMap="ExamPlanResultMap">
+		SELECT EPID,ec.class_CID,Duration,StartTime
+		FROM examplantable AS e
+		INNER JOIN examplan_classtable AS ec ON e.EPID=ec.examplan_EPID
+		<where>
+			<if test="kind != null">
+				AND Kind=#{kind}
+			</if>
+			<if test="examStatus != null">
+				AND ExamStatus!=${examStatus}
+			</if>
+			<if test="classIds != null and classIds.length > 0">
+				AND ec.class_CID IN
+				<foreach collection="classIds" separator="," item="classId" open="(" close=")" index="index">
+					#{classId}
+				</foreach>
+			</if>
+		</where>
+		GROUP BY EPID,ec.class_CID
+	</select>
+
 	<delete id="deleteExamPlanClass">
 		delete
 		from examplan_classtable
@@ -317,6 +338,21 @@
 			and examplantable.VID = #{vId}
 		</if>
 		group by examplantable.EPID,schemetable.VID
+	</select>
+
+	<select id="findByClassIdAndVID" resultMap="ExamPlanResultMap">
+		SELECT EPID,ExamStatus
+		FROM examplantable AS e
+	    INNER JOIN examplan_classtable AS ec ON e.EPID=ec.exanplan_EPID
+		<where>
+			<if test="vId != null">
+				AND e.VID=#{vId}
+			</if>
+			<if test="classId != null">
+				AND ec.class_CID=#{classId}
+			</if>
+		</where>
+		GROUP BY EPID
 	</select>
 
 </mapper> 

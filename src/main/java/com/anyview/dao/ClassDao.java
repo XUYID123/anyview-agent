@@ -41,9 +41,10 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 	/***
 	 * 通过管理员id查询班级
 	 * @param managerId
+	 * @param term
 	 * @return
 	 */
-	List<ClassEntity> findClassByManagerId(Long managerId);
+	List<ClassEntity> findClassByManagerId(Long managerId, String term);
 
 	/**
 	 * 根据测验id查出相关班级

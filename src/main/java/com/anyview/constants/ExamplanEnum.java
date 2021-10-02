@@ -115,6 +115,7 @@ public class ExamplanEnum {
 		endExam(203, "考试结束"),
 		prepareExam(205, "准备考试"),
 		submitSuccessRes(204, "交卷成功响应"),
+		submitFailRes(223,"此时不能交卷响应"),
 
 		unknownRequest(404,"未知请求"),
 		getExamPlanReq(206, "获取考试安排请求"),

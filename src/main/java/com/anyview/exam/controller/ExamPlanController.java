@@ -145,6 +145,10 @@ public class ExamPlanController {
      */
     @PutMapping("/operate")
     public ResultDto<?> update(ExamPlan examPlan, Long[] classIds, @RequestHeader("token") String token, Integer time) {
+        if(ExamplanEnum.kindEnum.automatic.getValue().equals(examPlan.getKind()) && examPlanService.isConficted(examPlan.getStartTime().getTime(),classIds)){
+            return ResultDto.buildSimpleErrorMessage("有的班级在该测验所设定的时间已经存在测验，请重新设定测验时间并添加测验");
+        }
+
         UserInfo user = JwtUtil.getCurrentUser(token);
         Long result = 0L;
         if(examPlan.getOperation() == null) {
@@ -212,14 +216,20 @@ public class ExamPlanController {
      */
     @PostMapping("/operate")
     public ResultDto<?> insert(ExamPlan examPlan, Long[] classIds, @RequestHeader("token") String token) {
+        if(ExamplanEnum.kindEnum.automatic.getValue().equals(examPlan.getKind()) && examPlanService.isConficted(examPlan.getStartTime().getTime(),classIds)){
+            return ResultDto.buildSimpleErrorMessage("此次添加测验的班级在设定的时间已经存在测验，请重新设定测验时间并添加测验");
+        }
+
         UserInfo user = JwtUtil.getCurrentUser(token);
         Date curentTime = new Date();
+
         examPlan.setUpdateDate(curentTime);
         examPlan.setUpdatePersonId(user.getId());
         examPlan.setUpdatePersonRoleId(user.getRoleId());
         examPlan.setCreateDate(curentTime);
         examPlan.setCreatePersonId(user.getId());
         examPlan.setCreatePersonRoleId(user.getRoleId());
+
         return examPlanService.insert(examPlan, classIds) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
@@ -358,8 +368,11 @@ public class ExamPlanController {
 
     @PostMapping("/submitExam")
     public ResultDto<?> submitExam(String examReInfoJsonStr,String timestamp){
-
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
+        //判断当前测验状态是否可交卷
+        Integer examStatus = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId()).getExamStatus();
+        if(!ExamplanEnum.ExamStatusEnum.starting.getValue().equals(examStatus) || !ExamplanEnum.ExamStatusEnum.end.getValue().equals(examStatus))
+            return ResultDto.buildSimpleErrorMessage("当前测验未开始，不可以交卷");
         Long userId=ExamApplicationHelper.getCurrentUserInfo().getId();
         //保存成绩表
         if(scoreTableService.insert(new ScoreTable(userId, examReInfo.getVId(), examReInfo.getClassId())) > 0) {

@@ -14,6 +14,7 @@ import com.anyview.exam.service.*;
 import com.anyview.exam.util.TimeUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageInfo;
+import com.mysql.cj.log.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -193,4 +194,17 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         return null;
     }
 
+    public Boolean isConficted(Long examPlanStartTime, Long[] classIds){
+        return examPlanDao.findByClassesAndKind(ExamplanEnum.kindEnum.automatic.getValue(), ExamplanEnum.ExamStatusEnum.end.getValue(), classIds)
+                .stream()
+                .filter(examPlan ->
+                        examPlanStartTime >= examPlan.getStartTime().getTime() &&
+                                examPlanStartTime <= examPlan.getStartTime().getTime() + new Long(examPlan.getDuration().toString()))
+                .count() > 0 ;
+    }
+
+    @Override
+    public ExamPlan findByClassIdAndVID(Long vId, Long classId) {
+        return examPlanDao.findByClassIdAndVID(vId,classId);
+    }
 }

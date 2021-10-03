@@ -128,7 +128,7 @@ public class WebsocketServiceImpl implements WebsocketService {
                 examReInfo = JSONObject.parseObject(examSocketMsg.getContent().toString(), ExamReInfo.class);
                 //判断当前测验状态是否可交卷
                 Integer examStatus = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId()).getExamStatus();
-                if(!ExamplanEnum.ExamStatusEnum.starting.getValue().equals(examStatus) || !ExamplanEnum.ExamStatusEnum.end.getValue().equals(examStatus))
+                if(!ExamplanEnum.ExamStatusEnum.starting.getValue().equals(examStatus) && !ExamplanEnum.ExamStatusEnum.end.getValue().equals(examStatus))
                     websocketServer.sendObjectMessgae(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitFailRes.getType(), examSocketMsg.getTimestamp()));
                 //保存成绩表
                 if(scoreTableService.insert(new ScoreTable(websocketServer.getUserId(), examReInfo.getVId(), examReInfo.getClassId())) > 0) {

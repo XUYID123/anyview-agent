@@ -194,12 +194,17 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         return null;
     }
 
-    public Boolean isConficted(Long examPlanStartTime, Long[] classIds){
+    public Boolean isConficted(Long examPlanStartTime, Long examPlanEndTime, Long[] classIds){
         return examPlanDao.findByClassesAndKind(ExamplanEnum.kindEnum.automatic.getValue(), ExamplanEnum.ExamStatusEnum.end.getValue(), classIds)
                 .stream()
                 .filter(examPlan ->
-                        examPlanStartTime >= examPlan.getStartTime().getTime() &&
-                                examPlanStartTime <= examPlan.getStartTime().getTime() + new Long(examPlan.getDuration().toString()))
+                        (examPlanStartTime >= examPlan.getStartTime().getTime() &&
+                         examPlanStartTime <= examPlan.getStartTime().getTime()
+                                 + examPlan.getDuration()*60*1000) ||
+                        (examPlanEndTime >= examPlan.getStartTime().getTime() &&
+                                examPlanEndTime <= examPlan.getStartTime().getTime()
+                                 + examPlan.getDuration()*60*1000)
+                )
                 .count() > 0 ;
     }
 

@@ -29,6 +29,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.AsyncResult;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.commons.CommonsMultipartFile;
@@ -125,8 +126,9 @@ public class DetectionServiceImpl implements DetectionService {
         detectionSingleDao.insert(single);
 
         for (int i=0; i<exList.size(); i++) {
-            if (!(exList.get(i).getSid().equals(sId))){
-                String answer2 = DocumentHelper.parseText(exList.get(i).getContent()).getRootElement().getText();
+            String content = exList.get(i).getContent();
+            if (!(exList.get(i).getSid().equals(sId)) && !content.isEmpty()){
+                String answer2 = DocumentHelper.parseText(content).getRootElement().getText();
                 Student stu2 = studentService.simpleFind(exList.get(i).getSid());
                 String file2name = stu2.getUsername()+"_"+stu2.getName();
                 //调用AnyviewC编译器进行文法编译
@@ -415,6 +417,27 @@ public class DetectionServiceImpl implements DetectionService {
         jsonObject.put("content", content);
         reader.close();
         return jsonObject;
+    }
+
+    /**
+     * 定时删除上传的文件，每天5点触发
+     */
+    @Scheduled(cron = "0 0 5 * * ?")
+    public void deleteImport() {
+        try {
+            String tmpPath = SERVER_PATH + "tmp/";
+            if (!(new File(tmpPath).exists())){
+                Runtime.getRuntime().exec("mkdir " + tmpPath);
+            }
+            String deletePath = SERVER_PATH + "fileUpload/";
+            if (!(new File(deletePath).exists())){
+                log.info("执行定时删除任务");
+                String command = "rsync --delete-before -d " + tmpPath +" "+ deletePath;
+                ShellUtil.execShell(command);
+            }
+        } catch (IOException e) {
+            log.error("命令删除文件异常", e);
+        }
     }
 
     @Override

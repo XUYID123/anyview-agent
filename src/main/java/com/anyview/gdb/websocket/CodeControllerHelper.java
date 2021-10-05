@@ -57,6 +57,11 @@ public class CodeControllerHelper implements Comparable<CodeControllerHelper> {
         }
 
         Killer.KILLER_THREAD_POOL.submit(new Killer(sessionId));
+        try {
+            session.close();
+        } catch (IOException e) {
+            log.error("ERROR FOUND:", e);
+        }
 
         log.info("session id:[{}]删除相关数据完毕",sessionId);
     }

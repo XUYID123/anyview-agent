@@ -46,6 +46,7 @@
 		<openFeign.version>2.2.1.RELEASE</openFeign.version>
 		<ant.version>1.10.9</ant.version>
 		<antlr.version>4.8</antlr.version>
+		<spring-core.version>5.3.9</spring-core.version>
 	</properties>
 
 	<dependencyManagement>
@@ -232,6 +233,13 @@
 				<groupId>org.antlr</groupId>
 				<artifactId>antlr4-runtime</artifactId>
 				<version>${antlr.version}</version>
+			</dependency>
+
+			<!-- spring core -->
+			<dependency>
+				<groupId>org.springframework</groupId>
+				<artifactId>spring-core</artifactId>
+				<version>${spring-core.version}</version>
 			</dependency>
 
 		</dependencies>

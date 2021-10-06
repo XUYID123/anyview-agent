@@ -38,11 +38,10 @@ public interface ExamPlanDao extends BaseDao<Long, ExamPlan>{
 
 	/**
 	 * 根据开始方式和多个班级id查找测验的开始时间和持续时间
-	 * @param kind
 	 * @param classIds
 	 * @return
 	 */
-	List<ExamPlan> findByClassesAndKind(Integer kind, Integer examStatus, Long[] classIds);
+	List<ExamPlan> findByClassesAndKind(Integer examStatus, Long[] classIds);
 
     ExamPlan findByClassIdAndVID(Long vId, Long classId);
 }

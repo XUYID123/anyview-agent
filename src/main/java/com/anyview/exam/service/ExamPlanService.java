@@ -56,7 +56,7 @@ public interface ExamPlanService extends BaseService<Long, ExamPlan> {
 
     Integer getCurrentExamStatus(Integer status);
 
-    Boolean isConficted(Long examPlanStartTime, Long examPlanEndTime, Long[] classIds);
+    Boolean isConficted(Long EPID, Long examPlanStartTime, Long examPlanEndTime, Long[] classIds);
 
     ExamPlan findByClassIdAndVID(Long vId, Long classId);
 }

@@ -18,6 +18,7 @@ import com.mysql.cj.log.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import sun.util.calendar.ZoneInfo;
 
 import javax.annotation.PostConstruct;
@@ -153,7 +154,7 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         Map<String, Object> param = new HashMap<>(1);
         param.put("epId", epId);
         List<ExamPlan> examPlanList = examPlanDao.findByParams(param);
-        if (examPlanList != null) {
+        if (!CollectionUtils.isEmpty(examPlanList)) {
             return examPlanList.get(0);
         }
         return null;
@@ -194,16 +195,19 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         return null;
     }
 
-    public Boolean isConficted(Long examPlanStartTime, Long examPlanEndTime, Long[] classIds){
-        return examPlanDao.findByClassesAndKind(ExamplanEnum.kindEnum.automatic.getValue(), ExamplanEnum.ExamStatusEnum.end.getValue(), classIds)
+    public Boolean isConficted(Long EPID, Long examPlanStartTime, Long examPlanEndTime, Long[] classIds){
+        return examPlanDao.findByClassesAndKind(ExamplanEnum.ExamStatusEnum.end.getValue(), classIds)
                 .stream()
                 .filter(examPlan ->
-                        (examPlanStartTime >= examPlan.getStartTime().getTime() &&
+                        //去掉自己，去掉开始时间未空的
+                        EPID!=examPlan.getEpId() && examPlan.getStartTime()!=null &&
+                        //时间有冲突的
+                        ((examPlanStartTime >= examPlan.getStartTime().getTime() &&
                          examPlanStartTime <= examPlan.getStartTime().getTime()
                                  + examPlan.getDuration()*60*1000) ||
                         (examPlanEndTime >= examPlan.getStartTime().getTime() &&
                                 examPlanEndTime <= examPlan.getStartTime().getTime()
-                                 + examPlan.getDuration()*60*1000)
+                                 + examPlan.getDuration()*60*1000))
                 )
                 .count() > 0 ;
     }

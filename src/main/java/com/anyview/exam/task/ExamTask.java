@@ -65,7 +65,8 @@ public class ExamTask {
                 sendFlag = true;
                 examPlanService.update(examPlan);
                 examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.startExam.getType());
-            } else if (examPlan.isStartingStatus() && systemTime >= (examPlan.getStartTime().getTime() + (examPlan.getDuration() * 60 * 1000))) {
+            } else if (examPlan.isStartingStatus()
+                    && systemTime >= (examPlan.getStartTime().getTime() + (examPlan.getDuration() * 60 * 1000))) {
                 // 测验结束
                 examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.end.getValue());
                 sendFlag = true;

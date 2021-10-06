@@ -63,6 +63,7 @@ public class WebsocketServiceImpl implements WebsocketService {
                 log.warn("用户{}被强制登出，因该账号在其他地方登录",user.getName());
                 //当前旧token的用户已经再次登陆，此token失效
                 websocketServer.sendObjectMessgae(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.forcedToLogoutRes.getType()));
+                return;
             }
         }
         switch (Objects.requireNonNull(typeMap.get(examSocketMsg.getType()))) {
@@ -127,8 +128,8 @@ public class WebsocketServiceImpl implements WebsocketService {
             case submitExamReq:
                 examReInfo = JSONObject.parseObject(examSocketMsg.getContent().toString(), ExamReInfo.class);
                 //判断当前测验状态是否可交卷
-                Integer examStatus = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId()).getExamStatus();
-                if(!ExamplanEnum.ExamStatusEnum.starting.getValue().equals(examStatus) && !ExamplanEnum.ExamStatusEnum.end.getValue().equals(examStatus))
+                ExamPlan examPlan = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId());
+                if(examPlan.isNoStartStatus() || examPlan.isPrepareStatus())
                     websocketServer.sendObjectMessgae(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitFailRes.getType(), examSocketMsg.getTimestamp()));
                 //保存成绩表
                 if(scoreTableService.insert(new ScoreTable(websocketServer.getUserId(), examReInfo.getVId(), examReInfo.getClassId())) > 0) {

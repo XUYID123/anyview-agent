@@ -145,12 +145,6 @@ public class ExamPlanController {
      */
     @PutMapping("/operate")
     public ResultDto<?> update(ExamPlan examPlan, Long[] classIds, @RequestHeader("token") String token, Integer time) {
-        if(ExamplanEnum.kindEnum.automatic.getValue().equals(examPlan.getKind())
-                && examPlanService.isConficted(examPlan.getStartTime().getTime(),
-                                examPlan.getStartTime().getTime()+examPlan.getDuration()*60*1000,
-                                               classIds)){
-            return ResultDto.buildSimpleErrorMessage("有的班级在该测验所设定的时间已经存在测验，请重新设定测验时间并添加测验");
-        }
 
         UserInfo user = JwtUtil.getCurrentUser(token);
         Long result = 0L;
@@ -170,25 +164,45 @@ public class ExamPlanController {
             examPlan.setUpdatePersonRoleId(user.getRoleId());
             content.add(examPlan);
             ExamplanEnum.OperationEnum operationEnum = oprateMap.get(operation);
+            Long startTimeStamp;
             switch (operationEnum) {
                 case prepared:
                     examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.prepare.getValue());
-                    examPlan.setStartTime(new Date(System.currentTimeMillis() + (time == null ? 0 : time) * 60 * 1000));
+                    startTimeStamp = System.currentTimeMillis() + (time == null ? 0 : time) * 60 * 1000;
+                    if(examPlanService.isConficted(examPlan.getEpId(),startTimeStamp,
+                            startTimeStamp+examPlan.getDuration()*60*1000,
+                            classIds)){
+                        return ResultDto.buildSimpleErrorMessage("有的班级在该测验所设定的时间已经存在测验，请重新设定测验准备时间时间");
+                    }
+                    examPlan.setStartTime(new Date(startTimeStamp));
                     examPlan.setDoneTime(0);
                     result = examPlanService.update(examPlan);
                     studentService.updateLoginStatusByExampleId(examPlan.getEpId());
                     examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.prepareExam.getType(), content);
                     break;
                 case start:
+                    startTimeStamp = new Date().getTime();
+                    if(examPlanService.isConficted(examPlan.getEpId(),startTimeStamp,
+                            startTimeStamp+examPlan.getDuration()*60*1000,
+                            classIds)){
+                        return ResultDto.buildSimpleErrorMessage("有的班级在该时间已经存在测验，请在合适的时候开始测验");
+                    }
                     examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.starting.getValue());
                     examPlan.setDoneTime(0);
-                    examPlan.setStartTime(new Date());
+                    examPlan.setStartTime(new Date(startTimeStamp));
                     result = examPlanService.update(examPlan);
                     examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.startExam.getType(), content);
                     break;
                 case delayed:
+                    Integer duration=examPlan.getDuration() + (time == null ? 0 : time);
+                    startTimeStamp=examPlan.getStartTime().getTime();
+                    if(examPlanService.isConficted(examPlan.getEpId(),startTimeStamp,
+                            startTimeStamp+duration*60*1000,
+                            classIds)){
+                        return ResultDto.buildSimpleErrorMessage("有的班级在该测验所设定延时的时间已经存在测验，请重新设定测验的延时时间并保存");
+                    }
                     examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.starting.getValue());
-                    examPlan.setDuration(examPlan.getDuration() + (time == null ? 0 : time));
+                    examPlan.setDuration(duration);
                     result = examPlanService.update(examPlan);
                     examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.delayExam.getType(), content);
                     break;
@@ -219,8 +233,8 @@ public class ExamPlanController {
      */
     @PostMapping("/operate")
     public ResultDto<?> insert(ExamPlan examPlan, Long[] classIds, @RequestHeader("token") String token) {
-        if(ExamplanEnum.kindEnum.automatic.getValue().equals(examPlan.getKind())
-                && examPlanService.isConficted(examPlan.getStartTime().getTime(),
+        if(examPlan.isAutoStart()
+                && examPlanService.isConficted(null,examPlan.getStartTime().getTime(),
                 examPlan.getStartTime().getTime()+examPlan.getDuration()*60*1000,
                 classIds)){
             return ResultDto.buildSimpleErrorMessage("有的班级在该测验所设定的时间已经存在测验，请重新设定测验时间并添加测验");
@@ -376,8 +390,8 @@ public class ExamPlanController {
     public ResultDto<?> submitExam(String examReInfoJsonStr,String timestamp){
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
         //判断当前测验状态是否可交卷
-        Integer examStatus = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId()).getExamStatus();
-        if(!ExamplanEnum.ExamStatusEnum.starting.getValue().equals(examStatus) && !ExamplanEnum.ExamStatusEnum.end.getValue().equals(examStatus))
+        ExamPlan examPlan = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId());
+        if(examPlan.isNoStartStatus() || examPlan.isPrepareStatus())
             return ResultDto.buildSimpleErrorMessage("当前测验未开始，不可以交卷");
         Long userId=ExamApplicationHelper.getCurrentUserInfo().getId();
         //保存成绩表
@@ -400,5 +414,7 @@ public class ExamPlanController {
             return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitedRes.getType(), timestamp));
         }
     }
+
+
 
 }

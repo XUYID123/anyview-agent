@@ -272,9 +272,6 @@
 		FROM examplantable AS e
 		INNER JOIN examplan_classtable AS ec ON e.EPID=ec.examplan_EPID
 		<where>
-			<if test="kind != null">
-				AND Kind=#{kind}
-			</if>
 			<if test="examStatus != null">
 				AND ExamStatus!=${examStatus}
 			</if>

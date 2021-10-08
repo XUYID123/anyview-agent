@@ -79,10 +79,7 @@ public class WebsocketEndpoint  {
     public void onOpen(Session session, @PathParam("token") String token)  {
         String sessionId =  DigestUtils.md5Hex(session.getId());
         log.info("有新连接加入,sessionId为{},当前在线人数为{}",sessionId , ONLINE_COUNT.incrementAndGet());
-
-        //空闲时间为五分钟
-        session.setMaxIdleTimeout(TimeUnit.MINUTES.toMillis(5));
-
+        
         SESSION_ID_TO_CODE_CONTROLLER.put(sessionId
             , new CodeControllerHelper(session, new CodeController(sessionId), token));
     }

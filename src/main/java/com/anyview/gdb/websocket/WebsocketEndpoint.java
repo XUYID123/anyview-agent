@@ -17,6 +17,7 @@ import javax.websocket.server.PathParam;
 import javax.websocket.server.ServerEndpoint;
 import java.io.IOException;
 import java.time.LocalTime;
+import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.*;
@@ -51,9 +52,9 @@ public class WebsocketEndpoint  {
                     .append("|当前容器数量:").append(size).append("\n");
             int outDated = 0;
 
-            LocalTime now = LocalTime.now();
+            Date now = new Date();
             for(CodeControllerHelper helper : SESSION_ID_TO_CODE_CONTROLLER.values()) {
-                if (helper.getLastUsedTime().plusMinutes(30).isBefore(now)) {
+                if (helper.judgeOutDated(now)) {
                     outDated++;
                     logBuilder.append("outdated：").append(helper.getMessage());
                     try {
@@ -78,6 +79,9 @@ public class WebsocketEndpoint  {
     public void onOpen(Session session, @PathParam("token") String token)  {
         String sessionId =  DigestUtils.md5Hex(session.getId());
         log.info("有新连接加入,sessionId为{},当前在线人数为{}",sessionId , ONLINE_COUNT.incrementAndGet());
+
+        //空闲时间为五分钟
+        session.setMaxIdleTimeout(TimeUnit.MINUTES.toMillis(5));
 
         SESSION_ID_TO_CODE_CONTROLLER.put(sessionId
             , new CodeControllerHelper(session, new CodeController(sessionId), token));
@@ -139,6 +143,7 @@ public class WebsocketEndpoint  {
             socketResponse.setTimestamp(socketMessage.getTimestamp());
             if (session.isOpen()) {
                 sendMessage(JSON.toJSONString(socketResponse),session);
+                session.close();
             }
             return;
         }
@@ -153,6 +158,7 @@ public class WebsocketEndpoint  {
             studentService.setLogin(user.getId());
             socketResponse.setTimestamp(socketMessage.getTimestamp());
             sendMessage(JSON.toJSONString(socketResponse),session);
+            session.close();
         }
         else if (socketMessage.getType().equals(SocketMsgEnum.DebugReq.getType())) {
             //调试

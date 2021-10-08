@@ -8,19 +8,16 @@ import com.anyview.gdb.dto.*;
 import com.anyview.gdb.enums.SocketMsgEnum;
 import com.anyview.gdb.service.AccessControlService;
 import com.anyview.gdb.service.StudentService;
-import com.anyview.gdb.utils.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PreDestroy;
 import javax.websocket.*;
 import javax.websocket.server.PathParam;
 import javax.websocket.server.ServerEndpoint;
 import java.io.IOException;
 import java.time.LocalTime;
-import java.util.Collection;
-import java.util.Collections;
+import java.util.Date;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.*;
@@ -53,25 +50,24 @@ public class WebsocketEndpoint  {
             logBuilder.append("\n---------------websocket连接报告-------------\n")
                     .append("|当前在线人数:").append(ONLINE_COUNT.get()).append("\n")
                     .append("|当前容器数量:").append(size).append("\n");
-            int wasteNum = 0;
             int outDated = 0;
 
-            LocalTime now = LocalTime.now();
+            Date now = new Date();
             for(CodeControllerHelper helper : SESSION_ID_TO_CODE_CONTROLLER.values()) {
-                if (!accessControlService.isCurrentUser(helper.getUserInfo(),helper.getToken())) {
-                    wasteNum++;
-                    logBuilder.append("waste：").append(helper.getMessage());
-                } else if (helper.getLastUsedTime().plusMinutes(5).isBefore(now)) {
+                if (helper.judgeOutDated(now)) {
                     outDated++;
                     logBuilder.append("outdated：").append(helper.getMessage());
+                    try {
+                        helper.getSession().close();
+                    } catch (IOException e) {
+                        log.error("ERROR FOUND:", e);
+                    }
                 }
-
             }
-            logBuilder.append("数据总个数:[").append(size).append("],无效个数:[").append(wasteNum)
-                    .append("],疑似超时个数:").append(outDated);
+            logBuilder.append("当前数据总个数:[").append(size).append("],超时个数[已删除]:").append(outDated);
             logBuilder.append("\n---------------------------------------------\n");
             log.info(logBuilder.toString());
-        },2, 2, TimeUnit.MINUTES);
+        },2, 5, TimeUnit.MINUTES);
     }
 
 
@@ -110,7 +106,6 @@ public class WebsocketEndpoint  {
             session.close();
         } catch (IOException e) {
             log.warn("关闭session出现异常:",e);
-            callback(session);
             log.info("异常处理完毕,当前连接数{}",ONLINE_COUNT.decrementAndGet());
         }
     }
@@ -137,17 +132,17 @@ public class WebsocketEndpoint  {
         String token = socketMessage.getToken();
 
         UserInfo user = codeControllerProxy.getUserInfo();
-        if(user.isStudent()){
-            if(!accessControlService.isCurrentUser(user, token)) {
-                log.info("用户[{}]被强制登出，因该账号在其他地方登录",user.getName());
-                //当前旧token的用户已经再次登陆，此token失效
-                socketResponse = new SocketMsg<>(SocketMsgEnum.ForcedToLogoutRes.getType());
-                socketResponse.setTimestamp(socketMessage.getTimestamp());
-                if (session.isOpen()) {
-                    sendMessage(JSON.toJSONString(socketResponse),session);
-                }
-                return;
+
+        if(user.isStudent() && !accessControlService.isCurrentUser(user, token)) {
+            log.info("用户[{}]被强制登出，因该账号在其他地方登录",user.getName());
+            //当前旧token的用户已经再次登陆，此token失效
+            socketResponse = new SocketMsg<>(SocketMsgEnum.ForcedToLogoutRes.getType());
+            socketResponse.setTimestamp(socketMessage.getTimestamp());
+            if (session.isOpen()) {
+                sendMessage(JSON.toJSONString(socketResponse),session);
+                session.close();
             }
+            return;
         }
         log.info("收到客户端sessionId为{}发来消息，消息类型为{}",
                 DigestUtils.md5Hex(session.getId()),socketMessage.getType());
@@ -160,6 +155,7 @@ public class WebsocketEndpoint  {
             studentService.setLogin(user.getId());
             socketResponse.setTimestamp(socketMessage.getTimestamp());
             sendMessage(JSON.toJSONString(socketResponse),session);
+
         }
         else if (socketMessage.getType().equals(SocketMsgEnum.DebugReq.getType())) {
             //调试
@@ -309,7 +305,6 @@ public class WebsocketEndpoint  {
     }
 
     private void callback(Session session) {
-        //删除目录
         String sessionId = DigestUtils.md5Hex(session.getId());
         CodeControllerHelper codeControllerProxy = SESSION_ID_TO_CODE_CONTROLLER.remove(sessionId);
         if(Objects.isNull(codeControllerProxy)) {

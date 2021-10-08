@@ -79,7 +79,7 @@ public class WebsocketEndpoint  {
     public void onOpen(Session session, @PathParam("token") String token)  {
         String sessionId =  DigestUtils.md5Hex(session.getId());
         log.info("有新连接加入,sessionId为{},当前在线人数为{}",sessionId , ONLINE_COUNT.incrementAndGet());
-        
+
         SESSION_ID_TO_CODE_CONTROLLER.put(sessionId
             , new CodeControllerHelper(session, new CodeController(sessionId), token));
     }
@@ -155,7 +155,7 @@ public class WebsocketEndpoint  {
             studentService.setLogin(user.getId());
             socketResponse.setTimestamp(socketMessage.getTimestamp());
             sendMessage(JSON.toJSONString(socketResponse),session);
-            session.close();
+
         }
         else if (socketMessage.getType().equals(SocketMsgEnum.DebugReq.getType())) {
             //调试

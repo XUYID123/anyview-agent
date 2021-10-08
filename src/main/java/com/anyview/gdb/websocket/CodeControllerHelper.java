@@ -15,6 +15,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Date;
 
 /**
  * @author dada
@@ -22,7 +23,7 @@ import java.time.LocalTime;
  */
 @Slf4j(topic = "websocket")
 @Data
-public class CodeControllerHelper implements Comparable<CodeControllerHelper> {
+public class CodeControllerHelper {
 
     private Session session;
 
@@ -32,14 +33,17 @@ public class CodeControllerHelper implements Comparable<CodeControllerHelper> {
 
     private UserInfo userInfo;
 
-    private LocalTime lastUsedTime;
+    private Date lastUsedTime;
+
+    private String sessionId;
 
     public CodeControllerHelper(Session session, CodeController codeController, String token){
         this.session = session;
         this.codeController = codeController;
         this.token = token;
         userInfo = JwtUtil.getCurrentUser(token);
-        lastUsedTime = LocalTime.now();
+        lastUsedTime = new Date();
+        sessionId = DigestUtils.md5Hex(session.getId());
     }
 
     public void clean() {
@@ -67,7 +71,7 @@ public class CodeControllerHelper implements Comparable<CodeControllerHelper> {
     }
 
     public void updateMessage() {
-        lastUsedTime = LocalTime.now();
+        lastUsedTime = new Date();
     }
 
     public String getMessage() {
@@ -75,12 +79,14 @@ public class CodeControllerHelper implements Comparable<CodeControllerHelper> {
                 userInfo.getName() +
                 "],lastUsedTime:[" +
                 lastUsedTime +
-                "],session state:[" + session.isOpen() + "]\n";
+                "],session state:[" +
+                session.isOpen()
+                + "],session id:[" +
+                sessionId + "]\n";
     }
 
-
-    @Override
-    public int compareTo(CodeControllerHelper that) {
-        return this.lastUsedTime.compareTo(that.lastUsedTime);
+    public boolean judgeOutDated(Date now) {
+        long outDatedTime = 1000 * 60 * 5;
+        return lastUsedTime.getTime() + outDatedTime < now.getTime();
     }
 }

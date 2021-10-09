@@ -28,8 +28,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @Maintainer lrd cjf
  */
 @Slf4j(topic = "websocket")
-@ServerEndpoint(value = "/websocket/{token}")
-@Component
+//@ServerEndpoint(value = "/websocket/{token}")
+//@Component
 public class WebsocketEndpoint  {
     /**静态变量，用来记录当前在线连接数,线程安全的 */
     private static final AtomicInteger ONLINE_COUNT = new AtomicInteger(0);

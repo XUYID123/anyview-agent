@@ -15,7 +15,6 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.Date;
 
 /**
  * @author dada
@@ -23,7 +22,7 @@ import java.util.Date;
  */
 @Slf4j(topic = "websocket")
 @Data
-public class CodeControllerHelper {
+public class CodeControllerHelper implements Comparable<CodeControllerHelper> {
 
     private Session session;
 
@@ -33,17 +32,14 @@ public class CodeControllerHelper {
 
     private UserInfo userInfo;
 
-    private Date lastUsedTime;
-
-    private String sessionId;
+    private LocalTime lastUsedTime;
 
     public CodeControllerHelper(Session session, CodeController codeController, String token){
         this.session = session;
         this.codeController = codeController;
         this.token = token;
         userInfo = JwtUtil.getCurrentUser(token);
-        lastUsedTime = new Date();
-        sessionId = DigestUtils.md5Hex(session.getId());
+        lastUsedTime = LocalTime.now();
     }
 
     public void clean() {
@@ -61,17 +57,12 @@ public class CodeControllerHelper {
         }
 
         Killer.KILLER_THREAD_POOL.submit(new Killer(sessionId));
-        try {
-            session.close();
-        } catch (IOException e) {
-            log.error("ERROR FOUND:", e);
-        }
 
         log.info("session id:[{}]删除相关数据完毕",sessionId);
     }
 
     public void updateMessage() {
-        lastUsedTime = new Date();
+        lastUsedTime = LocalTime.now();
     }
 
     public String getMessage() {
@@ -79,14 +70,12 @@ public class CodeControllerHelper {
                 userInfo.getName() +
                 "],lastUsedTime:[" +
                 lastUsedTime +
-                "],session state:[" +
-                session.isOpen()
-                + "],session id:[" +
-                sessionId + "]\n";
+                "],session state:[" + session.isOpen() + "]\n";
     }
 
-    public boolean judgeOutDated(Date now) {
-        long outDatedTime = 1000 * 60 * 5;
-        return lastUsedTime.getTime() + outDatedTime < now.getTime();
+
+    @Override
+    public int compareTo(CodeControllerHelper that) {
+        return this.lastUsedTime.compareTo(that.lastUsedTime);
     }
 }

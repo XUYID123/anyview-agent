@@ -86,16 +86,13 @@ public class GdbReader {
                 data.setException(exception);
                 data.setEnd(true);
             }
-            if ((index = result.indexOf("  Program terminated with signal")) != -1) {
+
+            if (result.contains("Program terminated with signal")) {
                 //data.setOutput(result);
-                exception = result.substring(index)
-                        .replace("\n", "<br>")
-                        .replace("Stu.cpp:", "")
-                        .replace("SIGABRT", "SIGABRT(程序异常终止)")
-                        .replace("SIGFPE", "SIGFPE(错误的算术运算)")
-                        .replace("SIGILL", "SIGILL(非法指令)")
-                        .replace("SIGSEGV", "SIGSEGV(非法访问内存)");
-                data.setException(exception);
+                if (!interrupted) {
+                    data.setException("程序似乎存在死循环.");
+
+                }
                 data.setEnd(true);
             }
 

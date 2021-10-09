@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Date;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @author dada
@@ -86,7 +87,7 @@ public class CodeControllerHelper {
     }
 
     public boolean judgeOutDated(Date now) {
-        long outDatedTime = 1000 * 60 * 5;
-        return lastUsedTime.getTime() + outDatedTime < now.getTime();
+        long outDatedTime = TimeUnit.MINUTES.toMillis(20);
+        return now.getTime() - outDatedTime < lastUsedTime.getTime();
     }
 }

@@ -304,7 +304,7 @@ public class CodeServiceImpl implements CodeService {
 
                     //清除学生代码外的异常数据
                     Map<String,String> errorOrderMap=data.get().getErrorOrder();
-                    if(data.get().getException().isEmpty()&&data.get().getError_num()==0&&errorOrderMap.size()>0){
+                    if(data.get().getException().isEmpty()&&data.get().getError_num()==0&&errorOrderMap.size()>0&&data.get().isEnd()){
                         List<String> keySet=new ArrayList<>(errorOrderMap.keySet());
                         for(String o:keySet){
                             if(errorOrderMap.get(o).charAt(0)!='1'&&errorOrderMap.get(o).charAt(1)!='1'){

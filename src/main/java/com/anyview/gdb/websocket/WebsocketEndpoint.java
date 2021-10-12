@@ -31,8 +31,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @Maintainer lrd cjf
  */
 @Slf4j(topic = "websocket")
-//@ServerEndpoint(value = "/websocket/{token}")
-//@Component
+@ServerEndpoint(value = "/websocket/{token}")
+@Component
 public class WebsocketEndpoint  {
     /**静态变量，用来记录当前在线连接数,线程安全的 */
     private static final AtomicInteger ONLINE_COUNT = new AtomicInteger(0);
@@ -61,7 +61,12 @@ public class WebsocketEndpoint  {
                 if (!accessControlService.isCurrentUser(helper.getUserInfo(),helper.getToken())) {
                     wasteNum++;
                     logBuilder.append("waste：").append(helper.getMessage());
-                } else if (helper.getLastUsedTime().plusMinutes(5).isBefore(now)) {
+                    try {
+                        helper.getSession().close();
+                    } catch (IOException e) {
+                        log.warn("关闭session失败");
+                    }
+                } else if (helper.getLastUsedTime().plusMinutes(10).isBefore(now)) {
                     outDated++;
                     logBuilder.append("outdated：").append(helper.getMessage());
                 }

@@ -21,6 +21,7 @@ public class SocketMsg<T> implements Serializable {
     private Integer type;
     private T content;
     private String timestamp;
+    private String token;
 
     public SocketMsg(Integer type){
         this.type = type;

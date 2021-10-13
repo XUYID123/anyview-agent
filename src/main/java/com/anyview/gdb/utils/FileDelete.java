@@ -19,14 +19,17 @@ public class FileDelete {
 
     public static void removeDir(File dir) {
         File[] files=dir.listFiles();
+
         for(File file:files){
             if(file.isDirectory()){
                 removeDir(file);
-            }else{
-                log.info(file+":"+file.delete());
+            }else if(!file.delete()){
+                log.warn("文件:[{}]删除失败",file.getName());
             }
         }
-        log.info(dir+":"+dir.delete());
+        if(!dir.delete()){
+            log.warn("文件夹:[{}]删除失败",dir.getName());
+        }
     }
 
 }

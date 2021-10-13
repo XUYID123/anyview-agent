@@ -81,18 +81,21 @@ public class GdbReader {
                         .replace("SIGILL", "SIGILL(非法指令)")
                         .replace("SIGSEGV", "SIGSEGV(非法访问内存)");
                 if(!read(data).contains("at Stu")){
-                    exception=exception+" The exception occur in the end of StudentCode----";
+                    exception=exception+"please check your code";
                 }
                 data.setException(exception);
                 data.setEnd(true);
             }
-
-            if (result.contains("Program terminated with signal")) {
+            if ((index = result.indexOf("  Program terminated with signal")) != -1) {
                 //data.setOutput(result);
-                if (!interrupted) {
-                    data.setException("程序似乎存在死循环.");
-
-                }
+                exception = result.substring(index)
+                        .replace("\n", "<br>")
+                        .replace("Stu.cpp:", "")
+                        .replace("SIGABRT", "SIGABRT(程序异常终止)")
+                        .replace("SIGFPE", "SIGFPE(错误的算术运算)")
+                        .replace("SIGILL", "SIGILL(非法指令)")
+                        .replace("SIGSEGV", "SIGSEGV(非法访问内存)");
+                data.setException(exception);
                 data.setEnd(true);
             }
 

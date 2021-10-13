@@ -88,6 +88,7 @@ public enum SocketMsgEnum {
     GetBreakpointsRes(98,"获取断点响应"),
     GetWatchpointsRes(99, "获取观察点响应"),
     HeartBeatRes(118, "心跳包响应"),
+    ForcedToLogoutRes(119,"强制登出响应"),
 
 
     StartExamRes(201, "开始考试响应"),

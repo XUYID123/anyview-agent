@@ -6,9 +6,6 @@ import com.anyview.gdb.service.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.sql.Timestamp;
-import java.util.List;
-
 /**
  * @author jingshanccc
  * @description:
@@ -44,16 +41,14 @@ public class StudentServiceImpl implements StudentService {
         studentDao.updateStudentLoginState(studentId);
     }
 
-
-
-
     @Override
-    public void setLogin(int sid) {
-        studentDao.setLogin(sid);
+    public Student getStudentById(Long id) {
+        return studentDao.getStudentById(id);
     }
 
-
-
-
+    @Override
+    public void setLogin(Long sid) {
+        studentDao.setLogin(sid);
+    }
 
 }

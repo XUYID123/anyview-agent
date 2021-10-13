@@ -2,6 +2,7 @@ package com.anyview.gdb.interceptor;
 
 import com.anyview.gdb.controller.DebugController;
 import com.anyview.gdb.dto.CodeServiceWithCache;
+import com.anyview.gdb.exception.LackOfSourceException;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -32,9 +33,11 @@ public class AOPUpdateDxTime {
     public void beforeNextStep(){
         Map<String, Long> sidDx = DebugController.SID_DX;
         String sId= DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        if(sidDx.containsKey(sId)){
+        if(sidDx.containsKey(sId)) {
             sidDx.put(sId,System.currentTimeMillis());
             log.info("http-gdb-[{}]：刷新Dx存活时间",sId);
+        }else {
+            throw new LackOfSourceException("缺少调试相关资源，请尝试重新登录！如未解决请联系管理员");
         }
     }
 }

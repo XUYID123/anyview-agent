@@ -4,10 +4,12 @@ import com.alibaba.fastjson.JSON;
 import com.anyview.entity.VisualRelationship;
 import com.anyview.entity.VisualType;
 import com.anyview.gdb.utils.GdbReader;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.util.*;
 
+@Slf4j
 public class AnalLocal {
 
     private Data data;
@@ -306,7 +308,6 @@ public class AnalLocal {
                     }else {
                         var.setInnerObj(null);
                     }
-
                 } else {
                     //把这个结构体指针的地址存到idList，来做是否循环结构的判断，后续又遇到这个地址的话，说明之前已经分析过了，不用再分析了
                     String id = var.getValue();
@@ -318,7 +319,10 @@ public class AnalLocal {
                         try {
                             //dealPointer之后的innerobj是一个varite，里面包含了name，type，value。但我们只要它的innerobj，所以执行下面操作。
                             var.setInnerObj(((Variate) var.getInnerObj()).getInnerObj());
-                        } catch (ClassCastException ignored) {
+                        } catch (ClassCastException e) {
+                            StringWriter errors = new StringWriter();
+                            e.printStackTrace(new PrintWriter(errors));
+                            log.warn("exeInput Exception: {}", errors);
                         }
 
                 }
@@ -712,7 +716,10 @@ public class AnalLocal {
             cloneObj = (T) ois.readObject();
             ois.close();
         } catch (Exception e) {
-            e.printStackTrace();
+            //e.printStackTrace();
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.warn("exeInput Exception: {}", errors);
         }
         return cloneObj;
     }

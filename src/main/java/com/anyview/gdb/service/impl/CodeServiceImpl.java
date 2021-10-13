@@ -21,6 +21,8 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -117,7 +119,10 @@ public class CodeServiceImpl implements CodeService {
                 }
             }
         } catch (DocumentException | IOException e) {
-            e.printStackTrace();
+            //e.printStackTrace();
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.error("Compile Exception: {}", errors);
             return "编译失败：创建文件/线程失败!<br>";
         }
         log.info("eID为{}用户结束调用编译方法",compileFormat.getEID());
@@ -147,7 +152,10 @@ public class CodeServiceImpl implements CodeService {
                     //设定编译时间上限，超过上限还没编译完就超时退出
                     Thread.sleep(sleepTime);
                 } catch (InterruptedException e) {
-                    e.printStackTrace();
+                    //e.printStackTrace();
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread Exception: {}", errors);
                 } finally {
                     if (cmpThread != null && cmpThread.isAlive()) {
                         cmpThread.interrupt();
@@ -234,7 +242,10 @@ public class CodeServiceImpl implements CodeService {
                         timer.interrupt();
                     }
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    //e.printStackTrace();
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("CompileThread Exception: {}", errors);
                     cmpResult.set("编译失败：创建文件/线程失败!<br>");
                 }
             });
@@ -245,6 +256,9 @@ public class CodeServiceImpl implements CodeService {
                 //timer.join();
                 cmpThread.join();
             } catch (InterruptedException e) {
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.warn("CompileThread Exception: {}", errors);
                 return "编译中断!<br>";
             }
         }
@@ -287,7 +301,10 @@ public class CodeServiceImpl implements CodeService {
                         gdb.quit();
                     }
                 } catch (InterruptedException | IOException e) {
-                    e.printStackTrace();
+                    //e.printStackTrace();
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread Exception: {}", errors);
                 }
             });
 
@@ -329,7 +346,10 @@ public class CodeServiceImpl implements CodeService {
                            data.get().setException(data.get().getException().replace("please check your code",""));
                     if (timer.isAlive()) timer.interrupt();
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    //e.printStackTrace();
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("RunThread Exception: {}", errors);
                 }
             });
 
@@ -366,7 +386,10 @@ public class CodeServiceImpl implements CodeService {
             gdb.quit();
             gdb.setCheckNumber(0);
         } catch (IOException e) {
-            e.printStackTrace();
+            //e.printStackTrace();
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.warn("GDB Exception: {}", errors);
         }
     }
 
@@ -401,7 +424,10 @@ public class CodeServiceImpl implements CodeService {
                         data.get().setEnd(true);
                         gdb.quit();
                     }
-                } catch (InterruptedException | IOException ignored) {
+                } catch (InterruptedException | IOException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread Exception: {}", errors);
                 }
             });
 
@@ -414,7 +440,10 @@ public class CodeServiceImpl implements CodeService {
                     if (timer.isAlive()) timer.interrupt();
 
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    //e.printStackTrace();
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread Exception: {}", errors);
                 }
             });
 
@@ -461,7 +490,10 @@ public class CodeServiceImpl implements CodeService {
                         data.get().setEnd(true);
                         gdb.quit();
                     }
-                } catch (InterruptedException | IOException ignored) {
+                } catch (InterruptedException | IOException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread Exception: {}", errors);
                 }
             });
 
@@ -470,7 +502,10 @@ public class CodeServiceImpl implements CodeService {
                     data.set(gdb.nextStep(cmd));
                     if (timer.isAlive()) timer.interrupt();
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    //e.printStackTrace();
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread Exception: {}", errors);
                 }
             });
 
@@ -547,7 +582,10 @@ public class CodeServiceImpl implements CodeService {
             data = gdb.end();
             setRandom(data);
         } catch (Exception e) {
-            e.printStackTrace();
+            //e.printStackTrace();
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.warn("QuitDebug() Exception: {}", errors);
         }
         gdb.setCheckNumber(0);
         return data;
@@ -571,7 +609,10 @@ public class CodeServiceImpl implements CodeService {
                         data.get().setEnd(true);
                         gdb.quit();
                     }
-                } catch (InterruptedException | IOException ignored) {
+                } catch (InterruptedException | IOException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread Exception: {}", errors);
                 }
             });
 
@@ -580,7 +621,10 @@ public class CodeServiceImpl implements CodeService {
                     data.set(gdb.exeInput(inputStr));
                     if (timer.isAlive()) timer.interrupt();
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    //e.printStackTrace();
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("InputThread Exception: {}", errors);
                 }
             });
 
@@ -589,8 +633,10 @@ public class CodeServiceImpl implements CodeService {
                 timer.start();
                 timer.join();
                 inputThread.join();
-            } catch (InterruptedException ignored) {
-
+            } catch (InterruptedException e) {
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.warn("exeInput Exception: {}", errors);
             } finally {
                 checkData(data);
             }
@@ -612,7 +658,10 @@ public class CodeServiceImpl implements CodeService {
         try {
             gdb.quit();
         } catch (IOException e) {
-            e.printStackTrace();
+            //e.printStackTrace();
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.warn("GDB Exception: {}", errors);
         }
     }
 
@@ -625,7 +674,10 @@ public class CodeServiceImpl implements CodeService {
             try {
                 gdb.changeBp(changeBpOrWpFormat.getAddPoints(), changeBpOrWpFormat.getDelPoints());
             } catch (IOException e) {
-                e.printStackTrace();
+                //e.printStackTrace();
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.warn("ChangeBp Exception: {}", errors);
             }
         }
 
@@ -642,7 +694,10 @@ public class CodeServiceImpl implements CodeService {
                 Map<String, Object> wpMap = gdb.setWatchPoint(changeBpOrWpFormat.getAddPoints(), changeBpOrWpFormat.getDelPoints());
                 socketMsg.setContent(wpMap);
             } catch (IOException e) {
-                e.printStackTrace();
+                //e.printStackTrace();
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.warn("SetWatchPoint Exception: {}", errors);
             }
         }
         return socketMsg;
@@ -660,11 +715,15 @@ public class CodeServiceImpl implements CodeService {
                 socketMsg.setContent(analLocal.getVariate(name));
 
                 if (!data.getException().isEmpty()) {
-                    System.out.println(data.getException());
+                    log.info("getFollowVariate() Exception: " + data.getException());
+                    //System.out.println(data.getException());
                     throw new Exception();
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                //e.printStackTrace();
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.warn("GetFollowVariate Exception: {}", errors);
             }
         } else socketMsg.setContent("调试进程异常中断！<br>");
 

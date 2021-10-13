@@ -61,7 +61,12 @@ public class WebsocketEndpoint  {
                 if (!accessControlService.isCurrentUser(helper.getUserInfo(),helper.getToken())) {
                     wasteNum++;
                     logBuilder.append("waste：").append(helper.getMessage());
-                } else if (helper.getLastUsedTime().plusMinutes(5).isBefore(now)) {
+                    try {
+                        helper.getSession().close();
+                    } catch (IOException e) {
+                        log.warn("关闭session失败");
+                    }
+                } else if (helper.getLastUsedTime().plusMinutes(10).isBefore(now)) {
                     outDated++;
                     logBuilder.append("outdated：").append(helper.getMessage());
                 }

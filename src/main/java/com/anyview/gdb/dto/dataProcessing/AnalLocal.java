@@ -69,18 +69,24 @@ public class AnalLocal {
                 }
 
                 if (c == '"') {
-                    if (stack.isEmpty()) stack.push(c);
+                    if (stack.isEmpty())
+                        stack.push(c);
                     else {
-                        if (stack.peek() == '"') stack.pop();
-                        else if (!stack.contains('\'')) stack.push(c);
+                        if (stack.peek() == '"')
+                            stack.pop();
+                        else if (!stack.contains('\''))
+                            stack.push(c);
                     }
                 }
 
                 if (c == '\'') {
-                    if (stack.isEmpty()) stack.push(c);
+                    if (stack.isEmpty())
+                        stack.push(c);
                     else {
-                        if (stack.peek() == '\'') stack.pop();
-                        else if (!stack.contains('"')) stack.push(c);
+                        if (stack.peek() == '\'')
+                            stack.pop();
+                        else if (!stack.contains('"'))
+                            stack.push(c);
                     }
                 }
 
@@ -128,7 +134,8 @@ public class AnalLocal {
                     type.contains("struct") || type.contains("union"))) {
                 type = variate.getType();
                 variable.setVisualization(getVisualization(type, visualTypes, visualRelationships));
-            } else variable.setVisualization(null);
+            } else
+                variable.setVisualization(null);
             variable.setVariate(variate);
             variables.add(variable);
         }
@@ -286,7 +293,8 @@ public class AnalLocal {
         String type = gdbReader.read(data).replace("type = ", "").trim();
 
         //说明是简单的变量，不需要再分析innerobj是什么了
-        if (type.contains("void (")) return var;
+        if (type.contains("void ("))
+            return var;
 
 
         //结构体或联合体，里面再分具体是结构体？结构体指针？结构体数组？
@@ -298,13 +306,13 @@ public class AnalLocal {
             if (typeLines[lastIndex].contains("*")) {//结构体指针
                 if ((idList.containsKey(var.getValue()) && typeLines[0].contains("struct")) || idList.size() > 200) {//存在循环结构或超出最大长度
                     if(idList.get(var.getValue())!=null){
-                    Variate cvar =(Variate)clone(idList.get(var.getValue()));
-                    if(cvar.getInnerObj()!=null){
-                        var.setInnerObj(cvar.getInnerObj());
-                    }else{
-                        var.setInnerObj(cvar);
-                    }
-                    return var;
+                        Variate cvar =(Variate)clone(idList.get(var.getValue()));
+                        if(cvar.getInnerObj()!=null){
+                            var.setInnerObj(cvar.getInnerObj());
+                        }else{
+                            var.setInnerObj(cvar);
+                        }
+                        return var;
                     }else {
                         var.setInnerObj(null);
                     }
@@ -346,13 +354,13 @@ public class AnalLocal {
                 else {//指针
                     if (idList.containsKey(var.getValue())) {//循环结构
                         if(idList.get(var.getValue())!=null){
-                        Variate cvar =(Variate)clone(idList.get(var.getValue()));
-                        if(cvar.getInnerObj()!=null){
-                            var.setInnerObj(cvar.getInnerObj());
-                        }else{
-                            var.setInnerObj(cvar);
-                        }
-                        return var;
+                            Variate cvar =(Variate)clone(idList.get(var.getValue()));
+                            if(cvar.getInnerObj()!=null){
+                                var.setInnerObj(cvar.getInnerObj());
+                            }else{
+                                var.setInnerObj(cvar);
+                            }
+                            return var;
                         }
                         else {
                             var.setInnerObj(null);
@@ -397,9 +405,11 @@ public class AnalLocal {
         String rootVar = pointer.getName();
 
         int index = rootVar.indexOf("->");
-        if (index != -1) rootVar = rootVar.substring(0, index);
+        if (index != -1)
+            rootVar = rootVar.substring(0, index);
         index = rootVar.indexOf(".");
-        if (index != -1) rootVar = rootVar.substring(0, index);
+        if (index != -1)
+            rootVar = rootVar.substring(0, index);
 
 
         //获取这个指针的type，和可视化相关
@@ -417,9 +427,11 @@ public class AnalLocal {
             Map<String, String> nameMap = sizeNameMap.get(type);
             String dataName = pointer.getName();
             index = dataName.lastIndexOf("->");
-            if (index != -1) dataName = dataName.substring(index + 2);
+            if (index != -1)
+                dataName = dataName.substring(index + 2);
             index = dataName.lastIndexOf(".");
-            if (index != -1) dataName = dataName.substring(index + 1);
+            if (index != -1)
+                dataName = dataName.substring(index + 1);
             if (nameMap.containsKey(dataName.replaceAll( "\\d+" , "" ))) {
                 String sizeName = nameMap.get(dataName.replaceAll( "\\d+" , "" ));
                 //把G.vexs换成G.n 这样就可以打印出这个G有多少个顶点，然后遍历查询
@@ -427,7 +439,8 @@ public class AnalLocal {
                 writer.flush();
                 String value = gdbReader.read(data);
                 int size = Integer.parseInt(value.substring(value.indexOf("=") + 2).trim());
-                if (size < 0) size = 0;
+                if (size < 0)
+                    size = 0;
                 List<Variate> arr = new ArrayList<>(size);
                 for (int i = 0; i < size; i++) {
                     Variate elem = new Variate();
@@ -459,9 +472,9 @@ public class AnalLocal {
             while ((index = value.indexOf("\\", index + 1)) != -1) {
                 if (!(value.charAt(index + 1) == '\\')) {
                     value = value.substring(0, index) + "\"";
-
                     pointer.setValue(value);
-                } else index++;
+                } else
+                    index++;
             }
 
 
@@ -515,7 +528,8 @@ public class AnalLocal {
         //获取数组形状 比如a[5][6] 这个二维数组，通过下列操作后可以把5和6添加至shape链表中
         int start, end;
         start = type.indexOf("[");
-        if (start == -1) return var;
+        if (start == -1)
+            return var;
         type = type.replace("[", "");
         type = type.substring(start);
 
@@ -559,7 +573,8 @@ public class AnalLocal {
         //通过名称增加下一维的信息，获取下一维度的元素,比如a变成a[ ];a[0]变成a[0][]
         if (varName.contains("*") && !varName.contains("(")) {
             name = new String[]{"(" + name[0] + name[1] + name[2] + ")" + "[", "", "]"};
-        } else name = new String[]{name[0] + name[1] + name[2] + "[", "", "]"};//a[+" "+"]"
+        } else
+            name = new String[]{name[0] + name[1] + name[2] + "[", "", "]"};//a[+" "+"]"
 
 
         if (!shape.isEmpty()) {//高维度元素
@@ -635,26 +650,30 @@ public class AnalLocal {
         writer.write("ptype " + struct.getName() + "\n");
         writer.flush();
         List<String> elems = Arrays.asList(gdbReader.read(data).split("\n"));
-        if (elems.size() == 0) return struct;
+        if (elems.size() == 0)
+            return struct;
         //看一下这个结构体里面存了哪些种类的数据，例如elems可以为   <ElemType data,LNode *next>，知道有哪些类型才好方便给解析
         elems = elems.subList(1, elems.size() - 2);
         //System.out.println(elems);
         Stack<Character> stack = new Stack<>();
         //对<ElemType data；,LNode *next；>一行一行分析
         for (String elem : elems) {
-
             elem = elem.replace(";", "").trim();
-            if (elem.contains("{")) stack.push('{');
+            if (elem.contains("{"))
+                stack.push('{');
             if (elem.contains("}")) {
-                if (!stack.isEmpty()) stack.pop();
+                if (!stack.isEmpty())
+                    stack.pop();
                 elem = elem.replace("}", "").trim();
             }
             int index = elem.indexOf(" ");
             //把ElemType data中的ElemType去掉，我们只要它的名字data
-            if (index != -1) elem = elem.substring(index + 1);
+            if (index != -1)
+                elem = elem.substring(index + 1);
             if (stack.isEmpty()) {
                 index = elem.indexOf("[");
-                if (index != -1) elem = elem.substring(0, index);
+                if (index != -1)
+                    elem = elem.substring(0, index);
                 //整合一下data和p，变成p.data或者*p->data
                 String memStr = struct.getType().contains("*") ? "->" : ".";
                 // <ElemType data,LNode *next> 比如这里*next 我们只要next
@@ -672,9 +691,11 @@ public class AnalLocal {
                 value = gdbReader.read(data).trim();
                 //System.out.println("value: " + value);
                 index = value.indexOf("=");
-                if (index != -1) value = value.substring(index + 2).trim();
+                if (index != -1)
+                    value = value.substring(index + 2).trim();
                 index = value.indexOf(") ");
-                if (index != -1) value = value.substring(index + 2).trim();
+                if (index != -1)
+                    value = value.substring(index + 2).trim();
                 //给结构体成员对象赋value值，如果是简单类型就直接是值，如果是指针什么的就是指向对象的地址
                 member.setValue(value);
                 if (!value.isEmpty()) {

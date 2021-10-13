@@ -369,7 +369,8 @@ public class CodeServiceImpl implements CodeService {
                 checkData(data);
             }
 
-        } else data.get().setException("未找到可执行程序!<br>");
+        } else
+            data.get().setException("未找到可执行程序!<br>");
 
         data.get().replaceOutput(formatOutput(data.get()));
         p_run = data.get().getP();
@@ -381,7 +382,8 @@ public class CodeServiceImpl implements CodeService {
     @Override
     public void interruptRun() {
         gdb.gdbReader.setInterrupted(true);
-        if (runThread != null && runThread.isAlive()) runThread.interrupt();
+        if (runThread != null && runThread.isAlive())
+            runThread.interrupt();
         kill();
         try {
             gdb.quit();
@@ -437,8 +439,10 @@ public class CodeServiceImpl implements CodeService {
                     if (errorOrder != null && !errorOrder.isEmpty()) {
                         Map<String, String> errorOrderCopy = new HashMap<>(errorOrder);
                         data.set(gdb.repeat(bp, path, "RepeatDebug", randomSeed, errorOrderCopy, visualTypes, visualRelationships, watchPoints));
-                    } else data.set(gdb.start(bp, path, "Debug", visualTypes, visualRelationships, watchPoints));
-                    if (timer.isAlive()) timer.interrupt();
+                    } else
+                        data.set(gdb.start(bp, path, "Debug", visualTypes, visualRelationships, watchPoints));
+                    if (timer.isAlive())
+                        timer.interrupt();
 
                 } catch (IOException e) {
                     //e.printStackTrace();
@@ -463,7 +467,8 @@ public class CodeServiceImpl implements CodeService {
                 checkData(data);
             }
 
-        } else data.get().setException("未找到可执行程序！<br>");
+        } else
+            data.get().setException("未找到可执行程序！<br>");
 
         //formatOutput是对GDB的输出格式进行微调，以适应前端的显示要求
         data.get().replaceOutput(formatOutput(data.get()));
@@ -566,7 +571,7 @@ public class CodeServiceImpl implements CodeService {
             data.set(gdb.getData());
             //data.get().setEnd(true);
             if(!data.get().isNeedInput())
-            data.get().setException(" 线程异常 ");
+                data.get().setException(" 线程异常 ");
         }
 
         setRandom(data.get());
@@ -624,7 +629,8 @@ public class CodeServiceImpl implements CodeService {
             inputThread = new Thread(() -> {
                 try {
                     data.set(gdb.exeInput(inputStr));
-                    if (timer.isAlive()) timer.interrupt();
+                    if (timer.isAlive())
+                        timer.interrupt();
                 } catch (IOException e) {
                     //e.printStackTrace();
                     StringWriter errors = new StringWriter();
@@ -646,7 +652,8 @@ public class CodeServiceImpl implements CodeService {
                 checkData(data);
             }
 
-        } else data.get().setException("程序异常终止!");
+        } else
+            data.get().setException("程序异常终止!");
 
         data.get().replaceOutput(formatOutput(data.get()));
         if (p_debug != null && p_debug.isAlive()) p_debug = data.get().getP();
@@ -658,7 +665,8 @@ public class CodeServiceImpl implements CodeService {
     @Override
     public void interruptInput() {
         gdb.gdbReader.setInterrupted(true);
-        if (inputThread != null && inputThread.isAlive()) inputThread.interrupt();
+        if (inputThread != null && inputThread.isAlive())
+            inputThread.interrupt();
         kill();
         try {
             gdb.quit();
@@ -738,7 +746,8 @@ public class CodeServiceImpl implements CodeService {
                 e.printStackTrace(new PrintWriter(errors));
                 log.warn("GetFollowVariate Exception: {}", errors);
             }
-        } else socketMsg.setContent("调试进程异常中断！<br>");
+        } else
+            socketMsg.setContent("调试进程异常中断！<br>");
 
         return socketMsg;
     }

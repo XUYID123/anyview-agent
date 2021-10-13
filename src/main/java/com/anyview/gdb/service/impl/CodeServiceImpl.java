@@ -147,9 +147,10 @@ public class CodeServiceImpl implements CodeService {
         } else {
             //学生答案要加回车符
             if (!answerCode.endsWith("\n")) answerCode += "\n";
+            //计时线程，在sleepTime时间过后若编译线程cmpThread还在超时运行，则中止编译线程
             Thread timer = new Thread(() -> {
                 try {
-                    //设定编译时间上限，超过上限还没编译完就超时退出
+                    //设定编译时间上限
                     Thread.sleep(sleepTime);
                 } catch (InterruptedException e) {
                     //e.printStackTrace();
@@ -281,7 +282,7 @@ public class CodeServiceImpl implements CodeService {
         File exeFile = new File(path + "/Dx");
 
 
-        //如果上一个调试进程或者运行经常还没结束，这边要强制结束，以防对本次运行造成影响。
+        //如果上一个调试进程或者运行进程还没结束，这边要强制结束，以防对本次运行造成影响。
         if (p_debug != null && p_debug.isAlive()) p_debug.destroy();
         if (p_run != null && p_run.isAlive()) p_run.destroy();
 
@@ -556,6 +557,10 @@ public class CodeServiceImpl implements CodeService {
         return data.get();
     }
 
+    /**
+     * 检查data中的数据，如果为空则将gdb的数据写入data
+     * @param data 原子类型的Data(gdb运行后得到的数据)
+     */
     private void checkData(AtomicReference<Data> data) {
         if (data.get().isEmpty()) {
             data.set(gdb.getData());
@@ -684,7 +689,11 @@ public class CodeServiceImpl implements CodeService {
         return socketRes;
     }
 
-
+    /**
+     * 设定观察点给gdb，将设定完后返回的信息保存到SocketMsg并返回
+     * @param changeBpOrWpFormat
+     * @return
+     */
     @Override
     public SocketMsg<Map<String, Object>> setWatchPoint(ChangeBpOrWpFormat changeBpOrWpFormat) {
         SocketMsg<Map<String, Object>> socketMsg = new SocketMsg<>(SocketMsgEnum.SetWatchPointRes.getType());
@@ -703,7 +712,11 @@ public class CodeServiceImpl implements CodeService {
         return socketMsg;
     }
 
-
+    /**
+     * 获取进程中指定变量的信息，返回给前端
+     * @param name 要查询的变量名
+     * @return Socket信息
+     */
     @Override
     public SocketMsg getFollowVariate(String name) {
         SocketMsg socketMsg = new SocketMsg<>(SocketMsgEnum.GetFollowVariateRes.getType());

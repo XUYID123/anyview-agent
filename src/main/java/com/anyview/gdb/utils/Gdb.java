@@ -4,11 +4,12 @@ import com.anyview.gdb.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.dto.dataProcessing.Data;
 import com.anyview.entity.VisualRelationship;
 import com.anyview.entity.VisualType;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.util.*;
 
-
+@Slf4j
 public class Gdb {
     private final String ID;
 
@@ -79,6 +80,11 @@ public class Gdb {
         return errorOrderList;
     }
 
+    /**
+     * 配置gdb的基础信息，比如输出格式等等
+     * @param dir 运行gdb的目标路径
+     * @throws IOException
+     */
     private void configGdb(String dir) throws IOException {
         BufferedWriter bw = new BufferedWriter(new FileWriter(dir + "init.gdb"));
         String fileStr = "set print elements 0\n" +

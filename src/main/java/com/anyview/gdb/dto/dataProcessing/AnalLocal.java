@@ -99,6 +99,7 @@ public class AnalLocal {
 
     /**
      * 获取局部变量和参数
+     * 并设置在data的variables中
      */
     public void getLocal(List<VisualType> visualTypes, List<VisualRelationship> visualRelationships) throws IOException {
 
@@ -132,7 +133,7 @@ public class AnalLocal {
             variables.add(variable);
         }
 
-        //variable里面包含了局部变量vairte，可视化的相关信息
+        //variable里面包含了局部变量variate，可视化的相关信息
         data.setVariables(variables);//设置data
     }
 
@@ -201,9 +202,8 @@ public class AnalLocal {
 
     /**
      * 获取下面层数的变量信息
-     *
-     * @param name
-     * @return
+     * @param name 要查询的变量名
+     * @return 查询的变量
      * @throws IOException
      */
     public Variate getVariate(String name) throws IOException {
@@ -211,11 +211,11 @@ public class AnalLocal {
         Variate variate = new Variate();
         variate.setName(name);
 
-        writer.write("whatis " + name + "\n");
+        writer.write("whatis " + name + "\n");  //等同ptype, 打印类型 TYPE 的定义
         writer.flush();
         variate.setType(gdbReader.read(data).replace("type = ", "").trim());
 
-        writer.write("p " + name + "\n");
+        writer.write("p " + name + "\n");   //print, 打印表达式 EXP 的值
         writer.flush();
         String value = gdbReader.read(data);
         variate.setValue(value.substring(value.indexOf("=") + 2).trim());
@@ -265,9 +265,9 @@ public class AnalLocal {
 
 
     /**
-     * 对变量分类处理
+     * 对变量分类处理，主要分类结构体(结构体，结构体指针，结构体数组)，数组，指针
      *
-     * @param var 进行分类处理的变量，主要分类结构体(结构体，结构体指针，结构体数组)，数组，指针
+     * @param var 进行分类处理的变量
      * @return 分类处理后的变量
      * @throws IOException
      */

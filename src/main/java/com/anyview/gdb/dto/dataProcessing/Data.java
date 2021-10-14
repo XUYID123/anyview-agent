@@ -79,7 +79,10 @@ public class Data {
         this.exception = error;
     }
 
-
+    /**
+     * 返回调试异常信息
+     * @return 调试异常信息
+     */
     public String getException() {
         return exception;
     }
@@ -140,10 +143,18 @@ public class Data {
         return order;
     }
 
+    /**
+     * 标识题目是否终止
+     * @param end
+     */
     public void setEnd(boolean end) {
         this.end = end;
     }
 
+    /**
+     * 题目是否（被标识）终止
+     * @return 题目终止标识符(boolean)
+     */
     public boolean isEnd() {
         return end;
     }

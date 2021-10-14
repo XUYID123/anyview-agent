@@ -340,7 +340,7 @@
 	<select id="findByClassIdAndVID" resultMap="ExamPlanResultMap">
 		SELECT EPID,ExamStatus
 		FROM examplantable AS e
-	    INNER JOIN examplan_classtable AS ec ON e.EPID=ec.exanplan_EPID
+	    INNER JOIN examplan_classtable AS ec ON e.EPID=ec.examplan_EPID
 		<where>
 			<if test="vId != null">
 				AND e.VID=#{vId}

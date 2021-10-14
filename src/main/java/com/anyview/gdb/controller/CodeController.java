@@ -70,6 +70,7 @@ public class CodeController {
         Exercise exercise = exerciseService.getExercise(EID);
         Student student= studentService.getStudentById(exercise.getSid());
         QuestionRes questionRes = compileFormat.getQuestionRes();
+        Question question = questionService.getById(exercise.getPid());
         String fullName = questionRes.getQuestionFullName();
         //用户题目文件夹在服务器上的路径
         String path = "/var/my_anyview1/linux_any/" + ID + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
@@ -79,14 +80,22 @@ public class CodeController {
         File filePath = new File(path);
         //判断题目文件是否已经存在，若存在则说明当前用户已经编译过本题。
         if (filePath.exists()) {
-            //用户之前已经编译过，执行此函数
-            cmpResult = codeService.compile(compileFormat,student.getUsername());
+            //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
+            Date folderLastModified = new Date(filePath.lastModified());
+            log.info("eid为{}的用户关于题目{}的编译文件最新时间为: {}", EID, fullName, folderLastModified);
+            Date questionLastUpdated = question.getUpdatedDate();
+            log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
+            if(questionLastUpdated.before(folderLastModified)){
+                //用户之前已经编译过，执行此函数
+                cmpResult = codeService.compile(compileFormat,student.getUsername());
+            }else{  //题库最新版本比学生编译历史要新，重新生成学生编译的文件
+                cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
+            }
         } else {
             if (exercise == null) {
                 socketMsg.setContent("ERROR: can not fetch exercise where EID=" + EID);
                 return socketMsg;
             }
-            Question question = questionService.getById(exercise.getPid());
             //用户之前没编译过，执行此函数
             cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
         }

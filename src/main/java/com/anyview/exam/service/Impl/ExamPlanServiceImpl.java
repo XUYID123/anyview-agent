@@ -199,9 +199,9 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         return examPlanDao.findByClassesAndKind(ExamplanEnum.ExamStatusEnum.end.getValue(), classIds)
                 .stream()
                 .filter(examPlan ->
-                        //去掉自己，去掉开始时间未空的
-                        EPID.compareTo(examPlan.getEpId())==0 || examPlan.getStartTime()!=null &&
-                        //时间有冲突的
+                        //留下测验id不同的，且开始时间不是空的，且时间有冲突的
+                        EPID.compareTo(examPlan.getEpId())!=0 && examPlan.getStartTime()!=null &&
+
                         ((examPlanStartTime >= examPlan.getStartTime().getTime() &&
                          examPlanStartTime <= examPlan.getStartTime().getTime()
                                  + examPlan.getDuration()*60*1000) ||

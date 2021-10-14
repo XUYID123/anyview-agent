@@ -200,7 +200,7 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
                 .stream()
                 .filter(examPlan ->
                         //去掉自己，去掉开始时间未空的
-                        EPID!=examPlan.getEpId() && examPlan.getStartTime()!=null &&
+                        EPID.compareTo(examPlan.getEpId())==0 || examPlan.getStartTime()!=null &&
                         //时间有冲突的
                         ((examPlanStartTime >= examPlan.getStartTime().getTime() &&
                          examPlanStartTime <= examPlan.getStartTime().getTime()

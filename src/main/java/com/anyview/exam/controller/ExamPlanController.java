@@ -50,6 +50,9 @@ public class ExamPlanController {
     @Autowired
     private ScoreTableService scoreTableService;
 
+    @Autowired
+    private CatalogService catalogService;
+
     private static Map<Integer, ExamplanEnum.OperationEnum> oprateMap;
 
     static {
@@ -415,6 +418,20 @@ public class ExamPlanController {
         }
     }
 
-
+    /**
+     * 检查学生题目是否都已经完成
+     * @param schemeId
+     * @param classId
+     * @param token
+     * @return
+     */
+    @GetMapping("/isAllPassed")
+    public ResultDto<?> isAllPassed(Long schemeId, Long classId, @RequestHeader("token") String token) {
+        Long sId = JwtUtil.getCurrentUser(token).getId();
+        List<CatalogInfo> catalogInfos = catalogService.getCatalogs(schemeId, sId, classId);
+        return ResultDto.buildSuccessData(catalogInfos.stream()
+                .filter(catalogInfo -> catalogInfo.getExerciseStatus()!=2)
+                .count()==0);
+    }
 
 }

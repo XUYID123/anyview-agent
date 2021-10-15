@@ -143,9 +143,9 @@
     <distributionManagement>
         <repository>
             <!--必须与 settings.xml 的 id 一致-->
-            <id>anyview-team-anyview-public</id>
-            <name>public</name>
-            <url>https://anyview-team-maven.pkg.coding.net/repository/anyview/public/</url>
+            <id>anyview-team-anyview-maven</id>
+            <name>maven</name>
+            <url>https://anyview-team-maven.pkg.coding.net/repository/anyview/maven/</url>
         </repository>
     </distributionManagement>
     

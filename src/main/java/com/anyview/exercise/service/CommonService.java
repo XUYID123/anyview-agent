@@ -20,6 +20,7 @@ public interface CommonService {
 
     /**
      * 将模糊查询的学期转为可带入sql的参数
+     * // null => 当前。 ”全部学期“ => null
      * @param term
      * @return
      */

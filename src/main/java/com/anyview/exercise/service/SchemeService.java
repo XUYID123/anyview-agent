@@ -18,4 +18,14 @@ public interface SchemeService extends BaseService<Long, Scheme> {
      * @return
      */
     List<Scheme> getByCourseId(Long courseId);
+
+    /**
+     * 教师
+     * 获取指定学期、课程下相关作业表
+     * @param teaId 教师id
+     * @param courseId
+     * @param term
+     * @return
+     */
+    List<Scheme> findByTea(Long teaId, Long courseId, String term);
 }

@@ -161,4 +161,9 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
         map.put("classId", cId);
         return courseArrangeAndSchemeDao.findByParams(map);
     }
+
+    @Override
+    public List<CourseArrangeAndScheme> findHomeworkArrange(Long teaId, String term, Long courseId, Long schemeId) {
+        return courseArrangeAndSchemeDao.findHomeworkArrange(teaId, term, courseId, schemeId);
+    }
 }

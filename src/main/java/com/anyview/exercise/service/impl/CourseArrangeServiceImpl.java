@@ -8,9 +8,11 @@ import com.anyview.exercise.service.CollegeService;
 import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.PostConstruct;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -21,6 +23,7 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
     private CourseArrangeDao courseArrangeDao;
 
     @Override
+    @PostConstruct
     protected void setBaseDao() {
         this.baseDao = courseArrangeDao;
     }
@@ -71,6 +74,14 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
         map.put("schoolId",schoolId);
         List<CourseArrange> courseArranges = courseArrangeDao.findByParams(map);
         return courseArranges.stream().map(CourseArrange::getTerm).sorted().collect(Collectors.toList());
+    }
+
+    @Override
+    public List<CourseArrange> findHasHomeworksByTea(Long teaId, String term) {
+        Map<String, Object> param = new HashMap<>(3);
+        param.put(CourseArrangeDao.PARAM_TEACHER_ID, teaId);
+        param.put(CourseArrangeDao.PARAM_TERM, term);
+        return courseArrangeDao.findByParams(param);
     }
 
 

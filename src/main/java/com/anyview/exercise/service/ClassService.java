@@ -19,4 +19,15 @@ public interface ClassService extends BaseService<Long, ClassEntity> {
      * @return
      */
     ResultDto<?> getClassList(Map<String, Object> param);
+
+    /**
+     * 教师
+     * 获取指定学期、课程、作业表下的相关班级
+     * @param teaId 教师id
+     * @param courseId
+     * @param term 学期： null：全部学期
+     * @param schemeId
+     * @return
+     */
+    List<ClassEntity> findByCourseArrange(Long teaId, String term, Long courseId, Long schemeId);
 }

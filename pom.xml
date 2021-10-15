@@ -12,6 +12,7 @@
 	<artifactId>basic</artifactId>
 	<name>scheme</name>
 	<version>0.0.0</version>
+    
 
 	<dependencies>
 		<!-- mybatis -->

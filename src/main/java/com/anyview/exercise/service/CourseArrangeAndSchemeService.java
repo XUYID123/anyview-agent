@@ -55,4 +55,14 @@ public interface CourseArrangeAndSchemeService extends BaseService<Long, CourseA
      * @return
      */
     List<CourseArrangeAndScheme> findByCIds(List<Long> cIds);
+
+    /**
+     * 获取作业编排
+     * @param teaId 教师id
+     * @param term
+     * @param courseId
+     * @param schemeId
+     * @return
+     */
+    List<CourseArrangeAndScheme> findHomeworkArrange(Long teaId, String term, Long courseId, Long schemeId);
 }

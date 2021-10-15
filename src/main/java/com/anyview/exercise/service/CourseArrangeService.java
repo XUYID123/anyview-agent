@@ -50,4 +50,13 @@ public interface CourseArrangeService extends BaseService<Long, CourseArrange> {
      * @return
      */
     List<String> termList(Long schoolId);
+
+    /**
+     * 教师
+     * 获取相关课程有作业表编排
+     * @param teaId
+     * @param term 学期：null：全部学期
+     * @return
+     */
+    List<CourseArrange> findHasHomeworksByTea(Long teaId, String term);
 }

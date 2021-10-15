@@ -1,24 +1,38 @@
 package com.anyview.exercise.service.impl;
 
+import com.anyview.constants.EnumConstants;
+import com.anyview.constants.SchemeEnum;
+import com.anyview.dao.CourseArrangeAndSchemeDao;
+import com.anyview.dao.CourseArrangeDao;
 import com.anyview.dao.CourseDao;
 import com.anyview.dao.SchemeDao;
+import com.anyview.entity.CourseArrange;
+import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.entity.Scheme;
+import com.anyview.exercise.service.CourseArrangeAndSchemeService;
+import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.service.CourseService;
 import com.anyview.exercise.service.SchemeService;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements SchemeService {
 
     @Autowired
     private SchemeDao schemeDao;
+
+    @Autowired
+    private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
+
+    @Autowired
+    private CourseArrangeService courseArrangeService;
 
     @Override
     @PostConstruct
@@ -43,5 +57,33 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         params.put("courseId", courseId);
         params.put("status",1);
         return schemeDao.findByParams(params);
+    }
+
+    @Override
+    public List<Scheme> findByTea(Long teaId, Long courseId, String term) {
+        Map<String, Object> param = new HashMap<>(3);
+        param.put(CourseArrangeDao.PARAM_TEACHER_ID, teaId);
+        param.put(CourseArrangeDao.PARAM_COURSE_ID, courseId);
+        param.put(CourseArrangeDao.PARAM_TERM, term);
+        List<CourseArrange> courseArranges = courseArrangeService.findList(param);
+        // 不超过当前学期
+        courseArranges = courseArranges.stream().filter(ca -> ca.getTerm().compareTo(AnyviewSystemUtil.getThisTerm()) <= 0).collect(Collectors.toList());
+        // 作业编排
+        List<CourseArrangeAndScheme> courseArrangeAndSchemes = new LinkedList<>();
+        for (CourseArrange ca : courseArranges) {
+            courseArrangeAndSchemes.addAll(courseArrangeAndSchemeService.findList(CourseArrangeAndSchemeDao.PARAM_CTC_ID, ca.getId()));
+        }
+        // 作业表
+        Set<Long> schemeIds = courseArrangeAndSchemes.stream().map(CourseArrangeAndScheme::getSchemeId).collect(Collectors.toSet());
+        List<Scheme> schemes = new LinkedList<>();
+        for (Long schemeId : schemeIds) {
+            Scheme scheme = schemeDao.find(schemeId);
+            // 作业表
+            if (scheme.getType().equals(SchemeEnum.typeEnum.working.getValue())) {
+                schemes.add(scheme);
+            }
+        }
+        schemes.sort(Comparator.comparing(Scheme::getName));
+        return schemes;
     }
 }

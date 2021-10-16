@@ -174,6 +174,7 @@ public class DebugController {
         Exercise exercise = exerciseService.getExercise(eID);
         Student student= studentService.getStudentById(exercise.getSid());
         QuestionRes questionRes = compileFormat.getQuestionRes();
+        Question question = questionService.getById(exercise.getPid());
         String fullName = questionRes.getQuestionFullName();
         String path = "/var/my_anyview1/linux_any/" + sId + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         String answerCode = compileFormat.getStuCode();
@@ -181,12 +182,21 @@ public class DebugController {
         boolean isTeacher = compileFormat.getIsTeacher();
         File filePath = new File(path);
         if (filePath.exists()) {
-            cmpResult = codeService.compile(compileFormat,student.getUsername());
+            //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
+            Date folderLastModified = new Date(filePath.lastModified());
+            log.info("eid为{}的用户关于题目{}的编译文件最新时间为: {}", eID, fullName, folderLastModified);
+            Date questionLastUpdated = question.getUpdatedDate();
+            log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
+            if(questionLastUpdated.before(folderLastModified)){ //用户之前已经编译过，执行此函数
+                cmpResult = codeService.compile(compileFormat,student.getUsername());
+            }else{  //题库最新版本比学生编译历史要新，重新生成学生编译的文件
+                cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
+            }
         } else {
             if (exercise == null) {
                 return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eID);
             }
-            Question question = questionService.getById(exercise.getPid());
+            //Question question = questionService.getById(exercise.getPid());
             cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
         }
 

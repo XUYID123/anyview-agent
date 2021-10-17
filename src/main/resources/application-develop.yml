@@ -11,10 +11,3 @@ spring:
     nacos:
       discovery:
         server-addr: 61.174.243.15:8848
-
-logging:
-  file:
-    max-history: 15
-    name: exercise.log
-    max-size: 20MB
-

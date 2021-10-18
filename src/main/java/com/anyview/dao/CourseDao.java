@@ -40,4 +40,13 @@ public interface CourseDao extends BaseDao<Long, Course> {
     List<Course> findListByCeID(@Param("collegeId") Long collegeId,
 								@Param("courseName") String courseName,
 								@Param("enabled") boolean enabled);
+
+	/**
+	 * 教师
+	 * 获取相关带有作业表的课程
+	 * @param teacherId
+	 * @param term 学期
+	 * @return
+	 */
+	List<Course> findHasHomeworksByTea(@Param("teacherId") Long teacherId, @Param("term") String term);
 }

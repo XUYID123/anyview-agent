@@ -215,4 +215,21 @@
 			</if>
 		</where>
 	</select>
+
+	<select id="findHasHomeworksByTea" resultMap="CourseResultMap">
+		select c.*
+		from course_arrange ca
+		inner join scheme_course_arrange sca on ca.ID = sca.CTCID
+		inner join schemetable s on sca.VID = s.VID
+		inner join coursetable c on ca.CourseID = c.CourseID
+		where c.Enabled = 1 AND ca.Enabled = 1 AND s.Enabled = 1
+		AND s.Kind = 0 <!-- 作业表 -->
+		<if test="teacherId != null">
+			AND ca.TID = #{teacherId}
+		</if>
+		<if test="term != null and term != ''">
+			AND ca.Term = #{term}
+		</if>
+		GROUP BY c.CourseID
+	</select>
 </mapper>

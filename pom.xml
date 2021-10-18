@@ -10,6 +10,7 @@
 		<version>2.3.4.RELEASE</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
+    
 	<groupId>com.anyview</groupId>
 	<artifactId>backend</artifactId>
 	<version>1.0</version>

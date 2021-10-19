@@ -9,6 +9,11 @@ public class ExamplanEnum {
 	/**examplan存在redis的key前缀*/
 	public static String EXAMPLAN_REDIS_PRE = "ExamPlan_Class_";
 
+	/**
+	 * exam订阅、发布的channel
+	 */
+	public static final String EXAM_CHANNEL="exam_message_channel";
+
 	// 考试编排种类
 	public enum kindEnum {
 

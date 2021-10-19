@@ -3,6 +3,7 @@ package com.anyview.service;
 import com.anyview.dao.BaseDao;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.entity.AnyviewEntity;
+import com.anyview.entity.Exercise;
 import com.github.pagehelper.PageInfo;
 
 import java.util.List;
@@ -24,6 +25,13 @@ public interface BaseService<PK, T extends AnyviewEntity> {
 	 * @see {@link BaseDao#insert(AnyviewEntity)}
 	 */
 	Long insert(T entity);
+
+	/**
+	 * 批量插入
+	 * @param entityList
+	 * @return 更新行数
+	 */
+	Long insertAll(List<T> entityList);
 
 	/**
 	 * 更新(根据主键)

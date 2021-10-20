@@ -9,6 +9,7 @@ import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
+import com.anyview.gdb.utils.ReleaseSource;
 import com.anyview.gdb.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -65,17 +66,18 @@ public class DebugController {
         visualRelationships = visualRelationshipService.getAll();
     }
 
-
-
-
-
     @PutMapping("/initDebug")
     public ResultDto<?> initDebug(){
         Long userId = GdbApplicationHelper.getCurrentUserInfo().getId();
-        String sId = DigestUtils.md5Hex(userId.toString());
-        log.info("http-gdb-[{}]：初始化学生信息",sId);
+        String studentIdInMd5Hex = DigestUtils.md5Hex(userId.toString());
+        log.info("http-gdb-[{}]：初始化学生信息",studentIdInMd5Hex);
 
-        SID_CODESERVICE_WITH_CACHE.put(sId,new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis()));
+        if(SID_CODESERVICE_WITH_CACHE.containsKey(studentIdInMd5Hex)) {
+            ReleaseSource.cleanFileAndCodeService(studentIdInMd5Hex);
+        }
+        SID_CODESERVICE_WITH_CACHE.put(studentIdInMd5Hex,
+                new CodeServiceWithCache(new CodeServiceImpl(studentIdInMd5Hex)
+                        ,System.currentTimeMillis()));
         studentService.setLogin(userId);
 
         return ResultDto.buildSuccessResult();
@@ -83,9 +85,9 @@ public class DebugController {
 
     @GetMapping("/release")
     public ResultDto<?> releaseCodeService(){
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        log.info("http-gdb-[{}]：释放学生的codeService",sId);
-        SID_CODESERVICE_WITH_CACHE.remove(sId);
+        String studentIdInMd5Hex = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        log.info("http-gdb-[{}]：释放学生的codeService",studentIdInMd5Hex);
+        ReleaseSource.cleanFileAndCodeService(studentIdInMd5Hex);
         return ResultDto.buildSuccessResult();
     }
 

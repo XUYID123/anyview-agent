@@ -21,7 +21,10 @@ public enum ResultCodeEnum {
     QuestionRes(41,"题目内容响应"),
     UpdateAccumTimeRes(70, "更新学生做题时间"),
     NOT_TOKEN_REQUEST(401,"非法请求头！，缺少token"),
-    INVALID_WEBSOCKET_CONNECTION(406,"非法websocket连接，缺少token或token无效");
+    INVALID_WEBSOCKET_CONNECTION(406,"非法websocket连接，缺少token或token无效"),
+    XDB_DATA_OUTDATED(407,"编译相关数据过期被清理"),
+    XDB_DEBUG_DATA_OUTDATED(408,"编译相关数据过期被清理");
+
 
     private Integer code;
     private String message;

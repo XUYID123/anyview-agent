@@ -11,3 +11,15 @@ spring:
     nacos:
       discovery:
         server-addr: 61.174.243.15:8848
+xxl:
+  job:
+    admin:
+      addresses: http://61.174.243.15:19000/xxl-job-admin
+    accessToken: anyview*.*
+    executor:
+      appname: examTask-executor
+      address: 61.174.243.15:19001
+      ip: 61.174.243.15
+      port: 19001
+      logpath: /var/anyview/xxl-job/jobhandler/logs
+      logretentiondays: 15

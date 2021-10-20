@@ -221,7 +221,7 @@ public class ExamPlanController {
                 //更新redis
                 redisService.setExamPlan(examSocketMsg.getContent().get(0), examPlanService.findClassIdsByEpId(examPlan.getEpId()));
                 //推送给学生
-                websocketController.sendToStudent(examSocketMsg);
+                websocketController.sendExamRedisMsgToStudent(examSocketMsg);
             }
         }
         return result > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);

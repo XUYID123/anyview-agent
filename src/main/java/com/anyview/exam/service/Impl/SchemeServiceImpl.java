@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @Author CZM
@@ -48,17 +49,14 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         //没有学生做题数据，先初始化
         if (catalogInfos.size() == 0) {
             List<Question> questionList = questionService.findBySchemeId(schemeId);
-            questionList.forEach(question -> {
-                exerciseService.insert(
+            List<Exercise> exerciseList=questionList.stream().map(question ->
                     new Exercise(
                             schemeId,
                             question.getId(),
                             XmlUtil.createEcontent(question.getStuAnswer()),
                             sId,
-                            classId
-                    )
-                );
-            });
+                            classId)).collect(Collectors.toList());
+            exerciseService.insertAll(exerciseList);
             catalogInfos.addAll(catalogService.getCatalogs(schemeId, sId, classId));
         }
         scheme.setCatalogs(catalogInfos);

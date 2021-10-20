@@ -7,6 +7,7 @@ import com.anyview.exam.controller.WebsocketController;
 import com.anyview.exam.service.ExamPlanService;
 import com.anyview.exam.service.RedisService;
 import com.anyview.exam.service.StudentService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,15 +37,19 @@ public class ExamTask {
 
     @Autowired
     RedisService redisService;
+
+    @Value("${xxl.job.executor.port}")
+    private Integer port;
     /**
      * 刷新频率
      */
     @Value("${scheduled.frequency}")
     int frequency;
 
-    @Scheduled(cron = "${scheduled.cron}")
+    //@Scheduled(cron = "${scheduled.cron}")
+    @XxlJob("examJobHandler")
     public void task() {
-        log.info("定时任务{}", LocalDateTime.now());
+        log.info("{}执行器执行",port);
         List<ExamPlan> examPlanList1 = examPlanService.taskFind();
         long systemTime = System.currentTimeMillis();
         boolean sendFlag = false;
@@ -82,10 +87,10 @@ public class ExamTask {
                 //更新redis
                 List<Long> classIds = examPlanService.findClassIdsByEpId(examPlan.getEpId());
                 redisService.setExamPlan(examByEpId, classIds);
-                //推送消息
+                //推送消息到redis
                 examSocketMsg.setContent(Arrays.asList(new ExamPlan[]{examByEpId}));
                 examSocketMsg.setCurrentTime(new Date());
-                websocketController.sendExamMeaasge(examSocketMsg);
+                websocketController.sendExamMeaasgeToRedis(examSocketMsg);
                 sendFlag = false;
             }
 

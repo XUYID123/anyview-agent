@@ -20,10 +20,4 @@ public class GlobalExceptionHandler {
         log.error("出现异常",t);
         return ResultDto.buildSimpleErrorMessage(t.getMessage());
     }
-
-    @ExceptionHandler(CodeServiceReleaseException.class)
-    public ResultDto<?> codeServiceReleaseExceptionHandler(Throwable t){
-        log.info("用户数据清除提示:",t);
-        return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DATA_OUTDATED.getCode(), ResultCodeEnum.XDB_DATA_OUTDATED.getMessage());
-    }
 }

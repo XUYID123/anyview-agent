@@ -213,7 +213,7 @@
 		INSERT IGNORE INTO exercisetable
 		(SID	,CID	,VID	,PID	,EContent	,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus)
 		VALUES
-		<foreach collection="list" index="index" separator="," item="exercise">
+		<foreach collection="list" index="index" separator="," item="exercise" close=";">
 			(#{exercise.sid}	,#{exercise.cid}	,#{exercise.vid}	,#{exercise.pid}	,#{exercise.content}	,1,0,0,0)
 		</foreach>
 	</insert>

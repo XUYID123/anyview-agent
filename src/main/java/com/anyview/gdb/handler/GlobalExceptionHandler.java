@@ -2,7 +2,6 @@ package com.anyview.gdb.handler;
 
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
-import com.anyview.gdb.exception.CodeServiceReleaseException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;

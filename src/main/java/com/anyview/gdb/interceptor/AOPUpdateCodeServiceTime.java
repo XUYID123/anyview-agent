@@ -38,13 +38,12 @@ public class AOPUpdateCodeServiceTime {
 
     @Before(value = "beforePointcutDebugController()")
     public void beforeDebugController(JoinPoint joinPoint){
-        if(!INIT_METHOD_NAME.equals(joinPoint.getSignature().getName()) || !RELEASE_METHOD_NAME.equals(joinPoint.getSignature().getName())){
-            Map<String, CodeServiceWithCache> sidCodeserviceWithCache = DebugController.SID_CODESERVICE_WITH_CACHE;
+        if(!INIT_METHOD_NAME.equals(joinPoint.getSignature().getName()) && !RELEASE_METHOD_NAME.equals(joinPoint.getSignature().getName())){
             String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-            CodeServiceWithCache codeServiceWithCache = sidCodeserviceWithCache.get(sId);
-            if(codeServiceWithCache!=null) {
+            CodeServiceWithCache codeServiceWithCache = DebugController.SID_CODESERVICE_WITH_CACHE.get(sId);
+            if(codeServiceWithCache != null) {
                 codeServiceWithCache.setCreateOrChangeTime(System.currentTimeMillis());
-                sidCodeserviceWithCache.put(sId,codeServiceWithCache);
+                DebugController.SID_CODESERVICE_WITH_CACHE.put(sId,codeServiceWithCache);
                 log.info("http-gdb-[{}]：刷新codeService缓存时间",sId);
             }
         }

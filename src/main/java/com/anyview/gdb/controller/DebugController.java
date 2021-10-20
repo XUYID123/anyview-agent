@@ -1,14 +1,17 @@
 package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.Data;
+import com.anyview.gdb.exception.CodeServiceReleaseException;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
+import com.anyview.gdb.utils.ReleaseSource;
 import com.anyview.gdb.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -65,17 +68,19 @@ public class DebugController {
         visualRelationships = visualRelationshipService.getAll();
     }
 
-
-
-
-
     @PutMapping("/initDebug")
     public ResultDto<?> initDebug(){
         Long userId = GdbApplicationHelper.getCurrentUserInfo().getId();
-        String sId = DigestUtils.md5Hex(userId.toString());
-        log.info("http-gdb-[{}]：初始化学生信息",sId);
+        String studentIdInMd5Hex = DigestUtils.md5Hex(userId.toString());
+        log.info("http-gdb-[{}]：初始化学生信息",studentIdInMd5Hex);
 
-        SID_CODESERVICE_WITH_CACHE.put(sId,new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis()));
+        if(SID_CODESERVICE_WITH_CACHE.containsKey(studentIdInMd5Hex)) {
+            log.info("http-gdb-[{}]：找到该学生原先gdb相关数据,准备清除",studentIdInMd5Hex);
+            ReleaseSource.cleanFileAndCodeService(studentIdInMd5Hex);
+        }
+        SID_CODESERVICE_WITH_CACHE.put(studentIdInMd5Hex,
+                new CodeServiceWithCache(new CodeServiceImpl(studentIdInMd5Hex)
+                        ,System.currentTimeMillis()));
         studentService.setLogin(userId);
 
         return ResultDto.buildSuccessResult();
@@ -83,9 +88,9 @@ public class DebugController {
 
     @GetMapping("/release")
     public ResultDto<?> releaseCodeService(){
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        log.info("http-gdb-[{}]：释放学生的codeService",sId);
-        SID_CODESERVICE_WITH_CACHE.remove(sId);
+        String studentIdInMd5Hex = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        log.info("http-gdb-[{}]：释放学生的codeService",studentIdInMd5Hex);
+        ReleaseSource.cleanFileAndCodeService(studentIdInMd5Hex);
         return ResultDto.buildSuccessResult();
     }
 
@@ -136,6 +141,9 @@ public class DebugController {
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
 
+        if (!SID_DX.containsKey(sId)) {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(), ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
+        }
         Data data = getCodeServiceFromCache(sId).nextStep(cmd);
 
         if (data.isEnd() && !isTeacher) {
@@ -464,8 +472,7 @@ public class DebugController {
     private CodeService getCodeServiceFromCache(String sId){
         CodeServiceWithCache codeServiceWithCache = SID_CODESERVICE_WITH_CACHE.get(sId);
         if(codeServiceWithCache == null) {
-            codeServiceWithCache = new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis());
-            SID_CODESERVICE_WITH_CACHE.put(sId,codeServiceWithCache);
+            throw new CodeServiceReleaseException();
         }
         return codeServiceWithCache.getCodeService();
     }

@@ -85,7 +85,7 @@ public class DebugController {
         return ResultDto.buildSuccessResult();
     }
 
-    @GetMapping("/release")
+    @PostMapping("/release")
     public ResultDto<?> releaseCodeService(){
         String studentIdInMd5Hex = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         log.info("http-gdb-[{}]：释放学生的codeService",studentIdInMd5Hex);

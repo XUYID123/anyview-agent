@@ -1,10 +1,12 @@
 package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.Data;
+import com.anyview.gdb.exception.CodeServiceReleaseException;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.utils.GdbApplicationHelper;
@@ -73,6 +75,7 @@ public class DebugController {
         log.info("http-gdb-[{}]：初始化学生信息",studentIdInMd5Hex);
 
         if(SID_CODESERVICE_WITH_CACHE.containsKey(studentIdInMd5Hex)) {
+            log.info("http-gdb-[{}]：找到该学生原先gdb相关数据,准备清除",studentIdInMd5Hex);
             ReleaseSource.cleanFileAndCodeService(studentIdInMd5Hex);
         }
         SID_CODESERVICE_WITH_CACHE.put(studentIdInMd5Hex,
@@ -138,6 +141,9 @@ public class DebugController {
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
 
+        if (!SID_DX.containsKey(sId)) {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(), ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
+        }
         Data data = getCodeServiceFromCache(sId).nextStep(cmd);
 
         if (data.isEnd() && !isTeacher) {
@@ -466,8 +472,7 @@ public class DebugController {
     private CodeService getCodeServiceFromCache(String sId){
         CodeServiceWithCache codeServiceWithCache = SID_CODESERVICE_WITH_CACHE.get(sId);
         if(codeServiceWithCache == null) {
-            codeServiceWithCache = new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis());
-            SID_CODESERVICE_WITH_CACHE.put(sId,codeServiceWithCache);
+            throw new CodeServiceReleaseException();
         }
         return codeServiceWithCache.getCodeService();
     }

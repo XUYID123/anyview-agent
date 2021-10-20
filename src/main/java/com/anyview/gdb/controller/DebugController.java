@@ -141,9 +141,6 @@ public class DebugController {
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
 
-        if (!SID_DX.containsKey(sId)) {
-            return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(), ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
-        }
         Data data = getCodeServiceFromCache(sId).nextStep(cmd);
 
         if (data.isEnd() && !isTeacher) {
@@ -471,9 +468,6 @@ public class DebugController {
 
     private CodeService getCodeServiceFromCache(String sId){
         CodeServiceWithCache codeServiceWithCache = SID_CODESERVICE_WITH_CACHE.get(sId);
-        if(codeServiceWithCache == null) {
-            throw new CodeServiceReleaseException();
-        }
         return codeServiceWithCache.getCodeService();
     }
 }

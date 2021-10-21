@@ -70,13 +70,10 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
             if (!CollectionUtils.isEmpty(tokens) && !"".equals(tokens.get(0))) {
                 Claims body = JwtUtil.getBody(tokens.get(0));
                 user = JwtUtil.getCurrentUser(body);
-                if(user.isStudent()){
-                    if(!accessControlService.isCurrentUser(user, tokens.get(0))) {
+                if(user.isStudent() && !accessControlService.isCurrentUser(user, JwtUtil.getIssuedAt(body).getTime())){
                         //当前旧token的用户已经再次登陆，此token失效
                         throw new InvalidException(ResultCodeEnum.IDENTITY_INVALID.getMessage());
-                    }
                 }
-
             } else {
                 throw new ValidatorException(ResultCodeEnum.NOT_TOKEN_REQUEST.getMessage());
             }

@@ -62,7 +62,7 @@ public class AccessControlServiceImpl extends BaseServiceImpl<Long, AccessContro
     }
 
     @Override
-    public boolean isCurrentUser(UserInfo user, String token) {
-        return Objects.equals(token, redisTemplate.opsForHash().get(RedisKeys.STUDENT_LOGIN_TOKEN_HASH_KEY, RedisKeys.getRedisHashKey(user)));
+    public boolean isCurrentUser(UserInfo user, Long lastLoginTime) {
+        return Objects.equals(lastLoginTime, redisTemplate.opsForHash().get(RedisKeys.LOGIN_DATE_HASH_KEY, RedisKeys.getRedisHashKey(user)));
     }
 }

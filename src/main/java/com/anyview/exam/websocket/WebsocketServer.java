@@ -48,7 +48,7 @@ public class WebsocketServer {
     /**
      * 一级取角色，二级存对应用户
      */
-    private static Map<Long, Map<Long, Session>> userSessions = new HashMap<>();
+    private static Map<Long, Map<Long, Session>> userSessions = new ConcurrentHashMap<>();
 
     static {
         userSessions.put(EnumConstants.authorityEnum.schoolManager.getValue(), new ConcurrentHashMap<>());
@@ -105,6 +105,7 @@ public class WebsocketServer {
 
     public void sendStringMessage(String message) {
         try {
+            log.info("发送消息到客户端----roleId->{}----userId->{}",roleId,userId);
             userSessions.get(roleId).get(userId).getBasicRemote().sendText(message);
         } catch (IOException e) {
             log.error("websocket发送消:{} 失败,{}",message, e.getMessage());

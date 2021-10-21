@@ -67,4 +67,5 @@ release-path:
       - /template
       - /rsa
       - /exercise/reload
-      - /student/updateOnlineTime
+      - /student/updateOnlineTime #更新用户在线时长
+      - /debug/release #释放GDB资源

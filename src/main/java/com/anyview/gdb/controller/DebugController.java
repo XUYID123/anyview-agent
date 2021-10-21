@@ -86,6 +86,11 @@ public class DebugController {
         return ResultDto.buildSuccessResult();
     }
 
+    /**
+     * 前端需要关闭标签页等操作进行对资源的释放
+     * @param token
+     * @return
+     */
     @PostMapping("/release")
     public ResultDto<?> releaseCodeService(@RequestParam("token") String token){
         UserInfo user = JwtUtil.getCurrentUser(token);

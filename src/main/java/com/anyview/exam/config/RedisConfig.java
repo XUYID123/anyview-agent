@@ -1,17 +1,12 @@
 package com.anyview.exam.config;
 
 import com.anyview.constants.ExamplanEnum;
-import com.anyview.exam.controller.WebsocketController;
-import com.anyview.exam.service.WebsocketService;
-import com.anyview.exam.util.RedisListener;
-import com.anyview.exam.util.RedisPublisher;
-import com.anyview.exam.websocket.WebsocketServer;
+import com.anyview.exam.cache.RedisListener;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -72,11 +67,6 @@ public class RedisConfig {
         //必须执行这个函数,初始化RedisTemplate
         template.afterPropertiesSet();
         return template;
-    }
-
-    @Autowired
-    public void setRedisTemplate(RedisTemplate<String,Object> redisTemplate){
-        RedisPublisher.redisTemplate=redisTemplate;
     }
 
     @Bean

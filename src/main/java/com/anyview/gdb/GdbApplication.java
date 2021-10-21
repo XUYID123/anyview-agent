@@ -1,7 +1,7 @@
 package com.anyview.gdb;
 
 
-import com.anyview.gdb.utils.ReleaseSource;
+import com.anyview.gdb.controller.ReleaseSource;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;

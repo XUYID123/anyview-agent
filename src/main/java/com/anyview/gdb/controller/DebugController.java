@@ -10,7 +10,6 @@ import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
-import com.anyview.gdb.utils.ReleaseSource;
 import com.anyview.gdb.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -88,8 +87,14 @@ public class DebugController {
     @PostMapping("/release")
     public ResultDto<?> releaseCodeService(){
         String studentIdInMd5Hex = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        log.info("http-gdb-[{}]：释放学生的codeService",studentIdInMd5Hex);
-        ReleaseSource.cleanFileAndCodeService(studentIdInMd5Hex);
+
+        if (SID_CODESERVICE_WITH_CACHE.containsKey(studentIdInMd5Hex)) {
+            ReleaseSource.cleanFileAndCodeService(studentIdInMd5Hex);
+            SID_DX.remove(studentIdInMd5Hex);
+            log.info("http-gdb-[{}]：释放学生的codeService",studentIdInMd5Hex);
+        } else {
+            log.info("http-gdb-[{}]：该学生的codeService数据在已被清除",studentIdInMd5Hex);
+        }
         return ResultDto.buildSuccessResult();
     }
 
@@ -158,14 +163,19 @@ public class DebugController {
         Integer eID = quitDebugFormat.getEID();
         boolean isTeacher = quitDebugFormat.getIsTeacher();
 
-
-        Data data = getCodeServiceFromCache(sId).quitDebug();
-        if (!isTeacher) {
-            getCodeServiceFromCache(sId).setRandom(data);
-            Exercise exercise = exerciseService.getExercise(eID);
-            debugService.setRandom(data, exercise);
-            debugService.saveRecord(data, exercise);
+        if (SID_DX.containsKey(sId)) {
+            Data data = getCodeServiceFromCache(sId).quitDebug();
+            if (!isTeacher) {
+                getCodeServiceFromCache(sId).setRandom(data);
+                Exercise exercise = exerciseService.getExercise(eID);
+                debugService.setRandom(data, exercise);
+                debugService.saveRecord(data, exercise);
+            }
+        } else {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
+                    ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
+
         return ResultDto.buildSuccessResult();
     }
 

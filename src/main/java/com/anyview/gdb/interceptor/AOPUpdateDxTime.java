@@ -26,7 +26,7 @@ import java.util.Map;
 @Slf4j
 public class AOPUpdateDxTime {
 
-    @Pointcut(value = "execution(* com.anyview.gdb.controller.DebugController.nextStep(..))")
+    @Pointcut(value = "execution(* com.anyview.gdb.controller.DebugController.nextStep(..)) || execution(* com.anyview.gdb.controller.DebugController.changeBreakPoint(..))")
     private void beforePointcutNextStep(){}
 
     @Around(value = "beforePointcutNextStep()")

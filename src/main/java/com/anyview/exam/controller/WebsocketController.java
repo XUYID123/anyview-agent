@@ -1,20 +1,14 @@
 package com.anyview.exam.controller;
 
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.ExamplanEnum;
-import com.anyview.dto.ExamReInfo;
 import com.anyview.dto.ExamRedisMsg;
 import com.anyview.dto.ExamSocketMsg;
 import com.anyview.entity.ExamPlan;
-import com.anyview.entity.Exercise;
-import com.anyview.entity.Scheme;
-import com.anyview.entity.ScoreTable;
 import com.anyview.exam.service.*;
-import com.anyview.exam.service.Impl.ExamPlanServiceImpl;
-import com.anyview.exam.util.RedisPublisher;
+import com.anyview.exam.cache.RedisPublisher;
 import com.anyview.exam.websocket.WebsocketServer;
-import jdk.nashorn.internal.runtime.options.LoggingOption;
+import com.anyview.utils.similarCalculations.Java8Parser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -38,6 +32,9 @@ public class WebsocketController {
 
     @Autowired
     private WebsocketService websocketService;
+
+    @Autowired
+    private RedisPublisher redisPublisher;
 
 
 
@@ -79,14 +76,14 @@ public class WebsocketController {
         examPlanService.findClassIdsByEpId(examSocketMsg.getContent().get(0).getEpId()).forEach(classId ->
                 studentService.findByClassId(classId).forEach(student -> {
                     examSocketMsg.getContent().get(0).setClassId(classId);
-                    RedisPublisher.publish(ExamplanEnum.EXAM_CHANNEL,
+                    redisPublisher.publish(ExamplanEnum.EXAM_CHANNEL,
                             JSON.toJSONString(new ExamRedisMsg<>(examSocketMsg, student.getRoleId(), student.getId())));
                 })
         );
     }
 
     public void sendExamRedisMsgToManagerOrTeacher(ExamRedisMsg examRedisMsg){
-        RedisPublisher.publish(ExamplanEnum.EXAM_CHANNEL,JSON.toJSONString(examRedisMsg));
+        redisPublisher.publish(ExamplanEnum.EXAM_CHANNEL,JSON.toJSONString(examRedisMsg));
     }
 
 }

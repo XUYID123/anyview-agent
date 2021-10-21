@@ -467,6 +467,10 @@ public class DebugController {
 
     private CodeService getCodeServiceFromCache(String sId){
         CodeServiceWithCache codeServiceWithCache = SID_CODESERVICE_WITH_CACHE.get(sId);
+        if(codeServiceWithCache == null) {
+            codeServiceWithCache = new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis());
+            SID_CODESERVICE_WITH_CACHE.put(sId,codeServiceWithCache);
+        }
         return codeServiceWithCache.getCodeService();
     }
 }

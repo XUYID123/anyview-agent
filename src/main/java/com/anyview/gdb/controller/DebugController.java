@@ -3,7 +3,6 @@ package com.anyview.gdb.controller;
 import com.alibaba.fastjson.JSON;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.Data;
@@ -12,7 +11,6 @@ import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.XMLUtil;
-import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.dom4j.DocumentException;
@@ -86,15 +84,9 @@ public class DebugController {
         return ResultDto.buildSuccessResult();
     }
 
-    /**
-     * 前端需要关闭标签页等操作进行对资源的释放
-     * @param token
-     * @return
-     */
     @PostMapping("/release")
-    public ResultDto<?> releaseCodeService(@RequestParam("token") String token){
-        UserInfo user = JwtUtil.getCurrentUser(token);
-        String studentIdInMd5Hex = DigestUtils.md5Hex(user.getId().toString());
+    public ResultDto<?> releaseCodeService(){
+        String studentIdInMd5Hex = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
 
         if (SID_CODESERVICE_WITH_CACHE.containsKey(studentIdInMd5Hex)) {
             ReleaseSource.cleanFileAndCodeService(studentIdInMd5Hex);

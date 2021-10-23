@@ -615,7 +615,7 @@
 		select * from problemtable where PID=#{id}
 	</select>
 
-    <select id="getPContent"  parameterType="Long" resultType="String">
+    <select id="getPContent"  parameterType="Long" resultType="java.lang.String">
 		select PContent from problemtable where PID=#{pid}
 	</select>
 

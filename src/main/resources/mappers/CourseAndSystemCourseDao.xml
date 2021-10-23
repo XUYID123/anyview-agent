@@ -19,7 +19,7 @@
 		#{scid}
 	</sql>
 
-	<select id="findScIdsByCourseId" parameterType="Long" resultType="java.lang.Long">
+	<select id="findScIdsByCourseId" parameterType="java.lang.Long" resultType="java.lang.Long">
 		SELECT course_systemcourse.scid
 		FROM system_course
 				 INNER JOIN course_systemcourse ON course_systemcourse.scid = system_course.id
@@ -51,4 +51,12 @@
 			</if>
 		</where>
 	</delete>
+
+
+    <!--获取知识点集合被课程引用的次数-->
+    <select id="numOfCitedForCourse" resultType="int">
+		SELECT COUNT(scid)
+		FROM course_systemcourse
+		WHERE scid = #{id}
+	</select>
 </mapper>

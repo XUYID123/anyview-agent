@@ -57,13 +57,14 @@
 		</where>
 	</select>
 
-	<select id="findByPidExcludeSelectedKids" resultType="Long">
-		SELECT id FROM problem_knowledge_point
-		<where>
-			pid = #{pid}
-			AND kid NOT IN
-			<foreach collection="selectedKpList" item="kp" open="(" close=")" separator=",">#{kp.id}</foreach>
-		</where>
+
+    <!--获取指定知识点被引用数量-->
+    <select id="countRelationNum" resultType="java.lang.Integer">
+		SELECT COUNT(pid) FROM problem_knowledge_point  WHERE  problem_knowledge_point.kid = #{id}
 	</select>
+
+    <select id="findKnowledgePointIdByQuestionId">
+        SELECT kid FROM problem_knowledge_point WHERE pid = #{questionId}
+    </select>
 
 </mapper>

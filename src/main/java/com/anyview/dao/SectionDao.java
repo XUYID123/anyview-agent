@@ -1,23 +1,41 @@
 package com.anyview.dao;
 
-import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.Section;
-
 import java.util.List;
 
 /**
  * 节表 - Dao
- *
- * @author panyicheng
+ * @author panyicheng fzw
+ * @date 2021/9/28 15:56
  */
 public interface SectionDao extends BaseDao<Long,Section>{
 
-	List<Section> findByChapterId(Long systemCourseId);
+    /**
+     * 根据章id来获取该章集合下所有节
+     * @param sectionId sectionId
+     * @return list
+     */
+	List<Section> findByChapterId(Long sectionId);
 
-    List<Section> findBySystemCourseId(Long courseId);
+    /**
+     * 根据知识点集合id来获取该知识点集合下所有节
+     * @param systemCourseId systemCourseId
+     * @return list
+     */
+    List<Section> findBySystemCourseId(Long systemCourseId);
 
-    List<KnowledgePoint> findKpByNumber(List<String> numbers);
+    /**
+     * 通过节id来获取该节所对应的章id
+     * @param sectionId sectionId
+     * @return long
+     */
+    Long findChapterIdBySectionId(Long sectionId);
 
-    List<Section> findKpById(Long id);
+    /**
+     * 通过章id来获取该章下所有节id
+     * @param chapterId chapterId
+     * @return list
+     */
+    List<Long> findSectionIdByChapterId(Long chapterId);
 
 }

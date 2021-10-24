@@ -37,7 +37,9 @@ public class ReleaseSource {
             for(Map.Entry<String,Long> studentIdToDx : DebugController.SID_DX.entrySet()){
                 if(System.currentTimeMillis() - studentIdToDx.getValue() >= CACHE_DX_TIMESTAMP){
                     String studentId = studentIdToDx.getKey();
-                    DebugController.SID_CODESERVICE_WITH_CACHE.get(studentId).getCodeService().quitDebug();
+                    //从map中删除，并关闭debug
+                    DebugController.SID_CODESERVICE_WITH_CACHE.remove(studentId).getCodeService().quitDebug();
+
                 }
             }
             errorTip.append("过期数量(已清除):").append(removeNum).append("\n");

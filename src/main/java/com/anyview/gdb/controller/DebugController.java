@@ -1,6 +1,7 @@
 package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.gdb.dto.*;
@@ -65,17 +66,19 @@ public class DebugController {
         visualRelationships = visualRelationshipService.getAll();
     }
 
-
-
-
-
     @PutMapping("/initDebug")
     public ResultDto<?> initDebug(){
         Long userId = GdbApplicationHelper.getCurrentUserInfo().getId();
-        String sId = DigestUtils.md5Hex(userId.toString());
-        log.info("http-gdb-[{}]：初始化学生信息",sId);
+        String studentIdInMd5Hex = DigestUtils.md5Hex(userId.toString());
+        log.info("http-gdb-[{}]：初始化学生信息",studentIdInMd5Hex);
 
-        SID_CODESERVICE_WITH_CACHE.put(sId,new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis()));
+        if(SID_CODESERVICE_WITH_CACHE.containsKey(studentIdInMd5Hex)) {
+            log.info("http-gdb-[{}]：找到该学生原先gdb相关数据,准备清除",studentIdInMd5Hex);
+            ReleaseSource.cleanFileAndCodeService(studentIdInMd5Hex);
+        }
+        SID_CODESERVICE_WITH_CACHE.put(studentIdInMd5Hex,
+                new CodeServiceWithCache(new CodeServiceImpl(studentIdInMd5Hex)
+                        ,System.currentTimeMillis()));
         studentService.setLogin(userId);
 
         return ResultDto.buildSuccessResult();
@@ -83,9 +86,15 @@ public class DebugController {
 
     @GetMapping("/release")
     public ResultDto<?> releaseCodeService(){
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        log.info("http-gdb-[{}]：释放学生的codeService",sId);
-        SID_CODESERVICE_WITH_CACHE.remove(sId);
+        String studentIdInMd5Hex = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+
+        if (SID_CODESERVICE_WITH_CACHE.containsKey(studentIdInMd5Hex)) {
+            ReleaseSource.cleanFileAndCodeService(studentIdInMd5Hex);
+            SID_DX.remove(studentIdInMd5Hex);
+            log.info("http-gdb-[{}]：释放学生的codeService",studentIdInMd5Hex);
+        } else {
+            log.info("http-gdb-[{}]：该学生的codeService数据在已被清除",studentIdInMd5Hex);
+        }
         return ResultDto.buildSuccessResult();
     }
 
@@ -154,14 +163,19 @@ public class DebugController {
         Integer eID = quitDebugFormat.getEID();
         boolean isTeacher = quitDebugFormat.getIsTeacher();
 
-
-        Data data = getCodeServiceFromCache(sId).quitDebug();
-        if (!isTeacher) {
-            getCodeServiceFromCache(sId).setRandom(data);
-            Exercise exercise = exerciseService.getExercise(eID);
-            debugService.setRandom(data, exercise);
-            debugService.saveRecord(data, exercise);
+        if (SID_DX.containsKey(sId)) {
+            Data data = getCodeServiceFromCache(sId).quitDebug();
+            if (!isTeacher) {
+                getCodeServiceFromCache(sId).setRandom(data);
+                Exercise exercise = exerciseService.getExercise(eID);
+                debugService.setRandom(data, exercise);
+                debugService.saveRecord(data, exercise);
+            }
+        } else {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
+                    ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
+
         return ResultDto.buildSuccessResult();
     }
 
@@ -174,6 +188,7 @@ public class DebugController {
         Exercise exercise = exerciseService.getExercise(eID);
         Student student= studentService.getStudentById(exercise.getSid());
         QuestionRes questionRes = compileFormat.getQuestionRes();
+        Question question = questionService.getById(exercise.getPid());
         String fullName = questionRes.getQuestionFullName();
         String path = "/var/my_anyview1/linux_any/" + sId + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         String answerCode = compileFormat.getStuCode();
@@ -181,12 +196,21 @@ public class DebugController {
         boolean isTeacher = compileFormat.getIsTeacher();
         File filePath = new File(path);
         if (filePath.exists()) {
-            cmpResult = codeService.compile(compileFormat,student.getUsername());
+            //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
+            Date folderLastModified = new Date(filePath.lastModified());
+            log.info("eid为{}的用户关于题目{}的编译文件最新时间为: {}", eID, fullName, folderLastModified);
+            Date questionLastUpdated = question.getUpdatedDate();
+            log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
+            if(questionLastUpdated.before(folderLastModified)){ //用户之前已经编译过，执行此函数
+                cmpResult = codeService.compile(compileFormat,student.getUsername());
+            }else{  //题库最新版本比学生编译历史要新，重新生成学生编译的文件
+                cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
+            }
         } else {
             if (exercise == null) {
                 return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eID);
             }
-            Question question = questionService.getById(exercise.getPid());
+            //Question question = questionService.getById(exercise.getPid());
             cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
         }
 

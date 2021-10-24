@@ -91,7 +91,7 @@ public class DebugServiceImpl implements DebugService {
 
     public Date getDate() {
         Calendar calendar = Calendar.getInstance();
-        calendar.add(Calendar.HOUR, 8);
+//        calendar.add(Calendar.HOUR, 8);
         return calendar.getTime();
     }
 

@@ -62,7 +62,12 @@ public class CodeController {
         visualTypes = visualTypeService.getAll();
     }
 
-    //编译题目
+    /**
+     * 编译题目
+     * @param compileFormat 编译题目需要的题目信息
+     * @return socket信息
+     * @throws TransformerConfigurationException
+     */
     public SocketMsg compileCode(CompileFormat compileFormat) throws TransformerConfigurationException {
         SocketMsg socketMsg = new SocketMsg<>(SocketMsgEnum.CompileRes.getType());
         Integer EID = compileFormat.getEID();
@@ -70,6 +75,7 @@ public class CodeController {
         Exercise exercise = exerciseService.getExercise(EID);
         Student student= studentService.getStudentById(exercise.getSid());
         QuestionRes questionRes = compileFormat.getQuestionRes();
+        Question question = questionService.getById(exercise.getPid());
         String fullName = questionRes.getQuestionFullName();
         //用户题目文件夹在服务器上的路径
         String path = "/var/my_anyview1/linux_any/" + ID + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
@@ -77,16 +83,24 @@ public class CodeController {
         String cmpResult;
         boolean isTeacher = compileFormat.getIsTeacher();
         File filePath = new File(path);
-        //判断题目文件是否已经存在，若存在则说明当前用户已经编译过本题。
+        //判断题目文件是否已经存在，若存在则说明当前用户已经编译过本题
         if (filePath.exists()) {
-            //用户之前已经编译过，执行此函数
-            cmpResult = codeService.compile(compileFormat,student.getUsername());
+            //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
+            Date folderLastModified = new Date(filePath.lastModified());
+            log.info("eid为{}的用户关于题目{}的编译文件最新时间为: {}", EID, fullName, folderLastModified);
+            Date questionLastUpdated = question.getUpdatedDate();
+            log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
+            if(questionLastUpdated.before(folderLastModified)){
+                //用户之前已经编译过，执行此函数
+                cmpResult = codeService.compile(compileFormat,student.getUsername());
+            }else{  //题库最新版本比学生编译历史要新，重新生成学生编译的文件
+                cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
+            }
         } else {
             if (exercise == null) {
                 socketMsg.setContent("ERROR: can not fetch exercise where EID=" + EID);
                 return socketMsg;
             }
-            Question question = questionService.getById(exercise.getPid());
             //用户之前没编译过，执行此函数
             cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
         }
@@ -123,12 +137,25 @@ public class CodeController {
         return socketMsg;
     }
 
+    /**
+     * 中止编译
+     * @param eID 当前学生对此题的做题记录的ID
+     * @return socket信息
+     */
     public SocketMsg interruptCompile(int eID) {
         SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.InterruptCompRes.getType());
         codeService.interruptCompile();
         return socketMsg;
     }
 
+    /**
+     * 保存本次运行的数据到数据库中
+     * @param data
+     * @param isTeacher
+     * @param exercise
+     * @param errorOrder
+     * @param endedExam
+     */
     private void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam) {
         if (data.isEnd() && !isTeacher) {
             setRandom(data, exercise);
@@ -163,7 +190,11 @@ public class CodeController {
 
     }
 
-    //题目运行
+    /**
+     * 题目运行
+     * @param runFormat 运行题目需要的题目信息
+     * @return socket信息
+     */
     public SocketMsg runGroup(RunFormat runFormat) {
         SocketMsg socketMsg = new SocketMsg<>(SocketMsgEnum.RunGroupRes.getType());
         Integer eId = runFormat.getEID();
@@ -199,12 +230,18 @@ public class CodeController {
 
         socketMsg.setContent(wrapData(false, dtoMap, data));
 
+        //进行数据保存到数据库的操作
         boolean endedExam = isEndedExam(exercise);
         saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
 
         return socketMsg;
     }
 
+    /**
+     * 中止运行
+     * @param eID 当前学生对此题的做题记录的ID
+     * @return socket信息
+     */
     public SocketMsg interruptRun(int eID) {
         SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.InterruptRunRes.getType());
         //Exercise exercise = exerciseService.getExercise(eID);
@@ -212,7 +249,11 @@ public class CodeController {
         return socketMsg;
     }
 
-
+    /**
+     * 启动调试
+     * @param debugFormat 调试题目需要的题目信息
+     * @return socket信息
+     */
     public SocketMsg startDebug(DebugFormat debugFormat) {
         SocketMsg socketMsg = new SocketMsg<Data>(SocketMsgEnum.DebugRes.getType());
         Integer eId = debugFormat.getEID();
@@ -258,6 +299,11 @@ public class CodeController {
         return socketMsg;
     }
 
+    /**
+     * 调试模式-下一步
+     * @param nextStepFormat
+     * @return socket信息
+     */
     public SocketMsg nextStep(NextStepFormat nextStepFormat) {
         SocketMsg socketMsg = new SocketMsg<Data>(SocketMsgEnum.NextStepRes.getType());
         String cmd = nextStepFormat.getCmd();
@@ -274,6 +320,11 @@ public class CodeController {
         return socketMsg;
     }
 
+    /**
+     * 调试模式-退出调试
+     * @param quitDebugFormat
+     * @return socket信息
+     */
     public SocketMsg quitDebug(QuitDebugFormat quitDebugFormat) {
         SocketMsg socketMsg = new SocketMsg<>(SocketMsgEnum.QuitDebugRes.getType());
         Integer eID = quitDebugFormat.getEID();
@@ -289,6 +340,11 @@ public class CodeController {
         return socketMsg;
     }
 
+    /**
+     * 学生代码有需要输入时执行，使前端将学生的输入传递给gdb
+     * @param exeInputFormat
+     * @return socket信息
+     */
     public SocketMsg exeInput(ExeInputFormat exeInputFormat) {
         SocketMsg socketMsg = new SocketMsg((SocketMsgEnum.ExeInputRes.getType()));
         Integer eID = exeInputFormat.getEID();
@@ -320,6 +376,11 @@ public class CodeController {
         return socketMsg;
     }
 
+    /**
+     *
+     * @param eID
+     * @return socket信息
+     */
     public SocketMsg interruptInput(int eID) {
         SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.InterruptInputRes.getType());
         //Exercise exercise = exerciseService.getExercise(eID);
@@ -327,6 +388,10 @@ public class CodeController {
         return socketMsg;
     }
 
+    /**
+     * 在学生进行一次调试后，保存这次调试的断点到数据库中，可以用作学生重新打开该题目时恢复断点状态
+     * @param changeBpOrWpFormat
+     */
     private void saveBp(ChangeBpOrWpFormat changeBpOrWpFormat) {
         Integer eID = changeBpOrWpFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
@@ -347,12 +412,22 @@ public class CodeController {
         exerciseService.savePoints(exercise);
     }
 
+    /**
+     * 修改断点
+     * @param changeBpOrWpFormat
+     * @return socket信息
+     */
     public SocketMsg changeBp(ChangeBpOrWpFormat changeBpOrWpFormat) {
         boolean isTeacher = changeBpOrWpFormat.getIsTeacher();
         if (!isTeacher) saveBp(changeBpOrWpFormat);
         return codeService.changeBp(changeBpOrWpFormat);
     }
 
+    /**
+     * 设定监视点
+     * @param changeBpOrWpFormat
+     * @return socket信息
+     */
     public SocketMsg<Map<String, Object>> setWatchPoint(ChangeBpOrWpFormat changeBpOrWpFormat) {
         Integer eID = changeBpOrWpFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
@@ -401,10 +476,22 @@ public class CodeController {
         return codeService.setWatchPoint(changeBpOrWpFormat);
     }
 
+    /**
+     *
+     * @param name
+     * @return socket信息
+     */
     public SocketMsg getFollowVariate(String name) {
         return codeService.getFollowVariate(name);
     }
 
+    /**
+     *
+     * @param order
+     * @param action
+     * @param eID 当前学生对此题的做题记录的ID
+     * @return socket信息
+     */
     public SocketMsg<String> handleErrorOrder(String order, String action, Integer eID) {
         SocketMsg<String> socketMsg = new SocketMsg(SocketMsgEnum.HandleOrderRes.getType());
         Exercise exercise = exerciseService.getExercise(eID);
@@ -450,7 +537,13 @@ public class CodeController {
         return code;
     }
 
-
+    /**
+     * 保存学生代码
+     * @param eID 当前学生对此题的做题记录的ID
+     * @param studentCode 学生代码字符串
+     * @return socket信息--保存成功或失败
+     * @throws TransformerConfigurationException
+     */
     public SocketMsg saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
         xmlUtil = new XMLUtil();
         Exercise exercise = exerciseService.getExercise(eID);
@@ -464,6 +557,11 @@ public class CodeController {
         return socketRes;
     }
 
+    /**
+     *
+     * @param eID 当前学生对此题的做题记录的ID
+     * @return socket信息
+     */
     public SocketMsg getErrorOrder(Integer eID) {
         SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.GetErrorOrderRes.getType());
         Exercise exercise = exerciseService.getExercise(eID);
@@ -476,6 +574,13 @@ public class CodeController {
         return socketMsg;
     }
 
+    /**
+     * 获取过往记录的代码
+     * type为0时，获取首次通过的代码；type为1时，获取上一次通过的代码
+     * @param eID 当前学生对此题的做题记录的ID
+     * @param type 指定的获取方式
+     * @return socket信息
+     */
     public SocketMsg getPastCode(Integer eID, Integer type) {//0-首次通过的代码，1-上一次通过的代码
         SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.GetPastCodeRes.getType());
         Exercise exercise = exerciseService.getExercise(eID);
@@ -493,7 +598,10 @@ public class CodeController {
         return socketMsg;
     }
 
-
+    /**
+     * 给随机值种子和做题错误数据赋值codeService，codeService利用这两个数据来调试和运行
+     * @param exercise
+     */
     private void getRandom(Exercise exercise) {
         long randomSeed = exercise.getRandom();
         Map<String, String> errorOrder = new HashMap<>();
@@ -502,6 +610,11 @@ public class CodeController {
         codeService.setRandom(randomSeed, errorOrder);
     }
 
+    /**
+     * 这里主要往数据库保存exercise的随机值，随机值更新时间，错误数据(运行完肯定会更新错误数据)
+     * @param data
+     * @param exercise
+     */
     private void setRandom(Data data, Exercise exercise) {
         Map<String,String> errorOrderMap=data.getErrorOrder();
         if(data.getException().isEmpty()&&data.getError_num()==0&&errorOrderMap.size()>0&&!(data.getStatus()=="quitDebug")){
@@ -548,6 +661,11 @@ public class CodeController {
 
     }
 
+    /**
+     * 这里主要往数据库保存exercise的正确运行次数，错误运行次数，代码出错次数等等
+     * @param data
+     * @param exercise
+     */
     private void saveRecord(Data data, Exercise exercise) {
         exercise.setRightDataCount(exercise.getRightDataCount() + data.getRight_num());
         exercise.setErrorDataCount(exercise.getErrorDataCount() + data.getError_num());
@@ -556,6 +674,11 @@ public class CodeController {
         exerciseService.updateExercise(exercise);
     }
 
+    /**
+     *
+     * @param saveBPFormat
+     * @return socket信息
+     */
     public SocketMsg saveBreakpoints(SaveBPFormat saveBPFormat) {
         SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.SaveBreakpointsRes.getType());
         Integer eID = saveBPFormat.getEID();
@@ -571,6 +694,11 @@ public class CodeController {
         return socketMsg;
     }
 
+    /**
+     *
+     * @param saveWPFormat
+     * @return socket信息
+     */
     public SocketMsg saveWatchpoints(SaveWPFormat saveWPFormat) {
         SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.SaveWatchpointsRes.getType());
         Integer eID = saveWPFormat.getEID();
@@ -581,6 +709,11 @@ public class CodeController {
         return socketMsg;
     }
 
+    /**
+     *
+     * @param eID
+     * @return socket信息
+     */
     public SocketMsg getBreakpoints(Integer eID) {
         SocketMsg socketMsg = new SocketMsg(SocketMsgEnum.GetBreakpointsRes.getType());
         Exercise exercise = exerciseService.getExercise(eID);
@@ -589,6 +722,13 @@ public class CodeController {
         return socketMsg;
     }
 
+    /**
+     *
+     * @param debug
+     * @param dtoMap
+     * @param data
+     * @return
+     */
     private Map<String, Object> wrapData(boolean debug, Map<String, Object> dtoMap, Data data) {
         dtoMap.put("end", data.isEnd());
         dtoMap.put("output", data.getOutput());
@@ -605,10 +745,19 @@ public class CodeController {
         return dtoMap;
     }
 
+    /**
+     *
+     * @param exercise
+     * @return
+     */
     private boolean isEndedExam(Exercise exercise) {
         return exercise.getKind() != null && exercise.getKind() == 1 && exercise.getExerciseStatus() == 2;
     }
 
+    /**
+     * 获取当前时间
+     * @return 当前时间
+     */
     private Date getDate() {
         Calendar calendar = Calendar.getInstance();
         // calendar.add(Calendar.HOUR, 8);

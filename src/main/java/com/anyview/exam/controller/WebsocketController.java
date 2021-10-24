@@ -1,6 +1,7 @@
 package com.anyview.exam.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamRedisMsg;
 import com.anyview.dto.ExamSocketMsg;
@@ -14,6 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
 import java.util.*;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
 
 /**
  * @Author CZM
@@ -77,13 +81,13 @@ public class WebsocketController {
                 studentService.findByClassId(classId).forEach(student -> {
                     examSocketMsg.getContent().get(0).setClassId(classId);
                     redisPublisher.publish(ExamplanEnum.EXAM_CHANNEL,
-                            JSON.toJSONString(new ExamRedisMsg<>(examSocketMsg, student.getRoleId(), student.getId())));
+                            JSON.toJSONString(new ExamRedisMsg<>(examSocketMsg, student.getRoleId(), student.getId()), SerializerFeature.WriteMapNullValue));
                 })
         );
     }
 
     public void sendExamRedisMsgToManagerOrTeacher(ExamRedisMsg examRedisMsg){
-        redisPublisher.publish(ExamplanEnum.EXAM_CHANNEL,JSON.toJSONString(examRedisMsg));
+        redisPublisher.publish(ExamplanEnum.EXAM_CHANNEL,JSON.toJSONString(examRedisMsg, SerializerFeature.WriteMapNullValue));
     }
 
 }

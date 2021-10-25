@@ -431,7 +431,9 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
 		for (KnowledgePoint knowledgePoint : knowledgePointList) {
 			//根据知识点number获取知识点的id
-			KnowledgePoint findKnowledge = knowledgePointDao.findByNumber(knowledgePoint.getNumber());
+            Map<String, String> map = new HashMap<>(1);
+            map.put("number", knowledgePoint.getNumber());
+			KnowledgePoint findKnowledge = knowledgePointDao.findByParams(map).get(0);
 			if (findKnowledge == null) {
 				throw new RuntimeException("找不到题目["+question.getName()+"]中名为["+ knowledgePoint.getName() +"]的知识点");
 			}

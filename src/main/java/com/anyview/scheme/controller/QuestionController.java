@@ -128,7 +128,7 @@ public class QuestionController {
 
     /**
      * 获取file对应的信息 名称 大小 以及对应的内容
-     *
+     *todo:这里有问题，鄙人认为date数据不需要传递
      * @param language 编程语言
      * @return
      */
@@ -213,7 +213,7 @@ public class QuestionController {
         params.put("sortPropertyName", sortPropertyName);
         params.put("sortRule", sortRule);
         //作业表id
-        if (questionBankName != null && questionBankName != "") {
+        if (questionBankName != null && !"".equals(questionBankName)) {
             params.put("schemeId", schemeId);
         }
         return ResultDto.buildSuccessData(questionService.findPageAnother(pageNumber, pageSize, params));

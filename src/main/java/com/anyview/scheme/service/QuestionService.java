@@ -35,7 +35,6 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 * @return
 	 */
 	FileDto getFileDtoFromFileAccordingToLanguage(MultipartFile multipartFile, Date lastUpdateDate, Integer language);
-
 	/**
 	 * 解析excel文件获取题目信息
 	 * @param multipartFile excel文件

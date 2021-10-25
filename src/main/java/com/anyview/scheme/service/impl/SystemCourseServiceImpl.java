@@ -2,14 +2,10 @@ package com.anyview.scheme.service.impl;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelReader;
-import com.anyview.dao.ChapterDao;
-import com.anyview.dao.SectionDao;
-import com.anyview.dao.SystemCourseDao;
+import com.anyview.constants.ResultCodeEnum;
+import com.anyview.dao.*;
 import com.anyview.dto.ResultDto;
-import com.anyview.entity.Chapter;
-import com.anyview.entity.KnowledgePoint;
-import com.anyview.entity.Section;
-import com.anyview.entity.SystemCourse;
+import com.anyview.entity.*;
 import com.anyview.scheme.exception.ImportantErrorException;
 import com.anyview.scheme.service.ChapterService;
 import com.anyview.scheme.service.KnowledgePointService;
@@ -18,6 +14,7 @@ import com.anyview.scheme.service.SystemCourseService;
 import com.anyview.scheme.service.excel.knowledgepoint.ChapterSheetAnalysis;
 import com.anyview.scheme.service.excel.knowledgepoint.KnowledgePointSheetAnalysis;
 import com.anyview.scheme.service.excel.knowledgepoint.SectionSheetAnalysis;
+import com.anyview.scheme.util.SchemeFileUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,11 +25,18 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.PostConstruct;
 import java.io.IOException;
 import java.util.*;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
+/**
+ * 知识点集合相关的service
+ * @author nbzw
+ * @date 2021-9-25 11:54
+ */
+@Transactional(rollbackFor = Exception.class)
 @Slf4j
 @Service
-@Transactional
+
 public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse> implements SystemCourseService {
 
 	@Autowired
@@ -51,6 +55,11 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 	private SectionDao sectionDao;
 
 	@Autowired
+	private KnowledgePointDao knowledgePointDao;
+	@Autowired
+	private CourseAndSystemCourseDao courseAndSystemCourseDao;
+
+	@Autowired
 	private KnowledgePointService knowledgePointService;
 
 	@Override
@@ -60,70 +69,75 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 	}
 
 	@Override
-	public ResultDto addOrEdit(SystemCourse systemCourse,
-							   MultipartFile file) {
-		List<KnowledgePoint> list = new ArrayList<>();
+	public ResultDto updateOrInsert(SystemCourse systemCourse,
+                                    MultipartFile file) {
 		// 添加 , 还是修改
 		boolean isEdit = systemCourse.getId() != null && !systemCourse.getId().equals(0L);
 		// 是否上传了文件
 		boolean isFileUploaded = file != null && !file.isEmpty();
-		if (isFileUploaded && !Objects.requireNonNull(file.getOriginalFilename()).endsWith(".xlsx")) {
-			throw new ImportantErrorException("不是一个excel文件");
+		//判断是否是xlsx文件
+		if (isFileUploaded) {
+            isXlsxFile(file.getOriginalFilename());
 		}
 		//更新和修改允许不上传文件。
 		if (isEdit) {
-			//更新
+			//更新系统课程
 			update(systemCourse);
 		} else {
-			//增加
+			//增加系统课程
 			insert(systemCourse);
 		}
+		//如果含有文件则进行更新或添加
 		if (isFileUploaded) {
 			ExcelReader excelReader = null;
 			try {
-				excelReader = EasyExcel.read(file.getInputStream()).build();
-
-				ChapterSheetAnalysis analysisForChapter = new ChapterSheetAnalysis(chapterService,systemCourse.getId());
-
-				analysisForChapter.read(excelReader);
-				SectionSheetAnalysis analysisForSection = new SectionSheetAnalysis(sectionService,
-						analysisForChapter.getData(),systemCourse.getId());
+                excelReader = EasyExcel.read(file.getInputStream()).build();
+                //处理章数据,进行添加和更新操作
+				ChapterSheetAnalysis analysisForChapter = new ChapterSheetAnalysis(chapterDao, systemCourse.getId());
+                analysisForChapter.read(excelReader);
+                //处理节数据，进行添加和更新操作
+				SectionSheetAnalysis analysisForSection = new SectionSheetAnalysis(sectionDao,
+				        analysisForChapter.getData(),systemCourse.getId());
 				analysisForSection.read(excelReader);
-
-				KnowledgePointSheetAnalysis analysisForKnowledgePoint = new KnowledgePointSheetAnalysis(knowledgePointService,
-						analysisForSection.getData(),systemCourse.getId());
+                //处理知识点数据，进行添加和更新操作
+				KnowledgePointSheetAnalysis analysisForKnowledgePoint = new KnowledgePointSheetAnalysis(knowledgePointDao,
+				        analysisForSection.getData(),systemCourse.getId());
 				analysisForKnowledgePoint.read(excelReader);
 
-
+                //把所有excel中没有，而数据库中有的数据删除
 				List<Chapter> chapters = analysisForChapter.listLastHad();
 				List<Section> sections = analysisForSection.listLastHad();
 				List<KnowledgePoint> knowledgePoints = analysisForKnowledgePoint.listLastHad();
 
-				List<KnowledgePoint> wantedDeleteKnowledgePointNumber = new LinkedList<>();
+				Set<KnowledgePoint> wantedDeleteKnowledgePointNumber = new LinkedHashSet<>();
 				if (!chapters.isEmpty()) {
+				    //获取所有章的number
 					List<String> chaptersNumbers = chapters.stream().map(Chapter::getNumber).collect(Collectors.toList());
-					wantedDeleteKnowledgePointNumber.addAll(chapterDao.findKpByNumber(chaptersNumbers));
+					//寻找该章节下所有知识点
+					wantedDeleteKnowledgePointNumber.addAll(knowledgePointDao.findByChapterNumbers(chaptersNumbers));
 				}
 
 				if (!sections.isEmpty()) {
 					List<String> sectionsNumbers = sections.stream().map(Section::getNumber).collect(Collectors.toList());
-					wantedDeleteKnowledgePointNumber.addAll(sectionDao.findKpByNumber(sectionsNumbers));
+					//获取该节下所有知识点
+					wantedDeleteKnowledgePointNumber.addAll(knowledgePointDao.findBySectionNumbers(sectionsNumbers));
 				}
 
 				if (!knowledgePoints.isEmpty()) {
+				    //把接收的所有知识点也添加
 					wantedDeleteKnowledgePointNumber.addAll(knowledgePoints);
 				}
 
-				//去掉重复预想删除的知识点的知识点
+				//把将要删除的知识点返回前端
 				if (!wantedDeleteKnowledgePointNumber.isEmpty()) {
-					Map<String,KnowledgePoint> numberToKnowledgePoint = new HashMap<>();
-					for (KnowledgePoint knowledgePoint : wantedDeleteKnowledgePointNumber) {
-						String number = knowledgePoint.getNumber();
-						if (!numberToKnowledgePoint.containsKey(number)) {
-							numberToKnowledgePoint.put(number, knowledgePoint);
-						}
-					}
-					return ResultDto.buildSuccessData(numberToKnowledgePoint.values());
+				    //配置信息
+                    StringBuilder msg = new StringBuilder("将会删除:");
+                    for (KnowledgePoint knowledgePoint : wantedDeleteKnowledgePointNumber){
+                        msg.append(knowledgePoint.getName()).append(",");
+                    }
+                    //todo:返回信息改为传递知识点id的set即可
+                    msg.delete(msg.lastIndexOf(","), msg.length());
+					return new ResultDto<>(ResultCodeEnum.SUCCESS.getCode(), msg.toString(), wantedDeleteKnowledgePointNumber);
 				}
 
 
@@ -147,11 +161,40 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 		 return ResultDto.buildSuccessData("更新知识点集名成功");
 
 	}
-     @Override
-	 public int check(Long id){
-		HashMap<String,Object> map = new HashMap<>();
-		map.put("id",id);
-		return systemCourseDao.check(map);
-	}
-	
+
+    /**
+     * 判断是否是xlsx文件
+     */
+	private void isXlsxFile(String filename){
+	    String[] fileType = {"xlsx", "xls"};
+	    if (!SchemeFileUtil.isFileType(filename, fileType)) {
+	        throw new RuntimeException("不是一个excel文件");
+        }
+    }
+
+	@Override
+    public String delete(Long[] systemCourseIds){
+        for (Long id : systemCourseIds) {
+            if(courseAndSystemCourseDao.numOfCitedForCourse(id) > 0) {
+                //校验知识点集下的知识点是否被课程引用
+                throw new RuntimeException("该集合下知识点集合已经被课程关联使用，请删除完再操作");
+            }
+            systemCourseDao.delete(id);
+        }
+        return "删除成功";
+    }
+
+    @Override
+    public SystemCourse find(Long systemCourseId) {
+	    SystemCourse systemCourse = systemCourseDao.find(systemCourseId);
+	    if (systemCourse == null){
+	        throw new RuntimeException("请填选择有效的知识点");
+        }
+        //获取集合下的所有章节
+        List<Chapter> chapterList = chapterService.findBySystemCourseId(systemCourseId);
+        systemCourse.setChapterList(chapterList);
+        return systemCourse;
+    }
+
+
 }

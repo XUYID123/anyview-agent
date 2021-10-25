@@ -35,9 +35,6 @@ pagehelper:
   reasonable: true
   support-methods-arguments: true
 
-#日志配置
-logging:
-  config: classpath:logback-spring.xml
 
 # 设置 feign 客户端超时时间（OpenFeign 默认支持 ribbon）
 ribbon:

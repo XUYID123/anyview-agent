@@ -1,6 +1,7 @@
 package com.anyview.scheme;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.dao.KnowledgePointDao;
 import com.anyview.dao.QuestionBankDao;
 import com.anyview.dao.QuestionDao;
 import com.anyview.dto.UserInfo;
@@ -9,6 +10,7 @@ import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.SchoolService;
 import com.anyview.utils.JwtUtil;
 import lombok.extern.java.Log;
+import org.checkerframework.checker.units.qual.A;
 import org.dom4j.DocumentException;
 import org.json.JSONException;
 import org.junit.jupiter.api.Test;
@@ -17,10 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Consumer;
 
 @SpringBootTest
@@ -157,5 +156,20 @@ class SchemeApplicationTests {
     @Test
     void testGetFile() throws DocumentException {
         Question question = questionService.find(2388L);
+    }
+
+    @Autowired
+    KnowledgePointDao knowledgePointDao;
+    public void test(){
+        Map map = new HashMap();
+        map.put("number", "0");
+        List list = knowledgePointDao.findByParams(map);
+        if(list != null){
+            System.out.println(1);
+        }
+        if(list == null){
+            System.out.println(2);
+        }
+        System.out.println(list);
     }
 }

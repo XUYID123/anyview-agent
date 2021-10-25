@@ -11,28 +11,31 @@ import com.anyview.scheme.service.excel.questionBank.AnalysisEventListenerAdapte
 import java.util.*;
 
 /**
- * @author dada
+ * excel分析抽象类
+ * @author dada fzw
  * @date 2021/7/15-20:04
  */
-public abstract class ExcelAnalysisForASheetTemplate<T,DTO> {
+public abstract class AbstractExcelAnalysisForSheet<T, DTO extends T> {
 
     protected final String sheetName;
     protected final Integer headColLength;
+    /** 要更新的数据条数 */
     protected int updateNum;
+    /** 插入的数据条数 */
     protected int saveNum;
     private final Class<DTO> receiverClass;
-
+    /** 读取的所有数据 */
     protected List<T> data;
-    public ExcelAnalysisForASheetTemplate(String sheetName, Integer headColLength, Class<DTO> receiverClass) {
+
+    public AbstractExcelAnalysisForSheet(String sheetName, Integer headColLength, Class<DTO> receiverClass) {
         this.sheetName = sheetName;
         this.headColLength = headColLength;
         this.receiverClass = receiverClass;
         data = new LinkedList<>();
     }
 
-    protected abstract T transform(DTO receiver);
 
-    protected void doWhenInvoke(T t, AnalysisContext context) {
+    protected void doWhenInvoke(DTO dot, AnalysisContext context) {
 
     }
 
@@ -53,23 +56,23 @@ public abstract class ExcelAnalysisForASheetTemplate<T,DTO> {
         }
     }
 
-    public final ReadSheet getSheetReader() {
+
+    private ReadSheet getSheetReader() {
         return EasyExcel.readSheet(sheetName).head(receiverClass).registerReadListener(new AnalysisEventListenerAdapter<DTO>() {
             @Override
             public void invoke(DTO dto, AnalysisContext context) {
-                T instance = transform(dto);
-                doWhenInvoke(instance,context);
-                data.add(instance);
+                doWhenInvoke(dto, context);
+                data.add(dto);
             }
 
             @Override
             public void onException(Exception exception, AnalysisContext context) throws Exception {
-                ExcelAnalysisForASheetTemplate.this.onException(exception, context);
+                AbstractExcelAnalysisForSheet.this.onException(exception, context);
             }
 
             @Override
             public void doAfterAllAnalysed(AnalysisContext analysisContext) {
-                ExcelAnalysisForASheetTemplate.this.doAfterAllAnalysed(analysisContext);
+                AbstractExcelAnalysisForSheet.this.doAfterAllAnalysed(analysisContext);
             }
         }).headRowNumber(headColLength).build();
     }

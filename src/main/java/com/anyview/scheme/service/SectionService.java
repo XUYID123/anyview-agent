@@ -12,9 +12,12 @@ import java.util.List;
  */
 public interface SectionService extends BaseService<Long, Section> {
 
-  List<Section> findByChapterId(Long systemCourseId);
+    /**
+     * 根据ChapterId来获取该chapter下所有section
+     * @param systemCourseId systemCourseId
+     * @return list
+     */
+    List<Section> findByChapterId(Long systemCourseId);
 
-  List<Section> findKpById(Long id);
-
-  List<Section> findBySystemCourseId(Long courseId);
+    List<Section> findBySystemCourseId(Long courseId);
 }

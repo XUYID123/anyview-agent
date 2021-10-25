@@ -1,13 +1,9 @@
 package com.anyview.scheme.service.impl;
 
-import com.alibaba.fastjson.JSONObject;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
-import com.anyview.entity.Chapter;
-import com.anyview.entity.KnowledgePoint;
-import com.anyview.entity.Section;
-import com.anyview.entity.SystemCourse;
+import com.anyview.entity.*;
 import com.anyview.scheme.service.ChapterService;
 import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.SectionService;
@@ -15,38 +11,37 @@ import com.anyview.scheme.service.SystemCourseService;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.*;
 
 /**
  * @author pyc
  * @date 2020/11/7 17:45
  */
 @Service
-@Transactional
+@Transactional(rollbackFor = Exception.class)
 public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePoint> implements KnowledgePointService {
 
 	@Autowired
 	private KnowledgePointDao knowledgePointDao;
-
+    @Autowired
+    private QuestionAndKnowledgePointDao questionAndKnowledgePointDao;
+    @Autowired
+    private SectionDao sectionDao;
+    @Autowired
+    private ChapterDao chapterDao;
 	@Autowired
 	private SystemCourseService systemCourseService;
-
 	@Autowired
 	private ChapterService chapterService;
-
 	@Autowired
 	private SectionService sectionService;
+
 
 
 	@Override
@@ -55,28 +50,75 @@ public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePo
 		this.baseDao = knowledgePointDao;
 	}
 
+    /**
+     * 重写findByPage
+     * 需要向查询到的知识点中添加知识点关联的题目的数量
+     */
 	@Override
-	public KnowledgePoint findByNumber(String number) {
-		return knowledgePointDao.findByNumber(number);
-	}
-	@Override
-	public PageInfo<KnowledgePoint> findListLikeName(AnyviewPageable anyviewPageable){
+    public PageInfo<KnowledgePoint> findByPage(AnyviewPageable anyviewPageable){
+	    //判断是否可分页
 		if (anyviewPageable.isPageable()) {
 			PageHelper.startPage(anyviewPageable.getPageNumber(), anyviewPageable.getPageSize());
 		}
-		PageInfo<KnowledgePoint> page = new AnyviewPageInfo<>(knowledgePointDao.findListLikeName(anyviewPageable.getParams()));
+		//获取知识点
+		PageInfo<KnowledgePoint> page = new AnyviewPageInfo<>(knowledgePointDao.findByPage(anyviewPageable.getParams()));
+		//向知识点中添加关联的题目数量
 		for(KnowledgePoint knowledgePoint : page.getList()){
-			knowledgePoint.setRelationNum(knowledgePointDao.countRelationNum(knowledgePoint));
+			knowledgePoint.setRelationNum(questionAndKnowledgePointDao.countRelationNum(knowledgePoint.getId()));
 		}
 		return page;
 	}
 
 	@Override
-	public List<KnowledgePoint> findBySectionId(Long systemCourseId) {
-		return knowledgePointDao.findBySectionId(systemCourseId);
+	public List<KnowledgePoint> findBySectionId(Long sectionId) {
+		return knowledgePointDao.findBySectionId(sectionId);
 	}
 
-	@Override
+    @Override
+    public String deletes(Long[] knowledgePointIds) {
+	    //检测是否有被题库关联
+	    checkIsByCited(knowledgePointIds);
+        //没有关联就删除
+        Set<Long> sectionIds = new HashSet<>();
+        for (Long knowledgePointId : knowledgePointIds) {
+            //找到对应的节id
+            sectionIds.add(knowledgePointDao.findSectionIdByKnowledgePointId(knowledgePointId));
+            knowledgePointDao.delete(knowledgePointId);
+        }
+        //判断节下面有没有知识点，如果没有就把该节删除
+        Set<Long> chapterIds = new HashSet<>();
+        for (Long sectionId : sectionIds) {
+            if (knowledgePointDao.findKnowledgePointIdBySectionId(sectionId).size() == 0){
+                chapterIds.add(sectionDao.findChapterIdBySectionId(sectionId));
+                sectionService.delete(sectionId);
+            }
+        }
+        //判断这些章下面又没有节，如果没有则删除该章
+        for (Long chapterId : chapterIds) {
+            if (sectionDao.findSectionIdByChapterId(chapterId).size() == 0) {
+                chapterDao.delete(chapterId);
+            }
+        }
+        return "删除成功";
+    }
+
+    /**
+     * 检测知识点是否被引用
+     */
+    private void checkIsByCited(Long[] knowledgePointIds){
+        for (Long id : knowledgePointIds) {
+            Integer relationNum = questionAndKnowledgePointDao.countRelationNum(id);
+            //判断是否存在题目引用了该知识点
+            if (relationNum != null && relationNum > 0) {
+                //查找该知识点具体信息
+                KnowledgePoint knowledgePoint = find(id);
+                String msg = "请先删除使用了编号为" + knowledgePoint.getNumber() + "的知识点: " + knowledgePoint.getName() + " 的所有题目";
+                throw new RuntimeException(msg);
+            }
+        }
+    }
+
+    @Override
 	public List<Map<String,Object>> getKnowledgePointTree() {
 		//获取所有的课程
 		List<SystemCourse> courses = systemCourseService.findAll();
@@ -99,7 +141,7 @@ public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePo
 			courseMap.put("chapters",chapterMaps);
 			//获取对应课程id的章
 			for (Chapter chapter : chapters) {
-				if (chapter.getCourseId().equals(course.getId())) {
+				if (chapter.getSystemCourseId().equals(course.getId())) {
 					Map<String,Object> chapterMap = new HashMap<>(2);
 					chapterMaps.add(chapterMap);
 

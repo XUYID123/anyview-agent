@@ -9,14 +9,12 @@ import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
- * @author ljr
- * @description:  知识点管理
- * @create:
+ * 知识点管理
+ * @author fzw
+ * @date 2021-9-24 22:04
  */
 @RestController
 @RequestMapping("/knowledgePoint")
@@ -24,149 +22,127 @@ public class KnowledgePointController {
 
     @Autowired
     private SystemCourseService systemCourseService;
-
     @Autowired
     private KnowledgePointService knowledgePointService;
-
     @Autowired
     private ChapterService chapterService;
 
-    @Autowired
-    private SectionService sectionService;
-
-    @Autowired
-    private QuestionAndKnowledgePointService questionAndKnowledgePointService;
 
     /**
-     * 分页查询
-     *
-     * @param pageable
-     * @return
+     * 分页查询知识点集合
      */
     @GetMapping("/list")
     public ResultDto<PageInfo<SystemCourse>> list(AnyviewPageable pageable,String sortPropertyName, String sortRule){
-             Map<String,Object> map = new HashMap<>(2);
-             map.put("sortPropertyName", sortPropertyName);
-             map.put("sortRule", sortRule);
-             pageable.setParams(map);
-             return ResultDto.buildSuccessData(systemCourseService.findByPage(pageable));
+        Map<String,Object> map = new HashMap<>(2);
+        map.put("sortPropertyName", sortPropertyName);
+        map.put("sortRule", sortRule);
+        pageable.setParams(map);
+        return ResultDto.buildSuccessData(systemCourseService.findByPage(pageable));
     }
+
+
     /**
-     * 知识点模糊查询&&点击知识点集合名字获取所有知识点
+     * 分页查询知识点
+     * @param pageable 前端传递如下
+     * pageNumber
+     * pageSize
+     * 以下属性可选
+     * @param id: 知识点集合id
+     * @param name: 知识点名称
+     * @param number: 知识点编号模糊查询
+     * @param sectionId: 知识点所属的节id
+     * @param chapterId: 知识点所属的节id
+     * @param chapterName: 章名称的模糊查询
+     * @param sectionName: 节名称的模糊查询
+     * @param sortPropertyName: 用于排序的列名
+     * @param sortRule: 排序规则
      *
-     * @param name
-     * @return
      */
     @RequestMapping("/search")
-    public ResultDto<PageInfo<KnowledgePoint>> search(String name,Long id,Integer pageNumber,Integer pageSize) {
-        HashMap<String,Object> map = new HashMap<>(2);
+    public ResultDto<PageInfo<KnowledgePoint>> search(
+            AnyviewPageable pageable,
+            String name,
+            String number,
+            String sectionId,
+            String chapterId,
+            String chapterName,
+            String sectionName,
+            String sortPropertyName,
+            String sortRule,
+            Long id) {
+        HashMap<String,Object> map = new HashMap<>(9);
         map.put("name",name);
-        map.put("id",id);
-        AnyviewPageable pageable = new AnyviewPageable();
-        pageable.setPageNumber(pageNumber);
-        pageable.setPageSize(pageSize);
+        map.put("systemCourseId",id);
+        map.put("number", number);
+        map.put("sectionId", sectionId);
+        map.put("chapterName", chapterName);
+        map.put("chapterId", chapterId);
+        map.put("sectionName", sectionName);
+        map.put("sortPropertyName", sortPropertyName);
+        map.put("sortRule", sortRule);
         pageable.setParams(map);
-        return ResultDto.buildSuccessData(knowledgePointService.findListLikeName(pageable));
+        return ResultDto.buildSuccessData(knowledgePointService.findByPage(pageable));
     }
+
+
     /**
      * 添加或修改知识点集合
-     *
-     * @param  file
-     * @param systemCourse
-     * @return
+     * @param  file 用户传递的知识点集合相关xlsx文件
+     * @param systemCourse 该知识点集合，需要传递参数如下
      */
     @PostMapping("/operate")
-    public ResultDto addOrEdit(MultipartFile file,SystemCourse systemCourse){
-        return systemCourseService.addOrEdit(systemCourse,file);
+    public ResultDto updateOrInsert(MultipartFile file,SystemCourse systemCourse){
+        return systemCourseService.updateOrInsert(systemCourse,file);
     }
+
+
     /**
-     * 删除知识点集合（删除知识点集合内所有知识点）
-     * 注意：校验知识点集合下的知识点有没有被引用。
-     * @param  ids
+     * 删除知识点集合（并删除知识点集合内所有知识点）
+     * @param  systemCourseIds systemCourseIds
      * @return  string
      */
     @DeleteMapping("/operate")
-    public ResultDto delete(Long[] ids){
-        if (ids == null) {
-            return ResultDto.buildSimpleErrorMessage("请选择删除记录");
+    public ResultDto delete(Long[] systemCourseIds){
+        if (systemCourseIds == null) {
+            throw new RuntimeException("请选择删除记录");
         } else {
-            for (Long id : ids) {
-                if(systemCourseService.check(id) > 0) {  //校验知识点集下的知识点是否被课程引用
-                    return ResultDto.buildSimpleErrorMessage("该集合下知识点已经被课程关联使用，请删除完再操作");
-                }
-                systemCourseService.delete(id);
-            }
-            return ResultDto.buildSuccessMessage("删除成功");
+            return ResultDto.buildSuccessMessage(systemCourseService.delete(systemCourseIds));
         }
     }
+
+
     /**
      * 获取知识点集合下所有知识点
-     *
-     * @param   systemCourseId
-     * @return  map<String,List<?>>
+     * todo:这里应该传递systemCourse回去较为妥当
      */
     @GetMapping("/list/{systemCourseId}")
     public ResultDto getKnowledgePointMap(@PathVariable("systemCourseId") long systemCourseId) {
-        HashMap<String, Object> map = new HashMap<>();
+        HashMap<String, Object> map = new HashMap<>(1);
+        //获取集合下的所有章节
         List<Chapter> chapterList = chapterService.findBySystemCourseId(systemCourseId);
-        for(Chapter chapter : chapterList){
-            chapter.setSectionList(sectionService.findByChapterId(chapter.getId()));
-        }
-        map.put("chapterList",chapterList);
+        map.put("chapterList", chapterList);
         return ResultDto.buildSuccessData(map);
     }
 
+
     /**
      * 删除某些小知识点
-     *
-     * @param   ids
-     * @return  string
+     * @param ids ids
+     * @return string
      */
     @DeleteMapping("/deleteKnowledgePoint")
     public ResultDto deleteKnowledgePoint(Long[] ids){
 
         if (ids == null) {
             return ResultDto.buildSimpleErrorMessage("请选择删除记录");
+        } else {
+            String msg = knowledgePointService.deletes(ids);
+            return ResultDto.buildSuccessMessage(msg);
         }
-        // 第一次遍历检查
-        HashMap<String, Object> map = new HashMap<>();
-        for (Long id : ids) {
-            map.put("kid", id);
-            List<QuestionAndKnowledgePoint> list = questionAndKnowledgePointService.findList(map);
-            if (list != null && list.size() > 0) {   //判断是否存在题目引用了该知识点
-                KnowledgePoint knowledgePoint = knowledgePointService.find(id);  //查找该知识点具体信息
-                String msg = "请先删除使用了编号为" + knowledgePoint.getNumber() + "的知识点: " + knowledgePoint.getName() + " 的所有题目";
-                return ResultDto.buildSimpleErrorMessage(msg);
-            }
-            map.clear();
-        }
-        List<KnowledgePoint> kpList = new ArrayList<>();
-        // 第二次直接删除
-        for (Long id : ids) {
-            //找到对应的节id
-            kpList.add(knowledgePointService.find("id", id));
-            knowledgePointService.delete(id);
-        }
-        //校验对应节id下的是否存在知识点，不存在则删除该节
-        List<Long> sectionIds = kpList.stream().map(KnowledgePoint::getSectionId).distinct().collect(Collectors.toList());
-        for (Long id : sectionIds) {
-            if (sectionService.findKpById(id).size() == 0) {
-                sectionService.delete(id);
-            }
-        }
-        //校验对应章名下是否存在节，不存在则删除该章
-        List<String> chapterNames = kpList.stream().map(KnowledgePoint::getChapterName).distinct().collect(Collectors.toList());
-        for (String name : chapterNames) {
-            if (chapterService.findByName(name).size() == 0) {
-                chapterService.deleteByName(name);
-            }
-        }
-        return ResultDto.buildSuccessMessage("删除成功");
     }
 
     /**
      * 获取知识点树
-     * @return
      */
     @GetMapping("/tree/list")
     public ResultDto<List<Map<String,Object>>> getKnowledgeTree() {
@@ -175,8 +151,6 @@ public class KnowledgePointController {
 
     /**
      * 根据id列表获取知识点
-     * @param ids
-     * @return
      */
     @GetMapping("/listByIds")
     public ResultDto<List<KnowledgePoint>> listKnowledgePoints(@RequestParam("ids") Long[] ids) {

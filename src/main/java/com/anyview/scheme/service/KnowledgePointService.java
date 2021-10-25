@@ -1,12 +1,8 @@
 package com.anyview.scheme.service;
 
-import com.anyview.dto.AnyviewPageable;
-import com.anyview.entity.Course;
+
 import com.anyview.entity.KnowledgePoint;
 import com.anyview.service.BaseService;
-import com.github.pagehelper.PageInfo;
-
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -16,12 +12,19 @@ import java.util.Map;
  */
 public interface KnowledgePointService extends BaseService<Long, KnowledgePoint> {
 
-	KnowledgePoint findByNumber(String number);
+    /**
+     * 根据sectionId来获取section下所有知识点
+     * @param systemCourseId systemCourseId
+     * @return list
+     */
+	List<KnowledgePoint> findBySectionId(Long systemCourseId);
 
-	//模糊查询知识点
-	PageInfo<KnowledgePoint> findListLikeName(AnyviewPageable pageable);
-
-	public List<KnowledgePoint> findBySectionId(Long systemCourseId);
+    /**
+     * 删除多个知识点
+     * @param knowledgePointIds knowledgePointIds
+     * @return 是否删除或者删除不了的提示信息
+     */
+	String deletes(Long[] knowledgePointIds);
 
 	/**
 	 * 获取整个知识点树

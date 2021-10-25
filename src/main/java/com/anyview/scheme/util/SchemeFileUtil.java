@@ -5,28 +5,48 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletRequest;
 import java.io.File;
+import java.lang.reflect.Array;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
 /**
  * scheme模块的文件工具类
- * @author pyc
+ * @author pyc fzw
  * @date 2020/11/6 15:36
  */
-public class FileNameUtil {
+public class SchemeFileUtil {
 
-	public static final List<String> ATTR_EXCEL_LIST = Arrays.asList("Attr.xlsx", "Attr.xls");
+	private static final List<String> ATTR_EXCEL_LIST = Arrays.asList("Attr.xlsx", "Attr.xls");
+
 
 	/**
 	 * 是否为Attr.xls(x)
-	 * @param filename
-	 * @return
+	 * @param filename 文件名称
+	 * @return 是否是attr.xls(x)文件
 	 */
 	public static boolean isAttrExcel(String filename) {
 		return ATTR_EXCEL_LIST.contains(filename);
 	}
 
+    /**
+     * 判断filename是否是fileType类型中的一种
+     * @param filename 文件名称
+     */
+	public static boolean isFileType(String filename, String... fileType) {
+	    //判断是否含有.
+        int typeBeginIndex = filename.lastIndexOf(".");
+        if (typeBeginIndex == -1) {
+            return false;
+        } else {
+            for (String isType : fileType){
+                if (filename.substring(typeBeginIndex + 1).equals(isType)){
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 	/**
 	 * 删除指定文件 , 不能是文件夹
 	 * @param file 是一个文件

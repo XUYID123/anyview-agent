@@ -4,7 +4,7 @@ import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
-import com.anyview.scheme.util.FileNameUtil;
+import com.anyview.scheme.util.SchemeFileUtil;
 import com.anyview.scheme.util.ZipFileUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
@@ -89,7 +89,7 @@ public class QuestionBankUtil {
             //获取无.zip的文件名称
             String[] filename = Objects.requireNonNull(originalFile).split("\\.");
             //这里有问题，文件名称会出现重复的情况，如果在同一时间出现两个人
-            tempFile = File.createTempFile("temp", FileNameUtil.getFileName(filename[1]));
+            tempFile = File.createTempFile("temp", SchemeFileUtil.getFileName(filename[1]));
             zip.transferTo(tempFile);
             zipFile = new ZipFile(Objects.requireNonNull(tempFile), Charset.forName("gbk"));
         } catch (IOException e) {

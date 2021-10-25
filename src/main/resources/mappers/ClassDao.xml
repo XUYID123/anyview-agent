@@ -250,6 +250,7 @@
 			AND ca.Term = #{term}
 		</if>
 	  	AND class.Enabled = 1
+		GROUP BY ca.CID
 	</select>
 
 	<select id="findBySchemeId" resultType="java.lang.Long">

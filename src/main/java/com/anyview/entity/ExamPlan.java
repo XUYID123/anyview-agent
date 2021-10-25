@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.util.Date;
+import java.util.List;
 
 /**
  * Entity - 考试编排
@@ -99,6 +100,9 @@ public class ExamPlan implements AnyviewEntity {
 
 	/**题数*/
 	private Integer questionNum;
+
+	/**一场测样所对应的所有classIds,用字符串类型时为了少查一次库*/
+	private String classIds;
 
 	@JsonIgnore
 	public boolean isAutoStart() {

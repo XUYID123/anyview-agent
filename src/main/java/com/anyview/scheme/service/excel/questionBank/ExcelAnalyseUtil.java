@@ -308,7 +308,7 @@ public class ExcelAnalyseUtil {
             throw new RuntimeException(tip + "文件中的head内容中" + "不含有####AV_DisplayArea_END");
         }
         //判断是否在一行的开头
-        if (headValue.charAt(beginIndex - 1) != '\n'){
+        if (beginIndex != 0 && headValue.charAt(beginIndex - 1) != '\n'){
             throw new RuntimeException(tip + "文件中的head内容中" + "####AV_DisplayArea_BEGIN不在一行的开头");
         }
         if (headValue.charAt(endIndex - 1) != '\n'){

@@ -7,6 +7,7 @@ import com.anyview.exam.controller.WebsocketController;
 import com.anyview.exam.service.ExamPlanService;
 import com.anyview.exam.service.RedisService;
 import com.anyview.exam.service.StudentService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,6 +37,7 @@ public class ExamTask {
 
     @Autowired
     RedisService redisService;
+
     /**
      * 刷新频率
      */
@@ -65,7 +67,8 @@ public class ExamTask {
                 sendFlag = true;
                 examPlanService.update(examPlan);
                 examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.startExam.getType());
-            } else if (examPlan.isStartingStatus() && systemTime >= (examPlan.getStartTime().getTime() + (examPlan.getDuration() * 60 * 1000))) {
+            } else if (examPlan.isStartingStatus()
+                    && systemTime >= (examPlan.getStartTime().getTime() + (examPlan.getDuration() * 60 * 1000))) {
                 // 测验结束
                 examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.end.getValue());
                 sendFlag = true;
@@ -81,11 +84,11 @@ public class ExamTask {
                 //更新redis
                 List<Long> classIds = examPlanService.findClassIdsByEpId(examPlan.getEpId());
                 redisService.setExamPlan(examByEpId, classIds);
-                //推送消息
+                //推送消息到redis
                 examSocketMsg.setContent(Arrays.asList(new ExamPlan[]{examByEpId}));
                 examSocketMsg.setCurrentTime(new Date());
+
                 websocketController.sendExamMeaasge(examSocketMsg);
-                sendFlag = false;
             }
 
         }

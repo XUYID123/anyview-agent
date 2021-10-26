@@ -48,7 +48,7 @@ public class WebsocketServer {
     /**
      * 一级取角色，二级存对应用户
      */
-    private static Map<Long, Map<Long, Session>> userSessions = new HashMap<>();
+    private static Map<Long, Map<Long, Session>> userSessions = new ConcurrentHashMap<>();
 
     static {
         userSessions.put(EnumConstants.authorityEnum.schoolManager.getValue(), new ConcurrentHashMap<>());
@@ -65,6 +65,12 @@ public class WebsocketServer {
         this.session = session;
         log.info("{},{} 建立连接", roleId, userId);
         userSessions.get(roleId).put(userId, session);
+        log.info("---管理员websocket连接数---{}",userSessions.get(EnumConstants.authorityEnum.schoolManager
+                .getValue()).values().size());
+        log.info("---教 师websocket连接数---{}",userSessions.get(EnumConstants.authorityEnum.teacher
+                .getValue()).values().size());
+        log.info("---学 生websocket连接数---{}",userSessions.get(EnumConstants.authorityEnum.student
+                .getValue()).values().size());
     }
 
     @OnClose
@@ -99,6 +105,7 @@ public class WebsocketServer {
 
     public void sendStringMessage(String message) {
         try {
+            log.info("发送消息到客户端----roleId->{}----userId->{}",roleId,userId);
             userSessions.get(roleId).get(userId).getBasicRemote().sendText(message);
         } catch (IOException e) {
             log.error("websocket发送消:{} 失败,{}",message, e.getMessage());
@@ -122,11 +129,15 @@ public class WebsocketServer {
     public static void sendObjectMessgae(Object message, Long roleId, Long userId) {
         try {
             if(userSessions.get(roleId).get(userId) != null) {
+                log.info("发送消息到客户端----roleId->{}----userId->{}",roleId,userId);
                 userSessions.get(roleId).get(userId).getBasicRemote().sendText(new ObjectMapper().writeValueAsString(message));
+            }else{
+                log.info("客户端----roleId->{}----userId->{}的session不存在该服务器端",roleId,userId);
             }
         } catch (IOException e) {
             log.error("websocket发送消:{} 失败,{}",message, e.getMessage());
         }
+
     }
 
 

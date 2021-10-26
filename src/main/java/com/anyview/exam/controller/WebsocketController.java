@@ -1,14 +1,8 @@
 package com.anyview.exam.controller;
 
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
-import com.anyview.constants.ExamplanEnum;
-import com.anyview.dto.ExamReInfo;
 import com.anyview.dto.ExamSocketMsg;
 import com.anyview.entity.ExamPlan;
-import com.anyview.entity.Exercise;
-import com.anyview.entity.Scheme;
-import com.anyview.entity.ScoreTable;
 import com.anyview.exam.service.*;
 import com.anyview.exam.websocket.WebsocketServer;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
 import java.util.*;
+
 
 /**
  * @Author CZM
@@ -34,6 +29,7 @@ public class WebsocketController {
 
     @Autowired
     private WebsocketService websocketService;
+
 
 
 
@@ -64,17 +60,15 @@ public class WebsocketController {
             //发给学生
             sendToStudent(examSocketMsg);
         });
-
     }
-
     public void sendToStudent(ExamSocketMsg<List<ExamPlan>> examSocketMsg) {
         //发给学生
         examPlanService.findClassIdsByEpId(examSocketMsg.getContent().get(0).getEpId()).forEach(classId ->
                 studentService.findByClassId(classId).forEach(student -> {
-                    examSocketMsg.getContent().get(0).setClassId(classId);
-                    WebsocketServer.sendObjectMessgae(examSocketMsg, student.getRoleId(), student.getId());
-                }
-        ));
-
+                            examSocketMsg.getContent().get(0).setClassId(classId);
+                            WebsocketServer.sendObjectMessgae(examSocketMsg, student.getRoleId(), student.getId());
+                        }
+                ));
     }
+
 }

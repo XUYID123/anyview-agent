@@ -14,9 +14,11 @@ import com.anyview.exam.service.*;
 import com.anyview.exam.util.TimeUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageInfo;
+import com.mysql.cj.log.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import sun.util.calendar.ZoneInfo;
 
 import javax.annotation.PostConstruct;
@@ -152,7 +154,7 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         Map<String, Object> param = new HashMap<>(1);
         param.put("epId", epId);
         List<ExamPlan> examPlanList = examPlanDao.findByParams(param);
-        if (examPlanList != null) {
+        if (!CollectionUtils.isEmpty(examPlanList)) {
             return examPlanList.get(0);
         }
         return null;
@@ -193,4 +195,25 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         return null;
     }
 
+    public Boolean isConficted(Long EPID, Long examPlanStartTime, Long examPlanEndTime, Long[] classIds){
+        return examPlanDao.findByClassesAndKind(ExamplanEnum.ExamStatusEnum.end.getValue(), classIds)
+                .stream()
+                .filter(examPlan ->
+                        //留下测验id不同的，且开始时间不是空的，且时间有冲突的
+                        EPID.compareTo(examPlan.getEpId())!=0 && examPlan.getStartTime()!=null &&
+
+                        ((examPlanStartTime >= examPlan.getStartTime().getTime() &&
+                         examPlanStartTime <= examPlan.getStartTime().getTime()
+                                 + examPlan.getDuration()*60*1000) ||
+                        (examPlanEndTime >= examPlan.getStartTime().getTime() &&
+                                examPlanEndTime <= examPlan.getStartTime().getTime()
+                                 + examPlan.getDuration()*60*1000))
+                )
+                .count() > 0 ;
+    }
+
+    @Override
+    public ExamPlan findByClassIdAndVID(Long vId, Long classId) {
+        return examPlanDao.findByClassIdAndVID(vId,classId);
+    }
 }

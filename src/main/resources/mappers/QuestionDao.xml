@@ -10,10 +10,13 @@
         <result property="name" column="PName" />
         <result property="chapter" column="chapter" />
         <result property="language" column="language"/>
-        <result property="publicLevel" column="public_level" />
-        <result property="difficulty" column="Degree" />
-        <result property="type" column="Kind" />
-        <result property="remark" column="PMemo" />
+
+		<result property="publicLevel" column="public_level" />
+		<result property="difficulty" column="Degree" />
+		<result property="type" column="Kind" />
+		<result property="remark" column="PMemo" />
+        <result property="isRecursion" column="IsRecursion"/>
+
 
         <result property="subject" column="subject"/>
         <result property="stdAnswer" column="std_answer"/>
@@ -39,7 +42,11 @@
         <result property="schoolIdsString" column="specific_schoolIdsString"/>
         <result property="score" column="Score"/>
         <result property="numberAndNameOfKnowledgePoints" column="number_and_name_of_knowledgePoints"/>
+<<<<<<< HEAD
     </resultMap>
+=======
+	</resultMap>
+>>>>>>> develop
 
     <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
     <sql id="base_column">
@@ -51,6 +58,7 @@
 		,Degree
 		,Kind
 		,PMemo
+		,IsRecursion
 		,subject
 		,std_answer
 		,stu_answer
@@ -71,6 +79,7 @@
         ,#{chapter}
         ,#{publicLevel}
         ,#{language}
+<<<<<<< HEAD
         ,#{difficulty}
         ,#{type}
         ,#{remark}
@@ -82,6 +91,20 @@
         ,#{createPersonId}
         ,#{createPersonRoleId}
         ,#{createdDate}
+=======
+		,#{difficulty}
+		,#{type}
+		,#{remark}
+		,#{isRecursion}
+		,#{subject}
+		,#{stdAnswer}
+		,#{stuAnswer}
+		,#{bankId}
+		,#{content}
+		,#{createPersonId}
+		,#{createPersonRoleId}
+		,#{createdDate}
+>>>>>>> develop
         ,#{updatePersonId}
         ,#{updatePersonRoleId}
         ,#{updatedDate}
@@ -109,6 +132,9 @@
         </if>
         <if test="remark != null and remark != ''">
             PMemo = #{remark},
+        </if>
+        <if test="isRecursion != null and isRecursion != ''">
+            IsRecursion = #{isRecursion},
         </if>
         <if test="bankId != null and bankId > 0">
             LID = #{bankId},
@@ -182,6 +208,7 @@
                p.PMemo,
                p.LID,
                p.Enabled,
+               p.IsRecursion,
                p.subject,
                p.std_answer,
                p.stu_answer,
@@ -205,6 +232,7 @@
     <!-- 取消PContent的查询 -->
     <select id="findByParams" resultMap="QuestionResultMap">
         SELECT
+<<<<<<< HEAD
         p.PID
         ,p.PName
         ,p.chapter
@@ -224,6 +252,28 @@
         ,p.CreatePersonRoleId
         ,p.CreateTime
         ,p.Enabled
+=======
+            p.PID
+            ,p.PName
+            ,p.chapter
+            ,p.public_level
+            ,p.language
+            ,p.Degree
+            ,p.Kind
+            ,p.PMemo
+            ,p.IsRecursion
+            ,p.subject
+            ,p.std_answer
+            ,p.stu_answer
+            ,p.LID
+            ,p.UpdatePersonId
+            ,p.UpdatePersonRoleId
+            ,p.UpdateTime
+            ,p.CreatePersonId
+            ,p.CreatePersonRoleId
+            ,p.CreateTime
+            ,p.Enabled
+>>>>>>> develop
         FROM problemtable   AS p
         LEFT JOIN schemecontenttable s ON p.PID = s.PID
         <where>
@@ -250,6 +300,9 @@
             </if>
             <if test="difficulty != null">
                 AND p.Degree = #{difficulty}
+            </if>
+            <if test="isRecursion != null">
+                AND p.IsRecursion = #{isRecursion}
             </if>
             <if test="type != null">
                 AND p.Kind = #{type}
@@ -440,6 +493,31 @@
     </select>
 
     <select id="findSimpleQuestionByBankId" resultMap="QuestionResultMap">
+<<<<<<< HEAD
+=======
+        SELECT
+             p.PID
+            ,p.PName
+            ,p.chapter
+            ,p.Degree
+            ,p.Kind
+            ,p.PMemo
+            ,p.UpdateTime
+            ,IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+            ,GROUP_CONCAT(kp.number,' ',kp.name SEPARATOR ';') AS number_and_name_of_knowledgePoints
+        FROM problemtable AS p
+        LEFT JOIN problem_knowledge_point pkp on p.PID = pkp.pid
+        LEFT JOIN knowledge_point kp on pkp.kid = kp.id
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+        WHERE p.Enabled = 1
+        AND p.LID = #{bankId}
+        GROUP BY p.PID
+        ORDER BY p.chapter ,p.PName
+    </select>
+
+    <select id="findBySchemeId" resultMap="QuestionResultMap">
+>>>>>>> develop
         SELECT
             p.PID
              ,p.PName
@@ -604,9 +682,15 @@
         select * from problemtable where PID=#{id}
     </select>
 
+<<<<<<< HEAD
     <select id="getPContent"  parameterType="Long" resultType="String">
         select PContent from problemtable where PID=#{pid}
     </select>
+=======
+    <select id="getPContent"  parameterType="Long" resultType="java.lang.String">
+		select PContent from problemtable where PID=#{pid}
+	</select>
+>>>>>>> develop
 
     <select id="simpleFindByIds" parameterType="java.util.List" resultMap="QuestionResultMap">
         SELECT * FROM problemtable

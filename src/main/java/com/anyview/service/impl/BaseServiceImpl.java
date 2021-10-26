@@ -67,6 +67,11 @@ public abstract class BaseServiceImpl<PK, T extends AnyviewEntity> implements Ba
 	}
 
 	@Override
+	public Long insertAll(List<T> entityList) {
+		return baseDao.insertAll(entityList);
+	}
+
+	@Override
 	public Long update(T entity) {
 		checkBeforeUpdate(entity);
 		return baseDao.update(entity);

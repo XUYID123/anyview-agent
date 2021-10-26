@@ -1,5 +1,7 @@
 package com.anyview.dto;
 
+import com.alibaba.fastjson.annotation.JSONField;
+import com.alibaba.fastjson.annotation.JSONType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,6 +13,7 @@ import java.util.Date;
  * @create 2020/11/4
  * 测验websocket通讯外层实体
  */
+@JSONType(orders = {"type","content","timestamp","currentTime","token"})
 @Data
 @NoArgsConstructor
 public class ExamSocketMsg<T> implements Serializable {

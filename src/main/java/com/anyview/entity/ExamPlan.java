@@ -2,10 +2,12 @@ package com.anyview.entity;
 
 import com.anyview.constants.ExamplanEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.util.Date;
+import java.util.List;
 
 /**
  * Entity - 考试编排
@@ -36,7 +38,10 @@ public class ExamPlan implements AnyviewEntity {
 	/** 课程ID */
 	private Long courseId;
 
-	/** 测验题目表id（也就是作业表ID） */
+	/** 测验题目表id（也就是作业表ID）
+	 * 	若不加@JsonProperty，jackson序列化时会将vId序列化成vid
+	 * */
+	@JsonProperty("vId")
 	private Long vId;
 
 	/** 考试持续时间 */
@@ -95,6 +100,9 @@ public class ExamPlan implements AnyviewEntity {
 
 	/**题数*/
 	private Integer questionNum;
+
+	/**一场测样所对应的所有classIds,用字符串类型时为了少查一次库*/
+	private String classIds;
 
 	@JsonIgnore
 	public boolean isAutoStart() {

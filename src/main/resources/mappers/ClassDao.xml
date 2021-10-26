@@ -221,7 +221,7 @@
 		WHERE class.Enabled = 1
 		AND ca.Enabled = 1
 		AND ca.TID = #{teacherId}
-		<if test="term != null">
+		<if test="term != null and term !=''">
 			AND ca.Term = #{term}
 		</if>
 		<!-- 一名老师可能同时担任同一个班级的多门课程(不进行分组的话,会查出重复数据) -->
@@ -239,10 +239,18 @@
 
 
 	<select id="findClassByManagerId" resultMap="ClassEntityResultMap">
-		SELECT * from classtable as class  INNER JOIN major ON major.id = class.MID
-		INNER JOIN collegetable on collegetable.CeID = major.college_id
-		INNER JOIN managertable on managertable.UnID = collegetable.UnID
-		where managertable.MID = #{managerId} and class.Enabled = 1
+		SELECT *
+		FROM classtable AS class
+		INNER JOIN course_arrange AS ca ON ca.CID=class.CID
+		INNER JOIN major ON major.id = class.MID
+		INNER JOIN collegetable ON collegetable.CeID = major.college_id
+		INNER JOIN managertable ON managertable.UnID = collegetable.UnID
+		WHERE managertable.MID = #{managerId}
+	    <if test="term != null and term !=''">
+			AND ca.Term = #{term}
+		</if>
+	  	AND class.Enabled = 1
+		GROUP BY ca.CID
 	</select>
 
 	<select id="findBySchemeId" resultType="java.lang.Long">

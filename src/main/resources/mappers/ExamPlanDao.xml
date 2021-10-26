@@ -29,6 +29,7 @@
 		<result property="schemeName" column="schemeName"/>
 		<result property="questionNum" column="questionNum"/>
 		<result property="classesName" column="classesName" />
+		<result property="classIds" column="classIds" />
 	</resultMap>
 
 	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
@@ -223,7 +224,8 @@
 	<select id="findByPage" resultMap="ExamPlanResultMap">
 		SELECT
 		<include refid="base_column"/> , coursetable.CourseName as courseName, schemetable.VName as schemeName,
-		GROUP_CONCAT(classtable.Cname SEPARATOR ' ;') as classesName
+		GROUP_CONCAT(classtable.Cname SEPARATOR ' ;') as classesName,
+		GROUP_CONCAT(classtable.CID) as classIds
 		FROM examplantable inner join coursetable on coursetable.CourseID = EXAMPLANTABLE.CourseID
 		inner join schemetable on schemetable.VID = EXAMPLANTABLE.VID
 		inner join  examplan_classtable on examplan_classtable.examplan_EPID = examplantable.EPID
@@ -266,6 +268,24 @@
 			(#{epId},#{classId})
 		</foreach>
 	</insert>
+
+	<select id="findByClassesAndKind" resultMap="ExamPlanResultMap">
+		SELECT EPID,ec.class_CID,Duration,StartTime
+		FROM examplantable AS e
+		INNER JOIN examplan_classtable AS ec ON e.EPID=ec.examplan_EPID
+		<where>
+			<if test="examStatus != null">
+				AND ExamStatus!=${examStatus}
+			</if>
+			<if test="classIds != null and classIds.length > 0">
+				AND ec.class_CID IN
+				<foreach collection="classIds" separator="," item="classId" open="(" close=")" index="index">
+					#{classId}
+				</foreach>
+			</if>
+		</where>
+		GROUP BY EPID,ec.class_CID
+	</select>
 
 	<delete id="deleteExamPlanClass">
 		delete
@@ -317,6 +337,21 @@
 			and examplantable.VID = #{vId}
 		</if>
 		group by examplantable.EPID,schemetable.VID
+	</select>
+
+	<select id="findByClassIdAndVID" resultMap="ExamPlanResultMap">
+		SELECT EPID,ExamStatus
+		FROM examplantable AS e
+	    INNER JOIN examplan_classtable AS ec ON e.EPID=ec.examplan_EPID
+		<where>
+			<if test="vId != null">
+				AND e.VID=#{vId}
+			</if>
+			<if test="classId != null">
+				AND ec.class_CID=#{classId}
+			</if>
+		</where>
+		GROUP BY EPID
 	</select>
 
 </mapper> 

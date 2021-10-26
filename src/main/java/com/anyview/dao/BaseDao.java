@@ -2,6 +2,7 @@ package com.anyview.dao;
 
 import com.anyview.entity.AnyviewEntity;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
@@ -18,34 +19,34 @@ public interface BaseDao<PK, T extends AnyviewEntity> {
 	/**
 	 * 根据主键查询
 	 * @param pk 主键
-	 * @return
+	 * @return T
 	 */
 	T find(PK pk);
 
 	/**
 	 * 全部为等值查询
-	 * @param params
-	 * @return
+	 * @param params params
+	 * @return T
 	 */
 	List<T> findByParams(Map<String, ?> params);
 
 	/**
 	 * 有些为等值查询,有些为模糊查询(LIKE CONCAT)用在搜索框上
-	 * @param params
-	 * @return
+	 * @param params params
+	 * @return T
 	 */
 	List<T> findByPage(Map<String, ?> params);
 
 	/**
 	 * 单次插入
-	 * @param entity
+	 * @param entity entity
 	 * @return	更新行数
 	 */
 	Long insert(T entity);
 
 	/**
 	 * 批量插入
-	 * @param entityList
+	 * @param entityList entityList
 	 * @return	更新行数
 	 */
 	Long insertAll(List<T> entityList);

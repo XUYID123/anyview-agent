@@ -84,7 +84,7 @@ public class DebugController {
         return ResultDto.buildSuccessResult();
     }
 
-    @GetMapping("/release")
+    @PostMapping("/release")
     public ResultDto<?> releaseCodeService(){
         String studentIdInMd5Hex = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
 
@@ -419,22 +419,22 @@ public class DebugController {
         return ResultDto.buildSimpleErrorMessage("获取失败，请刷新页面");
     }
 
-    @PostMapping("/interruptCompile")
-    public ResultDto<?> interruptCompile() {
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        log.info("http-gdb-[{}]：终止编译",sId);
-        getCodeServiceFromCache(sId).interruptCompile();
-        return ResultDto.buildSuccessMessage("终止编译成功！");
-    }
-
-    @PostMapping("/interruptRun")
-    public ResultDto<?> interruptRun() {
-        Long userId = GdbApplicationHelper.getCurrentUserInfo().getId();
-        String sId = DigestUtils.md5Hex(userId.toString());
-        log.info("http-gdb-[{}]：终止运行",sId);
-        getCodeServiceFromCache(sId).interruptRun();
-        return ResultDto.buildSuccessMessage("终止运行成功！");
-    }
+//    @PostMapping("/interruptCompile")
+//    public ResultDto<?> interruptCompile() {
+//        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+//        log.info("http-gdb-[{}]：终止编译",sId);
+//        getCodeServiceFromCache(sId).interruptCompile();
+//        return ResultDto.buildSuccessMessage("终止编译成功！");
+//    }
+//
+//    @PostMapping("/interruptRun")
+//    public ResultDto<?> interruptRun() {
+//        Long userId = GdbApplicationHelper.getCurrentUserInfo().getId();
+//        String sId = DigestUtils.md5Hex(userId.toString());
+//        log.info("http-gdb-[{}]：终止运行",sId);
+//        getCodeServiceFromCache(sId).interruptRun();
+//        return ResultDto.buildSuccessMessage("终止运行成功！");
+//    }
 
     @PostMapping("/exeInput")
     public ResultDto<?> exeInput(ExeInputFormat exeInputFormat) {

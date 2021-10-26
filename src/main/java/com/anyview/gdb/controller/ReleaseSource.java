@@ -31,15 +31,14 @@ public class ReleaseSource {
         SCHEDULED_EXECUTOR_SERVICE.scheduleAtFixedRate(()->{
             StringBuilder errorTip = new StringBuilder();
             errorTip.append("\n-------------------Dx数据报告-------------------\n");
-            errorTip.append("当前Dx数量:").append(DebugController.SID_CODESERVICE_WITH_CACHE.size()).append("\n");
+            errorTip.append("当前Dx数量:").append(DebugController.SID_DX.size()).append("\n");
             int removeNum = 0;
 
             for(Map.Entry<String,Long> studentIdToDx : DebugController.SID_DX.entrySet()){
                 if(System.currentTimeMillis() - studentIdToDx.getValue() >= CACHE_DX_TIMESTAMP){
                     String studentId = studentIdToDx.getKey();
-                    //从map中删除，并关闭debug
-                    DebugController.SID_CODESERVICE_WITH_CACHE.remove(studentId).getCodeService().quitDebug();
-
+                    DebugController.SID_DX.remove(studentId);
+                    removeNum++;
                 }
             }
             errorTip.append("过期数量(已清除):").append(removeNum).append("\n");

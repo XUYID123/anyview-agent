@@ -1,5 +1,6 @@
 package com.anyview.gdb.utils;
 
+import com.alibaba.druid.util.StringUtils;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import lombok.extern.slf4j.Slf4j;
 
@@ -26,7 +27,7 @@ public class Killer implements Runnable {
             .setNameFormat("killer-queue-thread-%d").build();
     /** killer线程池 */
     public static final ExecutorService KILLER_THREAD_POOL
-        = new ThreadPoolExecutor(10, Integer.MAX_VALUE, 10,
+        = new ThreadPoolExecutor(10, Integer.MAX_VALUE, 2,
             TimeUnit.SECONDS, new LinkedBlockingQueue<>(), NAMED_THREAD_FACTORY);
 
     private boolean isKilled(){
@@ -45,18 +46,6 @@ public class Killer implements Runnable {
                 log.info("pid append {}", ss);
                 s.append(ss);
             }
-            info = "ps -ef | grep " + target + " | grep -v grep\n";
-
-            out.write(info);
-            out.flush();
-
-            Thread.sleep(200);
-            CharBuffer buffer = CharBuffer.allocate(1024);
-            while(in.ready()){
-                in.read(buffer);
-                log.info("process append {}", new String(buffer.array()));
-            }
-
         } catch (InterruptedException | IOException e) {
             e.printStackTrace();
         }
@@ -71,10 +60,10 @@ public class Killer implements Runnable {
 
     @Override
     public void run() {
+        ProcessBuilder processBuilder = new ProcessBuilder("/bin/bash");
+        Process process = null;
         try {
-            ProcessBuilder processBuilder = new ProcessBuilder("/bin/bash");
-            Process process = processBuilder.start();
-
+            process = processBuilder.start();
             out = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
             in = new BufferedReader(new InputStreamReader(process.getInputStream()));
 
@@ -101,6 +90,10 @@ public class Killer implements Runnable {
             in.close();
         } catch (IOException | InterruptedException e) {
             e.printStackTrace();
+        } finally {
+            if (process != null) {
+                process.destroy();
+            }
         }
     }
 }

@@ -42,9 +42,7 @@
         <result property="schoolIdsString" column="specific_schoolIdsString"/>
         <result property="score" column="Score"/>
         <result property="numberAndNameOfKnowledgePoints" column="number_and_name_of_knowledgePoints"/>
-<<<<<<< HEAD
-    </resultMap>
-=======
+
 	</resultMap>
 >>>>>>> develop
 
@@ -79,19 +77,6 @@
         ,#{chapter}
         ,#{publicLevel}
         ,#{language}
-<<<<<<< HEAD
-        ,#{difficulty}
-        ,#{type}
-        ,#{remark}
-        ,#{subject}
-        ,#{stdAnswer}
-        ,#{stuAnswer}
-        ,#{bankId}
-        ,#{content}
-        ,#{createPersonId}
-        ,#{createPersonRoleId}
-        ,#{createdDate}
-=======
 		,#{difficulty}
 		,#{type}
 		,#{remark}
@@ -104,7 +89,6 @@
 		,#{createPersonId}
 		,#{createPersonRoleId}
 		,#{createdDate}
->>>>>>> develop
         ,#{updatePersonId}
         ,#{updatePersonRoleId}
         ,#{updatedDate}
@@ -232,27 +216,6 @@
     <!-- 取消PContent的查询 -->
     <select id="findByParams" resultMap="QuestionResultMap">
         SELECT
-<<<<<<< HEAD
-        p.PID
-        ,p.PName
-        ,p.chapter
-        ,p.public_level
-        ,p.language
-        ,p.Degree
-        ,p.Kind
-        ,p.PMemo
-        ,p.subject
-        ,p.std_answer
-        ,p.stu_answer
-        ,p.LID
-        ,p.UpdatePersonId
-        ,p.UpdatePersonRoleId
-        ,p.UpdateTime
-        ,p.CreatePersonId
-        ,p.CreatePersonRoleId
-        ,p.CreateTime
-        ,p.Enabled
-=======
             p.PID
             ,p.PName
             ,p.chapter
@@ -273,7 +236,6 @@
             ,p.CreatePersonRoleId
             ,p.CreateTime
             ,p.Enabled
->>>>>>> develop
         FROM problemtable   AS p
         LEFT JOIN schemecontenttable s ON p.PID = s.PID
         <where>
@@ -493,8 +455,6 @@
     </select>
 
     <select id="findSimpleQuestionByBankId" resultMap="QuestionResultMap">
-<<<<<<< HEAD
-=======
         SELECT
              p.PID
             ,p.PName
@@ -517,7 +477,6 @@
     </select>
 
     <select id="findBySchemeId" resultMap="QuestionResultMap">
->>>>>>> develop
         SELECT
             p.PID
              ,p.PName
@@ -539,34 +498,6 @@
         ORDER BY p.chapter ,p.PName
     </select>
 
-    <select id="findBySchemeId" resultMap="QuestionResultMap">
-        SELECT
-        p.PID
-        ,p.PName
-        ,p.chapter
-        ,p.public_level
-        ,p.Degree
-        ,p.Kind
-        ,p.PMemo
-        ,p.subject
-        ,p.std_answer
-        ,p.stu_answer
-        ,p.LID
-        <!-- ,PContent -->
-        ,p.CreateTime
-        ,p.CreatePersonId
-        ,p.CreatePersonRoleId
-        ,p.UpdateTime
-        ,p.UpdatePersonId
-        ,p.UpdatePersonRoleId
-        ,p.Enabled
-        FROM problemtable AS p
-        INNER JOIN schemecontenttable AS sc ON sc.PID = p.PID
-        INNER JOIN schemetable AS s ON s.VID = sc.VID
-        WHERE p.Enabled = 1
-        AND sc.Enabled = 1
-        AND s.VID = #{schemeId}
-    </select>
 
     <select id="findContentById" resultType="java.lang.String">
         SELECT PContent
@@ -682,15 +613,11 @@
         select * from problemtable where PID=#{id}
     </select>
 
-<<<<<<< HEAD
+
     <select id="getPContent"  parameterType="Long" resultType="String">
         select PContent from problemtable where PID=#{pid}
     </select>
-=======
-    <select id="getPContent"  parameterType="Long" resultType="java.lang.String">
-		select PContent from problemtable where PID=#{pid}
-	</select>
->>>>>>> develop
+
 
     <select id="simpleFindByIds" parameterType="java.util.List" resultMap="QuestionResultMap">
         SELECT * FROM problemtable

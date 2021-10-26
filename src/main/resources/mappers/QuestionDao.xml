@@ -189,7 +189,6 @@
                p.PMemo,
                p.LID,
                p.Enabled,
-               p.IsRecursion,
                p.subject,
                p.std_answer,
                p.stu_answer,

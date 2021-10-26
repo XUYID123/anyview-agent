@@ -7,7 +7,6 @@ import com.anyview.exam.controller.WebsocketController;
 import com.anyview.exam.service.ExamPlanService;
 import com.anyview.exam.service.RedisService;
 import com.anyview.exam.service.StudentService;
-import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;

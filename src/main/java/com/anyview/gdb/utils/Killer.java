@@ -27,7 +27,7 @@ public class Killer implements Runnable {
             .setNameFormat("killer-queue-thread-%d").build();
     /** killer线程池 */
     public static final ExecutorService KILLER_THREAD_POOL
-        = new ThreadPoolExecutor(10, Integer.MAX_VALUE, 2,
+        = new ThreadPoolExecutor(10, Integer.MAX_VALUE, 1,
             TimeUnit.SECONDS, new LinkedBlockingQueue<>(), NAMED_THREAD_FACTORY);
 
     private boolean isKilled(){

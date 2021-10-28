@@ -3,6 +3,7 @@ package com.anyview.exam.service.Impl;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.ExamplanEnum;
+import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ExamReInfo;
 import com.anyview.dto.ExamSocketMsg;
 import com.anyview.dto.ResultDto;
@@ -18,6 +19,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.xml.ws.handler.LogicalHandler;
+import java.io.IOException;
 import java.util.*;
 
 @Service
@@ -53,7 +56,7 @@ public class WebsocketServiceImpl implements WebsocketService {
     }
 
     @Override
-    public void dealwithMessage(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer) {
+    public void dealwithMessage(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer) throws IOException {
         ExamReInfo examReInfo = null;
         //判断账号是否已经在其他地方登陆
         String token = examSocketMsg.getToken();
@@ -61,8 +64,7 @@ public class WebsocketServiceImpl implements WebsocketService {
         if(user.isStudent() && !accessControlService.isCurrentUser(user, JwtUtil.getIssuedAt(JwtUtil.getBody(token)).getTime())){
                 log.warn("用户{}被强制登出，因该账号在其他地方登录",user.getName());
                 //当前旧token的用户已经再次登陆，此token失效
-                websocketServer.sendObjectMessgae(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.forcedToLogoutRes.getType()));
-                return;
+                websocketServer.getSession().close();
         }
         switch (Objects.requireNonNull(typeMap.get(examSocketMsg.getType()))) {
             //成功接收消息回复
@@ -109,9 +111,11 @@ public class WebsocketServiceImpl implements WebsocketService {
                 break;
             // 获取作业表
             case getOneSchemeReq:
+                Long startTime=System.currentTimeMillis();
                 examReInfo = JSONObject.parseObject(examSocketMsg.getContent().toString(), ExamReInfo.class);
                 Scheme scheme = schemeService.findAndCatalog(examReInfo.getVId(), websocketServer.getUserId(), examReInfo.getClassId());
                 websocketServer.sendObjectMessgae(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.getOneSchemeRes.getType(),scheme, examSocketMsg.getTimestamp()));
+                log.info("总共花了{}毫秒初始化一个学生的信息",System.currentTimeMillis()-startTime);
                 break;
             //切换题目
             case shangeExerciseReq:

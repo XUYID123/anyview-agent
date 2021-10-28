@@ -74,7 +74,7 @@ public class WebsocketServer {
     }
 
     @OnClose
-    public void onClose() throws IOException {
+    public void onClose() {
         log.info("角色id；{}，用户id：{}，websocket连接关闭：{}",roleId, userId, session);
         close();
     }
@@ -86,7 +86,7 @@ public class WebsocketServer {
     }
 
     @OnMessage
-    public void OnMessage(String message) {
+    public void OnMessage(String message) throws IOException {
         log.info("{} 发来消息：{}", session, message);
         websocketController.dealwithMessage(message, this);
 
@@ -122,9 +122,6 @@ public class WebsocketServer {
 
     /**
      * 推送给指定用户
-     * @param message
-     * @param roleId
-     * @param userId
      */
     public static void sendObjectMessgae(Object message, Long roleId, Long userId) {
         try {

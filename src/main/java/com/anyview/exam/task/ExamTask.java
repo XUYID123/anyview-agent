@@ -11,10 +11,10 @@ import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import java.time.LocalDateTime;
+
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -88,7 +88,7 @@ public class ExamTask {
                 List<Long> classIds = examPlanService.findClassIdsByEpId(examPlan.getEpId());
                 redisService.setExamPlan(examByEpId, classIds);
                 //推送消息到redis
-                examSocketMsg.setContent(Arrays.asList(new ExamPlan[]{examByEpId}));
+                examSocketMsg.setContent(Collections.singletonList(examByEpId));
                 examSocketMsg.setCurrentTime(new Date());
                 websocketController.sendExamMeaasgeToRedis(examSocketMsg);
                 sendFlag = false;

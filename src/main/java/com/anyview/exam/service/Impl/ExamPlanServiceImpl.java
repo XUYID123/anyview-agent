@@ -196,20 +196,18 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
     }
 
     public Boolean isConficted(Long EPID, Long examPlanStartTime, Long examPlanEndTime, Long[] classIds){
+        //留下测验id不同的，且开始时间不是空的，且时间有冲突的
         return examPlanDao.findByClassesAndKind(ExamplanEnum.ExamStatusEnum.end.getValue(), classIds)
-                .stream()
-                .filter(examPlan ->
+                .stream().anyMatch(examPlan ->
                         //留下测验id不同的，且开始时间不是空的，且时间有冲突的
-                        EPID.compareTo(examPlan.getEpId())!=0 && examPlan.getStartTime()!=null &&
+                        EPID.compareTo(examPlan.getEpId()) != 0 && examPlan.getStartTime() != null &&
 
-                        ((examPlanStartTime >= examPlan.getStartTime().getTime() &&
-                         examPlanStartTime <= examPlan.getStartTime().getTime()
-                                 + examPlan.getDuration()*60*1000) ||
-                        (examPlanEndTime >= examPlan.getStartTime().getTime() &&
-                                examPlanEndTime <= examPlan.getStartTime().getTime()
-                                 + examPlan.getDuration()*60*1000))
-                )
-                .count() > 0 ;
+                                ((examPlanStartTime >= examPlan.getStartTime().getTime() &&
+                                        examPlanStartTime <= examPlan.getStartTime().getTime()
+                                                + examPlan.getDuration() * 60 * 1000) ||
+                                        (examPlanEndTime >= examPlan.getStartTime().getTime() &&
+                                                examPlanEndTime <= examPlan.getStartTime().getTime()
+                                                        + examPlan.getDuration() * 60 * 1000)));
     }
 
     @Override

@@ -429,9 +429,7 @@ public class ExamPlanController {
     public ResultDto<?> isAllPassed(Long schemeId, Long classId, @RequestHeader("token") String token) {
         Long sId = JwtUtil.getCurrentUser(token).getId();
         List<CatalogInfo> catalogInfos = catalogService.getCatalogs(schemeId, sId, classId);
-        return ResultDto.buildSuccessData(catalogInfos.stream()
-                .filter(catalogInfo -> catalogInfo.getExerciseStatus()!=2)
-                .count()==0);
+        return ResultDto.buildSuccessData(catalogInfos.stream().noneMatch(catalogInfo -> catalogInfo.getExerciseStatus() != 2));
     }
 
 }

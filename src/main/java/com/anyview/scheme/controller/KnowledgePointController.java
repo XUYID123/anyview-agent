@@ -4,11 +4,14 @@ package com.anyview.scheme.controller;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
+import com.anyview.scheme.model.vo.SearchKnowledgePointVo;
 import com.anyview.scheme.service.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import javax.validation.constraints.NotNull;
 import java.util.*;
 
 /**
@@ -60,7 +63,7 @@ public class KnowledgePointController {
      */
     @RequestMapping("/search")
     public ResultDto<PageInfo<KnowledgePoint>> search(
-            AnyviewPageable pageable,
+            @NotNull(message = "请选择分页数据") AnyviewPageable pageable,
             String name,
             String number,
             String sectionId,
@@ -69,8 +72,9 @@ public class KnowledgePointController {
             String sectionName,
             String sortPropertyName,
             String sortRule,
-            Long id) {
+            Long  id) {
         HashMap<String,Object> map = new HashMap<>(9);
+
         map.put("name",name);
         map.put("systemCourseId",id);
         map.put("number", number);
@@ -131,14 +135,9 @@ public class KnowledgePointController {
      * @return string
      */
     @DeleteMapping("/deleteKnowledgePoint")
-    public ResultDto deleteKnowledgePoint(Long[] ids){
-
-        if (ids == null) {
-            return ResultDto.buildSimpleErrorMessage("请选择删除记录");
-        } else {
-            String msg = knowledgePointService.deletes(ids);
-            return ResultDto.buildSuccessMessage(msg);
-        }
+    public ResultDto deleteKnowledgePoint(@NotNull(message = "请选择删除记录") Long[] ids){
+        String msg = knowledgePointService.deletes(ids);
+        return ResultDto.buildSuccessMessage(msg);
     }
 
     /**

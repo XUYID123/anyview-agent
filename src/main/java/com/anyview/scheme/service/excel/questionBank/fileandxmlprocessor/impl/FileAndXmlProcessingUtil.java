@@ -6,7 +6,7 @@ import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.command
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.command.CommandForFiles;
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.command.EmptyCommand;
 import com.anyview.scheme.util.DateFormatTransformUtil;
-import com.anyview.scheme.util.ZipFileUtils;
+import com.anyview.scheme.util.ZipFileUtil;
 import lombok.SneakyThrows;
 import org.dom4j.*;
 
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import static com.anyview.scheme.util.ZipFileUtils.*;
+import static com.anyview.scheme.util.ZipFileUtil.*;
 
 /**
  * @author dada
@@ -294,7 +294,7 @@ public class FileAndXmlProcessingUtil {
 
     private boolean judgeIfIsExcludeFile(String filename) {
         for (String excludeFileName : excludeFileNames) {
-            if (ZipFileUtils.isTargetFile(filename,excludeFileName)) {
+            if (ZipFileUtil.isTargetFile(filename,excludeFileName)) {
                 return true;
             }
         }

@@ -2,15 +2,15 @@ package com.anyview.scheme.service.excel.knowledgepoint;
 
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.exception.ExcelAnalysisException;
+import com.anyview.dao.ChapterDao;
 import com.anyview.dao.KnowledgePointDao;
+import com.anyview.dao.SectionDao;
+import com.anyview.entity.Chapter;
 import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.Section;
+import com.anyview.scheme.service.excel.knowledgepoint.analysis.KnowledgePointAnalysisUtil;
 import com.anyview.scheme.service.excel.knowledgepoint.receiver.KnowledgePointReceiver;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.util.*;
-import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -20,57 +20,98 @@ import java.util.stream.Collectors;
  */
 public class KnowledgePointSheetAnalysis extends AbstractExcelAnalysisForSheet<KnowledgePoint, KnowledgePointReceiver> {
 
+    private ChapterDao chapterDao;
+    private SectionDao sectionDao;
     private KnowledgePointDao knowledgePointDao;
-    private RepeatAndNoValueErrorMessageUtil numberMessageUtil;
     private Map<String, Long> sectionNumberToId;
     private final Long systemCourseId;
+    /** 知识点分析工具 */
+    private KnowledgePointAnalysisUtil knowledgePointAnalysisUtil;
+    /** number与数据库重复的报错信息*/
+    private StringBuilder numberRepeatMessage = new StringBuilder();
+    /** sectionNumber无法找到的信息*/
+    private StringBuilder sectionNumberMessage = new StringBuilder();
 
-    public KnowledgePointSheetAnalysis(KnowledgePointDao knowledgePointDao, List<Section> sections, Long systemCourseId) {
+
+    public KnowledgePointSheetAnalysis(ChapterDao chapterDao,
+                                       SectionDao sectionDao,
+                                       KnowledgePointDao knowledgePointDao,
+                                       List<Section> sections,
+                                       Long systemCourseId) {
         super("knowledge_point", 2, KnowledgePointReceiver.class);
         this.systemCourseId = systemCourseId;
+        this.chapterDao = chapterDao;
+        this.sectionDao = sectionDao;
         this.knowledgePointDao = knowledgePointDao;
-        numberMessageUtil = new RepeatAndNoValueErrorMessageUtil("knowledge_point", "number", 2);
         sectionNumberToId = new HashMap<>();
         for (Section section : sections) {
             sectionNumberToId.put(section.getNumber(),section.getId());
         }
+        knowledgePointAnalysisUtil = new KnowledgePointAnalysisUtil();
     }
 
     @Override
     protected void doWhenInvoke(KnowledgePointReceiver knowledgePointReceiver, AnalysisContext context) {
         knowledgePointReceiver.setId(null);
         knowledgePointReceiver.setSectionId(sectionNumberToId.get(knowledgePointReceiver.getSectionNumber()));
+        //处理number中的空格
+        if (knowledgePointReceiver.getNumber() != null){
+            knowledgePointReceiver.setNumber(knowledgePointReceiver.getNumber().trim());
+        }
 
         Integer rowIndex = context.readRowHolder().getRowIndex() + 1;
 
-        //判断number属性是否为空，且不重复
-        numberMessageUtil.noNull(knowledgePointReceiver.getNumber().trim());
-        numberMessageUtil.noRepeat(knowledgePointReceiver.getNumber().trim());
-        numberMessageUtil.add(knowledgePointReceiver.getNumber().trim(), rowIndex);
+        //分析知识点的数据是否合法
+        knowledgePointAnalysisUtil.analysis(knowledgePointReceiver);
 
         //判断所属节是否合理且在数据中
-        if (knowledgePointReceiver.getSectionId() == null) {
-            String message = String.format("sheet[%s]第%d行知识点找不到所属节对应的[所属节]，请检查",
+        if (!"".equals(knowledgePointReceiver.getSectionNumber()) && knowledgePointReceiver.getSectionNumber() != null &&knowledgePointReceiver.getSectionId() == null) {
+            String message = String.format("sheet[%s]第%d行知识点找不到所属节对应的[所属节]\n",
                     sheetName,rowIndex);
-            throw new ExcelAnalysisException(message);
+            sectionNumberMessage.append(message);
         }
 
         //进行更新或插入
-        Map<String, Object> map = Collections.singletonMap("number", knowledgePointReceiver.getNumber());
-        List<KnowledgePoint> knowledgePoints = knowledgePointDao.findByPage(map);
-        if (!knowledgePoints.isEmpty()) {
-            KnowledgePoint oldKnowledgePoint = knowledgePoints.get(0);
-            if(oldKnowledgePoint.getSectionId().equals(knowledgePointReceiver.getSectionId())) {
-                knowledgePointReceiver.setId(oldKnowledgePoint.getId());
-                knowledgePointDao.update(knowledgePointReceiver);
+        if (knowledgePointReceiver.getNumber() != null) {
+            Map<String, Object> map = Collections.singletonMap("number", knowledgePointReceiver.getNumber());
+            List<KnowledgePoint> knowledgePoints = knowledgePointDao.findByPage(map);
+            if (!knowledgePoints.isEmpty()) {
+                //获取的oldKnowledgePoints对应的systemCourseId
+                KnowledgePoint oldKnowledgePoint = knowledgePoints.get(0);
+                Section section = sectionDao.findByParams(Collections.singletonMap("id", oldKnowledgePoint.getSectionId())).get(0);
+                Chapter chapter = chapterDao.findByParams(Collections.singletonMap("id", section.getChapterId())).get(0);
+                Long oldSystemCourseId = chapter.getSystemCourseId();
+                if(!oldSystemCourseId.equals(systemCourseId)) {
+                    String message = String.format("sheet[%s]第%d行知识点number与数据库中知识点[%s]number重复\n",
+                            sheetName, rowIndex, oldKnowledgePoint.getName());
+                    numberRepeatMessage.append(message);
+                }
+            }
+
+        }
+    }
+
+    @Override
+    protected void doAfterAllAnalysed(AnalysisContext context) {
+        //判断数据是否合法
+        if (!knowledgePointAnalysisUtil.isLegitimate() || !"".contentEquals(numberRepeatMessage) || !"".contentEquals(sectionNumberMessage)) {
+            throw new ExcelAnalysisException(knowledgePointAnalysisUtil.getMessage() + numberRepeatMessage + sectionNumberMessage);
+        }
+        for (KnowledgePoint knowledgePoint : data) {
+            //进行更新或插入
+            Map<String, Object> map = Collections.singletonMap("number", knowledgePoint.getNumber());
+            List<KnowledgePoint> knowledgePoints = knowledgePointDao.findByParams(map);
+            if (!knowledgePoints.isEmpty()) {
+                KnowledgePoint oldKnowledgePoint = knowledgePoints.get(0);
+                //判断是章
+                knowledgePoint.setId(oldKnowledgePoint.getId());
+                knowledgePointDao.update(knowledgePoint);
                 updateNum++;
+
+            } else {
+                knowledgePointDao.insert(knowledgePoint);
+                saveNum++;
             }
-            else{
-                throw new ExcelAnalysisException("第"+ rowIndex +"行知识点number与知识点["+ oldKnowledgePoint.getName()+ "]number重复");
-            }
-        } else {
-            knowledgePointDao.insert(knowledgePointReceiver);
-            saveNum++;
         }
     }
 

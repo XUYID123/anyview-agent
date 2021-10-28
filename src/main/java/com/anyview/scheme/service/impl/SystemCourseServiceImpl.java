@@ -96,12 +96,10 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 				ChapterSheetAnalysis analysisForChapter = new ChapterSheetAnalysis(chapterDao, systemCourse.getId());
                 analysisForChapter.read(excelReader);
                 //处理节数据，进行添加和更新操作
-				SectionSheetAnalysis analysisForSection = new SectionSheetAnalysis(sectionDao,
-				        analysisForChapter.getData(),systemCourse.getId());
+				SectionSheetAnalysis analysisForSection = new SectionSheetAnalysis(chapterDao,sectionDao,analysisForChapter.getData(),systemCourse.getId());
 				analysisForSection.read(excelReader);
                 //处理知识点数据，进行添加和更新操作
-				KnowledgePointSheetAnalysis analysisForKnowledgePoint = new KnowledgePointSheetAnalysis(knowledgePointDao,
-				        analysisForSection.getData(),systemCourse.getId());
+				KnowledgePointSheetAnalysis analysisForKnowledgePoint = new KnowledgePointSheetAnalysis(chapterDao,sectionDao,knowledgePointDao,analysisForSection.getData(),systemCourse.getId());
 				analysisForKnowledgePoint.read(excelReader);
 
                 //把所有excel中没有，而数据库中有的数据删除

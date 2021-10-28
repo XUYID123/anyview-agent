@@ -2,7 +2,7 @@ package com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl;
 
 import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
-import com.anyview.scheme.util.ZipFileUtils;
+import com.anyview.scheme.util.ZipFileUtil;
 import org.dom4j.DocumentException;
 
 import java.util.HashMap;
@@ -57,8 +57,8 @@ public class CFileAndXmlProcessor extends AbstractFileAndXmlProcessor{
 
         return zipEntries.stream().
                 filter(zipEntry ->
-                        ZipFileUtils.isFile(zipEntry)
-                                && ZipFileUtils.isTargetDepth(zipEntry,targetDepth)).
+                        ZipFileUtil.isFile(zipEntry)
+                                && ZipFileUtil.isTargetDepth(zipEntry,targetDepth)).
                 collect(Collectors.toList());
     }
 

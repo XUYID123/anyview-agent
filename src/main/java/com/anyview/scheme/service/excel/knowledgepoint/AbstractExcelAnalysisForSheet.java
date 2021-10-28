@@ -39,6 +39,9 @@ public abstract class AbstractExcelAnalysisForSheet<T, DTO extends T> {
 
     }
 
+    /**
+     * 读取完数据以后进行的操作
+     */
     protected void doAfterAllAnalysed(AnalysisContext context) {
 
     }
@@ -61,6 +64,7 @@ public abstract class AbstractExcelAnalysisForSheet<T, DTO extends T> {
         return EasyExcel.readSheet(sheetName).head(receiverClass).registerReadListener(new AnalysisEventListenerAdapter<DTO>() {
             @Override
             public void invoke(DTO dto, AnalysisContext context) {
+                //处理获取到的数据
                 doWhenInvoke(dto, context);
                 data.add(dto);
             }

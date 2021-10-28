@@ -5,7 +5,7 @@ import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import com.anyview.scheme.util.SchemeFileUtil;
-import com.anyview.scheme.util.ZipFileUtils;
+import com.anyview.scheme.util.ZipFileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -75,7 +75,7 @@ public class QuestionBankUtil {
         }
 
         //判断上传文件类型合理性
-        if (!ZipFileUtils.isType(Objects.requireNonNull(zip.getOriginalFilename()),ZIP_TYPE)) {
+        if (!ZipFileUtil.isType(Objects.requireNonNull(zip.getOriginalFilename()),ZIP_TYPE)) {
             throw new RuntimeException("上传的文件类型需为zip文件");
         }
     }
@@ -84,19 +84,12 @@ public class QuestionBankUtil {
      * 把zip文件装换成zipFile对象
      */
     private void transformMultipartFileToZipFile() throws IOException {
-        try {
-            String originalFile = zip.getOriginalFilename();
-            //获取无.zip的文件名称
-            String[] filename = Objects.requireNonNull(originalFile).split("\\.");
-            //这里有问题，文件名称会出现重复的情况，如果在同一时间出现两个人
-            tempFile = File.createTempFile("temp", SchemeFileUtil.getFileName(filename[1]));
-            zip.transferTo(tempFile);
-            zipFile = new ZipFile(Objects.requireNonNull(tempFile), Charset.forName("gbk"));
-        } catch (IOException e) {
-            //这里如果出现lo异常，先打印然后新整一个抛出
-            log.error("ERROR", e);
-            throw new IOException();
-        }
+        String originalFile = zip.getOriginalFilename();
+        //获取无.zip的文件名称
+        String[] filename = Objects.requireNonNull(originalFile).split("\\.");
+        tempFile = File.createTempFile("temp", SchemeFileUtil.getFileName(filename[1]));
+        zip.transferTo(tempFile);
+        zipFile = new ZipFile(Objects.requireNonNull(tempFile), Charset.forName("gbk"));
     }
 
     /**
@@ -197,7 +190,7 @@ public class QuestionBankUtil {
 
 
     private boolean isAttrExcel(ZipEntry zipEntry) {
-        return ZipFileUtils.isTargetFileByEntry(zipEntry,"Attr.xlsx") ||
-                ZipFileUtils.isTargetFileByEntry(zipEntry,"Attr.xls");
+        return ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr.xlsx") ||
+                ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr.xls");
     }
 }

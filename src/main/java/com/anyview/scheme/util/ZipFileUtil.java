@@ -20,7 +20,7 @@ import java.util.zip.ZipFile;
  * PY01TH03/__pycache__/Stds.cpython-38.pyc
  * PY01TH03/__pycache__/Tools.cpython-38.pyc
  */
-public class ZipFileUtils {
+public class ZipFileUtil {
 
     /**
      * 判断该entry是否为文件夹

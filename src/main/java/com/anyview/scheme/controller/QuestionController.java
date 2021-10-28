@@ -6,7 +6,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
-import com.anyview.scheme.dto.InsertAndUpdateQuestionInfo;
+import com.anyview.scheme.model.dto.*;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
@@ -37,6 +37,7 @@ public class QuestionController {
 
     @Autowired
     private QuestionBankService questionBankService;
+
     /**
      * 根据题目id获取题目信息
      * @param id

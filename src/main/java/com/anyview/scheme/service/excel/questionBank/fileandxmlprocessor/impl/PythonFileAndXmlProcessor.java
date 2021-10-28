@@ -2,7 +2,7 @@ package com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl;
 
 import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
-import com.anyview.scheme.util.ZipFileUtils;
+import com.anyview.scheme.util.ZipFileUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 
@@ -57,10 +57,10 @@ public class PythonFileAndXmlProcessor extends AbstractFileAndXmlProcessor {
         String allowFolderName = "__pycache__";
         return zipEntries.stream().
                 filter(zipEntry ->
-                        ZipFileUtils.isFile(zipEntry)
-                        && (ZipFileUtils.isTargetDepth(zipEntry,1)
-                            || (ZipFileUtils.isTargetFatherDirectoryName(zipEntry,allowFolderName)
-                                && ZipFileUtils.isTargetDepth(zipEntry,2)))).
+                        ZipFileUtil.isFile(zipEntry)
+                        && (ZipFileUtil.isTargetDepth(zipEntry,1)
+                            || (ZipFileUtil.isTargetFatherDirectoryName(zipEntry,allowFolderName)
+                                && ZipFileUtil.isTargetDepth(zipEntry,2)))).
                 collect(Collectors.toList());
     }
 

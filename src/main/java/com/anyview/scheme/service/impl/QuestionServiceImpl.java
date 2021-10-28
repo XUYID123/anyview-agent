@@ -17,7 +17,7 @@ import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.excel.question.GenerateQuestionsExcel;
 import com.anyview.scheme.service.excel.questionBank.ExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessorUtil;
-import com.anyview.scheme.util.ZipFileUtils;
+import com.anyview.scheme.util.ZipFileUtil;
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.Page;
@@ -139,8 +139,8 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		//判断文件是否为excel文件
 		String xlsExcel = "xls";
 		String xlsxExcel = "xlsx";
-		if (!ZipFileUtils.isType(Objects.requireNonNull(multipartFile.getOriginalFilename()),xlsExcel) &&
-				!ZipFileUtils.isType(Objects.requireNonNull(multipartFile.getOriginalFilename()),xlsxExcel)) {
+		if (!ZipFileUtil.isType(Objects.requireNonNull(multipartFile.getOriginalFilename()),xlsExcel) &&
+				!ZipFileUtil.isType(Objects.requireNonNull(multipartFile.getOriginalFilename()),xlsxExcel)) {
 			throw new RuntimeException("传入的文件不是excel文件,获取题目信息失败");
 		}
 		try {

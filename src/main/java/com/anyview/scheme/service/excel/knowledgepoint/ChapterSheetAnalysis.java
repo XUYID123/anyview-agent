@@ -4,12 +4,9 @@ import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.exception.ExcelAnalysisException;
 import com.anyview.dao.ChapterDao;
 import com.anyview.entity.Chapter;
+import com.anyview.scheme.service.excel.knowledgepoint.analysis.ChapterAnalysisUtil;
 import com.anyview.scheme.service.excel.knowledgepoint.receiver.ChapterReceiver;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.util.*;
-import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -20,14 +17,17 @@ import java.util.stream.Collectors;
 public class ChapterSheetAnalysis extends AbstractExcelAnalysisForSheet<Chapter, ChapterReceiver> {
 
     private ChapterDao chapterDao;
-    private RepeatAndNoValueErrorMessageUtil numberMessageUtil;
     private Long systemCourseId;
+    /** 检验工具集合 */
+    private ChapterAnalysisUtil chapterAnalysisUtil;
+    /** number重复信息 */
+    private StringBuilder numberRepeatMessage = new StringBuilder();
 
     public ChapterSheetAnalysis(ChapterDao chapterDao, Long systemCourseId) {
         super("chapter", 2, ChapterReceiver.class);
         this.systemCourseId = systemCourseId;
         this.chapterDao = chapterDao;
-        numberMessageUtil = new RepeatAndNoValueErrorMessageUtil("chapter","number", 2);
+        this.chapterAnalysisUtil = new ChapterAnalysisUtil();
     }
 
     @Override
@@ -35,29 +35,53 @@ public class ChapterSheetAnalysis extends AbstractExcelAnalysisForSheet<Chapter,
         //对传入chapter中的知识点集合进行赋值
         chapterReceiver.setSystemCourseId(systemCourseId);
         chapterReceiver.setId(null);
+        //处理number中的空格
+        if (chapterReceiver.getNumber() != null) {
+            chapterReceiver.setNumber(chapterReceiver.getNumber().trim());
+        }
         //这个当前数据排数
         Integer rowIndex = context.readRowHolder().getRowIndex() + 1;
 
-        //判断新数据chapterReceiver为空且不重复
-        numberMessageUtil.noNull(chapterReceiver.getNumber().trim());
-        numberMessageUtil.noRepeat(chapterReceiver.getNumber().trim());
-        numberMessageUtil.add(chapterReceiver.getNumber().trim(), rowIndex);
+        //校验chapterReceiver的参数是否合法
+        chapterAnalysisUtil.analysis(chapterReceiver);
 
-        //进行更新或插入
-        Map<String, Object> map = Collections.singletonMap("number", chapterReceiver.getNumber().trim());
-        List<Chapter> chapters = chapterDao.findByParams(map);
-        if (!chapters.isEmpty()) {
-            Chapter oldChapter = chapters.get(0);
-            if(oldChapter.getSystemCourseId().equals(chapterReceiver.getSystemCourseId())) {
+        //检验是否有number与数据库重复的请况
+        if (chapterReceiver.getNumber() != null){
+            Map<String, Object> map = Collections.singletonMap("number", chapterReceiver.getNumber());
+            List<Chapter> chapters = chapterDao.findByParams(map);
+            if (!chapters.isEmpty()) {
+                Chapter oldChapter = chapters.get(0);
+                //判断数据库中的章是否和传递过来的章是是属于同一个systemCourse，如果不是，则说明重复了
+                if(!oldChapter.getSystemCourseId().equals(chapterReceiver.getSystemCourseId())) {
+                    String message = String.format("sheet[%s]第%d行章number与数据库中章[%s]number重复\n",
+                            sheetName, rowIndex, oldChapter.getName());
+                    numberRepeatMessage.append(message);
+                }
+            }
+        }
+
+    }
+
+    @Override
+    protected void doAfterAllAnalysed(AnalysisContext context) {
+        //判断数据是否合法
+        if (!chapterAnalysisUtil.isLegitimate() || !"".contentEquals(numberRepeatMessage)) {
+            throw new ExcelAnalysisException(chapterAnalysisUtil.getMessage() + numberRepeatMessage);
+        }
+        for (Chapter chapterReceiver : data) {
+            //进行更新或插入
+            Map<String, Object> map = Collections.singletonMap("number", chapterReceiver.getNumber());
+            List<Chapter> chapters = chapterDao.findByParams(map);
+            if (!chapters.isEmpty()) {
+                Chapter oldChapter = chapters.get(0);
                 chapterReceiver.setId(oldChapter.getId());
                 chapterDao.update(chapterReceiver);
                 updateNum++;
-            } else{
-                throw new ExcelAnalysisException("第"+ rowIndex +"行章number与章["+ oldChapter.getName()+ "]number重复");
+
+            } else {
+                chapterDao.insert(chapterReceiver);
+                saveNum++;
             }
-        } else {
-            chapterDao.insert(chapterReceiver);
-            saveNum++;
         }
     }
 

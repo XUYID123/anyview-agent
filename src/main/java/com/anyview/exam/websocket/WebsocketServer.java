@@ -86,7 +86,7 @@ public class WebsocketServer {
     }
 
     @OnMessage
-    public void OnMessage(String message) {
+    public void OnMessage(String message) throws IOException {
         log.info("{} 发来消息：{}", session, message);
         websocketController.dealwithMessage(message, this);
 

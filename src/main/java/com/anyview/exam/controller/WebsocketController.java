@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
+import java.io.IOException;
 import java.util.*;
 
 
@@ -39,7 +40,7 @@ public class WebsocketController {
      * @param message
      * @param websocketServer
      */
-    public void dealwithMessage(String message, WebsocketServer websocketServer) {
+    public void dealwithMessage(String message, WebsocketServer websocketServer) throws IOException {
         log.info(message);
         ExamSocketMsg examSocketMsg = JSON.parseObject(message, ExamSocketMsg.class);
         websocketService.dealwithMessage(examSocketMsg,websocketServer);

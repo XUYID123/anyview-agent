@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.util.*;
 
 @Service
@@ -52,7 +53,7 @@ public class WebsocketServiceImpl implements WebsocketService {
     }
 
     @Override
-    public void dealwithMessage(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer) {
+    public void dealwithMessage(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer) throws IOException {
         ExamReInfo examReInfo = null;
         //判断账号是否已经在其他地方登陆
         String token = examSocketMsg.getToken();
@@ -61,7 +62,7 @@ public class WebsocketServiceImpl implements WebsocketService {
         if(user.isStudent() && !accessControlService.isCurrentUser(user, JwtUtil.getIssuedAt(JwtUtil.getBody(token)).getTime())){
                 log.warn("用户{}被强制登出，因该账号在其他地方登录",user.getName());
                 //当前旧token的用户已经再次登陆，此token失效
-                websocketServer.sendObjectMessgae(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.forcedToLogoutRes.getType()));
+                websocketServer.getSession().close();
                 return;
         }
         switch (Objects.requireNonNull(typeMap.get(examSocketMsg.getType()))) {

@@ -110,19 +110,26 @@ public class ExamWebSocketMessageHandler {
         //更改状态为进行中
         exercise.setExerciseStatus(1);
         exerciseService.update(exercise);
-        websocketServer.sendObjectMessgae(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.changeExerciseRes.getType(), "请求切换题目成功", examSocketMsg.getTimestamp()));
+        websocketServer.sendObjectMessgae(ExamSocketMsg.
+                getInstance(ExamplanEnum.ExamSocketMsgType.changeExerciseRes.getType(),
+                        "请求切换题目成功", examSocketMsg.getTimestamp()));
     }
 
     @ExamType(type = 208)
     public void submitExam(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer){
         ExamReInfo examReInfo = JSONObject.parseObject(examSocketMsg.getContent().toString(), ExamReInfo.class);
-        Exercise exercise = exerciseService.find(examReInfo.getNextExerciseId());
-        //更改状态为进行中
-        exercise.setExerciseStatus(1);
-        exerciseService.update(exercise);
-        websocketServer.sendObjectMessgae(ExamSocketMsg.
-                getInstance(ExamplanEnum.ExamSocketMsgType.changeExerciseRes.getType(),
-                        "请求切换题目成功", examSocketMsg.getTimestamp()));
+        //判断当前测验状态是否可交卷
+        ExamPlan examPlan = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId());
+        if(examPlan.isNoStartStatus() || examPlan.isPrepareStatus())
+            websocketServer.sendObjectMessgae(ExamSocketMsg.
+                    getInstance(ExamplanEnum.ExamSocketMsgType.submitFailRes.getType(), examSocketMsg.getTimestamp()));
+        //保存成绩表
+        if(scoreTableService.insert(new ScoreTable(websocketServer.getUserId(), examReInfo.getVId(), examReInfo.getClassId())) > 0) {
+            //将学生状态改为已交卷状态
+            studentService.updateLoginStatus(websocketServer.getUserId(), 2);
+            websocketServer.sendObjectMessgae(ExamSocketMsg.
+                    getInstance(ExamplanEnum.ExamSocketMsgType.submitSuccessRes.getType(), examSocketMsg.getTimestamp()));
+        }
     }
 
     @ExamType(type = 217)

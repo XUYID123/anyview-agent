@@ -123,7 +123,7 @@ public class WebsocketServer {
             session.close();
         }
 
-        if(examSocketMsg.getType() == ExamplanEnum.ExamSocketMsgType.receivedSuccessfully.getType())
+        if(examSocketMsg.getType().equals(ExamplanEnum.ExamSocketMsgType.receivedSuccessfully.getType()))
             return;
 
         Method method = methodMap.get(examSocketMsg.getType());

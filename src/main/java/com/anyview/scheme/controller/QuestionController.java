@@ -40,8 +40,6 @@ public class QuestionController {
 
     /**
      * 根据题目id获取题目信息
-     * @param id
-     * @return
      */
     @GetMapping("/get")
     public ResultDto<Question> getQuestionById(@RequestParam("id") Long id) {
@@ -65,7 +63,6 @@ public class QuestionController {
     /**
      * 添加或更新题目
      * @param info 接收题目
-     * @return
      */
     @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
     public ResultDto insertQuestion(@RequestBody InsertAndUpdateQuestionInfo info) {
@@ -86,7 +83,6 @@ public class QuestionController {
     /**
      * 删除题目
      * @param ids 题目id数组
-     * @return
      */
     @DeleteMapping(CommonOperation.OPERATE)
     public ResultDto deleteQuestions(@RequestParam("ids") List<Long> ids) {
@@ -118,9 +114,7 @@ public class QuestionController {
 
     /**
      * 从excel文件中获取题目对象
-     *
      * @param excel excel文件
-     * @return
      */
     @PostMapping("/getFromExcel")
     public ResultDto<Question> getQuestionFromExcel(@RequestParam("excel") MultipartFile excel) {
@@ -131,7 +125,6 @@ public class QuestionController {
      * 获取file对应的信息 名称 大小 以及对应的内容
      *todo:这里有问题，鄙人认为date数据不需要传递
      * @param language 编程语言
-     * @return
      */
     @PostMapping("/getFilesValue")
     public ResultDto<List<FileDto>> getFileValue(@RequestParam("language") Integer language,
@@ -142,8 +135,6 @@ public class QuestionController {
         if (files.size() == 0) {
             return ResultDto.buildSimpleErrorMessage("文件内容长度为空");
         }
-
-
         List<FileDto> fileDtos = new LinkedList<>();
         for (int i = 0; i < files.size(); i++) {
             fileDtos.add(questionService.getFileDtoFromFileAccordingToLanguage(
@@ -156,10 +147,6 @@ public class QuestionController {
 
     /**
      * 查询某张作业表的题目
-     *
-     * @param schemeId
-     * @param questionName
-     * @return
      */
     @GetMapping("/homework" + CommonOperation.LIST + "FromScheme")
     public ResultDto<?> listBySchemeId(
@@ -184,14 +171,6 @@ public class QuestionController {
 
     /**
      * 添加题目进去作业表时，题目列表查询
-     *
-     * @param pageNumber
-     * @param pageSize
-     * @param sortPropertyName
-     * @param sortRule
-     * @param questionBankName
-     * @param schemeName
-     * @return
      */
     @GetMapping("/homework" + CommonOperation.LIST)
     public ResultDto<PageInfo<Question>> list(

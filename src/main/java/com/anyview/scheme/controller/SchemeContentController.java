@@ -11,8 +11,6 @@ import com.anyview.scheme.service.UserFeignService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
-import javax.jws.Oneway;
 import java.util.Date;
 import java.util.List;
 
@@ -30,10 +28,6 @@ public class SchemeContentController {
 
     /**
      * 添加题目到作业表
-     * @param schemeId
-     * @param questionIds
-     * @param scores
-     * @return
      */
     @PostMapping(CommonOperation.OPERATE)
     public ResultDto<?> postInsert(
@@ -60,9 +54,6 @@ public class SchemeContentController {
 
     /**
      * 从作业表中删除题目
-     * @param schemeId
-     * @param questionIds
-     * @return
      */
     @DeleteMapping(CommonOperation.OPERATE)
     public ResultDto<?> delete(

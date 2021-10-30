@@ -29,7 +29,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
 import javax.annotation.PostConstruct;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -427,16 +426,15 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		questionAndKnowledgePointDao.deleteByPid(question.getId());
 
 		QuestionAndKnowledgePoint questionAndKnowledgePoint = new QuestionAndKnowledgePoint();
+
+		//判断知识点是否合理
+        knowledgePointIsExist(question);
 		//遍历知识点集合
 		List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
 		for (KnowledgePoint knowledgePoint : knowledgePointList) {
 			//根据知识点number获取知识点的id
-            Map<String, String> map = new HashMap<>(1);
-            map.put("number", knowledgePoint.getNumber());
+            Map<String, String> map = Collections.singletonMap("number", knowledgePoint.getNumber());
 			KnowledgePoint findKnowledge = knowledgePointDao.findByParams(map).get(0);
-			if (findKnowledge == null) {
-				throw new RuntimeException("找不到题目["+question.getName()+"]中名为["+ knowledgePoint.getName() +"]的知识点");
-			}
 			//设置中间表内容
 			questionAndKnowledgePoint.setKid(findKnowledge.getId());
 			questionAndKnowledgePoint.setWeight(knowledgePoint.getWeight());
@@ -445,4 +443,30 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 			questionAndKnowledgePointDao.insert(questionAndKnowledgePoint);
 		}
 	}
+
+    /**
+     * 用于判断知识点是否都是存在于数据库中，且名称对应
+     */
+	private void knowledgePointIsExist (Question question) {
+	    boolean flag = true;
+	    StringBuilder massage = new StringBuilder();
+        //判断知识点集合是否存在
+        List<KnowledgePoint> knowledgePoints = question.getKnowledgePointList();
+        //判断是否存在的知识点集合
+        for (KnowledgePoint knowledgePoint : knowledgePoints) {
+            List<KnowledgePoint> points = knowledgePointDao.findByParams(Collections.singletonMap("number", knowledgePoint.getNumber()));
+            if (points.size() <= 0) {
+                //知识点不存在则添加信息
+                massage.append("找不到题目[").
+                        append(question.getName()).
+                        append("]number为[").
+                        append(knowledgePoint.getNumber()).
+                        append("]的知识点\n");
+                flag = false;
+            }
+        }
+        if (!flag) {
+            throw new RuntimeException(massage.toString());
+        }
+    }
 }

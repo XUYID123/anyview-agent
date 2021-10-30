@@ -102,8 +102,6 @@ public class KnowledgePointController {
 
     /**
      * 删除知识点集合（并删除知识点集合内所有知识点）
-     * @param  systemCourseIds systemCourseIds
-     * @return  string
      */
     @DeleteMapping("/operate")
     public ResultDto delete(Long[] systemCourseIds){
@@ -131,8 +129,6 @@ public class KnowledgePointController {
 
     /**
      * 删除某些小知识点
-     * @param ids ids
-     * @return string
      */
     @DeleteMapping("/deleteKnowledgePoint")
     public ResultDto deleteKnowledgePoint(@NotNull(message = "请选择删除记录") Long[] ids){

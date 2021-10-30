@@ -3,6 +3,7 @@ package com.anyview.exam;
 import com.anyview.entity.ExamPlan;
 import com.anyview.exam.service.ExamPlanService;
 import com.anyview.exam.service.Impl.ExamPlanServiceImpl;
+import com.anyview.exam.websocket.WebsocketServer;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -32,5 +33,4 @@ class ExamApplicationTests {
 		redisTemplate.opsForHash().put("test","test1","redis");
 		System.out.println(Objects.equals(temp,redisTemplate.opsForHash().get("test","test1")));
 	}
-
 }

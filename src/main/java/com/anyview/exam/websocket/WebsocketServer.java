@@ -5,7 +5,10 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamSocketMsg;
 import com.anyview.dto.UserInfo;
+import com.anyview.exam.annotation.ExamType;
 import com.anyview.exam.controller.WebsocketController;
+import com.anyview.exam.handler.ExamWebSocketMessageHandler;
+import com.anyview.exam.service.AccessControlService;
 import com.anyview.utils.JwtUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -14,17 +17,20 @@ import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ReflectionUtils;
 
 import javax.websocket.*;
 import javax.websocket.server.PathParam;
 import javax.websocket.server.ServerEndpoint;
+import java.awt.image.LookupOp;
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * @Author CZM
+ * @Author CZM & cjf
  * @create 2020/11/1
  */
 @Slf4j
@@ -34,15 +40,13 @@ import java.util.concurrent.ConcurrentHashMap;
 public class WebsocketServer {
 
     private static WebsocketController websocketController;
+
     private final static ObjectMapper objectMapper = new ObjectMapper();
 
-    @Autowired
-    public void setWebsocketController(WebsocketController websocketController) {
-        WebsocketServer.websocketController = websocketController;
-    }
-
     private Long roleId;
+
     private Long userId;
+
     private Session session;
 
     /**
@@ -50,10 +54,29 @@ public class WebsocketServer {
      */
     private static Map<Long, Map<Long, Session>> userSessions = new ConcurrentHashMap<>();
 
+    private static Map<Integer, Method> methodMap = new HashMap<>();
+
+    public static ExamWebSocketMessageHandler examWebSocketMessageHandler;
+
+    public static AccessControlService accessControlService;
+
+    @Autowired
+    public void setWebsocketController(WebsocketController websocketController) {
+        WebsocketServer.websocketController = websocketController;
+    }
+
     static {
         userSessions.put(EnumConstants.authorityEnum.schoolManager.getValue(), new ConcurrentHashMap<>());
         userSessions.put(EnumConstants.authorityEnum.teacher.getValue(), new ConcurrentHashMap<>());
         userSessions.put(EnumConstants.authorityEnum.student.getValue(), new ConcurrentHashMap<>());
+
+        //初始化methodMap
+        Method[] methods = ReflectionUtils.getDeclaredMethods(ExamWebSocketMessageHandler.class);
+
+        for(Method method:methods){
+            if(method.getAnnotation(ExamType.class)!=null)
+                methodMap.put(method.getAnnotation(ExamType.class).type(),method);
+        }
     }
 
     @OnOpen
@@ -88,8 +111,29 @@ public class WebsocketServer {
     @OnMessage
     public void OnMessage(String message) throws IOException {
         log.info("{} 发来消息：{}", session, message);
-        websocketController.dealwithMessage(message, this);
+        //判断账号是否已经在其他地方登陆
+        ExamSocketMsg examSocketMsg = JSON.parseObject(message, ExamSocketMsg.class);
+        String token = examSocketMsg.getToken();
+        UserInfo user = JwtUtil.getCurrentUser(token);
+        if(user.isStudent() &&
+                !accessControlService
+                        .isCurrentUser(user, JwtUtil.getIssuedAt(JwtUtil.getBody(token)).getTime())){
+            log.warn("用户{}被强制登出，因该账号在其他地方登录",user.getName());
+            //当前旧token的用户已经再次登陆，此token失效
+            session.close();
+        }
 
+        if(examSocketMsg.getType() == ExamplanEnum.ExamSocketMsgType.receivedSuccessfully.getType())
+            return;
+
+        Method method = methodMap.get(examSocketMsg.getType());
+        if(method!=null){
+            ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
+            return;
+        }
+        //未定义消息，错误
+        this.sendObjectMessgae(ExamSocketMsg.
+                getInstance(ExamplanEnum.ExamSocketMsgType.unknownRequest.getType(), examSocketMsg.getTimestamp()));
     }
 
     private void close() {

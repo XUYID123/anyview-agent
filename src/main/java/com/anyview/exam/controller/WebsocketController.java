@@ -34,26 +34,8 @@ public class WebsocketController {
     @Autowired
     private ExamPlanService examPlanService;
 
-
-    @Autowired
-    private WebsocketService websocketService;
-
-    @Autowired
+      @Autowired
     private RedisPublisher redisPublisher;
-
-
-
-    /**
-     * 处理websocket消息
-     *
-     * @param message
-     * @param websocketServer
-     */
-    public void dealwithMessage(String message, WebsocketServer websocketServer) throws IOException {
-        log.info(message);
-        ExamSocketMsg examSocketMsg = JSON.parseObject(message, ExamSocketMsg.class);
-        websocketService.dealwithMessage(examSocketMsg,websocketServer);
-    }
 
     /**
      * 将测验转台消息推送到redis

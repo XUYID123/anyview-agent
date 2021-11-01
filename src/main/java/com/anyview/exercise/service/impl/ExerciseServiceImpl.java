@@ -4,6 +4,7 @@ import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.CommonService;
 import com.anyview.exercise.service.ExerciseService;
 import com.anyview.exercise.util.ExerciseHelper;
@@ -110,6 +111,9 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         // 作业表及内容，题目
         Scheme scheme = schemeDao.find(vid);
         List<SchemeContentTable> schemeContentTableList = schemeContentTableDao.findByVidClean(vid);
+        if (schemeContentTableList == null || schemeContentTableList.size() <= 0) {
+            throw new DataSimpleException("该作业表没有题目");
+        }
         // 根据章节分组
         Map<Integer, List<SchemeContentTable>> sctMapByChapter = commonService.sctListGroupByChapter(schemeContentTableList);
         // 多个班
@@ -252,6 +256,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 StuScore stuScore = new StuScore(sid, vid, classId, classEntity.getName(), stu.getUsername(), stu.getName(), stu.getSex(), scoreTable.getScore(),
                         scoreTable.getPaperScore(), scoreTable.getAttitudeScore(), scoreTable.getPassNum() + "/" + exerciseList.size(),
                         scoreTable.getTotalTime(), cmpRight, cmpError, runRight, runError, chapters, paperReadOnly, attitudeReadOnly);
+                stuScore.setPassNumInt(scoreTable.getPassNum());
+                stuScore.setAllNumInt(exerciseList.size());
                 stuScores.add(stuScore);
                 proportion = scoreTable.getProportion();
             }

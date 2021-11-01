@@ -9,6 +9,7 @@ import com.anyview.dto.SchemeDetailDto;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.VisualDto;
+import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.*;
 import com.anyview.exercise.util.*;
 import com.anyview.utils.JwtUtil;
@@ -569,6 +570,8 @@ public class ExerciseCorrectController {
                 chapters.add(key + "-" + count + "/" + sctList.size());
             }
             SchemeClassDto dto = new SchemeClassDto(cid,vid,classEntity.getName(),num,passNum+"/"+mapByPid.size(),chapters,passNum,mapByPid.size());
+            dto.setPassNumInt(passNum);
+            dto.setAllNumInt(mapByPid.size());
             dtos.add(dto);
         }
         if (dtos.size() > 0) {
@@ -669,7 +672,11 @@ public class ExerciseCorrectController {
         Collections.addAll(cids,unionCid);
         List<Exercise> exercises = exerciseService.findBySVC(sid, vid, cid);
         // 获取合班做题数据 13846ms
-        Map<Long, List<Exercise>> exerciseMapByPid = exerciseService.findByVidAndCids(vid, cids)
+        List<Exercise> exerciseList = exerciseService.findByVidAndCids(vid, cids);
+        if (exerciseList == null || exerciseList.size() <= 0) {
+            throw new DataSimpleException("该作业表该班级没有做题数据");
+        }
+        Map<Long, List<Exercise>> exerciseMapByPid = exerciseList
                 .stream()
                 // 通过pid分组为Map集合
                 .collect(Collectors.groupingBy(Exercise::getPid));

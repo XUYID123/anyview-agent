@@ -16,10 +16,6 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonIgnoreProperties({
-        "passNumInt",
-        "allNumInt"
-})
 public class StuScore {
     /* 学生ID */
     private Long sid;

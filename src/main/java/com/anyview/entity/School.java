@@ -1,5 +1,6 @@
 package com.anyview.entity;
 
+import com.anyview.entity.base.MultiRoleControllable;
 import com.anyview.entity.base.SingleRoleControllable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -19,7 +20,7 @@ import java.util.Date;
 @JsonIgnoreProperties(value = {
 		"enabled"
 })
-public class School extends SingleRoleControllable implements AnyviewEntity {
+public class School extends MultiRoleControllable implements AnyviewEntity {
 	/** 学校ID */
 	private Long id;
 

@@ -41,9 +41,17 @@
 	<select id="findByPage" parameterType="com.anyview.entity.School" resultMap="SchoolResult">
 		SELECT
 			school.*,
-		    systemSchool.school_code AS code
+		    systemSchool.school_code AS code,
+			IFNULL(t1.TName,m1.Name) AS Creator,
+			IFNULL(t2.TName,m2.Name) AS Updater
 		FROM universitytable AS school
 		INNER JOIN system_school AS systemSchool ON systemSchool.school_name = school.UnName
+		LEFT JOIN teachertable AS t1 ON school.CreatePersonRoleId = 0 AND t1.TID=school.CreatePersonId
+		LEFT JOIN managertable AS m1 ON (school.CreatePersonRoleId = 1 OR school.CreatePersonRoleId = -1) AND
+		m1.MID = school.CreatePersonId
+		LEFT JOIN teachertable AS t2 ON school.UpdatePersonRoleId = 0 AND t2.TID=school.UpdatePersonId
+		LEFT JOIN managertable AS m2 ON (school.UpdatePersonRoleId = 1 OR school.UpdatePersonRoleId = -1) AND
+		m2.MID = school.UpdatePersonId
 		WHERE school.Enabled = 1
 		<if test="name != null and name != ''">
 			AND school.UnName LIKE CONCAT('%',#{name},'%')
@@ -57,9 +65,9 @@
 	<!-- 插入管理学校数据 -->
 	<insert id="insert">
 		INSERT INTO universitytable
-		(UnName, Updater, UpdateTime, Creater, CreateTime)
+		(UnName, UpdateTime, CreateTime, CreatePersonRoleId, CreatePersonId, UpdatePersonRoleId, UpdatePersonId)
 		VALUES
-		(#{name}, #{updatedBy}, #{updatedDate}, #{createdBy}, #{createdDate})
+		(#{name}, #{updatedDate}, #{createdDate}, #{roleIdOfCreatedBy}, #{idOfCreatedBy}, #{roleIdOfUpdatedBy}, #{idOfUpdatedBy})
 		ON DUPLICATE KEY UPDATE Enabled = 1
 	</insert>
 

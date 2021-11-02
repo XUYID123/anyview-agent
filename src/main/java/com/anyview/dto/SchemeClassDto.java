@@ -15,10 +15,6 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIgnoreProperties({
-        "passNumInt",
-        "allNumInt"
-})
 public class SchemeClassDto implements Serializable {
 
 //    private static final long serialVersionUID = 8801879234825687445L;

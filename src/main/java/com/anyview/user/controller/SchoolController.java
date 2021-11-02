@@ -5,6 +5,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.School;
 import com.anyview.user.service.SchoolService;
 import com.anyview.user.service.SystemSchoolService;
+import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -55,7 +56,12 @@ public class SchoolController {
 		params.put("name", name);
 		params.put("code", code);
 
-		return ResultDto.buildSuccessData(schoolService.findByPage(pageNumber, pageSize, params));
+		//为了老师需要，学生登录页面查询学校时暂时将游客大学给过滤掉
+		PageInfo<School> pageInfo = schoolService.findByPage(pageNumber, pageSize, params);
+		if(pageNumber==null && pageSize==null)
+			pageInfo.getList().removeIf(school -> "游客大学".equals(school.getName()));
+
+		return ResultDto.buildSuccessData(pageInfo);
 	}
 
 	/**

@@ -171,7 +171,9 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                         stuScore.setScore(scoreTable.getScore());
                         stuScore.setPageScore(scoreTable.getPaperScore());
                         stuScore.setAttitudeScore(scoreTable.getAttitudeScore());
+                        stuScore.setPassNumInt(scoreTable.getPassNum());
                     }
+                    stuScore.setAllNumInt(schemeContentTableList.size());
                     stuScores.add(stuScore);
                     continue;
                 }

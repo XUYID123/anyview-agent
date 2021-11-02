@@ -499,6 +499,7 @@
         WHERE p.Enabled = 1
         AND sc.Enabled = 1
         AND s.VID = #{schemeId}
+        GROUP BY p.PID
     </select>
 
     <select id="findContentById" resultType="java.lang.String">

@@ -44,14 +44,16 @@
 			e.randomUpdateTime,
 			e.AccumTime,
 			p.PMemo
-		FROM
-			schemecontenttable sc,
-			exercisetable e,
-			problemtable p
+		FROM problemtable p
+		INNER JOIN 	schemecontenttable sc ON p.PID = sc.PID
+		INNER JOIN	exercisetable e ON e.PID = sc.PID
 		WHERE
-			sc.Enabled = 1	AND p.Enabled = 1 AND e.Enabled = 1
-		  	AND e.PID = sc.PID 	AND p.PID = sc.PID
-		  	AND e.SID = #{sid}	AND e.VID = #{vid} 	AND e.CID = #{cid} AND sc.vid = #{vid}
+			sc.Enabled = 1
+		    AND p.Enabled = 1
+		    AND e.Enabled = 1
+		  	AND e.SID = #{sid}
+		    AND e.VID = #{vid}
+		    AND e.CID = #{cid}
 		ORDER BY p.chapter, p.PName
 	</select>
 

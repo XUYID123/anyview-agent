@@ -126,7 +126,7 @@ public class ExamplanEnum {
 		getExamPlanReq(206, "获取考试安排请求"),
 		getOneSchemeReq(207, "获取作业表请求"),
 		submitExamReq(208, "提交答卷请求"),
-		shangeExerciseReq(213, "题目切换请求"),
+		changeExerciseReq(213, "题目切换请求"),
 		getHistoryExamReq(215, "获取历史考试请求"),
 		ifSubmitedReq(217, "是否已交卷请求"),
 

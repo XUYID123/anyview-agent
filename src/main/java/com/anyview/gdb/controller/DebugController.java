@@ -27,6 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author junfu
  * @description
  * @date 2021/9/8
+ * @Modified By: ShallCanyon
+ * @Modified at: 2021-11-4 16:08
  * */
 @Slf4j
 @RestController
@@ -44,7 +46,7 @@ public class DebugController {
 
     @Autowired
     private DebugService debugService;
-
+/*
     @Autowired
     private VisualRelationshipService visualRelationshipService;
 
@@ -54,6 +56,11 @@ public class DebugController {
     private List<VisualType> visualTypes;
 
     private List<VisualRelationship> visualRelationships;
+*/
+    @Autowired
+    private VisualService visualizationService;
+
+    private List<Visualization> visualizations;
 
     public static final Map<String,CodeServiceWithCache> SID_CODESERVICE_WITH_CACHE = new ConcurrentHashMap<>();
 
@@ -62,8 +69,9 @@ public class DebugController {
     @PostConstruct
     public void init(){
         //todo 需修改获取方式不该直接读入
-        visualTypes = visualTypeService.getAll();
-        visualRelationships = visualRelationshipService.getAll();
+        /*visualTypes = visualTypeService.getAll();
+        visualRelationships = visualRelationshipService.getAll();*/
+        visualizations = visualizationService.findByParams(new HashMap<String, Object>());
     }
 
     @PutMapping("/initDebug")
@@ -124,7 +132,7 @@ public class DebugController {
 
         debugService.getRandom(exercise);
 
-        Data data = getCodeServiceFromCache(sId).startDebug(debugFormat, visualTypes, visualRelationships, wp_list);
+        Data data = getCodeServiceFromCache(sId).startDebug(debugFormat, visualizations, wp_list);
         if (!debugFormat.getIsTeacher()) {
             if (data.isEnd()) {
                 debugService.setRandom(data, exercise);

@@ -2,13 +2,21 @@ package com.anyview.gdb.utils;
 
 import com.anyview.gdb.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.dto.dataProcessing.Data;
-import com.anyview.entity.VisualRelationship;
-import com.anyview.entity.VisualType;
+//import com.anyview.entity.VisualRelationship;
+//import com.anyview.entity.VisualType;
+import com.anyview.entity.Visualization;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.util.*;
 
+/**
+ * @author ?
+ * @description
+ * @created ?
+ * @Modified By ShallCanyon
+ * @Modified time 2021-11-4 16:17
+ */
 @Slf4j
 public class Gdb {
     private final String ID;
@@ -50,8 +58,9 @@ public class Gdb {
     private List<Integer> errorOrderList;
     private StringBuilder outputText = new StringBuilder();
     private Data data;
-    private List<VisualType> visualTypes;
-    private List<VisualRelationship> visualRelationships;
+    //private List<VisualType> visualTypes;
+    //private List<VisualRelationship> visualRelationships;
+    private List<Visualization> visualizations;
     private List<String> freedAddresses;
 
 
@@ -106,13 +115,15 @@ public class Gdb {
      * @return
      * @throws IOException
      */
-    public Data start(String bp, String dir, String status, List<VisualType> visualTypes,
-                      List<VisualRelationship> visualRelationships, List<String> watchPoints) throws IOException {
+    public Data start(String bp, String dir, String status,
+                      List<Visualization> visualizations, List<String> watchPoints) throws IOException {
         //初始化成员变量
-        this.visualTypes = visualTypes;
-        this.visualRelationships = visualRelationships;
+        //this.visualTypes = visualTypes;
+        //this.visualRelationships = visualRelationships;
+        this.visualizations = visualizations;
         freedAddresses = new ArrayList<>();
         breakPoints = new ArrayList<>();
+
         //前端传过来的断点是以，为分隔符的字符串，所以此处需要对断点进行切割
         String[] bps = bp.split(",");
         for (String b : bps) {
@@ -310,7 +321,7 @@ public class Gdb {
      * @throws IOException
      */
     public Data repeat(String bp, String dir, String status, long randomSeed, Map<String, String> errorOrderMap,
-                       List<VisualType> visualTypes, List<VisualRelationship> visualRelationships, List<String> watchPoints) throws IOException {
+                       List<Visualization> visualizations, List<String> watchPoints) throws IOException {
 
         //如果是重复运行，首先需要给gdb赋值随机值和错误数据
         this.randomSeed = randomSeed;
@@ -326,7 +337,7 @@ public class Gdb {
         //获取下一组错误数据的下标，以方便判断当前运行数据是不是错误运行数据
         getNextErrorOrder();
 
-        data = start(bp, dir, status, visualTypes, visualRelationships, watchPoints);
+        data = start(bp, dir, status, visualizations, watchPoints);
 
         return data;
     }
@@ -940,7 +951,7 @@ public class Gdb {
             System.out.println(freedAddresses);
 
             //解析局部遍历
-            analLocal.getLocal(visualTypes, visualRelationships);
+            analLocal.getLocal(visualizations);
 
             List<String> bts = getBackTrace(true);
             if (bts.get(bts.size() - 1).contains("execute")) bts = bts.subList(0, bts.size() - 1);

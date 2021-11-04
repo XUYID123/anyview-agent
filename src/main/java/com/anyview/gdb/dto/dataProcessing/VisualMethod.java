@@ -1,5 +1,8 @@
 package com.anyview.gdb.dto.dataProcessing;
 
+/**
+ *
+ */
 public class VisualMethod {
     private String ID;
 

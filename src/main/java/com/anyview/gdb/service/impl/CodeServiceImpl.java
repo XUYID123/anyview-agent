@@ -1,8 +1,9 @@
 package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
-import com.anyview.entity.VisualRelationship;
-import com.anyview.entity.VisualType;
+//import com.anyview.entity.VisualRelationship;
+//import com.anyview.entity.VisualType;
+import com.anyview.entity.Visualization;
 import com.anyview.gdb.controller.DebugController;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.AnalLocal;
@@ -35,6 +36,8 @@ import java.util.concurrent.atomic.AtomicReference;
  * @author jingshanccc
  * @description:
  * @create: 2019-03-19 15:38
+ * @Modified By: ShallCanyon
+ * @Modified time: 2021-11-4 16:08
  */
 //@Service
 @Slf4j
@@ -315,9 +318,9 @@ public class CodeServiceImpl implements CodeService {
                     //如果错误数据不为空，这里的errorOrder就是在CodeController中给codeservice赋值的
                     if (errorOrder != null && !errorOrder.isEmpty()) {
                         Map<String, String> errorOrderCopy = new HashMap<>(errorOrder);
-                        data.set(gdb.repeat("", path, "RepeatRun", randomSeed, errorOrderCopy, null, null, breakPoints));
+                        data.set(gdb.repeat("", path, "RepeatRun", randomSeed, errorOrderCopy, null, breakPoints));
                     } else {
-                        data.set(gdb.start("", path, "Run", null, null, breakPoints));
+                        data.set(gdb.start("", path, "Run", null, breakPoints));
                     }
 
                     //清除学生代码外的异常数据
@@ -403,7 +406,7 @@ public class CodeServiceImpl implements CodeService {
      * @return: Data
      */
     @Override
-    public Data startDebug(DebugFormat debugFormat, List<VisualType> visualTypes, List<VisualRelationship> visualRelationships, List<String> watchPoints) {
+    public Data startDebug(DebugFormat debugFormat, List<Visualization> visualizations, List<String> watchPoints) {
         log.info("eID为{}用户开始调用调试方法",debugFormat.getEID());
         AtomicReference<Data> data = new AtomicReference<>(new Data());
         String bp = debugFormat.getBp();
@@ -438,9 +441,9 @@ public class CodeServiceImpl implements CodeService {
                 try {
                     if (errorOrder != null && !errorOrder.isEmpty()) {
                         Map<String, String> errorOrderCopy = new HashMap<>(errorOrder);
-                        data.set(gdb.repeat(bp, path, "RepeatDebug", randomSeed, errorOrderCopy, visualTypes, visualRelationships, watchPoints));
+                        data.set(gdb.repeat(bp, path, "RepeatDebug", randomSeed, errorOrderCopy, visualizations, watchPoints));
                     } else
-                        data.set(gdb.start(bp, path, "Debug", visualTypes, visualRelationships, watchPoints));
+                        data.set(gdb.start(bp, path, "Debug", visualizations, watchPoints));
                     if (timer.isAlive())
                         timer.interrupt();
 

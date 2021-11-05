@@ -68,3 +68,4 @@ release-path:
       - /rsa
       - /exercise/reload
       - /student/updateOnlineTime
+      - /exercise/operate

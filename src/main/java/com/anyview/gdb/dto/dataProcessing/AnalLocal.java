@@ -169,9 +169,9 @@ public class AnalLocal {
                 visualization.setType(type);
 
                 //可视化变量名
-                String typeName = null;
+                List<String> typeName = null;
                 if(visualization.getTypeName()!=null)
-                    typeName = JSON.toJavaObject(JSON.parseArray(visualization.getTypeName()), String.class);
+                    typeName = JSON.toJavaObject(JSON.parseArray(visualization.getTypeName()), List.class);
                 visualVariate.setTypeName(typeName);
 
                 //可视化数据域
@@ -195,8 +195,8 @@ public class AnalLocal {
                 //备注
                 String comments = null;
                 if(visualization.getComment()!=null)
-                    typeName = JSON.toJavaObject(JSON.parseArray(visualization.getTypeName()), String.class);
-                visualVariate.setTypeName(typeName);
+                    comments = JSON.toJavaObject(JSON.parseObject(visualization.getComment()), String.class);
+                visualVariate.setComment(comments);
 
                 break;
             }
@@ -232,8 +232,13 @@ public class AnalLocal {
     private void storeSizeName(List<Visualization> visualizations) {
         for (Visualization visualization : visualizations) {
             if (visualization.getSizeName() != null) {
+                //String sizename = visualization.getSizeName();
+                //String sizename = "{\"elem\":\"lastIndex\"}";
+                //JSON json = JSON.parseObject(sizename);
+                //Map map = JSON.toJavaObject(json, Map.class);
                 sizeNameMap.put(visualization.getType(),
                         JSON.toJavaObject(JSON.parseObject(visualization.getSizeName()), Map.class));
+                //sizeNameMap.put(visualization.getType(), map);
             }
         }
     }

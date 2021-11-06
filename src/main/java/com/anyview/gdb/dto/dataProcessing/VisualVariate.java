@@ -14,7 +14,7 @@ public class VisualVariate {
     /** 变量类型 */
     private String type;
     /** 可视化变量名 */
-    private String typeName;
+    private List<String> typeName = new ArrayList<>();
     /** 可视化数据域 */
     private List<String> data = new ArrayList<>();
     /** 可视化指针域 */
@@ -33,11 +33,11 @@ public class VisualVariate {
         return type;
     }
 
-    public void setTypeName(String typeName) {
+    public void setTypeName(List<String> typeName) {
         this.typeName = typeName;
     }
 
-    public String getTypeName() {
+    public List<String>  getTypeName() {
         return typeName;
     }
 

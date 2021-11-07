@@ -1,13 +1,22 @@
 package com.anyview.gdb.dto.dataProcessing;
 
 import com.alibaba.fastjson.JSON;
-import com.anyview.entity.VisualRelationship;
-import com.anyview.entity.VisualType;
+//import com.anyview.entity.VisualRelationship;
+//import com.anyview.entity.VisualType;
+import com.anyview.entity.Visualization;
 import com.anyview.gdb.utils.GdbReader;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.util.*;
+
+/**
+ * @author ?
+ * @description
+ * @create ?
+ * @Modified By ShallCanyon
+ * @Modified time 2021-11-4 16:21
+ */
 
 @Slf4j
 public class AnalLocal {
@@ -21,9 +30,9 @@ public class AnalLocal {
     private Map<String,Variate> idList = new HashMap();
 
     private GdbReader gdbReader;
-
+    /** 可视化数据表中的所有数据域长度变量名，作为缓存进行快速查询 */
     private Map<String, Map<String, String>> sizeNameMap = new HashMap<>();
-
+    /** 用于保存被释放的内存地址 */
     private List<String> freedAddresses = new ArrayList<>();
 
 
@@ -107,9 +116,9 @@ public class AnalLocal {
      * 获取局部变量和参数
      * 并设置在data的variables中
      */
-    public void getLocal(List<VisualType> visualTypes, List<VisualRelationship> visualRelationships) throws IOException {
+    public void getLocal(List<Visualization> visualizations) throws IOException {
 
-        storeSizeName(visualRelationships);
+        storeSizeName(visualizations);
         //获取当前函数有哪些参数
         writer.write("info args\n");
         writer.flush();
@@ -130,12 +139,12 @@ public class AnalLocal {
             writer.write("ptype " + variate.getName() + "\n");
             writer.flush();
             String type = gdbReader.read(data).replace("type = ", "").trim();
-            if ((visualTypes != null && visualRelationships != null) && (type.contains("[") ||
+            if ((visualizations != null) && (type.contains("[") ||
                     type.contains("struct") || type.contains("union"))) {
                 type = variate.getType();
-                variable.setVisualization(getVisualization(type, visualTypes, visualRelationships));
+                variable.setVisualVariate(getVisualVariate(type, visualizations));
             } else
-                variable.setVisualization(null);
+                variable.setVisualVariate(null);
             variable.setVariate(variate);
             variables.add(variable);
         }
@@ -144,64 +153,67 @@ public class AnalLocal {
         data.setVariables(variables);//设置data
     }
 
-
-    private Visualization getVisualization(String type, List<VisualType> visualTypes, List<VisualRelationship> visualRelationships) {
+    /**
+     * 根据提供的type获取其可视化数据结构变量
+     * @param type 提供的type
+     * @param visualizations 可视化数据表
+     * @return type对应的可视化数据结构变量
+     */
+    private VisualVariate getVisualVariate(String type, List<Visualization> visualizations) {
         type = type.replace("&", "").trim();
-        Visualization visualization = new Visualization();
-        for (VisualRelationship visualRelationship : visualRelationships) {
-            if (type.equals(visualRelationship.getType())) {
-                visualization.setType(type);
+        //Visualization visualization = new Visualization();
+        VisualVariate visualVariate = new VisualVariate();
+        for (Visualization visualization : visualizations) {
+            if (type.equals(visualization.getType())) {
+                //变量类型
+                visualVariate.setType(type);
+
+                //可视化变量名
+                List<String> typeName = null;
+                if(visualization.getTypeName()!=null)
+                    typeName = JSON.toJavaObject(JSON.parseArray(visualization.getTypeName()), List.class);
+                visualVariate.setTypeName(typeName);
+
+                //可视化数据域
                 List<String> data = null;
-                if (visualRelationship.getData() != null)
-                    data = JSON.toJavaObject(JSON.parseArray(visualRelationship.getData()), List.class);
-                visualization.setData(data);
+                if (visualization.getData() != null)
+                    data = JSON.toJavaObject(JSON.parseArray(visualization.getData()), List.class);
+                visualVariate.setData(data);
 
+                //可视化指针域
                 List<String> pointers = null;
-                if (visualRelationship.getPointer() != null)
-                    pointers = JSON.toJavaObject(JSON.parseArray(visualRelationship.getPointer()), List.class);
-                visualization.setPointers(pointers);
+                if (visualization.getPointer() != null)
+                    pointers = JSON.toJavaObject(JSON.parseArray(visualization.getPointer()), List.class);
+                visualVariate.setPointers(pointers);
 
-                List<VisualMethod> methods = null;
-                if (visualRelationship.getMethod() != null)
-                    methods = getVisualMethod(visualRelationship.getMethod(), visualTypes);
-                visualization.setMethods(methods);
+                //数据域长度变量名
+                Map<String, String> sizeName = null;
+                if (visualization.getSizeName() != null)
+                    sizeName = JSON.toJavaObject(JSON.parseObject(visualization.getSizeName()), Map.class);
+                visualVariate.setSizeName(sizeName);
 
-                Map<String, String> dataLength = null;
-                if (visualRelationship.getSizeName() != null)
-                    dataLength = JSON.toJavaObject(JSON.parseObject(visualRelationship.getSizeName()), Map.class);
-                visualization.setDataLength(dataLength);
+                //备注
+                String comments = null;
+                if(visualization.getComment()!=null)
+                    //comments = JSON.toJavaObject(JSON.parseObject(visualization.getComment()), String.class);
+                    comments = visualization.getComment();
+                visualVariate.setComment(comments);
 
                 break;
             }
         }
-        return visualization;
+        return visualVariate;
     }
 
-
-    private List<VisualMethod> getVisualMethod(String methodStr, List<VisualType> visualTypes) {
-        List<String> methods = JSON.toJavaObject(JSON.parseArray(methodStr), List.class);
-        List<VisualMethod> visualMethods = new ArrayList<>();
-        for (String method : methods) {
-            VisualMethod visualMethod = new VisualMethod();
-            for (VisualType visualType : visualTypes) {
-                if (method.equals(visualType.getId())) {
-                    visualMethod.setID(method);
-                    visualMethod.setName(visualType.getName());
-                    visualMethod.setLayout(visualType.getLayout());
-                    visualMethods.add(visualMethod);
-                    break;
-                }
-            }
-        }
-        return visualMethods;
-    }
-
-
-    private void storeSizeName(List<VisualRelationship> visualRelationships) {
-        for (VisualRelationship visualRelationship : visualRelationships) {
-            if (visualRelationship.getSizeName() != null) {
-                sizeNameMap.put(visualRelationship.getType(),
-                        JSON.toJavaObject(JSON.parseObject(visualRelationship.getSizeName()), Map.class));
+    /**
+     * 保存可视化数据表中的所有数据域长度变量名到成员变量sizeNameMap中
+     * @param visualizations 可视化数据表
+     */
+    private void storeSizeName(List<Visualization> visualizations) {
+        for (Visualization visualization : visualizations) {
+            if (visualization.getSizeName() != null) {
+                sizeNameMap.put(visualization.getType(),
+                        JSON.toJavaObject(JSON.parseObject(visualization.getSizeName()), Map.class));
             }
         }
     }

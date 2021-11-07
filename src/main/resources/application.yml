@@ -4,7 +4,7 @@ server:
 # spring
 spring:
   application:
-    name: scheme-service
+    name: scheme-service-duyirun
   profiles:
     active: develop
   datasource:

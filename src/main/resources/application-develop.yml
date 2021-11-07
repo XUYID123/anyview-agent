@@ -13,6 +13,12 @@ spring:
         server-addr: 61.174.243.15:8848
         password: np123456*.*
 
+
+Ddruid:
+  mysql:
+    usePingMethod=false
+
+
 logging:
   file:
     max-history: 15

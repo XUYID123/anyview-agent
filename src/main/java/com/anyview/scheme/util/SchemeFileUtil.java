@@ -19,7 +19,6 @@ public class SchemeFileUtil {
 
 	private static final List<String> ATTR_EXCEL_LIST = Arrays.asList("Attr.xlsx", "Attr.xls");
 
-
 	/**
 	 * 是否为Attr.xls(x)
 	 * @param filename 文件名称

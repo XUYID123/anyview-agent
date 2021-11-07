@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.VisualizationDao">
+    <resultMap id="VisualMapper" type="com.anyview.entity.Visualization">
+        <result column="ID" property="id"></result>
+        <result column="language_id" property="languageId"></result>
+        <result column="type" property="type"></result>
+        <result column="data" property="data"></result>
+        <result column="pointer" property="pointer"></result>
+        <result column="size_name" property="sizeName"></result>
+        <result column="type_name" property="typeName"></result>
+        <result column="comment" property="comment"></result>
+    </resultMap>
+
+    <select id="find" parameterType="int" resultMap="VisualMapper">
+        select * from visual_table where ID=#{id}
+    </select>
+
+
+
+    <select id="findByParams" parameterType="map" resultMap="VisualMapper">
+        select * from visual_table where 1=1
+        <if test="id!=null">
+            and ID=#{id}
+        </if>
+        <if test="languageId!=null">
+            and language_id=#{languageId}
+        </if>
+        <if test="type!=null">
+            and type=#{type}
+        </if>
+        <if test="data!=null">
+            and data=#{data}
+        </if>
+        <if test="pointer!=null">
+            and pointer=#{pointer}
+        </if>
+        <if test="sizeName!=null">
+            and size_name=#{sizeName}
+        </if>
+        <if test="typeName!=null">
+            and type_name=#{typeName}
+        </if>
+        <if test="comment!=null">
+            and comment=#{comment}
+        </if>
+
+    </select>
+
+    <select id="findByPage" resultMap="VisualMapper" parameterType="map">
+        select * from visual_table where 1=1
+        <if test="languageId!=null">
+            and language_id=#{languageId}
+        </if>
+        <if test="type!=null">
+            and type like "%"#{type}"%"
+        </if>
+        order by type
+        <if test="method!=null">
+            ${method}
+        </if>
+        <if test="method==null">
+            ASC
+        </if>
+    </select>
+
+
+    <insert id="insert">
+        insert  into visual_table  values (null,#{visual.type},#{visual.data},#{visual.pointer},#{visual.languageId},#{visual.sizeName},#{visual.typeName},#{visual.comment});
+    </insert>
+
+    <update id="update">
+        update visual_table set type=#{visual.type},data=#{visual.data},pointer=#{visual.pointer},size_name=#{visual.sizeName},type_name=#{visual.typeName},comment=#{visual.comment} where ID=#{visual.id}
+    </update>
+
+
+    <delete id="delete" parameterType="int">
+        delete from visual_table where ID=#{id}
+    </delete>
+
+
+    <insert id="insertAll" parameterType="list">
+        insert into visual_table(ID,type,data,pointer,language_id,size_name,type_name,comment) values
+        <foreach collection="list" item="visual"  separator=",">
+            (
+            null,#{visual.type},#{visual.data},#{visual.pointer},#{visual.languageId},#{visual.sizeName},#{visual.typeName},#{visual.comment}
+            )
+        </foreach>
+    </insert>
+
+
+    <select id="getAll" resultMap="VisualMapper">
+        select  * from visual_gdb_table;
+    </select>
+
+
+    <insert id="insertToGDB">
+        insert  into visual_gdb_table  values (#{visual.id},#{visual.type},#{visual.data},#{visual.pointer},#{visual.languageId},#{visual.sizeName},#{visual.typeName},#{visual.comment});
+    </insert>
+
+
+    <update id="updateToGDB">
+        update visual_gdb_table set type=#{visual.type},data=#{visual.data},pointer=#{visual.pointer},size_name=#{visual.sizeName},type_name=#{visual.typeName},comment=#{visual.comment} where ID=#{visual.id}
+    </update>
+
+    <delete id="deleteToGDB" parameterType="int" >
+      delete from visual_gdb_table where ID=#{id}
+    </delete>
+
+
+
+</mapper>

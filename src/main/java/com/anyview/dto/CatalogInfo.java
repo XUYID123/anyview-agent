@@ -73,7 +73,7 @@ public class CatalogInfo implements AnyviewEntity {
         this.updateTime = updateTime;
     }
 
-    @Override
+     @Override
     public String toString() {
         return "CatalogInfo [vid=" + vid + ", pid=" + pid + ", chapName=" + chapName + ", pName=" + pName
                 + ", startTime=" + startTime + ", finishTime=" + finishTime + ", eid=" + eid + ", score=" + score

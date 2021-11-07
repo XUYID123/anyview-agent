@@ -248,4 +248,5 @@ public class ResultDto<T> implements Cloneable {
 			return resultDto;
 		}
 	}
+
 }

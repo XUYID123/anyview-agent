@@ -166,7 +166,7 @@ public class AnalLocal {
         for (Visualization visualization : visualizations) {
             if (type.equals(visualization.getType())) {
                 //变量类型
-                visualization.setType(type);
+                visualVariate.setType(type);
 
                 //可视化变量名
                 List<String> typeName = null;
@@ -195,7 +195,8 @@ public class AnalLocal {
                 //备注
                 String comments = null;
                 if(visualization.getComment()!=null)
-                    comments = JSON.toJavaObject(JSON.parseObject(visualization.getComment()), String.class);
+                    //comments = JSON.toJavaObject(JSON.parseObject(visualization.getComment()), String.class);
+                    comments = visualization.getComment();
                 visualVariate.setComment(comments);
 
                 break;
@@ -204,27 +205,6 @@ public class AnalLocal {
         return visualVariate;
     }
 
-    //TODO: remove it?
-    /*
-    private List<VisualMethod> getVisualMethod(String methodStr, List<VisualType> visualTypes) {
-        List<String> methods = JSON.toJavaObject(JSON.parseArray(methodStr), List.class);
-        List<VisualMethod> visualMethods = new ArrayList<>();
-        for (String method : methods) {
-            VisualMethod visualMethod = new VisualMethod();
-            for (VisualType visualType : visualTypes) {
-                if (method.equals(visualType.getId())) {
-                    visualMethod.setID(method);
-                    visualMethod.setName(visualType.getName());
-                    visualMethod.setLayout(visualType.getLayout());
-                    visualMethods.add(visualMethod);
-                    break;
-                }
-            }
-        }
-        return visualMethods;
-    }
-    */
-
     /**
      * 保存可视化数据表中的所有数据域长度变量名到成员变量sizeNameMap中
      * @param visualizations 可视化数据表
@@ -232,13 +212,8 @@ public class AnalLocal {
     private void storeSizeName(List<Visualization> visualizations) {
         for (Visualization visualization : visualizations) {
             if (visualization.getSizeName() != null) {
-                //String sizename = visualization.getSizeName();
-                //String sizename = "{\"elem\":\"lastIndex\"}";
-                //JSON json = JSON.parseObject(sizename);
-                //Map map = JSON.toJavaObject(json, Map.class);
                 sizeNameMap.put(visualization.getType(),
                         JSON.toJavaObject(JSON.parseObject(visualization.getSizeName()), Map.class));
-                //sizeNameMap.put(visualization.getType(), map);
             }
         }
     }

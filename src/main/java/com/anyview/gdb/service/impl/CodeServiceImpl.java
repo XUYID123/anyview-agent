@@ -414,8 +414,10 @@ public class CodeServiceImpl implements CodeService {
         String path = parentDir + ID + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         File exeFile = new File(path + "/Dx");
 
-        if (p_debug != null && p_debug.isAlive()) p_debug.destroy();
-        if (p_run != null && p_run.isAlive()) p_run.destroy();
+        if (p_debug != null && p_debug.isAlive())
+            p_debug.destroy();
+        if (p_run != null && p_run.isAlive())
+            p_run.destroy();
 
         if (exeFile.exists()) {
             Thread timer = new Thread(() -> {
@@ -441,7 +443,8 @@ public class CodeServiceImpl implements CodeService {
                 try {
                     if (errorOrder != null && !errorOrder.isEmpty()) {
                         Map<String, String> errorOrderCopy = new HashMap<>(errorOrder);
-                        data.set(gdb.repeat(bp, path, "RepeatDebug", randomSeed, errorOrderCopy, visualizations, watchPoints));
+                        data.set(gdb.repeat(bp, path, "RepeatDebug", randomSeed,
+                                errorOrderCopy, visualizations, watchPoints));
                     } else
                         data.set(gdb.start(bp, path, "Debug", visualizations, watchPoints));
                     if (timer.isAlive())

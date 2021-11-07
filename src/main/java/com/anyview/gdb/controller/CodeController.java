@@ -65,7 +65,8 @@ public class CodeController {
         this.codeService = new CodeServiceImpl(ID);
         //visualRelationships = visualRelationshipService.getAll();
         //visualTypes = visualTypeService.getAll();
-        visualizations = visualService.findByParams(new HashMap<String, Object>());
+        //visualizations = visualService.findByParams(new HashMap<String, Object>());
+        visualizations = visualService.getAll();
     }
 
     /**

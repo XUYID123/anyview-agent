@@ -118,8 +118,6 @@ public class Gdb {
     public Data start(String bp, String dir, String status,
                       List<Visualization> visualizations, List<String> watchPoints) throws IOException {
         //初始化成员变量
-        //this.visualTypes = visualTypes;
-        //this.visualRelationships = visualRelationships;
         this.visualizations = visualizations;
         freedAddresses = new ArrayList<>();
         breakPoints = new ArrayList<>();
@@ -954,7 +952,8 @@ public class Gdb {
             analLocal.getLocal(visualizations);
 
             List<String> bts = getBackTrace(true);
-            if (bts.get(bts.size() - 1).contains("execute")) bts = bts.subList(0, bts.size() - 1);
+            if (bts.get(bts.size() - 1).contains("execute"))
+                bts = bts.subList(0, bts.size() - 1);
             data.setBackTrace(bts);
             setWPValue();
         }
@@ -970,7 +969,9 @@ public class Gdb {
             data.setOrder(order + 1);
         if (!data.getException().equals("")) {
             outputText.append(data.getOutput()).append("<br>--------ERROR--------");
-            errorOrderMap.put(String.valueOf(order + 1), getErrorResult() + "<br>" + data.getException().replace("please check your code",""));
+            errorOrderMap.put(String.valueOf(order + 1),
+                    getErrorResult() + "<br>" +
+                            data.getException().replace("please check your code",""));
         }
 
 
@@ -984,7 +985,8 @@ public class Gdb {
             outputText.append(data.getOutput());
         }
 
-        if (data.isEnd()) quit();
+        if (data.isEnd())
+            quit();
     }
 
 

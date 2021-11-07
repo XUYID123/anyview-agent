@@ -58,7 +58,7 @@ public class DebugController {
     private List<VisualRelationship> visualRelationships;
 */
     @Autowired
-    private VisualService visualizationService;
+    private VisualService visualService;
 
     private List<Visualization> visualizations;
 
@@ -71,7 +71,8 @@ public class DebugController {
         //todo 需修改获取方式不该直接读入
         /*visualTypes = visualTypeService.getAll();
         visualRelationships = visualRelationshipService.getAll();*/
-        visualizations = visualizationService.findByParams(new HashMap<String, Object>());
+        //visualizations = visualizationService.findByParams(new HashMap<String, Object>());
+        visualizations = visualService.getAll();
     }
 
     @PutMapping("/initDebug")

@@ -113,7 +113,7 @@
         <if test="remark != null and remark != ''">
             PMemo = #{remark},
         </if>
-        <if test="isRecursion != null and isRecursion != ''">
+        <if test="isRecursion != null">
             IsRecursion = #{isRecursion},
         </if>
         <if test="bankId != null and bankId > 0">
@@ -327,6 +327,7 @@
                 ,p.Degree
                 ,p.Kind
                 ,p.PMemo
+                ,p.IsRecursion
                 ,p.subject
                 ,p.std_answer
                 ,p.stu_answer
@@ -433,6 +434,7 @@
             ,p.Degree
             ,p.Kind
             ,p.PMemo
+            ,p.IsRecursion
             ,p.subject
             ,p.std_answer
             ,p.stu_answer
@@ -481,6 +483,7 @@
             ,p.Degree
             ,p.Kind
             ,p.PMemo
+            ,p.IsRecursion
             ,p.subject
             ,p.std_answer
             ,p.stu_answer

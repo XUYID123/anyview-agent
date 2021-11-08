@@ -83,7 +83,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
 
 	@Override
 	public List<Scheme> findByCourseArrangeId(Long courseArrangeId) {
-		return schemeDao.findByCourseArrangeId(courseArrangeId);
+		return schemeDao.findSchemesOfHomeworkByCourseArrangeId(courseArrangeId);
 	}
 
 	@Override

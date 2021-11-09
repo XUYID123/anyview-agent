@@ -10,11 +10,10 @@
         <result property="name" column="PName" />
         <result property="chapter" column="chapter" />
         <result property="language" column="language"/>
-
-		<result property="publicLevel" column="public_level" />
-		<result property="difficulty" column="Degree" />
-		<result property="type" column="Kind" />
-		<result property="remark" column="PMemo" />
+        <result property="publicLevel" column="public_level" />
+        <result property="difficulty" column="Degree" />
+        <result property="type" column="Kind" />
+        <result property="remark" column="PMemo" />
         <result property="isRecursion" column="IsRecursion"/>
 
         <result property="subject" column="subject"/>
@@ -41,11 +40,11 @@
         <result property="schoolIdsString" column="specific_schoolIdsString"/>
         <result property="score" column="Score"/>
         <result property="numberAndNameOfKnowledgePoints" column="number_and_name_of_knowledgePoints"/>
-	</resultMap>
+    </resultMap>
 
     <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
     <sql id="base_column">
-        PID
+		PID
 		,PName
 		,chapter
 		,public_level
@@ -66,13 +65,13 @@
 		,UpdatePersonRoleId
 		,UpdateTime
 		,Enabled
-    </sql>
+	</sql>
 
     <sql id="base_value_column">
-        #{id}
+		#{id}
 		,#{name}
-        ,#{chapter}
-        ,#{publicLevel}
+		,#{chapter}
+		,#{publicLevel}
         ,#{language}
 		,#{difficulty}
 		,#{type}
@@ -88,9 +87,9 @@
 		,#{createdDate}
         ,#{updatePersonId}
         ,#{updatePersonRoleId}
-        ,#{updatedDate}
-        ,#{enabled}
-    </sql>
+		,#{updatedDate}
+		,#{enabled}
+	</sql>
 
     <sql id="set_column">
         <if test="name != null and name != ''">
@@ -189,6 +188,7 @@
                p.PMemo,
                p.LID,
                p.Enabled,
+               p.IsRecursion,
                p.subject,
                p.std_answer,
                p.stu_answer,
@@ -202,9 +202,9 @@
                GROUP_CONCAT(DISTINCT u.UnName SEPARATOR '；') AS specific_schools,
                GROUP_CONCAT(DISTINCT u.UnID SEPARATOR ',') AS specific_schoolIdsString
         FROM problemtable AS p
-                 LEFT JOIN problemlibtable pl on p.LID = pl.LID
-                 LEFT JOIN problem_university AS pu ON p.PID = pu.pid
-                 LEFT JOIN universitytable AS u ON pu.uid = u.UnID
+        LEFT JOIN problemlibtable pl on p.LID = pl.LID
+        LEFT JOIN problem_university AS pu ON p.PID = pu.pid
+        LEFT JOIN universitytable AS u ON pu.uid = u.UnID
         WHERE p.PID = #{id}
         GROUP BY p.PID
     </select>
@@ -212,26 +212,26 @@
     <!-- 取消PContent的查询 -->
     <select id="findByParams" resultMap="QuestionResultMap">
         SELECT
-            p.PID
-            ,p.PName
-            ,p.chapter
-            ,p.public_level
-            ,p.language
-            ,p.Degree
-            ,p.Kind
-            ,p.PMemo
-            ,p.IsRecursion
-            ,p.subject
-            ,p.std_answer
-            ,p.stu_answer
-            ,p.LID
-            ,p.UpdatePersonId
-            ,p.UpdatePersonRoleId
-            ,p.UpdateTime
-            ,p.CreatePersonId
-            ,p.CreatePersonRoleId
-            ,p.CreateTime
-            ,p.Enabled
+        p.PID
+        ,p.PName
+        ,p.chapter
+        ,p.public_level
+        ,p.language
+        ,p.Degree
+        ,p.Kind
+        ,p.PMemo
+        ,p.IsRecursion
+        ,p.subject
+        ,p.std_answer
+        ,p.stu_answer
+        ,p.LID
+        ,p.UpdatePersonId
+        ,p.UpdatePersonRoleId
+        ,p.UpdateTime
+        ,p.CreatePersonId
+        ,p.CreatePersonRoleId
+        ,p.CreateTime
+        ,p.Enabled
         FROM problemtable   AS p
         LEFT JOIN schemecontenttable s ON p.PID = s.PID
         <where>
@@ -502,8 +502,8 @@
         WHERE p.Enabled = 1
         AND sc.Enabled = 1
         AND s.VID = #{schemeId}
+        GROUP BY p.PID
     </select>
-
 
     <select id="findContentById" resultType="java.lang.String">
         SELECT PContent
@@ -512,16 +512,16 @@
     </select>
 
     <select id="findByWorkingTableVid" resultType="com.anyview.dto.WorktableQuestion">
-        select problemtable.PID,
-               problemtable.PName,
-               problemtable.PMemo,
-               schemecontenttable.Score,
-               problemtable.subject,
-               problemtable.Degree
-        FROM problemtable inner join schemecontenttable on problemtable.PID = schemecontenttable.PID
-        where schemecontenttable.VID = #{vId}
+		select problemtable.PID,
+		problemtable.PName,
+		problemtable.PMemo,
+		schemecontenttable.Score,
+        problemtable.subject,
+        problemtable.Degree
+		FROM problemtable inner join schemecontenttable on problemtable.PID = schemecontenttable.PID
+		where schemecontenttable.VID = #{vId}
         ORDER BY schemecontenttable.ID
-    </select>
+	</select>
     <select id="findByPageAnother" resultMap="QuestionResultMap">
         SELECT
         p.PID,
@@ -612,18 +612,16 @@
     </select>
 
     <select id="selectPContentById" parameterType="int" resultType="String">
-        select PContent from problemtable where PID=#{pid}
-    </select>
+		select PContent from problemtable where PID=#{pid}
+	</select>
 
     <select id="getById" parameterType="Long" resultMap="QuestionResultMap">
-        select * from problemtable where PID=#{id}
-    </select>
+		select * from problemtable where PID=#{id}
+	</select>
 
-
-    <select id="getPContent"  parameterType="Long" resultType="String">
-        select PContent from problemtable where PID=#{pid}
-    </select>
-
+    <select id="getPContent"  parameterType="Long" resultType="java.lang.String">
+		select PContent from problemtable where PID=#{pid}
+	</select>
 
     <select id="simpleFindByIds" parameterType="java.util.List" resultMap="QuestionResultMap">
         SELECT * FROM problemtable

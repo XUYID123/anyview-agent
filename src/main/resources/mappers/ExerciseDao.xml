@@ -137,9 +137,6 @@
 		<if test="manualAttitudeScore != null">
 			ManualAttitudeScore = #{manualAttitudeScore},
 		</if>
-		<if test="eid != null">
-			EID = #{eid}
-		</if>
 	</sql>
 
 	<sql id="order_column">
@@ -191,7 +188,11 @@
 	</sql>
 
 	<update id="update">
-		update exercisetable set <include refid="set_column"/> where EID = #{eid}
+		UPDATE exercisetable
+		<set>
+			<include refid="set_column"/>
+		</set>
+		WHERE EID = #{eid}
 	</update>
 
 	<select id="find" resultMap="exerciseResultMap">

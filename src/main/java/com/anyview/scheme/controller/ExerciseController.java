@@ -7,6 +7,7 @@ import com.anyview.entity.Exercise;
 import com.anyview.scheme.service.ExerciseService;
 import com.anyview.scheme.service.UserFeignService;
 import com.anyview.utils.JwtUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
  * @description:
  * @create: 2019-07-21 16:51
  */
+@Slf4j
 @RestController
 @RequestMapping("/exercise")
 public class ExerciseController {
@@ -35,6 +37,7 @@ public class ExerciseController {
             if (exercise == null) {
                 response = "试题不存在";
             } else {
+                log.info("更新学生【{}】题号为【{}】的做题时间为{}秒",currentUser.getId(),eid,accumTime);
                 exercise.setAccumTime(accumTime);
                 exerciseService.update(exercise);
                 response = "修改成功";

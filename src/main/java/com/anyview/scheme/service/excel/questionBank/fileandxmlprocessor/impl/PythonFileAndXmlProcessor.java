@@ -34,7 +34,7 @@ public class PythonFileAndXmlProcessor extends AbstractFileAndXmlProcessor {
                 .includeFileType(fileTypeToContentType)
                 .excludeFile("^Stds\\..+|Stds$.pyc","^Stu\\..+|Stu$.pyc","^Dx\\..+|Dx$.pyc"
                         ,"^Tools\\..+|Tools$.pyc")
-                .typeToRequiredFile("py","Stds.py","Dx.py")
+                .typeToRequiredFile("py","Stds.py","Dx.py", "Tools.py", "Stu.py")
                 .build();
     }
 

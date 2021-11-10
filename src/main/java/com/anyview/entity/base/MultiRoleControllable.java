@@ -45,9 +45,9 @@ public abstract class MultiRoleControllable extends SingleRoleControllable {
     }
 
     public void setCreatedUserData(UserInfo userInfo){
-        this.roleIdOfCreatedBy = userInfo.roleIdOfCreatedBy;
+        this.roleIdOfCreatedBy = userInfo.getRoleId();
         super.createdBy = userInfo.getName();
-        super.idOfCreatedBy = userInfo.getIdOfCreatedBy();
+        super.idOfCreatedBy = userInfo.getId();
         super.createdDate = new Date();
     }
 

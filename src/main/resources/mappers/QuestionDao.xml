@@ -5,45 +5,45 @@
 <!-- namespace必须指向Dao接口 -->
 <mapper namespace="com.anyview.dao.QuestionDao">
 
-	<resultMap id="QuestionResultMap" type="com.anyview.entity.Question">
-		<id property="id" column="PID" />
-		<result property="name" column="PName" />
-		<result property="chapter" column="chapter" />
+    <resultMap id="QuestionResultMap" type="com.anyview.entity.Question">
+        <id property="id" column="PID" />
+        <result property="name" column="PName" />
+        <result property="chapter" column="chapter" />
         <result property="language" column="language"/>
-		<result property="publicLevel" column="public_level" />
-		<result property="difficulty" column="Degree" />
-		<result property="type" column="Kind" />
-		<result property="remark" column="PMemo" />
+        <result property="publicLevel" column="public_level" />
+        <result property="difficulty" column="Degree" />
+        <result property="type" column="Kind" />
+        <result property="remark" column="PMemo" />
         <result property="isRecursion" column="IsRecursion"/>
 
-		<result property="subject" column="subject"/>
-		<result property="stdAnswer" column="std_answer"/>
-		<result property="stuAnswer" column="stu_answer"/>
+        <result property="subject" column="subject"/>
+        <result property="stdAnswer" column="std_answer"/>
+        <result property="stuAnswer" column="stu_answer"/>
 
-		<result property="bankId" column="LID" />
-		<result property="content" column="PContent" />
+        <result property="bankId" column="LID" />
+        <result property="content" column="PContent" />
         <result property="createdBy" column="CreatePerson"/>
-		<result property="createPersonId" column="UpdatePersonId"/>
-		<result property="createPersonRoleId" column="UpdatePersonRoleId"/>
-		<result property="createdDate" column="UpdateTime" />
+        <result property="idOfCreatedBy" column="CreatePersonId"/>
+        <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
+        <result property="createdDate" column="UpdateTime" />
 
         <result property="updatedBy" column="UpdatePerson"/>
-        <result property="updatePersonId" column="UpdatePersonId"/>
-        <result property="updatePersonRoleId" column="UpdatePersonRoleId"/>
+        <result property="idOfUpdatedBy" column="UpdatePersonId"/>
+        <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
         <result property="updatedDate" column="UpdateTime" />
-		<result property="enabled" column="Enabled" />
+        <result property="enabled" column="Enabled" />
 
-		<result property="questionBankName" column="LName"/>
-		<result property="schemeNames" column="schemeNames"/>
-		<result property="knowledgePointNames" column="knowledgePointNames"/>
+        <result property="questionBankName" column="LName"/>
+        <result property="schemeNames" column="schemeNames"/>
+        <result property="knowledgePointNames" column="knowledgePointNames"/>
         <result property="specificSchools" column="specific_schools"/>
         <result property="schoolIdsString" column="specific_schoolIdsString"/>
         <result property="score" column="Score"/>
         <result property="numberAndNameOfKnowledgePoints" column="number_and_name_of_knowledgePoints"/>
-	</resultMap>
+    </resultMap>
 
-	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
-	<sql id="base_column">
+    <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+    <sql id="base_column">
 		PID
 		,PName
 		,chapter
@@ -67,7 +67,7 @@
 		,Enabled
 	</sql>
 
-	<sql id="base_value_column">
+    <sql id="base_value_column">
 		#{id}
 		,#{name}
 		,#{chapter}
@@ -85,8 +85,8 @@
 		,#{createPersonId}
 		,#{createPersonRoleId}
 		,#{createdDate}
-        ,#{updatePersonId}
-        ,#{updatePersonRoleId}
+        ,#{idOfUpdatedBy}
+        ,#{roleIdOfUpdatedBy}
 		,#{updatedDate}
 		,#{enabled}
 	</sql>
@@ -122,11 +122,11 @@
         <if test="content != null and content != ''">
             PContent = #{content},
         </if>
-        <if test="updatePersonId != null and updatePersonId > 0">
-            UpdatePersonId = #{updatePersonId},
+        <if test="idOfUpdatedBy != null and idOfUpdatedBy > 0">
+            UpdatePersonId = #{idOfUpdatedBy},
         </if>
-        <if test="updatePersonRoleId != null">
-            UpdatePersonRoleId = #{updatePersonRoleId},
+        <if test="roleIdOfUpdatedBy != null">
+            UpdatePersonRoleId = #{roleIdOfUpdateBy},
         </if>
         <if test="updatedDate != null">
             UpdateTime = #{updatedDate},
@@ -161,9 +161,9 @@
     <delete id="delete">
         UPDATE problemtable
         SET
-            Enabled = 0,
+        Enabled = 0,
         <!--使该数据相对无效的同时，修改题目名称为"原名称(Pid)" 避免后续重名现象-->
-            PName = CONCAT(PName,'(',PID,')')
+        PName = CONCAT(PName,'(',PID,')')
         WHERE PID = #{id}
     </delete>
 
@@ -212,26 +212,26 @@
     <!-- 取消PContent的查询 -->
     <select id="findByParams" resultMap="QuestionResultMap">
         SELECT
-            p.PID
-            ,p.PName
-            ,p.chapter
-            ,p.public_level
-            ,p.language
-            ,p.Degree
-            ,p.Kind
-            ,p.PMemo
-            ,p.IsRecursion
-            ,p.subject
-            ,p.std_answer
-            ,p.stu_answer
-            ,p.LID
-            ,p.UpdatePersonId
-            ,p.UpdatePersonRoleId
-            ,p.UpdateTime
-            ,p.CreatePersonId
-            ,p.CreatePersonRoleId
-            ,p.CreateTime
-            ,p.Enabled
+        p.PID
+        ,p.PName
+        ,p.chapter
+        ,p.public_level
+        ,p.language
+        ,p.Degree
+        ,p.Kind
+        ,p.PMemo
+        ,p.IsRecursion
+        ,p.subject
+        ,p.std_answer
+        ,p.stu_answer
+        ,p.LID
+        ,p.UpdatePersonId
+        ,p.UpdatePersonRoleId
+        ,p.UpdateTime
+        ,p.CreatePersonId
+        ,p.CreatePersonRoleId
+        ,p.CreateTime
+        ,p.Enabled
         FROM problemtable   AS p
         LEFT JOIN schemecontenttable s ON p.PID = s.PID
         <where>
@@ -271,11 +271,11 @@
             <if test="createPersonRoleId != null">
                 AND p.CreatePersonRoleId = #{createPersonRoleId}
             </if>
-            <if test="updatePersonId != null">
-                AND p.UpdatePersonId = #{updatePersonId}
+            <if test="idOfUpdatedBy != null">
+                AND p.UpdatePersonId = #{idOfUpdatedBy}
             </if>
-            <if test="updatePersonRoleId != null">
-                AND p.UpdatePersonRoleId = #{updatePersonRoleId}
+            <if test="roleIOfUpdatedBy != null">
+                AND p.UpdatePersonRoleId = #{roleIdOfUpdatedBy}
             </if>
         </where>
     </select>
@@ -319,32 +319,32 @@
         <!-- idAreas为null时,是题目管理的 -->
         <if test="idAreas == null">
             SELECT
-                p.PID
-                ,p.PName
-                ,p.chapter
-                ,p.public_level
-                ,p.language
-                ,p.Degree
-                ,p.Kind
-                ,p.PMemo
-                ,p.IsRecursion
-                ,p.subject
-                ,p.std_answer
-                ,p.stu_answer
-                ,p.LID
-                <!-- ,PContent -->
-                ,p.CreateTime
-                ,p.CreatePersonId
-                ,p.CreatePersonRoleId
-                ,p.UpdateTime
-                ,p.UpdatePersonId
-                ,p.UpdatePersonRoleId
-                ,p.Enabled
-                ,GROUP_CONCAT(DISTINCT k.name SEPARATOR '；') AS knowledgePointNames
-                ,GROUP_CONCAT(DISTINCT u.UnName SEPARATOR '；') AS specific_schools
-                ,GROUP_CONCAT(DISTINCT u.UnID SEPARATOR ',') AS specific_schoolIdsString
-                ,IFNULL(m1.NAME, t1.TName) AS CreatePerson
-                ,IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+            p.PID
+            ,p.PName
+            ,p.chapter
+            ,p.public_level
+            ,p.language
+            ,p.Degree
+            ,p.Kind
+            ,p.PMemo
+            ,p.IsRecursion
+            ,p.subject
+            ,p.std_answer
+            ,p.stu_answer
+            ,p.LID
+            <!-- ,PContent -->
+            ,p.CreateTime
+            ,p.CreatePersonId
+            ,p.CreatePersonRoleId
+            ,p.UpdateTime
+            ,p.UpdatePersonId
+            ,p.UpdatePersonRoleId
+            ,p.Enabled
+            ,GROUP_CONCAT(DISTINCT k.name SEPARATOR '；') AS knowledgePointNames
+            ,GROUP_CONCAT(DISTINCT u.UnName SEPARATOR '；') AS specific_schools
+            ,GROUP_CONCAT(DISTINCT u.UnID SEPARATOR ',') AS specific_schoolIdsString
+            ,IFNULL(m1.NAME, t1.TName) AS CreatePerson
+            ,IFNULL(m2.NAME, t2.TName) AS UpdatePerson
             FROM problemtable AS p
             LEFT JOIN problem_knowledge_point   AS pk   ON pk.pid = p.PID
             LEFT JOIN knowledge_point           AS k    ON k.id = pk.kid
@@ -376,24 +376,24 @@
                         3.所在学校中部分公开的题目
                     -->
                     AND (
-                        <!--所有公开的题库-->
-                        p.public_level = 2
-                        <!--自己创建的题目-->
-                        OR (p.public_level = 0
-                            AND p.CreatePersonId = #{user.id}
-                            AND p.CreatePersonRoleId = #{user.roleId}
-                            )
-                        OR ((p.public_level = 1 OR p.public_level = 3)
-                            <if test="user.schoolId != null">
-                                AND u.UnID = #{user.schoolId}
-                            </if>
+                    <!--所有公开的题库-->
+                    p.public_level = 2
+                    <!--自己创建的题目-->
+                    OR (p.public_level = 0
+                    AND p.CreatePersonId = #{user.id}
+                    AND p.CreatePersonRoleId = #{user.roleId}
+                    )
+                    OR ((p.public_level = 1 OR p.public_level = 3)
+                    <if test="user.schoolId != null">
+                        AND u.UnID = #{user.schoolId}
+                    </if>
+                    )
+                    <!--管理员可以获取本学校中所有老师的题库 -->
+                    <if test="roleId == 1">
+                        OR(p.CreatePersonRoleId = 0
+                        AND u.UnID = #{user.schoolId}
                         )
-                        <!--管理员可以获取本学校中所有老师的题库 -->
-                        <if test="roleId == 1">
-                            OR(p.CreatePersonRoleId = 0
-                               AND u.UnID = #{user.schoolId}
-                              )
-                        </if>
+                    </if>
                     )
                 </if>
             </where>
@@ -402,13 +402,13 @@
         <!-- 作业表管理/schemeContentTable/add.ftl中用到 -->
         <if test="idAreas != null">
             SELECT
-                p.PID,
-                p.PName,
-                p.chapter,
-                p.Degree,
-                p.PMemo,
-                lib.LName,
-                GROUP_CONCAT(s.VName) AS schemeNames
+            p.PID,
+            p.PName,
+            p.chapter,
+            p.Degree,
+            p.PMemo,
+            lib.LName,
+            GROUP_CONCAT(s.VName) AS schemeNames
             FROM problemtable AS p
             INNER JOIN problemlibtable AS lib ON lib.LID = p.LID
             <!-- 如果使用inner join , 那么必然被某个作业表关联 -->
@@ -426,27 +426,27 @@
 
     <select id="findByBankId" resultMap="QuestionResultMap">
         SELECT
-            p.PID
-            ,p.PName
-            ,p.chapter
-            ,p.public_level
-            ,p.language
-            ,p.Degree
-            ,p.Kind
-            ,p.PMemo
-            ,p.IsRecursion
-            ,p.subject
-            ,p.std_answer
-            ,p.stu_answer
-            ,p.LID
-            <!-- ,PContent -->
-            ,p.CreateTime
-            ,p.CreatePersonId
-            ,p.CreatePersonRoleId
-            ,p.UpdateTime
-            ,p.UpdatePersonId
-            ,p.UpdatePersonRoleId
-            ,p.Enabled
+        p.PID
+        ,p.PName
+        ,p.chapter
+        ,p.public_level
+        ,p.language
+        ,p.Degree
+        ,p.Kind
+        ,p.PMemo
+        ,p.IsRecursion
+        ,p.subject
+        ,p.std_answer
+        ,p.stu_answer
+        ,p.LID
+        <!-- ,PContent -->
+        ,p.CreateTime
+        ,p.CreatePersonId
+        ,p.CreatePersonRoleId
+        ,p.UpdateTime
+        ,p.UpdatePersonId
+        ,p.UpdatePersonRoleId
+        ,p.Enabled
         FROM problemtable AS p
         WHERE p.Enabled = 1
         AND p.LID = #{bankId}
@@ -476,26 +476,26 @@
 
     <select id="findBySchemeId" resultMap="QuestionResultMap">
         SELECT
-            p.PID
-            ,p.PName
-            ,p.chapter
-            ,p.public_level
-            ,p.Degree
-            ,p.Kind
-            ,p.PMemo
-            ,p.IsRecursion
-            ,p.subject
-            ,p.std_answer
-            ,p.stu_answer
-            ,p.LID
-            <!-- ,PContent -->
-            ,p.CreateTime
-            ,p.CreatePersonId
-            ,p.CreatePersonRoleId
-            ,p.UpdateTime
-            ,p.UpdatePersonId
-            ,p.UpdatePersonRoleId
-            ,p.Enabled
+        p.PID
+        ,p.PName
+        ,p.chapter
+        ,p.public_level
+        ,p.Degree
+        ,p.Kind
+        ,p.PMemo
+        ,p.IsRecursion
+        ,p.subject
+        ,p.std_answer
+        ,p.stu_answer
+        ,p.LID
+        <!-- ,PContent -->
+        ,p.CreateTime
+        ,p.CreatePersonId
+        ,p.CreatePersonRoleId
+        ,p.UpdateTime
+        ,p.UpdatePersonId
+        ,p.UpdatePersonRoleId
+        ,p.Enabled
         FROM problemtable AS p
         INNER JOIN schemecontenttable AS sc ON sc.PID = p.PID
         INNER JOIN schemetable AS s ON s.VID = sc.VID
@@ -578,8 +578,8 @@
             )
         </if>
         GROUP BY p.PID
-    <!-- 排序设置,即使不在map中设置sortPropertyName和sortRule,也不会报错 -->
-    ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+        <!-- 排序设置,即使不在map中设置sortPropertyName和sortRule,也不会报错 -->
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
     <select id="findByVIDAndPname" resultMap="QuestionResultMap">
         SELECT
@@ -611,7 +611,7 @@
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
 
-    <select id="selectPContentById" parameterType="int" resultType="String">
+    <select id="selectPContentById" parameterType="int" resultType="java.lang.String">
 		select PContent from problemtable where PID=#{pid}
 	</select>
 

@@ -11,11 +11,13 @@
         <result property="schoolId" column="UnID"/>
         <result property="courseId" column="CourseID"/>
         <result property="publicLevel" column="public_level"/>
+        <result property="specificSchools" column="specific_schools"/>
+
         <result property="idOfCreatedBy" column="CreatePersonId"/>
         <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
-        <result property="specificSchools" column="specific_schools"/>
         <result property="createdBy" column="CreatePerson"/>
         <result property="createdDate" column="CreateTime"/>
+
         <result property="updatedBy" column="UpdatePerson"/>
         <result property="idOfUpdatedBy" column="UpdatePersonId"/>
         <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
@@ -49,11 +51,11 @@
 		,#{schoolId}
 		,#{courseId}
 		,#{publicLevel}
-		,#{createPersonId}
-		,#{createPersonRoleId}
+		,#{idOfCreatedBy}
+		,#{roleIdOfCreatedBy}
 		,#{createdDate}
-		,#{updatePersonId}
-		,#{updatePersonRoleId}
+		,#{idOfUpdatedBy}
+		,#{roleIdOfUpdatedBy}
 		,#{updatedDate}
 		,#{enabled}
 	</sql>
@@ -71,11 +73,11 @@
         <if test="publicLevel != null">
             public_level = #{publicLevel},
         </if>
-        <if test="updatePersonId != null and updatePersonId >0">
-            UpdatePersonId = #{updatePersonId},
+        <if test="idOfUpdatedBy != null and idOfUpdatedBy >0">
+            UpdatePersonId = #{idOfUpdatedBy},
         </if>
-        <if test="updatePersonRoleId != null ">
-            UpdatePersonRoleId = #{updatePersonRoleId},
+        <if test="roleIdOfUpdatedBy != null ">
+            UpdatePersonRoleId = #{roleIdOfUpdatedBy},
         </if>
         <if test="updatedDate != null">
             UpdateTime = #{updatedDate}
@@ -167,11 +169,11 @@
             <if test="publicLevel != null">
                 AND public_level = #{publicLevel}
             </if>
-            <if test="createPersonId != null and createPersonId >0">
-                AND CreatePersonId = #{createPersonId}
+            <if test="idOfCreatedBy != null and idOfCreatedBy >0">
+                AND CreatePersonId = #{idOfCreatedBy}
             </if>
-            <if test="createPersonRoleId != null ">
-                AND CreatePersonRoleId = #{createPersonRoleId}
+            <if test="roleIdOfCreatedBy != null ">
+                AND CreatePersonRoleId = #{roleIdOfCreatedBy}
             </if>
             <if test="createdBy != null">
                 AND CreatePerson = #{createdBy}

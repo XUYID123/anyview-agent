@@ -25,7 +25,7 @@
         <result property="createdBy" column="CreatePerson"/>
         <result property="idOfCreatedBy" column="CreatePersonId"/>
         <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
-        <result property="createdDate" column="UpdateTime" />
+        <result property="createdDate" column="CreateTime" />
 
         <result property="updatedBy" column="UpdatePerson"/>
         <result property="idOfUpdatedBy" column="UpdatePersonId"/>

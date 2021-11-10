@@ -79,8 +79,8 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
 
         if (userInfo.isSchoolManager()) {
             questionBankConsumer = questionBank -> {
-                boolean checkIfIsWritable = (questionBank.isTeacherBank() && questionBank.getSchoolId().equals(userInfo.getSchoolId()))
-                        || questionBank.getCreatePersonId().equals(userId);
+                boolean checkIfIsWritable = (questionBank.createPersonIsTeacher() && questionBank.getSchoolId().equals(userInfo.getSchoolId()))
+                        || questionBank.getIdOfCreatedBy().equals(userId);
 
                 questionBank.setIsWritable(checkIfIsWritable);
             };
@@ -88,7 +88,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
 
         if (userInfo.isTeacher()) {
             questionBankConsumer = questionBank -> {
-                if (questionBank.getCreatePersonId().equals(userId)) {
+                if (questionBank.getIdOfCreatedBy().equals(userId)) {
                     questionBank.setIsWritable(true);
                 } else {
                     questionBank.setIsWritable(false);
@@ -116,10 +116,8 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             //根据schoolIds的长度修改题库中公开程度
             questionBank.setPublicLevel(questionService.getRealPublicLevel(questionBank.getPublicLevel(),schoolIds));
             //设置题库中的基本信息
-            questionBank.setCreatedDate(new Date());
-            questionBank.setCreatePersonId(userInfo.getId());
-            questionBank.setCreatePersonRoleId(userInfo.getRoleId());
-            setQuestionBankBasicInfo(questionBank,userInfo);
+            questionBank.setCreatedUserData(userInfo);
+            questionBank.setUpdatedUserData(userInfo);
             //添加题库入数据库
             questionBankDao.insert(questionBank);
 
@@ -177,7 +175,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             //根据schoolIds的长度修改题库中公开程度
             questionBank.setPublicLevel(questionService.getRealPublicLevel(questionBank.getPublicLevel(),schoolIds));
             //设置题库中的一些基本信息
-            setQuestionBankBasicInfo(questionBank,userInfo);
+            questionBank.setUpdatedUserData(userInfo);
             //更新题库
             questionBankDao.update(questionBank);
             //先删除该所有原先有的关联信息 再根据公开程度判断修改中间表信息
@@ -250,18 +248,6 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
         }
         //找到了对应题库其对应的id与传入id不相同，则说明有冲突（更新冲突和添加冲突）
         return !findBank.getId().equals(bankId);
-    }
-
-    /**
-     * 设置题目基础内容 如可用属性为true 更新者和更新时间
-     * @param questionBank  题库对象
-     * @param userInfo 用户信息
-     */
-    private void setQuestionBankBasicInfo(QuestionBank questionBank, UserInfo userInfo) {
-        questionBank.setEnabled(true);
-        questionBank.setUpdatedDate(new Date());
-        questionBank.setUpdatePersonId(userInfo.getId());
-        questionBank.setUpdatePersonRoleId(userInfo.getRoleId());
     }
 
     /**

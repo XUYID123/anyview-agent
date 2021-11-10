@@ -82,8 +82,8 @@
 		,#{stuAnswer}
 		,#{bankId}
 		,#{content}
-		,#{createPersonId}
-		,#{createPersonRoleId}
+		,#{idOfCreatedBy}
+		,#{roleIdOfCreatedBy}
 		,#{createdDate}
         ,#{idOfUpdatedBy}
         ,#{roleIdOfUpdatedBy}
@@ -126,7 +126,7 @@
             UpdatePersonId = #{idOfUpdatedBy},
         </if>
         <if test="roleIdOfUpdatedBy != null">
-            UpdatePersonRoleId = #{roleIdOfUpdateBy},
+            UpdatePersonRoleId = #{roleIdOfUpdatedBy},
         </if>
         <if test="updatedDate != null">
             UpdateTime = #{updatedDate},
@@ -265,11 +265,11 @@
             <if test="type != null">
                 AND p.Kind = #{type}
             </if>
-            <if test="createPersonId != null">
-                AND p.CreatePersonId = #{createPersonId}
+            <if test="idOfCreatedBy != null">
+                AND p.CreatePersonId = #{idOfCreatedBy}
             </if>
-            <if test="createPersonRoleId != null">
-                AND p.CreatePersonRoleId = #{createPersonRoleId}
+            <if test="roleIdOfCreatedBy != null">
+                AND p.CreatePersonRoleId = #{roleIdOfCreatedBy}
             </if>
             <if test="idOfUpdatedBy != null">
                 AND p.UpdatePersonId = #{idOfUpdatedBy}

@@ -9,7 +9,10 @@ public class VisualTypeEnum {
     public  enum  languageEnum {
 
         C("C",1),
-        Python("Python",2);
+        CTwo("C++",2),
+        Python("Python",3),
+        Java("Java",4),
+        CThree("C#",5);
 
        private  String language;
        private  Integer vaule;

@@ -174,11 +174,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	public void saveQuestion(List<Long> schoolIds, UserInfo userInfo, List<FileDto> fileDtos, Question question) {
 		Long questionId = question.getId();
 		//无论更新还是添加都需要赋值的信息
-		Date date = new Date();
-		question.setUpdatedDate(date);
-		question.setUpdatePersonId(userInfo.getId());
-		question.setUpdatePersonRoleId(userInfo.getRoleId());
-		question.setEnabled(true);
+        question.setUpdatedUserData(userInfo);
 		question.setPublicLevel(getRealPublicLevel(question.getPublicLevel(),schoolIds));
 		//获取文件dto 生成xml字符串
 		FileAndXmlProcessor xmlMaker = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage());
@@ -202,9 +198,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		} else {
 		//添加题目时 题目id为null 若为部分公开则再添加关系
 			//只有添加时才需赋值的信息
-			question.setCreatedDate(date);
-			question.setCreatePersonId(userInfo.getId());
-			question.setCreatePersonRoleId(userInfo.getRoleId());
+			question.setCreatedUserData(userInfo);
 			questionDao.insert(question);
 
 			//若部分公开 则添加题目和大学的中间表关系
@@ -233,11 +227,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		//根据获取到的题目列表 双重循环判断更新条数
 		long updateNum = questions.stream().filter(question -> {
 			//无论更新还是添加都需要赋值的信息
-			Date date = new Date();
-			question.setUpdatedDate(date);
-			question.setUpdatePersonId(userInfo.getId());
-			question.setUpdatePersonRoleId(userInfo.getRoleId());
-			question.setEnabled(true);
+			question.setUpdatedUserData(userInfo);
 
 			//批量操作时，存在同名视为更新，反之视为添加
 			//找到同名的题目则不过滤计入更新数量 最终到更新题目到数据库中去
@@ -258,9 +248,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 				}
 			}
 			//只有添加时才需赋值的信息
-			question.setCreatedDate(date);
-			question.setCreatePersonId(userInfo.getId());
-			question.setCreatePersonRoleId(userInfo.getRoleId());
+			question.setCreatedUserData(userInfo);
 
 			//找不到同名的题目则过滤 并添加入数据库的列表中去
 			questionDao.insert(question);

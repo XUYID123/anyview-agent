@@ -1,9 +1,6 @@
 package util;
 
-import com.anyview.dto.User;
 import com.anyview.entity.*;
-
-import javax.xml.crypto.Data;
 import java.util.Date;
 
 /**
@@ -54,10 +51,6 @@ public class SimpleObjectFactory {
         question.setStuAnswer("学生答题模板");
         question.setCreatedDate(new Date());
         question.setUpdatedDate(new Date());
-        question.setCreatePersonId(1L);
-        question.setUpdatePersonId(1L);
-        question.setCreatePersonRoleId(1L);
-        question.setUpdatePersonRoleId(1L);
         question.setCreatedDate(new Date());
         question.setChapter(4);
         question.setIsRecursion(1);
@@ -77,10 +70,6 @@ public class SimpleObjectFactory {
         questionBank.setCreatedDate(new Date());
         questionBank.setUpdatedDate(new Date());
         questionBank.setPublicLevel(1);
-        questionBank.setCreatePersonId(1L);
-        questionBank.setCreatePersonRoleId(1L);
-        questionBank.setUpdatePersonId(1L);
-        questionBank.setUpdatePersonRoleId(1L);
         questionBank.setEnabled(true);
         return questionBank;
     }

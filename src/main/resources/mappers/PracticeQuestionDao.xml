@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace = "com.anyview.dao.PracticeQuestionDao">
+
+    <resultMap id="practiceQuestionMap" type = "com.anyview.entity.PracticeQuestion">
+        <id property="id" column="id"/>
+        <result property="difficulty" column="difficulty"/>
+        <result property="subject" column="subject"/>
+        <result property="chapterId" column="chapterId"/>
+        <result property="questionStem" column="question_stem"/>
+        <result property="options" column="options"/>
+        <result property="kind" column="kind"/>
+        <result property="practiceQuestionBankId" column="practice_question_lib_id"/>
+        <result property="publicLevel" column="public_level"/>
+        <result property="enabled" column="Enable"/>
+        <result property="createdDate" column="CreateTime"/>
+        <result property="idOfCreatedBy" column="CreatePersonId"/>
+        <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
+        <result property="updatedDate" column="UpdateTime"/>
+        <result property="idOfUpdatedBy" column="UpdatePersonId"/>
+        <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
+    </resultMap>
+
+    <sql id="base_column">
+        id,
+        difficulty,
+        subject,
+        chapter_id,
+        question_stem,
+        options,
+        kind,
+        public_level,
+        practice_question_lib_id,
+        Enabled,
+        CreateTime,
+        CreatePersonId,
+        CreatePersonRoleId,
+        UpdateTime,
+        UpdatePersonId,
+        UpdatePersonRoleId
+    </sql>
+
+    <sql id="base_value_column">
+        #{id},
+        #{difficulty},
+        #{subject},
+        #{chapterId},
+        #{questionStem},
+        #{options},
+        #{kind},
+        #{publicLevel},
+        #{practiceQuestionBankId},
+        #{enabled},
+        #{createdDate},
+        #{idOfCreatedBy},
+        #{roleIdOfCreatedBy},
+        #{updatedDate},
+        #{idOfUpdatedBy},
+        #{roleIdOfUpdatedBy}
+    </sql>
+
+    <select id="find" resultMap="practiceQuestionMap">
+        SELECT
+        <include refid="base_column"/>
+        FROM practice_question WHERE id = #{id}
+    </select>
+
+    <!--等值查询-->
+    <select id="findByParams" resultMap="practiceQuestionMap">
+        SELECT
+        <include refid="base_column"/>
+        FROM prectice_question
+        <where>
+            Enabled = 1
+            <if test="id != null and id != 0">
+                AND id = #{id}
+            </if>
+            <if test="difficulty != null">
+                AND difficulty = #{difficulty}
+            </if>
+            <if test="subject != null and subject != ''">
+                AND subject = #{subject}
+            </if>
+            <if test="chapterId != null and chapterId != 0">
+                AND chapterId = #{chapterId}
+            </if>
+            <if test="kind != null">
+                AND kind = #{kind}
+            </if>
+            <if test="publicLevel != null">
+                AND public_level = #{publicLevel}
+            </if>
+            <if test="practiceQuestionBankId != null and practiceQuestionBankId != 0">
+                AND practice_question_lib_id = #{practiceQuestiionBankId}
+            </if>
+            <if test="idOfCreatedBy != null">
+                AND CreatePersonId = #{idOfCreatedBy}
+            </if>
+        </where>
+    </select>
+
+    <!--findByPage搜索栏上的查询-->
+    <select id="findByPage" resultMap="practiceQuestionMap">
+        SELECT
+        <include refid="base_column"/>
+        FROM prectice_question
+        <where>
+            Enabled = 1
+            <if test="id != null and id != 0">
+                AND id = #{id}
+            </if>
+            <if test="difficulty != null">
+                AND difficulty = #{difficulty}
+            </if>
+            <if test="subject != null and subject != ''">
+                AND subject LIKE CONCAT('%', #{subject}, '%')
+            </if>
+            <if test="chapterId != null and chapterId != 0">
+                AND chapterId = #{chapterId}
+            </if>
+            <if test="kind != null">
+                AND kind = #{kind}
+            </if>
+            <if test="publicLevel != null">
+                AND public_level = #{publicLevel}
+            </if>
+            <if test="practiceQuestionBankId != null and practiceQuestionBankId != 0">
+                AND practice_question_lib_id = #{practiceQuestiionBankId}
+            </if>
+            <if test="idOfCreatedBy != null">
+                AND CreatePersonId = #{idOfCreatedBy}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert">
+        INSERT INTO practice_question
+        (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)
+    </insert>
+
+    <insert id="insertAll">
+        INSERT INTO practice_question
+        (<include refid="base_column"/>)VALUE
+        <foreach collection="list" item="item" separator = ",">
+            (item.id,
+            item.difficulty,
+            item.subject,
+            item.chapterId,
+            item.questionStem,
+            item.options,
+            item.kind,
+            item.publicLevel,
+            item.practiceQuestionBankId,
+            item.enabled,
+            item.createdDate,
+            item.idOfCreatedBy,
+            item.roleIdOfCreatedBy,
+            item.updatedDate,
+            item.idOfUpdatedBy,
+            item.roleIdOfUpdatedBy)
+        </foreach>
+    </insert>
+
+    <update id="update">
+        UPDATE practice_question
+        SET
+        <if test="difficulty != null">
+            difficulty = #{difficulty},
+        </if>
+        <if test="subject != null">
+            subject = #{subject},
+        </if>
+        <if test="chapterId != null">
+            chapter_id = #{chapterId},
+        </if>
+        <if test="questionStem != null">
+            question_stem = #{questionStem},
+        </if>
+        <if test="options != null">
+            options = #{options},
+        </if>
+        <if test="kind != null">
+            kind = #{kind},
+        </if>
+        <if tes="publicLevel != null">
+            public_level = #{publicLevel}
+        </if>
+        <if test="practiceQuestionBankId != null">
+            practice_question_lib_id = #{practiceQuestionBankId},
+        </if>
+        <if test="enabled != null">
+            Enabled = #{enabled},
+        </if>
+        <if test="updatedDate != null">
+            CreateTime = #{updatedDate},
+        </if>
+        <if test="idOfUpdatedBy != null">
+            UpdatePersonId = #{idOfUpdatedBy},
+        </if>
+        <if test="roleIdOfUpdatedBy != null">
+            UpdatePersonRoleId = #{roleIdOfUpdatedBy}
+        </if>
+        WHERE id = #{id}
+    </update>
+
+    <update id="delete">
+        UPDATE practice_question SET Enabled = 0 WHERE id = #{id}
+    </update>
+
+
+</mapper>

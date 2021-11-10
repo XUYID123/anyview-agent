@@ -1,0 +1,49 @@
+package com.anyview.entity;
+
+import com.anyview.entity.base.MultiRoleControllable;
+import com.anyview.entity.cotent.ContentPart;
+import com.anyview.entity.cotent.Option;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+/**
+ * 练习题
+ * @author fzw
+ * @date 2021-10-31 19:13
+ */
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class PracticeQuestion extends MultiRoleControllable {
+
+    private Long id;
+
+    /** 难度 */
+    private Integer difficulty;
+
+    /** 题库简介 */
+    private String subject;
+
+    /** 所属章id */
+    private Long chapterId;
+
+    /** 题干内容 */
+    private List<ContentPart> questionStem;
+
+    /** 选项json内容 */
+    private List<Option> options;
+
+    /** 题目类型 */
+    private String kind;
+
+    /** 练习题库id */
+    private Long practiceQuestionBankId;
+
+    /** 公开等级 */
+    private Integer publicLevel;
+
+}

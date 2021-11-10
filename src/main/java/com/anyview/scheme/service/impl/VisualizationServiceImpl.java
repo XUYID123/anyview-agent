@@ -38,7 +38,6 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
         int sign = 0;
         ExcelListener excelListener = null;
         HashMap<String, Object> map = null;
-        HashMap<String, Object> hashMap=null;
         try (InputStream inputStream = file.getInputStream()) {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             byte[] buffer = new byte[1024];
@@ -48,57 +47,60 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
             }
             baos.flush();
             excelListener = new ExcelListener();
-            excelService.getSheetNumber(new ByteArrayInputStream(baos.toByteArray()), excelListener);
-            sheetsNumber = excelListener.getNumber();
-            sign = sheetsNumber;
-            while (sign != 0) {
-                excelListener = new ExcelListener();
-                excelService.excelImport(new ByteArrayInputStream(baos.toByteArray()), excelListener, sign-1);
-                List<Visualization> datas = excelListener.getDatas();
-                sign--;
-                if(datas.size()==0){
-                    continue;
-                }
-                int languageId = datas.get(0).getLanguageId();
-                List<Visualization> list = datas.stream().filter(i -> languageId!=i.getLanguageId()).collect(Collectors.toList());
-                if (list.size()>0) {
-                    return ResultDto.buildImportantErrorMessage("当前文件同一个sheet中存在不同的语言！无法导入！");
-                }
-            }
-            sign = sheetsNumber;
-            while (sign != 0) {
-                excelListener = new ExcelListener();
-                excelService.excelImport(new ByteArrayInputStream(baos.toByteArray()), excelListener, sign-1);
-                sign--;
-                List<Visualization> datas = excelListener.getDatas();
-                if(datas.size()==0){
-                    continue;
-                }
-                int languageId = datas.get(0).getLanguageId();
-                map = new HashMap<>();
-                hashMap = new HashMap<>();
-                for (Visualization data : datas) {
-                    map.put("languageId", languageId);
-                    map.put("type",data.getType());
-                    hashMap.put("type",data.getType());
-                    List<Visualization> list=visualizationDao.findByParams(map);
-                    if(list.size()>0){
-                        data.setId(list.get(0).getId());
-                        visualizationDao.update(data);
-                        Visualization visualization = changeFormat(data);
-                        visualizationDao.updateToGDB(visualization);
-                    }else {
-                        visualizationDao.insert(data);
-                        List<Visualization> visualizations = visualizationDao.findByParams(hashMap);
-                        Visualization visualization = visualizations.get(0);
-                        data.setId(visualization.getId());
-                        Visualization visualizationTwo=changeFormat(data);
-                        visualizationDao.insertToGDB(visualizationTwo);
+            if(excelListener.getDatas().size()==0){
+                return  ResultDto.buildImportantErrorMessage("输入的文件内容不能为空!");
+            }else {
+                excelService.getSheetNumber(new ByteArrayInputStream(baos.toByteArray()), excelListener);
+                sheetsNumber = excelListener.getNumber();
+                sign = sheetsNumber;
+                while (sign != 0) {
+                    excelListener = new ExcelListener();
+                    excelService.excelImport(new ByteArrayInputStream(baos.toByteArray()), excelListener, sign-1);
+                    List<Visualization> datas = excelListener.getDatas();
+                    sign--;
+                    if(datas.size()==0){
+                        continue;
+                    }
+                    int languageId = datas.get(0).getLanguageId();
+                    List<Visualization> list = datas.stream().filter(i -> languageId!=i.getLanguageId()).collect(Collectors.toList());
+                    if (list.size()>0) {
+                        return ResultDto.buildImportantErrorMessage("当前文件同一个sheet中存在不同的语言！无法导入！");
                     }
                 }
+                sign = sheetsNumber;
+                while (sign != 0) {
+                    excelListener = new ExcelListener();
+                    excelService.excelImport(new ByteArrayInputStream(baos.toByteArray()), excelListener, sign-1);
+                    sign--;
+                    List<Visualization> datas = excelListener.getDatas();
+                    if(datas.size()==0){
+                        continue;
+                    }
+                    int languageId = datas.get(0).getLanguageId();
+                    map = new HashMap<>();
+                    for (Visualization data : datas) {
+                        map.put("languageId", languageId);
+                        map.put("type",data.getType());
+                        List<Visualization> list=visualizationDao.findByParams(map);
+                        if(list.size()>0){
+                            data.setId(list.get(0).getId());
+                            visualizationDao.update(data);
+                            Visualization visualization = changeFormat(data);
+                            visualizationDao.updateToGDB(visualization);
+                        }else {
+                            visualizationDao.insert(data);
+                            List<Visualization> visualizations = visualizationDao.findByParams(map);
+                            Visualization visualization = visualizations.get(0);
+                            data.setId(visualization.getId());
+                            Visualization visualizationTwo=changeFormat(data);
+                            visualizationDao.insertToGDB(visualizationTwo);
+                        }
+                    }
+                }
+                return ResultDto.buildSuccessMessage("导入成功!");
             }
-        }
-        return ResultDto.buildSuccessMessage("导入成功!");
+            }
+
     }
 
     @Override

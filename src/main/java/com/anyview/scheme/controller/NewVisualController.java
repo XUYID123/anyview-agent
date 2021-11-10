@@ -96,6 +96,13 @@ public class  NewVisualController {
         }
         HashMap<String, Object> map = new HashMap<>();
         map.put("type",type);
+        switch (language){
+            case "C":map.put("languageId",VisualTypeEnum.languageEnum.C.getVaule());
+            case "Java":map.put("languageId",VisualTypeEnum.languageEnum.Java.getLanguage());
+            case "Python":map.put("languageId",VisualTypeEnum.languageEnum.Python.getVaule());
+            case "C++" :map.put("languageId",VisualTypeEnum.languageEnum.CTwo.getVaule());
+            case "C#":map.put("languageId",VisualTypeEnum.languageEnum.CThree.getVaule());
+        }
         if(visualService.find(map)!=null){
             return  ResultDto.buildImportantErrorMessage("此变量类型已存在,无法添加！");
         }

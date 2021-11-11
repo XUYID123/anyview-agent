@@ -1,18 +1,19 @@
 package com.anyview.exercise.service.impl;
 
-import com.anyview.constants.EnumConstants;
+import com.anyview.dao.SchemeDao;
+import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.entity.Scheme;
+import com.anyview.exercise.service.ClassAndStudentService;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.CourseArrangeAndSchemeDao;
 import com.anyview.dao.CourseArrangeDao;
-import com.anyview.dao.CourseDao;
-import com.anyview.dao.SchemeDao;
 import com.anyview.entity.CourseArrange;
 import com.anyview.entity.CourseArrangeAndScheme;
-import com.anyview.entity.Scheme;
 import com.anyview.exercise.service.CourseArrangeAndSchemeService;
 import com.anyview.exercise.service.CourseArrangeService;
-import com.anyview.exercise.service.CourseService;
 import com.anyview.exercise.service.SchemeService;
+import com.anyview.exercise.util.PageUtil;
+import com.anyview.exercise.util.SortComparator;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,10 +30,19 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     private SchemeDao schemeDao;
 
     @Autowired
+    private ClassAndStudentService classAndStudentService;
+
+    @Autowired
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
 
     @Autowired
     private CourseArrangeService courseArrangeService;
+
+    @Autowired
+    private CourseArrangeAndSchemeDao courseArrangeAndSchemeDao;
+
+    @Autowired
+    private CourseArrangeDao courseArrangeDao;
 
     @Override
     @PostConstruct
@@ -57,6 +67,21 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         params.put("courseId", courseId);
         params.put("status",1);
         return schemeDao.findByParams(params);
+    }
+
+    @Override
+    public AnyviewPageInfo<Scheme> getListByStu(Long stuId, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        // TODO 还没有学期
+        List<Scheme> schemes = new LinkedList<>();
+        List<CourseArrangeAndScheme> courseArrangeAndSchemes = courseArrangeAndSchemeDao.findListByStuId(stuId);
+        for (CourseArrangeAndScheme cas : courseArrangeAndSchemes) {
+            CourseArrange ca = courseArrangeDao.find(cas.getCourseArrangeId());
+            if (ca.getTerm().compareTo(AnyviewSystemUtil.getThisTerm()) <= 0) {
+                schemes.add(schemeDao.find(cas.getSchemeId()));
+            }
+        }
+        schemes.sort(new SortComparator(Scheme.class, sortPropertyName, sortRule, "courseName"));
+        return PageUtil.toPage(schemes, pageNumber, pageSize);
     }
 
     @Override

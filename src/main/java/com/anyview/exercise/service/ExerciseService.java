@@ -1,8 +1,6 @@
 package com.anyview.exercise.service;
 
-import com.anyview.dto.AnyviewPageInfo;
-import com.anyview.dto.ExerciseDetail;
-import com.anyview.dto.ResultDto;
+import com.anyview.dto.*;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Teacher;
 import com.anyview.service.BaseService;
@@ -63,6 +61,18 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
     Map<String, Object> toCountExercises(List<Exercise> exercises);
 
     /**
+     * 题目平均数据。包括只统计已通过的，全部两类
+     * @param teacherId 教师id
+     * @param courseId 课程id
+     * @param schemeId 作业表id
+     * @param term 学期
+     * @param problemId 题目id
+     * @param classId 班级id
+     * @return 平均数据的map集
+     */
+    Map<String, Object> problemDataAvg(Long teacherId, Long courseId, Long schemeId, String term, Long problemId, Long classId);
+
+    /**
      * 获取题目题目详情
      * @param param
      * @param pageNumber
@@ -110,4 +120,64 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
      * @return
      */
     List<Exercise> getExListByCVP(Long cId, Long vId, Long pId);
+
+    /**
+     * 学生
+     * 获取作业表做题数据
+     * @param stuId
+     * @param classId
+     * @param schemeId
+     * @param search
+     * @param sortPropertyName
+     * @param sortRule
+     * @param pageNumber
+     * @param pageSize
+     * @return
+     */
+    AnyviewPageInfo<StuExerciseDetail> proExeListByStu(Long stuId, Long classId, Long schemeId, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
+
+    /**
+     * 指定班级、作业表下，指定题目的全班/通过的学生的平均统计
+     * 包括：平均编译正确/错误次数，平均运行正确/错误次数，平均做题时长
+     * @param classId
+     * @param schemeId
+     * @param proId 题目id
+     * @return 暂时用SchemeDetailDto返回
+     */
+    SchemeDetailDto proExerciseAvg(Long classId, Long schemeId, Long proId);
+
+    /**
+     * 指定课程安排和作业表下、获取指定学生的各题目情况
+     * @param schemeId 作业表id
+     * @param classId 班级id
+     * @param studentId 学id
+     * @param search 模糊查询：章节，题目编号，题目简介
+     * @param sortPropertyName 排序的关键字
+     * @param sortRule 排序的规则
+     * @param pageNumber 分页的页码
+     * @param pageSize 分页的大小
+     * @return 学生的题目情况
+     */
+    AnyviewPageInfo<StuExerciseDetail> problemDataListOfStudent(Long teacherId, String term, Long courseId, Long schemeId, Long classId, Long studentId, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
+
+    /**
+     * 学生图形
+     * TODO 可能需要拆成多个方法
+     * @param schemeId
+     * @param classId
+     * @param studentId
+     * @return
+     */
+    Map<String, Object> visualStuDetail(Long schemeId, Long classId, Long studentId);
+
+    /**
+     * 学生章节图形
+     * TODO 可能需要拆成多个方法
+     * @param schemeId
+     * @param classId
+     * @param studentId
+     * @param chapter
+     * @return
+     */
+    Map<String, Object> visualStuChapter(Long schemeId, Long classId, Long studentId, Integer chapter);
 }

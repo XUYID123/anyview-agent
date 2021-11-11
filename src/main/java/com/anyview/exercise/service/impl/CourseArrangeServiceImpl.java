@@ -84,5 +84,10 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
         return courseArrangeDao.findByParams(param);
     }
 
+    @Override
+    public Long findCidByStuCourseArrange(String term, Long courseId, Long schemeId, Long studentId) {
+        return courseArrangeDao.findCidByStuCourseArrange(term, courseId, schemeId, studentId);
+    }
+
 
 }

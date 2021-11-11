@@ -2,7 +2,9 @@ package com.anyview.exercise.interceptor;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ResultCodeEnum;
+import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -20,7 +22,7 @@ import java.util.Objects;
 public class UserInfoInterceptor implements HandlerInterceptor {
 
     /**
-     * 拦截没有token，或者非超管、校管、教师用户
+     * 拦截没有token
      * @param request
      * @param response
      * @param handler
@@ -30,17 +32,18 @@ public class UserInfoInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         log.info(request.getRequestURI());
         String token = request.getHeader("token");
-        boolean flag;
         // 考虑到可能存在无token的情况
-        if (Objects.isNull(token) || token.isEmpty()) {
-            flag = false;
-        } else {
-            Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
-            flag = EnumConstants.authorityEnum.superManager.getValue().equals(roleId) ||
-                    EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId) ||
-                    EnumConstants.authorityEnum.teacher.getValue().equals(roleId);
+        if (!Objects.isNull(token) && !token.isEmpty()) {
+            // 存入用户线程
+            UserInfo currentUser = JwtUtil.getCurrentUser(token);
+            log.info("roleId: {}; id: {}", currentUser.getRoleId(), currentUser.getId());
+            CurrentUserInfo.set(currentUser);
         }
-        return flag;
+        return true;
     }
 
+    @Override
+    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+        CurrentUserInfo.remove();
+    }
 }

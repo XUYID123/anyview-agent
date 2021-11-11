@@ -1,5 +1,6 @@
 package com.anyview.exercise.service;
 
+import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.entity.Scheme;
 import com.anyview.service.BaseService;
 
@@ -18,6 +19,18 @@ public interface SchemeService extends BaseService<Long, Scheme> {
      * @return
      */
     List<Scheme> getByCourseId(Long courseId);
+
+    /**
+     * 学生
+     * 获取作业表
+     * @param stuId 学生id
+     * @param sortPropertyName
+     * @param sortRule
+     * @param pageNumber
+     * @param pageSize
+     * @return
+     */
+    AnyviewPageInfo<Scheme> getListByStu(Long stuId, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
 
     /**
      * 教师

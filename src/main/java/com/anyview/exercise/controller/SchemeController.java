@@ -1,6 +1,7 @@
 package com.anyview.exercise.controller;
 
 import com.anyview.dto.AnyviewRole;
+import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.CourseArrangeAndScheme;
@@ -54,6 +55,24 @@ public class SchemeController {
     }
 
     /**
+     * 学生
+     * 获取作业表
+     * @param sortPropertyName
+     * @param sortRule
+     * @param pageNumber
+     * @param pageSize
+     * @return
+     */
+    @GetMapping("/stu/list")
+    public ResultDto<?> schemesListByStu(String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        UserInfo userInfo = CurrentUserInfo.get();
+        if (!AnyviewRole.as(userInfo.getRoleId()).isStudent()) {
+            throw new RuntimeException("不是学生");
+        }
+        return ResultDto.buildSuccessData(schemeService.getListByStu(userInfo.getId(), sortPropertyName, sortRule, pageNumber, pageSize));
+    }
+
+    /**
      * 教师
      * 获取指定学期、课程下相关的作业表
      * @param token
@@ -70,5 +89,4 @@ public class SchemeController {
         term = commonService.getTerm(term);
         return ResultDto.buildSuccessData(schemeService.findByTea(currentUser.getId(), courseId, term));
     }
-
 }

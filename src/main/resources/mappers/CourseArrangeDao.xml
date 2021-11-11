@@ -456,4 +456,25 @@
 		AND s.Status = 1
 		GROUP BY ca.Term
 	</select>
+
+    <select id="findCidByStuCourseArrange" resultType="java.lang.Long">
+		SELECT ca.CID
+		FROM course_arrange ca
+		INNER JOIN scheme_course_arrange sca ON ca.ID = sca.CTCID
+		INNER JOIN class_studenttable cs ON cs.CID = ca.CID
+		INNER JOIN classtable c ON ca.CID = c.CID
+		WHERE ca.Enabled = 1 AND c.Enabled = 1
+		<if test="term != null and term != ''">
+			AND ca.Term = #{term}
+		</if>
+		<if test="courseId != null">
+			AND ca.CourseID = #{courseId}
+		</if>
+		<if test="schemeId != null">
+			AND sca.VID = #{schemeId}
+		</if>
+		<if test="studentId != null">
+			AND cs.SID = #{studentId}
+		</if>
+	</select>
 </mapper>

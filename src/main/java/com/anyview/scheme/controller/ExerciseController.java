@@ -40,7 +40,7 @@ public class ExerciseController {
                 log.info("更新学生【{}】题号为【{}】的做题时间为{}秒",currentUser.getId(),eid,accumTime);
                 exercise.setAccumTime(accumTime);
                 exerciseService.update(exercise);
-                response = "修改成功";
+                response = "更新"+exercise.getEid()+"做题时间为"+accumTime+"秒";
             }
 
             return ResultDto.buildSuccessData(ResultCodeEnum.UpdateAccumTimeRes.getCode(), response);

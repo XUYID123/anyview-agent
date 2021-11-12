@@ -70,9 +70,6 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
             }
             baos.flush();
             excelListener = new ExcelListener();
-            if(excelListener.getDatas().size()==0){
-                return  ResultDto.buildImportantErrorMessage("输入的文件内容不能为空!");
-            }else {
                 excelService.getSheetNumber(new ByteArrayInputStream(baos.toByteArray()), excelListener);
                 sheetsNumber = excelListener.getNumber();
                 sign = sheetsNumber;
@@ -121,7 +118,6 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
                     }
                 }
                 return ResultDto.buildSuccessMessage("导入成功!");
-            }
             }
 
     }

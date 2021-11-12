@@ -11,7 +11,7 @@ import lombok.Data;
 @Data
 public abstract class Recoverable implements AnyviewEntity {
 
-	protected Boolean enabled;
+	protected Boolean enabled = true;
 
 	@JsonIgnore
 	public final Boolean getEnabled() {

@@ -17,9 +17,6 @@
 	</sql>
 
 	<sql id="set_column">
-		<if test="id != null and id != '' ">
-			id = #{id},
-		</if>
 		<if test="name != null and name != '' ">
 			name = #{name}
 		</if>
@@ -84,11 +81,6 @@
 		order by  <include refid="order_column"></include> <include refid="order_rule"></include>
 	</select>
 
-	<select id="check" resultType="int">
-		SELECT COUNT(*)
-		FROM system_course AS sc
-		INNER JOIN course_systemcourse AS relation ON relation.scid = sc.id
-		WHERE sc.id = #{id}
-	</select>
+
 
 </mapper>

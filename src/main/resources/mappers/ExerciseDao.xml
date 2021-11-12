@@ -48,6 +48,33 @@
 
 	</resultMap>
 
+	<!-- 带有题目的做题数据映射 -->
+	<resultMap id="proExerciseMap" type="com.anyview.dto.StuExerciseDetail">
+		<id property="eid" column="EID"/>
+		<result property="chapter" column="chapter"/>
+		<result property="questionId" column="PID"/>
+		<result property="questionName" column="PName"/>
+		<result property="memo" column="PMemo"/>
+		<result property="difficulty" column="Degree"/>
+		<result property="cmpRightCount" column="CmpRightCount"/>
+		<result property="cmpErrorCount" column="CmpErrorCount"/>
+		<result property="runRightCount" column="RunRightCount"/>
+		<result property="runErrCount" column="RunErrCount"/>
+		<result property="accumTime" column="AccumTime"/>
+		<result property="firstPastTime" column="FirstPastTime"/>
+		<result property="paperScore" column="pageScore"/>
+		<result property="attitudeScore" column="attitudeScore"/>
+		<!-- xxxReadOnly 和 ManualXxxScore 意义不同，只是赋值，需在服务层转化 -->
+		<result property="pagerReadOnly" column="ManualPaperScore"/>
+		<result property="attitudeReadOnly" column="ManualAttitudeScore"/>
+
+		<result property="pSubject" column="subject"/>
+		<result property="stdAnswer" column="std_answer"/>
+		<result property="eContent" column="EContent"/>
+		<result property="eComment" column="EComment"/>
+		<result property="errorOrder" column="errorOrder"/>
+	</resultMap>
+
 	<!-- 定义可重用的WHERE SQL公共代码段，可以包含在其他语句中 -->
 	<sql id="where_column">
 		<if test="eid != null and eid!=''">
@@ -110,7 +137,7 @@
 		<if test="comment != null and comment != ''">
 			EComment = #{comment},
 		</if>
-		<if test="accumTime != null">
+		<if test="accumTime != null and accumTime != ''">
 			AccumTime = #{accumTime},
 		</if>
 		<if test="score != null">
@@ -474,5 +501,71 @@
 			<if test="classId != null">
 				AND CID = #{classId}
 			</if>
+	</select>
+
+	<select id="findProExercises" resultMap="proExerciseMap">
+		select
+		p.PID,
+		p.chapter,
+		p.PName,
+		p.PMemo,
+		p.Degree,
+		e.EID,
+		e.CmpRightCount,
+		e.CmpErrorCount,
+		e.RunRightCount,
+		e.RunErrCount,
+		e.AccumTime,
+		e.FirstPastTime,
+		e.pageScore,
+		e.attitudeScore,
+		e.ManualPaperScore,
+		e.ManualAttitudeScore,
+		p.subject,
+		p.std_answer,
+		e.EContent,
+		e.EComment,
+		e.errorOrder
+		from exercisetable e
+		inner join problemtable p on e.PID = p.PID
+		where e.Enabled = 1
+		<include refid="where_column"/>
+		<if test="search != null and search != ''">
+			AND (
+			p.chapter LIKE CONCAT('%', #{search}, '%')
+			OR p.PName LIKE CONCAT('%', #{search}, '%')
+			OR p.PMemo LIKE CONCAT('%', #{search}, '%')
+			)
+		</if>
+	</select>
+
+    <select id="simpleFindList" resultType="com.anyview.entity.Exercise">
+		SELECT e.*
+		FROM course_arrange ca
+		INNER JOIN scheme_course_arrange sca ON ca.ID = sca.CTCID
+		INNER JOIN exercisetable e ON ca.CID = e.CID AND sca.VID = e.VID
+		where ca.Enabled = 1 and e.Enabled = 1
+		<if test="term != null and term != ''">
+			AND ca.Term = #{term}
+		</if>
+		<if test="teacherId != null">
+			AND ca.TID = #{teacherId}
+		</if>
+		<if test="courseId != null">
+			AND ca.CourseID = #{courseId}
+		</if>
+		<if test="studentId != null">
+			AND e.SID = #{studentId}
+		</if>
+		<if test="classId != null">
+			AND ca.CID = #{classId}
+		</if>
+		<if test="schemeId != null">
+			AND sca.VID = #{schemeId}
+		</if>
+		<if test="problemId != null">
+			AND e.PID = #{problemId}
+		</if>
+		GROUP BY e.EID
 	</select>
 </mapper> 

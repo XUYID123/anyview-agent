@@ -1,6 +1,7 @@
 package com.anyview.dao;
 
 import com.anyview.dto.SchemeDetailDto;
+import com.anyview.dto.StuExerciseDetail;
 import com.anyview.entity.Exercise;
 import org.apache.ibatis.annotations.Param;
 
@@ -39,6 +40,11 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 	 * 班级id
 	 */
 	String PARAM_CID = "cid";
+
+	/**
+	 * 模糊查询
+	 */
+	String PARAM_SEARCH = "search";
 
 	List<Exercise> simpleFindByVPC(Map<String,Object> map);
 
@@ -114,4 +120,24 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 	 * @return
 	 */
 	int countPassBySchemeIdAndClassId(@Param("schemeId") Long schemeId, @Param("classId") Long classId);
+
+	/**
+	 * 获取带有题目信息的做题数据
+	 * @param param 可选：sid, cid, vid, pid, eid, search(题目章节、编号、简介)
+	 * @return
+	 */
+	List<StuExerciseDetail> findProExercises(Map<String, Object> param);
+
+	/**
+	 * 只获取Exercise相关字段
+	 * @param teacherId
+	 * @param term
+	 * @param courseId
+	 * @param schemeId
+	 * @param problemId
+	 * @param classId
+	 * @param studentId
+	 * @return
+	 */
+	List<Exercise> simpleFindList(@Param("teacherId") Long teacherId, @Param("term") String term, @Param("courseId") Long courseId, @Param("schemeId") Long schemeId, @Param("problemId") Long problemId, @Param("classId") Long classId, @Param("studentId") Long studentId);
 }

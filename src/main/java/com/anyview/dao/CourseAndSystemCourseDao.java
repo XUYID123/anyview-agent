@@ -6,6 +6,9 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
+/**
+ * @author nbzw
+ */
 public interface CourseAndSystemCourseDao extends BaseDao<Long, CourseAndSystemCourse> {
 
 	/**
@@ -26,4 +29,11 @@ public interface CourseAndSystemCourseDao extends BaseDao<Long, CourseAndSystemC
 	 * @return
 	 */
 	List<Long> findScIdsByCourseId(Long courseId);
+
+    /**
+     * 获取知识点集合被课程引用的次数
+     * @param systemCourseId systemCourseId;
+     * @return 引用这些知识点集合的课程数
+     */
+    int numOfCitedForCourse(Long systemCourseId);
 }

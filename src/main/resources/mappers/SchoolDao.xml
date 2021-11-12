@@ -40,10 +40,10 @@
 	<!-- 查询管理学校表 -->
 	<select id="findByPage" parameterType="com.anyview.entity.School" resultMap="SchoolResult">
 		SELECT
-		school.*,
-		systemSchool.school_code AS code,
-		IFNULL(t1.TName,m1.Name) AS Creator,
-		IFNULL(t2.TName,m2.Name) AS Updater
+			school.*,
+		    systemSchool.school_code AS code,
+			IFNULL(t1.TName,m1.Name) AS Creator,
+			IFNULL(t2.TName,m2.Name) AS Updater
 		FROM universitytable AS school
 		INNER JOIN system_school AS systemSchool ON systemSchool.school_name = school.UnName
 		LEFT JOIN teachertable AS t1 ON school.CreatePersonRoleId = 0 AND t1.TID=school.CreatePersonId

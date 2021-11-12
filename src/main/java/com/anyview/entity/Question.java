@@ -2,6 +2,7 @@ package com.anyview.entity;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.dto.FileDto;
+import com.anyview.entity.base.MultiRoleControllable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
@@ -29,7 +30,7 @@ import java.util.Objects;
 		"updatePersonId",
 		"updatePersonRoleId",
 })
-public class Question implements AnyviewEntity {
+public class Question extends MultiRoleControllable {
 
 	private static final long serialVersionUID = -3315407843643487283L;
 
@@ -66,21 +67,6 @@ public class Question implements AnyviewEntity {
 	/** 题目内容 */
 	private String content;
 
-	/** 创建者 */
-	private String createdBy;
-
-	/** 创建日期 */
-	private Date createdDate;
-
-	/** 更新者 */
-	private String updatedBy;
-
-	/** 更新日期 */
-	private Date updatedDate;
-
-	/** 删除标志位 */
-	private Boolean enabled;
-
 	/** 题目描述 , 对应Excel文件中Sheet: subject的内容 , 不再通过解析content属性获取 */
 	private String subject;
 
@@ -89,18 +75,6 @@ public class Question implements AnyviewEntity {
 
 	/** 题目的学生答案模板 , 对应Excel文件中Sheet: head的内容 , 不再通过解析content属性获取 */
 	private String stuAnswer;
-
-	/** 创建者的roleId */
-	private Long createPersonRoleId;
-
-	/** 创建者的id(管理员/教师的主键id) */
-	private Long createPersonId;
-
-	/** 更新者的roleId */
-	private Long updatePersonRoleId;
-
-	/** 更新者的id(管理员/教师的主键id) */
-	private Long updatePersonId;
 
 	/**
 	 * 所属题库的名字
@@ -151,18 +125,6 @@ public class Question implements AnyviewEntity {
 	/** 题目公开学校的id字符串，逗号“,”做分割符*/
 	private List<String> schoolIds;
 
-	public boolean isSuperManagerQuestion() {
-		return Objects.equals(createPersonRoleId, EnumConstants.authorityEnum.superManager.getValue());
-	}
-
-	public boolean isSchoolManagerQuestion() {
-		return Objects.equals(createPersonRoleId, EnumConstants.authorityEnum.schoolManager.getValue());
-	}
-
-	public boolean isTeacherQuestion() {
-		return Objects.equals(createPersonRoleId, EnumConstants.authorityEnum.teacher.getValue());
-	}
-
 	/**
 	 * toString 不包含 {@link #content}
 	 * @return
@@ -186,8 +148,6 @@ public class Question implements AnyviewEntity {
 			   ", subject='" + subject + '\'' +
 			   ", stdAnswer='" + stdAnswer + '\'' +
 			   ", stuAnswer='" + stuAnswer + '\'' +
-			   ", createPersonRoleId=" + createPersonRoleId +
-			   ", createPersonId=" + createPersonId +
 			   ", questionBankName='" + questionBankName + '\'' +
 			   ", schemeNames='" + schemeNames + '\'' +
 			   ", knowledgePointNames='" + knowledgePointNames + '\'' +

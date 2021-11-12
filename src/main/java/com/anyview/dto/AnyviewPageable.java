@@ -80,7 +80,7 @@ public class AnyviewPageable {
 	/**
 	 * 分页参数检查
 	 */
-	private void check() {
+	public void check() {
 		if (pageNumber < 1 || pageSize <= 0) {
 			throw new RuntimeException("要求页码 >= 1, 并且页面大小 > 0");
 		}

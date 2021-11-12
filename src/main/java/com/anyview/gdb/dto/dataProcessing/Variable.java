@@ -4,7 +4,7 @@ package com.anyview.gdb.dto.dataProcessing;
 public class Variable {
     private Variate variate;
 
-    private Visualization visualization;
+    private VisualVariate visualVariate;
 
     public void setVariate(Variate variate) {
         this.variate = variate;
@@ -14,11 +14,11 @@ public class Variable {
         return variate;
     }
 
-    public void setVisualization(Visualization visualization) {
-        this.visualization = visualization;
+    public void setVisualVariate(VisualVariate visualVariate) {
+        this.visualVariate = visualVariate;
     }
 
-    public Visualization getVisualization() {
-        return visualization;
+    public VisualVariate getVisualVariate() {
+        return visualVariate;
     }
 }

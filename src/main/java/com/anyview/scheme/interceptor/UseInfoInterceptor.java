@@ -1,8 +1,7 @@
 package com.anyview.scheme.interceptor;
 
-import com.anyview.scheme.utils.SchemeApplicationHelper;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.utils.JwtUtil;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
 

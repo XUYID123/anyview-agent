@@ -14,27 +14,31 @@ import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.QuestionAndKnowledgePointService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
-import com.anyview.scheme.utils.questionBank.ExcelAnalyseUtil;
-import com.anyview.scheme.utils.questionBank.ZipFileUtils;
-import com.anyview.scheme.utils.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
+import com.anyview.scheme.service.excel.question.GenerateQuestionsExcel;
+import com.anyview.scheme.service.excel.questionBank.ExcelAnalyseUtil;
+import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessorUtil;
+import com.anyview.scheme.util.ZipFileUtil;
+import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
 import javax.annotation.PostConstruct;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.util.*;
 
 /**
  * @author pyc
  * @date 2020/11/7 14:51
  */
+@Slf4j
 @Service
 @Transactional
 public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> implements QuestionService {
@@ -97,14 +101,20 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 
 		//解析xml字符串获取文件内容
 		try {
-			List<FileDto> files = FileAndXmlProcessor.checkLanguageAndGetXmlMaker(question.getLanguage()).getFiles(questionDao.findContentById(id));
+			List<FileDto> files = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage()).getFiles(questionDao.findContentById(id));
 			Collections.sort(files);
 			question.setFiles(files);
 		} catch (DocumentException e) {
+            log.error("ERROR", e);
 			throw new RuntimeException("系统解析文件异常");
 		}
 
 		return question;
+	}
+
+	@Override
+	public void getQuestionExcelFromBankId(OutputStream outputStream, Long bankId) {
+		GenerateQuestionsExcel.generate(outputStream, questionDao.findSimpleQuestionByBankId(bankId));
 	}
 
 	@Override
@@ -114,10 +124,10 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 				throw new RuntimeException("该文件大小为0，添加失败");
 			}
 
-			return FileAndXmlProcessor.checkLanguageAndGetXmlMaker(language)
+			return FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(language)
 					.getFileValue(multipartFile.getOriginalFilename(), lastUpdateDate, multipartFile.getInputStream());
 		} catch (IOException e) {
-			e.printStackTrace();
+			log.error("ERROR", e);
 			throw new RuntimeException("系统异常");
 		}
 	}
@@ -128,8 +138,8 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		//判断文件是否为excel文件
 		String xlsExcel = "xls";
 		String xlsxExcel = "xlsx";
-		if (!ZipFileUtils.isType(Objects.requireNonNull(multipartFile.getOriginalFilename()),xlsExcel) &&
-				!ZipFileUtils.isType(Objects.requireNonNull(multipartFile.getOriginalFilename()),xlsxExcel)) {
+		if (!ZipFileUtil.isType(Objects.requireNonNull(multipartFile.getOriginalFilename()),xlsExcel) &&
+				!ZipFileUtil.isType(Objects.requireNonNull(multipartFile.getOriginalFilename()),xlsxExcel)) {
 			throw new RuntimeException("传入的文件不是excel文件,获取题目信息失败");
 		}
 		try {
@@ -155,7 +165,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 			question.setKnowledgePointList(knowledgePointListWithConcreteContent);
 			return question;
 		} catch (IOException e) {
-			e.printStackTrace();
+            log.error("ERROR", e);
 			throw new RuntimeException("获取excel中题目信息出现系统异常");
 		}
 	}
@@ -164,14 +174,10 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	public void saveQuestion(List<Long> schoolIds, UserInfo userInfo, List<FileDto> fileDtos, Question question) {
 		Long questionId = question.getId();
 		//无论更新还是添加都需要赋值的信息
-		Date date = new Date();
-		question.setUpdatedDate(date);
-		question.setUpdatePersonId(userInfo.getId());
-		question.setUpdatePersonRoleId(userInfo.getRoleId());
-		question.setEnabled(true);
+        question.setUpdatedUserData(userInfo);
 		question.setPublicLevel(getRealPublicLevel(question.getPublicLevel(),schoolIds));
 		//获取文件dto 生成xml字符串
-		FileAndXmlProcessor xmlMaker = FileAndXmlProcessor.checkLanguageAndGetXmlMaker(question.getLanguage());
+		FileAndXmlProcessor xmlMaker = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage());
 		xmlMaker.checkAndGetValidFileDtos(fileDtos,question.getName());
 		xmlMaker.makeXml(question,fileDtos);
 
@@ -192,9 +198,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		} else {
 		//添加题目时 题目id为null 若为部分公开则再添加关系
 			//只有添加时才需赋值的信息
-			question.setCreatedDate(date);
-			question.setCreatePersonId(userInfo.getId());
-			question.setCreatePersonRoleId(userInfo.getRoleId());
+			question.setCreatedUserData(userInfo);
 			questionDao.insert(question);
 
 			//若部分公开 则添加题目和大学的中间表关系
@@ -223,11 +227,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		//根据获取到的题目列表 双重循环判断更新条数
 		long updateNum = questions.stream().filter(question -> {
 			//无论更新还是添加都需要赋值的信息
-			Date date = new Date();
-			question.setUpdatedDate(date);
-			question.setUpdatePersonId(userInfo.getId());
-			question.setUpdatePersonRoleId(userInfo.getRoleId());
-			question.setEnabled(true);
+			question.setUpdatedUserData(userInfo);
 
 			//批量操作时，存在同名视为更新，反之视为添加
 			//找到同名的题目则不过滤计入更新数量 最终到更新题目到数据库中去
@@ -248,9 +248,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 				}
 			}
 			//只有添加时才需赋值的信息
-			question.setCreatedDate(date);
-			question.setCreatePersonId(userInfo.getId());
-			question.setCreatePersonRoleId(userInfo.getRoleId());
+			question.setCreatedUserData(userInfo);
 
 			//找不到同名的题目则过滤 并添加入数据库的列表中去
 			questionDao.insert(question);
@@ -416,14 +414,15 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		questionAndKnowledgePointDao.deleteByPid(question.getId());
 
 		QuestionAndKnowledgePoint questionAndKnowledgePoint = new QuestionAndKnowledgePoint();
+
+		//判断知识点是否合理
+        knowledgePointIsExist(question);
 		//遍历知识点集合
 		List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
 		for (KnowledgePoint knowledgePoint : knowledgePointList) {
 			//根据知识点number获取知识点的id
-			KnowledgePoint findKnowledge = knowledgePointDao.findByNumber(knowledgePoint.getNumber());
-			if (findKnowledge == null) {
-				throw new RuntimeException("找不到题目["+question.getName()+"]中名为["+ knowledgePoint.getName() +"]的知识点");
-			}
+            Map<String, String> map = Collections.singletonMap("number", knowledgePoint.getNumber());
+			KnowledgePoint findKnowledge = knowledgePointDao.findByParams(map).get(0);
 			//设置中间表内容
 			questionAndKnowledgePoint.setKid(findKnowledge.getId());
 			questionAndKnowledgePoint.setWeight(knowledgePoint.getWeight());
@@ -432,4 +431,30 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 			questionAndKnowledgePointDao.insert(questionAndKnowledgePoint);
 		}
 	}
+
+    /**
+     * 用于判断知识点是否都是存在于数据库中，且名称对应
+     */
+	private void knowledgePointIsExist (Question question) {
+	    boolean flag = true;
+	    StringBuilder massage = new StringBuilder();
+        //判断知识点集合是否存在
+        List<KnowledgePoint> knowledgePoints = question.getKnowledgePointList();
+        //判断是否存在的知识点集合
+        for (KnowledgePoint knowledgePoint : knowledgePoints) {
+            List<KnowledgePoint> points = knowledgePointDao.findByParams(Collections.singletonMap("number", knowledgePoint.getNumber()));
+            if (points.size() <= 0) {
+                //知识点不存在则添加信息
+                massage.append("找不到题目[").
+                        append(question.getName()).
+                        append("]number为[").
+                        append(knowledgePoint.getNumber()).
+                        append("]的知识点\n");
+                flag = false;
+            }
+        }
+        if (!flag) {
+            throw new RuntimeException(massage.toString());
+        }
+    }
 }

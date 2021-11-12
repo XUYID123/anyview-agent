@@ -1,36 +1,42 @@
 package com.anyview.scheme.service.impl;
 
-import com.anyview.dao.ChapterDao;
-import com.anyview.dao.SectionDao;
-import com.anyview.dao.SystemCourseDao;
-import com.anyview.entity.Chapter;
-import com.anyview.entity.KnowledgePoint;
-import com.anyview.entity.Section;
-import com.anyview.entity.SystemCourse;
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.ExcelReader;
+import com.anyview.constants.ResultCodeEnum;
+import com.anyview.dao.*;
+import com.anyview.dto.ResultDto;
+import com.anyview.entity.*;
+import com.anyview.scheme.exception.ImportantErrorException;
 import com.anyview.scheme.service.ChapterService;
 import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.SectionService;
 import com.anyview.scheme.service.SystemCourseService;
-import com.anyview.scheme.utils.KpExcelUtil;
+import com.anyview.scheme.service.excel.knowledgepoint.ChapterSheetAnalysis;
+import com.anyview.scheme.service.excel.knowledgepoint.KnowledgePointSheetAnalysis;
+import com.anyview.scheme.service.excel.knowledgepoint.SectionSheetAnalysis;
+import com.anyview.scheme.util.SchemeFileUtil;
 import com.anyview.service.impl.BaseServiceImpl;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.io.IOException;
+import java.util.*;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
+/**
+ * 知识点集合相关的service
+ * @author nbzw
+ * @date 2021-9-25 11:54
+ */
+@Transactional(rollbackFor = Exception.class)
+@Slf4j
 @Service
-@Transactional
+
 public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse> implements SystemCourseService {
 
 	@Autowired
@@ -49,6 +55,11 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 	private SectionDao sectionDao;
 
 	@Autowired
+	private KnowledgePointDao knowledgePointDao;
+	@Autowired
+	private CourseAndSystemCourseDao courseAndSystemCourseDao;
+
+	@Autowired
 	private KnowledgePointService knowledgePointService;
 
 	@Override
@@ -58,294 +69,130 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 	}
 
 	@Override
-	public HashMap addOrEdit(SystemCourse systemCourse,
-							MultipartFile file) {
-		List<KnowledgePoint> list = new ArrayList<>();
-		HashMap<String,Object> resultMap=new HashMap<>();
-		resultMap.put(KpExcelUtil.FAILURE,null);
-		resultMap.put(KpExcelUtil.COMPLETED,null);
+	public ResultDto updateOrInsert(SystemCourse systemCourse,
+                                    MultipartFile file) {
 		// 添加 , 还是修改
 		boolean isEdit = systemCourse.getId() != null && !systemCourse.getId().equals(0L);
 		// 是否上传了文件
 		boolean isFileUploaded = file != null && !file.isEmpty();
-		if (isFileUploaded && !file.getOriginalFilename().endsWith(".xlsx")) {
-			resultMap.put(KpExcelUtil.FAILURE,"不是一个xlsx文件");
-			return resultMap;
+		//判断是否是xlsx文件
+		if (isFileUploaded) {
+            isXlsxFile(file.getOriginalFilename());
 		}
 		//更新和修改允许不上传文件。
 		if (isEdit) {
-			//更新
+			//更新系统课程
 			update(systemCourse);
 		} else {
-			//增加
+			//增加系统课程
 			insert(systemCourse);
 		}
+		//如果含有文件则进行更新或添加
 		if (isFileUploaded) {
-			String[] SHEETS = new String[]{"chapter", "section", "knowledge_point"};
-			XSSFWorkbook workbook = null;
+			ExcelReader excelReader = null;
 			try {
-				InputStream inputStream = file.getInputStream();
-				workbook = new XSSFWorkbook(inputStream);
-			} catch (Exception e) {
-				resultMap.put(KpExcelUtil.FAILURE,"文件无法被解析成xlsx表格") ;
-				return resultMap;
-			}
-			for (String sheetName : SHEETS) {
-				XSSFSheet sheet = workbook.getSheet(sheetName);
-				if (sheet == null) {
-					resultMap.put(KpExcelUtil.FAILURE,"没有sheet:" + sheetName) ;
-					return resultMap;
+                excelReader = EasyExcel.read(file.getInputStream()).build();
+                //处理章数据,进行添加和更新操作
+				ChapterSheetAnalysis analysisForChapter = new ChapterSheetAnalysis(chapterDao, systemCourse.getId());
+                analysisForChapter.read(excelReader);
+                //处理节数据，进行添加和更新操作
+				SectionSheetAnalysis analysisForSection = new SectionSheetAnalysis(chapterDao,sectionDao,analysisForChapter.getData(),systemCourse.getId());
+				analysisForSection.read(excelReader);
+                //处理知识点数据，进行添加和更新操作
+				KnowledgePointSheetAnalysis analysisForKnowledgePoint = new KnowledgePointSheetAnalysis(chapterDao,sectionDao,knowledgePointDao,analysisForSection.getData(),systemCourse.getId());
+				analysisForKnowledgePoint.read(excelReader);
 
+                //把所有excel中没有，而数据库中有的数据删除
+				List<Chapter> chapters = analysisForChapter.listLastHad();
+				List<Section> sections = analysisForSection.listLastHad();
+				List<KnowledgePoint> knowledgePoints = analysisForKnowledgePoint.listLastHad();
+
+				Set<KnowledgePoint> wantedDeleteKnowledgePointNumber = new LinkedHashSet<>();
+				if (!chapters.isEmpty()) {
+				    //获取所有章的number
+					List<String> chaptersNumbers = chapters.stream().map(Chapter::getNumber).collect(Collectors.toList());
+					//寻找该章节下所有知识点
+					wantedDeleteKnowledgePointNumber.addAll(knowledgePointDao.findByChapterNumbers(chaptersNumbers));
+				}
+
+				if (!sections.isEmpty()) {
+					List<String> sectionsNumbers = sections.stream().map(Section::getNumber).collect(Collectors.toList());
+					//获取该节下所有知识点
+					wantedDeleteKnowledgePointNumber.addAll(knowledgePointDao.findBySectionNumbers(sectionsNumbers));
+				}
+
+				if (!knowledgePoints.isEmpty()) {
+				    //把接收的所有知识点也添加
+					wantedDeleteKnowledgePointNumber.addAll(knowledgePoints);
+				}
+
+				//把将要删除的知识点返回前端
+				if (!wantedDeleteKnowledgePointNumber.isEmpty()) {
+				    //配置信息
+                    StringBuilder msg = new StringBuilder("将会删除:");
+                    for (KnowledgePoint knowledgePoint : wantedDeleteKnowledgePointNumber){
+                        msg.append(knowledgePoint.getName()).append(",");
+                    }
+                    //todo:返回信息改为传递知识点id的set即可
+                    msg.delete(msg.lastIndexOf(","), msg.length());
+					return new ResultDto<>(ResultCodeEnum.SUCCESS.getCode(), msg.toString(), wantedDeleteKnowledgePointNumber);
+				}
+
+
+				String message = String.format("新增%d个章，更新了%d个章的信息；" +
+						"新增%d个节，更新了%d个节的信息；新增%d个知识点，更新了%d个知识点的信息",
+						analysisForChapter.getSaveNum(),analysisForChapter.getUpdateNum(),
+						analysisForSection.getSaveNum(),analysisForSection.getUpdateNum(),
+						analysisForKnowledgePoint.getSaveNum(),analysisForKnowledgePoint.getUpdateNum());
+
+				return ResultDto.buildSuccessData(message);
+			} catch (IOException e) {
+                log.error("ERROR", e);
+				throw new ImportantErrorException("excel文件解析异常");
+			} finally {
+				if (excelReader != null) {
+					excelReader.finish();
 				}
 			}
-
-			String msg = "completed";
-			Chapter c = null;
-			Section s = null;
-			KnowledgePoint k = null;
-			int i;
-			int     chapterSaveCount = 0,
-					chapterUpdateCount = 0,
-
-					sectionSaveCount = 0,
-					sectionUpdateCount = 0,
-
-					knowledgePointSaveCount = 0,
-					knowledgePointUpdateCount = 0;
-
-			try {
-				//解析
-				List<Chapter> chapterList = KpExcelUtil.getChapterList(systemCourse, file);
-				//检查编号重复（表格）通过调用嵌套循环方法
-				msg = examineRepeatNumberInList(chapterList, Chapter.class);
-				if (!KpExcelUtil.COMPLETED.equals(msg)) {
-					TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-					resultMap.put(KpExcelUtil.FAILURE,msg) ;
-					return resultMap;
-				}
-
-				// 保存
-				for (i = 0; i < chapterList.size(); ++i) {
-					c = chapterList.get(i);
-					// 检查数据库中是否已经保存了
-					Map<String, Object> map = new HashMap<>();
-					map.put("number", c.getNumber());
-					Chapter dbChapter = chapterService.find(map);
-					if (dbChapter != null) {
-						if(dbChapter.getCourseId().equals(c.getCourseId())) {
-							c.setId(dbChapter.getId());
-							chapterService.update(c);
-							chapterUpdateCount++;
-						}
-						else{
-							TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-							resultMap.put(KpExcelUtil.FAILURE,"知识点" + dbChapter.getNumber() + "存在重复");
-							return 	resultMap;
-						}
-					} else {
-						chapterService.insert(c);
-						chapterSaveCount++;
-					}
-				}
-				c = null;
-
-				// 解析
-				List<Section> sectionList = KpExcelUtil.getSectionList(chapterList, file);
-				// 检查重复
-				msg = examineRepeatNumberInList(sectionList, Section.class);
-				if (!KpExcelUtil.COMPLETED.equals(msg)) {
-					TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-					resultMap.put(KpExcelUtil.FAILURE,msg) ;
-					return resultMap;
-				}
-				// 保存
-				for (i = 0; i < sectionList.size(); ++i) {
-					s = sectionList.get(i);
-					// 检查数据库中是否已经保存了
-					Map<String, Object> map = new HashMap<>();
-					map.put("number", s.getNumber());
-					Section dbSection = sectionService.find(map);
-					if (dbSection != null) {
-						if(dbSection.getChapterId().equals(s.getChapterId())) {
-							s.setId(dbSection.getId());
-							sectionService.update(s);
-							sectionUpdateCount++;
-						} else {
-							TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-							resultMap.put(KpExcelUtil.FAILURE,"知识点" + dbSection.getNumber() + "存在重复");
-							return 	resultMap;
-						}
-					} else {
-						sectionService.insert(s);
-						sectionSaveCount++;
-					}
-				}
-				s = null;
-
-				// 解析
-				List<KnowledgePoint> knowledgePointList = KpExcelUtil.getKnowledgePointList(sectionList, file);
-				// 检查重复
-				msg = examineRepeatNumberInList(knowledgePointList, KnowledgePoint.class);
-				if (!KpExcelUtil.COMPLETED.equals(msg)) {
-					TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-					resultMap.put(KpExcelUtil.FAILURE,msg) ;
-					return resultMap;
-				}
-				// 保存
-				for (i = 0; i < knowledgePointList.size(); ++i) {
-					k = knowledgePointList.get(i);
-					// 检查数据库中是否已经保存了find
-					Map<String, Object> map = new HashMap<>();
-					map.put("number", k.getNumber());
-					KnowledgePoint dbKnowledgePoint = knowledgePointService.find(map);
-					if (dbKnowledgePoint != null) {
-						if(dbKnowledgePoint.getSectionId().equals(k.getSectionId())) {
-							k.setId(dbKnowledgePoint.getId());
-							knowledgePointService.update(k);
-							knowledgePointUpdateCount++;
-						} else {
-							TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-							resultMap.put(KpExcelUtil.FAILURE,"知识点" + dbKnowledgePoint.getNumber() + "存在重复");
-							return 	resultMap;
-						}
-					} else {
-						knowledgePointService.insert(k);
-						knowledgePointUpdateCount++;
-					}
-				}
-				k = null;
-				//当数据库中的知识点多于修改的那部分时
-				if(isEdit){
-					//检查章是否减少
-					List<String> dbChapters = chapterService.findList("courseId",systemCourse.getId())
-							.stream()
-							.map(Chapter::getNumber)
-							.collect(Collectors.toList());
-					List<String> exChapters = chapterList.stream().map(Chapter::getNumber).collect(Collectors.toList());
-					if(dbChapters.size() > exChapters.size()){
-                          dbChapters.removeAll(exChapters);
-						  resultMap.put(KpExcelUtil.COMPLETED,chapterDao.findKpByNumber(dbChapters));
-                          return resultMap;
-					}
-
-					//检查节是否减少
-                    List<String> dbSections = sectionDao.findBySystemCourseId(systemCourse.getId())
-							.stream()
-							.map(Section::getNumber)
-							.collect(Collectors.toList());
-					List<String> exSections = sectionList.stream().map(Section::getNumber).collect(Collectors.toList());
-					if(dbSections.size() > exSections.size()){
-						dbSections.removeAll(exSections);
-						resultMap.put(KpExcelUtil.COMPLETED,sectionDao.findKpByNumber(dbSections));
-						return resultMap;
-					}
-
-					//检查知识点是否减少
-					List<String> dbKnowledgePoints = knowledgePointService.findList("systemCourseId",systemCourse.getId())
-							.stream()
-							.map(KnowledgePoint::getNumber)
-							.collect(Collectors.toList());
-					List<String> exKnowledgePoints = knowledgePointList.stream().map(KnowledgePoint::getNumber).collect(Collectors.toList());
-					if(dbKnowledgePoints.size() > exKnowledgePoints.size()){
-						dbKnowledgePoints.removeAll(exKnowledgePoints);
-						resultMap.put(KpExcelUtil.COMPLETED,knowledgePointService.findList("numbers",dbKnowledgePoints));
-						return resultMap;
-					}
-
-				}
-			} catch (Exception e) {
-				e.printStackTrace();
-				TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-				if (c != null) {
-					resultMap.put(KpExcelUtil.FAILURE,
-							"保存编号为" + c.getNumber() + ",名为" + c.getName() + "的章时出现问题,请检查该行数据") ;
-					return resultMap;
-				}
-
-				if (s != null) {
-					 resultMap.put(KpExcelUtil.FAILURE,
-							"保存编号为" + s.getNumber() + ",名为" + s.getName() + "的节时出现问题,请检查该行数据");
-					return resultMap;
-				}
-
-				if (k != null) {
-					resultMap.put(KpExcelUtil.FAILURE,
-							"保存编号为" + k.getNumber() + ",名为" + k.getName() + "的知识点时出现问题,请检查该行数据");
-					return resultMap;
-				}
-			}
-			 resultMap.put(KpExcelUtil.COMPLETED,"新增" + chapterSaveCount+ "个章，更新了" + chapterUpdateCount+ "个章的信息；" +
-					"新增" + sectionSaveCount + "个节，更新了" + sectionUpdateCount + "个节的信息；" +
-					"新增"+ knowledgePointSaveCount + "个知识点，更新了" + knowledgePointUpdateCount + "个知识点的信息");
-			return resultMap;
-
 		}
         //没有上传文件返回完成即可
-             resultMap.put(KpExcelUtil.COMPLETED,"更新知识点集名成功");
-		     return resultMap;
-
+		 return ResultDto.buildSuccessData("更新知识点集名成功");
 
 	}
-     @Override
-	 public int check(Long id){
-		HashMap<String,Object> map = new HashMap<>();
-		map.put("id",id);
-		return systemCourseDao.check(map);
-	}
 
+    /**
+     * 判断是否是xlsx文件
+     */
+	private void isXlsxFile(String filename){
+	    String[] fileType = {"xlsx", "xls"};
+	    if (!SchemeFileUtil.isFileType(filename, fileType)) {
+	        throw new RuntimeException("不是一个excel文件");
+        }
+    }
 
-	//重复校验
-	private String examineRepeatNumberInList(List<?> list,
-											 Class<?> clazz) {
-		int len = list.size();
-		if (list.size() > 1) {
-			int i;
-			int j;
-			if (clazz == Chapter.class) {
-				Chapter e1 = null;
-				Chapter e2 = null;
+	@Override
+    public String delete(Long[] systemCourseIds){
+        for (Long id : systemCourseIds) {
+            if(courseAndSystemCourseDao.numOfCitedForCourse(id) > 0) {
+                //校验知识点集下的知识点是否被课程引用
+                throw new RuntimeException("该集合下知识点集合已经被课程关联使用，请删除完再操作");
+            }
+            systemCourseDao.delete(id);
+        }
+        return "删除成功";
+    }
 
-				for (i = 0; i < len; ++i) {
-					e1 = (Chapter) list.get(i);
-
-					for (j = i + 1; j < len; ++j) {
-						e2 = (Chapter) list.get(j);
-						if (e1.getNumber().equals(e2.getNumber())) {
-							return "章编号" + e1.getNumber() + "存在重复,请检查";
-						}
-					}
-				}
-			} else if (clazz == Section.class) {
-				Section e1 = null;
-				Section e2 = null;
-
-				for (i = 0; i < len; ++i) {
-					e1 = (Section) list.get(i);
-					for (j = i + 1; j < len; ++j) {
-						e2 = (Section) list.get(j);
-						if (e1.getNumber().equals(e2.getNumber())) {
-							return "节编号" + e1.getNumber() + "存在重复,请检查";
-						}
-					}
-				}
-			} else if (clazz == KnowledgePoint.class) {
-				KnowledgePoint e1 = null;
-				KnowledgePoint e2 = null;
-
-				for (i = 0; i < len; ++i) {
-					e1 = (KnowledgePoint) list.get(i);
-					for (j = i + 1; j < len; ++j) {
-						e2 = (KnowledgePoint) list.get(j);
-						if (e1.getNumber().equals(e2.getNumber())) {
-							return "知识点编号" + e1.getNumber() + "存在重复,请检查";
-						}
-					}
-				}
-			}
-		}
-
-		return KpExcelUtil.COMPLETED;
-	}
+    @Override
+    public SystemCourse find(Long systemCourseId) {
+	    SystemCourse systemCourse = systemCourseDao.find(systemCourseId);
+	    if (systemCourse == null){
+	        throw new RuntimeException("请填选择有效的知识点");
+        }
+        //获取集合下的所有章节
+        List<Chapter> chapterList = chapterService.findBySystemCourseId(systemCourseId);
+        systemCourse.setChapterList(chapterList);
+        return systemCourse;
+    }
 
 
 }

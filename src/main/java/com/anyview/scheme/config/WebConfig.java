@@ -18,4 +18,6 @@ public class WebConfig implements WebMvcConfigurer {
 		registry.addInterceptor(new UseInfoInterceptor()).addPathPatterns("/**");
 		registry.addInterceptor(new ExecuteTimeInterceptor()).addPathPatterns("/**");
 	}
+
+
 }

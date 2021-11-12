@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:mysql://61.174.243.15:10011/anyview_system?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: mp123456*.*
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  redis:
+    host: 61.174.243.15
+    password: ANYview123456.*.
+    port: 9008
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 61.174.243.15:8848
+
+logging:
+  file:
+    max-history: 15
+    name: scheme.log
+
+server:
+  port: 8088
+
+mybatis:
+  mapper-locations: classpath:mappers/*.xml
+  type-aliases-package: com.anyview.entity

@@ -4,12 +4,11 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.CommonOperation;
 import com.anyview.constants.ResultCodeEnum;
-import com.anyview.dto.CatalogInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.service.*;
-import com.anyview.scheme.utils.SchemeApplicationHelper;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.utils.SchemeXMLUtil;
 import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static com.anyview.constants.ResultCodeEnum.QuestionRes;
 
@@ -57,15 +55,6 @@ public class SchemeController {
 
 	/**
 	 * 列表查询
-	 * @param pageNumber
-	 * @param pageSize
-	 * @param sortPropertyName
-	 * @param sortRule
-	 * @param schoolName
-	 * @param collegeName
-	 * @param courseName
-	 * @param name
-	 * @return
 	 */
 	@GetMapping("/list/teacher")
 	public ResultDto<?> list(
@@ -99,10 +88,6 @@ public class SchemeController {
 
 	/**
 	 * 添加作业表
-	 * @param request
-	 * @param scheme
-	 * @return
-	 * @throws Exception
 	 */
 	@PostMapping(CommonOperation.OPERATE + "/teacher")
 	public ResultDto<?> postInsert(
@@ -126,8 +111,6 @@ public class SchemeController {
 	/**
 	 * 判断该角色是否有权限删除/修改该张作业表
 	 * 由于传参问题使用postMapping
-	 * @param schemeListJSON
-	 * @return
 	 */
 	@PostMapping(CommonOperation.CHECK + "/teacher/isPermitted")
 	public ResultDto<?> isPermitted(@RequestParam String schemeListJSON){
@@ -155,9 +138,6 @@ public class SchemeController {
 	}
 	/**
 	 * 修改作业表
-	 * @param scheme
-	 * @return
-	 * @throws Exception
 	 */
 	@PutMapping(CommonOperation.OPERATE + "/teacher")
 	public ResultDto<?> putUpdate(
@@ -175,8 +155,6 @@ public class SchemeController {
 
 	/**
 	 * 批量删除作业表
-	 * @param schemeIds
-	 * @return
 	 */
 	@DeleteMapping(CommonOperation.OPERATE + "/teacher")
 	public ResultDto<?> delete(
@@ -187,17 +165,14 @@ public class SchemeController {
 
 	/**
 	 * 查询某张作业表详细信息
-	 * @param id
-	 * @return
 	 */
 	@GetMapping(CommonOperation.LIST + "/teacher/{id}")
 	public ResultDto<?> get(@PathVariable Long id) {
 		return ResultDto.buildSuccessData(schemeService.find(id));
 	}
+
 	/**
 	 * 查询是否存在重名作业表
-	 * @param id
-	 * @return
 	 */
 	@GetMapping(CommonOperation.CHECK + "/teacher")
 	public ResultDto<?> check(
@@ -225,7 +200,6 @@ public class SchemeController {
 
 	/**
 	 * 学生端的作业表获取
-	 * @return
 	 */
 	@GetMapping("/list/student")
 	public ResultDto<?> getSchemes() {
@@ -243,8 +217,6 @@ public class SchemeController {
 	/**
 	 * 单个作业表获取
 	 * @param exerciseId 作业表id
-	 * @return
-	 * @throws DocumentException
 	 */
 	@GetMapping("/list/student/{exerciseId}")
 	public ResultDto<JSONObject> getExercise(@PathVariable("exerciseId") Long exerciseId) throws DocumentException {
@@ -258,7 +230,7 @@ public class SchemeController {
 
 			jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());
 			jsonObject.put("doc", question.getSubject());
-
+			jsonObject.put("language",question.getLanguage());
 			// 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
 			jsonObject.put("stuCode", SchemeXMLUtil.exerciseContent(exercise.getContent()));
 		}
@@ -269,8 +241,6 @@ public class SchemeController {
 
 	/**
 	 * 获取某个作业表的具体信息
-	 * @param exerciseId
-	 * @return
 	 */
 	@GetMapping("/list/student/detail/{exerciseId}")
 	public ResultDto<JSONObject> getAllInformationOfExercise(@PathVariable("exerciseId") Long exerciseId) {

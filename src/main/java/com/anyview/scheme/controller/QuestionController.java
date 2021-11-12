@@ -5,21 +5,29 @@ import com.anyview.dto.FileDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
-import com.anyview.scheme.dto.InsertAndUpdateQuestionInfo;
+import com.anyview.entity.QuestionBank;
+import com.anyview.scheme.model.InsertAndUpdateQuestionInfo;
+import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
-import com.anyview.scheme.utils.DateFormatTransformUtil;
-import com.anyview.scheme.utils.SchemeApplicationHelper;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
- * @author cjf lrd
+ * 单个题目的管理
+ * @author cjf lrd fzw
  */
 
+@Slf4j
 @RestController
 @RequestMapping("/question")
 public class QuestionController {
@@ -27,20 +35,34 @@ public class QuestionController {
     @Autowired
     private QuestionService questionService;
 
+    @Autowired
+    private QuestionBankService questionBankService;
+
     /**
      * 根据题目id获取题目信息
-     * @param id
-     * @return
      */
     @GetMapping("/get")
     public ResultDto<Question> getQuestionById(@RequestParam("id") Long id) {
         return ResultDto.buildSuccessData(questionService.find(id));
     }
 
+    @GetMapping("/download/{bankId}")
+    public void download(@PathVariable("bankId")Long bankId,
+                         HttpServletResponse response) throws IOException {
+        QuestionBank questionBank = questionBankService.find(bankId);
+        String fileName = questionBank.getName() +
+                new SimpleDateFormat("yyyyMMddHHmmss").format(questionBank.getUpdatedDate());
+
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setCharacterEncoding("utf-8");
+        String finalFileName = URLEncoder.encode(fileName, "UTF-8").replaceAll("\\+", "%20");
+        response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + finalFileName + ".xlsx");
+        questionService.getQuestionExcelFromBankId(response.getOutputStream(),bankId);
+    }
+
     /**
      * 添加或更新题目
      * @param info 接收题目
-     * @return
      */
     @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
     public ResultDto insertQuestion(@RequestBody InsertAndUpdateQuestionInfo info) {
@@ -51,7 +73,7 @@ public class QuestionController {
             questionService.saveQuestion(info.getSchoolIds(), SchemeApplicationHelper.getCurrentUserInfo()
                 , info.getFiles(), info.getQuestion());
         } catch (RuntimeException e) {
-            e.printStackTrace();
+            log.info("WARN", e);
             return ResultDto.buildImportantErrorMessage(e.getMessage());
         }
 
@@ -61,7 +83,6 @@ public class QuestionController {
     /**
      * 删除题目
      * @param ids 题目id数组
-     * @return
      */
     @DeleteMapping(CommonOperation.OPERATE)
     public ResultDto deleteQuestions(@RequestParam("ids") List<Long> ids) {
@@ -93,9 +114,7 @@ public class QuestionController {
 
     /**
      * 从excel文件中获取题目对象
-     *
      * @param excel excel文件
-     * @return
      */
     @PostMapping("/getFromExcel")
     public ResultDto<Question> getQuestionFromExcel(@RequestParam("excel") MultipartFile excel) {
@@ -104,9 +123,8 @@ public class QuestionController {
 
     /**
      * 获取file对应的信息 名称 大小 以及对应的内容
-     *
+     *todo:这里有问题，鄙人认为date数据不需要传递
      * @param language 编程语言
-     * @return
      */
     @PostMapping("/getFilesValue")
     public ResultDto<List<FileDto>> getFileValue(@RequestParam("language") Integer language,
@@ -117,8 +135,6 @@ public class QuestionController {
         if (files.size() == 0) {
             return ResultDto.buildSimpleErrorMessage("文件内容长度为空");
         }
-
-
         List<FileDto> fileDtos = new LinkedList<>();
         for (int i = 0; i < files.size(); i++) {
             fileDtos.add(questionService.getFileDtoFromFileAccordingToLanguage(
@@ -131,10 +147,6 @@ public class QuestionController {
 
     /**
      * 查询某张作业表的题目
-     *
-     * @param schemeId
-     * @param questionName
-     * @return
      */
     @GetMapping("/homework" + CommonOperation.LIST + "FromScheme")
     public ResultDto<?> listBySchemeId(
@@ -159,14 +171,6 @@ public class QuestionController {
 
     /**
      * 添加题目进去作业表时，题目列表查询
-     *
-     * @param pageNumber
-     * @param pageSize
-     * @param sortPropertyName
-     * @param sortRule
-     * @param questionBankName
-     * @param schemeName
-     * @return
      */
     @GetMapping("/homework" + CommonOperation.LIST)
     public ResultDto<PageInfo<Question>> list(
@@ -189,7 +193,7 @@ public class QuestionController {
         params.put("sortPropertyName", sortPropertyName);
         params.put("sortRule", sortRule);
         //作业表id
-        if (questionBankName != null && questionBankName != "") {
+        if (questionBankName != null && !"".equals(questionBankName)) {
             params.put("schemeId", schemeId);
         }
         return ResultDto.buildSuccessData(questionService.findPageAnother(pageNumber, pageSize, params));

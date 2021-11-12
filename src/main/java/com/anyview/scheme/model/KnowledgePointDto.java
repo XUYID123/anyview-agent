@@ -1,4 +1,4 @@
-package com.anyview.scheme.model.dto;
+package com.anyview.scheme.model;
 import lombok.Data;
 
 /**

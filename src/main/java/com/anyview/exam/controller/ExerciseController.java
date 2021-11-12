@@ -109,7 +109,8 @@ public class ExerciseController {
         int runRightTotal = 0;
         //总运行错误次数
         int runErrorTotal = 0;
-
+        //总完成时间
+        long accumTimeTotal = 0L;
 
         //表格数据
         List<ExamCorrectDto> examCorrectDtoList = new ArrayList<>();
@@ -150,6 +151,8 @@ public class ExerciseController {
                 int runRightCount = 0;
                 //运行错误次数
                 int runErrorCount = 0;
+                //完成做题时长
+                long accumTimeCount = 0L;
                 for (int index = 0; index < exerciseslist.size(); index++) {
                     Exercise exercise = exerciseslist.get(index);
                     answerStatus[index] = new ExamCorrectDto.AnswerStatus(exercise.getPid(), exercise.getEid(), exercise.getExerciseStatus(), exercise.getAccumTime());
@@ -157,6 +160,7 @@ public class ExerciseController {
                     cmpErrorCount += exercise.getCmpErrorCount();
                     runRightCount += exercise.getRunRightCount();
                     runErrorCount += exercise.getRunErrCount();
+                    accumTimeCount += exercise.getAccumTime() != null ? exercise.getAccumTime() : 0;
                     /**
                      *  统计每道题的做题情况，
                      *  注：此时张存总数，最后再求平均
@@ -171,6 +175,7 @@ public class ExerciseController {
                 cmpErrorTotal += cmpErrorCount;
                 runRightTotal += runRightCount;
                 runErrorTotal += runErrorCount;
+                accumTimeTotal += accumTimeCount;
 
                 //关联数据
                 examCorrectDto.setAnswerStatuses(answerStatus);
@@ -193,6 +198,7 @@ public class ExerciseController {
         res.put("cmpErroravg", ExcelUtils.reservedTwoDigits(cmpErrorTotal * 1.0 / examCorrectDtoList.size()));
         res.put("runRightavg", ExcelUtils.reservedTwoDigits(runRightTotal * 1.0 / examCorrectDtoList.size()));
         res.put("runErroravg", ExcelUtils.reservedTwoDigits(runErrorTotal * 1.0 / examCorrectDtoList.size()));
+        res.put("accumTimeavg", ExcelUtils.reservedTwoDigits(accumTimeTotal * 1.0 / examCorrectDtoList.size()));
 
         //计算平均值
         if(totalStudent != 0) {

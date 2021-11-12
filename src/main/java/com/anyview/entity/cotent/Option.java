@@ -16,7 +16,8 @@ import java.util.List;
 @NoArgsConstructor
 public class Option {
 
-    private Integer isCorrect;
+    /** 是否是正确答案 */
+    private boolean isCorrect;
 
     private List<ContentPart> content;
 }

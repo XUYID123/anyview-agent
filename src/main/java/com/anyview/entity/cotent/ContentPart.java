@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 public class ContentPart {
 
     /** 内容类型 */
-    private String type;
+    private Integer type;
 
     private String value;
 }

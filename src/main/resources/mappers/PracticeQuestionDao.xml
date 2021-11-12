@@ -11,7 +11,7 @@
         <result property="chapterId" column="chapterId"/>
         <result property="questionStem" column="question_stem"/>
         <result property="options" column="options"/>
-        <result property="kind" column="kind"/>
+        <result property="type" column="type"/>
         <result property="practiceQuestionBankId" column="practice_question_lib_id"/>
         <result property="publicLevel" column="public_level"/>
         <result property="enabled" column="Enable"/>
@@ -30,7 +30,7 @@
         chapter_id,
         question_stem,
         options,
-        kind,
+        type,
         public_level,
         practice_question_lib_id,
         Enabled,
@@ -49,7 +49,7 @@
         #{chapterId},
         #{questionStem},
         #{options},
-        #{kind},
+        #{type},
         #{publicLevel},
         #{practiceQuestionBankId},
         #{enabled},
@@ -86,8 +86,8 @@
             <if test="chapterId != null and chapterId != 0">
                 AND chapterId = #{chapterId}
             </if>
-            <if test="kind != null">
-                AND kind = #{kind}
+            <if test="type != null">
+                AND type = #{type}
             </if>
             <if test="publicLevel != null">
                 AND public_level = #{publicLevel}
@@ -120,8 +120,8 @@
             <if test="chapterId != null and chapterId != 0">
                 AND chapterId = #{chapterId}
             </if>
-            <if test="kind != null">
-                AND kind = #{kind}
+            <if test="type != null">
+                AND type = #{type}
             </if>
             <if test="publicLevel != null">
                 AND public_level = #{publicLevel}
@@ -150,7 +150,7 @@
             item.chapterId,
             item.questionStem,
             item.options,
-            item.kind,
+            item.type,
             item.publicLevel,
             item.practiceQuestionBankId,
             item.enabled,
@@ -181,8 +181,8 @@
         <if test="options != null">
             options = #{options},
         </if>
-        <if test="kind != null">
-            kind = #{kind},
+        <if test="type != null">
+            type = #{type},
         </if>
         <if tes="publicLevel != null">
             public_level = #{publicLevel}

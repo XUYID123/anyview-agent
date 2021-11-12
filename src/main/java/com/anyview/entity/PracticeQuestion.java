@@ -37,8 +37,8 @@ public class PracticeQuestion extends MultiRoleControllable {
     /** 选项json内容 */
     private List<Option> options;
 
-    /** 题目类型 */
-    private String kind;
+    /** 题目类型 1单选 2表示多选 3表示填空 */
+    private Integer type;
 
     /** 练习题库id */
     private Long practiceQuestionBankId;

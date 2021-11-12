@@ -1,4 +1,6 @@
 package com.anyview.scheme.service.impl;
+import com.anyview.constants.DetectionEnum;
+import com.anyview.constants.VisualTypeEnum;
 import com.anyview.dao.VisualizationDao;
 import com.anyview.dto.ResultDto;
 
@@ -30,6 +32,27 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
     @Autowired
     private  ExcelService excelService;
 
+
+    @Override
+    public List<Integer> getAllLanguage() {
+        List<Integer> list = new ArrayList<>();
+        List<Integer>  listTwo=new ArrayList<>();
+        HashMap<String, Object> map = null;
+        listTwo.add( VisualTypeEnum.languageEnum.C.getVaule());
+        listTwo.add( VisualTypeEnum.languageEnum.Java.getVaule());
+        listTwo.add( VisualTypeEnum.languageEnum.Python.getVaule());
+        listTwo.add( VisualTypeEnum.languageEnum.CTwo.getVaule());
+        listTwo.add( VisualTypeEnum.languageEnum.CThree.getVaule());
+        for (Integer languageId : listTwo) {
+            map = new HashMap<>();
+            map.put("languageId",languageId);
+            if(visualizationDao.findByParams(map).size()>0){
+                list.add(languageId);
+            }
+        }
+        return list;
+
+    }
 
     @Override
     public ResultDto bulkImport(MultipartFile file) throws IOException {

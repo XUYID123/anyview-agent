@@ -26,6 +26,17 @@ public class  NewVisualController {
     @Autowired
     private VisualizationService visualService;
 
+
+    /**
+     * 获取数据库中所有的的语言类型
+     * @return
+     */
+    @GetMapping(CommonOperation.LIST)
+    public  ResultDto  languageList(){
+        return ResultDto.buildSuccessData(visualService.getAllLanguage());
+    }
+
+
     /**
      * 数据分页和模糊查询
      * @param pageNumber 当前页码

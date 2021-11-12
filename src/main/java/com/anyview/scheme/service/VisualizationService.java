@@ -11,6 +11,12 @@ import java.util.List;
 public interface VisualizationService extends BaseService<Integer, Visualization> {
 
 
+    /**
+     * 获取数据库中有的语言类型
+     * @return
+     */
+    List<Integer> getAllLanguage();
+
 
     /**
      * 批量导入

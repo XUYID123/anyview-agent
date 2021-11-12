@@ -1,4 +1,4 @@
-package com.anyview.scheme.model.vo;
+package com.anyview.scheme.model;
 
 import com.fasterxml.jackson.core.JsonFactory;
 import lombok.Data;
@@ -6,12 +6,12 @@ import lombok.EqualsAndHashCode;
 
 
 /**
- * @author nbzw
+ * @author fzw
  * @date 2021-10-25 16:09
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-public class SearchKnowledgePointVo extends JsonFactory {
+public class SearchKnowledgePointDto extends JsonFactory {
 
     private String name;
     private String number;

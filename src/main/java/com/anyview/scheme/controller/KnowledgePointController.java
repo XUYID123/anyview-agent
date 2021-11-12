@@ -1,12 +1,9 @@
 package com.anyview.scheme.controller;
 
-
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
-import com.anyview.scheme.model.vo.SearchKnowledgePointVo;
 import com.anyview.scheme.service.*;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

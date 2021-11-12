@@ -98,7 +98,7 @@ public class  NewVisualController {
         map.put("type",type);
         switch (language){
             case "C":map.put("languageId",VisualTypeEnum.languageEnum.C.getVaule());
-            case "Java":map.put("languageId",VisualTypeEnum.languageEnum.Java.getLanguage());
+            case "Java":map.put("languageId",VisualTypeEnum.languageEnum.Java.getVaule());
             case "Python":map.put("languageId",VisualTypeEnum.languageEnum.Python.getVaule());
             case "C++" :map.put("languageId",VisualTypeEnum.languageEnum.CTwo.getVaule());
             case "C#":map.put("languageId",VisualTypeEnum.languageEnum.CThree.getVaule());

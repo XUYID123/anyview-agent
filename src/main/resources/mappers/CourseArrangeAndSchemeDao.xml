@@ -327,4 +327,15 @@
 		</if>
 	</select>
 
+    <select id="findListByStuId" resultMap="CourseArrangeAndSchemeResultMap">
+		select sca.*
+		from course_arrange ca
+		inner join scheme_course_arrange sca on ca.ID = sca.CTCID
+		inner join class_studenttable cs on ca.CID = cs.CID
+		where ca.Enabled = 1
+		<if test="studentId != null">
+			and cs.SID = #{studentId}
+		</if>
+	</select>
+
 </mapper> 

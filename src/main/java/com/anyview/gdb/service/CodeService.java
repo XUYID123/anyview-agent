@@ -2,8 +2,9 @@ package com.anyview.gdb.service;
 
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.Data;
-import com.anyview.entity.VisualRelationship;
-import com.anyview.entity.VisualType;
+//import com.anyview.entity.VisualRelationship;
+//import com.anyview.entity.VisualType;
+import com.anyview.entity.Visualization;
 
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,8 @@ import java.util.Map;
  * @author jingshanccc
  * @description:
  * @create: 2019-03-19 15:06
+ * @Modified By: ShallCanyon
+ * @Modified time: 2021-11-4 16:08
  */
 public interface CodeService {
 
@@ -24,7 +27,7 @@ public interface CodeService {
 
     void interruptRun();
 
-    Data startDebug(DebugFormat debugFormat, List<VisualType> visualTypes, List<VisualRelationship> visualRelationships, List<String> watchPoints);
+    Data startDebug(DebugFormat debugFormat, List<Visualization> visualizations, List<String> watchPoints);
 
     Data nextStep(String cmd);
 

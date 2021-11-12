@@ -26,6 +26,8 @@ import java.util.*;
  * @author jingshanccc
  * @description:
  * @create: 2019-03-19 22:28
+ * @Modified By: ShallCanyon
+ * @Modified time: 2021-11-4 16:08
  */
 @Slf4j
 public class CodeController {
@@ -37,9 +39,11 @@ public class CodeController {
 
     private QuestionService questionService = (QuestionService) SpringUtil.getBean("questionServiceImpl");
 
-    private VisualRelationshipService visualRelationshipService = (VisualRelationshipService) SpringUtil.getBean("visualRelationshipServiceImpl");
+    //private VisualRelationshipService visualRelationshipService = (VisualRelationshipService) SpringUtil.getBean("visualRelationshipServiceImpl");
 
-    private VisualTypeService visualTypeService = (VisualTypeService) SpringUtil.getBean("visualTypeServiceImpl");
+    //private VisualTypeService visualTypeService = (VisualTypeService) SpringUtil.getBean("visualTypeServiceImpl");
+
+    private VisualService visualService = (VisualService) SpringUtil.getBean("visualServiceImpl");
 
     private CodeService codeService;//(CodeService) SpringUtil.getBean("codeServiceImpl");
 
@@ -47,9 +51,11 @@ public class CodeController {
 
     private XMLUtil xmlUtil = new XMLUtil();
 
-    private List<VisualType> visualTypes;
+    //private List<VisualType> visualTypes;
 
-    private List<VisualRelationship> visualRelationships;
+    //private List<VisualRelationship> visualRelationships;
+
+    private List<Visualization> visualizations;
 
     private Map errorOrder;
 
@@ -57,9 +63,10 @@ public class CodeController {
     public CodeController(String ID) {
         this.ID = ID;
         this.codeService = new CodeServiceImpl(ID);
-        visualRelationships = visualRelationshipService.getAll();
-
-        visualTypes = visualTypeService.getAll();
+        //visualRelationships = visualRelationshipService.getAll();
+        //visualTypes = visualTypeService.getAll();
+        //visualizations = visualService.findByParams(new HashMap<String, Object>());
+        visualizations = visualService.getAll();
     }
 
     /**
@@ -280,7 +287,8 @@ public class CodeController {
         }
 
         getRandom(exercise);
-        Data data = codeService.startDebug(debugFormat, visualTypes, visualRelationships, wp_list);
+        //Data data = codeService.startDebug(debugFormat, visualTypes, visualRelationships, wp_list);
+        Data data = codeService.startDebug(debugFormat, visualizations, wp_list);
         if (!isTeacher) {
             //如果已经调试完
             if (data.isEnd()) {

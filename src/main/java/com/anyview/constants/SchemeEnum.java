@@ -67,6 +67,7 @@ public class SchemeEnum {
             return text;
         }
 	}
+
 	public enum levelEnum {
 
 	    /** 公开级别 */
@@ -90,6 +91,26 @@ public class SchemeEnum {
 			return text;
 		}
 	}
+
+	public enum contentType {
+
+	    /** 内容类型 */
+	    STRING("字符串类型", 0),
+        FILE("文件", 1);
+
+	    private String text;
+	    private int value;
+	    private contentType(String text, int value){
+	        this.text = text;
+	        this.value = value;
+        }
+        public String getText() {
+	        return text;
+        }
+        public int getValue() {
+	        return value;
+        }
+    }
 
 
 }

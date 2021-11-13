@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ContentPart {
 
-    /** 内容类型 */
+    /** 内容类型 0为字符串， 1为文件 */
     private Integer type;
 
     private String value;

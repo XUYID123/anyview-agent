@@ -1,6 +1,8 @@
 package com.anyview.dao;
 
 
+import java.util.List;
+
 /**
  * 练习题和知识关联的dao
  * @author fzw
@@ -17,6 +19,12 @@ public interface PracticeQuestionAndKnowledgePointDao {
      */
     int delete(Long practiceQuestionId, Long knowledgePointId);
 
+    /**
+     * 根据练习题id来删除关系
+     * @param practiceQuestionId:
+     * @return :
+     */
+    int deleteByPracticeQuestionId(Long practiceQuestionId);
 
     /**
      *  添加一个练习题-知识点关系
@@ -25,4 +33,12 @@ public interface PracticeQuestionAndKnowledgePointDao {
      * @return :
      */
     int insert(Long practiceQuestionId, Long knowledgePointId);
+
+    /**
+     * 添加多个关系
+     * @param practiceQuestionId:
+     * @param knowledgePointIds:
+     * @return :
+     */
+    int insertList(Long practiceQuestionId, List<Long> knowledgePointIds);
 }

@@ -13,11 +13,26 @@
         knowledege_point_id = #{knowledgePointId}
     </delete>
 
+    <delete id="deleteByPracticeQuestionId">
+        DELETE FROM practice_question_knowledge_point
+        WHERE
+        practice_question_id = #{practiceQuestionId}
+    </delete>
+
     <insert id="insert">
         INSERT INTO practice_question_knowledge_point
         (practice_question_id, knowledge_point_id)
         VALUE
         (#{practiceQuestionId}, #{knowledgePointId})
+    </insert>
+
+    <insert id="insertList">
+        INSERT INTO practice_question_knowledge_point
+        (practice_question_id, knowledge_point_id)
+        VALUE
+        <foreach collection="knowledgePointIds" item="item" separator=",">
+            (#{practiceQuestionId}, #{item})
+        </foreach>
     </insert>
 
 </mapper>

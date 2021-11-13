@@ -4,6 +4,7 @@ package com.anyview.entity;
 import com.anyview.entity.cotent.ContentPart;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -15,6 +16,7 @@ import java.util.List;
 
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class PracticeQuestionSolution implements AnyviewEntity {
 
     private Long id;

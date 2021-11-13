@@ -10,13 +10,13 @@
 
     <sql id="base_value_column">
         #{id},
-        #{solutionContent},
+        #{solutionContentJson},
         #{practiceQuestionId}
     </sql>
 
     <resultMap id="practiceQuestionSolutionDoMap" type="com.anyview.entity.PracticeQuestionSolution">
         <id property="id" column="id"/>
-        <result property="solutionContent" column="solution_content"/>
+        <result property="solutionContentJson" column="solution_content"/>
         <result property="practiceQuestionId" column="practice_question_id"/>
     </resultMap>
 

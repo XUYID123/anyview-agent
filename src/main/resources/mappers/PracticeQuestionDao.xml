@@ -9,7 +9,7 @@
         <result property="difficulty" column="difficulty"/>
         <result property="subject" column="subject"/>
         <result property="chapterId" column="chapterId"/>
-        <result property="questionStem" column="question_stem"/>
+        <result property="questionStemJson" column="question_stem"/>
         <result property="options" column="options"/>
         <result property="type" column="type"/>
         <result property="practiceQuestionBankId" column="practice_question_lib_id"/>
@@ -47,7 +47,7 @@
         #{difficulty},
         #{subject},
         #{chapterId},
-        #{questionStem},
+        #{questionStemJson},
         #{options},
         #{type},
         #{publicLevel},
@@ -144,22 +144,22 @@
         INSERT INTO practice_question
         (<include refid="base_column"/>)VALUE
         <foreach collection="list" item="item" separator = ",">
-            (item.id,
-            item.difficulty,
-            item.subject,
-            item.chapterId,
-            item.questionStem,
-            item.options,
-            item.type,
-            item.publicLevel,
-            item.practiceQuestionBankId,
-            item.enabled,
-            item.createdDate,
-            item.idOfCreatedBy,
-            item.roleIdOfCreatedBy,
-            item.updatedDate,
-            item.idOfUpdatedBy,
-            item.roleIdOfUpdatedBy)
+            (#{item.id},
+            #{item.difficulty},
+            #{item.subject},
+            #{item.chapterId},
+            #{item.questionStemJson},
+            #{item.options},
+            #{item.type},
+            #{item.publicLevel},
+            #{item.practiceQuestionBankId},
+            #{item.enabled},
+            #{item.createdDate},
+            #{item.idOfCreatedBy},
+            #{item.roleIdOfCreatedBy},
+            #{item.updatedDate},
+            #{item.idOfUpdatedBy},
+            #{item.roleIdOfUpdatedBy})
         </foreach>
     </insert>
 
@@ -175,8 +175,8 @@
         <if test="chapterId != null">
             chapter_id = #{chapterId},
         </if>
-        <if test="questionStem != null">
-            question_stem = #{questionStem},
+        <if test="questionStemJson != null">
+            question_stem = #{questionStemJson},
         </if>
         <if test="options != null">
             options = #{options},

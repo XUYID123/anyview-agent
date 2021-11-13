@@ -184,7 +184,7 @@
         <if test="type != null">
             type = #{type},
         </if>
-        <if tes="publicLevel != null">
+        <if test="publicLevel != null">
             public_level = #{publicLevel}
         </if>
         <if test="practiceQuestionBankId != null">

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.anyview.dao.PracticeQuestionSolutionDao">
+
+    <sql id="base_column">
+        id,solution_content,practice_question_id
+    </sql>
+
+    <sql id="base_value_column">
+        #{id},
+        #{solutionContent},
+        #{practiceQuestionId}
+    </sql>
+
+    <resultMap id="practiceQuestionSolutionDoMap" type="com.anyview.entity.PracticeQuestionSolution">
+        <id property="id" column="id"/>
+        <result property="solutionContent" column="solution_content"/>
+        <result property="practiceQuestionId" column="practice_question_id"/>
+    </resultMap>
+
+    <sql id="find_by_params">
+        SELECT
+        <include refid="base_column"/>
+        FROM practice_question_solution
+        <where>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="practiceQuestionId != null">
+                AND practice_question_id = E{practiceQuestionId}
+            </if>
+        </where>
+    </sql>
+    <select id="find" resultMap="practiceQuestionSolutionDoMap">
+        SELECT
+        <include refid="base_column"/>
+        WHERE id = #{id}
+    </select>
+
+    <delete id="delete">
+        DELETE
+        FROM practice_questionn_solution
+        WHERE id = #{id}
+    </delete>
+
+    <select id="findByParams" resultMap="practiceQuestionSolutionDoMap">
+        <include refid="find_by_params"/>
+    </select>
+
+    <select id="findByPage" resultMap="practiceQuestionSolutionDoMap">
+        <include refid="find_by_params"/>
+    </select>
+
+    <insert id="insert">
+        INSERT
+        INTO practice_question_solution
+        (<include refid="base_column"/>)
+        VALUE
+        (<include refid="base_value_column"/> )
+    </insert>
+
+</mapper>

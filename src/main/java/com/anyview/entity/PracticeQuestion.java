@@ -34,8 +34,12 @@ public class PracticeQuestion extends MultiRoleControllable {
     /** 题干内容 */
     private List<ContentPart> questionStem;
 
+    private String questionStemJson;
+
     /** 选项json内容 */
     private List<Option> options;
+
+    private String optionsJson;
 
     /** 题目类型 1单选 2表示多选 3表示填空 */
     private Integer type;
@@ -45,5 +49,8 @@ public class PracticeQuestion extends MultiRoleControllable {
 
     /** 公开等级 */
     private Integer publicLevel;
+
+    /** 练习题答案 */
+    private PracticeQuestionSolution solution;
 
 }

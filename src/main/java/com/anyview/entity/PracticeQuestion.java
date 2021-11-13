@@ -28,7 +28,9 @@ public class PracticeQuestion extends MultiRoleControllable {
     /** 题库简介 */
     private String subject;
 
-    /** 所属章id */
+    /** 题目编号 */
+    private String number;
+
     private Long chapterId;
 
     /** 题干内容 */

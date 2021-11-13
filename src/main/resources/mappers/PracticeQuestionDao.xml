@@ -10,9 +10,10 @@
         <result property="subject" column="subject"/>
         <result property="chapterId" column="chapterId"/>
         <result property="questionStemJson" column="question_stem"/>
-        <result property="options" column="options"/>
+        <result property="optionsJson" column="options"/>
         <result property="type" column="type"/>
         <result property="practiceQuestionBankId" column="practice_question_lib_id"/>
+        <result property="number" column="number"/>
         <result property="publicLevel" column="public_level"/>
         <result property="enabled" column="Enable"/>
         <result property="createdDate" column="CreateTime"/>
@@ -33,6 +34,7 @@
         type,
         public_level,
         practice_question_lib_id,
+        number,
         Enabled,
         CreateTime,
         CreatePersonId,
@@ -48,10 +50,11 @@
         #{subject},
         #{chapterId},
         #{questionStemJson},
-        #{options},
+        #{optionsJson},
         #{type},
         #{publicLevel},
         #{practiceQuestionBankId},
+        #{number},
         #{enabled},
         #{createdDate},
         #{idOfCreatedBy},
@@ -95,6 +98,9 @@
             <if test="practiceQuestionBankId != null and practiceQuestionBankId != 0">
                 AND practice_question_lib_id = #{practiceQuestiionBankId}
             </if>
+            <if test="number != null and number != ''">
+                AND number = #{number}
+            </if>
             <if test="idOfCreatedBy != null">
                 AND CreatePersonId = #{idOfCreatedBy}
             </if>
@@ -129,6 +135,9 @@
             <if test="practiceQuestionBankId != null and practiceQuestionBankId != 0">
                 AND practice_question_lib_id = #{practiceQuestiionBankId}
             </if>
+            <if test="number != null and number != ''">
+                AND number = #{number}
+            </if>
             <if test="idOfCreatedBy != null">
                 AND CreatePersonId = #{idOfCreatedBy}
             </if>
@@ -149,10 +158,11 @@
             #{item.subject},
             #{item.chapterId},
             #{item.questionStemJson},
-            #{item.options},
+            #{item.optionsJson},
             #{item.type},
             #{item.publicLevel},
             #{item.practiceQuestionBankId},
+            #{item.number},
             #{item.enabled},
             #{item.createdDate},
             #{item.idOfCreatedBy},
@@ -178,8 +188,8 @@
         <if test="questionStemJson != null">
             question_stem = #{questionStemJson},
         </if>
-        <if test="options != null">
-            options = #{options},
+        <if test="optionsJson != null">
+            options = #{optionsJson},
         </if>
         <if test="type != null">
             type = #{type},
@@ -189,6 +199,9 @@
         </if>
         <if test="practiceQuestionBankId != null">
             practice_question_lib_id = #{practiceQuestionBankId},
+        </if>
+        <if test="number != null and number != ''">
+            number = #{number},
         </if>
         <if test="enabled != null">
             Enabled = #{enabled},

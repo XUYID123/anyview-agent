@@ -1,0 +1,27 @@
+package com.anyview.entity;
+
+
+import com.anyview.entity.cotent.ContentPart;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+import java.util.List;
+
+/**
+ * 练习题的解析Do
+ * @author fzw
+ * @date 2021-10-31 19:30
+ */
+
+@Data
+@AllArgsConstructor
+public class PracticeQuestionSolution implements AnyviewEntity {
+
+    private Long id;
+
+    /** 解析内容 */
+    private List<ContentPart> solutionContent;
+
+    /** 所属练习题id */
+    private Long practiceQuestionId;
+}

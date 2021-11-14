@@ -9,4 +9,10 @@ import com.anyview.entity.PracticeQuestionSolution;
  */
 public interface PracticeQuestionSolutionDao extends BaseDao<Long, PracticeQuestionSolution> {
 
+    /**
+     * 根据练习题来删除该练习题所对应的答案
+     * @param practiceQuestionId :
+     * @return :
+     */
+    int deleteByPracticeQuestionId(Long practiceQuestionId);
 }

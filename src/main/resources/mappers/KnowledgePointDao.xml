@@ -270,4 +270,11 @@
 		FROM  knowledge_point
 		WHERE section_id = #{sectionId}
 	</select>
+
+    <select id="findByPracticeQuestionId" resultType="com.anyview.entity.KnowledgePoint">
+        SELECT
+        <include refid="base_column"/>
+        FROM practice_question, knowledge_point_practice_question
+        WHERE id = knowledge_point_id AND practice_question_id = #{practiceQuestionId}
+    </select>
 </mapper>

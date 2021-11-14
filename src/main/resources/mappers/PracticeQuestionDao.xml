@@ -136,7 +136,7 @@
                 AND practice_question_lib_id = #{practiceQuestiionBankId}
             </if>
             <if test="number != null and number != ''">
-                AND number = #{number}
+                AND number LIKE CONCAT('%', #{number}, '%')
             </if>
             <if test="idOfCreatedBy != null">
                 AND CreatePersonId = #{idOfCreatedBy}

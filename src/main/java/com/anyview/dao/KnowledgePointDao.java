@@ -71,4 +71,11 @@ public interface KnowledgePointDao extends BaseDao<Long, KnowledgePoint>{
      * @return 该节下所有知识点id
      */
     List<Long> findKnowledgePointIdBySectionId(Long sectionId);
+
+    /**
+     * 根据练习题id来获取与之相关的所有知识点
+     * @param practiceQuestionId:
+     * @return :
+     */
+    List<KnowledgePoint> findByPracticeQuestionId(Long practiceQuestionId);
 }

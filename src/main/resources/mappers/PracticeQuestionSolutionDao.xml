@@ -41,8 +41,14 @@
 
     <delete id="delete">
         DELETE
-        FROM practice_questionn_solution
+        FROM practice_question_solution
         WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByPracticeQuestionId">
+        DELETE
+        FROM practice_question_solution
+        WHERE practice_question_id = #{practice_question_id}
     </delete>
 
     <select id="findByParams" resultMap="practiceQuestionSolutionDoMap">

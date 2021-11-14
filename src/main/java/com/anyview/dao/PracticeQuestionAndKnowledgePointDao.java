@@ -1,6 +1,8 @@
 package com.anyview.dao;
 
 
+import com.anyview.entity.KnowledgePoint;
+
 import java.util.List;
 
 /**
@@ -41,4 +43,6 @@ public interface PracticeQuestionAndKnowledgePointDao {
      * @return :
      */
     int insertList(Long practiceQuestionId, List<Long> knowledgePointIds);
+
+
 }

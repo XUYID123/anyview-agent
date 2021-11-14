@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.anyview.dao.PracticeDao">
+
+    <resultMap id="practiceMap" type="com.anyview.entity.Practice">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="beginTime" column="begin_time"/>
+        <result property="finishTime" column="finish_time"/>
+        <result property="status" column="status"/>
+        <result property="enabled" column="Enabled"/>
+        <result property="createdDate" column="CreateTime"/>
+        <result property="idOfCreatedBy" column="CreatePersonId"/>
+        <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
+        <result property="updatedDate" column="UpdateTime"/>
+        <result property="idOfUpdatedBy" column="UpdatePersonId"/>
+        <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
+    </resultMap>
+
+    <sql id="basic_column">
+        id,
+        name,
+        begin_time,
+        finish_time,
+        status,
+        Enabled,
+        CreateTime,
+        CreatePersonId,
+        CreatePersonRoleId,
+        UpdateTime,
+        UpdatePersonId,
+        UpdatePersonRoleId,
+    </sql>
+
+    <sql id="basic_value">
+        #{id},
+        #{name},
+        #{beginTime},
+        #{finishTime},
+        #{status},
+        #{enabled},
+        #{createdDate},
+        #{idOfCreatedBy},
+        #{roleIdOfCreatedBy},
+        #{updatedDate},
+        #{idOfUpdatedBy},
+        #{roleIdOfUpdatedBy}
+    </sql>
+
+    <select id="find" resultMap = "practiceMap">
+        SELECT
+        <include refid="basic_column"/>
+        FROM practice
+        WHERE id = #{id} AND Enabled = 1
+    </select>
+
+    <select id="delete">
+        DELETE FROM practice WHERE id = #{id}
+    </select>
+
+    <select id="findByParams" resultMap="practiceMap">
+        SELECT
+        <include refid="basic_column"/>
+        FROM practice
+        <where>
+            <if test="id != null">
+                id = #{id}
+            </if>
+            <if test="name != null and name != ''">
+                name = #{name}
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

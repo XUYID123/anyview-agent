@@ -26,4 +26,6 @@ public class Practice extends MultiRoleControllable {
 
     private Date finishTime;
 
+    private int status;
+
 }

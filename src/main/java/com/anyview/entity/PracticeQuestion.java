@@ -3,6 +3,7 @@ package com.anyview.entity;
 import com.anyview.entity.base.MultiRoleControllable;
 import com.anyview.entity.cotent.ContentPart;
 import com.anyview.entity.cotent.Option;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -36,11 +37,13 @@ public class PracticeQuestion extends MultiRoleControllable {
     /** 题干内容 */
     private List<ContentPart> questionStem;
 
+    @JsonIgnore
     private String questionStemJson;
 
     /** 选项json内容 */
     private List<Option> options;
 
+    @JsonIgnore
     private String optionsJson;
 
     /** 题目类型 1单选 2表示多选 3表示填空 */

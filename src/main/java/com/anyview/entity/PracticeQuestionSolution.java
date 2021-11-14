@@ -2,6 +2,7 @@ package com.anyview.entity;
 
 
 import com.anyview.entity.cotent.ContentPart;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,6 +26,7 @@ public class PracticeQuestionSolution implements AnyviewEntity {
     private List<ContentPart> solutionContent;
 
     /** 答案内容json */
+    @JsonIgnore
     private String solutionContentJson;
 
     /** 所属练习题id */

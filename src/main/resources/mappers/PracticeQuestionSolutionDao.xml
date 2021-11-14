@@ -29,7 +29,7 @@
                 AND id = #{id}
             </if>
             <if test="practiceQuestionId != null">
-                AND practice_question_id = E{practiceQuestionId}
+                AND practice_question_id = #{practiceQuestionId}
             </if>
         </where>
     </sql>

@@ -271,10 +271,10 @@
 		WHERE section_id = #{sectionId}
 	</select>
 
-    <select id="findByPracticeQuestionId" resultType="com.anyview.entity.KnowledgePoint">
+    <select id="findByPracticeQuestionId" resultMap="KnowledgePointResultMap">
         SELECT
         <include refid="base_column"/>
-        FROM practice_question, knowledge_point_practice_question
+        FROM knowledge_point, practice_question_knowledge_point
         WHERE id = knowledge_point_id AND practice_question_id = #{practiceQuestionId}
     </select>
 </mapper>

@@ -15,8 +15,8 @@ import lombok.NoArgsConstructor;
 public class DebugFormat extends RunFormat {
     private String bp;                  //断点
 
-    public DebugFormat(String questionFullName, Integer eID, Boolean isTeacher, String bp) {
-        super(questionFullName, eID, isTeacher);
+     public DebugFormat(String questionFullName, Integer eID, String bp) {
+        super(questionFullName, eID);
         this.bp = bp;
     }
 }

@@ -17,4 +17,9 @@ public class RunFormat {
     private String questionFullName;    //章节目录
     private Integer eID;                //作业ID
     private Boolean isTeacher;
+
+    public RunFormat(String questionFullName, Integer eID) {
+        this.questionFullName=questionFullName;
+        this.eID=eID;
+    }
 }

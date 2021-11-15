@@ -110,6 +110,7 @@ public class DebugController {
     @PostMapping("/start")
     public ResultDto<?> start(DebugFormat debugFormat){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         SID_DX.put(sId,System.currentTimeMillis());
         log.info("http-gdb-[{}]：开始调试",sId);
         Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
@@ -150,6 +151,7 @@ public class DebugController {
     @PostMapping("/nextStep")
     public ResultDto<?> nextStep(NextStepFormat nextStepFormat){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        nextStepFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：下一行",sId);
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
@@ -168,6 +170,7 @@ public class DebugController {
     @PostMapping("/quitDebug")
     public ResultDto<?> quitDebug(QuitDebugFormat quitDebugFormat){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        quitDebugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：终止调试",sId);
         Integer eID = quitDebugFormat.getEID();
         boolean isTeacher = quitDebugFormat.getIsTeacher();
@@ -191,6 +194,7 @@ public class DebugController {
     @PostMapping("/compile")
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        compileFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：编译",sId);
         CodeService codeService = getCodeServiceFromCache(sId);
         Integer eID = compileFormat.getEID();
@@ -253,6 +257,7 @@ public class DebugController {
     @PostMapping("/runGroup")
     public ResultDto<?> runGroup(RunFormat runFormat){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        runFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：成组运行",sId);
         Integer eID = runFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
@@ -289,6 +294,7 @@ public class DebugController {
     @PostMapping("/changeBreakPoint")
     public ResultDto<?> changeBreakPoint(ChangeBpOrWpFormat changeBpOrWpFormat){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        changeBpOrWpFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：增删断点",sId);
         boolean isTeacher = changeBpOrWpFormat.getIsTeacher();
         if (!isTeacher) debugService.saveBp(changeBpOrWpFormat);
@@ -305,6 +311,7 @@ public class DebugController {
     @PostMapping("/setWatchPoint")
     public ResultDto setWatchPoint(ChangeBpOrWpFormat changeBpOrWpFormat){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        changeBpOrWpFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：设置观察点",sId);
         Integer eID = changeBpOrWpFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
@@ -448,6 +455,7 @@ public class DebugController {
     @PostMapping("/exeInput")
     public ResultDto<?> exeInput(ExeInputFormat exeInputFormat) {
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        exeInputFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：程序输入",sId);
         Integer eID = exeInputFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);

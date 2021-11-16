@@ -319,6 +319,10 @@ public class ExamPlanController {
                             if(Objects.equals(0, student.getLoginStatus())) {
                                 student.setLoginStatus(3);
                             }
+                            // 通过判断是否存在评分记录来看该次测验是否交卷, 重新赋值
+                            if(!Objects.equals(2, student.getLoginStatus()) && scoreTableService.findBySVC(student.getId(), examPlan.getVId(), classId) != null) {
+                                student.setLoginStatus(2);
+                            }
                             if(exercise.getExerciseStatus().equals(2)) {
                                 //对应题目的学生完成数加一
                                 completedStudentNum[index]++;

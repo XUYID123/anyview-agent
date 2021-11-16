@@ -11,7 +11,8 @@
         practice_question_lib_id = #{practiceQuestionBankId} AND university_id = #{schoolId}
     </delete>
 
-    <delete id="deleteByPracticeQuestionId">
+
+    <delete id="deleteByPracticeQuestionBankId">
         DELETE FROM practice_question_lib_university
         WHERE
         practice_question_lib_id = #{practiceQuestionBankId}
@@ -22,5 +23,14 @@
         (practice_question_lib_id,university_id)
         VALUE
         (practiceQuestionBankId, SchooleId)
+    </insert>
+
+    <insert id="inserts">
+        INSERT INTO practice_question_lib_university
+        (practice_question_lib_id,university_id)
+        VALUE
+        <foreach collection="schoolIds" item="schoolId" separator=",">
+            (#{practiceQuestionBankId},#{schoolId})
+        </foreach>
     </insert>
 </mapper>

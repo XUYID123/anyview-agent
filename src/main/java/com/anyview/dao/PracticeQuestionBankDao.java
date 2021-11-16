@@ -9,4 +9,10 @@ import com.anyview.entity.PracticeQuestionBank;
  */
 public interface PracticeQuestionBankDao extends BaseDao<Long, PracticeQuestionBank> {
 
+    /**
+     * 根据练习题库名称来获取其id
+     * @param name 练习题库名称
+     * @return 对应id
+     */
+    Long findIdByName(String name);
 }

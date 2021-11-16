@@ -147,6 +147,10 @@
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
 
+    <select id="findIdByName" resultType="java.lang.Long">
+        SELECT id FROM practice_quesion_lib WHERE name = #{name}
+    </select>
+
     <insert id="insert">
         INSERT INTO practice_question_lib
         (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)

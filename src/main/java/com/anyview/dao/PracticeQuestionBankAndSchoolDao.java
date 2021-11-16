@@ -1,6 +1,8 @@
 package com.anyview.dao;
 
 
+import java.util.List;
+
 /**
  * 题库和学校的联表
  *  @author fzw
@@ -19,11 +21,11 @@ public interface PracticeQuestionBankAndSchoolDao {
 
 
     /**
-     * 根据练习题id删除与之相关的练习题-学校关系
-     * @param practiceQuestionId:
+     * 根据练习题库id删除与之相关的练习题库-学校关系
+     * @param practiceQuestionBankId:
      * @return :
      */
-    int deleteByPracticeQuestionId(Long practiceQuestionId);
+    int deleteByPracticeQuestionBankId(Long practiceQuestionBankId);
 
     /**
      * 添加一个练习题库-学校关系
@@ -32,4 +34,12 @@ public interface PracticeQuestionBankAndSchoolDao {
      * @return :
      */
     int insert(Long practiceQuestionId, Long schoolId);
+
+    /**
+     * 添加多个练习题库-学校关系
+     * @param practiceQuestionBankId :
+     * @param schoolIds :
+     * @return :
+     */
+    int inserts(Long practiceQuestionBankId, List<Long> schoolIds);
 }

@@ -29,6 +29,6 @@ public class PracticeQuestionBank extends MultiRoleControllable {
     private Long schoolId;
 
     /** 公开级别 */
-    private String publicLevel;
+    private Integer publicLevel;
 
 }

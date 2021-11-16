@@ -1,29 +1,24 @@
 package com.anyview.user.controller;
 
 import com.alibaba.fastjson.JSONObject;
-
-import com.anyview.constants.RedisKeys;
-
 import com.anyview.dao.SystemModuleDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
 import com.anyview.entity.Manager;
 import com.anyview.entity.Student;
 import com.anyview.entity.SystemModule;
-import com.anyview.user.provider.BeanProvider;
 import com.anyview.user.service.*;
-import com.anyview.user.service.impl.AutoClassHandlerImpl;
 import com.anyview.user.utils.AnyviewSecurityUtil;
 import com.anyview.user.utils.ApplicationHelper;
 import com.anyview.user.utils.RedisStrongUtil;
 import com.anyview.user.utils.RedisUtil;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
-import com.anyview.utils.similarCalculations.AnyviewCVisitor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.transaction.support.TransactionCallback;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletRequest;
@@ -62,7 +57,22 @@ public class UserController {
     /**
      * 在请求头中 , 通过这个属性 , 可以获取到请求到网关的用户的ip地址
      */
-    private static final String REQUEST_IP_HEADER = "x-forwarded-for";
+    private static final String X_FORWARDED_FOR = "x-forwarded-for";
+
+    /**
+     * ip unknown标识
+     */
+    private static final String UNKNOWN = "unknown";
+
+    /**
+     * 英文逗号
+     */
+    private static final String SEPARATOR = ",";
+
+    /**
+     * 数据库中ip最大长度
+     */
+    private static final int MAX_LEN_IP = 20;
 
     /**
      * 注册时，根据发送验证码给用户
@@ -149,31 +159,8 @@ public class UserController {
 
             // 设置用户的登录信息(最后一次登录的时间/ip地址等)
             user.setLastLoginDate(new Date());
-
-            // //堡垒机存在多层代理，所以只要第一节ip即可（真实ip），XFF获得的字段以逗号分隔
-            // String readIp = "";
-            // if (xxrIp != null) {
-            //     String[] ips = xxrIp.split(",");
-            //     readIp = ips[0].trim();
-            // }
-            user.setLastLoginIp(" ");
-
-            String xxfIp = request.getHeader(REQUEST_IP_HEADER);
-            //堡垒机存在多层代理，出现数据过长现象
-            String readIp = "";
-            if (xxfIp != null) {
-                String trimIp = xxfIp.trim();
-                if(trimIp.length() > 12) {
-                    readIp = trimIp.substring(0,12);
-                } else {
-                    readIp = trimIp;
-                }
-            }
-            user.setLastLoginIp(readIp);
-
-
-
-
+            // 设置用户登陆ip
+            user.setLastLoginIp(getIpAddress(request));
             // 超级管理员就没有必要整redis的了
             if (!user.isSuperManager()) {
                 // 更新用户的在线状态(数据库和redis)
@@ -335,5 +322,32 @@ public class UserController {
             ((Student) user).setLoginStatus(isSetOnline ? 1 : 0);
             ApplicationHelper.update(user);
         }
+    }
+
+    /**
+     * 获取请求ip
+     * @author oujiajun
+     * @param request http请求
+     * @return ip字符串
+     */
+    private static String getIpAddress(HttpServletRequest request){
+        String ipAddress = "";
+        try {
+            ipAddress = request.getHeader(X_FORWARDED_FOR);
+            // 堡垒机存在多层代理，所以只要第一节ip即可（真实ip），XFF获得的字段以逗号分隔
+            if (ipAddress != null && ipAddress.length() > 15 && ipAddress.contains(SEPARATOR)) {
+                if (ipAddress.indexOf(SEPARATOR) > 0) {
+                    ipAddress = ipAddress.substring(0, ipAddress.indexOf(SEPARATOR));
+                }
+            }
+            // 简单处理获取ip过长的问题
+            if (ipAddress != null && ipAddress.length() > MAX_LEN_IP) {
+                ipAddress = ipAddress.substring(0, MAX_LEN_IP);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            ipAddress = "";
+        }
+        return ipAddress;
     }
 }

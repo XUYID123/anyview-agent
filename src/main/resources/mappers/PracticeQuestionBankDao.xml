@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.anyview.dao.PracticeQuestionBankDao">
+
+    <resultMap id="PracticeQuestionBankMap" type="com.anyview.entity.PracticeQuestionBank">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="courseId" column="course_id"/>
+        <result property="schoolId" column="university_id"/>
+        <result property="publicLevel" column="public_level"/>
+        <result property="enabled" column="Enabled"/>
+        <result property="createdDate" column="CreateTime"/>
+        <result property="idOfCreatedBy" column="CreatePersonId"/>
+        <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
+        <result property="updatedDate" column="UpdateTime"/>
+        <result property="idOfUpdatedBy" column="UpdatePersonId"/>
+        <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
+        <result property="courseName" column="CourseName"/>
+    </resultMap>
+
+    <sql id="base_column">
+        id,
+        name,
+        course_id,
+        university_id,
+        public_level,
+        Enabled,
+        CreateTime,
+        CreatePersonId,
+        CreatePersonRoleId,
+        UpdateTime,
+        UpdatePersonId,
+        UpdatePersonRoleId
+    </sql>
+
+    <sql id="base_value_column">
+        #{id},
+        #{name},
+        #{courseId},
+        #{schoolId},
+        #{publicLevel},
+        #{enabled},
+        #{createdDate},
+        #{idOfCreatedBy},
+        #{roleIdOfCreatedBy},
+        #{updatedDate},
+        #{idOfUpdatedBy},
+        #{roleIdOfUpdatedBy}
+    </sql>
+
+    <!-- 将需要排序的属性名转为对应的列 -->
+    <sql id="order_column">
+        <choose>
+            <when test="sortPropertyName == 'id'">id</when>
+            <when test="sortPropertyName == 'name'">name</when>
+            <when test="sortPropertyName == 'courseName'">CourseName</when>
+            <when test="sortPropertyName == 'createdDate'">p.CreateTime</when>
+            <when test="sortPropertyName == 'updatedDate'">p.UpdateTime</when>
+            <otherwise>p.UpdateTime</otherwise>
+        </choose>
+    </sql>
+
+    <sql id="order_rule">
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>DESC</otherwise>
+        </choose>
+    </sql>
+
+    <select id="find" resultMap="PracticeQuestionBankMap">
+        SELECT
+        <include refid = "base_column"/>
+        FROM practice_question_lib
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByParams" resultMap="PracticeQuestionBankMap">
+        SELECT
+        <include refid="base_column"/>
+        FROM practice_question_lib
+        <where>
+            Enable = 1
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="name != null">
+                AND name = #{name}
+            </if>
+            <if test="courseId != null">
+                AND course_id = #{courseId}
+            </if>
+            <if test="schoolId != null">
+                AND university_id = #{schoolId}
+            </if>
+            <if test="publicLevel != null">
+                AND public_level = #{publicLevel}
+            </if>
+            <if test="idOfCreatedBy != null">
+                AND CreatePersonId = #{idOfCreateBy}
+            </if>
+        </where>
+    </select>
+
+    <select id="findByPage" resultMap="PracticeQuestionBankMap">
+        SELECT
+        p.id,
+        p.name,
+        p.course_id,
+        p.university_id,
+        p.public_level,
+        p.Enabled,
+        p.CreateTime,
+        p.CreatePersonId,
+        p.CreatePersonRoleId,
+        p.UpdateTime,
+        p.UpdatePersonId,
+        p.UpdatePersonRoleId,
+        c.CourseName
+        FROM practice_question_lib AS p, coursetable AS c
+        <where>
+            Enable = 1 AND p.course_id = c.CourseID
+            <if test="id != null">
+                AND p.id = #{id}
+            </if>
+            <if test="name != null">
+                AND p.name = CONCAT('%',#{name},'%')
+            </if>
+            <if test="courseId != null">
+                AND p.course_id = #{courseId}
+            </if>
+            <if test="schoolId != null">
+                AND p.university_id = #{schoolId}
+            </if>
+            <if test="publicLevel != null">
+                AND p.public_level = #{publicLevel}
+            </if>
+            <if test="idOfCreatedBy != null">
+                AND p.CreatePersonId = #{idOfCreateBy}
+            </if>
+            <if test="courseName != null">
+                AND c.CourseName LIKE CONCAT('%', #{courseName}, '%')
+            </if>
+        </where>
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
+
+    <insert id="insert">
+        INSERT INTO practice_question_lib
+        (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)
+    </insert>
+
+    <insert id="insertAll">
+        INSERT INTO practice_question_lib
+        (<include refid="base_column"/>)
+        VALUE
+        <foreach collection="list" item="item" separator = ",">
+            (#{item.id},
+            #{item.name},
+            #{item.course_id},
+            #{item.university_id},
+            #{item.public_level},
+            #{item.Enable},
+            #{item.CreateTime},
+            #{item.CreatePersonId},
+            #{item.CreatePersonRoleId},
+            #{item.UpdateTime},
+            #{item.UpdatePersonId},
+            #{item.UpdatePersonRoleId}
+            )
+        </foreach>
+    </insert>
+
+    <update id="update">
+        UPDATE practice_question_lib
+        SET
+        <if test="name != null and name != ''">
+            name = #{name},
+        </if>
+        <if test="courseId != null">
+            course_id = #{courseId},
+        </if>
+        <if test="schoolId != null">
+            university_id = #{schoolId},
+        </if>
+        <if test="publicLevel != null">
+            public_level = #{publicLevel},
+        </if>
+        <if test="enable != null">
+            Enable = #{enable},
+        </if>
+        <if test="updatedDate != null">
+            UpdateTime = #{updatedDate},
+        </if>
+        <if test="idOfUpdatedBy != null">
+            UpdatePersonId = #{idOfUpdatedBy},
+        </if>
+        <if test="roleIdOfUpdatedBy != null">
+            UpdatePersonRole = #{roleIdOfUpdatedBy}
+        </if>
+        WHERE id = #{id}
+    </update>
+
+    <update id="delete">
+        UPDATE practice_question_lib SET Enabled = 0 WHERE id = #{id}
+    </update>
+</mapper>

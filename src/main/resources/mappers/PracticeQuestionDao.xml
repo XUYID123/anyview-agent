@@ -64,6 +64,26 @@
         #{roleIdOfUpdatedBy}
     </sql>
 
+    <!-- 排序相关-->
+    <sql id="order_column">
+        <choose>
+            <when test="sortPropertyName=='id' ">id</when>
+            <when test="sortPropertyName=='difficulty' ">difficulty</when>
+            <when test="sortPropertyName=='number' ">number</when>
+            <when test="sortPropertyName=='createdDate' ">CreateTime</when>
+            <when test="sortPropertyName=='updatedDate' ">UpdateTime</when>
+            <otherwise>UpdateTime</otherwise>
+        </choose>
+    </sql>
+
+    <sql id="order_rule">
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+    </sql>
+
     <select id="find" resultMap="practiceQuestionMap">
         SELECT
         <include refid="base_column"/>
@@ -110,7 +130,23 @@
     <!--findByPage搜索栏上的查询-->
     <select id="findByPage" resultMap="practiceQuestionMap">
         SELECT
-        <include refid="base_column"/>
+        id,
+        difficulty,
+        subject,
+        chapter_id,
+        question_stem,
+        options,
+        type,
+        public_level,
+        practice_question_lib_id,
+        number,
+        Enabled,
+        CreateTime,
+        CreatePersonId,
+        CreatePersonRoleId,
+        UpdateTime,
+        UpdatePersonId,
+        UpdatePersonRoleId
         FROM prectice_question
         <where>
             Enabled = 1
@@ -141,6 +177,7 @@
             <if test="idOfCreatedBy != null">
                 AND CreatePersonId = #{idOfCreatedBy}
             </if>
+            ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
         </where>
     </select>
 

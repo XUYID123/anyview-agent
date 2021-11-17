@@ -34,28 +34,11 @@ public interface VisualizationService extends BaseService<Integer, Visualization
 
 
     /**
-     * 添加数据到gdb_table中
+     * 改变数据的格式输出到前端
      * @param visualization
      * @return
      */
-    Long insertToGDB(Visualization visualization);
-
-
-    /**
-     * 修改gdb_table的数据
-     * @param visualization
-     * @return
-     */
-    Long updateToGDB(Visualization visualization);
-
-
-    /**
-     * 删除gdb_table的数据
-     * @param id
-     * @return
-     */
-    Long deleteToGDB(Integer id);
-
+    void changeJsonFormat(Visualization visualization);
 
 
 }

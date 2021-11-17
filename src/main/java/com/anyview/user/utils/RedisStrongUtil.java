@@ -1,14 +1,9 @@
 package com.anyview.user.utils;
 
 import com.anyview.user.provider.BeanProvider;
-import com.sun.org.apache.xpath.internal.operations.Bool;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
-import javax.swing.text.StyledEditorKit;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;

@@ -31,4 +31,7 @@ public class PracticeQuestionBank extends MultiRoleControllable {
     /** 公开级别 */
     private Integer publicLevel;
 
+    /** 是否可写 */
+    private boolean isWritable;
+
 }

@@ -12,7 +12,8 @@ public class VisualTypeEnum {
         CTwo("C++",2),
         Python("Python",3),
         Java("Java",4),
-        CThree("C#",5);
+        JavaScript("JavaScript",5),
+        CThree("C#",6);
 
        private  String language;
        private  Integer vaule;

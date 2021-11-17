@@ -4,6 +4,7 @@ import com.anyview.entity.base.MultiRoleControllable;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 
 /**
  * 练习题库
@@ -14,6 +15,7 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class PracticeQuestionBank extends MultiRoleControllable {
 
     private Long id;
@@ -25,13 +27,15 @@ public class PracticeQuestionBank extends MultiRoleControllable {
 
     private String courseName;
 
+    /** 是否可写 */
+    private Boolean isWritable;
+
     /** 所属学校id */
     private Long schoolId;
 
     /** 公开级别 */
     private Integer publicLevel;
 
-    /** 是否可写 */
-    private boolean isWritable;
+
 
 }

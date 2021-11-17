@@ -82,7 +82,7 @@
         <include refid="base_column"/>
         FROM practice_question_lib
         <where>
-            Enable = 1
+            Enabled = 1
             <if test="id != null">
                 AND id = #{id}
             </if>
@@ -121,7 +121,7 @@
         c.CourseName
         FROM practice_question_lib AS p, coursetable AS c
         <where>
-            Enable = 1 AND p.course_id = c.CourseID
+            p.Enabled = 1 AND c.Enabled = 1 AND p.course_id = c.CourseID
             <if test="id != null">
                 AND p.id = #{id}
             </if>
@@ -148,10 +148,10 @@
     </select>
 
     <select id="findIdByName" resultType="java.lang.Long">
-        SELECT id FROM practice_quesion_lib WHERE name = #{name}
+        SELECT id FROM practice_question_lib WHERE name = #{name}
     </select>
 
-    <insert id="insert">
+    <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
         INSERT INTO practice_question_lib
         (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)
     </insert>
@@ -166,7 +166,7 @@
             #{item.course_id},
             #{item.university_id},
             #{item.public_level},
-            #{item.Enable},
+            #{item.Enabled},
             #{item.CreateTime},
             #{item.CreatePersonId},
             #{item.CreatePersonRoleId},
@@ -192,8 +192,8 @@
         <if test="publicLevel != null">
             public_level = #{publicLevel},
         </if>
-        <if test="enable != null">
-            Enable = #{enable},
+        <if test="enabled != null">
+            Enabled = #{enabled},
         </if>
         <if test="updatedDate != null">
             UpdateTime = #{updatedDate},
@@ -202,7 +202,7 @@
             UpdatePersonId = #{idOfUpdatedBy},
         </if>
         <if test="roleIdOfUpdatedBy != null">
-            UpdatePersonRole = #{roleIdOfUpdatedBy}
+            UpdatePersonRoleId = #{roleIdOfUpdatedBy}
         </if>
         WHERE id = #{id}
     </update>

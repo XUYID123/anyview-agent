@@ -3,15 +3,17 @@ package com.anyview.user.controller;
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.School;
+import com.anyview.user.dto.SimpleSchool;
 import com.anyview.user.service.SchoolService;
 import com.anyview.user.service.SystemSchoolService;
+import com.anyview.user.utils.RedisStrongUtil;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author pyc
@@ -26,6 +28,11 @@ public class SchoolController {
 
 	@Autowired
 	private SystemSchoolService systemSchoolService;
+
+	@Autowired
+	private RedisTemplate<String, Object> redisTemplate;
+
+	String schoolsRedisKey = "schools";
 
 	/**
 	 * 列表查询
@@ -56,12 +63,28 @@ public class SchoolController {
 		params.put("name", name);
 		params.put("code", code);
 
-		//为了老师需要，学生登录页面查询学校时暂时将游客大学给过滤掉
-		PageInfo<School> pageInfo = schoolService.findByPage(pageNumber, pageSize, params);
-		if(pageNumber==null && pageSize==null)
-			pageInfo.getList().removeIf(school -> "游客大学".equals(school.getName()));
+		return ResultDto.buildSuccessData(schoolService.findByPage(pageNumber, pageSize, params));
+	}
 
-		return ResultDto.buildSuccessData(pageInfo);
+	@GetMapping("listAll")
+	public ResultDto<?> getLoginSchools() {
+		Object schoolList = redisTemplate.opsForValue().get(schoolsRedisKey);
+		if(schoolList != null) {
+			//可能会出现极短时间的数据不一致的情况
+			return ResultDto.buildSuccessData(schoolList);
+		}
+		List<School> allSchool = schoolService.findAll();
+		List<Object> simpleSchools = new LinkedList<>();
+
+		for (School school : allSchool) {
+			//暂定过滤游客大学
+			if (!"游客大学".equals(school.getName())) {
+				simpleSchools.add(new SimpleSchool(school.getId(), school.getName()));
+			}
+		}
+		//不用list存的原因是 避免出现并发问题（重复向集合内加入值）
+		redisTemplate.opsForValue().setIfAbsent(schoolsRedisKey, simpleSchools);
+		return ResultDto.buildSuccessData(simpleSchools);
 	}
 
 	/**
@@ -81,7 +104,11 @@ public class SchoolController {
 			insertedCount += schoolService.insert(school);
 		}
 
-		return insertedCount > 0 ? ResultDto.buildSuccessMessage("成功注册" + insertedCount + "个学校") : ResultDto.buildSimpleErrorMessage("注册学校失败");
+		if (insertedCount > 0) {
+			RedisStrongUtil.del(schoolsRedisKey);
+			return ResultDto.buildSuccessMessage("成功注册" + insertedCount + "个学校");
+		}
+		return ResultDto.buildSimpleErrorMessage("注册学校失败");
 	}
 
 	/**
@@ -91,7 +118,11 @@ public class SchoolController {
 	 */
 	@DeleteMapping(CommonOperation.OPERATE)
 	public ResultDto<?> delete(@RequestParam Long[] ids) {
-		return schoolService.deleteAll(ids) > 0 ? ResultDto.buildSuccessMessage("删除成功") : ResultDto.buildSimpleErrorMessage("删除失败");
+		if(schoolService.deleteAll(ids) > 0) {
+			RedisStrongUtil.del(schoolsRedisKey);
+			return ResultDto.buildSuccessMessage("删除成功");
+		}
+		return ResultDto.buildSimpleErrorMessage("删除失败");
 	}
 
 }

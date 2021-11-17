@@ -73,27 +73,5 @@ public interface VisualizationDao extends BaseDao<Integer, Visualization> {
      */
     List<Visualization> getAll();
 
-    /**
-     * 插入数据到gdb_table
-     * @param visualization
-     * @return
-     */
-    Long  insertToGDB(@Param("visual")Visualization visualization);
-
-    /**
-     * 修改gdb_table数据
-     * @param visualization
-     * @return
-     */
-    Long  updateToGDB(@Param("visual")Visualization visualization);
-
-
-    /**
-     * 删除gdb_table的数据
-     * @param id
-     * @return
-     */
-    Long  deleteToGDB(Integer id);
-
 
 }

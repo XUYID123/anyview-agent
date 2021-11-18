@@ -23,6 +23,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 @Transactional
 @Service
@@ -34,24 +35,33 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
 
 
     @Override
-    public List<Integer> getAllLanguage() {
+    public Map<Integer,Object> getAllLanguage() {
         List<Integer> list = new ArrayList<>();
         List<Integer>  listTwo=new ArrayList<>();
         HashMap<String, Object> map = null;
+        HashMap<Integer, Object> mapTwo = null;
         listTwo.add( VisualTypeEnum.languageEnum.C.getVaule());
         listTwo.add( VisualTypeEnum.languageEnum.Java.getVaule());
         listTwo.add( VisualTypeEnum.languageEnum.Python.getVaule());
         listTwo.add( VisualTypeEnum.languageEnum.CTwo.getVaule());
         listTwo.add( VisualTypeEnum.languageEnum.CThree.getVaule());
         listTwo.add( VisualTypeEnum.languageEnum.JavaScript.getVaule());
+        mapTwo=new HashMap<>();
         for (Integer languageId : listTwo) {
             map = new HashMap<>();
             map.put("languageId",languageId);
             if(visualizationDao.findByParams(map).size()>0){
-                list.add(languageId);
+                switch (languageId){
+                    case 1:mapTwo.put(languageId,VisualTypeEnum.languageEnum.C.getLanguage());break;
+                    case 2:mapTwo.put(languageId,VisualTypeEnum.languageEnum.CTwo.getLanguage());break;
+                    case 3:mapTwo.put(languageId,VisualTypeEnum.languageEnum.Python.getLanguage());break;
+                    case 4:mapTwo.put(languageId,VisualTypeEnum.languageEnum.Java.getLanguage());break;
+                    case 5:mapTwo.put(languageId,VisualTypeEnum.languageEnum.JavaScript.getLanguage());break;
+                    case 6:mapTwo.put(languageId,VisualTypeEnum.languageEnum.CThree.getLanguage());break;
+                }
             }
         }
-        return list;
+        return mapTwo;
 
     }
 
@@ -70,57 +80,56 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
             }
             baos.flush();
             excelListener = new ExcelListener();
-                excelService.getSheetNumber(new ByteArrayInputStream(baos.toByteArray()), excelListener);
-                if(excelListener.getDatas().size()<=0){
-                    return  ResultDto.buildErrorMessage("导入的文件不能为空!",false);
-                }else {
-                    sheetsNumber = excelListener.getNumber();
-                    sign = sheetsNumber;
-                    while (sign != 0) {
-                        excelListener = new ExcelListener();
-                        excelService.excelImport(new ByteArrayInputStream(baos.toByteArray()), excelListener, sign - 1);
-                        List<Visualization> datas = excelListener.getDatas();
-                        sign--;
-                        if (datas.size() == 0) {
-                            continue;
-                        }
-                        int languageId = datas.get(0).getLanguageId();
-                        List<Visualization> list = datas.stream().filter(i -> languageId != i.getLanguageId()).collect(Collectors.toList());
-                        if (list.size() > 0) {
-                            return ResultDto.buildImportantErrorMessage("当前文件同一个sheet中存在不同的语言！无法导入！");
-                        }
+            excelService.getSheetNumber(new ByteArrayInputStream(baos.toByteArray()), excelListener);
+            if(excelListener.getDatas().size()<=0){
+                return  ResultDto.buildErrorMessage("导入的文件不能为空!",false);
+            }else {
+                sheetsNumber = excelListener.getNumber();
+                sign = sheetsNumber;
+                while (sign != 0) {
+                    excelListener = new ExcelListener();
+                    excelService.excelImport(new ByteArrayInputStream(baos.toByteArray()), excelListener, sign - 1);
+                    List<Visualization> datas = excelListener.getDatas();
+                    sign--;
+                    if (datas.size() == 0) {
+                        continue;
                     }
-                    sign = sheetsNumber;
-                    while (sign != 0) {
-                        excelListener = new ExcelListener();
-                        excelService.excelImport(new ByteArrayInputStream(baos.toByteArray()), excelListener, sign - 1);
-                        sign--;
-                        List<Visualization> datas = excelListener.getDatas();
-                        if (datas.size() == 0) {
-                            continue;
-                        }
-                        int languageId = datas.get(0).getLanguageId();
-                        map = new HashMap<>();
-                        for (Visualization data : datas) {
-                            map.put("languageId", languageId);
-                            map.put("type", data.getType());
-                            List<Visualization> list = visualizationDao.findByParams(map);
-                            if (list.size() > 0) {
-                                data.setId(list.get(0).getId());
-                                Visualization visualization = changeFormat(data);
-                                visualizationDao.update(visualization);
-                            } else {
-                                Visualization visualization = changeFormat(data);
-                                visualizationDao.insert(visualization);
-                            }
+                    int languageId = datas.get(0).getLanguageId();
+                    List<Visualization> list = datas.stream().filter(i -> languageId != i.getLanguageId()).collect(Collectors.toList());
+                    if (list.size() > 0) {
+                        return ResultDto.buildImportantErrorMessage("当前文件同一个sheet中存在不同的语言！无法导入！");
+                    }
+                }
+                sign = sheetsNumber;
+                while (sign != 0) {
+                    excelListener = new ExcelListener();
+                    excelService.excelImport(new ByteArrayInputStream(baos.toByteArray()), excelListener, sign - 1);
+                    sign--;
+                    List<Visualization> datas = excelListener.getDatas();
+                    if (datas.size() == 0) {
+                        continue;
+                    }
+                    int languageId = datas.get(0).getLanguageId();
+                    map = new HashMap<>();
+                    for (Visualization data : datas) {
+                        map.put("languageId", languageId);
+                        map.put("type", data.getType());
+                        List<Visualization> list = visualizationDao.findByParams(map);
+                        if (list.size() > 0) {
+                            data.setId(list.get(0).getId());
+                            Visualization visualization = changeFormat(data);
+                            visualizationDao.update(visualization);
+                        } else {
+                            Visualization visualization = changeFormat(data);
+                            visualizationDao.insert(visualization);
                         }
                     }
                 }
-                return ResultDto.buildSuccessMessage("导入成功!");
             }
-            }
+            return ResultDto.buildSuccessMessage("导入成功!");
+        }
 
-
+    }
 
     @Override
     public Visualization changeFormat(Visualization visualization) {
@@ -129,9 +138,9 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
         visualization.setPointer(changeFormat(visualization.getPointer()));
         visualization.setTypeName(changeFormat(visualization.getTypeName()));
         visualization.setSizeName(changeSizeName(visualization.getSizeName()));
+
         return  visualization;
     }
-
 
     @Override
     public void changeJsonFormat(Visualization visualization) {
@@ -140,6 +149,7 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
         visualization.setTypeName(changeJsonFormat(visualization.getTypeName()));
         visualization.setSizeName(changeJsonFormatOfSizeName(visualization.getSizeName()));
     }
+
 
 
 
@@ -224,7 +234,6 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
     }
 
 
-
     /**
      * 将typeName,data,pointer的数据格式转换为正常格式的字符串
      * @param sign
@@ -294,7 +303,6 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
             return  goal;
         }
     }
-
 
 
     @Override

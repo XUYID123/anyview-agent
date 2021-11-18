@@ -30,6 +30,9 @@ public class Practice extends MultiRoleControllable {
     /** 已提交人数 */
     private Integer submitNumber;
 
+    /** 题目数 */
+    private Integer questionNumber;
+
     /** 练习开始时间 */
     private Date beginTime;
 
@@ -41,9 +44,6 @@ public class Practice extends MultiRoleControllable {
 
     /** 练习状态 0-已进行，1-未进行 */
     private int status;
-
-    /** 标记删除位 0-已删除，1-未删除 */
-    private Integer enabled;
 
     /* ========= 以下为非数据库字段 ======== */
     /** 课程名称 */

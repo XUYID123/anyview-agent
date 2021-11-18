@@ -7,6 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 public interface VisualizationService extends BaseService<Integer, Visualization> {
 
@@ -15,7 +16,7 @@ public interface VisualizationService extends BaseService<Integer, Visualization
      * 获取数据库中有的语言类型
      * @return
      */
-    List<Integer> getAllLanguage();
+    Map<Integer,Object> getAllLanguage();
 
 
     /**

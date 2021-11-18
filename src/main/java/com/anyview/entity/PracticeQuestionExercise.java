@@ -20,16 +20,26 @@ public class PracticeQuestionExercise implements AnyviewEntity {
 
     private Long studentId;
 
+    /** 练习内容id */
     private Long practiceContentId;
 
     /** 使用json传递 */
     private List<ContentPart> exerciseContent;
 
+    /** 该题得分 */
     private Integer score;
 
     /** 教师评价 */
     private String teacherComment;
 
     private Boolean enabled = true;
+
+    /* =========== 以下为非数据库字段 ============ */
+
+    /**
+     * 练习内容
+     * 具体包括：所属练习id、所属练习题id、该题最大分值
+     */
+    private PracticeContent practiceContent;
 
 }

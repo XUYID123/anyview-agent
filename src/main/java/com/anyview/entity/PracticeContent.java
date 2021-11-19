@@ -1,11 +1,18 @@
 package com.anyview.entity;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 /**
  * 练习内容
  * 关联练习和练习题
  * @author fzw
  * @date 2021-11-13 14:52
  */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class PracticeContent {
 
     private Long id;

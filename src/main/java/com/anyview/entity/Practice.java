@@ -46,6 +46,7 @@ public class Practice extends MultiRoleControllable {
     private int status;
 
     /* ========= 以下为非数据库字段 ======== */
+
     /** 课程名称 */
     private String courseName;
 
@@ -57,5 +58,8 @@ public class Practice extends MultiRoleControllable {
 
     /** 所属班级集合 */
     private List<ClassEntity> classEntities;
+
+    /** 练习内容，即选择的题目 其中包括改题目的分值 */
+    private List<PracticeContent> practiceContents;
 
 }

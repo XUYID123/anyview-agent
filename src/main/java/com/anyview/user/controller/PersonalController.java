@@ -5,6 +5,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
 import com.anyview.user.utils.AnyviewSecurityUtil;
 import com.anyview.user.utils.ApplicationHelper;
+import com.anyview.user.utils.RedisStrongUtil;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import static com.anyview.user.global.constant.UserConstants.UPDATE_PWD_CHECK_CODE;
 
 /**
  * 个人信息相关的Controller
@@ -31,17 +34,24 @@ public class PersonalController {
 	@PutMapping("/password")
 	public ResultDto<?> editPassword(
 			@RequestParam String oldPassword,
-			@RequestParam String newPassword
+			@RequestParam String newPassword,
+			@RequestParam String checkCode
 	) throws Exception {
+		// 从数据库中获取当前请求的用户对象
+		User currentUser = ApplicationHelper.getCurrentUserEntity();
+		if(currentUser == null){
+			return ResultDto.buildSimpleErrorMessage("请先登陆！");
+		}
+		//如果验证码错误
+		if(!checkCode.equals(RedisStrongUtil.get(currentUser.getEmail() + UPDATE_PWD_CHECK_CODE))){
+			return ResultDto.buildSimpleErrorMessage("验证码错误！");
+		}
 		// 解密
 		oldPassword = AnyviewSecurityUtil.decrypt(oldPassword);
 		newPassword = AnyviewSecurityUtil.decrypt(newPassword);
 
-		// 从数据库中获取当前请求的用户对象
-		User currentUser = ApplicationHelper.getCurrentUserEntity();
-
 		// 旧密码对上了
-		if (currentUser != null && currentUser.compareInputPassword(oldPassword)) {
+		if (currentUser.compareInputPassword(oldPassword)) {
 			// 为当前用户设置新密码
 			currentUser.setPasswordByEncryption(newPassword);
 

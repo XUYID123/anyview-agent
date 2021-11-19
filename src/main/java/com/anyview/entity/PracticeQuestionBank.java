@@ -36,9 +36,6 @@ public class PracticeQuestionBank extends MultiRoleControllable {
     /** 公开级别 */
     private Integer publicLevel;
 
-    private String createdBy;
-
-    private String updatedBy;
 
 
 

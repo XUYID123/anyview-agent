@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @author dada
+ * @author dada fzw
  * @date 2020/11/18-23:06
  */
 public interface QuestionBankService extends BaseService<Long, QuestionBank> {
@@ -44,5 +44,13 @@ public interface QuestionBankService extends BaseService<Long, QuestionBank> {
      * @return
      */
     Boolean ifQuestionBankNameContain(String name, Long id);
+
+    /**
+     * 获取详细的题库信息，包括SchoolIds
+     * 专门给QuestionBankController.getBankByBankId添加的
+     * @param id 题库id
+     * @return :
+     */
+    QuestionBank findDetailQuestionBank (Long id);
 
 }

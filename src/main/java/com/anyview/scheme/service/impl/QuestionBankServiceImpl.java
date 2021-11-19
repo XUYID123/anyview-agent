@@ -1,6 +1,7 @@
 package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.EnumConstants;
+import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.UserInfo;
@@ -261,5 +262,29 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
         }
     }
 
+
+    @Override
+    public QuestionBank findDetailQuestionBank (Long id) {
+        QuestionBank questionBank = super.find(id);
+        //如果是给特定的学校公开，则判断教师是该学校的
+        if (questionBank.getPublicLevel().equals(SchemeEnum.levelEnum.schoolOpen.getValue())) {
+            UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+            //判断是否是教师，且不在该校内，则报错
+            if (userInfo.isTeacher() || userInfo.isSchoolManager()) {
+                if (!questionBank.getSchoolId().equals(userInfo.getSchoolId())){
+                    throw new RuntimeException("无权限获取该题库");
+
+                }
+            }
+        }
+        String schoolIdsString = questionBank.getSchoolIdsString();
+        List<String> stringList = new LinkedList<>();
+        if (schoolIdsString != null) {
+            stringList = Arrays.asList(schoolIdsString.split(","));
+        }
+
+        questionBank.setSchoolIds(stringList);
+        return questionBank;
+    }
 
 }

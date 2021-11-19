@@ -63,8 +63,11 @@ public class  NewVisualController {
         map.put("type",type);
         map.put("languageId",languageId);
         AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, map);
-        anyviewPageable.check();
         PageInfo<Visualization> visualPageInfo = visualService.findByPage(anyviewPageable);
+        List<Visualization> list = visualPageInfo.getList();
+        for (Visualization visualization : list) {
+           visualService.changeJsonFormat(visualization);
+        }
         return  ResultDto.buildSuccessData(visualPageInfo);
     }
 
@@ -76,7 +79,7 @@ public class  NewVisualController {
      */
     @PostMapping(CommonOperation.IMPORT)
     public  ResultDto bulkImport(MultipartFile file) throws IOException {
-        if(file==null){
+        if(file.isEmpty()){
             return ResultDto.buildErrorMessage("无文件传入!",false);
         }
         return  visualService.bulkImport(file);
@@ -103,39 +106,61 @@ public class  NewVisualController {
                              String sizeName,
                              String comment){
         if(type==null||typeName==null||data==null||pointer==null){
-            return ResultDto.buildErrorMessage("添加功能参数错误",false);
+            return ResultDto.buildErrorMessage("参数错误",false);
+        }
+        if(!VisualTypeEnum.languageEnum.C.getLanguage().equals(language) &&
+                !VisualTypeEnum.languageEnum.Python.getLanguage().equals(language)&&
+                !VisualTypeEnum.languageEnum.Java.getLanguage().equals(language)&&
+                !VisualTypeEnum.languageEnum.CTwo.getLanguage().equals(language)&&
+                !VisualTypeEnum.languageEnum.CThree.getLanguage().equals(language)&&
+                !VisualTypeEnum.languageEnum.JavaScript.getLanguage().equals(language)){
+            return ResultDto.buildErrorMessage("暂时不支持此语言类型!",false);
         }
         HashMap<String, Object> map = new HashMap<>();
         map.put("type",type);
         switch (language){
-            case "C":map.put("languageId",VisualTypeEnum.languageEnum.C.getVaule());
-            case "Java":map.put("languageId",VisualTypeEnum.languageEnum.Java.getVaule());
-            case "Python":map.put("languageId",VisualTypeEnum.languageEnum.Python.getVaule());
-            case "C++" :map.put("languageId",VisualTypeEnum.languageEnum.CTwo.getVaule());
-            case "C#":map.put("languageId",VisualTypeEnum.languageEnum.CThree.getVaule());
+            case "C":map.put("languageId",VisualTypeEnum.languageEnum.C.getVaule());break;
+            case "Java":map.put("languageId",VisualTypeEnum.languageEnum.Java.getVaule());break;
+            case "Python":map.put("languageId",VisualTypeEnum.languageEnum.Python.getVaule());break;
+            case "C++" :map.put("languageId",VisualTypeEnum.languageEnum.CTwo.getVaule());break;
+            case "C#":map.put("languageId",VisualTypeEnum.languageEnum.CThree.getVaule());break;
+            default: return ResultDto.buildErrorMessage("暂时不支持此语言类型!",false);
         }
         if(visualService.find(map)!=null){
-            return  ResultDto.buildImportantErrorMessage("此变量类型已存在,无法添加！");
+            return  ResultDto.buildImportantErrorMessage("此变量类型已存在！");
         }
         Visualization visual = null;
         if (VisualTypeEnum.languageEnum.C.getLanguage().equals(language)) {
             visual = new Visualization(VisualTypeEnum.languageEnum.C.getVaule(), type, data, pointer, sizeName, typeName, comment);
-            visualService.insert(visual);
-            Visualization visualization= visualService.find(map);
-            Visualization visualizationTwo= visualService.changeFormat(visualization);
-            visualService.insertToGDB(visualizationTwo);
-
+            Visualization visualization = visualService.changeFormat(visual);
+            visualService.insert(visualization);
         }
-        if (VisualTypeEnum.languageEnum.Python.getLanguage().equals(language)) {
+         else if (VisualTypeEnum.languageEnum.Python.getLanguage().equals(language)) {
             visual = new Visualization(VisualTypeEnum.languageEnum.Python.getVaule(), type, data, pointer, sizeName, typeName, comment);
-            visualService.insert(visual);
-            Visualization visualization= visualService.find(map);
-            Visualization visualizationTwo = visualService.changeFormat(visualization);
-            visualService.insertToGDB(visualizationTwo);
+             Visualization visualization=visualService.changeFormat(visual);
+            visualService.insert(visualization);
         }
-        if(!VisualTypeEnum.languageEnum.C.getLanguage().equals(language) && !VisualTypeEnum.languageEnum.Python.getLanguage().equals(language)){
-            return ResultDto.buildErrorMessage("语言类型参数错误",false);
+         else if(VisualTypeEnum.languageEnum.Java.getLanguage().equals(language)){
+            visual = new Visualization(VisualTypeEnum.languageEnum.Java.getVaule(), type, data, pointer, sizeName, typeName, comment);
+            Visualization visualization=visualService.changeFormat(visual);
+            visualService.insert(visualization);
         }
+         else  if(VisualTypeEnum.languageEnum.CTwo.getLanguage().equals(language)){
+            visual = new Visualization(VisualTypeEnum.languageEnum.CTwo.getVaule(), type, data, pointer, sizeName, typeName, comment);
+            Visualization visualization=visualService.changeFormat(visual);
+            visualService.insert(visualization);
+        }
+         else if(VisualTypeEnum.languageEnum.CThree.getLanguage().equals(language)){
+            visual = new Visualization(VisualTypeEnum.languageEnum.CThree.getVaule(), type, data, pointer, sizeName, typeName, comment);
+            Visualization visualization=visualService.changeFormat(visual);
+            visualService.insert(visualization);
+        }
+         else if(VisualTypeEnum.languageEnum.JavaScript.getLanguage().equals(language)){
+            visual = new Visualization(VisualTypeEnum.languageEnum.JavaScript.getVaule(), type, data, pointer, sizeName, typeName, comment);
+            Visualization visualization=visualService.changeFormat(visual);
+            visualService.insert(visualization);
+        }
+
         return  ResultDto.buildSuccessMessage("添加成功!");
     }
 
@@ -160,7 +185,7 @@ public class  NewVisualController {
                               String sizeName,
                               String comment){
         if(type==null||typeName==null||data==null||pointer==null){
-            return ResultDto.buildErrorMessage("修改功能参数错误",false);
+            return ResultDto.buildErrorMessage("参数错误",false);
         }
         Visualization visual = new Visualization();
         visual.setId(id);
@@ -170,9 +195,8 @@ public class  NewVisualController {
         visual.setPointer(pointer);
         visual.setSizeName(sizeName);
         visual.setComment(comment);
-        visualService.update(visual);
         Visualization visualization = visualService.changeFormat(visual);
-        visualService.updateToGDB(visualization);
+        visualService.update(visualization);
         return  ResultDto.buildSuccessMessage("修改成功!");
     }
 
@@ -186,7 +210,6 @@ public class  NewVisualController {
     public  ResultDto detele(@RequestParam("ids") List<Integer> ids){
         for (Integer id : ids) {
             visualService.delete(id);
-            visualService.deleteToGDB(id);
         }
         return  ResultDto.buildSuccessMessage("删除成功!");
     }

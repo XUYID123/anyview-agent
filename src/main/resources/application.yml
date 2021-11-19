@@ -23,6 +23,10 @@ spring:
           #并且spring cloud gateway自动根据服务发现为每一个服务创建了一个router，
           #这个router将以服务名开头的请求路径转发到对应的服务。
       routes:
+        - id: pdb_routh
+          uri: lb://pdb-service
+          predicates:
+            - Path=/pdb-service/**
         - id: gdb_routh1
           uri: lb://gdb-service
           predicates:

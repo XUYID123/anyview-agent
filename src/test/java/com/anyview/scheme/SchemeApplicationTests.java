@@ -100,6 +100,15 @@ class SchemeApplicationTests {
 //				teacher("教师",0),
 //				student("学生",3);
     }
+    @Test
+    void getTeacher() {
+        Teacher teacher = new Teacher();
+        teacher.setId(13L);
+        teacher.setRoleId(0L);
+        teacher.setSchoolId(63L);
+        teacher.setLastLoginDate(new Date());
+        System.out.println(JwtUtil.buildTokenByUser(teacher));
+    }
     @Autowired
     QuestionDao questionDao;
 

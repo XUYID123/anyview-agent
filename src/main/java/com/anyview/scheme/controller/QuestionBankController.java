@@ -110,14 +110,7 @@ public class QuestionBankController {
 
 	@GetMapping("/get/{id}")
 	public ResultDto<QuestionBank> getBankByBankId(@PathVariable("id") Long bankId) {
-		QuestionBank questionBank = questionBankService.find(bankId);
-		String schoolIdsString = questionBank.getSchoolIdsString();
-		List<String> stringList = new LinkedList<>();
-		if (schoolIdsString != null) {
-			stringList = Arrays.asList(schoolIdsString.split(","));
-		}
-
-		questionBank.setSchoolIds(stringList);
+		QuestionBank questionBank = questionBankService.findDetailQuestionBank(bankId);
 		return ResultDto.buildSuccessData(questionBank);
 	}
 

@@ -40,7 +40,7 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 * @param multipartFile excel文件
 	 * @return 解析完成的题目对象
 	 */
-	Question getQuestionFromExcel(MultipartFile multipartFile);
+	Question getQuestionFromExcel(MultipartFile multipartFile, Integer language);
 	/**
 	 * 保存单个题目
 	 * 注意：题目中公开程度是在传入前赋值好的

@@ -64,23 +64,7 @@ public interface QuestionService extends BaseService<Long, Question> {
 	Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, UserInfo userInfo, List<Question> questions);
 
 
-	/**
-	 * 获取正确的公开级别
-	 * @param publicLevel 公开级别
-	 * @param schoolIds 学校id列表
-	 * @return 正确的公开级别的值
-	 */
-	Integer getRealPublicLevel(Integer publicLevel,List<Long> schoolIds);
 
-		/**
-         * 判断题目名称是否存在了
-         * @param questionName 题目名
-         * @param questionId 题目id
-         * @return
-         */
-	Boolean ifQuestionNameContain(String questionName, Long questionId);
-
-	String findContentById(Long pk);
 
 	/**
 	 * 找这个作业表关联的所有的题目(schemecontenttable的Enabled=1,还有problemtable的Enabled=1)
@@ -89,14 +73,7 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 */
 	List<Question> findBySchemeId(Long schemeId);
 
-	/**
-	 * 找这个题库关联的所有的题目(Enabled=1)
-	 * @param bankId
-	 * @return
-	 */
-	List<Question> findByBankId(Long bankId);
 
-	List<Question> findAllFieldsByVID(Long schemeId);
 	PageInfo<Question> findPageAnother(Integer pageNumber,
 									   Integer pageSize,
 									   Map<String, Object> params);

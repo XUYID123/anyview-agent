@@ -9,6 +9,7 @@ import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
+import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageHelper;
@@ -18,11 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import com.anyview.scheme.service.excel.questionBank.QuestionBankUtil;
-
 import javax.annotation.PostConstruct;
 import java.io.IOException;
 import java.util.*;
-import java.util.function.Consumer;
 
 /**
  * @author dada fzw
@@ -52,6 +51,8 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
 
     @Autowired
     private QuestionService questionService;
+    @Autowired
+    private PublicUtil publicUtil;
 
     @Override
     @PostConstruct
@@ -66,46 +67,17 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
         if(pageNumber != null && pageSize != null) {
             PageHelper.startPage(pageNumber,pageSize);
         }
-
-        //获取用户
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         params.put("user", userInfo);
         questionBanks = questionBankDao.findByPage(params);
-        Long userId = userInfo.getId();
-        //根据不同角色 赋予不同遍历执行方法
-        Consumer<QuestionBank> questionBankConsumer = null;
-        if (userInfo.isSuperManager()) {
-            questionBankConsumer = questionBank -> questionBank.setIsWritable(true);
-        }
 
-        if (userInfo.isSchoolManager()) {
-            questionBankConsumer = questionBank -> {
-                boolean checkIfIsWritable = (questionBank.createPersonIsTeacher() && questionBank.getSchoolId().equals(userInfo.getSchoolId()))
-                        || questionBank.getIdOfCreatedBy().equals(userId);
-
-                questionBank.setIsWritable(checkIfIsWritable);
-            };
-        }
-
-        if (userInfo.isTeacher()) {
-            questionBankConsumer = questionBank -> {
-                if (questionBank.getIdOfCreatedBy().equals(userId)) {
-                    questionBank.setIsWritable(true);
-                } else {
-                    questionBank.setIsWritable(false);
-                }
-            };
-        }
-
-        //赋值各个题目对应大学列表
-        if (questionBankConsumer != null){
-            questionBanks.forEach(questionBankConsumer);
-        }else{
+        //判断这个角色是否的写
+        questionBanks.forEach(questionBank -> questionBank.setIsWritable(publicUtil.canWriter(questionBank, questionBank.getSchoolId())));
+        if (userInfo.isStudent()){
             //这里，判断是否是学生，如果，
             log.warn("用户:{}，职位:{}，由于不是老师或管理员，无法获取题库",  userInfo.getName(),userInfo.getRoleId());
             throw new RuntimeException("无法获取角色，或者角色是学生");
         }
-
         return new AnyviewPageInfo<>(questionBanks);
     }
 
@@ -115,7 +87,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             //判断是否允许保存题目 判断重名现象
             judgeIfRepeatQuestionBankName(questionBank.getName(),questionBank.getId());
             //根据schoolIds的长度修改题库中公开程度
-            questionBank.setPublicLevel(questionService.getRealPublicLevel(questionBank.getPublicLevel(),schoolIds));
+            questionBank.setPublicLevel(publicUtil.getRealPublicLevel(questionBank.getPublicLevel(),schoolIds));
             //设置题库中的基本信息
             questionBank.setCreatedUserData(userInfo);
             questionBank.setUpdatedUserData(userInfo);
@@ -174,7 +146,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             //判断是否允许保存题目 判断重名现象
             judgeIfRepeatQuestionBankName(questionBank.getName(),questionBankId);
             //根据schoolIds的长度修改题库中公开程度
-            questionBank.setPublicLevel(questionService.getRealPublicLevel(questionBank.getPublicLevel(),schoolIds));
+            questionBank.setPublicLevel(publicUtil.getRealPublicLevel(questionBank.getPublicLevel(),schoolIds));
             //设置题库中的一些基本信息
             questionBank.setUpdatedUserData(userInfo);
             //更新题库
@@ -265,10 +237,10 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
 
     @Override
     public QuestionBank findDetailQuestionBank (Long id) {
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         QuestionBank questionBank = super.find(id);
         //如果是给特定的学校公开，则判断教师是该学校的
         if (questionBank.getPublicLevel().equals(SchemeEnum.levelEnum.schoolOpen.getValue())) {
-            UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
             //判断是否是教师，且不在该校内，则报错
             if (userInfo.isTeacher() || userInfo.isSchoolManager()) {
                 if (!questionBank.getSchoolId().equals(userInfo.getSchoolId())){
@@ -283,6 +255,8 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             stringList = Arrays.asList(schoolIdsString.split(","));
         }
 
+        //判断是否可写
+        questionBank.setIsWritable(publicUtil.canWriter(questionBank, userInfo.getSchoolId()));
         questionBank.setSchoolIds(stringList);
         return questionBank;
     }

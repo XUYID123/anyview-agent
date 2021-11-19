@@ -41,7 +41,7 @@ public interface QuestionBankService extends BaseService<Long, QuestionBank> {
      * 根据题库名称和id判断题库名称是否重复
      * @param name 题库名称
      * @param id 题库id
-     * @return
+     * @return :
      */
     Boolean ifQuestionBankNameContain(String name, Long id);
 

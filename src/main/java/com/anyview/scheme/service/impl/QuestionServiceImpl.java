@@ -17,6 +17,7 @@ import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.excel.question.GenerateQuestionsExcel;
 import com.anyview.scheme.service.excel.questionBank.ExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessorUtil;
+import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.ZipFileUtil;
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -72,6 +73,9 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 
 	@Autowired
 	private QuestionBankService questionBankService;
+
+	@Autowired
+	private PublicUtil publicUtil;
 
 	@Override
 	@PostConstruct
@@ -178,7 +182,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		Long questionId = question.getId();
 		//无论更新还是添加都需要赋值的信息
         question.setUpdatedUserData(userInfo);
-		question.setPublicLevel(getRealPublicLevel(question.getPublicLevel(),schoolIds));
+		question.setPublicLevel(publicUtil.getRealPublicLevel(question.getPublicLevel(),schoolIds));
 		//获取文件dto 生成xml字符串
 		FileAndXmlProcessor xmlMaker = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage());
 		xmlMaker.checkAndGetValidFileDtos(fileDtos,question.getName());
@@ -297,34 +301,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	}
 
 	@Override
-	public Boolean ifQuestionNameContain(String questionName, Long questionId) {
-		Question findQuestion = super.find("name", questionName);
-		//找不到说明没有对应题库
-		if (findQuestion == null) {
-			return false;
-		}
-		//找到了对应题库其对应的id与传入id不相同，则说明有冲突（更新冲突和添加冲突）
-		return !findQuestion.getId().equals(questionId);
-	}
-
-
-	@Override
-	public String findContentById(Long pk) {
-		return questionDao.findContentById(pk);
-	}
-
-	@Override
 	public List<Question> findBySchemeId(Long schemeId) {
-		return questionDao.findBySchemeId(schemeId);
-	}
-
-	@Override
-	public List<Question> findByBankId(Long bankId) {
-		return questionDao.findByBankId(bankId);
-	}
-
-	@Override
-	public List<Question> findAllFieldsByVID(Long schemeId) {
 		return questionDao.findBySchemeId(schemeId);
 	}
 
@@ -361,34 +338,6 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	}
 
 
-	/**
-	 * 处理传入的题库的公开程度于其传入的学校id冲突的情况(批量操作的时候是不需要该操作的，因为为题库添加时已经检测了一次，题目会继承其内容)
-	 * 传入id数组长度为0时，默认设置为完全不公开
-	 * 长度不为0时，若全选则认为是完全公开，否则就为部分公开
-	 * @param publicLevel 题目公开程度
-	 * @param schoolIds 部分公开的大学id列表
-	 */
-	@Override
-	public Integer getRealPublicLevel(Integer publicLevel,List<Long> schoolIds) {
-		if (EnumConstants.publiclevelEnum.schoolOpen.getValue() == publicLevel) {
-			//获取所有大学的数量
-			Integer allSchools = schoolDao.countAllSchools();
-			//如果传入大学id列表长度为所有学校的数量 就改成全部公开
-			if (allSchools.equals(schoolIds.size())) {
-				//全部公开不需要存对应关系 所以清空内容
-				return EnumConstants.publiclevelEnum.openAll.getValue();
-			} else if (schoolIds.size() == 0) {
-				//传入的学校id列表长度为0则返回完全保密对应值
-				return EnumConstants.publiclevelEnum.secrecy.getValue();
-			} else {
-				//否则设为部分公开
-				return EnumConstants.publiclevelEnum.schoolOpen.getValue();
-			}
-		} else {
-			//其他情况一律清空schoolIds
-			return publicLevel;
-		}
-	}
 
 	/**
 	 * 修改题目与学校的关系 （先删除再增加）

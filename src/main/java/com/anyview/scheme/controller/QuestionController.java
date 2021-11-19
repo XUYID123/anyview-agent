@@ -118,7 +118,7 @@ public class QuestionController {
      */
     @PostMapping("/getFromExcel")
     public ResultDto<Question> getQuestionFromExcel(@RequestParam("excel") MultipartFile excel,
-                                                    @RequestParam("language") Integer language) {
+                                                    Integer language) {
         return ResultDto.buildSuccessData(questionService.getQuestionFromExcel(excel, language));
     }
 

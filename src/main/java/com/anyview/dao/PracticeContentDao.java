@@ -1,0 +1,33 @@
+package com.anyview.dao;
+
+import com.anyview.entity.PracticeContent;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+/**
+ * @author Makonike
+ * @date 2021-11-19 15:25
+ **/
+public interface PracticeContentDao{
+
+    /**
+     * 删除所有题目联系
+     * @param practiceId 练习id
+     */
+    void deleteAllByPracticeId(@Param("practiceId") Long practiceId);
+
+    /**
+     * 插入已选择的题目
+     * @param practiceContents 已选择题目集合
+     */
+    void insert(@Param("practiceContents") List<PracticeContent> practiceContents);
+
+    /**
+     * 查找某个练习的练习内容
+     * @param practiceId 练习id
+     * @return 某个练习的练习内容
+     */
+    List<PracticeContent> selectByPracticeId(@Param("practiceId") Long practiceId);
+
+}

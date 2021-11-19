@@ -1,7 +1,9 @@
 package com.anyview.dao;
 
 import com.anyview.entity.Practice;
-import com.anyview.entity.PracticeQuestion;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 练习dao
@@ -9,4 +11,31 @@ import com.anyview.entity.PracticeQuestion;
  * @date 2021-11-13 20:53
  */
 public interface PracticeDao extends BaseDao<Long, Practice> {
+
+    /**
+     * 用于插入时联系练习与班级
+     * @param practiceId 练习id
+     * @param classIds 班级id数组
+     */
+    void insertPracticeClass(@Param("practiceId") Long practiceId, @Param("classIds") List<Long> classIds);
+
+    /**
+     * 删除所有与某练习联系的班级，用于修改班级后重新插入
+     * @param practiceId 练习id
+     */
+    void deleteAllPracticeClass(@Param("practiceId") Long practiceId);
+
+    /**
+     * 自增交卷人数
+     * @param practiceId 练习id
+     */
+    void increSubmitNumber(@Param("practiceId") Long practiceId);
+
+    /**
+     * 查找该练习的题目数
+     * 用于修改练习后再插入
+     * @param practiceId 练习id
+     * @return 该练习的题目数
+     */
+    Integer selectQuestionNumber(@Param("practiceId") Long practiceId);
 }

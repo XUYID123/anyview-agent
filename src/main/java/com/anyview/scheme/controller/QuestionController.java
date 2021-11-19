@@ -117,13 +117,13 @@ public class QuestionController {
      * @param excel excel文件
      */
     @PostMapping("/getFromExcel")
-    public ResultDto<Question> getQuestionFromExcel(@RequestParam("excel") MultipartFile excel) {
-        return ResultDto.buildSuccessData(questionService.getQuestionFromExcel(excel));
+    public ResultDto<Question> getQuestionFromExcel(@RequestParam("excel") MultipartFile excel,
+                                                    @RequestParam("language") Integer language) {
+        return ResultDto.buildSuccessData(questionService.getQuestionFromExcel(excel, language));
     }
 
     /**
      * 获取file对应的信息 名称 大小 以及对应的内容
-     *todo:这里有问题，鄙人认为date数据不需要传递
      * @param language 编程语言
      */
     @PostMapping("/getFilesValue")

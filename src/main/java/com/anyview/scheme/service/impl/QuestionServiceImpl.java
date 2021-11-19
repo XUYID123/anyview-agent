@@ -133,7 +133,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	}
 
 	@Override
-	public Question getQuestionFromExcel(MultipartFile multipartFile){
+	public Question getQuestionFromExcel(MultipartFile multipartFile, Integer language){
 
 		//判断文件是否为excel文件
 		String xlsExcel = "xls";
@@ -145,7 +145,10 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		try {
 			//解析获取文件
 			Question question = ExcelAnalyseUtil.invoke(multipartFile.getInputStream());
-
+            //判断与前端传递的语言是否相同
+            if (language != null && !language.equals(question.getLanguage())) {
+                throw new RuntimeException("不允许导入不同的编程语言的Excel");
+            }
 			//查找该题目对应知识点的具体内容
 			List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
 			List<KnowledgePoint> knowledgePointListWithConcreteContent = new LinkedList<>();

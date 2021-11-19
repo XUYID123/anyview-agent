@@ -72,7 +72,7 @@ public class SchemeEnum {
 
 	    /** 公开级别 */
 		secrecy("完全保密", 0),
-		schoolOpen("本校公开", 1),
+		schoolOpen("特定学校公开", 1),
 		openAll("完全公开", 2);
 
 		private int value;

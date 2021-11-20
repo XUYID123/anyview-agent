@@ -121,6 +121,13 @@ public class PracticeController {
         if(oldPractice.getStatus() == 0 || oldPractice.getStatus() == 2){
             return ResultDto.buildSimpleErrorMessage("已进行的练习无法被更改！");
         }
+        // 练习名查重
+        if(!practice.getName().equals(oldPractice.getName())){
+            if (practiceService.checkNameIsSimilar(practice)) {
+                return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
+            }
+        }
+
         UserInfo user = JwtUtil.getCurrentUser(token);
         Date currentTime = new Date();
 

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -58,12 +59,22 @@ public class PracticeController {
     }
 
     /**
-     * 删除
+     * 删除练习
      * @param id 需要删除的练习id
      */
     @DeleteMapping("/operate")
     public ResultDto<?> delete(@RequestParam("id") Long id) {
-        return practiceService.deletePractice(id) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        Map<String, Object> map = new HashMap<>(1);
+        map.put("id", id);
+        List<Practice> practices = practiceService.findByParams(map);
+        if(practices == null || practices.size() == 0){
+            return ResultDto.buildSimpleErrorMessage("找不到该练习！");
+        }
+        Practice practice = practices.get(0);
+        if(practice.getStatus() == 0 || practice.getStatus() == 2){
+            return ResultDto.buildSimpleErrorMessage("已进行的练习无法被删除！");
+        }
+        return practiceService.delete(id) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
     /**
@@ -90,9 +101,26 @@ public class PracticeController {
         return practiceService.addPractice(practice)> 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
+    /**
+     * 更改练习
+     * @param practice 练习
+     * @param token token
+     */
     @PutMapping("/operate")
     public ResultDto<?> update(@RequestBody Practice practice, @RequestHeader("token") String token){
 
+        Map<String, Object> map = new HashMap<>(1);
+        map.put("id", practice.getId());
+        List<Practice> practices = practiceService.findByParams(map);
+
+        if(practices == null || practices.size() == 0){
+            return ResultDto.buildSimpleErrorMessage("找不到该练习！");
+        }
+        Practice oldPractice = practices.get(0);
+
+        if(oldPractice.getStatus() == 0 || oldPractice.getStatus() == 2){
+            return ResultDto.buildSimpleErrorMessage("已进行的练习无法被更改！");
+        }
         UserInfo user = JwtUtil.getCurrentUser(token);
         Date currentTime = new Date();
 

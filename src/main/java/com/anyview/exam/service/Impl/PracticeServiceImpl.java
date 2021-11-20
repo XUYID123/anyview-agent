@@ -10,7 +10,6 @@ import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
 import java.util.HashMap;
@@ -63,15 +62,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     }
 
     /**
-     * 删除练习
-     * @param practiceId 练习id
-     */
-    @Override
-    public Long deletePractice(Long practiceId) {
-        return practiceDao.delete(practiceId);
-    }
-
-    /**
      * 更新练习，包括修改班级关系、课程编排关系和题目关系
      * @param practice 练习实体
      */
@@ -79,22 +69,21 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public Long updatePractice(Practice practice) {
 
-        if(practice.getStatus() == 0){
-            throw new RuntimeException("进行中的练习无法被更改！");
-        }
-        Integer questionNumber = getQuestionNumber(practice.getId());
-        // 重置题目数
-        practice.setQuestionNumber(questionNumber);
-
         // 删除原有班级关系
         practiceDao.deleteAllPracticeClass(practice.getId());
         // 重新插入班级关系
         practiceDao.insertPracticeClass(practice.getId(), practice.getClassIds());
 
+        practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
         // 删除所有题目联系
         practiceContentDao.deleteAllByPracticeId(practice.getId());
         // 插入新的题目联系
         practiceContentDao.insert(practice.getPracticeContents());
+
+        Integer questionNumber = getQuestionNumber(practice.getId());
+        // 重置题目数
+        practice.setQuestionNumber(questionNumber);
+
         return update(practice);
     }
 
@@ -129,16 +118,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     }
 
     @Override
-    protected void checkBeforeDelete(Long id) {
-        Map<String, Object> param = new HashMap<>(1);
-        param.put("id", id);
-        List<Practice> practices = practiceDao.findByParams(param);
-        if (CollectionUtils.isEmpty(practices)) {
-            throw new RuntimeException("暂无该练习");
-        }
-        Practice practice = practices.get(0);
-        if(practice.getStatus() == 0){
-            throw new RuntimeException("无法删除已进行的练习！");
-        }
+    public List<Practice> findByParams(Map<String, ?> params) {
+        return practiceDao.findByParams(params);
     }
 }

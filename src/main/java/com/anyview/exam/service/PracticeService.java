@@ -3,6 +3,9 @@ package com.anyview.exam.service;
 import com.anyview.entity.Practice;
 import com.anyview.service.BaseService;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * @author Makonike
  * @date 2021-11-13 16:35
@@ -14,12 +17,6 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * @param practice 练习实体
      */
     Long addPractice(Practice practice);
-
-    /**
-     * 删除练习
-     * @param practiceId 练习id
-     */
-    Long deletePractice(Long practiceId);
 
     /**
      * 修改练习
@@ -41,9 +38,16 @@ public interface PracticeService extends BaseService<Long, Practice> {
     Integer getQuestionNumber(Long practiceId);
 
     /**
-     * 根据参数等值查找
+     * 检查练习名是否重复
      * @param practice 练习实体
-     * @return 练习列表
+     * @return true-是 false-否
      */
     boolean checkNameIsSimilar(Practice practice);
+
+    /**
+     * 等值查询
+     * @param params 参数
+     * @return 练习列表
+     */
+    List<Practice> findByParams(Map<String, ?> params);
 }

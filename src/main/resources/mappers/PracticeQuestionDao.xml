@@ -151,17 +151,13 @@
         p.UpdatePersonRoleId,
         IFNULL(m1.NAME, t1.TName) AS CreatePerson,
         IFNULL(m2.NAME, t2.TName) AS UpdatePerson
-        FROM practice_question AS p,
-        managertable AS m1,
-        managertable AS m2,
-        teachertable AS t1,
-        teachertable AS t2
+        FROM practice_question AS p
+        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
         <where>
             p.Enabled = 1
-            AND (p.CreatePersonRoleId IN (1, -1) AND p.CreatePersonId = m1.MID
-            OR p.CreatePersonRoleId = 0 AND p.CreatePersonId = t1.TID)
-            AND (p.UpdatePersonRoleId IN (1, -1) AND p.UpdatePersonId = m2.MID
-            OR p.UpdatePersonRoleId = 0 AND p.UpdatePersonId = t2.TID)
             <if test="id != null and id != 0">
                 AND p.id = #{id}
             </if>
@@ -181,7 +177,7 @@
                 AND p.public_level = #{publicLevel}
             </if>
             <if test="practiceQuestionBankId != null and practiceQuestionBankId != 0">
-                AND p.practice_question_lib_id = #{practiceQuestiionBankId}
+                AND p.practice_question_lib_id = #{practiceQuestionBankId}
             </if>
             <if test="number != null and number != ''">
                 AND p.number LIKE CONCAT('%', #{number}, '%')
@@ -195,6 +191,63 @@
 
     <select id="findIdByPracticeQuestionId" resultType="java.lang.Long">
         SELECT id FROM practice_question WHERE practice_question_lib_id = #{practiceQuestionId}
+    </select>
+
+    <select id="findSimplePracticeQuestionByPage" resultMap="practiceQuestionMap">
+        SELECT
+        p.id,
+        p.difficulty,
+        p.subject,
+        p.chapter_id,
+        p.type,
+        p.public_level,
+        p.practice_question_lib_id,
+        p.number,
+        p.Enabled,
+        p.CreateTime,
+        p.CreatePersonId,
+        p.CreatePersonRoleId,
+        p.UpdateTime,
+        p.UpdatePersonId,
+        p.UpdatePersonRoleId,
+        IFNULL(m1.NAME, t1.TName) AS CreatePerson,
+        IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+        FROM practice_question AS p
+        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+        <where>
+        p.Enabled = 1
+        <if test="id != null and id != 0">
+            AND p.id = #{id}
+        </if>
+        <if test="difficulty != null">
+            AND p.difficulty = #{difficulty}
+        </if>
+        <if test="subject != null and subject != ''">
+            AND p.subject LIKE CONCAT('%', #{subject}, '%')
+        </if>
+        <if test="chapterId != null and chapterId != 0">
+            AND p.chapter_id = #{chapterId}
+        </if>
+        <if test="type != null">
+            AND p.type = #{type}
+        </if>
+        <if test="publicLevel != null">
+            AND p.public_level = #{publicLevel}
+        </if>
+        <if test="practiceQuestionBankId != null and practiceQuestionBankId != 0">
+            AND p.practice_question_lib_id = #{practiceQuestionBankId}
+        </if>
+        <if test="number != null and number != ''">
+            AND p.number LIKE CONCAT('%', #{number}, '%')
+        </if>
+        <if test="idOfCreatedBy != null">
+            AND p.CreatePersonId = #{idOfCreatedBy}
+        </if>
+        </where>
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
 
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">

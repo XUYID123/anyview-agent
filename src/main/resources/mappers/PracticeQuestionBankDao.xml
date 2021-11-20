@@ -123,20 +123,14 @@
         c.CourseName,
         IFNULL(m1.NAME, t1.TName) AS CreatePerson,
         IFNULL(m2.NAME, t2.TName) AS UpdatePerson
-        FROM practice_question_lib AS p,
-        coursetable AS c,
-        managertable AS m1,
-        managertable AS m2,
-        teachertable AS t1,
-        teachertable AS t2
+        FROM practice_question_lib AS p
+        INNER JOIN coursetable 	AS c 	ON p.course_id = c.CourseID
+        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
         <where>
-            <!--关联课程表-->
-            p.Enabled = 1 AND c.Enabled = 1 AND p.course_id = c.CourseID
-            <!--关联用户表-->
-            AND (p.CreatePersonRoleId IN (1, -1) AND p.CreatePersonId = m1.MID
-            OR p.CreatePersonRoleId = 0 AND p.CreatePersonId = t1.TID)
-            AND (p.UpdatePersonRoleId IN (1, -1) AND p.UpdatePersonId = m2.MID
-            OR p.UpdatePersonRoleId = 0 AND p.UpdatePersonId = t2.TID)
+            p.Enabled = 1
             <if test="id != null">
                 AND p.id = #{id}
             </if>

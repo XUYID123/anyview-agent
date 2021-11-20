@@ -1,8 +1,10 @@
 package com.anyview.dao;
 
 import com.anyview.entity.PracticeQuestion;
+import io.jsonwebtoken.impl.crypto.MacProvider;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 练习题dao
@@ -18,4 +20,11 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @return :
      */
     List<Long> findIdByPracticeQuestionId(Long practiceQuestionBankId);
+
+    /**
+     * 获取简单的练习题
+     * @param params :
+     * @return :
+     */
+    List<PracticeQuestion> findSimplePracticeQuestionByPage(Map<String, Object> params);
 }

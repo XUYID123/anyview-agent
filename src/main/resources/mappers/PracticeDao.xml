@@ -145,7 +145,7 @@
 
     <!-- void deleteAllPracticeClass(Integer practiceId); -->
     <delete id="deleteAllPracticeClass">
-        DELETE FROM `practice_content` pc
+        DELETE FROM `practice_classtable` pc
         WHERE pc.`practice_id` = #{practiceId}
     </delete>
 
@@ -156,12 +156,12 @@
         WHERE p.`id` = #{id} AND p.`Enabled` = 1
     </select>
 
-    <select id="delete">
+    <update id="delete">
         UPDATE `practice` p
         SET p.`Enabled` = 0
         WHERE p.`id` = #{id}
         AND p.`Enabled` = 1
-    </select>
+    </update>
 
     <select id="findByParams" resultMap="practiceMap">
         SELECT
@@ -240,8 +240,11 @@
             p.`duration` = #{duration},
         </if>
         <if test="finishTime != null">
-            p.`finish_time` = #{finish_time}
+            p.`finish_time` = #{finish_time},
         </if>
+            p.`UpdateTime` = #{updatedDate},
+            p.`UpdatePersonId` = #{idOfUpdatedBy},
+            p.`UpdatePersonRoleId` = #{roleIdOfUpdatedBy}
         WHERE p.`id` = #{id}
         AND p.`Enabled` = 1
     </update>

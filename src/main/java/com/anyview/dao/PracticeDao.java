@@ -4,6 +4,7 @@ import com.anyview.entity.Practice;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 练习dao
@@ -38,4 +39,11 @@ public interface PracticeDao extends BaseDao<Long, Practice> {
      * @return 该练习的题目数
      */
     Integer selectQuestionNumber(@Param("practiceId") Long practiceId);
+
+    /**
+     * 删除练习
+     * @param params 删除练习
+     * @return 删除成功 > 0
+     */
+    Long deletePractice(Map<String, ?>params);
 }

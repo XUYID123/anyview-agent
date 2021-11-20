@@ -156,9 +156,13 @@
         WHERE p.`id` = #{id} AND p.`Enabled` = 1
     </select>
 
-    <update id="delete">
+    <!-- Long deletePractice(Map<String, ?>params); -->
+    <update id="deletePractice">
         UPDATE `practice` p
-        SET p.`Enabled` = 0
+        SET p.`Enabled` = 0,
+            p.`UpdateTime` = #{updatedDate},
+            p.`UpdatePersonId` = #{idOfUpdatedBy},
+            p.`UpdatePersonRoleId` = #{roleIdOfUpdatedBy}
         WHERE p.`id` = #{id}
         AND p.`Enabled` = 1
     </update>

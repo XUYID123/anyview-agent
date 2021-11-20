@@ -63,9 +63,18 @@ public class PracticeController {
      * @param id 需要删除的练习id
      */
     @DeleteMapping("/operate")
-    public ResultDto<?> delete(@RequestParam("id") Long id) {
+    public ResultDto<?> delete(@RequestParam("id") Long id, @RequestHeader("token") String token) {
+        UserInfo user = JwtUtil.getCurrentUser(token);
+        Date currentTime = new Date();
+
         Map<String, Object> map = new HashMap<>(1);
         map.put("id", id);
+        //教师只能删除自己的，管理员可以删除所有
+        if(EnumConstants.authorityEnum.teacher.getValue().equals(user.getRoleId())) {
+            map.put("createPersonRoleId", user.getRoleId());
+            map.put("createPersonId", user.getId());
+        }
+
         List<Practice> practices = practiceService.findByParams(map);
         if(practices == null || practices.size() == 0){
             return ResultDto.buildSimpleErrorMessage("找不到该练习！");
@@ -74,7 +83,11 @@ public class PracticeController {
         if(practice.getStatus() == 0 || practice.getStatus() == 2){
             return ResultDto.buildSimpleErrorMessage("已进行的练习无法被删除！");
         }
-        return practiceService.delete(id) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+
+        map.put("updatedDate", currentTime);
+        map.put("idOfUpdatedBy", user.getId());
+        map.put("roleIdOfUpdatedBy", user.getRoleId());
+        return practiceService.deletePractice(map) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
     /**

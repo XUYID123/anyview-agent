@@ -121,4 +121,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     public List<Practice> findByParams(Map<String, ?> params) {
         return practiceDao.findByParams(params);
     }
+
+    @Override
+    public Long deletePractice(Map<String, ?> params) {
+        return practiceDao.deletePractice(params);
+    }
 }

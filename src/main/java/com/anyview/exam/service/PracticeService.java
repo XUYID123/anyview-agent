@@ -50,4 +50,11 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * @return 练习列表
      */
     List<Practice> findByParams(Map<String, ?> params);
+
+    /**
+     * 删除练习
+     * @param params 参数
+     * @return 删除成功 > 0
+     */
+    Long deletePractice(Map<String, ?> params);
 }

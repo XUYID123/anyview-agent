@@ -16,7 +16,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 @Configuration
 public class AsyncConfig {
 
-    private int core = Runtime.getRuntime().availableProcessors();
+    private final int core = Runtime.getRuntime().availableProcessors();
 
     @Bean
     public AsyncTaskExecutor asyncTaskExecutor(){

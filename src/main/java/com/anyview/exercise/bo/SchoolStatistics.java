@@ -1,6 +1,5 @@
 package com.anyview.exercise.bo;
 
-import com.anyview.entity.College;
 import com.anyview.entity.School;
 import lombok.AllArgsConstructor;
 import lombok.Data;

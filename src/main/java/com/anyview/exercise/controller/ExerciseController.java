@@ -74,7 +74,7 @@ public class ExerciseController {
     }
 
     /**
-     * 获取单道题答案
+     * 获取单道题首次通过时的答案
      *
      * @param pId 题目id
      * @param vId 作业表id
@@ -85,11 +85,16 @@ public class ExerciseController {
     public ResultDto<JSONObject> getAnswer(@RequestParam("pId") Long pId,
                                            @RequestParam("vId") Long vId,
                                            @RequestParam("sId") Long sId) throws DocumentException {
+        String fpc = exerciseService.getExercise(pId, vId, sId).getFirstPastCode();
+        if (fpc==null || fpc.isEmpty()){
+            //没有首次通过的答案
+            fpc = "";
+        }else {
+            //获取答案后解析XML字符串
+            fpc = DocumentHelper.parseText(fpc).getRootElement().getText();
+        }
         JSONObject jsonObject = new JSONObject();
-        //获取答案后解析XML字符串
-        Document document = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, sId).getContent());
-        Element root = document.getRootElement();
-        jsonObject.put("answer", root.getText());
+        jsonObject.put("answer", fpc);
         return ResultDto.buildSuccessData(jsonObject);
     }
 

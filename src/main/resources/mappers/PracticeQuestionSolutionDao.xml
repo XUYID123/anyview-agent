@@ -67,4 +67,18 @@
         (<include refid="base_value_column"/> )
     </insert>
 
+    <update id="update">
+        UPDATE practice_question_solution
+        <set>
+            <if test = "solutionContentJson != null">
+                solution_content = #{solutionContentJson},
+            </if>
+            <if test = "practiceQuestionId != null">
+                practice_question_id = #{practiceQuestionId},
+            </if>
+        </set>
+        WHERE
+        id = #{id}
+    </update>
+
 </mapper>

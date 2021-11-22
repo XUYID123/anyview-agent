@@ -250,6 +250,10 @@
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
 
+    <select id="findNumberByChapterId" resultType="java.lang.String">
+        SELECT number FROM practice_question WHERE chapter_id = #{chapterId}
+    </select>
+
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
         INSERT INTO practice_question
         (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)
@@ -301,7 +305,7 @@
             type = #{type},
         </if>
         <if test="publicLevel != null">
-            public_level = #{publicLevel}
+            public_level = #{publicLevel},
         </if>
         <if test="practiceQuestionBankId != null">
             practice_question_lib_id = #{practiceQuestionBankId},
@@ -326,6 +330,10 @@
 
     <update id="delete">
         UPDATE practice_question SET Enabled = 0 WHERE id = #{id}
+    </update>
+
+    <update id="updateNumber">
+        UPDATE practice_question SET number = #{number} WHERE id = #{id}
     </update>
 
 

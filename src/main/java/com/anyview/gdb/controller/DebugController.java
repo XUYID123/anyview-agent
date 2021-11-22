@@ -4,8 +4,13 @@ import com.alibaba.fastjson.JSON;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
-import com.anyview.gdb.dto.*;
-import com.anyview.gdb.dto.dataProcessing.Data;
+import com.anyview.debugger.core.dto.*;
+import com.anyview.debugger.core.dto.dataProcessing.Data;
+import com.anyview.debugger.core.interfaces.Debugger;
+import com.anyview.debugger.GDB.GdbDebugger;
+//import com.anyview.gdb.dto.*;
+import com.anyview.gdb.dto.CodeServiceWithCache;
+//import com.anyview.gdb.dto.dataProcessing.Data;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.utils.GdbApplicationHelper;
@@ -46,23 +51,17 @@ public class DebugController {
 
     @Autowired
     private DebugService debugService;
-/*
-    @Autowired
-    private VisualRelationshipService visualRelationshipService;
 
-    @Autowired
-    private VisualTypeService visualTypeService;
-
-    private List<VisualType> visualTypes;
-
-    private List<VisualRelationship> visualRelationships;
-*/
     @Autowired
     private VisualService visualService;
 
     private List<Visualization> visualizations;
 
-    public static final Map<String,CodeServiceWithCache> SID_CODESERVICE_WITH_CACHE = new ConcurrentHashMap<>();
+    private List<VisualData> visualData;
+
+    private Debugger debugger;
+
+    public static final Map<String, CodeServiceWithCache> SID_CODESERVICE_WITH_CACHE = new ConcurrentHashMap<>();
 
     public static final Map<String,Long> SID_DX = new ConcurrentHashMap<>();
 
@@ -71,8 +70,8 @@ public class DebugController {
         //todo 需修改获取方式不该直接读入
         /*visualTypes = visualTypeService.getAll();
         visualRelationships = visualRelationshipService.getAll();*/
-        //visualizations = visualizationService.findByParams(new HashMap<String, Object>());
         visualizations = visualService.getAll();
+        visualData = transformVisualization(visualizations);
     }
 
     @PutMapping("/initDebug")
@@ -134,7 +133,9 @@ public class DebugController {
 
         debugService.getRandom(exercise);
 
-        Data data = getCodeServiceFromCache(sId).startDebug(debugFormat, visualizations, wp_list);
+        debugger = new GdbDebugger(sId);
+        Data data = debugger.startDebug(debugFormat, visualData, wp_list);
+        //Data data = getCodeServiceFromCache(sId).startDebug(debugFormat, visualizations, wp_list);
         if (!debugFormat.getIsTeacher()) {
             if (data.isEnd()) {
                 debugService.setRandom(data, exercise);
@@ -215,16 +216,19 @@ public class DebugController {
             Date questionLastUpdated = question.getUpdatedDate();
             log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
             if(questionLastUpdated.before(folderLastModified)){ //用户之前已经编译过，执行此函数
-                cmpResult = codeService.compile(compileFormat,student.getUsername());
+                //cmpResult = codeService.compile(compileFormat,student.getUsername());
+                cmpResult = debugger.compile(compileFormat, student.getUsername());
             }else{  //题库最新版本比学生编译历史要新，重新生成学生编译的文件
-                cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
+                //cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
+                cmpResult = debugger.compile(compileFormat, question.getContent(), student.getUsername());
             }
         } else {
             if (exercise == null) {
                 return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eID);
             }
             //Question question = questionService.getById(exercise.getPid());
-            cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
+            //cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
+            cmpResult = debugger.compile(compileFormat, question.getContent(), student.getUsername());
         }
 
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
@@ -276,7 +280,8 @@ public class DebugController {
         }
 
         debugService.getRandom(exercise);
-        Data data = getCodeServiceFromCache(sId).runGroup(runFormat);
+        //Data data = getCodeServiceFromCache(sId).runGroup(runFormat);
+        Data data = debugger.runGroup(runFormat);
 
 
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
@@ -297,7 +302,8 @@ public class DebugController {
         changeBpOrWpFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：增删断点",sId);
         boolean isTeacher = changeBpOrWpFormat.getIsTeacher();
-        if (!isTeacher) debugService.saveBp(changeBpOrWpFormat);
+        if (!isTeacher)
+            debugService.saveBp(changeBpOrWpFormat);
         return ResultDto.buildSuccessData(getCodeServiceFromCache(sId).changeBp(changeBpOrWpFormat).getContent());
     }
 
@@ -499,5 +505,24 @@ public class DebugController {
             SID_CODESERVICE_WITH_CACHE.put(sId,codeServiceWithCache);
         }
         return codeServiceWithCache.getCodeService();
+    }
+
+    /**
+     * 将basic的Visualization转换为debugger的VisualData类型
+     * @param Visualization 从VisualService里读到的Visualization列表
+     * @return debugger对应的VisualData列表
+     */
+    private List<VisualData> transformVisualization(List<Visualization> Visualization) {
+        List<VisualData> visualData = new ArrayList<>();
+        for(Visualization v: Visualization) {
+            VisualData data = new VisualData();
+            data.setData(v.getData());
+            data.setPointer(v.getPointer());
+            data.setSizeName(v.getSizeName());
+            data.setType(v.getType());
+            data.setTypeName(v.getTypeName());
+            visualData.add(data);
+        }
+        return visualData;
     }
 }

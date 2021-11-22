@@ -1,8 +1,9 @@
 package com.anyview.gdb.service;
 
 import com.anyview.entity.Exercise;
-import com.anyview.gdb.dto.ChangeBpOrWpFormat;
-import com.anyview.gdb.dto.dataProcessing.Data;
+import com.anyview.debugger.core.dto.ChangeBpOrWpFormat;
+import com.anyview.debugger.core.dto.dataProcessing.Data;
+//import com.anyview.gdb.dto.dataProcessing.Data;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

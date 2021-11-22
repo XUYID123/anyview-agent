@@ -10,7 +10,6 @@ import com.anyview.exercise.service.CourseArrangeAndSchemeService;
 import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.exercise.util.PageUtil;
 import com.anyview.exercise.util.SortComparator;
-import com.anyview.exercise.util.SortUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;

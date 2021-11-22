@@ -35,6 +35,7 @@ public class AnalLocal {
     /** 用于保存被释放的内存地址 */
     private List<String> freedAddresses = new ArrayList<>();
 
+    private List<String> specialStructs;
 
     /**
      * 构造方法，初始化成员变量
@@ -47,6 +48,7 @@ public class AnalLocal {
         this.writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
         this.data = data;
         this.gdbReader = new GdbReader(reader, writer);
+        this.specialStructs = new ArrayList<>(Arrays.asList("ChainHashTable"));
     }
 
     public void setFreedAddresses(List<String> freedAddresses) {
@@ -721,8 +723,49 @@ public class AnalLocal {
         if (!members.isEmpty()) {//设置结构体变量的值
             struct.setInnerObj(members);
         }
+        if(isSpecialStruct(struct)) {
+            struct = dealSpecailStruct(struct);
+            //return struct;
+        }
 
         return struct;
+    }
+
+    private Variate dealSpecailStruct(Variate struct) throws IOException {
+        if(struct.getType() == "ChainHashTable")
+            struct = dealChainHashTable(struct);
+        return struct;
+    }
+
+    private Variate dealChainHashTable(Variate struct) throws IOException {
+        String size = "";
+        Variate HLink = null, HLinkArray = null;
+        for(Variate v :(Variate[])struct.getInnerObj()) {
+            if(v.getName().contains("size")) {
+                //size = Integer.parseInt(v.getValue());
+                size = v.getValue();
+                break;
+            }
+        }
+        if(!size.isEmpty()) {
+            for(Variate v :(Variate[])struct.getInnerObj()) {
+                if(v.getType().contains("HLink")) {
+                    HLink = v;
+                    HLinkArray.setType("HLink[" + size +"]");
+                    HLinkArray.setValue(HLink.getValue());
+                    HLinkArray.setIsCite(HLink.getIsCite());
+                    HLinkArray.setName(HLink.getName());
+                    HLinkArray = dealArray(HLinkArray);
+                    HLink.setInnerObj(HLinkArray);
+                    break;
+                }
+            }
+        }
+        return struct;
+    }
+
+    private boolean isSpecialStruct(Variate struct) {
+        return specialStructs.contains(struct.getType());
     }
 
     private boolean isFreedAddr(String addr) {

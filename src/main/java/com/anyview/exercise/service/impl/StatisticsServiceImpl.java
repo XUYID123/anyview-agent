@@ -380,7 +380,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
     private List<SchemeAndCourseArrangeStatisticsDto> listOfSchemeCourseArrangeStatisticsOneTermByCourseId(Long courseId, String term, String search) {
         Map<String, CourseStatistics> termToCourseStatisticsMap = courseStatisticsMap.get(courseId);
         CourseStatistics courseStatistics = termToCourseStatisticsMap.get(term);
-        LinkedList<SchemeAndCourseArrangeStatisticsDto> dtos = new LinkedList<>();
+        List<SchemeAndCourseArrangeStatisticsDto> dtos = new LinkedList<>();
         if (courseStatistics == null) {
             return dtos;
         }
@@ -395,6 +395,15 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
             dto.setOnlineTime(getClassEntityBO(classEntity.getId()).getOnlineTime());
             dtos.add(dto);
         }
+        Map<Long, List<SchemeAndCourseArrangeStatisticsDto>> schemeToDtoMap = dtos.stream().collect(Collectors.groupingBy(SchemeAndCourseArrangeStatisticsDto::getSchemeId));
+        schemeToDtoMap.values().forEach(list -> {
+            for (SchemeAndCourseArrangeStatisticsDto dto : list) {
+                SchemeAndCourseArrangeStatisticsDto dto0 = list.get(0);
+                dto0.setClassId(null);
+                dto0.setOnlineTime(dto0.getOnlineTime() + dto.getOnlineTime());
+            }
+        });
+        dtos = schemeToDtoMap.values().stream().map(list -> list.get(0)).collect(Collectors.toList());
         return dtos;
     }
 

@@ -37,14 +37,7 @@ public class CourseArrangeController {
     @GetMapping("/list-term")
     public ResultDto<?> termList(@RequestHeader("token") String token, Long schoolId) {
         UserInfo userInfo = JwtUtil.getCurrentUser(token);
-        Long roleId = userInfo.getRoleId();
         // 权限判断
-        boolean judge = EnumConstants.authorityEnum.superManager.getValue().equals(roleId) ||
-                EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId) ||
-                EnumConstants.authorityEnum.teacher.getValue().equals(roleId);
-        if (!judge) {
-            return ResultDto.buildErrorMessage(ResultCodeEnum.NOT_PERMISSION.getCode(),ResultCodeEnum.NOT_PERMISSION.getMessage());
-        }
         return ResultDto.buildSuccessData(courseArrangeService.termList(userInfo,schoolId));
     }
 

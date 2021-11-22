@@ -70,18 +70,9 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     }
 
     @Override
-    public AnyviewPageInfo<Scheme> getListByStu(Long stuId, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
-        // TODO 还没有学期
-        List<Scheme> schemes = new LinkedList<>();
-        List<CourseArrangeAndScheme> courseArrangeAndSchemes = courseArrangeAndSchemeDao.findListByStuId(stuId);
-        for (CourseArrangeAndScheme cas : courseArrangeAndSchemes) {
-            CourseArrange ca = courseArrangeDao.find(cas.getCourseArrangeId());
-            if (ca.getTerm().compareTo(AnyviewSystemUtil.getThisTerm()) <= 0) {
-                schemes.add(schemeDao.find(cas.getSchemeId()));
-            }
-        }
-        schemes.sort(new SortComparator(Scheme.class, sortPropertyName, sortRule, "courseName"));
-        return PageUtil.toPage(schemes, pageNumber, pageSize);
+    public List<Scheme> findByStu(Long stuId, Long courseId, String term) {
+        List<CourseArrange> courseArranges = courseArrangeDao.findListBySidCourseIdTerm(stuId, courseId, term);
+        return findList(courseArranges);
     }
 
     @Override
@@ -91,6 +82,10 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         param.put(CourseArrangeDao.PARAM_COURSE_ID, courseId);
         param.put(CourseArrangeDao.PARAM_TERM, term);
         List<CourseArrange> courseArranges = courseArrangeService.findList(param);
+        return findList(courseArranges);
+    }
+
+    private List<Scheme> findList(List<CourseArrange> courseArranges) {
         // 不超过当前学期
         courseArranges = courseArranges.stream().filter(ca -> ca.getTerm().compareTo(AnyviewSystemUtil.getThisTerm()) <= 0).collect(Collectors.toList());
         // 作业编排

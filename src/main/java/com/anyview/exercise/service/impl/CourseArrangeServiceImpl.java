@@ -34,16 +34,15 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
     @Override
     public List<String> termList(UserInfo userInfo, Long unId) {
         String currentTerm = ExerciseHelper.getCurrentTerm();
-        Long roleId = userInfo.getRoleId();
         List<String> termList;
-        if (EnumConstants.authorityEnum.superManager.getValue().equals(roleId)) {
-            termList = courseArrangeDao.termList(null, unId);
-        } else if (EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-            termList = courseArrangeDao.termList(null, userInfo.getSchoolId());
-        } else if (EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-            termList = courseArrangeDao.termList(userInfo.getId(), null);
+        if (userInfo.isSuperManager()) {
+            termList = courseArrangeDao.termList(null, unId, null);
+        } else if (userInfo.isSchoolManager()) {
+            termList = courseArrangeDao.termList(null, userInfo.getSchoolId(), null);
+        } else if (userInfo.isTeacher()) {
+            termList = courseArrangeDao.termList(userInfo.getId(), null, null);
         } else {
-            return null;
+            termList = courseArrangeDao.termList(null, null, userInfo.getId());
         }
         return termList.stream()
                        // 筛选不大于当前学期的

@@ -22,15 +22,13 @@ public interface SchemeService extends BaseService<Long, Scheme> {
 
     /**
      * 学生
-     * 获取作业表
-     * @param stuId 学生id
-     * @param sortPropertyName
-     * @param sortRule
-     * @param pageNumber
-     * @param pageSize
+     * 获取指定学期、课程下相关作业表
+     * @param teaId 教师id
+     * @param courseId
+     * @param term
      * @return
      */
-    AnyviewPageInfo<Scheme> getListByStu(Long stuId, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
+    List<Scheme> findByStu(Long stuId, Long courseId, String term);
 
     /**
      * 教师

@@ -53,7 +53,7 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
         List<String> terms;
         // 选择当前和历史全部
         if (ALL_TERM.equals(term)) {
-            terms = courseArrangeDao.termList((Long) map.get("teacherId"), null)
+            terms = courseArrangeDao.termList((Long) map.get("teacherId"), null, null)
                                     .stream()
                                     // 筛选不大于当前学期的
                                     .filter(t -> currentTerm.compareTo(t) >= 0)
@@ -165,5 +165,10 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
     @Override
     public List<CourseArrangeAndScheme> findHomeworkArrange(Long teaId, String term, Long courseId, Long schemeId) {
         return courseArrangeAndSchemeDao.findHomeworkArrange(teaId, term, courseId, schemeId);
+    }
+
+    @Override
+    public List<CourseArrangeAndScheme> findHomeworkArrangeByStu(Long stuId) {
+        return courseArrangeAndSchemeDao.findListByStuId(stuId);
     }
 }

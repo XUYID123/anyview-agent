@@ -56,20 +56,19 @@ public class SchemeController {
 
     /**
      * 学生
-     * 获取作业表
-     * @param sortPropertyName
-     * @param sortRule
-     * @param pageNumber
-     * @param pageSize
+     * 获取指定学期、课程下相关的作业表
+     * @param token
+     * @param courseId
+     * @param term 学期：null：当前学期； ”全部学期“：全部学期
      * @return
      */
     @GetMapping("/stu/list")
-    public ResultDto<?> schemesListByStu(String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+    public ResultDto<?> schemesListByStu(@RequestHeader("token") String token, @RequestParam Long courseId, String term) {
         UserInfo userInfo = CurrentUserInfo.get();
-        if (!AnyviewRole.as(userInfo.getRoleId()).isStudent()) {
+        if (!userInfo.isStudent()) {
             throw new RuntimeException("不是学生");
         }
-        return ResultDto.buildSuccessData(schemeService.getListByStu(userInfo.getId(), sortPropertyName, sortRule, pageNumber, pageSize));
+        return ResultDto.buildSuccessData(schemeService.findByStu(userInfo.getId(), courseId, term));
     }
 
     /**
@@ -83,7 +82,7 @@ public class SchemeController {
     @GetMapping("/tea/list")
     public ResultDto<?> findByTea(@RequestHeader("token") String token, @RequestParam Long courseId, String term) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!AnyviewRole.as(currentUser.getRoleId()).isTeacher()) {
+        if (!currentUser.isTeacher()) {
             throw new RuntimeException("不是教师");
         }
         term = commonService.getTerm(term);

@@ -23,7 +23,6 @@ import java.util.Objects;
 @AllArgsConstructor
 public abstract class User extends UserInfo {
 
-
 	/**
 	 * 登录账号/用户名, 对老师来说是工号, 对学生来说是学号
 	 */

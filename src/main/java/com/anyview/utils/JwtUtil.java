@@ -37,7 +37,8 @@ public abstract class JwtUtil {
 				   .claim("user", new UserInfo(user))
 				   .setIssuedAt(Objects.requireNonNull(user.getLastLoginDate()))
 				   .setExpiration(new Date(user.getLastLoginDate().getTime() + EXPIRED_TIME))
-				   .signWith(SignatureAlgorithm.HS256, KEY) //设置签名使用的签名算法和签名使用的秘钥
+				   //设置签名使用的签名算法和签名使用的秘钥
+				   .signWith(SignatureAlgorithm.HS256, KEY)
 				   .compact();
 	}
 

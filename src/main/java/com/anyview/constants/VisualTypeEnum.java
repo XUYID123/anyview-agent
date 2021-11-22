@@ -15,6 +15,7 @@ public class VisualTypeEnum {
         JavaScript("JavaScript",5),
         CThree("C#",6);
 
+
        private  String language;
        private  Integer vaule;
 

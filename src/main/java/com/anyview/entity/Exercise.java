@@ -1,7 +1,5 @@
 package com.anyview.entity;
 
-import com.anyview.utils.XmlUtil;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,7 +8,8 @@ import lombok.NoArgsConstructor;
 import java.util.Date;
 
 /**
- * Entity - 批改作业
+ * Exercise - 映射到数据库exercisetable
+ * @author wjh
  */
 @Data
 @NoArgsConstructor
@@ -57,8 +56,15 @@ public class Exercise implements AnyviewEntity {
      */
     private String content;
 
-    /** 教师批注 */
+    /**
+     * 教师批注
+     */
     private String comment;
+
+    /**
+     * 批注状态
+     */
+    private Integer commentStatus;
 
     /**
      * 完成题目所花时间（秒）
@@ -117,7 +123,9 @@ public class Exercise implements AnyviewEntity {
      **/
     private Integer runRightCount = 0;
 
-    /** 最后一次完成时间 */
+    /**
+     * 最后一次完成时间
+     */
     private Date lastPastTime;
 
     private Date createTime;
@@ -165,7 +173,6 @@ public class Exercise implements AnyviewEntity {
     private int exceptionCount;
 
 
-
     public Exercise(Long vid,
                     Long pid,
                     String econtent,
@@ -178,6 +185,4 @@ public class Exercise implements AnyviewEntity {
         this.sid = sid;
     }
 
-    public Exercise(Exercise exercise) {
-    }
 }

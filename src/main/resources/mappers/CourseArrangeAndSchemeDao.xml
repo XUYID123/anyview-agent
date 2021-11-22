@@ -328,14 +328,18 @@
 	</select>
 
     <select id="findListByStuId" resultMap="CourseArrangeAndSchemeResultMap">
-		select sca.*
-		from course_arrange ca
-		inner join scheme_course_arrange sca on ca.ID = sca.CTCID
-		inner join class_studenttable cs on ca.CID = cs.CID
-		where ca.Enabled = 1
-		<if test="studentId != null">
-			and cs.SID = #{studentId}
-		</if>
+		SELECT sca.*
+		FROM course_arrange ca
+		INNER JOIN scheme_course_arrange sca ON ca.ID = sca.CTCID
+		INNER JOIN schemetable s ON sca.VID = s.VID
+		INNER JOIN class_studenttable cs ON ca.CID = cs.CID
+		INNER JOIN classtable c ON ca.CID = c.CID
+		WHERE ca.Enabled = 1
+		AND s.Enabled = 1
+		AND s.Kind = 0
+		AND s.Status = 1
+		AND c.Enabled = 1
+		AND cs.SID = #{studentId}
 	</select>
 
 </mapper> 

@@ -593,26 +593,36 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
             CourseArrange courseArrange = courseArrangeDao.find(cas.getCourseArrangeId());
             CollegeStatistics collegeStatistics = termToCollegeStatisticsMap.computeIfAbsent(courseArrange.getTerm(), k -> new CollegeStatistics(college));
             statistics.setTerm(courseArrange.getTerm());
-            // 作业表
-            Long schemeId = cas.getSchemeId();
-            Scheme scheme = getScheme(schemeId);
-            statistics.setScheme(scheme);
-            collegeStatistics.getSchemeIdSet().add(schemeId);
-            // 教师
+
+            // 教师，本学院的教师才添加
             Long teacherId = courseArrange.getTeacherId();
             Teacher teacher = getTeacher(teacherId);
             statistics.setTeacher(teacher);
-            collegeStatistics.getTeacherIdSet().add(teacherId);
+            if (teacher.getCollegeId().equals(college.getId())) {
+                collegeStatistics.getTeacherIdSet().add(teacherId);
+            }
+
             // 课程
             Long courseId = courseArrange.getCourseId();
             Course course = getCourse(courseId);
             statistics.setCourse(course);
-            collegeStatistics.getCourseIdSet().add(courseId);
+
+            // 作业表
+            Long schemeId = cas.getSchemeId();
+            Scheme scheme = getScheme(schemeId);
+            statistics.setScheme(scheme);
+            // 课程是本学院的才添加
+            if (course.getCollegeId().equals(college.getId())) {
+                collegeStatistics.getCourseIdSet().add(courseId);
+                collegeStatistics.getSchemeIdSet().add(schemeId);
+            }
+
             // 班级
             Long classId = courseArrange.getClassId();
             ClassEntityBO classEntityBO = getClassEntityBO(classId);
             statistics.setClassEntity(classEntityBO.getClassEntity());
             collegeStatistics.getClassIdSet().add(classId);
+
             // 通过题数
             statistics.setQuesPassCount((long) exerciseDao.countPassBySchemeIdAndClassId(schemeId, classId));
             // 做题次数

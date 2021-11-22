@@ -13,14 +13,13 @@ import com.anyview.exercise.service.DetectionService;
 import com.anyview.exercise.service.ExerciseService;
 import com.anyview.exercise.service.StudentService;
 import com.anyview.exercise.util.PageUtil;
-import com.anyview.exercise.util.SortUtil;
+import com.anyview.exercise.util.SortComparator;
 import com.anyview.utils.JwtUtil;
 import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.xml.transform.Result;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
@@ -44,7 +43,7 @@ public class DetectionController {
     @Autowired
     DetectionService detectionService;
 
-    private static String UPLOAD_PATH = "/var/my_anyview1/detection-file/";
+    private static String UPLOAD_PATH = "/var/anyview/detection-file/";
 
     /**
      * 单人检测
@@ -82,7 +81,7 @@ public class DetectionController {
                                   String sortPropertyName, String sortRule){
         List<DetectionSingle> singleList = detectionService.getSingle(JwtUtil.getCurrentUser(token).getId());
         //排序
-        SortUtil.sortSingleList(singleList, sortPropertyName, sortRule, "createTime");
+        singleList.sort(new SortComparator(DetectionSingle.class, sortPropertyName, sortRule, "createTime"));
         //分页
         AnyviewPageInfo<DetectionSingle> pageInfo = PageUtil.toPage(singleList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
@@ -110,7 +109,7 @@ public class DetectionController {
             resList = singleRecordList.stream().filter(e -> e.getFileNameB().contains(search)).collect(Collectors.toList());
         }
         //排序
-        SortUtil.sortSingleRecordList(resList, sortPropertyName, sortRule, "similarity");
+        resList.sort(new SortComparator(DetectionSingleRecord.class, sortPropertyName, sortRule, "similarity"));
         //分页
         AnyviewPageInfo<DetectionSingleRecord> pageInfo = PageUtil.toPage(resList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
@@ -225,7 +224,7 @@ public class DetectionController {
             resList = pairList.stream().filter(e -> (e.getFileNameA().contains(search) || e.getFileNameB().contains(search))).collect(Collectors.toList());
         }
         //排序
-        SortUtil.sortPairList(resList, sortPropertyName, sortRule, "createTime");
+        resList.sort(new SortComparator(DetectionPair.class, sortPropertyName, sortRule, "createTime"));
         //分页
         AnyviewPageInfo<DetectionPair> pageInfo = PageUtil.toPage(resList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
@@ -299,12 +298,11 @@ public class DetectionController {
     public ResultDto<?> batchDetectionOnline(@RequestHeader("token") String token,
                                              @RequestParam("cIds") Long[] cIds,
                                              @RequestParam("courseId") Long courseId,
-                                             @RequestParam("vId") Long vId) throws ExecutionException, InterruptedException, DocumentException {
+                                             @RequestParam("vId") Long vId) throws DocumentException {
         Date date = new Date();
         Long createId = JwtUtil.getCurrentUser(token).getId();
-        Future<List<DetectionResultDto>> batchAsyncResult = detectionService.batchDetectionOnline(cIds, courseId, vId, createId, date);
-        List<DetectionResultDto> drDtoList = batchAsyncResult.get();
-        return ResultDto.buildSuccessData(drDtoList);
+        detectionService.batchDetectionOnline(cIds, courseId, vId, createId, date);
+        return ResultDto.buildSuccessData("检测已开始");
     }
 
     /**
@@ -322,7 +320,7 @@ public class DetectionController {
                                  String sortPropertyName, String sortRule){
         List<DetectionBatch> batchList = detectionService.getBatchImport(JwtUtil.getCurrentUser(token).getId());
         //排序
-        SortUtil.sortBatchList(batchList, sortPropertyName, sortRule, "createTime");
+        batchList.sort(new SortComparator(DetectionBatch.class, sortPropertyName, sortRule, "createTime"));
         //分页
         AnyviewPageInfo<DetectionBatch> pageInfo = PageUtil.toPage(batchList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
@@ -349,7 +347,7 @@ public class DetectionController {
             resList = batchRecordList.stream().filter(e -> (e.getFileNameA().contains(search) || e.getFileNameB().contains(search))).collect(Collectors.toList());
         }
         //排序
-        SortUtil.sortBatchRecordList(resList, sortPropertyName, sortRule, "similarity");
+        resList.sort(new SortComparator(DetectionBatchRecord.class, sortPropertyName, sortRule, "similarity"));
         //分页
         AnyviewPageInfo<DetectionBatchRecord> pageInfo = PageUtil.toPage(resList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
@@ -370,7 +368,7 @@ public class DetectionController {
                                        String sortPropertyName, String sortRule){
         List<DetectionBatchDto> batchDtoList = detectionService.getBatchOnline(JwtUtil.getCurrentUser(token).getId());
         //排序
-        SortUtil.sortBatchDtoList(batchDtoList, sortPropertyName, sortRule, "createTime");
+        batchDtoList.sort(new SortComparator(DetectionBatchDto.class, sortPropertyName, sortRule, "createTime"));
         //分页
         AnyviewPageInfo<DetectionBatchDto> pageInfo = PageUtil.toPage(batchDtoList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);
@@ -409,7 +407,7 @@ public class DetectionController {
                                              String sortPropertyName, String sortRule){
         List<DetectionBatchRecordDto> recordDtoList = detectionService.getBatchRecordOnline(batchId, sId, pId);
         //排序
-        SortUtil.sortBatchRecordDtoList(recordDtoList, sortPropertyName, sortRule, "similarity");
+        recordDtoList.sort(new SortComparator(DetectionBatchRecordDto.class, sortPropertyName, sortRule, "similarity"));
         //分页
         AnyviewPageInfo<DetectionBatchRecordDto> pageInfo = PageUtil.toPage(recordDtoList, pageNumber, pageSize);
         return ResultDto.buildSuccessData(pageInfo);

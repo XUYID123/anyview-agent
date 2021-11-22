@@ -80,6 +80,8 @@ public interface DetectionService {
      */
     JSONObject importFile(MultipartFile multipartFile, File file) throws IOException;
 
+    void deleteImport();
+
     /**
      * 两两检测（上传检测）
      * @param map 包含待检测答案及相关信息的map

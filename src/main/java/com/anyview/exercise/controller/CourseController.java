@@ -44,4 +44,14 @@ public class CourseController {
         return ResultDto.buildSuccessData(courseService.findHasHomeworksByTea(currentUser.getId(), term));
     }
 
+    @GetMapping("/stu/list")
+    public ResultDto<?> findByStu(@RequestHeader("token") String token, String term) {
+        UserInfo currentUser = JwtUtil.getCurrentUser(token);
+        if (!currentUser.isStudent()) {
+            throw new RuntimeException("不是学生");
+        }
+        term = commonService.getTerm(term);
+        return ResultDto.buildSuccessData(courseService.findHasHomeworksByStu(currentUser.getId(), term));
+    }
+
 }

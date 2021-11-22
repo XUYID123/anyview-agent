@@ -23,6 +23,6 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         //检测报告路径映射
-        registry.addResourceHandler("/**").addResourceLocations("file:/var/my_anyview1/");
+        registry.addResourceHandler("/**").addResourceLocations("file:/var/anyview/");
     }
 }

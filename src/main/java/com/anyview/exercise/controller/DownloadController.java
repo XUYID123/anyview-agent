@@ -45,7 +45,7 @@ public class DownloadController {
     @Autowired
     private ClassAndStudentService classAndStudentService;
 
-    private static String SERVER_PATH = "/var/my_anyview1/detection-file/";
+    private static String SERVER_PATH = "/var/anyview/detection-file/";
 
     /** 耗时任务的进度 key是随机值以支持并发 */
     public static final Map<String, Object> process = new HashMap<>();

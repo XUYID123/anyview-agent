@@ -10,10 +10,7 @@ import com.anyview.exercise.dto.DetectionBatchDto;
 import com.anyview.exercise.dto.DetectionBatchRecordDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.service.*;
-import com.anyview.exercise.util.BatchDetection;
-import com.anyview.exercise.util.ExcelUtil;
-import com.anyview.exercise.util.SortUtil;
-import com.anyview.exercise.util.ZipUtil;
+import com.anyview.exercise.util.*;
 import com.anyview.utils.similarCalculations.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
@@ -32,6 +29,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.AsyncResult;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.commons.CommonsMultipartFile;
@@ -42,6 +40,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 
 /**
  * @Author hwy
@@ -75,6 +74,8 @@ public class DetectionServiceImpl implements DetectionService {
     @Autowired
     CourseArrangeDao courseArrangeDao;
     @Autowired
+    private CourseArrangeAndSchemeDao courseArrangeAndSchemeDao;
+    @Autowired
     DetectionSingleDao detectionSingleDao;
     @Autowired
     DetectionSingleRecordDao detectionSingleRecordDao;
@@ -87,7 +88,7 @@ public class DetectionServiceImpl implements DetectionService {
     @Autowired
     JavaMailSender mailSender;
 
-    private static String SERVER_PATH = "/var/my_anyview1/detection-file/";
+    private static String SERVER_PATH = "/var/anyview/detection-file/";
     private static String REQUEST_PATH = "/detection-file/";
     private static Integer SINGLE_LIMIT = 10;
     private static Integer PAIR_LIMIT = 100;
@@ -97,100 +98,103 @@ public class DetectionServiceImpl implements DetectionService {
     @Override
     @Async
     public Future<List<DetectionResultDto>> singleDetection(Long vId, Long pId, Long sId, Long createId, Date date) throws DocumentException {
-        FileGrammar fg1, fg2;
-        DetectionSingleRecord singleRecord;
-        double similaritySum=0.0, countSum=0.0, avgSum=0.0, clusterSum=0.0;
-        String singleId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
         List<DetectionResultDto> drDtoList = new ArrayList<>();
-        String pName = questionService.getById(pId).getName();
-        List<Exercise> exList = exerciseService.getExListByPId(pId);
-        String answer1 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, sId).getContent()).getRootElement().getText();
-        Student stu1 = studentService.simpleFind(sId);
-        String file1name = stu1.getUsername()+"_"+stu1.getName();
-        String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date);
-        File output=new File(SERVER_PATH + subPath);
-        output.mkdirs();
+        String fpc1 = exerciseService.getExercise(pId, vId, sId).getFirstPastCode();
+        if (fpc1!=null && !fpc1.isEmpty()){
+            FileGrammar fg1, fg2;
+            DetectionSingleRecord singleRecord;
+            double similaritySum=0.0, countSum=0.0, avgSum=0.0, clusterSum=0.0;
+            String singleId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
+            String pName = questionService.getById(pId).getName();
+            List<Exercise> exList = exerciseService.getExListByPId(pId);
+            String answer1 = DocumentHelper.parseText(fpc1).getRootElement().getText();
+            Student stu1 = studentService.simpleFind(sId);
+            String file1name = stu1.getUsername()+"_"+stu1.getName();
+            String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date);
+            File output=new File(SERVER_PATH + subPath);
+            output.mkdirs();
 
-        //保存本次检测信息
-        DetectionSingle single = new DetectionSingle();
-        single.setId(singleId);
-        single.setCreateId(createId);
-        single.setCreateTime(date);
-        single.setFileName(file1name);
-        single.setPName(pName);
-        single.setSimilarity(0.0);
-        single.setCount(0.0);
-        single.setAvg(0.0);
-        single.setCluster(0.0);
-        detectionSingleDao.insert(single);
+            //保存本次检测信息
+            DetectionSingle single = new DetectionSingle();
+            single.setId(singleId);
+            single.setCreateId(createId);
+            single.setCreateTime(date);
+            single.setFileName(file1name);
+            single.setPName(pName);
+            single.setSimilarity(0.0);
+            single.setCount(0.0);
+            single.setAvg(0.0);
+            single.setCluster(0.0);
+            detectionSingleDao.insert(single);
 
-        for (int i=0; i<exList.size(); i++) {
-            if (!(exList.get(i).getSid().equals(sId))){
-                String answer2 = DocumentHelper.parseText(exList.get(i).getContent()).getRootElement().getText();
-                Student stu2 = studentService.simpleFind(exList.get(i).getSid());
-                String file2name = stu2.getUsername()+"_"+stu2.getName();
-                //调用AnyviewC编译器进行文法编译
-                DetectionResult dr;
-                AnyviewC anyc = new AnyviewC();
-                fg1 = anyc.ac(answer1);
-                fg2 = anyc.ac(answer2);
-                //文法失败情况下使用GST算法
-                if (fg1.isFlag()==false || fg2.isFlag()==false){
-                    GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
-                    dr = gstGeneral.gstCompere(file1name,file2name,answer1, answer2, 10);
-                } else {
-                    RowSelected rs = RowSelected.getRowSelected();
-                    dr = rs.rowSelected(file1name,file2name,answer1, answer2, fg1, fg2, 0.75);
+            for (int i=0; i<exList.size(); i++) {
+                String fpc2 = exList.get(i).getFirstPastCode();
+                if (fpc2!=null && !fpc2.isEmpty() && !(exList.get(i).getSid().equals(sId))){
+                    String answer2 = DocumentHelper.parseText(fpc2).getRootElement().getText();
+                    Student stu2 = studentService.simpleFind(exList.get(i).getSid());
+                    String file2name = stu2.getUsername()+"_"+stu2.getName();
+                    //调用AnyviewC编译器进行文法编译
+                    DetectionResult dr;
+                    AnyviewC anyc = new AnyviewC();
+                    fg1 = anyc.ac(answer1);
+                    fg2 = anyc.ac(answer2);
+                    //文法失败情况下使用GST算法
+                    if (!fg1.isFlag() || !fg2.isFlag()){
+                        GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
+                        dr = gstGeneral.gstCompere(file1name,file2name,answer1, answer2, 10);
+                    } else {
+                        RowSelected rs = RowSelected.getRowSelected();
+                        dr = rs.rowSelected(file1name,file2name,answer1, answer2, fg1, fg2, 0.75);
+                    }
+                    //计算整个检测各个数据的平均值
+                    similaritySum += dr.getSimilarity();
+                    countSum = dr.getCount();
+                    avgSum += dr.getAvg();
+                    clusterSum += dr.getCluster();
+                    //生成检测报告
+                    try {
+                        HtmlReport hr = HtmlReport.getHtmlReport();
+                        hr.generateReport(output, dr, i);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    DetectionResultDto drDto = new DetectionResultDto();
+                    BeanUtils.copyProperties(dr, drDto);
+                    drDto.setPath(REQUEST_PATH + subPath + "/detection"+i+"/index.html");
+                    drDtoList.add(drDto);
+                    //保存每两份答案的检测结果
+                    singleRecord = new DetectionSingleRecord();
+                    singleRecord.setSingleId(singleId);
+                    singleRecord.setFileNameA(file1name);
+                    singleRecord.setFileNameB(file2name);
+                    singleRecord.setPName(pName);
+                    singleRecord.setSimilarity(drDto.getSimilarity());
+                    singleRecord.setCount(drDto.getCount());
+                    singleRecord.setAvg(drDto.getAvg());
+                    singleRecord.setCluster(drDto.getCluster());
+                    singleRecord.setPath(drDto.getPath());
+                    detectionSingleRecordDao.insert(singleRecord);
                 }
-                //计算整个检测各个数据的平均值
-                similaritySum += dr.getSimilarity();
-                countSum = dr.getCount();
-                avgSum += dr.getAvg();
-                clusterSum += dr.getCluster();
-                //生成检测报告
-                try {
-                    HtmlReport hr = HtmlReport.getHtmlReport();
-                    hr.generateReport(output, dr, i);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-                DetectionResultDto drDto = new DetectionResultDto();
-                BeanUtils.copyProperties(dr, drDto);
-                drDto.setPath(REQUEST_PATH + subPath + "/detection"+i+"/index.html");
-                drDtoList.add(drDto);
-                //保存每两份答案的检测结果
-                singleRecord = new DetectionSingleRecord();
-                singleRecord.setSingleId(singleId);
-                singleRecord.setFileNameA(file1name);
-                singleRecord.setFileNameB(file2name);
-                singleRecord.setPName(pName);
-                singleRecord.setSimilarity(drDto.getSimilarity());
-                singleRecord.setCount(drDto.getCount());
-                singleRecord.setAvg(drDto.getAvg());
-                singleRecord.setCluster(drDto.getCluster());
-                singleRecord.setPath(drDto.getPath());
-                detectionSingleRecordDao.insert(singleRecord);
+            }
+
+            //更新检测数据
+            single.setSimilarity(similaritySum/exList.size());
+            single.setCount(countSum/exList.size());
+            single.setAvg(avgSum/exList.size());
+            single.setCluster(clusterSum/exList.size());
+            detectionSingleDao.updateData(single);
+            //检测完毕
+            detectionSingleDao.isDetecting(singleId);
+
+            //检查历史记录数量是否在额定值内
+            List<DetectionSingle> singleList = detectionSingleDao.findByCreateId(createId, 1, 0);
+            //若超出额定值，则删除最早一次的检测记录
+            if (singleList.size() > SINGLE_LIMIT){
+                singleList.sort(new SortComparator(DetectionSingle.class, "createTime", "asc", "createTime"));
+                String[] clear = new String[]{singleList.get(0).getId()};
+                clearSingle(clear);
             }
         }
-
-        //更新检测数据
-        single.setSimilarity(similaritySum/exList.size());
-        single.setCount(countSum/exList.size());
-        single.setAvg(avgSum/exList.size());
-        single.setCluster(clusterSum/exList.size());
-        detectionSingleDao.updateData(single);
-        //检测完毕
-        detectionSingleDao.isDetecting(singleId);
-
-        //检查历史记录数量是否在额定值内
-        List<DetectionSingle> singleList = detectionSingleDao.findByCreateId(createId, 1, 0);
-        //若超出额定值，则删除最早一次的检测记录
-        if (singleList.size() > SINGLE_LIMIT){
-            SortUtil.sortSingleList(singleList, "createTime", "asc", "createTime");
-            String[] clear = new String[]{singleList.get(0).getId()};
-            clearSingle(clear);
-        }
-
         return new AsyncResult<>(drDtoList);
     }
 
@@ -218,7 +222,8 @@ public class DetectionServiceImpl implements DetectionService {
                 if (!(new File(tmpPath).exists())){
                     Runtime.getRuntime().exec("mkdir " + tmpPath);
                 }
-                Runtime.getRuntime().exec("/bin/sh -c rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3] +"/");
+                String command = "rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ split[split.length-3] +"/";
+                ShellUtil.execShell(command);
             } catch (IOException e) {
                 log.error("命令删除文件异常", e);
             }
@@ -375,10 +380,15 @@ public class DetectionServiceImpl implements DetectionService {
 
         //删除临时文件夹和生成的zip包
         try {
+            String tmpPath = SERVER_PATH + "tmp/";
+            if (!(new File(tmpPath).exists())){
+                Runtime.getRuntime().exec("mkdir " + tmpPath);
+            }
             for (String singleId : singleIds) {
                 String[] split = detectionSingleRecordDao.findBySingleId(singleId).get(0).getPath().split("/");
                 String fileName = split[split.length-3] + "_单人检测";
-                FileUtils.deleteDirectory(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + "/"));
+                String command = "rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName +"/";
+                ShellUtil.execShell(command);
                 FileUtils.forceDelete(new File(SERVER_PATH + split[split.length-5] +"/"+ split[split.length-4] +"/"+ fileName + ".zip"));
             }
         } catch (IOException e){
@@ -411,6 +421,27 @@ public class DetectionServiceImpl implements DetectionService {
         return jsonObject;
     }
 
+    /**
+     * 定时删除上传的文件，每天5点触发
+     */
+    @Scheduled(cron = "0 0 5 * * ?")
+    public void deleteImport() {
+        try {
+            String tmpPath = SERVER_PATH + "tmp/";
+            if (!(new File(tmpPath).exists())){
+                Runtime.getRuntime().exec("mkdir " + tmpPath);
+            }
+            String deletePath = SERVER_PATH + "fileUpload/";
+            if (!(new File(deletePath).exists())){
+                log.info("执行定时删除任务");
+                String command = "rsync --delete-before -d " + tmpPath +" "+ deletePath;
+                ShellUtil.execShell(command);
+            }
+        } catch (IOException e) {
+            log.error("命令删除文件异常", e);
+        }
+    }
+
     @Override
     public DetectionResultDto pairDetectionImport(Map<String, String> map, Long createId, Date date) {
         DetectionResult dr;
@@ -427,7 +458,7 @@ public class DetectionServiceImpl implements DetectionService {
         FileGrammar fg1 = anyc.ac(answer1);
         FileGrammar fg2 = anyc.ac(answer2);
         //文法失败情况下使用GST算法
-        if (fg1.isFlag()==false || fg2.isFlag()==false){
+        if (!fg1.isFlag() || !fg2.isFlag()){
             GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
             dr = gstGeneral.gstCompere(file1name,file2name,answer1, answer2, 10);
         } else {
@@ -462,7 +493,7 @@ public class DetectionServiceImpl implements DetectionService {
         List<DetectionPair> pairList = detectionPairDao.findByCreateId(createId, 1);
         //若超出额定值，则删除最早一次的检测记录
         if (pairList.size() > PAIR_LIMIT){
-            SortUtil.sortPairList(pairList, "createTime", "asc", "createTime");
+            pairList.sort(new SortComparator(DetectionPair.class, "createTime", "asc", "createTime"));
             Long[] clear = new Long[]{pairList.get(0).getId()};
             clearPair(clear);
         }
@@ -471,61 +502,65 @@ public class DetectionServiceImpl implements DetectionService {
 
     @Override
     public DetectionResultDto pairDetectionOnline(Long vId, Long pId, Long sId1, Long sId2, Long createId, Date date) throws DocumentException {
-        DetectionResult dr;
-        Student stu1 = studentService.simpleFind(sId1);
-        Student stu2 = studentService.simpleFind(sId2);
-        String file1name = stu1.getUsername()+"_"+stu1.getName();
-        String file2name = stu2.getUsername()+"_"+stu2.getName();
-        String answer1 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, sId1).getContent()).getRootElement().getText();
-        String answer2 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, sId2).getContent()).getRootElement().getText();
-        String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date);
-        File output=new File(SERVER_PATH + subPath);
-        output.mkdirs();
-
-        //调用AnyviewC编译器进行文法编译
-        AnyviewC anyc = new AnyviewC();
-        FileGrammar fg1 = anyc.ac(answer1);
-        FileGrammar fg2 = anyc.ac(answer2);
-        //文法失败情况下使用GST算法
-        if (fg1.isFlag()==false || fg2.isFlag()==false){
-            GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
-            dr = gstGeneral.gstCompere(file1name,file2name,answer1, answer2, 10);
-        } else {
-            RowSelected rs = RowSelected.getRowSelected();
-            dr = rs.rowSelected(file1name,file2name,answer1, answer2, fg1, fg2, 0.75);
-        }
-        //生成检测报告
-        try {
-            HtmlReport hr = HtmlReport.getHtmlReport();
-            hr.generateReport(output, dr, 0);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
         DetectionResultDto drDto = new DetectionResultDto();
-        BeanUtils.copyProperties(dr, drDto);
-        drDto.setPath(REQUEST_PATH + subPath + "/detection"+0+"/index.html");
+        String fpc1 = exerciseService.getExercise(pId, vId, sId1).getFirstPastCode();
+        String fpc2 = exerciseService.getExercise(pId, vId, sId2).getFirstPastCode();
+        if (fpc1!=null && !fpc1.isEmpty() && fpc2!=null && !fpc2.isEmpty()){
+            DetectionResult dr;
+            Student stu1 = studentService.simpleFind(sId1);
+            Student stu2 = studentService.simpleFind(sId2);
+            String file1name = stu1.getUsername()+"_"+stu1.getName();
+            String file2name = stu2.getUsername()+"_"+stu2.getName();
+            String answer1 = DocumentHelper.parseText(fpc1).getRootElement().getText();
+            String answer2 = DocumentHelper.parseText(fpc2).getRootElement().getText();
+            String subPath = "DetectionResult" +"/"+ createId +"/"+ new SimpleDateFormat("yyyyMMddhhmmss").format(date);
+            File output=new File(SERVER_PATH + subPath);
+            output.mkdirs();
 
-        //保存本次检测结果
-        DetectionPair pair = new DetectionPair();
-        pair.setCreateId(createId);
-        pair.setCreateTime(date);
-        pair.setFileNameA(file1name);
-        pair.setFileNameB(file2name);
-        pair.setPName(questionService.getById(pId).getName());
-        pair.setSimilarity(drDto.getSimilarity());
-        pair.setCount(drDto.getCount());
-        pair.setAvg(drDto.getAvg());
-        pair.setCluster(drDto.getCluster());
-        pair.setPath(drDto.getPath());
-        detectionPairDao.insert(pair);
+            //调用AnyviewC编译器进行文法编译
+            AnyviewC anyc = new AnyviewC();
+            FileGrammar fg1 = anyc.ac(answer1);
+            FileGrammar fg2 = anyc.ac(answer2);
+            //文法失败情况下使用GST算法
+            if (!fg1.isFlag() || !fg2.isFlag()){
+                GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
+                dr = gstGeneral.gstCompere(file1name,file2name,answer1, answer2, 10);
+            } else {
+                RowSelected rs = RowSelected.getRowSelected();
+                dr = rs.rowSelected(file1name,file2name,answer1, answer2, fg1, fg2, 0.75);
+            }
+            //生成检测报告
+            try {
+                HtmlReport hr = HtmlReport.getHtmlReport();
+                hr.generateReport(output, dr, 0);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            BeanUtils.copyProperties(dr, drDto);
+            drDto.setPath(REQUEST_PATH + subPath + "/detection"+0+"/index.html");
 
-        //检查历史记录数量是否在额定值内
-        List<DetectionPair> pairList = detectionPairDao.findByCreateId(createId, 1);
-        //若超出额定值，则删除最早一次的检测记录
-        if (pairList.size() > PAIR_LIMIT){
-            SortUtil.sortPairList(pairList, "createTime", "asc", "createTime");
-            Long[] clear = new Long[]{pairList.get(0).getId()};
-            clearPair(clear);
+            //保存本次检测结果
+            DetectionPair pair = new DetectionPair();
+            pair.setCreateId(createId);
+            pair.setCreateTime(date);
+            pair.setFileNameA(file1name);
+            pair.setFileNameB(file2name);
+            pair.setPName(questionService.getById(pId).getName());
+            pair.setSimilarity(drDto.getSimilarity());
+            pair.setCount(drDto.getCount());
+            pair.setAvg(drDto.getAvg());
+            pair.setCluster(drDto.getCluster());
+            pair.setPath(drDto.getPath());
+            detectionPairDao.insert(pair);
+
+            //检查历史记录数量是否在额定值内
+            List<DetectionPair> pairList = detectionPairDao.findByCreateId(createId, 1);
+            //若超出额定值，则删除最早一次的检测记录
+            if (pairList.size() > PAIR_LIMIT){
+                pairList.sort(new SortComparator(DetectionPair.class, "createTime", "asc", "createTime"));
+                Long[] clear = new Long[]{pairList.get(0).getId()};
+                clearPair(clear);
+            }
         }
         return drDto;
     }
@@ -796,7 +831,7 @@ public class DetectionServiceImpl implements DetectionService {
         List<DetectionBatch> batchList = detectionBatchDao.findBatch(createId, DetectionEnum.BatchTypeEnum.batchImport.getValue(), 1, 0);
         //若超出额定值，则删除最早一批次的检测记录
         if (batchList.size() > BATCH_LIMIT){
-            SortUtil.sortBatchList(batchList, "createTime", "asc", "createTime");
+            batchList.sort(new SortComparator(DetectionBatch.class, "createTime", "asc", "createTime"));
             String[] clear = new String[]{batchList.get(0).getBatchCode()};
             clearBatch(clear);
         }
@@ -820,22 +855,30 @@ public class DetectionServiceImpl implements DetectionService {
                 Map<String,Object> cIdMap = new HashMap<>();
                 cIdMap.put("classId", cId);
                 List<CourseArrange> caList = courseArrangeDao.findByParams(cIdMap);
+                List<Long> vIdList = courseArrangeAndSchemeDao.findByParams(cIdMap).stream().map(CourseArrangeAndScheme::getSchemeId).collect(Collectors.toList());
                 //获取每门课程下的所有作业表
                 for (CourseArrange ca : caList) {
                     List<Scheme> schemeList = schemeService.getByCourseId(ca.getCourseId());
                     //获取每个作业表下的所有题目
                     for (Scheme scheme : schemeList) {
-                        drDtoList = batchCheck(batch, cId, ca.getCourseId(), scheme.getId(), createId, date);
+                        if (vIdList.contains(scheme.getId())){
+                            drDtoList = batchCheck(batch, cId, ca.getCourseId(), scheme.getId(), createId, date);
+                        }
                     }
                 }
                 detectionBatchDao.isDetecting(batchCode);
             }else {
                 //作业表缺省时查询所有作业表
+                Map<String,Object> cIdMap = new HashMap<>();
+                cIdMap.put("classId", cId);
+                List<Long> vIdList = courseArrangeAndSchemeDao.findByParams(cIdMap).stream().map(CourseArrangeAndScheme::getSchemeId).collect(Collectors.toList());
                 if (vId == null){
                     List<Scheme> schemeList = schemeService.getByCourseId(courseId);
                     //获取每个作业表下的所有题目
                     for (Scheme scheme : schemeList) {
-                        drDtoList = batchCheck(batch, cId, courseId, scheme.getId(), createId, date);
+                        if (vIdList.contains(scheme.getId())){
+                            drDtoList = batchCheck(batch, cId, courseId, scheme.getId(), createId, date);
+                        }
                     }
                     detectionBatchDao.isDetecting(batchCode);
                 }else {
@@ -858,7 +901,7 @@ public class DetectionServiceImpl implements DetectionService {
         batchList = new ArrayList<>(batchSet);
         //若超出额定值，则删除最早一批次的检测记录
         if (batchList.size() > BATCH_LIMIT){
-            SortUtil.sortBatchList(batchList, "createTime", "asc", "createTime");
+            batchList.sort(new SortComparator(DetectionBatch.class, "createTime", "asc", "createTime"));
             String[] clear = new String[]{batchList.get(0).getBatchCode()};
             clearBatch(clear);
         }
@@ -892,50 +935,56 @@ public class DetectionServiceImpl implements DetectionService {
                 Long pId = sct.getPid();
                 List<Exercise> exList = exerciseService.getExListByCVP(cId, vId, pId);
                 for (int i=0; i<exList.size()-1; i++) {
-                    Student stu1 = studentService.simpleFind(exList.get(i).getSid());
-                    String file1name = stu1.getUsername()+"_"+stu1.getName();
-                    String answer1 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, exList.get(i).getSid()).getContent()).getRootElement().getText();
-                    for (int j=i+1; j<(exList.size()-1-i); j++){
-                        Student stu2 = studentService.simpleFind(exList.get(j).getSid());
-                        String file2name = stu2.getUsername()+"_"+stu2.getName();
-                        String answer2 = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, exList.get(j).getSid()).getContent()).getRootElement().getText();
-                        //调用AnyviewC编译器进行文法编译
-                        AnyviewC anyc = new AnyviewC();
-                        FileGrammar fg1 = anyc.ac(answer1);
-                        FileGrammar fg2 = anyc.ac(answer2);
-                        //文法失败情况下使用GST算法
-                        if (fg1.isFlag()==false || fg2.isFlag()==false){
-                            GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
-                            dr = gstGeneral.gstCompere(file1name,file2name,answer1, answer2, 10);
-                        } else {
-                            RowSelected rs = RowSelected.getRowSelected();
-                            dr = rs.rowSelected(file1name,file2name,answer1, answer2, fg1, fg2, 0.75);
-                        }
-                        //生成检测报告
-                        try {
-                            HtmlReport hr = HtmlReport.getHtmlReport();
-                            hr.generateReport(output, dr, counter);
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                        DetectionResultDto drDto = new DetectionResultDto();
-                        BeanUtils.copyProperties(dr, drDto);
-                        drDto.setPath(REQUEST_PATH + subPath + "/detection"+counter+"/index.html");
-                        counter++;
-                        drDtoList.add(drDto);
+                    String fpc1 = exerciseService.getExercise(pId, vId, exList.get(i).getSid()).getFirstPastCode();
+                    if (fpc1!=null && !fpc1.isEmpty()){
+                        String answer1 = DocumentHelper.parseText(fpc1).getRootElement().getText();
+                        Student stu1 = studentService.simpleFind(exList.get(i).getSid());
+                        String file1name = stu1.getUsername()+"_"+stu1.getName();
+                        for (int j=i+1; j<(exList.size()-1-i); j++){
+                            String fpc2 = exerciseService.getExercise(pId, vId, exList.get(j).getSid()).getFirstPastCode();
+                            if (fpc2!=null && !fpc2.isEmpty()){
+                                String answer2 = DocumentHelper.parseText(fpc2).getRootElement().getText();
+                                Student stu2 = studentService.simpleFind(exList.get(j).getSid());
+                                String file2name = stu2.getUsername()+"_"+stu2.getName();
+                                //调用AnyviewC编译器进行文法编译
+                                AnyviewC anyc = new AnyviewC();
+                                FileGrammar fg1 = anyc.ac(answer1);
+                                FileGrammar fg2 = anyc.ac(answer2);
+                                //文法失败情况下使用GST算法
+                                if (!fg1.isFlag() || !fg2.isFlag()){
+                                    GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
+                                    dr = gstGeneral.gstCompere(file1name,file2name,answer1, answer2, 10);
+                                } else {
+                                    RowSelected rs = RowSelected.getRowSelected();
+                                    dr = rs.rowSelected(file1name,file2name,answer1, answer2, fg1, fg2, 0.75);
+                                }
+                                //生成检测报告
+                                try {
+                                    HtmlReport hr = HtmlReport.getHtmlReport();
+                                    hr.generateReport(output, dr, counter);
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
+                                DetectionResultDto drDto = new DetectionResultDto();
+                                BeanUtils.copyProperties(dr, drDto);
+                                drDto.setPath(REQUEST_PATH + subPath + "/detection"+counter+"/index.html");
+                                counter++;
+                                drDtoList.add(drDto);
 
-                        //保存每两份答案的检测结果
-                        DetectionBatchRecord batchRecord = new DetectionBatchRecord();
-                        batchRecord.setBatchId(batchId);
-                        batchRecord.setPId(pId);
-                        batchRecord.setSIdA(stu1.getId());
-                        batchRecord.setSIdB(stu2.getId());
-                        batchRecord.setSimilarity(drDto.getSimilarity());
-                        batchRecord.setCount(drDto.getCount());
-                        batchRecord.setAvg(drDto.getAvg());
-                        batchRecord.setCluster(drDto.getCluster());
-                        batchRecord.setPath(drDto.getPath());
-                        detectionBatchRecordDao.insert(batchRecord);
+                                //保存每两份答案的检测结果
+                                DetectionBatchRecord batchRecord = new DetectionBatchRecord();
+                                batchRecord.setBatchId(batchId);
+                                batchRecord.setPId(pId);
+                                batchRecord.setSIdA(stu1.getId());
+                                batchRecord.setSIdB(stu2.getId());
+                                batchRecord.setSimilarity(drDto.getSimilarity());
+                                batchRecord.setCount(drDto.getCount());
+                                batchRecord.setAvg(drDto.getAvg());
+                                batchRecord.setCluster(drDto.getCluster());
+                                batchRecord.setPath(drDto.getPath());
+                                detectionBatchRecordDao.insert(batchRecord);
+                            }
+                        }
                     }
                 }
             }
@@ -1057,7 +1106,8 @@ public class DetectionServiceImpl implements DetectionService {
                 if (!(new File(tmpPath).exists())){
                     Runtime.getRuntime().exec("mkdir " + tmpPath);
                 }
-                Runtime.getRuntime().exec("/bin/sh -c rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ split[split.length-4] +"/");
+                String command = "rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ split[split.length-4] +"/";
+                ShellUtil.execShell(command);
             } catch (IOException e) {
                 log.error("命令删除文件异常", e);
             }
@@ -1215,10 +1265,15 @@ public class DetectionServiceImpl implements DetectionService {
 
         //删除临时文件夹和生成的zip包
         try {
+            String tmpPath = SERVER_PATH + "tmp/";
+            if (!(new File(tmpPath).exists())){
+                Runtime.getRuntime().exec("mkdir " + tmpPath);
+            }
             for (String batchId : batchIds) {
                 String[] split = detectionBatchRecordDao.findByBatchId(batchId).get(0).getPath().split("/");
                 String fileName = split[split.length-4] + "_上传批量检测";
-                FileUtils.deleteDirectory(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + "/"));
+                String command = "rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName +"/";
+                ShellUtil.execShell(command);
                 FileUtils.forceDelete(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + ".zip"));
             }
         } catch (IOException e){
@@ -1314,7 +1369,7 @@ public class DetectionServiceImpl implements DetectionService {
                         row.createCell((short) 5).setCellValue(ExcelUtil.keepTwoDecimalPlaces(record.getAvg()));
                         row.createCell((short) 6).setCellValue(ExcelUtil.keepTwoDecimalPlaces(record.getCluster()));
                         //设置超链接
-                        SXSSFCell cell = row.createCell((short) 6);
+                        SXSSFCell cell = row.createCell((short) 7);
                         Hyperlink hyperlink = wb.getCreationHelper().createHyperlink(HyperlinkType.FILE);
                         String[] folderNum = record.getPath().split("/");
                         hyperlink.setAddress("检测报告/" + folderNum[folderNum.length-3] +"/"+ folderNum[folderNum.length-2] +"/"+ split[split.length-1]);
@@ -1390,7 +1445,7 @@ public class DetectionServiceImpl implements DetectionService {
                         break;
                     }
                 }
-                String fileName = split[split.length-4] + "_上传批量检测";
+                String fileName = split[split.length-4] + "_在线批量检测";
                 helper.addAttachment(fileName + ".zip", new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + ".zip"));
             }
             mailSender.send(mimeMessage);
@@ -1400,6 +1455,10 @@ public class DetectionServiceImpl implements DetectionService {
 
         //删除临时文件夹和生成的zip包
         try {
+            String tmpPath = SERVER_PATH + "tmp/";
+            if (!(new File(tmpPath).exists())){
+                Runtime.getRuntime().exec("mkdir " + tmpPath);
+            }
             for (String batchCode : batchCodes) {
                 List<String> batchIds = detectionBatchDao.findIdByCode(batchCode);
                 String[] split = new String[0];
@@ -1410,8 +1469,9 @@ public class DetectionServiceImpl implements DetectionService {
                         break;
                     }
                 }
-                String fileName = split[split.length-4] + "_上传批量检测";
-                FileUtils.deleteDirectory(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + "/"));
+                String fileName = split[split.length-4] + "_在线批量检测";
+                String command = "rsync --delete-before -d " + tmpPath +" "+ SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName +"/";
+                ShellUtil.execShell(command);
                 FileUtils.forceDelete(new File(SERVER_PATH + split[split.length-6] +"/"+ split[split.length-5] +"/"+ fileName + ".zip"));
             }
         } catch (IOException e){

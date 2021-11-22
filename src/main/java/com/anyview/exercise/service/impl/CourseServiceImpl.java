@@ -56,12 +56,27 @@ public class CourseServiceImpl extends BaseServiceImpl<Long, Course> implements 
         for (CourseArrangeAndScheme cas : courseArrangeAndSchemes) {
             cas.setCourseArrange(courseArrangeService.find(cas.getCourseArrangeId()));
         }
+        return findHomeworkArrange(courseArrangeAndSchemes);
+    }
+
+    @Override
+    public List<Course> findHasHomeworksByStu(Long stuId, String term) {
+        List<CourseArrangeAndScheme> courseArrangeAndSchemes = courseArrangeAndSchemeService.findHomeworkArrangeByStu(stuId);
+        // 对应课程编排
+        for (CourseArrangeAndScheme cas : courseArrangeAndSchemes) {
+            cas.setCourseArrange(courseArrangeService.find(cas.getCourseArrangeId()));
+        }
+        courseArrangeAndSchemes = courseArrangeAndSchemes.stream().filter(cas -> term == null || "".equals(term) || cas.getCourseArrange().getTerm().contains(term)).collect(Collectors.toList());
+        return findHomeworkArrange(courseArrangeAndSchemes);
+    }
+
+    private List<Course> findHomeworkArrange(List<CourseArrangeAndScheme> casList) {
         // 抽取课程id
-        List<Long> courseIds = courseArrangeAndSchemes
+        List<Long> courseIds = casList
                 .stream()
                 // 不超过当前学期
                 .filter(cas -> cas.getCourseArrange().getTerm().compareTo(AnyviewSystemUtil.getThisTerm()) <= 0)
-                .map(CourseArrangeAndScheme::getCourseId)
+                .map(cas -> cas.getCourseArrange().getCourseId())
                 // 去重
                 .distinct()
                 .collect(Collectors.toList());

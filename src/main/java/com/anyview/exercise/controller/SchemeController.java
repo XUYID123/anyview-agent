@@ -1,6 +1,7 @@
 package com.anyview.exercise.controller;
 
 import com.anyview.dto.AnyviewRole;
+import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.CourseArrangeAndScheme;
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @Author hwy
@@ -38,19 +40,35 @@ public class SchemeController {
     @GetMapping("/list")
     public ResultDto<List<Scheme>> getSchemeFromCourseId(@RequestParam("cIds")List<Long> cIds,
                                                          @RequestParam("courseId") Long courseId) {
-        List<CourseArrangeAndScheme> csList = courseArrangeAndSchemeService.findByCIds(cIds);
-        Set<Long> vIdSet = new HashSet<>();
-        for (CourseArrangeAndScheme cs : csList) {
-            vIdSet.add(cs.getSchemeId());
+        List<Long> vIdList = schemeService.getByCourseId(courseId).stream().map(Scheme::getId).collect(Collectors.toList());
+        for (Long cId : cIds) {
+            List<Long> listByCId = courseArrangeAndSchemeService.findByCId(cId).stream().map(CourseArrangeAndScheme::getSchemeId).collect(Collectors.toList());
+            //循环取交集
+            vIdList = vIdList.stream().filter(listByCId::contains).collect(Collectors.toList());
         }
-        List<Scheme> schemeList = schemeService.getByCourseId(courseId);
-        List<Scheme> result = new ArrayList<>();
-        for (Scheme scheme : schemeList) {
-            if (vIdSet.contains(scheme.getId())){
-                result.add(scheme);
-            }
+
+        List<Scheme> schemeList = new ArrayList<>();
+        for (Long vId : vIdList) {
+            schemeList.add(schemeService.simpleFind(vId));
         }
-        return ResultDto.buildSuccessData(result);
+        return ResultDto.buildSuccessData(schemeList);
+    }
+
+    /**
+     * 学生
+     * 获取指定学期、课程下相关的作业表
+     * @param token
+     * @param courseId
+     * @param term 学期：null：当前学期； ”全部学期“：全部学期
+     * @return
+     */
+    @GetMapping("/stu/list")
+    public ResultDto<?> schemesListByStu(@RequestHeader("token") String token, @RequestParam Long courseId, String term) {
+        UserInfo userInfo = CurrentUserInfo.get();
+        if (!userInfo.isStudent()) {
+            throw new RuntimeException("不是学生");
+        }
+        return ResultDto.buildSuccessData(schemeService.findByStu(userInfo.getId(), courseId, term));
     }
 
     /**
@@ -64,11 +82,10 @@ public class SchemeController {
     @GetMapping("/tea/list")
     public ResultDto<?> findByTea(@RequestHeader("token") String token, @RequestParam Long courseId, String term) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!AnyviewRole.as(currentUser.getRoleId()).isTeacher()) {
+        if (!currentUser.isTeacher()) {
             throw new RuntimeException("不是教师");
         }
         term = commonService.getTerm(term);
         return ResultDto.buildSuccessData(schemeService.findByTea(currentUser.getId(), courseId, term));
     }
-
 }

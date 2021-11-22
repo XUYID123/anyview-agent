@@ -16,4 +16,13 @@ public interface CourseService extends BaseService<Long, Course> {
      * @return
      */
     List<Course> findHasHomeworksByTea(Long teaId, String term);
+
+    /**
+     * 学生
+     * 获取课程编排上相关有作业表的课程
+     * @param stuId 学生id
+     * @param term 学期：null：当前学期
+     * @return
+     */
+    List<Course> findHasHomeworksByStu(Long stuId, String term);
 }

@@ -10,7 +10,6 @@ import com.anyview.exercise.service.CourseArrangeAndSchemeService;
 import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.exercise.util.PageUtil;
 import com.anyview.exercise.util.SortComparator;
-import com.anyview.exercise.util.SortUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,7 +52,7 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
         List<String> terms;
         // 选择当前和历史全部
         if (ALL_TERM.equals(term)) {
-            terms = courseArrangeDao.termList((Long) map.get("teacherId"), null)
+            terms = courseArrangeDao.termList((Long) map.get("teacherId"), null, null)
                                     .stream()
                                     // 筛选不大于当前学期的
                                     .filter(t -> currentTerm.compareTo(t) >= 0)
@@ -156,14 +155,19 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
     }
 
     @Override
-    public List<CourseArrangeAndScheme> findByCIds(List<Long> cIds) {
+    public List<CourseArrangeAndScheme> findByCId(Long cId) {
         Map<String,Object> map = new HashMap<>();
-        map.put("classIds", cIds);
+        map.put("classId", cId);
         return courseArrangeAndSchemeDao.findByParams(map);
     }
 
     @Override
     public List<CourseArrangeAndScheme> findHomeworkArrange(Long teaId, String term, Long courseId, Long schemeId) {
         return courseArrangeAndSchemeDao.findHomeworkArrange(teaId, term, courseId, schemeId);
+    }
+
+    @Override
+    public List<CourseArrangeAndScheme> findHomeworkArrangeByStu(Long stuId) {
+        return courseArrangeAndSchemeDao.findListByStuId(stuId);
     }
 }

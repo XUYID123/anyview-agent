@@ -754,6 +754,114 @@ public class ExerciseCorrectController {
         return ResultDto.buildSuccessData(pageInfo);
     }
 
+    @GetMapping("/list/problem-data")
+    public ResultDto<?> getProDataListByStu(@RequestHeader("token") String token,
+                                            @RequestParam String term,
+                                            @RequestParam Long courseId,
+                                            @RequestParam Long schemeId,
+                                            String sortPropertyName,
+                                            String sortRule,
+                                            Integer pageNumber,
+                                            Integer pageSize
+    ) {
+        UserInfo currentUser = JwtUtil.getCurrentUser(token);
+        if (!currentUser.isStudent()) {
+            throw new RuntimeException("不是学生");
+        }
+        Long classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
+        return ResultDto.buildSuccessData(exerciseService.problemDataListOfStudent(null, term, courseId, schemeId, classId, currentUser.getId(), null, sortPropertyName, sortRule, pageNumber, pageSize));
+    }
+
+    /**
+     * 指定教师, 作业表, 相关班级里学生在这道题的做题数据总结
+     * @param token 请求头
+     * @param courseId 课程id
+     * @param schemeId 作业表id
+     * @param term 学期
+     * @param problemId 题目id
+     * @return 全部/已完成的学生的平均编译正确/错误次数, 平均运行正确/错误次数, 平均做题时长
+     */
+    @GetMapping("/problem-data")
+    public ResultDto<?> problemDataAvg(@RequestHeader("token") String token,
+                                       Long teacherId,
+                                       Long courseId,
+                                       @RequestParam Long schemeId,
+                                       @RequestParam String term,
+                                       @RequestParam Long problemId
+    ) {
+        UserInfo currentUser = JwtUtil.getCurrentUser(token);
+        // 教师权限
+        if (currentUser.isTeacher()) {
+            return ResultDto.buildSuccessData(exerciseService.problemDataAvg(currentUser.getId(), courseId, schemeId, term, problemId, null));
+        }
+        // 管理权限
+        if (currentUser.isManager()) {
+            return ResultDto.buildSuccessData(exerciseService.problemDataAvg(teacherId, courseId, schemeId, term, problemId, null));
+        }
+        // 学生权限
+        Long classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
+        return ResultDto.buildSuccessData(exerciseService.problemDataAvg(null, courseId, schemeId, term, problemId, classId));
+    }
+
+    /**
+     * 学生个人图形概况 -- new
+     * @param token
+     * @param teacherId
+     * @param courseId
+     * @param term
+     * @param schemeId
+     * @param classId
+     * @param studentId
+     * @return
+     */
+    @GetMapping("/stu/visualChart/stuDetail")
+    public ResultDto<?> visualStuDetail(@RequestHeader("token") String token,
+                                        Long teacherId,
+                                        Long courseId,
+                                        @RequestParam String term,
+                                        @RequestParam Long schemeId,
+                                        Long classId,
+                                        Long studentId
+    ){
+        UserInfo currentUser = JwtUtil.getCurrentUser(token);
+        if (currentUser.isStudent()) {
+            classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
+            studentId = currentUser.getId();
+        }
+        return ResultDto.buildSuccessData(exerciseService.visualStuDetail(schemeId, classId, studentId));
+    }
+
+    /**
+     * 学生个人章节图形概况 -- new
+     * @param token
+     * @param teacherId
+     * @param courseId
+     * @param term
+     * @param schemeId
+     * @param classId
+     * @param studentId
+     * @param chapter
+     * @return [题目ID, 题目名称, 个人xxx, 合班平均xxx]
+     *      其中xxx是：编译正确次数，编译错误次数，运行正确次数，运行错误次数，完成时间
+     */
+    @GetMapping("/stu/visualChart/stuChapter")
+    public ResultDto<?> visualStuChapter(@RequestHeader("token") String token,
+                                         Long teacherId,
+                                         Long courseId,
+                                         @RequestParam String term,
+                                         @RequestParam Long schemeId,
+                                         Long classId,
+                                         Long studentId,
+                                         @RequestParam Integer chapter
+    ){
+        UserInfo currentUser = JwtUtil.getCurrentUser(token);
+        if (currentUser.isStudent()) {
+            classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
+            studentId = currentUser.getId();
+        }
+        return ResultDto.buildSuccessData(exerciseService.visualStuChapter(schemeId, classId, studentId, chapter));
+    }
+
     /**
      * 学生个人图形概况
      * @param token

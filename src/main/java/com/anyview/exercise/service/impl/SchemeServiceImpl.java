@@ -1,18 +1,19 @@
 package com.anyview.exercise.service.impl;
 
-import com.anyview.constants.EnumConstants;
+import com.anyview.dao.SchemeDao;
+import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.entity.Scheme;
+import com.anyview.exercise.service.ClassAndStudentService;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.CourseArrangeAndSchemeDao;
 import com.anyview.dao.CourseArrangeDao;
-import com.anyview.dao.CourseDao;
-import com.anyview.dao.SchemeDao;
 import com.anyview.entity.CourseArrange;
 import com.anyview.entity.CourseArrangeAndScheme;
-import com.anyview.entity.Scheme;
 import com.anyview.exercise.service.CourseArrangeAndSchemeService;
 import com.anyview.exercise.service.CourseArrangeService;
-import com.anyview.exercise.service.CourseService;
 import com.anyview.exercise.service.SchemeService;
+import com.anyview.exercise.util.PageUtil;
+import com.anyview.exercise.util.SortComparator;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,10 +30,19 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     private SchemeDao schemeDao;
 
     @Autowired
+    private ClassAndStudentService classAndStudentService;
+
+    @Autowired
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
 
     @Autowired
     private CourseArrangeService courseArrangeService;
+
+    @Autowired
+    private CourseArrangeAndSchemeDao courseArrangeAndSchemeDao;
+
+    @Autowired
+    private CourseArrangeDao courseArrangeDao;
 
     @Override
     @PostConstruct
@@ -60,12 +70,22 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     }
 
     @Override
+    public List<Scheme> findByStu(Long stuId, Long courseId, String term) {
+        List<CourseArrange> courseArranges = courseArrangeDao.findListBySidCourseIdTerm(stuId, courseId, term);
+        return findList(courseArranges);
+    }
+
+    @Override
     public List<Scheme> findByTea(Long teaId, Long courseId, String term) {
         Map<String, Object> param = new HashMap<>(3);
         param.put(CourseArrangeDao.PARAM_TEACHER_ID, teaId);
         param.put(CourseArrangeDao.PARAM_COURSE_ID, courseId);
         param.put(CourseArrangeDao.PARAM_TERM, term);
         List<CourseArrange> courseArranges = courseArrangeService.findList(param);
+        return findList(courseArranges);
+    }
+
+    private List<Scheme> findList(List<CourseArrange> courseArranges) {
         // 不超过当前学期
         courseArranges = courseArranges.stream().filter(ca -> ca.getTerm().compareTo(AnyviewSystemUtil.getThisTerm()) <= 0).collect(Collectors.toList());
         // 作业编排

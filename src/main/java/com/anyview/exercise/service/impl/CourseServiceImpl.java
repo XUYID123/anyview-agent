@@ -66,7 +66,7 @@ public class CourseServiceImpl extends BaseServiceImpl<Long, Course> implements 
         for (CourseArrangeAndScheme cas : courseArrangeAndSchemes) {
             cas.setCourseArrange(courseArrangeService.find(cas.getCourseArrangeId()));
         }
-        courseArrangeAndSchemes = courseArrangeAndSchemes.stream().filter(cas -> term == null || cas.getCourseArrange().getTerm().contains(term)).collect(Collectors.toList());
+        courseArrangeAndSchemes = courseArrangeAndSchemes.stream().filter(cas -> term == null || "".equals(term) || cas.getCourseArrange().getTerm().contains(term)).collect(Collectors.toList());
         return findHomeworkArrange(courseArrangeAndSchemes);
     }
 
@@ -76,7 +76,7 @@ public class CourseServiceImpl extends BaseServiceImpl<Long, Course> implements 
                 .stream()
                 // 不超过当前学期
                 .filter(cas -> cas.getCourseArrange().getTerm().compareTo(AnyviewSystemUtil.getThisTerm()) <= 0)
-                .map(CourseArrangeAndScheme::getCourseId)
+                .map(cas -> cas.getCourseArrange().getCourseId())
                 // 去重
                 .distinct()
                 .collect(Collectors.toList());

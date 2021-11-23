@@ -25,6 +25,7 @@
         <result property="exerciseContentJson" column="exercise_content" jdbcType="VARCHAR"/>
         <result property="score" column="score" jdbcType="INTEGER"/>
         <result property="teacherComment" column="teacher_comment" jdbcType="VARCHAR"/>
+        <result property="submitTime" column="submit_time" jdbcType="DATETIMEOFFSET"/>
         <result property="enabled" column="Enabled" jdbcType="INTEGER"/>
         <collection property="practiceContent" ofType="com.anyview.entity.PracticeContent">
             <id property="id" column="id" jdbcType="BIGINT"/>
@@ -62,6 +63,7 @@
         pqe.`student_id`,
         pqe.`exercise_content`,
         pqe.`teacher_comment`,
+        pqe.`submit_time`,
         pqe.`Enabled`
     </sql>
 
@@ -70,6 +72,7 @@
         `student_id`,
         `exercise_content`,
         `teacher_comment`,
+        `submit_time`,
         `Enabled`
     </sql>
 
@@ -78,6 +81,7 @@
         #{item.studentId},
         #{item.exerciseContentJson},
         #{item.teacherComment},
+        #{item.submitTime},
         #{item.enabled}
     </sql>
 

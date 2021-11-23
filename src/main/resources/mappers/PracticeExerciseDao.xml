@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.PracticeExerciseDao">
+
+    <resultMap id="practiceMap" type="com.anyview.entity.Practice">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="courseArrangeId" column="course_arrange_id" jdbcType="BIGINT"/>
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="submitNumber" column="submit_number" jdbcType="INTEGER"/>
+        <result property="questionNumber" column="question_number" jdbcType="INTEGER"/>
+        <result property="beginTime" column="begin_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="duration" column="duration" jdbcType="INTEGER"/>
+        <result property="finishTime" column="finish_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="enabled" column="Enabled" jdbcType="INTEGER"/>
+        <result property="createdDate" column="CreateTime" jdbcType="DATETIMEOFFSET"/>
+        <result property="updatedDate" column="UpdateTime" jdbcType="DATETIMEOFFSET"/>
+    </resultMap>
+
+    <sql id="order_rule" >
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+        <if test="sortPropertyName == null or sortPropertyName == 'status'" >
+            , p.`begin_time` DESC
+        </if>
+    </sql>
+
+    <sql id="stu_order_column" >
+        <choose>
+            <when test="sortPropertyName == 'name'">p.`name`</when>
+            <when test="sortPropertyName == 'questionNumber'">p.`question_number`</when>
+            <when test="sortPropertyName == 'submitNumber'">p.`submit_number`</when>
+            <when test="sortPropertyName == 'beginTime'">p.`begin_time`</when>
+            <when test="sortPropertyName == 'finishTime'">p.`finish_time`</when>
+            <when test="sortPropertyName == 'status'">p.`status`</when>
+            <otherwise>p.`status`</otherwise>
+        </choose>
+    </sql>
+
+    <sql id="basic_column">
+        p.`id`,
+        p.`course_arrange_id`,
+        p.`name`,
+        p.`submit_number`,
+        p.`question_number`,
+        p.`begin_time`,
+        p.`duration`,
+        p.`finish_time`,
+        p.`status`,
+        p.`Enabled`,
+        p.`CreateTime`,
+        p.`CreatePersonId`,
+        p.`CreatePersonRoleId`,
+        p.`UpdateTime`,
+        p.`UpdatePersonId`,
+        p.`UpdatePersonRoleId`
+    </sql>
+
+    <!-- sql会查出重复数据，需要重新改过 -->
+    <select id="findByPage" resultMap="practiceMap">
+        SELECT DISTINCT <include refid="basic_column"/>
+        FROM `practice` p
+        LEFT JOIN `practice_classtable` pc
+        on p.`id` = pc.`practice_id`
+        LEFT JOIN `course_arrange` ca
+        on pc.`class_id` = ca.`CID`
+        LEFT JOIN `class_studenttable` cs
+        on ca.`CID` = cs.`CID`
+        WHERE cs.`SID` = #{studentId}
+        AND p.`Enabled` = 1
+        <if test="courseArrangeId != null">
+            AND  p.`course_arrange_id` = #{courseArrangeId}
+        </if>
+        ORDER BY <include refid="stu_order_column"/> <include refid="order_rule"/>
+    </select>
+
+</mapper>

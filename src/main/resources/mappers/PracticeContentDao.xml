@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.anyview.dao.PracticeContentDao">
+
+    <!-- void deleteAllByPracticeId(Integer practiceId); -->
+    <delete id="deleteAllByPracticeId">
+        DELETE FROM `practice_content` pc
+        WHERE pc.`practice_id` = #{practiceId}
+    </delete>
+
+    <!-- List<PracticeContent> selectByPracticeId(Integer practiceId); -->
+    <select id="selectByPracticeId" resultType="com.anyview.entity.PracticeContent">
+        SELECT `id`, `practice_id`, `practice_question_id`, `point`
+        FROM practice_content
+        WHERE practice_id = #{practiceId}
+    </select>
+
+    <!-- void insert(List<PracticeContent> practiceContents); -->
+    <insert id="insert" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
+        INSERT INTO `practice_content`
+        (`id`, `practice_id`, `practice_question_id`, `point`) VALUES
+       <foreach collection="practiceContents" separator="," item="item">
+           (#{item.id}, #{item.practiceId}, #{item.practiceQuestionId}, #{item.point})
+       </foreach>
+    </insert>
+
+</mapper>

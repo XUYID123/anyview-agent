@@ -270,4 +270,11 @@
 		FROM  knowledge_point
 		WHERE section_id = #{sectionId}
 	</select>
+
+    <select id="findByPracticeQuestionId" resultMap="KnowledgePointResultMap">
+        SELECT
+        <include refid="base_column"/>
+        FROM knowledge_point, practice_question_knowledge_point
+        WHERE id = knowledge_point_id AND practice_question_id = #{practiceQuestionId}
+    </select>
 </mapper>

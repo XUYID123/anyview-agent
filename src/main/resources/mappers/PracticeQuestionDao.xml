@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace = "com.anyview.dao.PracticeQuestionDao">
+
+    <resultMap id="practiceQuestionMap" type = "com.anyview.entity.PracticeQuestion">
+        <id property="id" column="id"/>
+        <result property="difficulty" column="difficulty"/>
+        <result property="subject" column="subject"/>
+        <result property="chapterId" column="chapter_id"/>
+        <result property="questionStemJson" column="question_stem"/>
+        <result property="optionsJson" column="options"/>
+        <result property="type" column="type"/>
+        <result property="practiceQuestionBankId" column="practice_question_lib_id"/>
+        <result property="number" column="number"/>
+        <result property="publicLevel" column="public_level"/>
+        <result property="enabled" column="Enable"/>
+        <result property="createdDate" column="CreateTime"/>
+        <result property="idOfCreatedBy" column="CreatePersonId"/>
+        <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
+        <result property="updatedDate" column="UpdateTime"/>
+        <result property="idOfUpdatedBy" column="UpdatePersonId"/>
+        <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
+        <result property="updatedBy" column="UpdatePerson"/>
+        <result property="createdBy" column="CreatePerson"/>
+    </resultMap>
+
+    <sql id="base_column">
+        id,
+        difficulty,
+        subject,
+        chapter_id,
+        question_stem,
+        options,
+        type,
+        public_level,
+        practice_question_lib_id,
+        number,
+        Enabled,
+        CreateTime,
+        CreatePersonId,
+        CreatePersonRoleId,
+        UpdateTime,
+        UpdatePersonId,
+        UpdatePersonRoleId
+    </sql>
+
+    <sql id="base_value_column">
+        #{id},
+        #{difficulty},
+        #{subject},
+        #{chapterId},
+        #{questionStemJson},
+        #{optionsJson},
+        #{type},
+        #{publicLevel},
+        #{practiceQuestionBankId},
+        #{number},
+        #{enabled},
+        #{createdDate},
+        #{idOfCreatedBy},
+        #{roleIdOfCreatedBy},
+        #{updatedDate},
+        #{idOfUpdatedBy},
+        #{roleIdOfUpdatedBy}
+    </sql>
+
+    <!-- 排序相关-->
+    <sql id="order_column">
+        <choose>
+            <when test="sortPropertyName=='id' ">p.id</when>
+            <when test="sortPropertyName=='difficulty' ">p.difficulty</when>
+            <when test="sortPropertyName=='number' ">p.number</when>
+            <when test="sortPropertyName=='createdDate' ">p.CreateTime</when>
+            <when test="sortPropertyName=='updatedDate' ">p.UpdateTime</when>
+            <otherwise>p.UpdateTime</otherwise>
+        </choose>
+    </sql>
+
+    <sql id="order_rule">
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+    </sql>
+
+    <select id="find" resultMap="practiceQuestionMap">
+        SELECT
+        <include refid="base_column"/>
+        FROM practice_question WHERE id = #{id}
+    </select>
+
+    <!--等值查询-->
+    <select id="findByParams" resultMap="practiceQuestionMap">
+        SELECT
+        <include refid="base_column"/>
+        FROM practice_question
+        <where>
+            Enabled = 1
+            <if test="id != null and id != 0">
+                AND id = #{id}
+            </if>
+            <if test="difficulty != null">
+                AND difficulty = #{difficulty}
+            </if>
+            <if test="subject != null and subject != ''">
+                AND subject = #{subject}
+            </if>
+            <if test="chapterId != null and chapterId != 0">
+                AND chapterId = #{chapterId}
+            </if>
+            <if test="type != null">
+                AND type = #{type}
+            </if>
+            <if test="publicLevel != null">
+                AND public_level = #{publicLevel}
+            </if>
+            <if test="practiceQuestionBankId != null and practiceQuestionBankId != 0">
+                AND practice_question_lib_id = #{practiceQuestiionBankId}
+            </if>
+            <if test="number != null and number != ''">
+                AND number = #{number}
+            </if>
+            <if test="idOfCreatedBy != null">
+                AND CreatePersonId = #{idOfCreatedBy}
+            </if>
+        </where>
+    </select>
+
+    <!--findByPage搜索栏上的查询-->
+    <select id="findByPage" resultMap="practiceQuestionMap">
+        SELECT
+        p.id,
+        p.difficulty,
+        p.subject,
+        p.chapter_id,
+        p.question_stem,
+        p.options,
+        p.type,
+        p.public_level,
+        p.practice_question_lib_id,
+        p.number,
+        p.Enabled,
+        p.CreateTime,
+        p.CreatePersonId,
+        p.CreatePersonRoleId,
+        p.UpdateTime,
+        p.UpdatePersonId,
+        p.UpdatePersonRoleId,
+        IFNULL(m1.NAME, t1.TName) AS CreatePerson,
+        IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+        FROM practice_question AS p
+        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+        <where>
+            p.Enabled = 1
+            <if test="id != null and id != 0">
+                AND p.id = #{id}
+            </if>
+            <if test="difficulty != null">
+                AND p.difficulty = #{difficulty}
+            </if>
+            <if test="subject != null and subject != ''">
+                AND p.subject LIKE CONCAT('%', #{subject}, '%')
+            </if>
+            <if test="chapterId != null and chapterId != 0">
+                AND p.chapter_id = #{chapterId}
+            </if>
+            <if test="type != null">
+                AND p.type = #{type}
+            </if>
+            <if test="publicLevel != null">
+                AND p.public_level = #{publicLevel}
+            </if>
+            <if test="practiceQuestionBankId != null and practiceQuestionBankId != 0">
+                AND p.practice_question_lib_id = #{practiceQuestionBankId}
+            </if>
+            <if test="number != null and number != ''">
+                AND p.number LIKE CONCAT('%', #{number}, '%')
+            </if>
+            <if test="idOfCreatedBy != null">
+                AND p.CreatePersonId = #{idOfCreatedBy}
+            </if>
+        </where>
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
+
+    <select id="findIdByPracticeQuestionId" resultType="java.lang.Long">
+        SELECT id FROM practice_question WHERE practice_question_lib_id = #{practiceQuestionId}
+    </select>
+
+    <select id="findSimplePracticeQuestionByPage" resultMap="practiceQuestionMap">
+        SELECT
+        p.id,
+        p.difficulty,
+        p.subject,
+        p.chapter_id,
+        p.type,
+        p.public_level,
+        p.practice_question_lib_id,
+        p.number,
+        p.Enabled,
+        p.CreateTime,
+        p.CreatePersonId,
+        p.CreatePersonRoleId,
+        p.UpdateTime,
+        p.UpdatePersonId,
+        p.UpdatePersonRoleId,
+        IFNULL(m1.NAME, t1.TName) AS CreatePerson,
+        IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+        FROM practice_question AS p
+        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+        <where>
+        p.Enabled = 1
+        <if test="id != null and id != 0">
+            AND p.id = #{id}
+        </if>
+        <if test="difficulty != null">
+            AND p.difficulty = #{difficulty}
+        </if>
+        <if test="subject != null and subject != ''">
+            AND p.subject LIKE CONCAT('%', #{subject}, '%')
+        </if>
+        <if test="chapterId != null and chapterId != 0">
+            AND p.chapter_id = #{chapterId}
+        </if>
+        <if test="type != null">
+            AND p.type = #{type}
+        </if>
+        <if test="publicLevel != null">
+            AND p.public_level = #{publicLevel}
+        </if>
+        <if test="practiceQuestionBankId != null and practiceQuestionBankId != 0">
+            AND p.practice_question_lib_id = #{practiceQuestionBankId}
+        </if>
+        <if test="number != null and number != ''">
+            AND p.number LIKE CONCAT('%', #{number}, '%')
+        </if>
+        <if test="idOfCreatedBy != null">
+            AND p.CreatePersonId = #{idOfCreatedBy}
+        </if>
+        </where>
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
+
+    <select id="findNumberByChapterId" resultType="java.lang.String">
+        SELECT number FROM practice_question WHERE chapter_id = #{chapterId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
+        INSERT INTO practice_question
+        (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)
+    </insert>
+
+    <insert id="insertAll">
+        INSERT INTO practice_question
+        (<include refid="base_column"/>)VALUE
+        <foreach collection="list" item="item" separator = ",">
+            (#{item.id},
+            #{item.difficulty},
+            #{item.subject},
+            #{item.chapterId},
+            #{item.questionStemJson},
+            #{item.optionsJson},
+            #{item.type},
+            #{item.publicLevel},
+            #{item.practiceQuestionBankId},
+            #{item.number},
+            #{item.enabled},
+            #{item.createdDate},
+            #{item.idOfCreatedBy},
+            #{item.roleIdOfCreatedBy},
+            #{item.updatedDate},
+            #{item.idOfUpdatedBy},
+            #{item.roleIdOfUpdatedBy})
+        </foreach>
+    </insert>
+
+    <update id="update">
+        UPDATE practice_question
+        SET
+        <if test="difficulty != null">
+            difficulty = #{difficulty},
+        </if>
+        <if test="subject != null">
+            subject = #{subject},
+        </if>
+        <if test="chapterId != null">
+            chapter_id = #{chapterId},
+        </if>
+        <if test="questionStemJson != null">
+            question_stem = #{questionStemJson},
+        </if>
+        <if test="optionsJson != null">
+            options = #{optionsJson},
+        </if>
+        <if test="type != null">
+            type = #{type},
+        </if>
+        <if test="publicLevel != null">
+            public_level = #{publicLevel},
+        </if>
+        <if test="practiceQuestionBankId != null">
+            practice_question_lib_id = #{practiceQuestionBankId},
+        </if>
+        <if test="number != null and number != ''">
+            number = #{number},
+        </if>
+        <if test="enabled != null">
+            Enabled = #{enabled},
+        </if>
+        <if test="updatedDate != null">
+            CreateTime = #{updatedDate},
+        </if>
+        <if test="idOfUpdatedBy != null">
+            UpdatePersonId = #{idOfUpdatedBy},
+        </if>
+        <if test="roleIdOfUpdatedBy != null">
+            UpdatePersonRoleId = #{roleIdOfUpdatedBy}
+        </if>
+        WHERE id = #{id}
+    </update>
+
+    <update id="delete">
+        UPDATE practice_question SET Enabled = 0 WHERE id = #{id}
+    </update>
+
+    <update id="updateNumber">
+        UPDATE practice_question SET number = #{number} WHERE id = #{id}
+    </update>
+
+
+</mapper>

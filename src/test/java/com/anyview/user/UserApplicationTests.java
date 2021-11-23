@@ -1,17 +1,15 @@
 package com.anyview.user;
 
-import com.anyview.user.utils.ApplicationHelper;
 import org.junit.jupiter.api.Test;
+
+import java.util.regex.Pattern;
 
 //@SpringBootTest
 class UserApplicationTests {
 
-	@Test
-	void contextLoads() throws Exception {
-		for (int i = 0; i < 1000; i++) {
-			System.out.println(ApplicationHelper.getRandomPassword(6));
-		}
-	}
-
+    @Test
+    void contextLoads() {
+        System.out.println(Pattern.matches("/user/.*", "user/login"));
+    }
 
 }

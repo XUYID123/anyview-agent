@@ -75,6 +75,19 @@ public class UserController {
     private static final int MAX_LEN_IP = 20;
 
     /**
+     * 获取邮箱
+     */
+    @GetMapping("email")
+    public ResultDto<?> checkEmail(){
+        User currentUser = ApplicationHelper.getCurrentUserEntity();
+        String email = userService.getEmailIfAbsent(currentUser);
+        if(email == null || "".equals(email)){
+            return ResultDto.buildSimpleErrorMessage("未设置邮箱");
+        }
+        return ResultDto.buildSuccessData(email);
+    }
+
+    /**
      * 注册时，根据发送验证码给用户
      */
     @GetMapping("sendAuthCode")

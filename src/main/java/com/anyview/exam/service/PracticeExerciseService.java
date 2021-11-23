@@ -1,6 +1,7 @@
 package com.anyview.exam.service;
 
 import com.anyview.entity.Practice;
+import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.service.BaseService;
 
@@ -25,5 +26,12 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
      * @param studentId 学生id
      */
     List<PracticeQuestionExercise> getList(Long practiceId, Long studentId);
+
+    /**
+     * 获取某一练习下的所有题目
+     * @param practiceId 练习id
+     * @return 某一练习下的所有题目
+     */
+    List<PracticeQuestion> getById(Long practiceId);
 
 }

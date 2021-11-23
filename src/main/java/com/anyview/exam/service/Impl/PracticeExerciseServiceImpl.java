@@ -1,5 +1,6 @@
 package com.anyview.exam.service.Impl;
 
+import com.anyview.dao.PracticeContentDao;
 import com.anyview.dao.PracticeExerciseDao;
 import com.anyview.dao.PracticeQuestionDao;
 import com.anyview.dto.AnyviewPageable;
@@ -16,8 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 /**
  * 练习-service
@@ -37,6 +37,9 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
     @Autowired
     private PracticeQuestionDao practiceQuestionDao;
+
+    @Autowired
+    private PracticeContentDao practiceContentDao;
 
     @Override
     @PostConstruct
@@ -101,27 +104,52 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // 转换每题答案为json格式
         practiceQuestionExercises.forEach(e -> {
             try {
-                PracticeQuestion practiceQuestion = practiceQuestionDao.find(e.getPracticeContent().getPracticeQuestionId());
-                // 为每个练习内容插入详细题目数据
-                if (practiceQuestion.getQuestionStemJson() != null) {
-                    practiceQuestion.setQuestionStem(objectMapper.readValue(practiceQuestion.getQuestionStemJson(), List.class));
-                }
-                if (practiceQuestion.getOptionsJson() != null) {
-                    practiceQuestion.setOptions(objectMapper.readValue(practiceQuestion.getOptionsJson(), List.class));
-                    /// 将所有答案的正确与否都改为否
-//                    practiceQuestion.getOptions().forEach(o -> {
-//                        o.setCorrect(false);
-//                    });
-                }
-                e.getPracticeContent().setPracticeQuestion(practiceQuestion);
                 // 转换答案json为obj
                 e.setExerciseContent(objectMapper.readValue(e.getExerciseContentJson(), List.class));
             } catch (JsonProcessingException ex) {
-                log.warn(">> json格式转换obj失败！ > practiceContentId:{} > content:{}", e.getId(), e.getExerciseContentJson());
+                log.warn(">> json格式转换obj失败！ > exercisesId:{} > content:{}", e.getId(), e.getExerciseContentJson());
             }
         });
 
         return practiceQuestionExercises;
+    }
+
+    /**
+     * 获取某个练习下的所有练习题
+     * @param practiceId 练习id
+     * @return 某个练习下的所有练习题
+     */
+    @Override
+    public List<PracticeQuestion> getById(Long practiceId){
+
+        List<PracticeContent> practiceContents = practiceContentDao.selectByPracticeId(practiceId);
+        ObjectMapper objectMapper = new ObjectMapper();
+        List<PracticeQuestion> practiceQuestions = new ArrayList<>();
+        if(practiceContents == null){
+            return null;
+        }
+        practiceContents.forEach(e -> {
+            log.info(e + "");
+            PracticeQuestion practiceQuestion = practiceQuestionDao.find(e.getPracticeQuestionId());
+            // 转换题干和选项 json为obj
+            if (practiceQuestion.getQuestionStemJson() != null) {
+                try {
+                    practiceQuestion.setQuestionStem(objectMapper.readValue(practiceQuestion.getQuestionStemJson(), List.class));
+
+                    if (practiceQuestion.getOptionsJson() != null) {
+                        practiceQuestion.setOptions(objectMapper.readValue(practiceQuestion.getOptionsJson(), List.class));
+                        /// 将所有答案的正确与否都改为否
+//                    practiceQuestion.getOptions().forEach(o -> {
+//                        o.setCorrect(false);
+//                    });
+                    }
+                } catch (JsonProcessingException ex) {
+                    log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > stemJson:{} > optionJson:{}", e.getId(), practiceQuestion.getQuestionStemJson(), practiceQuestion.getOptionsJson());
+                }
+            }
+            practiceQuestions.add(practiceQuestion);
+        });
+        return practiceQuestions;
     }
 
 }

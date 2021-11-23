@@ -2,6 +2,7 @@ package com.anyview.exam.controller;
 
 import com.anyview.dto.*;
 import com.anyview.entity.Practice;
+import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.utils.JwtUtil;
@@ -67,12 +68,17 @@ public class PracticeExerciseController {
      * 获取某个学生某个练习的答案
      * @param practiceId 练习id
      * @param token token
-     * @return 某个学生某个练习的答案 > 包括练习题关系和练习题详情
+     * @return 某个学生某个练习的答案 > 包括练习题关系
      */
-    @GetMapping("/get/{practiceId}")
+    @GetMapping("/get/exercise/{practiceId}")
     public ResultDto<List<PracticeQuestionExercise>> getExerciseList(@PathVariable("practiceId") Long practiceId, @RequestHeader("token") String token){
         Long studentId = JwtUtil.getCurrentUser(token).getId();
         return ResultDto.buildSuccessData(practiceExerciseService.getList(practiceId, studentId));
+    }
+
+    @GetMapping("/get/question/{practiceId}")
+    public ResultDto<List<PracticeQuestion>> getPracticeQuestionList(@PathVariable("practiceId") Long practiceId){
+        return ResultDto.buildSuccessData(practiceExerciseService.getById(practiceId));
     }
 
 

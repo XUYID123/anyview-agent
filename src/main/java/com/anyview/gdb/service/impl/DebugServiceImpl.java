@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 @Service
+@Transactional
 public class DebugServiceImpl implements DebugService {
 
 
@@ -114,7 +115,6 @@ public class DebugServiceImpl implements DebugService {
         return exercise.getKind() != null && exercise.getKind() == 1 && exercise.getExerciseStatus() == 2;
     }
 
-    @Transactional
     public void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam) {
         if (data.isEnd() && !isTeacher) {
             setRandom(data, exercise);

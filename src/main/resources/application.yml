@@ -11,6 +11,7 @@ spring:
     username: root
     type: com.alibaba.druid.pool.DruidDataSource
 
+
   cloud:
     gateway:
       httpclient:
@@ -54,7 +55,6 @@ spring:
           uri: lb://exercise-service
           predicates:
             - Path=/exercise-service/**
-
 
 mybatis:
   mapper-locations: classpath:mappers/*.xml

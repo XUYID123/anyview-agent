@@ -1,0 +1,19 @@
+package com.anyview.gateway.constant;
+
+/**
+ * 没有什么特殊含义的字符串常量类
+ *
+ * @author wjh
+ * @date 2021/11/22 21:51
+ * @Package com.anyview.gateway.constant
+ */
+public class StringConstant {
+    /**
+     * String：websocket
+     */
+    public static final String STRING_WEBSOCKET = "websocket";
+    /**
+     * String：token
+     */
+    public static final String STRING_TOKEN = "token";
+}

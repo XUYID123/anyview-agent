@@ -11,3 +11,8 @@ spring:
     nacos:
       discovery:
         server-addr: 61.174.243.15:8848
+    sentinel:
+      enabled: true # sentinel开关
+      eager: true
+      transport:
+        dashboard: 61.174.243.15:8858 # Sentinel控制台地址

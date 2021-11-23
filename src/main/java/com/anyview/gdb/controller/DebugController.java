@@ -6,7 +6,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
-import com.anyview.debugger.core.interfaces.Debugger;
+import com.anyview.debugger.core.Debugger;
 import com.anyview.debugger.GDB.GdbDebugger;
 //import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.CodeServiceWithCache;

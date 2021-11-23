@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -76,10 +77,12 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if(practiceExerciseDao.deleteAllExercise(practiceId, studentId) <= 0){
             practiceService.incrSubmitNumber(practiceId);
         }
+        Date currentTime = new Date();
         ObjectMapper objectMapper = new ObjectMapper();
         // 保存练习答案
         practiceQuestionExercises.forEach(e -> {
             e.setStudentId(studentId);
+            e.setSubmitTime(currentTime);
             try {
                 /// 将学生答案转换为json存储
                 e.setExerciseContentJson(objectMapper.writeValueAsString(e.getExerciseContent()));

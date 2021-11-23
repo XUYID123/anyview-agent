@@ -24,8 +24,4 @@ public class PracticeContent {
     /** 该题最大分值 */
     private Integer point;
 
-    /* ========= 以下为非数据库字段 ========= */
-
-    /** 练习题详细信息 */
-    private PracticeQuestion practiceQuestion;
 }

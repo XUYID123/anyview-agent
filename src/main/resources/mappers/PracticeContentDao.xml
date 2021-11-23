@@ -5,6 +5,13 @@
 
 <mapper namespace="com.anyview.dao.PracticeContentDao">
 
+    <resultMap id="contentMap" type="com.anyview.entity.PracticeContent">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="practiceId" column="practice_id" jdbcType="BIGINT"/>
+        <result property="practiceQuestionId" column="practice_question_id" jdbcType="BIGINT"/>
+        <result property="point" column="point" jdbcType="INTEGER"/>
+    </resultMap>
+
     <!-- void deleteAllByPracticeId(Integer practiceId); -->
     <delete id="deleteAllByPracticeId">
         DELETE FROM `practice_content` pc
@@ -12,7 +19,7 @@
     </delete>
 
     <!-- List<PracticeContent> selectByPracticeId(Integer practiceId); -->
-    <select id="selectByPracticeId" resultType="com.anyview.entity.PracticeContent">
+    <select id="selectByPracticeId" resultMap="contentMap">
         SELECT `id`, `practice_id`, `practice_question_id`, `point`
         FROM practice_content
         WHERE practice_id = #{practiceId}

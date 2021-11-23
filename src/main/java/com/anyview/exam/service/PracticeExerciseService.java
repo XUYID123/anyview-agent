@@ -1,7 +1,10 @@
 package com.anyview.exam.service;
 
 import com.anyview.entity.Practice;
+import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.service.BaseService;
+
+import java.util.List;
 
 /**
  * @author Makonike
@@ -9,8 +12,18 @@ import com.anyview.service.BaseService;
  **/
 public interface PracticeExerciseService extends BaseService<Long, Practice> {
 
+    /**
+     * 学生提交练习
+     * @param practiceQuestionExercises 学生答案
+     * @param studentId 学生id
+     */
+    Long submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId);
 
-
-
+    /**
+     * 获取学生练习的答案
+     * @param practiceId 练习id
+     * @param studentId 学生id
+     */
+    List<PracticeQuestionExercise> getList(Long practiceId, Long studentId);
 
 }

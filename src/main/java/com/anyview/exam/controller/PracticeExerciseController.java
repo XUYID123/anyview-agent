@@ -1,24 +1,23 @@
 package com.anyview.exam.controller;
 
-import com.anyview.dto.AnyviewPageInfo;
-import com.anyview.dto.AnyviewPageable;
-import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
+import com.anyview.dto.*;
 import com.anyview.entity.Practice;
+import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
+ * 学生练习相关的controller
  * @author Makonike
  * @date 2021-11-21 12:19
  **/
 @RestController
-@RequestMapping("/practiceExercise")
+@RequestMapping("/practice/exercise")
 public class PracticeExerciseController {
 
     @Autowired
@@ -46,6 +45,34 @@ public class PracticeExerciseController {
         map.put("studentId", user.getId());
         pageable.setParams(map);
         return ResultDto.buildSuccessData(new AnyviewPageInfo<>(practiceExerciseService.findByPage(pageable).getList()));
+    }
+
+    /**
+     * 学生提交练习
+     * @param practiceQuestionExerciseDto 练习答案dto
+     * @param token token
+     */
+    @PostMapping("/submit")
+    public ResultDto<?> submit(@RequestBody PracticeQuestionExerciseDto practiceQuestionExerciseDto,
+                               @RequestHeader("token") String token){
+        Long studentId = JwtUtil.getCurrentUser(token).getId();
+
+        Long submit = practiceExerciseService.submit(practiceQuestionExerciseDto.getPracticeId(),
+                                                     practiceQuestionExerciseDto.getPracticeQuestionExercises(),
+                                                     studentId);
+        return submit > 0 ? ResultDto.buildSuccessMessage("提交成功！") : ResultDto.buildSimpleErrorMessage("提交失败，请联系教师或管理员！");
+    }
+
+    /**
+     * 获取某个学生某个练习的答案
+     * @param practiceId 练习id
+     * @param token token
+     * @return 某个学生某个练习的答案 > 包括练习题关系和练习题详情
+     */
+    @GetMapping("/get/{practiceId}")
+    public ResultDto<List<PracticeQuestionExercise>> getExerciseList(@PathVariable("practiceId") Long practiceId, @RequestHeader("token") String token){
+        Long studentId = JwtUtil.getCurrentUser(token).getId();
+        return ResultDto.buildSuccessData(practiceExerciseService.getList(practiceId, studentId));
     }
 
 

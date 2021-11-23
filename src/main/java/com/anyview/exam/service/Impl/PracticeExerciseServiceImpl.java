@@ -1,15 +1,22 @@
 package com.anyview.exam.service.Impl;
 
 import com.anyview.dao.PracticeExerciseDao;
+import com.anyview.dao.PracticeQuestionDao;
 import com.anyview.dto.AnyviewPageable;
-import com.anyview.entity.Practice;
+import com.anyview.entity.*;
 import com.anyview.exam.service.PracticeExerciseService;
+import com.anyview.exam.service.PracticeService;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
+import java.util.List;
 
 /**
  * 练习-service
@@ -18,10 +25,17 @@ import javax.annotation.PostConstruct;
  * @date 2021-11-21 11:19
  **/
 @Service
+@Slf4j
 public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice> implements PracticeExerciseService {
 
     @Autowired
     private PracticeExerciseDao practiceExerciseDao;
+
+    @Autowired
+    private PracticeService practiceService;
+
+    @Autowired
+    private PracticeQuestionDao practiceQuestionDao;
 
     @Override
     @PostConstruct
@@ -49,6 +63,62 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         return super.findByPage(pageable);
     }
 
+    /**
+     * 提交练习 提交的时候直接覆盖上一次的提交
+     * @param practiceId 练习id
+     * @param practiceQuestionExercises 学生答案
+     * @param studentId 学生id
+     */
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public Long submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId) {
+        // 删除上一次的学生答案, 如果是第一次提交就自增提交人数
+        if(practiceExerciseDao.deleteAllExercise(practiceId, studentId) <= 0){
+            practiceService.incrSubmitNumber(practiceId);
+        }
+        ObjectMapper objectMapper = new ObjectMapper();
+        // 保存练习答案
+        practiceQuestionExercises.forEach(e -> {
+            e.setStudentId(studentId);
+            try {
+                /// 将学生答案转换为json存储
+                e.setExerciseContentJson(objectMapper.writeValueAsString(e.getExerciseContent()));
+            } catch (JsonProcessingException ex) {
+                log.warn(">> obj格式转换json失败！ > practiceContentId:{} > content:{}", e.getId(), e.getPracticeContent());
+            }
+        });
+        return practiceExerciseDao.insertExercise(practiceQuestionExercises);
+    }
 
+    @Override
+    public List<PracticeQuestionExercise> getList(Long practiceId, Long studentId) {
+        List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(practiceId, studentId);
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        // 转换每题答案为json格式
+        practiceQuestionExercises.forEach(e -> {
+            try {
+                PracticeQuestion practiceQuestion = practiceQuestionDao.find(e.getPracticeContent().getPracticeQuestionId());
+                // 为每个练习内容插入详细题目数据
+                if (practiceQuestion.getQuestionStemJson() != null) {
+                    practiceQuestion.setQuestionStem(objectMapper.readValue(practiceQuestion.getQuestionStemJson(), List.class));
+                }
+                if (practiceQuestion.getOptionsJson() != null) {
+                    practiceQuestion.setOptions(objectMapper.readValue(practiceQuestion.getOptionsJson(), List.class));
+                    /// 将所有答案的正确与否都改为否
+//                    practiceQuestion.getOptions().forEach(o -> {
+//                        o.setCorrect(false);
+//                    });
+                }
+                e.getPracticeContent().setPracticeQuestion(practiceQuestion);
+                // 转换答案json为obj
+                e.setExerciseContent(objectMapper.readValue(e.getExerciseContentJson(), List.class));
+            } catch (JsonProcessingException ex) {
+                log.warn(">> json格式转换obj失败！ > practiceContentId:{} > content:{}", e.getId(), e.getExerciseContentJson());
+            }
+        });
+
+        return practiceQuestionExercises;
+    }
 
 }

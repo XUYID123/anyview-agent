@@ -73,7 +73,9 @@ public class SchemeEnum {
 
 	    /** 内容类型 */
 	    STRING("字符串类型", 0),
-        FILE("文件", 1);
+        PICTURE("图片", 1),
+		SOUND("音频", 2),
+		VIDEO("视频", 3);
 
 	    private String text;
 	    private int value;

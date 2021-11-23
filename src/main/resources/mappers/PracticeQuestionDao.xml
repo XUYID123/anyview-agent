@@ -8,7 +8,7 @@
         <id property="id" column="id"/>
         <result property="difficulty" column="difficulty"/>
         <result property="subject" column="subject"/>
-        <result property="chapterId" column="chapterId"/>
+        <result property="chapterId" column="chapter_id"/>
         <result property="questionStemJson" column="question_stem"/>
         <result property="optionsJson" column="options"/>
         <result property="type" column="type"/>
@@ -22,6 +22,8 @@
         <result property="updatedDate" column="UpdateTime"/>
         <result property="idOfUpdatedBy" column="UpdatePersonId"/>
         <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
+        <result property="updatedBy" column="UpdatePerson"/>
+        <result property="createdBy" column="CreatePerson"/>
     </resultMap>
 
     <sql id="base_column">
@@ -67,12 +69,12 @@
     <!-- 排序相关-->
     <sql id="order_column">
         <choose>
-            <when test="sortPropertyName=='id' ">id</when>
-            <when test="sortPropertyName=='difficulty' ">difficulty</when>
-            <when test="sortPropertyName=='number' ">number</when>
-            <when test="sortPropertyName=='createdDate' ">CreateTime</when>
-            <when test="sortPropertyName=='updatedDate' ">UpdateTime</when>
-            <otherwise>UpdateTime</otherwise>
+            <when test="sortPropertyName=='id' ">p.id</when>
+            <when test="sortPropertyName=='difficulty' ">p.difficulty</when>
+            <when test="sortPropertyName=='number' ">p.number</when>
+            <when test="sortPropertyName=='createdDate' ">p.CreateTime</when>
+            <when test="sortPropertyName=='updatedDate' ">p.UpdateTime</when>
+            <otherwise>p.UpdateTime</otherwise>
         </choose>
     </sql>
 
@@ -94,7 +96,7 @@
     <select id="findByParams" resultMap="practiceQuestionMap">
         SELECT
         <include refid="base_column"/>
-        FROM prectice_question
+        FROM practice_question
         <where>
             Enabled = 1
             <if test="id != null and id != 0">
@@ -130,59 +132,126 @@
     <!--findByPage搜索栏上的查询-->
     <select id="findByPage" resultMap="practiceQuestionMap">
         SELECT
-        id,
-        difficulty,
-        subject,
-        chapter_id,
-        question_stem,
-        options,
-        type,
-        public_level,
-        practice_question_lib_id,
-        number,
-        Enabled,
-        CreateTime,
-        CreatePersonId,
-        CreatePersonRoleId,
-        UpdateTime,
-        UpdatePersonId,
-        UpdatePersonRoleId
-        FROM prectice_question
+        p.id,
+        p.difficulty,
+        p.subject,
+        p.chapter_id,
+        p.question_stem,
+        p.options,
+        p.type,
+        p.public_level,
+        p.practice_question_lib_id,
+        p.number,
+        p.Enabled,
+        p.CreateTime,
+        p.CreatePersonId,
+        p.CreatePersonRoleId,
+        p.UpdateTime,
+        p.UpdatePersonId,
+        p.UpdatePersonRoleId,
+        IFNULL(m1.NAME, t1.TName) AS CreatePerson,
+        IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+        FROM practice_question AS p
+        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
         <where>
-            Enabled = 1
+            p.Enabled = 1
             <if test="id != null and id != 0">
-                AND id = #{id}
+                AND p.id = #{id}
             </if>
             <if test="difficulty != null">
-                AND difficulty = #{difficulty}
+                AND p.difficulty = #{difficulty}
             </if>
             <if test="subject != null and subject != ''">
-                AND subject LIKE CONCAT('%', #{subject}, '%')
+                AND p.subject LIKE CONCAT('%', #{subject}, '%')
             </if>
             <if test="chapterId != null and chapterId != 0">
-                AND chapterId = #{chapterId}
+                AND p.chapter_id = #{chapterId}
             </if>
             <if test="type != null">
-                AND type = #{type}
+                AND p.type = #{type}
             </if>
             <if test="publicLevel != null">
-                AND public_level = #{publicLevel}
+                AND p.public_level = #{publicLevel}
             </if>
             <if test="practiceQuestionBankId != null and practiceQuestionBankId != 0">
-                AND practice_question_lib_id = #{practiceQuestiionBankId}
+                AND p.practice_question_lib_id = #{practiceQuestionBankId}
             </if>
             <if test="number != null and number != ''">
-                AND number LIKE CONCAT('%', #{number}, '%')
+                AND p.number LIKE CONCAT('%', #{number}, '%')
             </if>
             <if test="idOfCreatedBy != null">
-                AND CreatePersonId = #{idOfCreatedBy}
+                AND p.CreatePersonId = #{idOfCreatedBy}
             </if>
-            ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
         </where>
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
 
     <select id="findIdByPracticeQuestionId" resultType="java.lang.Long">
-        SELECT id FROM prectice_question WHERE practice_question_lib_id = #{practiceQuestionId}
+        SELECT id FROM practice_question WHERE practice_question_lib_id = #{practiceQuestionId}
+    </select>
+
+    <select id="findSimplePracticeQuestionByPage" resultMap="practiceQuestionMap">
+        SELECT
+        p.id,
+        p.difficulty,
+        p.subject,
+        p.chapter_id,
+        p.type,
+        p.public_level,
+        p.practice_question_lib_id,
+        p.number,
+        p.Enabled,
+        p.CreateTime,
+        p.CreatePersonId,
+        p.CreatePersonRoleId,
+        p.UpdateTime,
+        p.UpdatePersonId,
+        p.UpdatePersonRoleId,
+        IFNULL(m1.NAME, t1.TName) AS CreatePerson,
+        IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+        FROM practice_question AS p
+        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+        <where>
+        p.Enabled = 1
+        <if test="id != null and id != 0">
+            AND p.id = #{id}
+        </if>
+        <if test="difficulty != null">
+            AND p.difficulty = #{difficulty}
+        </if>
+        <if test="subject != null and subject != ''">
+            AND p.subject LIKE CONCAT('%', #{subject}, '%')
+        </if>
+        <if test="chapterId != null and chapterId != 0">
+            AND p.chapter_id = #{chapterId}
+        </if>
+        <if test="type != null">
+            AND p.type = #{type}
+        </if>
+        <if test="publicLevel != null">
+            AND p.public_level = #{publicLevel}
+        </if>
+        <if test="practiceQuestionBankId != null and practiceQuestionBankId != 0">
+            AND p.practice_question_lib_id = #{practiceQuestionBankId}
+        </if>
+        <if test="number != null and number != ''">
+            AND p.number LIKE CONCAT('%', #{number}, '%')
+        </if>
+        <if test="idOfCreatedBy != null">
+            AND p.CreatePersonId = #{idOfCreatedBy}
+        </if>
+        </where>
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
+
+    <select id="findNumberByChapterId" resultType="java.lang.String">
+        SELECT number FROM practice_question WHERE chapter_id = #{chapterId}
     </select>
 
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
@@ -236,7 +305,7 @@
             type = #{type},
         </if>
         <if test="publicLevel != null">
-            public_level = #{publicLevel}
+            public_level = #{publicLevel},
         </if>
         <if test="practiceQuestionBankId != null">
             practice_question_lib_id = #{practiceQuestionBankId},
@@ -261,6 +330,10 @@
 
     <update id="delete">
         UPDATE practice_question SET Enabled = 0 WHERE id = #{id}
+    </update>
+
+    <update id="updateNumber">
+        UPDATE practice_question SET number = #{number} WHERE id = #{id}
     </update>
 
 

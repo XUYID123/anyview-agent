@@ -68,29 +68,6 @@ public class SchemeEnum {
         }
 	}
 
-	public enum levelEnum {
-
-	    /** 公开级别 */
-		secrecy("完全保密", 0),
-		schoolOpen("本校公开", 1),
-		openAll("完全公开", 2);
-
-		private int value;
-		private String text;
-		private levelEnum(
-				String status,
-				int desc
-		) {
-			text = status;
-			value = desc;
-		}
-		public int getValue() {
-			return value;
-		}
-		public String getText() {
-			return text;
-		}
-	}
 
 	public enum contentType {
 

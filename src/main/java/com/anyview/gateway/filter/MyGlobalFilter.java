@@ -80,7 +80,8 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
             }
 
             //进行具体到接口的鉴权
-            if (accessControlService.hadApiAccess(user.getRoleId(), getAccessPath(elements))) {
+            if (accessControlService.hadApiAccess(user.getRoleId(), getAccessPath(elements))
+                    ||accessControlService.hadAccess(user.getRoleId(),getAccessPath(elements))) {
                 //放行
                 return chain.filter(exchange);
             } else {

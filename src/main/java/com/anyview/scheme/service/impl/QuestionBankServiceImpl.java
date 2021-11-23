@@ -240,7 +240,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         QuestionBank questionBank = super.find(id);
         //如果是给特定的学校公开，则判断教师是该学校的
-        if (questionBank.getPublicLevel().equals(SchemeEnum.levelEnum.schoolOpen.getValue())) {
+        if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
             //判断是否是教师，且不在该校内，则报错
             if (userInfo.isTeacher() || userInfo.isSchoolManager()) {
                 if (!questionBank.getSchoolId().equals(userInfo.getSchoolId())){

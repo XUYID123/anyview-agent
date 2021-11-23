@@ -1,0 +1,58 @@
+package com.anyview.scheme.service;
+
+import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.entity.PracticeQuestion;
+import com.anyview.scheme.model.InsertAndUpdatePracticeQuestionDto;
+import com.anyview.scheme.model.PracticeQuestionDto;
+import com.anyview.service.BaseService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.node.LongNode;
+import com.github.pagehelper.PageInfo;
+
+import java.util.List;
+import java.util.Map;
+
+
+/**
+ * 单个练习题目的service
+ * @author fzw
+ * @date 2021-11-05 20:22
+ */
+public interface PracticeQuestionService extends BaseService<Long, PracticeQuestion> {
+
+
+    /**
+     * 更新或插入一个练习题
+     * @param practiceQuestion 要插入的练习题
+     * @throws JsonProcessingException :
+     * @return :
+     */
+    String updateOrInsert(InsertAndUpdatePracticeQuestionDto practiceQuestion) throws JsonProcessingException;
+
+    /**
+     * 删除多个练习题
+     * @param practiceQuestionIds :
+     * @return :
+     */
+    String deletes(List<Long> practiceQuestionIds);
+
+
+    /**
+     * 根据练习题id获取详细的练习题信息
+     * @param id id
+     * @return 详细的练习题信息
+     */
+    PracticeQuestionDto findPracticeQuestionDto(Long id) throws JsonProcessingException;
+
+
+    /**
+     * 获取简单的练习题
+     * 不包含选项和题干信息
+     * @param pageNumber :
+     * @param pageSize :
+     * @param params :
+     * @return :
+     */
+    PageInfo<PracticeQuestion> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params);
+
+}

@@ -1,0 +1,76 @@
+package com.anyview.scheme.controller;
+
+import com.anyview.constants.CommonOperation;
+import com.anyview.dto.ResultDto;
+import com.anyview.entity.PracticeQuestion;
+import com.anyview.scheme.model.InsertAndUpdatePracticeQuestionDto;
+import com.anyview.scheme.model.ListPracticeQuestionDto;
+import com.anyview.scheme.model.PracticeQuestionDto;
+import com.anyview.scheme.service.PracticeQuestionService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.github.pagehelper.PageInfo;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 练习题管理
+ * @author fzw
+ * @date 2021-11-05 20:20
+ */
+
+@RestController
+@RequestMapping("/practiceQuestion")
+public class PracticeQuestionController {
+
+    @Autowired
+    private PracticeQuestionService practiceQuestionService;
+
+
+    /**
+     * 根据id获取单个练习题
+     * 含有详细信息包括
+     */
+    @GetMapping("/get")
+    public ResultDto<PracticeQuestionDto> getPracticeQuestionById(@RequestParam(value = "id", defaultValue = "1") Long id) throws JsonProcessingException {
+        return ResultDto.buildSuccessData(practiceQuestionService.findPracticeQuestionDto(id));
+    }
+
+    /**
+     * 添加或更新题目
+     */
+    @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
+    public ResultDto updateOrInsertPracticeQuestion(@RequestBody InsertAndUpdatePracticeQuestionDto practiceQuestion) throws JsonProcessingException {
+        String message = practiceQuestionService.updateOrInsert(practiceQuestion);
+        return ResultDto.buildSuccessData(message);
+    }
+
+    /**
+     * 删除题目
+     */
+    @DeleteMapping(CommonOperation.OPERATE)
+    public ResultDto deletePracticeQuestions(@RequestParam("ids") List<Long> ids) {
+        String message = practiceQuestionService.deletes(ids);
+        return ResultDto.buildSuccessMessage(message);
+    }
+
+    /**
+     * 获取多个练习题
+     * 作为列表的练习题，不含有答案等信息
+     */
+    @GetMapping(CommonOperation.LIST)
+    public ResultDto<PageInfo<PracticeQuestion>> listPracticeQuestion(
+            @RequestParam("pageSize") Integer pageSize,
+            @RequestParam("pageNumber") Integer pageNumber,
+            ListPracticeQuestionDto listPracticeQuestionDto
+            ){
+        return ResultDto.buildSuccessData(practiceQuestionService.findSimplePracticeQuestionByPage(pageNumber,pageSize,listPracticeQuestionDto.toMap()));
+    }
+
+
+
+
+}
+
+

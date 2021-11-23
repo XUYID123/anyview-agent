@@ -4,7 +4,7 @@ import com.anyview.scheme.service.excel.knowledgepoint.receiver.SectionReceiver;
 
 /**
  * section分析
- * @author nbzw
+ * @author fzw
  * @date 2021-10-26 20:58
  */
 public class SectionAnalysisUtil {

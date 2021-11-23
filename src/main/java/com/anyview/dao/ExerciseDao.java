@@ -15,32 +15,26 @@ import java.util.Map;
  * </p>
  */
 public interface ExerciseDao extends BaseDao<Long, Exercise> {
-
     /**
      * 主键eid
      */
     String PARAM_EID = "eid";
-
     /**
      * 题目id
      */
     String PARAM_PID = "pid";
-
     /**
      * 作业表id
      */
     String PARAM_VID = "vid";
-
     /**
      * 学生id
      */
     String PARAM_SID = "sid";
-
     /**
      * 班级id
      */
     String PARAM_CID = "cid";
-
     /**
      * 模糊查询
      */

@@ -1,11 +1,11 @@
 package com.anyview.exam.controller;
 
+import com.anyview.constants.EnumConstants;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.ExamPlan;
 import com.anyview.entity.Scheme;
-import com.anyview.exam.service.CourseService;
 import com.anyview.exam.service.ExamPlanService;
 import com.anyview.exam.service.SchemeContentService;
 import com.anyview.exam.service.SchemeService;
@@ -56,11 +56,11 @@ public class SchemeController {
         //筛选出当前用户可用的测验表
         List<Scheme> schemeList = schemeListAll.stream().filter(scheme ->
                 // 某个作业表的创建者完全公开
-                SchemeEnum.levelEnum.openAll.getValue() == scheme.getPublicLevel()
+                EnumConstants.publiclevelEnum.openAll.getValue() == scheme.getPublicLevel()
                         // 当前登录的角色自己创建的作业表
                         || (currentUser.getRoleId().equals(scheme.getCreatePersonRoleId()) && currentUser.getId().equals(scheme.getCreatePersonId()))
                         //本校公开的作业表
-                        || (scheme.getPublicLevel() == SchemeEnum.levelEnum.schoolOpen.getValue() && currentUser.getSchoolId().equals(scheme.getSchoolId()))
+                        || (scheme.getPublicLevel() == EnumConstants.publiclevelEnum.schoolOpen.getValue() && currentUser.getSchoolId().equals(scheme.getSchoolId()))
         ).collect(Collectors.toList());
         // 课程，班级，作业表三者不能一模一样
         Map<String, Object> examParams = new HashMap<>(2);

@@ -1,0 +1,60 @@
+package com.anyview.exam.service;
+
+import com.anyview.entity.Practice;
+import com.anyview.service.BaseService;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @author Makonike
+ * @date 2021-11-13 16:35
+ **/
+public interface PracticeService extends BaseService<Long, Practice> {
+
+    /**
+     * 添加练习
+     * @param practice 练习实体
+     */
+    Long addPractice(Practice practice);
+
+    /**
+     * 修改练习
+     * @param practice 练习实体
+     */
+    Long updatePractice(Practice practice);
+
+    /**
+     * 练习提交人数自增
+     * @param practiceId 练习id
+     */
+    void incrSubmitNumber(Long practiceId);
+
+    /**
+     * 查询练习的题目数
+     * @param practiceId 练习id
+     * @return 练习的题目数
+     */
+    Integer getQuestionNumber(Long practiceId);
+
+    /**
+     * 检查练习名是否重复
+     * @param practice 练习实体
+     * @return true-是 false-否
+     */
+    boolean checkNameIsSimilar(Practice practice);
+
+    /**
+     * 等值查询
+     * @param params 参数
+     * @return 练习列表
+     */
+    List<Practice> findByParams(Map<String, ?> params);
+
+    /**
+     * 删除练习
+     * @param params 参数
+     * @return 删除成功 > 0
+     */
+    Long deletePractice(Map<String, ?> params);
+}

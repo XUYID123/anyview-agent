@@ -145,8 +145,10 @@ public class SaveExerciseTask implements Runnable {
 			Long classId,
 			boolean async
 	) {
+	    //初始化班级做题数据
 		SaveClassExerciseTask task = new SaveClassExerciseTask(Objects.requireNonNull(classId));
 		if (async) {
+		    //根据async判断是否放入线程池
 			ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
 		} else {
 			task.run();
@@ -169,28 +171,24 @@ public class SaveExerciseTask implements Runnable {
 		reloadOneClassExercises(classId, false);
 	}
 
+
 	private static class SaveClassExerciseTask extends SaveExerciseTask {
 
-		/**
-		 * 构造器
-		 * @param classId
-		 */
-		public SaveClassExerciseTask(Long classId) {
-			super();
-			list = BeanProvider.courseArrangeAndSchemeService.findByClassId(classId);
-			// list为非空 , 才从数据库中继续获取数据
-			if(!list.isEmpty()){
-				taskName = Objects.requireNonNull(BeanProvider.classService.find(classId).getName());
-				studentIdList = BeanProvider.studentService.findByClassId(classId)
-														   .stream()
-														   .map(Student::getId)
-														   .collect(Collectors.toList());
-			}else{
-				taskName = null;
-				studentIdList = Collections.emptyList();
-			}
-		}
-
+        private SaveClassExerciseTask(Long classId) {
+            super();
+            list = BeanProvider.courseArrangeAndSchemeService.findByClassId(classId);
+            // list为非空 , 才从数据库中继续获取数据
+            if(!list.isEmpty()){
+                taskName = Objects.requireNonNull(BeanProvider.classService.find(classId).getName());
+                studentIdList = BeanProvider.studentService.findByClassId(classId)
+                                                           .stream()
+                                                           .map(Student::getId)
+                                                           .collect(Collectors.toList());
+            }else{
+                taskName = null;
+                studentIdList = Collections.emptyList();
+            }
+        }
 	}
 
 	private static class SaveStudentExerciseTask extends SaveExerciseTask {
@@ -256,8 +254,6 @@ public class SaveExerciseTask implements Runnable {
 								exercise.setSid(studentId);
 								exercise.setPid(question.getId());
 								exercise.setCid(relation.getClassId());
-								exercise.setContent(XmlUtil.createEcontent(question.getStuAnswer()));
-
 								// exerciseService 底层sql用的是insert ignore , 就不怕插入出错了
 								BeanProvider.exerciseService.insert(exercise);
 

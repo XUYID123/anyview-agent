@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -141,6 +142,15 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             PageHelper.startPage(anyviewPageable.getPageNumber(), anyviewPageable.getPageSize());
         }
         return new AnyviewPageInfo<>(practiceQuestionDao.findSimplePracticeQuestionByPage(params));
+    }
+
+    @Override
+    public List<PracticeQuestion> findByUser() {
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        Map<String, Object> param = new HashMap<>();
+        param.put("idOfCreatedBy", userInfo.getId());
+        param.put("roleIdOfCreatedBy", userInfo.getRoleId());
+        return practiceQuestionDao.findSimplePracticeQuestionByPage(param);
     }
 
     /** 转换练习题的格式，使之可以存储到数据库 */

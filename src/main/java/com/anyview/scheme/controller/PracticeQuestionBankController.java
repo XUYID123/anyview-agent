@@ -55,8 +55,8 @@ public class PracticeQuestionBankController {
      * 删除练习题题库
      */
     @DeleteMapping(CommonOperation.OPERATE)
-    public ResultDto deleteQuestionBanks(@RequestParam("ids") List<Long> ids) {
-        String message = practiceQuestionBankService.deletes(ids);
+    public ResultDto deleteQuestionBanks(Long[] ids) {
+        String message = practiceQuestionBankService.deletes(Arrays.asList(ids));
         return ResultDto.buildSuccessData(message);
     }
 
@@ -67,8 +67,8 @@ public class PracticeQuestionBankController {
     @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.PUT, RequestMethod.POST})
     public ResultDto insertQuestionBank(
             PracticeQuestionBank practiceQuestionBank,
-            @RequestParam("schoolIds") List<Long> schoolIds) {
-        String message = practiceQuestionBankService.updateOrInsert(practiceQuestionBank, schoolIds);
+            Long[] schoolIds) {
+        String message = practiceQuestionBankService.updateOrInsert(practiceQuestionBank, Arrays.asList(schoolIds));
         return ResultDto.buildSuccessMessage(message);
     }
 

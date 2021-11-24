@@ -11,7 +11,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -50,8 +50,8 @@ public class PracticeQuestionController {
      * 删除题目
      */
     @DeleteMapping(CommonOperation.OPERATE)
-    public ResultDto deletePracticeQuestions(@RequestParam("ids") List<Long> ids) {
-        String message = practiceQuestionService.deletes(ids);
+    public ResultDto deletePracticeQuestions(Long[] ids) {
+        String message = practiceQuestionService.deletes(Arrays.asList(ids));
         return ResultDto.buildSuccessMessage(message);
     }
 
@@ -68,7 +68,10 @@ public class PracticeQuestionController {
         return ResultDto.buildSuccessData(practiceQuestionService.findSimplePracticeQuestionByPage(pageNumber,pageSize,listPracticeQuestionDto.toMap()));
     }
 
-
+    @GetMapping("listByUser")
+    public ResultDto getByUserId() {
+        return ResultDto.buildSuccessData(practiceQuestionService.findByUser());
+    }
 
 
 }

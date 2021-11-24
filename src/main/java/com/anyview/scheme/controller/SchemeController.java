@@ -20,7 +20,7 @@ import java.util.*;
 import static com.anyview.constants.ResultCodeEnum.QuestionRes;
 
 /**
- * @author 哇卡哇卡
+ * @author 哇卡哇卡 fzw
  */
 @RestController
 @RequestMapping("/scheme")
@@ -220,23 +220,8 @@ public class SchemeController {
 	 */
 	@GetMapping("/list/student/{exerciseId}")
 	public ResultDto<JSONObject> getExercise(@PathVariable("exerciseId") Long exerciseId) throws DocumentException {
-		JSONObject jsonObject = new JSONObject();
-
-		Exercise exercise = exerciseService.find(exerciseId);
-
-		// 如果没有删除
-		if (exercise.getEnabled()) {
-			Question question = questionService.find(exercise.getPid());
-
-			jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());
-			jsonObject.put("doc", question.getSubject());
-			jsonObject.put("language",question.getLanguage());
-			// 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
-			jsonObject.put("stuCode", SchemeXMLUtil.exerciseContent(exercise.getContent()));
-		}
-
-		return ResultDto.buildSuccessData(QuestionRes.getCode(), jsonObject);
-
+		JSONObject jsonObject = schemeService.getExercise(exerciseId);
+	    return ResultDto.buildSuccessData(QuestionRes.getCode(), jsonObject);
 	}
 
 	/**

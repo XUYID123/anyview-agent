@@ -1,19 +1,21 @@
 package com.anyview.scheme.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.EnumConstants;
 import com.anyview.dao.CourseArrangeDao;
 import com.anyview.dao.ExerciseDao;
 import com.anyview.dao.SchemeDao;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.CourseArrange;
+import com.anyview.entity.Exercise;
+import com.anyview.entity.Question;
 import com.anyview.entity.Scheme;
-import com.anyview.scheme.service.CourseArrangeAndSchemeService;
-import com.anyview.scheme.service.ManagerService;
-import com.anyview.scheme.service.SchemeService;
-import com.anyview.scheme.service.TeacherService;
+import com.anyview.scheme.service.*;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.SchemeXMLUtil;
 import com.github.pagehelper.PageInfo;
+import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +25,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -41,6 +45,12 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
 	private ExerciseDao exerciseDao;
 	@Autowired
 	private CourseArrangeDao courseArrangeDao;
+	@Autowired
+	private ExerciseService exerciseService;
+	@Autowired
+	private QuestionService questionService;
+
+
 
 	@Override
 	@PostConstruct
@@ -90,8 +100,33 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
 		return schemeDao.findByParams(params);
 	}
 
+    @Override
+    public JSONObject getExercise(Long exerciseId) throws DocumentException {
+        JSONObject jsonObject = new JSONObject();
+        Exercise exercise = exerciseService.find(exerciseId);
+        // 如果没有删除
+        if (exercise.getEnabled()) {
+            //获取题目答案
+            Question question = questionService.find(exercise.getPid());
+            //配置响应
+            jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());
+            jsonObject.put("doc", question.getSubject());
+            jsonObject.put("language",question.getLanguage());
+            // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
+            if (exercise.getContent() == null) {
+                //从题目模板中获取
+                String studentAnswer = question.getStuAnswer().replaceAll(".*####AV_DisplayArea_BEGIN:\\d*-*\n?", "");
+                studentAnswer = studentAnswer.replaceAll("\n?####AV_DisplayArea_END.*", "");
+                jsonObject.put("stuCode", studentAnswer);
+            } else {
+                jsonObject.put("stuCode", SchemeXMLUtil.exerciseContent(exercise.getContent()));
+            }
+        }
+        return jsonObject;
+    }
 
-	@Override
+
+    @Override
 	public Long deleteAll(List<Long> longs) {
 		return super.deleteAll(longs);
 	}

@@ -55,4 +55,9 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      */
     PageInfo<PracticeQuestion> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params);
 
+    /**
+     * 根据用户来获取他所创建的练习题
+     * @return :用于做列表的练习题
+     */
+    List<PracticeQuestion> findByUser();
 }

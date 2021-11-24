@@ -260,21 +260,26 @@
 		SELECT sca.*
 		FROM scheme_course_arrange sca
 		INNER JOIN schemetable scheme ON sca.VID = scheme.VID
-		INNER JOIN coursetable course ON scheme.CourseID = course.CourseID
+		INNER JOIN coursetable scheme_course ON scheme.CourseID = scheme_course.CourseID
 		INNER JOIN course_arrange ca ON sca.CTCID = ca.ID
+		INNER JOIN coursetable ca_course ON ca_course.CourseID = ca.CourseID
 		INNER JOIN teachertable teacher ON teacher.TID = ca.TID
 		INNER JOIN classtable class ON class.CID = sca.CID
 		INNER JOIN major ON major.id = class.MID
 		WHERE ca.Enabled = 1
 		AND scheme.Enabled = 1
 		AND scheme.Kind = 0
-		AND course.Enabled = 1
-		AND course.CeID = #{collegeId}
+		AND scheme_course.Enabled = 1
+		<!-- 满足条件：教师、课程、作业表有其一是这个学院的就满足 -->
+		AND (
+			teacher.CID = #{collegeId}
+			OR ca_course.CeID = #{collegeId}
+			OR scheme_course.CeID = #{collegeId}
+		)
+		AND major.college_id = #{collegeId}
 		AND teacher.Enabled = 1
-		AND teacher.CID = #{collegeId}
 		AND class.Enabled = 1
 		AND major.Enabled = 1
-		AND major.college_id = #{collegeId}
 		<if test="startTerm != null and startTerm != ''">
 			AND ca.Term &gt;= #{startTerm}
 		</if>
@@ -328,14 +333,18 @@
 	</select>
 
     <select id="findListByStuId" resultMap="CourseArrangeAndSchemeResultMap">
-		select sca.*
-		from course_arrange ca
-		inner join scheme_course_arrange sca on ca.ID = sca.CTCID
-		inner join class_studenttable cs on ca.CID = cs.CID
-		where ca.Enabled = 1
-		<if test="studentId != null">
-			and cs.SID = #{studentId}
-		</if>
+		SELECT sca.*
+		FROM course_arrange ca
+		INNER JOIN scheme_course_arrange sca ON ca.ID = sca.CTCID
+		INNER JOIN schemetable s ON sca.VID = s.VID
+		INNER JOIN class_studenttable cs ON ca.CID = cs.CID
+		INNER JOIN classtable c ON ca.CID = c.CID
+		WHERE ca.Enabled = 1
+		AND s.Enabled = 1
+		AND s.Kind = 0
+		AND s.Status = 1
+		AND c.Enabled = 1
+		AND cs.SID = #{studentId}
 	</select>
 
 </mapper> 

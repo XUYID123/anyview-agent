@@ -13,13 +13,25 @@ import java.util.Set;
 @Data
 @NoArgsConstructor
 public class AccessControl implements AnyviewEntity {
-	/** 主键id */
-	private Long id;
-
-	/** 可访问url列表 */
-	private Set<String> url;
-
-	/** 角色id */
-	private Long roleId;
+    /**
+     * 主键id
+     */
+    private Long id;
+    /**
+     * 单个权限
+     */
+    private String access;
+    /**
+     * 单个权限描述
+     */
+    private String description;
+    /**
+     * 可访问url列表
+     */
+    private Set<String> url;
+    /**
+     * 角色id
+     */
+    private Long roleId;
 
 }

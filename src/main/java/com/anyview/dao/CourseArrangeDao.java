@@ -27,7 +27,7 @@ public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
 	 * @param schoolId 学校id，null时不使用
 	 * @return 学期列表
 	 */
-    List<String> termList(@Param("teacherId") Long teacherId, @Param("schoolId") Long schoolId);
+    List<String> termList(@Param("teacherId") Long teacherId, @Param("schoolId") Long schoolId, @Param("studentId") Long studentId);
 
 	/**
 	 * 所有学期列表
@@ -138,4 +138,13 @@ public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
 	 * @return 班级id
 	 */
     Long findCidByStuCourseArrange(@Param("term") String term, @Param("courseId") Long courseId, @Param("schemeId") Long schemeId, @Param("studentId") Long studentId);
+
+	/**
+	 * 获取指定学生、课程、学期下的课程编排
+	 * @param stuId
+	 * @param courseId
+	 * @param term
+	 * @return
+	 */
+    List<CourseArrange> findListBySidCourseIdTerm(@Param("studentId") Long stuId, @Param("courseId") Long courseId, @Param("term") String term);
 }

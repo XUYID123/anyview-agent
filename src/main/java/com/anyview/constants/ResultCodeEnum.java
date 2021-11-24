@@ -1,7 +1,5 @@
 package com.anyview.constants;
 
-import org.omg.CORBA.DynAnyPackage.Invalid;
-
 /**
  * @Author CZM
  * @create 2020/10/25 19:55

@@ -247,12 +247,16 @@
 		INNER JOIN teachertable AS t ON t.TID = ca.TID
 		INNER JOIN scheme_course_arrange AS sca ON sca.CTCID = ca.ID
 		INNER JOIN schemetable AS s ON s.VID = sca.VID
+		INNER JOIN class_studenttable cs ON ca.CID = cs.CID
 		WHERE ca.Enabled = 1
 		<if test="teacherId != null">
 			AND ca.TID = #{teacherId}
 		</if>
 		<if test="schoolId != null">
 			AND t.UnID = #{schoolId}
+		</if>
+		<if test="studentId != null">
+			AND cs.SID = #{studentId}
 		</if>
 		  <!-- 教师未停用 -->
 		  AND t.Enabled = 1
@@ -476,5 +480,23 @@
 		<if test="studentId != null">
 			AND cs.SID = #{studentId}
 		</if>
+	</select>
+
+    <select id="findListBySidCourseIdTerm" resultMap="CourseArrangeResultMap">
+		SELECT ca.*
+		FROM course_arrange ca
+		INNER JOIN scheme_course_arrange sca ON ca.ID = sca.CTCID
+		INNER JOIN schemetable s ON sca.VID = s.VID
+		INNER JOIN class_studenttable cs ON ca.CID = cs.CID
+		INNER JOIN classtable c ON ca.CID = c.CID
+		WHERE ca.Enabled = 1
+		AND c.Enabled = 1
+		AND s.Enabled = 1
+		AND s.Kind = 0
+		AND s.Status = 1
+		AND ca.Term = #{term}
+		AND ca.CourseID = #{courseId}
+		AND cs.SID = #{studentId}
+		GROUP BY ca.ID;
 	</select>
 </mapper>

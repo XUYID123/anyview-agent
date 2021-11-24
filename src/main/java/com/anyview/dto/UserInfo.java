@@ -10,6 +10,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * @Author CZM
@@ -21,60 +22,60 @@ import java.io.Serializable;
 @NoArgsConstructor
 public class UserInfo extends MultiRoleControllable implements Serializable {
 
-	/**
-	 * 这个用户在表中的id主键
-	 */
-	protected Long id;
+    /**
+     * 这个用户在表中的id主键
+     */
+    protected Long id;
 
-	/**
-	 * 权限id , -1 超管 , 0 教师 , 1 校级管理员 , 3 学生
-	 */
-	protected Long roleId;
+    /**
+     * 权限id , -1 超管 , 0 教师 , 1 校级管理员 , 3 学生
+     */
+    protected Long roleId;
 
-	/**
-	 * 用户的姓名
-	 */
-	protected String name;
+    /**
+     * 用户的姓名
+     */
+    protected String name;
 
-	/**
-	 * 学校id
-	 */
-	protected Long schoolId;
+    /**
+     * 学校id
+     */
+    protected Long schoolId;
 
-	public UserInfo(String name) {
-		this.name = name;
-	}
+    public UserInfo(String name) {
+        this.name = name;
+    }
 
-	public UserInfo(User user) {
-		id = user.getId();
-		roleId = user.getRoleId();
-		name = user.getName();
-		schoolId = user.getSchoolId();
-	}
+    public UserInfo(User user) {
+        id = user.getId();
+        roleId = user.getRoleId();
+        name = user.getName();
+        schoolId = user.getSchoolId();
+    }
 
-	@JsonIgnore
-	public final boolean isManager() {
-		return isSuperManager() || isSchoolManager();
-	}
+    @JsonIgnore
+    public final boolean isManager() {
+        return isSuperManager() || isSchoolManager();
+    }
 
-	@JsonIgnore
-	public final boolean isSuperManager() {
-		return AnyviewRole.as(roleId).isSuperManager();
-	}
+    @JsonIgnore
+    public final boolean isSuperManager() {
+        return AnyviewRole.as(roleId).isSuperManager();
+    }
 
-	@JsonIgnore
-	public final boolean isSchoolManager() {
-		return AnyviewRole.as(roleId).isSchoolManager();
-	}
+    @JsonIgnore
+    public final boolean isSchoolManager() {
+        return AnyviewRole.as(roleId).isSchoolManager();
+    }
 
-	@JsonIgnore
-	public final boolean isTeacher() {
-		return AnyviewRole.as(roleId).isTeacher();
-	}
+    @JsonIgnore
+    public final boolean isTeacher() {
+        return AnyviewRole.as(roleId).isTeacher();
+    }
 
-	@JsonIgnore
-	public final boolean isStudent() {
-		return AnyviewRole.as(roleId).isStudent();
-	}
+    @JsonIgnore
+    public final boolean isStudent() {
+        return AnyviewRole.as(roleId).isStudent();
+    }
 
 }

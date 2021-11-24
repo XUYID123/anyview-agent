@@ -8,7 +8,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Practice;
 import com.anyview.exam.service.PracticeService;
-import com.anyview.utils.JwtUtil;
+import com.anyview.exam.util.ExamApplicationHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,21 +32,19 @@ public class PracticeController {
      * 分页查询练习列表
      * @param pageable 分页参数
      * @param selectName 模糊查询名称 可能是练习名称/课程名称/班级名称
-     * @param token 用户token
      * @param sortPropertyName 排序字段名
      * @param sortRule 排序规则
      * @return 分页查询的练习列表
      */
     @GetMapping("/list")
     public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(required = false) String selectName,
-                                                            @RequestHeader("token") String token,
-                                                            String sortPropertyName, String sortRule){
+                                                     String sortPropertyName, String sortRule){
         // 参数map
         Map<String, Object> map = new HashMap<>(6);
         map.put("sortPropertyName", sortPropertyName);
         map.put("sortRule", sortRule);
         map.put("selectName", selectName);
-        UserInfo user = JwtUtil.getCurrentUser(token);
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
 
         //教师只能看自己的，管理员能看本校的
         if(EnumConstants.authorityEnum.teacher.getValue().equals(user.getRoleId())) {
@@ -63,8 +61,8 @@ public class PracticeController {
      * @param id 需要删除的练习id
      */
     @DeleteMapping("/operate")
-    public ResultDto<?> delete(@RequestParam("id") Long id, @RequestHeader("token") String token) {
-        UserInfo user = JwtUtil.getCurrentUser(token);
+    public ResultDto<?> delete(@RequestParam("id") Long id) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Date currentTime = new Date();
 
         Map<String, Object> map = new HashMap<>(1);
@@ -95,9 +93,10 @@ public class PracticeController {
      * @param practice 练习实体
      */
     @PostMapping("/operate")
-    public ResultDto<?> add(@RequestBody Practice practice, @RequestHeader("token") String token){
+    public ResultDto<?> add(@RequestBody Practice practice){
 
-        UserInfo user = JwtUtil.getCurrentUser(token);
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+
         Date currentTime = new Date();
 
         practice.setUpdatedDate(currentTime);
@@ -117,10 +116,9 @@ public class PracticeController {
     /**
      * 更改练习
      * @param practice 练习
-     * @param token token
      */
     @PutMapping("/operate")
-    public ResultDto<?> update(@RequestBody Practice practice, @RequestHeader("token") String token){
+    public ResultDto<?> update(@RequestBody Practice practice){
 
         Map<String, Object> map = new HashMap<>(1);
         map.put("id", practice.getId());
@@ -140,8 +138,7 @@ public class PracticeController {
                 return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
             }
         }
-
-        UserInfo user = JwtUtil.getCurrentUser(token);
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Date currentTime = new Date();
 
         practice.setUpdatedDate(currentTime);

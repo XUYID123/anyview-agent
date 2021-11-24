@@ -5,7 +5,7 @@ import com.anyview.entity.Practice;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.exam.service.PracticeExerciseService;
-import com.anyview.utils.JwtUtil;
+import com.anyview.exam.util.ExamApplicationHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
@@ -28,16 +28,14 @@ public class PracticeExerciseController {
      * 学生查询自己的练习（可根据课程筛选）
      * @param pageable 分页包装数据
      * @param courseArrangeId 课程编排id
-     * @param token token
      * @param sortPropertyName 排序字段
      * @param sortRule 排序规则
      * @return 学生自己的练习
      */
     @GetMapping("/list")
     public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(required = false) Integer courseArrangeId,
-                                          @RequestHeader("token") String token,
-                                          String sortPropertyName, String sortRule){
-        UserInfo user = JwtUtil.getCurrentUser(token);
+                                                     String sortPropertyName, String sortRule){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Map<String, Object> map = new HashMap<>(4);
 
         map.put("sortPropertyName", sortPropertyName);
@@ -51,13 +49,10 @@ public class PracticeExerciseController {
     /**
      * 学生提交练习
      * @param practiceQuestionExerciseDto 练习答案dto
-     * @param token token
      */
     @PostMapping("/submit")
-    public ResultDto<?> submit(@RequestBody PracticeQuestionExerciseDto practiceQuestionExerciseDto,
-                               @RequestHeader("token") String token){
-        Long studentId = JwtUtil.getCurrentUser(token).getId();
-
+    public ResultDto<?> submit(@RequestBody PracticeQuestionExerciseDto practiceQuestionExerciseDto){
+        Long studentId = ExamApplicationHelper.getCurrentUserInfo().getId();
         Long submit = practiceExerciseService.submit(practiceQuestionExerciseDto.getPracticeId(),
                                                      practiceQuestionExerciseDto.getPracticeQuestionExercises(),
                                                      studentId);
@@ -67,12 +62,11 @@ public class PracticeExerciseController {
     /**
      * 获取某个学生某个练习的答案
      * @param practiceId 练习id
-     * @param token token
      * @return 某个学生某个练习的答案 > 包括练习题关系
      */
     @GetMapping("/get/exercise/{practiceId}")
     public ResultDto<List<PracticeQuestionExercise>> getExerciseList(@PathVariable("practiceId") Long practiceId, @RequestHeader("token") String token){
-        Long studentId = JwtUtil.getCurrentUser(token).getId();
+        Long studentId = ExamApplicationHelper.getCurrentUserInfo().getId();
         return ResultDto.buildSuccessData(practiceExerciseService.getList(practiceId, studentId));
     }
 

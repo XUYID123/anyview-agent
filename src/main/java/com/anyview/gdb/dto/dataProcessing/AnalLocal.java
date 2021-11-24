@@ -35,6 +35,7 @@ public class AnalLocal {
     /** 用于保存被释放的内存地址 */
     private List<String> freedAddresses = new ArrayList<>();
 
+    private List<String> specialStructs;
 
     /**
      * 构造方法，初始化成员变量
@@ -47,6 +48,7 @@ public class AnalLocal {
         this.writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
         this.data = data;
         this.gdbReader = new GdbReader(reader, writer);
+        this.specialStructs = new ArrayList<>(Arrays.asList("ChainHashTab *"));
     }
 
     public void setFreedAddresses(List<String> freedAddresses) {
@@ -344,7 +346,6 @@ public class AnalLocal {
                             e.printStackTrace(new PrintWriter(errors));
                             log.warn("exeInput Exception: {}", errors);
                         }
-
                 }
             } else if (typeLines[lastIndex].contains("[")) {//结构体数组
                 var = dealArray(var);
@@ -519,6 +520,9 @@ public class AnalLocal {
             }
             //给指针设置innerobj，到此对指针的解析就结束了。得到了这个指针的name，tye，指向对象的地址，指向对象(innerobj)
             pointer.setInnerObj(ptObj);
+        }
+        if(isSpecialStruct(pointer)) {
+            pointer = dealSpecailStruct(pointer);
         }
         return pointer;
     }
@@ -721,8 +725,50 @@ public class AnalLocal {
         if (!members.isEmpty()) {//设置结构体变量的值
             struct.setInnerObj(members);
         }
+        if(isSpecialStruct(struct)) {
+            struct = dealSpecailStruct(struct);
+            //return struct;
+        }
 
         return struct;
+    }
+
+    private Variate dealSpecailStruct(Variate struct) throws IOException {
+        if(struct.getType().contains("ChainHashTab") && struct.getName().contains("*") && !struct.getName().contains("("))
+            struct = dealChainHashTable(struct);
+        return struct;
+    }
+
+    private Variate dealChainHashTable(Variate struct) throws IOException {
+        String size = "";
+        Variate HLink = null;
+        for(Variate v :(ArrayList<Variate>)struct.getInnerObj()) {
+            if(v.getName().contains("size")) {
+                //size = Integer.parseInt(v.getValue());
+                size = v.getValue();
+                break;
+            }
+        }
+        if(!size.isEmpty()) {
+            for(Variate v :(ArrayList<Variate>)struct.getInnerObj()) {
+                if(v.getType().contains("HLink")) {
+                    HLink = v;
+                    Variate HLinkArray = new Variate();
+                    HLinkArray.setType("HLink[" + size +"]");
+                    HLinkArray.setValue(HLink.getValue());
+                    HLinkArray.setIsCite(HLink.getIsCite());
+                    HLinkArray.setName(HLink.getName());
+                    HLinkArray = dealArray(HLinkArray);
+                    HLink.setInnerObj(HLinkArray.getInnerObj());
+                    break;
+                }
+            }
+        }
+        return struct;
+    }
+
+    private boolean isSpecialStruct(Variate struct) {
+        return specialStructs.contains(struct.getType());
     }
 
     private boolean isFreedAddr(String addr) {

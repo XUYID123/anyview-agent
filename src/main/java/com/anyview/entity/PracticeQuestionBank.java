@@ -36,6 +36,8 @@ public class PracticeQuestionBank extends MultiRoleControllable {
     /** 公开级别 */
     private Integer publicLevel;
 
+    /** 题库包含的题目数量 */
+    private Integer questionCount;
 
 
 

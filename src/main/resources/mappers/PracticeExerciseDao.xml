@@ -19,6 +19,22 @@
         <result property="updatedDate" column="UpdateTime" jdbcType="DATETIMEOFFSET"/>
     </resultMap>
 
+    <resultMap id="exerciseMap" type="com.anyview.entity.PracticeQuestionExercise">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="studentId" column="student_id" jdbcType="BIGINT"/>
+        <result property="exerciseContentJson" column="exercise_content" jdbcType="VARCHAR"/>
+        <result property="score" column="score" jdbcType="INTEGER"/>
+        <result property="teacherComment" column="teacher_comment" jdbcType="VARCHAR"/>
+        <result property="submitTime" column="submit_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="enabled" column="Enabled" jdbcType="INTEGER"/>
+        <collection property="practiceContent" ofType="com.anyview.entity.PracticeContent">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="practiceId" column="practice_id" jdbcType="BIGINT"/>
+            <result property="practiceQuestionId" column="practice_question_id" jdbcType="BIGINT"/>
+            <result property="point" column="point" jdbcType="INTEGER"/>
+        </collection>
+    </resultMap>
+
     <sql id="order_rule" >
         <choose>
             <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
@@ -42,7 +58,34 @@
         </choose>
     </sql>
 
-    <sql id="basic_column">
+    <sql id="exercise_basic_column">
+        pqe.`id`,
+        pqe.`student_id`,
+        pqe.`exercise_content`,
+        pqe.`teacher_comment`,
+        pqe.`submit_time`,
+        pqe.`Enabled`
+    </sql>
+
+    <sql id="insert_exercise_basic_column">
+        `id`,
+        `student_id`,
+        `exercise_content`,
+        `teacher_comment`,
+        `submit_time`,
+        `Enabled`
+    </sql>
+
+    <sql id="exercise_basic_value">
+        #{item.id},
+        #{item.studentId},
+        #{item.exerciseContentJson},
+        #{item.teacherComment},
+        #{item.submitTime},
+        #{item.enabled}
+    </sql>
+
+    <sql id="practice_basic_column">
         p.`id`,
         p.`course_arrange_id`,
         p.`name`,
@@ -61,22 +104,53 @@
         p.`UpdatePersonRoleId`
     </sql>
 
+    <!-- Long insertExercise(List<PracticeQuestionExercise> practiceQuestionExercises); -->
+    <insert id="insertExercise" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `practice_question_exercise`
+        (<include refid="insert_exercise_basic_column"/>,`practice_content_id`) VALUES
+        <foreach collection="practiceQuestionExercises" separator="," item="item">
+            (<include refid="exercise_basic_value"/>, #{item.practiceContentId})
+        </foreach>
+    </insert>
+
+    <!-- Long deleteAllExercise(Integer practiceId, Integer studentId); -->
+    <delete id="deleteAllExercise">
+        UPDATE `practice_question_exercise` pqe
+        LEFT JOIN `practice_content` pc
+        ON pqe.`practice_content_id` = pc.`id`
+        SET pqe.`Enabled` = 0
+        WHERE pqe.`Enabled` = 1
+        AND pqe.`student_id` = #{studentId}
+        AND pc.`practice_id` = #{practiceId}
+    </delete>
+
     <!-- sql会查出重复数据，需要重新改过 -->
     <select id="findByPage" resultMap="practiceMap">
-        SELECT DISTINCT <include refid="basic_column"/>
+        SELECT DISTINCT <include refid="practice_basic_column"/>
         FROM `practice` p
         LEFT JOIN `practice_classtable` pc
-        on p.`id` = pc.`practice_id`
+        ON p.`id` = pc.`practice_id`
         LEFT JOIN `course_arrange` ca
-        on pc.`class_id` = ca.`CID`
+        ON pc.`class_id` = ca.`CID`
         LEFT JOIN `class_studenttable` cs
-        on ca.`CID` = cs.`CID`
+        ON ca.`CID` = cs.`CID`
         WHERE cs.`SID` = #{studentId}
         AND p.`Enabled` = 1
         <if test="courseArrangeId != null">
             AND  p.`course_arrange_id` = #{courseArrangeId}
         </if>
         ORDER BY <include refid="stu_order_column"/> <include refid="order_rule"/>
+    </select>
+
+    <!-- List<PracticeQuestionExercise> selectList(Integer practiceId, Integer studentId); -->
+    <select id="selectList" resultMap="exerciseMap">
+        SELECT <include refid="exercise_basic_column"/>, pqe.`score`, pc.`id`, pc.`practice_question_id`, pc.point
+        FROM `practice_question_exercise` pqe
+        LEFT JOIN `practice_content` pc
+        ON pqe.`practice_content_id` = pc.`id`
+        WHERE pqe.`Enabled` = 1
+        AND pc.`practice_id` = #{practiceId}
+        AND pqe.`student_id` = #{studentId}
     </select>
 
 </mapper>

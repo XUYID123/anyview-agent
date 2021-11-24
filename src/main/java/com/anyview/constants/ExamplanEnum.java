@@ -111,10 +111,9 @@ public class ExamplanEnum {
 		}
 	}
 
-	/**
-	 * 	websocket类型
-	 */
+
 	public enum ExamSocketMsgType {
+		/** websocket类型 */
 		startExam(201, "开始考试"),
 		delayExam(202, "考试延长时间"),
 		endExam(203, "考试结束"),

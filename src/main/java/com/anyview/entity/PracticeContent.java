@@ -22,5 +22,6 @@ public class PracticeContent {
     private Long practiceQuestionId;
 
     /** 该题最大分值 */
-    private int point;
+    private Integer point;
+
 }

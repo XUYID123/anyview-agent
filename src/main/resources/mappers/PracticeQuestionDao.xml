@@ -246,6 +246,9 @@
         <if test="idOfCreatedBy != null">
             AND p.CreatePersonId = #{idOfCreatedBy}
         </if>
+        <if test="roleIdOfCreatedBy != null">
+            AND p.CreatePersonRoleId = #{roleIdOfCreatedBy}
+        </if>
         </where>
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>

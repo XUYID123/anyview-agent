@@ -2,13 +2,13 @@ package com.anyview.exam.handler;
 
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.ExamplanEnum;
-import com.anyview.dto.ExamReInfo;
-import com.anyview.dto.ExamSocketMsg;
+import com.anyview.dto.*;
 import com.anyview.entity.ExamPlan;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Scheme;
 import com.anyview.entity.ScoreTable;
 import com.anyview.exam.annotation.ExamType;
+import com.anyview.exam.controller.WebsocketController;
 import com.anyview.exam.service.*;
 import com.anyview.exam.websocket.WebsocketServer;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +44,9 @@ public class ExamWebSocketMessageHandler {
 
     @Autowired
     private StudentService studentService;
+
+    @Autowired
+    private WebsocketController websocketController;
 
     @ExamType(type = 117)
     public void heartBeat(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer){
@@ -120,9 +123,10 @@ public class ExamWebSocketMessageHandler {
         ExamReInfo examReInfo = JSONObject.parseObject(examSocketMsg.getContent().toString(), ExamReInfo.class);
         //判断当前测验状态是否可交卷
         ExamPlan examPlan = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId());
-        if(examPlan.isNoStartStatus() || examPlan.isPrepareStatus())
+        if(examPlan.isNoStartStatus() || examPlan.isPrepareStatus()) {
             websocketServer.sendObjectMessgae(ExamSocketMsg.
                     getInstance(ExamplanEnum.ExamSocketMsgType.submitFailRes.getType(), examSocketMsg.getTimestamp()));
+        }
         //保存成绩表
         if(scoreTableService.insert(new ScoreTable(websocketServer.getUserId(), examReInfo.getVId(), examReInfo.getClassId())) > 0) {
             //将学生状态改为已交卷状态
@@ -146,4 +150,47 @@ public class ExamWebSocketMessageHandler {
                 getInstance(ExamplanEnum.ExamSocketMsgType.submitedRes.getType(), examSocketMsg.getTimestamp()));
 
     }
+
+    /**
+     * 返回学生状态
+     * @param examSocketMsg 测验socket信息
+     * @param websocketServer websocketServer
+     */
+    @ExamType(type = 300)
+    public void studentStatus(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer){
+        ExamRedisMsg<StudentStatus> examRedisMsg = new ExamRedisMsg<>();
+        List<ExamPlan> currentExamPlans = new ArrayList<>();
+        StudentStatus studentStatus = new StudentStatus();
+
+        studentStatus.setUserId(websocketServer.getUserId());
+        studentStatus.setRoleId(websocketServer.getRoleId());
+        studentStatus.setStatusType(examSocketMsg.getType());
+        examRedisMsg.setContent(studentStatus);
+
+        // 修改数据库状态
+        // TODO: 学生"已交卷"状态更改
+        if(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType().equals(examSocketMsg.getType())){
+            studentService.updateLoginStatus(websocketServer.getUserId(), 1);
+        } else if(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType().equals(examSocketMsg.getType())){
+            studentService.updateLoginStatus(websocketServer.getUserId(), 0);
+        }
+
+        //解决存在多班级情况
+        studentService.findClassBySid(websocketServer.getUserId()).forEach(classId -> {
+            ExamPlan examPlan = redisService.getExamPlan(classId);
+            if (examPlan != null) {
+                currentExamPlans.add(examPlan);
+            }
+        });
+
+        if (currentExamPlans.size()==0){
+            return ;
+        }
+        currentExamPlans.forEach(e -> {
+            examRedisMsg.setUserId(e.getCreatePersonId());
+            examRedisMsg.setRoleId(e.getCreatePersonRoleId());
+            websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+        });
+    }
+
 }

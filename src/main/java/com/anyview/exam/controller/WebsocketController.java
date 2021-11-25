@@ -34,7 +34,7 @@ public class WebsocketController {
     @Autowired
     private ExamPlanService examPlanService;
 
-      @Autowired
+    @Autowired
     private RedisPublisher redisPublisher;
 
     /**

@@ -74,8 +74,9 @@ public class WebsocketServer {
         Method[] methods = ReflectionUtils.getDeclaredMethods(ExamWebSocketMessageHandler.class);
 
         for(Method method:methods){
-            if(method.getAnnotation(ExamType.class)!=null)
+            if(method.getAnnotation(ExamType.class)!=null) {
                 methodMap.put(method.getAnnotation(ExamType.class).type(),method);
+            }
         }
     }
 
@@ -88,6 +89,16 @@ public class WebsocketServer {
         this.session = session;
         log.info("{},{} 建立连接", roleId, userId);
         userSessions.get(roleId).put(userId, session);
+        // 学生上线，给教师端发信息
+        if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
+            ExamSocketMsg examSocketMsg = new ExamSocketMsg();
+            examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType());
+            Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.studentStatusChange.getType());
+            if(method!=null){
+                ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
+                return;
+            }
+        }
         log.info("---管理员websocket连接数---{}",userSessions.get(EnumConstants.authorityEnum.schoolManager
                 .getValue()).values().size());
         log.info("---教 师websocket连接数---{}",userSessions.get(EnumConstants.authorityEnum.teacher
@@ -100,6 +111,17 @@ public class WebsocketServer {
     public void onClose() {
         log.info("角色id；{}，用户id：{}，websocket连接关闭：{}",roleId, userId, session);
         close();
+        // 学生下线，向教师发送信息
+        if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
+
+            ExamSocketMsg examSocketMsg = new ExamSocketMsg();
+            examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType());
+            Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.studentStatusChange.getType());
+            if(method!=null){
+                ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
+                return;
+            }
+        }
     }
 
     @OnError
@@ -123,8 +145,9 @@ public class WebsocketServer {
             session.close();
         }
 
-        if(examSocketMsg.getType().equals(ExamplanEnum.ExamSocketMsgType.receivedSuccessfully.getType()))
+        if(examSocketMsg.getType().equals(ExamplanEnum.ExamSocketMsgType.receivedSuccessfully.getType())) {
             return;
+        }
 
         Method method = methodMap.get(examSocketMsg.getType());
         if(method!=null){

@@ -183,6 +183,7 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         return res;
     }
 
+    @Override
     public Integer getCurrentExamStatus(Integer status){
         switch (status) {
             //准备中

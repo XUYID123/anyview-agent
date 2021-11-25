@@ -229,6 +229,13 @@
         WHERE pc.`practice_id` = #{practiceId}
     </select>
 
+    <!-- List<Long> selectPracticeClasses(Long practiceId); -->
+    <select id="selectPracticeClasses" resultType="java.lang.Long">
+        SELECT pc.`class_id`
+        FROM `practice_classtable` pc
+        WHERE pc.`practice_id` = #{practiceId}
+    </select>
+
     <update id="update">
         UPDATE `practice` p
         SET
@@ -245,7 +252,7 @@
             p.`duration` = #{duration},
         </if>
         <if test="finishTime != null">
-            p.`finish_time` = #{finish_time},
+            p.`finish_time` = #{finishTime},
         </if>
             p.`UpdateTime` = #{updatedDate},
             p.`UpdatePersonId` = #{idOfUpdatedBy},

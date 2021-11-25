@@ -140,7 +140,11 @@ public class ExamplanEnum {
 		receivedSuccessfully(222, "成功接收消息推送"),
 		heartBeatReq(117, "心跳包请求"),
 		forcedToLogoutRes(119,"强制登出响应"),
-		expiredToken(-1,"token超时失效");
+		expiredToken(-1,"token超时失效"),
+
+		studentStatusChange(300, "学生状态改变"),
+		studentOnLine(301, "学生上线"),
+		studentOffLine(302, "学生下线");
 
 		private Integer type;
 		private String message;

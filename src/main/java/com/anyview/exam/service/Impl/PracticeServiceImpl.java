@@ -1,10 +1,13 @@
 package com.anyview.exam.service.Impl;
 
+import com.anyview.constants.EnumConstants;
 import com.anyview.dao.PracticeContentDao;
 import com.anyview.dao.PracticeDao;
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.Practice;
 import com.anyview.exam.service.PracticeService;
+import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,9 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author zxd
@@ -126,4 +127,40 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     public Long deletePractice(Map<String, ?> params) {
         return practiceDao.deletePractice(params);
     }
+
+    @Override
+    public Long publishPractice(Long practiceId){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Map<String, Object> map = new HashMap<>(1);
+        map.put("id", practiceId);
+        List<Practice> practices = this.findByParams(map);
+        if(practices == null || practices.size() == 0){
+            return null;
+        }
+        Practice practice = practices.get(0);
+
+        if(user.getRoleId().equals(EnumConstants.authorityEnum.teacher.getValue())){
+           if(!user.getId().equals(practice.getIdOfCreatedBy())){
+               return null;
+           }
+        }
+        if(practice.getStatus() != 1){
+            return null;
+        }
+
+        Date currentTime = new Date();
+        Calendar cal = new GregorianCalendar();
+        cal.setTime(currentTime);
+        // 练习开始时间
+        practice.setBeginTime(currentTime);
+        cal.add(Calendar.MINUTE, practice.getDuration());
+        // 练习结束时间
+        practice.setFinishTime(cal.getTime());
+        practice.setStatus(0);
+        practice.setIdOfUpdatedBy(user.getId());
+        practice.setRoleIdOfUpdatedBy(user.getRoleId());
+        practice.setUpdatedDate(currentTime);
+        return update(practice);
+    }
+
 }

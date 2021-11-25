@@ -148,6 +148,15 @@ public class PracticeController {
         return practiceService.updatePractice(practice)> 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
+    /**
+     * 发布练习
+     * @param practiceId 练习id
+     */
+    @PutMapping("/publish/{practiceId}")
+    public ResultDto<?> publishPractice(@PathVariable("practiceId") Long practiceId){
+        return practiceService.publishPractice(practiceId) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    }
+
 
 
 

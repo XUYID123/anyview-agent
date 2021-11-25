@@ -1,5 +1,6 @@
 package com.anyview.exam.controller;
 
+import com.anyview.constants.OperateMessage;
 import com.anyview.dto.*;
 import com.anyview.entity.Practice;
 import com.anyview.entity.PracticeQuestion;
@@ -56,7 +57,7 @@ public class PracticeExerciseController {
         Long submit = practiceExerciseService.submit(practiceQuestionExerciseDto.getPracticeId(),
                                                      practiceQuestionExerciseDto.getPracticeQuestionExercises(),
                                                      studentId);
-        return submit > 0 ? ResultDto.buildSuccessMessage("提交成功！") : ResultDto.buildSimpleErrorMessage("提交失败，请联系教师或管理员！");
+        return submit > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
     /**

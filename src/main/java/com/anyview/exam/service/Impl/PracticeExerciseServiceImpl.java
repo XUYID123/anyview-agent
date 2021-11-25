@@ -76,11 +76,27 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public Long submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId) {
+        Map<String, Object> map = new HashMap<>(1);
+        Date currentTime = new Date();
+        map.put("id", practiceId);
+        List<Practice> practices = practiceService.findByParams(map);
+        if(practices == null || practices.size() == 0){
+            return null;
+        }
+        Practice practice = practices.get(0);
+        // 未开始
+        if(practice.getStatus() == 1){
+            return null;
+        }
+        // 已结束
+        if(practice.getFinishTime().before(currentTime)){
+            return null;
+        }
+
         // 删除上一次的学生答案, 如果是第一次提交就自增提交人数
         if(practiceExerciseDao.deleteAllExercise(practiceId, studentId) <= 0){
             practiceService.incrSubmitNumber(practiceId);
         }
-        Date currentTime = new Date();
         ObjectMapper objectMapper = new ObjectMapper();
         // 保存练习答案
         practiceQuestionExercises.forEach(e -> {

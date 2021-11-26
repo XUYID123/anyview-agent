@@ -14,6 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+
+import static com.anyview.user.controller.UserController.checkUserAndEmail;
 import static com.anyview.user.global.constant.UserConstants.FORGET_PWD_CHECK_CODE;
 import static com.anyview.user.global.constant.UserConstants.UPDATE_PWD_CHECK_CODE;
 
@@ -33,7 +38,7 @@ public class PersonalController {
 	 * 个人信息 - 修改密码
 	 * @param oldPassword 旧密码
 	 * @param newPassword 新密码
-	 * @return
+	 * @return 统一返回结果
 	 */
 	@PutMapping("/password")
 	public ResultDto<?> editPassword(
@@ -41,6 +46,9 @@ public class PersonalController {
 			@RequestParam String newPassword,
 			@RequestParam String checkCode
 	) throws Exception {
+		if(checkCode == null){
+			return ResultDto.buildSimpleErrorMessage("请输入验证码");
+		}
 		// 从数据库中获取当前请求的用户对象
 		User currentUser = ApplicationHelper.getCurrentUserEntity();
 		if(currentUser == null){
@@ -74,31 +82,49 @@ public class PersonalController {
 
 	/**
 	 * 个人信息 - 忘记密码
-	 * @param checkCode 验证码
+	 * @param roleId 角色id
+	 * @param schoolId 学校id
+	 * @param username 用户名
+	 * @param email 邮箱
+	 * @param checkCode 邮箱验证码
+	 * @return 统一返回结果
+	 * @throws Exception 异常
 	 */
 	@RequestMapping("/forgot")
 	public ResultDto<?> forgotPassword(
+			@RequestParam Long roleId,
+			@RequestParam Long schoolId,
+			@RequestParam String username,
+			@RequestParam String email,
 			@RequestParam String checkCode
 	) throws Exception {
-		User currentUser = ApplicationHelper.getCurrentUserEntity();
-		String userEmail = userService.getEmailIfAbsent(currentUser);
-		// 未绑定邮箱 返回
-		if(userEmail == null || "".equals(userEmail)){
-			return ResultDto.buildSimpleErrorMessage("用户未绑定邮箱");
+		if(checkCode == null){
+			return ResultDto.buildSimpleErrorMessage("请输入验证码!");
+		}
+		Map<String, Object> params = new HashMap<>(8);
+		params.put("roleId", roleId);
+		params.put("schoolId", schoolId);
+		params.put("username", username);
+		// 判断roleId , 确定要去哪张表查 , 获取User对象
+		User user = ApplicationHelper.findByRoleIdAndParams(roleId, params);
+		// 校验用户和邮箱
+		ResultDto<?> checkResult = checkUserAndEmail(user,email);
+		if(checkResult.isErrorResult()){
+			return checkResult;
 		}
 		// 验证码错误 返回
-		if(!checkCode.equals(RedisStrongUtil.get(currentUser.getEmail() + FORGET_PWD_CHECK_CODE))){
+		if(!checkCode.equals(RedisStrongUtil.get(Objects.requireNonNull(user).getEmail()+ FORGET_PWD_CHECK_CODE))){
 			return ResultDto.buildSimpleErrorMessage("验证码错误！");
 		}
 		// 重置密码
-		ApplicationHelper.resetPassword(currentUser.getId(),currentUser.getRoleId());
+		ApplicationHelper.resetPassword(user.getId(),user.getRoleId());
 		return ResultDto.buildSuccessData("重置密码成功!");
 	}
 
 	/**
 	 * 修改个人信息
-	 * @param email
-	 * @return
+	 * @param email 邮箱
+	 * @return 统一返回结果
 	 */
 	@PutMapping(CommonOperation.OPERATE)
 	public ResultDto<?> update(String email) {

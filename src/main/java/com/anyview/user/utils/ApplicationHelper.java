@@ -339,7 +339,7 @@ public abstract class ApplicationHelper {
 	}
 
 	/**
-	 * 向修改的用户发送邮箱验证码发送邮箱验证码
+	 * 向忘记密码的用户发送邮箱验证码发送邮箱验证码
 	 * @param email 邮箱
 	 * @throws MessagingException 邮箱服务异常
 	 */

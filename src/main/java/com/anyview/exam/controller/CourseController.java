@@ -1,14 +1,12 @@
 package com.anyview.exam.controller;
 
+import com.anyview.dto.CourseSelectDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Course;
 import com.anyview.exam.service.CourseService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -30,6 +28,16 @@ public class CourseController {
             courseList.retainAll(courseService.findByClassId(classIds[i]));
         }
         return ResultDto.buildSuccessData(courseList);
+    }
+
+    /**
+     * 练习获取课程填充
+     * 暂时只做学校管理员和教师的
+     * @return 可选课程id+课程名集合
+     */
+    @GetMapping("/get/select")
+    public ResultDto<List<CourseSelectDto>> getList(){
+        return ResultDto.buildSuccessData(courseService.getSelect());
     }
 
 }

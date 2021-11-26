@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.anyview.dao.KnowledgePointRelationDao">
+
+    <resultMap type="com.anyview.entity.KnowledgePointRelation" id ="KnowledgePointRelationMap">
+        <id property="id" column="id"/>
+        <result property="beforeLearnId" column="before_learn_id"/>
+    </resultMap>
+
+    <delete id="delete">
+        DELETE FROM knowledge_point_relation
+        WHERE id = #{id} AND before_learn_id = #{beforeLearnId}
+    </delete>
+
+    <delete id="deleteBySystemCourseId">
+        DELETE FROM knowledge_point_relation
+        WHERE id IN
+        (SELECT k.id FROM knowledge_point AS k,
+        section AS s, chapter AS c
+        WHERE k.section_id = s.id
+        AND s.chapter_id = c.id
+        AND c.system_course_id = #{systemCourseId})
+    </delete>
+
+
+    <insert id="insert">
+        INSERT INTO knowledge_point_relation
+        (id, before_learn_id)VALUE(#{id}, #{beforeLearnId})
+    </insert>
+
+    <insert id="insertList">
+        INSERT INTO knowledge_point_relation
+        (id, before_learn_id)VALUE
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.beforeLearnId})
+        </foreach>
+
+    </insert>
+
+
+    <select id="findBySystemCourseId" resultMap="KnowledgePointRelationMap">
+        SELECT kr.id, kr.before_learn_id
+        FROM knowledge_point_relation AS kr,
+        knowledge_point AS k,
+        chapter AS c,
+        section AS se
+        WHERE kr.id = k.id
+        AND k.section_id = se.id
+        AND se.chapter_id = c.id
+        AND c.system_course_id = #{systemCourseId}
+    </select>
+</mapper>

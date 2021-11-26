@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 //import com.anyview.entity.VisualRelationship;
 //import com.anyview.entity.VisualType;
 import com.anyview.entity.Visualization;
+import com.anyview.gdb.utils.AddressMap;
 import com.anyview.gdb.utils.GdbReader;
 import lombok.extern.slf4j.Slf4j;
 
@@ -12,7 +13,7 @@ import java.util.*;
 
 /**
  * @author ?
- * @description
+ * @description 用于解析gdb进程中的局部变量和参数，并转换为Variate类型
  * @create ?
  * @Modified By ShallCanyon
  * @Modified time 2021-11-4 16:21
@@ -27,20 +28,21 @@ public class AnalLocal {
 
     private BufferedWriter writer;
 
-    private Map<String,Variate> idList = new HashMap();
+    /** 用于变量或参数解析过程中保存变量及其地址对应关系的映射表 */
+    private AddressMap<Variate> addressMap = new AddressMap<>();
 
     private GdbReader gdbReader;
     /** 可视化数据表中的所有数据域长度变量名，作为缓存进行快速查询 */
     private Map<String, Map<String, String>> sizeNameMap = new HashMap<>();
     /** 用于保存被释放的内存地址 */
     private List<String> freedAddresses = new ArrayList<>();
-
+    /** 需要特别处理的结构体的名字列表 */
     private List<String> specialStructs;
 
     /**
      * 构造方法，初始化成员变量
      *
-     * @param p
+     * @param p gdb进程
      * @param data 存储变量的对象
      */
     public AnalLocal(Process p, Data data) {
@@ -113,10 +115,10 @@ public class AnalLocal {
         return result;
     }
 
-
     /**
-     * 获取局部变量和参数
-     * 并设置在data的variables中
+     * 获取局部变量和参数并设置于data的variables字段
+     * @param visualizations 可视化数据表，用于在变量解析过程中赋值对应的可视化数据
+     * @throws IOException
      */
     public void getLocal(List<Visualization> visualizations) throws IOException {
 
@@ -228,7 +230,7 @@ public class AnalLocal {
      * @throws IOException
      */
     public Variate getVariate(String name) throws IOException {
-        idList = new HashMap<>();
+        addressMap = new AddressMap<>();
         Variate variate = new Variate();
         variate.setName(name);
 
@@ -257,7 +259,7 @@ public class AnalLocal {
         if (!variates.isEmpty()) {//变量不为空
             //一行变量一行变量的分析
             for (String variate : variates) {
-                idList = new HashMap<>();
+                addressMap = new AddressMap<>();
 
                 Variate var = new Variate();
                 int index = variate.indexOf("=");
@@ -317,9 +319,12 @@ public class AnalLocal {
             int lastIndex = typeLines.length - 1;
 
             if (typeLines[lastIndex].contains("*")) {//结构体指针
-                if ((idList.containsKey(var.getValue()) && typeLines[0].contains("struct")) || idList.size() > 200) {//存在循环结构或超出最大长度
-                    if(idList.get(var.getValue())!=null){
-                        Variate cvar =(Variate)clone(idList.get(var.getValue()));
+                //判断名字中带[0]的原因是因为数组指针其本身等于其指向的第一个单位，拥有相同的地址导致第一个单位的innerObj变成数组指针的innerObj
+                //      若两者没有变化则没有问题，但当第一个单位的属性发生变化时，被赋予的innerObj是未发生变化的数据，产生问题
+                if ((addressMap.containsKey(var.getValue()) && typeLines[0].contains("struct")) && !var.getName().contains("[0]")
+                        || addressMap.size() > 200) {//存在循环结构或超出最大长度
+                    if(addressMap.get(var.getValue()) != null){
+                        Variate cvar =(Variate)clone(addressMap.get(var.getValue()));
                         if(cvar.getInnerObj()!=null){
                             var.setInnerObj(cvar.getInnerObj());
                         }else{
@@ -332,15 +337,13 @@ public class AnalLocal {
                 } else {
                     //把这个结构体指针的地址存到idList，来做是否循环结构的判断，后续又遇到这个地址的话，说明之前已经分析过了，不用再分析了
                     String id = var.getValue();
-                    if(!id.contains("0x0"))
-                        idList.put(id.substring(id.indexOf(")") + 2),null);
+                    addressMap.put(id, null);
                     //对结构体指针进行处理，主要对它的innerobj赋值
                     var = dealPointer(var);
-                    if(!id.contains("0x0"))
-                        idList.put(id.substring(id.indexOf(")") + 2),var);
+                    addressMap.put(id, var);
                     if (var.getInnerObj() != null)
                         try {
-                            //dealPointer之后的innerobj是一个varite，里面包含了name，type，value。但我们只要它的innerobj，所以执行下面操作。
+                            //dealPointer之后的innerobj是一个variate，里面包含了name，type，value。但我们只要它的innerobj，所以执行下面操作。
                             var.setInnerObj(((Variate) var.getInnerObj()).getInnerObj());
                         } catch (ClassCastException e) {
                             StringWriter errors = new StringWriter();
@@ -366,9 +369,9 @@ public class AnalLocal {
                         var = dealArray(var);//指针数组
                 }
                 else {//指针
-                    if (idList.containsKey(var.getValue())) {//循环结构
-                        if(idList.get(var.getValue())!=null){
-                            Variate cvar =(Variate)clone(idList.get(var.getValue()));
+                    if (addressMap.containsKey(var.getValue())) {//循环结构
+                        if(addressMap.get(var.getValue())!=null){
+                            Variate cvar =(Variate)clone(addressMap.get(var.getValue()));
                             if(cvar.getInnerObj()!=null){
                                 var.setInnerObj(cvar.getInnerObj());
                             }else{
@@ -381,11 +384,9 @@ public class AnalLocal {
                         }
                     } else {
                         String id = var.getValue();
-                        if(!id.contains("0x0"))
-                            idList.put(id.substring(id.indexOf(")") + 2),null);
+                        addressMap.put(id, null);
                         var = dealPointer(var);
-                        if(!id.contains("0x0"))
-                            idList.put(id.substring(id.indexOf(")") + 2),var);
+                        addressMap.put(id, var);
                     }
                 }
             }

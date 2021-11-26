@@ -3,6 +3,7 @@ package com.anyview.scheme.controller;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
+import com.anyview.scheme.model.map.KnowledgePointMapDto;
 import com.anyview.scheme.service.*;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -152,4 +153,14 @@ public class KnowledgePointController {
         }
         return ResultDto.buildSuccessData(knowledgePoints);
     }
+
+    /**
+     * 根据系统知识点集合id来获取知识点地图
+     */
+    @GetMapping("/getMap/{systemCourseId}")
+    public ResultDto<KnowledgePointMapDto> getKnowledgePointMapBySystemCourseId(@PathVariable("systemCourseId") Long systemCourseId) {
+        KnowledgePointMapDto knowledgePointMapDto = knowledgePointService.getKnowledgePointMapBySystemCourseId(systemCourseId);
+        return ResultDto.buildSuccessData(knowledgePointMapDto);
+    }
+
 }

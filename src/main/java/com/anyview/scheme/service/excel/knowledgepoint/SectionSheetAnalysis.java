@@ -8,8 +8,6 @@ import com.anyview.entity.Chapter;
 import com.anyview.entity.Section;
 import com.anyview.scheme.service.excel.knowledgepoint.analysis.SectionAnalysisUtil;
 import com.anyview.scheme.service.excel.knowledgepoint.receiver.SectionReceiver;
-
-
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -58,34 +56,17 @@ public class SectionSheetAnalysis extends AbstractExcelAnalysisForSheet<Section,
         }
         //这个当前数据排数
         Integer rowIndex = context.readRowHolder().getRowIndex() + 1;
-
         //判断数据是否合法
         sectionAnalysisUtil.analysis(sectionReceiver);
-
         //判断所属章是否合理
         if (!"".equals(sectionReceiver.getChapterNumber()) && sectionReceiver.getChapterNumber() != null && sectionReceiver.getChapterId() == null) {
             String message = String.format("sheet[%s]第%d行节找不到对应的[所属章]\n",
                     sheetName,rowIndex);
             chapterNumberMessage.append(message);
         }
-
-        //检验是否有number与数据库重复的请况
-        if (sectionReceiver.getNumber() != null) {
-            Map<String, Object> map = Collections.singletonMap("number", sectionReceiver.getNumber());
-            List<Section> sections = sectionDao.findByParams(map);
-            if (!sections.isEmpty()) {
-                //获取oldSection对应的systemCourseId
-                Section oldSection = sections.get(0);
-                Chapter chapter = chapterDao.findByParams(Collections.singletonMap("id", oldSection.getChapterId())).get(0);
-                Long oldSystemCourseId = chapter.getSystemCourseId();
-                //判断number是否和其他的systemCourse中的number重复
-                if (!oldSystemCourseId.equals(systemCourseId)) {
-                    String message = String.format("sheet[%s]第%d行节number与数据库中节[%s]number重复\n",
-                            sheetName, rowIndex, oldSection.getName());
-                    numberRepeatMessage.append(message);
-                }
-            }
-        }
+        //检验number是否与数据库重复
+        isRepeatWithDatabase(sectionReceiver, rowIndex);
+        data.add(sectionReceiver);
     }
 
     @Override
@@ -113,6 +94,27 @@ public class SectionSheetAnalysis extends AbstractExcelAnalysisForSheet<Section,
         }
     }
 
+    /**
+     *  检验是否有number与数据库重复的请况
+     */
+    private void isRepeatWithDatabase(SectionReceiver sectionReceiver, Integer rowIndex) {
+        if (sectionReceiver.getNumber() != null) {
+            Map<String, Object> map = Collections.singletonMap("number", sectionReceiver.getNumber());
+            List<Section> sections = sectionDao.findByParams(map);
+            if (!sections.isEmpty()) {
+                //获取oldSection对应的systemCourseId
+                Section oldSection = sections.get(0);
+                Chapter chapter = chapterDao.findByParams(Collections.singletonMap("id", oldSection.getChapterId())).get(0);
+                Long oldSystemCourseId = chapter.getSystemCourseId();
+                //判断number是否和其他的systemCourse中的number重复
+                if (!oldSystemCourseId.equals(systemCourseId)) {
+                    String message = String.format("sheet[%s]第%d行节number与数据库中节[%s]number重复\n",
+                            sheetName, rowIndex, oldSection.getName());
+                    numberRepeatMessage.append(message);
+                }
+            }
+        }
+    }
     /**
      * 获取数据中有，而excel中没有的section
      */

@@ -4,23 +4,31 @@ import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.entity.*;
+import com.anyview.scheme.model.map.KnowledgePointEdge;
+import com.anyview.scheme.model.map.KnowledgePointMapDto;
+import com.anyview.scheme.model.map.KnowledgePointNode;
 import com.anyview.scheme.service.ChapterService;
 import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.SectionService;
 import com.anyview.scheme.service.SystemCourseService;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.checkerframework.checker.units.qual.A;
+import org.dozer.DozerBeanMapper;
+import org.dozer.Mapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
- * @author pyc
+ * @author pyc fzw
  * @date 2020/11/7 17:45
  */
 @Service
@@ -41,6 +49,8 @@ public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePo
 	private ChapterService chapterService;
 	@Autowired
 	private SectionService sectionService;
+	@Autowired
+	private KnowledgePointRelationDao knowledgePointRelationDao;
 
 
 
@@ -178,4 +188,19 @@ public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePo
 		}
 		return courseMaps;
 	}
+
+    @Override
+    public KnowledgePointMapDto getKnowledgePointMapBySystemCourseId(Long systemCourseId) {
+        //获取所有的知识点边
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        List<KnowledgePointRelation> knowledgePointRelations = knowledgePointRelationDao.findBySystemCourseId(systemCourseId);
+        List<KnowledgePointEdge> edges = knowledgePointRelations.stream()
+                .map(x -> mapper.map(x, KnowledgePointEdge.class))
+                .collect(Collectors.toList());
+        //获取知识点节点
+        Map<String, Object> params = Collections.singletonMap("systemCourseId", systemCourseId);
+        List<KnowledgePoint> knowledgePoints = knowledgePointDao.findByParams(params);
+        List<KnowledgePointNode> nodes = knowledgePoints.stream().map(x -> mapper.map(x,KnowledgePointNode.class)).collect(Collectors.toList());
+        return new KnowledgePointMapDto(nodes, edges);
+    }
 }

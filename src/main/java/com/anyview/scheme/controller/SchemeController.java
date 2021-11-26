@@ -20,6 +20,7 @@ import java.util.*;
 import static com.anyview.constants.ResultCodeEnum.QuestionRes;
 
 /**
+ * 作业表的controller
  * @author 哇卡哇卡 fzw
  */
 @RestController
@@ -136,6 +137,7 @@ public class SchemeController {
 		}
 		return ResultDto.buildSuccessData(true);
 	}
+
 	/**
 	 * 修改作业表
 	 */
@@ -254,5 +256,6 @@ public class SchemeController {
 
 		return ResultDto.buildSuccessData(QuestionRes.getCode(), jsonObject);
 	}
+
 }
 

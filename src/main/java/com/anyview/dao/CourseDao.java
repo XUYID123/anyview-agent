@@ -1,6 +1,7 @@
 package com.anyview.dao;
 
 
+import com.anyview.dto.CourseSelectDto;
 import com.anyview.entity.Course;
 import org.apache.ibatis.annotations.Param;
 
@@ -49,4 +50,22 @@ public interface CourseDao extends BaseDao<Long, Course> {
 	 * @return
 	 */
 	List<Course> findHasHomeworksByTea(@Param("teacherId") Long teacherId, @Param("term") String term);
+
+
+	/**
+	 * 查询教师所属的课程列表
+	 * @param teacherId 教师id
+	 * @param term 当前学期
+	 * @return 包含课程id和课程名的集合
+	 */
+	List<CourseSelectDto> findCourseIdNameByTeacherId(@Param("teacherId") Long teacherId, @Param("term") String term);
+
+	/**
+	 * 管理员查询本校所有课程列表
+	 * @param schoolId 管理员所在学校
+	 * @param term 当前学期
+	 * @return 包含课程id和课程名的集合
+	 */
+	List<CourseSelectDto> findAllCourseIdName(@Param("schoolId") Integer schoolId, @Param("term") String term);
+
 }

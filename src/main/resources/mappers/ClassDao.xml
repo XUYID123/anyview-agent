@@ -25,6 +25,11 @@
 		<result property="studentCount" column="studentCount"/>
 	</resultMap>
 
+	<resultMap id="classSelectMap" type="com.anyview.dto.ClassSelectDto">
+		<id property="classId" column="CID" jdbcType="BIGINT"/>
+		<result property="className" column="CName" jdbcType="VARCHAR"/>
+	</resultMap>
+
 	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
 	<sql id="base_column">
 		CID
@@ -301,4 +306,35 @@
 		AND major.Enabled = 1
 		AND major.college_id = #{collegeId}
 	</select>
+
+	<!-- List<ClassSelectDto> findByTeacherIdAndCourseId(Long teacherId, Long courseId, String term); -->
+    <select id="findByTeacherIdAndCourseId" resultMap="classSelectMap">
+		SELECT c.`CID`, c.`Cname`
+		FROM `classtable` c
+		LEFT JOIN course_arrange ca
+		ON c.CID = ca.CID
+		WHERE ca.Enabled = 1
+		AND c.Enabled = 1
+		AND ca.CourseID = #{courseId}
+		AND ca.`TID` = #{teacherId}
+		AND ca.`term` = #{term}
+		GROUP BY c.`CID`
+	</select>
+
+	<!-- List<ClassSelectDto> findBySchoolIdAndCourseId(Integer schoolId, Long courseId, String term); -->
+	<select id="findBySchoolIdAndCourseId" resultMap="classSelectMap">
+		SELECT c.`CID`, c.`Cname`
+		FROM `classtable` c
+		LEFT JOIN `course_arrange` ca
+		ON c.`CID` = ca.`CID`
+		LEFT JOIN `teachertable` t
+		ON ca.`TID` = t.`TID`
+		WHERE c.Enabled = 1
+		AND ca.Enabled = 1
+		AND T.UnID = #{schoolId}
+		AND ca.`CourseID` = #{courseId}
+		AND ca.`term` = #{term}
+		GROUP BY c.`CID`
+	</select>
+
 </mapper>

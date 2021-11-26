@@ -60,8 +60,8 @@ public class PracticeController {
      * 删除练习
      * @param id 需要删除的练习id
      */
-    @DeleteMapping("/operate")
-    public ResultDto<?> delete(@RequestParam("id") Long id) {
+    @DeleteMapping("/operate/{id}")
+    public ResultDto<?> delete(@PathVariable("id") Long id) {
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Date currentTime = new Date();
 

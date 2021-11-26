@@ -6,7 +6,7 @@
 
     <resultMap id="practiceMap" type="com.anyview.entity.Practice">
         <id property="id" column="id" jdbcType="BIGINT"/>
-        <result property="courseArrangeId" column="course_arrange_id" jdbcType="BIGINT"/>
+        <result property="courseId" column="course_id" jdbcType="BIGINT"/>
         <result property="name" column="name" jdbcType="VARCHAR"/>
         <result property="submitNumber" column="submit_number" jdbcType="INTEGER"/>
         <result property="questionNumber" column="question_number" jdbcType="INTEGER"/>
@@ -87,7 +87,7 @@
 
     <sql id="practice_basic_column">
         p.`id`,
-        p.`course_arrange_id`,
+        p.`course_id`,
         p.`name`,
         p.`submit_number`,
         p.`question_number`,
@@ -124,21 +124,19 @@
         AND pc.`practice_id` = #{practiceId}
     </delete>
 
-    <!-- sql会查出重复数据，需要重新改过 -->
     <select id="findByPage" resultMap="practiceMap">
-        SELECT DISTINCT <include refid="practice_basic_column"/>
+        SELECT <include refid="practice_basic_column"/>
         FROM `practice` p
         LEFT JOIN `practice_classtable` pc
         ON p.`id` = pc.`practice_id`
-        LEFT JOIN `course_arrange` ca
-        ON pc.`class_id` = ca.`CID`
         LEFT JOIN `class_studenttable` cs
-        ON ca.`CID` = cs.`CID`
+        ON pc.`class_id` = cs.`CID`
         WHERE cs.`SID` = #{studentId}
         AND p.`Enabled` = 1
-        <if test="courseArrangeId != null">
-            AND  p.`course_arrange_id` = #{courseArrangeId}
+        <if test="courseId != null">
+            AND  p.`course_id` = #{courseId}
         </if>
+        GROUP BY p.`id`
         ORDER BY <include refid="stu_order_column"/> <include refid="order_rule"/>
     </select>
 

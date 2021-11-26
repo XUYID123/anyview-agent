@@ -232,4 +232,30 @@
 		</if>
 		GROUP BY c.CourseID
 	</select>
+
+	<!-- List<CourseSelectDto> findCourseIdNameByTeacherId(Long teacherId, String term); -->
+	<select id="findCourseIdNameByTeacherId" resultType="com.anyview.dto.CourseSelectDto">
+		SELECT c.`CourseID`, c.`CourseName`
+		FROM coursetable c
+		LEFT JOIN course_arrange ca
+		ON c.CourseID = ca.CourseID
+		WHERE c.Enabled = 1
+	    AND ca.TID = #{teacherId}
+		AND ca.`term` = #{term}
+		GROUP BY c.`CourseID`
+	</select>
+
+	<!-- List<CourseSelectDto> findAllCourseIdName(Integer schoolId, String term); -->
+	<select id="findAllCourseIdName" resultType="com.anyview.dto.CourseSelectDto">
+		SELECT c.`CourseID`, c.`CourseName`
+		FROM `coursetable` c
+		LEFT JOIN course_arrange ca
+		ON c.CourseID = ca.CourseID
+		LEFT JOIN teachertable t
+		ON ca.TID = t.TID
+		WHERE c.Enabled = 1
+		AND t.UnID = #{schoolId}
+		AND ca.term = #{term}
+		GROUP BY c.`CourseID`
+	</select>
 </mapper>

@@ -14,16 +14,17 @@ import com.anyview.user.utils.RedisStrongUtil;
 import com.anyview.user.utils.RedisUtil;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
-import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
-import static com.anyview.user.global.constant.UserConstants.FORGET_PWD_CHECK_CODE;
 import static com.anyview.user.global.constant.UserConstants.UPDATE_PWD_CHECK_CODE;
 
 /**
@@ -116,44 +117,6 @@ public class UserController {
         ApplicationHelper.sendForUpdateAuthPwd(currentUser.getEmail());
         return ResultDto.buildSuccessMessage("验证码将在一分钟内发送至绑定邮箱！请接收");
     }
-
-
-    /**
-     * 发送忘记密码邮箱验证码给用户
-     * @param roleId 角色id
-     * @param schoolId 学校id
-     * @param username 用户名
-     * @param email 邮箱
-     * @return 统一返回结果
-     * @throws MessagingException 邮箱服务异常
-     */
-    @GetMapping("sendForForgetAuthPwd")
-    public ResultDto<?> sendForForgetAuthPwd(
-            @RequestParam Long roleId,
-            @RequestParam Long schoolId,
-            @RequestParam String username,
-            @RequestParam String email
-    ) throws MessagingException {
-        Map<String, Object> params = new HashMap<>(8);
-        params.put("roleId", roleId);
-        params.put("schoolId", schoolId);
-        params.put("username", username);
-        // 判断roleId , 确定要去哪张表查 , 获取User对象
-        User user = ApplicationHelper.findByRoleIdAndParams(roleId, params);
-        // 校验用户和邮箱
-        ResultDto<?> checkResult = checkUserAndEmail(user,email);
-        if(checkResult.isErrorResult()){
-            return checkResult;
-        }
-        // 发送验证码
-        // 如果已经发送过了验证码
-        if(RedisStrongUtil.get(email + FORGET_PWD_CHECK_CODE) != null){
-            return ResultDto.buildSimpleErrorMessage("已经发送验证码到绑定邮箱！请接收");
-        }
-        ApplicationHelper.sendForForgetAuthPwd(email);
-        return ResultDto.buildSuccessMessage("验证码将在一分钟内发送至绑定邮箱！请接收");
-    }
-
 
     /**
      * 判断该邮箱是否已经被注册
@@ -423,24 +386,5 @@ public class UserController {
         return ipAddress;
     }
 
-    /**
-     * 校验用户和邮箱
-     * @param user 用户信息
-     * @param email 邮箱
-     * @return 统一返回结果
-     */
-    protected static ResultDto<?> checkUserAndEmail(User user,String email){
-        if(user == null){
-            return ResultDto.buildSimpleErrorMessage("不存在该用户");
-        }
-        // 未绑定邮箱 返回
-        if(user.getEmail() == null || "".equals(user.getEmail())){
-            return ResultDto.buildSimpleErrorMessage("用户未绑定邮箱");
-        }
-        // 输入邮箱非用户绑定邮箱 返回
-        if(!email.equals(user.getEmail())){
-            return ResultDto.buildSimpleErrorMessage("输入邮箱非用户绑定邮箱");
-        }
-        return ResultDto.buildSuccessResult();
-    }
+
 }

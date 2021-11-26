@@ -13,13 +13,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import static com.anyview.user.controller.UserController.checkUserAndEmail;
-import static com.anyview.user.global.constant.UserConstants.FORGET_PWD_CHECK_CODE;
 import static com.anyview.user.global.constant.UserConstants.UPDATE_PWD_CHECK_CODE;
 
 /**
@@ -86,7 +83,6 @@ public class PersonalController {
 	 * @param schoolId 学校id
 	 * @param username 用户名
 	 * @param email 邮箱
-	 * @param checkCode 邮箱验证码
 	 * @return 统一返回结果
 	 * @throws Exception 异常
 	 */
@@ -95,12 +91,8 @@ public class PersonalController {
 			@RequestParam Long roleId,
 			@RequestParam Long schoolId,
 			@RequestParam String username,
-			@RequestParam String email,
-			@RequestParam String checkCode
+			@RequestParam String email
 	) throws Exception {
-		if(checkCode == null){
-			return ResultDto.buildSimpleErrorMessage("请输入验证码!");
-		}
 		Map<String, Object> params = new HashMap<>(8);
 		params.put("roleId", roleId);
 		params.put("schoolId", schoolId);
@@ -112,12 +104,8 @@ public class PersonalController {
 		if(checkResult.isErrorResult()){
 			return checkResult;
 		}
-		// 验证码错误 返回
-		if(!checkCode.equals(RedisStrongUtil.get(Objects.requireNonNull(user).getEmail()+ FORGET_PWD_CHECK_CODE))){
-			return ResultDto.buildSimpleErrorMessage("验证码错误！");
-		}
 		// 重置密码
-		ApplicationHelper.resetPassword(user.getId(),user.getRoleId());
+		ApplicationHelper.resetPassword(Objects.requireNonNull(user).getId(),user.getRoleId());
 		return ResultDto.buildSuccessData("重置密码成功!");
 	}
 
@@ -138,4 +126,25 @@ public class PersonalController {
 		return ApplicationHelper.update(user) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
 	}
 
+
+	/**
+	 * 校验用户和邮箱
+	 * @param user 用户信息
+	 * @param email 邮箱
+	 * @return 统一返回结果
+	 */
+	private static ResultDto<?> checkUserAndEmail(User user,String email){
+		if(user == null){
+			return ResultDto.buildSimpleErrorMessage("在此大学中无此账号");
+		}
+		// 未绑定邮箱 返回
+		if(user.getEmail() == null || "".equals(user.getEmail())){
+			return ResultDto.buildSimpleErrorMessage("用户未绑定邮箱，无法重置密码");
+		}
+		// 输入邮箱非用户绑定邮箱 返回
+		if(!email.equals(user.getEmail())){
+			return ResultDto.buildSimpleErrorMessage("输入邮箱非用户绑定邮箱");
+		}
+		return ResultDto.buildSuccessResult();
+	}
 }

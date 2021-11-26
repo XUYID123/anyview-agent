@@ -8,9 +8,8 @@ import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.debugger.core.Debugger;
 import com.anyview.debugger.GDB.GdbDebugger;
-//import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.CodeServiceWithCache;
-//import com.anyview.gdb.dto.dataProcessing.Data;
+import com.anyview.gdb.exception.DebugException;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.utils.GdbApplicationHelper;
@@ -55,39 +54,35 @@ public class DebugController {
     @Autowired
     private VisualService visualService;
 
-    private List<Visualization> visualizations;
-
     private List<VisualData> visualData;
 
-    private Debugger debugger;
-
-    public static final Map<String, CodeServiceWithCache> SID_CODESERVICE_WITH_CACHE = new ConcurrentHashMap<>();
+    //TODO 第二个Map用token作key可能会出现很多重复的资源(重新登录token失效，会更新token)、但要避免老师id和学生id相同的情况
+    public static final Map<Integer, Map<String, Debugger>> LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER = new ConcurrentHashMap<>();
 
     public static final Map<String,Long> SID_DX = new ConcurrentHashMap<>();
 
     @PostConstruct
     public void init(){
-        //todo 需修改获取方式不该直接读入
-        /*visualTypes = visualTypeService.getAll();
-        visualRelationships = visualRelationshipService.getAll();*/
-        visualizations = visualService.getAll();
+        Debugger.cleanAllFile();
+
+        List<Visualization> visualizations = visualService.getAll();
         visualData = transformVisualization(visualizations);
+
+        //todo 初始化映射 LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER
+
     }
 
     @PutMapping("/initDebug")
-    public ResultDto<?> initDebug(){
-        Long userId = GdbApplicationHelper.getCurrentUserInfo().getId();
-        String studentIdInMd5Hex = DigestUtils.md5Hex(userId.toString());
-        log.info("http-gdb-[{}]：初始化学生信息",studentIdInMd5Hex);
+    public ResultDto<?> initDebug(@RequestParam("languageId") Integer languageId, @RequestHeader("token")String token){
+        log.info("初始化用户[{}]Debugger信息",token);
+        Debugger debugger = getDebugger(languageId, token);
 
-        if(SID_CODESERVICE_WITH_CACHE.containsKey(studentIdInMd5Hex)) {
-            log.info("http-gdb-[{}]：找到该学生原先gdb相关数据,准备清除",studentIdInMd5Hex);
-            ReleaseSource.cleanFileAndCodeService(studentIdInMd5Hex);
+        if(!Objects.isNull(debugger)) {
+            log.info("找到该学生[{}]原先gdb相关数据,准备清除",token);
+            debugger.releaseDebug();
         }
-        SID_CODESERVICE_WITH_CACHE.put(studentIdInMd5Hex,
-                new CodeServiceWithCache(new CodeServiceImpl(studentIdInMd5Hex)
-                        ,System.currentTimeMillis()));
-        studentService.setLogin(userId);
+        Debugger newDebugger = Debugger.getDebuggerByLanguageId(languageId);
+        getTokenToDebuggerMapByLanguageId(languageId).put(token, newDebugger);
 
         return ResultDto.buildSuccessResult();
     }
@@ -525,4 +520,33 @@ public class DebugController {
         }
         return visualData;
     }
+
+    public static Map<String, Debugger> getTokenToDebuggerMapByLanguageId(Integer languageId) {
+        Map<String, Debugger> studentIdToDebugger = LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER.get(languageId);
+
+        if(studentIdToDebugger == null) {
+            throw new DebugException("不存在languageId为["+languageId+"]的语言");
+        }
+        return studentIdToDebugger;
+    }
+
+    private Debugger getDebugger(Integer languageId, String token) {
+        return getTokenToDebuggerMapByLanguageId(languageId).get(token);
+    }
+
+    private Debugger getOrSetDebuggerOfLanguageIfTokenAbsent(Integer languageId, String token) {
+        Map<String, Debugger> tokenToDebugger = LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER.get(languageId);
+
+        if(tokenToDebugger == null) {
+            throw new DebugException("不存在languageId为["+languageId+"]的语言");
+        }
+        Debugger debugger = tokenToDebugger.get(token);
+        if(Objects.isNull(debugger)) {
+            Debugger newDebugger = Debugger.getDebuggerByLanguageId(languageId);
+            tokenToDebugger.put(token, newDebugger);
+            return newDebugger;
+        }
+        return debugger;
+    }
+
 }

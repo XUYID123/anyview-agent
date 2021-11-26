@@ -22,14 +22,6 @@ public interface KnowledgePointDao extends BaseDao<Long, KnowledgePoint>{
      * sectionId: 知识点所属的节id
      * chapterId: 知识点所属的节id
      * questionId: 用到该知识点的题库id
-     * definition:
-     * anotherName:
-     * requiredOfMastery:
-     * degreeOfDifficulty:
-     * remark:
-     * courseNam:
-     * chapterName:
-     * sectionName:
      * sortPropertyName: 用于排序的列名
      * sortRule: 排序规则
      * @return 需要的知识点list
@@ -78,4 +70,11 @@ public interface KnowledgePointDao extends BaseDao<Long, KnowledgePoint>{
      * @return :
      */
     List<KnowledgePoint> findByPracticeQuestionId(Long practiceQuestionId);
+
+    /**
+     * 根据知识点结合id来获取该知识点结合下多
+     * @param systemCourseId
+     * @return
+     */
+    List<KnowledgePoint> findBySystemCourseId(Long systemCourseId);
 }

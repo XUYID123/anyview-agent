@@ -1,16 +1,14 @@
 package com.anyview.exam.controller;
 
 import com.anyview.constants.EnumConstants;
+import com.anyview.dto.ClassSelectDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.ClassEntity;
 import com.anyview.exam.service.ClassService;
 import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Calendar;
 import java.util.List;
@@ -28,7 +26,7 @@ public class ClassController {
     private ClassService classService;
 
     /**
-     * 获取可选学校列表
+     * 获取可选班级列表
      * @return
      */
     @GetMapping("/list")
@@ -45,6 +43,11 @@ public class ClassController {
                 .sorted((classEntity1,classEntity2)-> classEntity2.getYear()-classEntity1.getYear())
                 .collect(Collectors.toList());
         return ResultDto.buildSuccessData(classEntityList);
+    }
+
+    @GetMapping("/get/select/{courseId}")
+    public ResultDto<List<ClassSelectDto>> getClassSelect(@PathVariable("courseId") Long courseId){
+        return ResultDto.buildSuccessData(classService.getSelect(courseId));
     }
 
 }

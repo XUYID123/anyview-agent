@@ -534,6 +534,12 @@ public class DebugController {
         return getTokenToDebuggerMapByLanguageId(languageId).get(token);
     }
 
+    /**
+     * 当对应语言中没有对应token的Debugger资源则进行初始化，否则返回对应值
+     * @param languageId
+     * @param token
+     * @return
+     */
     private Debugger getOrSetDebuggerOfLanguageIfTokenAbsent(Integer languageId, String token) {
         Map<String, Debugger> tokenToDebugger = LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER.get(languageId);
 

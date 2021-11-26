@@ -7,7 +7,7 @@
 
     <resultMap id="practiceMap" type="com.anyview.entity.Practice">
         <id property="id" column="id" jdbcType="BIGINT"/>
-        <result property="courseArrangeId" column="course_arrange_id" jdbcType="BIGINT"/>
+        <result property="courseId" column="course_id" jdbcType="BIGINT"/>
         <result property="name" column="name" jdbcType="VARCHAR"/>
         <result property="submitNumber" column="submit_number" jdbcType="INTEGER"/>
         <result property="questionNumber" column="question_number" jdbcType="INTEGER"/>
@@ -57,7 +57,7 @@
 
     <sql id="basic_column">
         p.`id`,
-        p.`course_arrange_id`,
+        p.`course_id`,
         p.`name`,
         p.`submit_number`,
         p.`question_number`,
@@ -76,7 +76,7 @@
 
     <sql id="basic_value">
         #{id},
-        #{courseArrangeId},
+        #{courseId},
         #{name},
         #{submitNumber},
         #{questionNumber},
@@ -95,7 +95,7 @@
 
     <sql id="insert_basic_column">
         `id`,
-        `course_arrange_id`,
+        `course_id`,
         `name`,
         `question_number`,
         `duration`,
@@ -109,7 +109,7 @@
 
     <sql id="insert_basic_value">
         #{id},
-        #{courseArrangeId},
+        #{courseId},
         #{name},
         #{questionNumber},
         #{duration},
@@ -185,8 +185,8 @@
         <if test="createPersonId != null">
             AND p.`CreatePersonId` = #{createPersonId}
         </if>
-        <if test="courseArrangeId != null">
-            AND p.`course_arrange_id` = #{courseArrangeId}
+        <if test="courseId != null">
+            AND p.`course_id` = #{courseId}
         </if>
         <if test="status != null">
             AND p.`status` = #{status}
@@ -197,9 +197,9 @@
         SELECT <include refid="basic_column"/>
                 , cot.`courseName` AS CourseName, clt.`CID`, clt.`Cname`
         FROM `practice` p
-        INNER JOIN `course_arrange` ca ON p.`course_arrange_id` = ca.`ID`
-        INNER JOIN `coursetable` cot ON ca.`CourseID` = cot.`CourseID`
-        INNER JOIN `classtable` clt ON ca.`CID` = clt.`CID`
+        INNER JOIN `coursetable` cot ON p.`course_id` = cot.`CourseID`
+        INNER JOIN `practice_classtable` pc ON p.`id` = pc.`practice_id`
+        INNER JOIN `classtable` clt ON pc.`class_id` = clt.`CID`
         <if test="schoolId != null">
             INNER JOIN collegetable ON cot.`CeID` = collegetable.`CeID`
             WHERE  collegetable.UnID = #{schoolId} AND
@@ -239,8 +239,8 @@
     <update id="update">
         UPDATE `practice` p
         SET
-        <if test="courseArrangeId != null">
-            p.`course_arrange_id` = #{courseArrangeId},
+        <if test="courseId != null">
+            p.`course_id` = #{courseId},
         </if>
         <if test="name != null">
             p.`name` = #{name},
@@ -250,6 +250,9 @@
         </if>
         <if test="duration != null">
             p.`duration` = #{duration},
+        </if>
+        <if test="status != null">
+            p.`status` = #{status},
         </if>
         <if test="finishTime != null">
             p.`finish_time` = #{finishTime},

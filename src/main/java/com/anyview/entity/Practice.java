@@ -21,8 +21,8 @@ public class Practice extends MultiRoleControllable {
 
     private Long id;
 
-    /** 课程编排id */
-    private Long courseArrangeId;
+    /** 课程id */
+    private Long courseId;
 
     /** 练习名称 */
     private String name;

@@ -110,6 +110,20 @@ public class UserController {
     }
 
     /**
+     * 用户修改密码，发送邮箱验证码给用户
+     * @return 成功结果
+     * @throws MessagingException 邮箱服务异常
+     */
+    @GetMapping("sendForForgetAuthPwd")
+    public ResultDto<?> sendForForgetAuthPwd() throws MessagingException {
+        // 从数据库中获取当前请求的用户对象
+        User currentUser = ApplicationHelper.getCurrentUserEntity();
+        ApplicationHelper.sendForForgetAuthPwd(currentUser.getEmail());
+        return ResultDto.buildSuccessMessage("验证码将在一分钟内发送到你所注册的邮箱，请到你所注册的邮箱查收验证码！");
+    }
+
+
+    /**
      * 判断该邮箱是否已经被注册
      * @param email
      * @return

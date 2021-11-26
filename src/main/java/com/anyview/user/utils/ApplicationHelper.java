@@ -20,6 +20,7 @@ import java.util.*;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadLocalRandom;
 
+import static com.anyview.user.global.constant.UserConstants.FORGET_PWD_CHECK_CODE;
 import static com.anyview.user.global.constant.UserConstants.UPDATE_PWD_CHECK_CODE;
 
 /**
@@ -359,6 +360,33 @@ public abstract class ApplicationHelper {
 					BeanProvider.javaMailSender.send(mimeMessageHelper.getMimeMessage());
 					// 将验证码存入redis，键为 邮箱 + UPDATE_PWD_CHECK_CODE
 					RedisStrongUtil.set(email + UPDATE_PWD_CHECK_CODE,authCode,300L);
+				}
+			});
+		}
+	}
+
+	/**
+	 * 向修改的用户发送邮箱验证码发送邮箱验证码
+	 * @param email 邮箱
+	 * @throws MessagingException 邮箱服务异常
+	 */
+	public static void sendForForgetAuthPwd(String email) throws MessagingException {
+		MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(BeanProvider.javaMailSender.createMimeMessage());
+		mimeMessageHelper.setFrom(Objects.requireNonNull(BeanProvider.javaMailSender.getUsername()));
+
+		if (isEmail(email)){
+			SCHEDULED_THREAD_POOL.execute(new Runnable() {
+				@SneakyThrows
+				@Override
+				public void run() {
+					mimeMessageHelper.setTo(email);
+					mimeMessageHelper.setSubject("Anyview System");
+					// 这里直接使用随机密码生成器生成随机的六位数数字验证码
+					String authCode = new RandomPasswordBuilder(6).randomNumber(6).sb.toString();
+					mimeMessageHelper.setText("验证码："+authCode+" ，用于忘记密码，5分钟内有效，请勿泄露验证码！");
+					BeanProvider.javaMailSender.send(mimeMessageHelper.getMimeMessage());
+					// 将验证码存入redis，键为 邮箱 + UPDATE_PWD_CHECK_CODE
+					RedisStrongUtil.set(email + FORGET_PWD_CHECK_CODE,authCode,300L);
 				}
 			});
 		}

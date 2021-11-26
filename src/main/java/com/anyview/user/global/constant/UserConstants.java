@@ -12,4 +12,10 @@ public class UserConstants {
      */
     public static final String UPDATE_PWD_CHECK_CODE = "UPDATE_PWD_CHECK_CODE";
 
+    /**
+     * 用户忘记密码邮箱验证码redis键后缀
+     * redis键形式为 email + 后缀
+     */
+    public static final String FORGET_PWD_CHECK_CODE = "FORGET_PWD_CHECK_CODE";
+
 }

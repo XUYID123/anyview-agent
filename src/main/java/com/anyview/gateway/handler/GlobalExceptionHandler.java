@@ -1,6 +1,7 @@
 package com.anyview.gateway.handler;
 
 
+import com.alibaba.csp.sentinel.slots.block.flow.param.ParamFlowException;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.gateway.exception.InvalidException;
@@ -53,7 +54,10 @@ public class GlobalExceptionHandler extends DefaultErrorWebExceptionHandler {
         } else if (error instanceof ValidatorException) {
             code = ResultCodeEnum.NOT_TOKEN_REQUEST.getCode();
             exceptionMessage = error.getMessage();
-        } else {
+        } else if (error instanceof ParamFlowException){
+            code=ResultCodeEnum.TOO_MANY_REQUEST.getCode();
+            exceptionMessage = ResultCodeEnum.TOO_MANY_REQUEST.getMessage();
+        }else {
             exceptionMessage = error.getMessage();
         }
 

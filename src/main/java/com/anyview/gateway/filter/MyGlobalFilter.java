@@ -54,7 +54,7 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
 
         //比如“/user-service/user/login”可以拆分成elements的value依次为：“/”、“user-service”、“/”、“user”、“/”、“login”
         List<PathContainer.Element> elements = request.getPath().elements();
-        //比如大于等于3（去除服务名）才是有效路径
+        //比如大于等于4（去除服务名）才是有效路径
         if (elements.size() >= NumberConstant.INT_FOUR) {
             //如果是websocket请求暂时直接放行
             if (StringConstant.STRING_WEBSOCKET.equals(elements.get(NumberConstant.INT_THREE).value())) {

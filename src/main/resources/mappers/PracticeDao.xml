@@ -223,6 +223,7 @@
                 OR (cot.`CourseName` LIKE CONCAT('%', #{selectName}, '%'))
                 OR (clt.`Cname` LIKE CONCAT('%', #{selectName}, '%')))
         </if>
+        GROUP BY p.`id`
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
 

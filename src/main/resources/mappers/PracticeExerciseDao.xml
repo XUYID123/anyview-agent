@@ -127,6 +127,8 @@
     <select id="findByPage" resultMap="practiceMap">
         SELECT <include refid="practice_basic_column"/>
         FROM `practice` p
+        LEFT JOIN `course_arrange` ca
+        ON p.`course_id` = ca.`CourseID`
         LEFT JOIN `practice_classtable` pc
         ON p.`id` = pc.`practice_id`
         LEFT JOIN `class_studenttable` cs
@@ -135,6 +137,9 @@
         AND p.`Enabled` = 1
         <if test="courseId != null">
             AND  p.`course_id` = #{courseId}
+        </if>
+        <if test="term != null">
+            AND  ca.`term` = #{term}
         </if>
         GROUP BY p.`id`
         ORDER BY <include refid="stu_order_column"/> <include refid="order_rule"/>

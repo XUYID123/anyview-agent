@@ -4,10 +4,12 @@ import com.anyview.dao.ManagerDao;
 import com.anyview.entity.Manager;
 import com.anyview.exam.service.ManagerService;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
+import java.util.List;
 
 /**
  * @author CZM
@@ -23,5 +25,10 @@ public class ManagerServiceImpl extends BaseServiceImpl<Long, Manager> implement
     @PostConstruct
     protected void setBaseDao() {
         this.baseDao = managerDao;
+    }
+
+    @Override
+    public List<Long> findByClassId(Long classId) {
+        return managerDao.findByClassId(classId, AnyviewSystemUtil.getThisTerm());
     }
 }

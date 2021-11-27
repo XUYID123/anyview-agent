@@ -1,6 +1,7 @@
 package com.anyview.exam.handler;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.*;
 import com.anyview.entity.ExamPlan;
@@ -16,7 +17,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author junfu
@@ -47,6 +50,12 @@ public class ExamWebSocketMessageHandler {
 
     @Autowired
     private WebsocketController websocketController;
+
+    @Autowired
+    private TeacherService teacherService;
+
+    @Autowired
+    private ManagerService managerService;
 
     @ExamType(type = 117)
     public void heartBeat(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer){
@@ -159,7 +168,8 @@ public class ExamWebSocketMessageHandler {
     @ExamType(type = 300)
     public void studentStatus(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer){
         ExamRedisMsg<StudentStatus> examRedisMsg = new ExamRedisMsg<>();
-        List<ExamPlan> currentExamPlans = new ArrayList<>();
+        Set<Long> teacherIds = new HashSet<>();
+        Set<Long> adminIds = new HashSet<>();
         StudentStatus studentStatus = new StudentStatus();
 
         studentStatus.setUserId(websocketServer.getUserId());
@@ -175,22 +185,29 @@ public class ExamWebSocketMessageHandler {
             studentService.updateLoginStatus(websocketServer.getUserId(), 0);
         }
 
-        //解决存在多班级情况
+        //
         studentService.findClassBySid(websocketServer.getUserId()).forEach(classId -> {
-            ExamPlan examPlan = redisService.getExamPlan(classId);
-            if (examPlan != null) {
-                currentExamPlans.add(examPlan);
-            }
+            teacherIds.addAll(teacherService.findByClassId(classId));
+            adminIds.addAll(managerService.findByClassId(classId));
         });
 
-        if (currentExamPlans.size()==0){
-            return ;
+        if (teacherIds.size() != 0){
+            // 向教师发信息
+            teacherIds.forEach(e -> {
+                examRedisMsg.setUserId(e);
+                examRedisMsg.setRoleId(EnumConstants.authorityEnum.teacher.getValue());
+                websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+            });
         }
-        currentExamPlans.forEach(e -> {
-            examRedisMsg.setUserId(e.getCreatePersonId());
-            examRedisMsg.setRoleId(e.getCreatePersonRoleId());
-            websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
-        });
+        if(adminIds.size() != 0){
+            // 向管理员发送消息
+            adminIds.forEach(e -> {
+                examRedisMsg.setUserId(e);
+                examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());
+                websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+            });
+        }
+
     }
 
 }

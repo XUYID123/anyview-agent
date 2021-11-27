@@ -191,21 +191,23 @@ public class ExamWebSocketMessageHandler {
             adminIds.addAll(managerService.findByClassId(classId));
         });
 
-        if (teacherIds.size()==0){
-            return ;
+        if (teacherIds.size() != 0){
+            // 向教师发信息
+            teacherIds.forEach(e -> {
+                examRedisMsg.setUserId(e);
+                examRedisMsg.setRoleId(EnumConstants.authorityEnum.teacher.getValue());
+                websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+            });
         }
-        // 向教师发信息
-        teacherIds.forEach(e -> {
-            examRedisMsg.setUserId(e);
-            examRedisMsg.setRoleId(EnumConstants.authorityEnum.teacher.getValue());
-            websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
-        });
-        // 向管理员发送消息
-        adminIds.forEach(e -> {
-            examRedisMsg.setUserId(e);
-            examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());
-            websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
-        });
+        if(adminIds.size() != 0){
+            // 向管理员发送消息
+            adminIds.forEach(e -> {
+                examRedisMsg.setUserId(e);
+                examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());
+                websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+            });
+        }
+
     }
 
 }

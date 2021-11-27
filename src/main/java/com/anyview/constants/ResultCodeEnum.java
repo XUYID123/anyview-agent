@@ -8,20 +8,20 @@ package com.anyview.constants;
 public enum ResultCodeEnum {
 
     CUSTOM_SIMPLE_ERROR_MESSAGE(1, "自定义错误消息(不需要用户确定,过几秒后消失)"),
-	CUSTOM_IMPORTANT_ERROR_MESSAGE(2, "重要的自定义错误消息(需要用户确定,直到用户确定才消失)"),
-	SUCCESS(200,"响应成功"),
-    ERROR(500,"系统错误"),
-    NOT_PERMISSION(405,"当前用户无访问权限"),
-    NOT_FOUND(404,"对应路径找不到"),
-    IDENTITY_INVALID(403,"当前用户状态失效"),
+    CUSTOM_IMPORTANT_ERROR_MESSAGE(2, "重要的自定义错误消息(需要用户确定,直到用户确定才消失)"),
+    SUCCESS(200, "响应成功"),
+    ERROR(500, "系统错误"),
+    NOT_PERMISSION(405, "当前用户无访问权限"),
+    NOT_FOUND(404, "对应路径找不到"),
+    IDENTITY_INVALID(403, "当前用户状态失效"),
     BAG_REQUEST(400, "错误请求"),
-    SchemeRes(31,"作业表响应"),
-    QuestionRes(41,"题目内容响应"),
+    SchemeRes(31, "作业表响应"),
+    QuestionRes(41, "题目内容响应"),
     UpdateAccumTimeRes(70, "更新学生做题时间"),
-    NOT_TOKEN_REQUEST(401,"非法请求头！，缺少token"),
-    INVALID_WEBSOCKET_CONNECTION(406,"非法websocket连接，缺少token或token无效"),
-    XDB_DEBUG_DATA_OUTDATED(408,"DEBUG相关数据过期被清理");
-
+    NOT_TOKEN_REQUEST(401, "非法请求头！，缺少token"),
+    INVALID_WEBSOCKET_CONNECTION(406, "非法websocket连接，缺少token或token无效"),
+    XDB_DEBUG_DATA_OUTDATED(408, "DEBUG相关数据过期被清理"),
+    TOO_MANY_REQUEST(429,"请求频繁");
 
     private Integer code;
     private String message;

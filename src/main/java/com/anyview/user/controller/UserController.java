@@ -1,19 +1,14 @@
 package com.anyview.user.controller;
 
-import com.alibaba.fastjson.JSONObject;
-import com.anyview.dao.SystemModuleDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
 import com.anyview.entity.Manager;
 import com.anyview.entity.Student;
-import com.anyview.entity.SystemModule;
 import com.anyview.user.service.*;
 import com.anyview.user.utils.AnyviewSecurityUtil;
 import com.anyview.user.utils.ApplicationHelper;
 import com.anyview.user.utils.RedisStrongUtil;
-import com.anyview.user.utils.RedisUtil;
 import com.anyview.utils.AnyviewSystemUtil;
-import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,9 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletRequest;
-import java.util.*;
-import java.util.concurrent.TimeUnit;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.Objects;
 
+import static com.anyview.constants.UserEnum.StateEnum.NORMAL;
 import static com.anyview.user.global.constant.UserConstants.UPDATE_PWD_CHECK_CODE;
 
 /**
@@ -34,9 +31,6 @@ import static com.anyview.user.global.constant.UserConstants.UPDATE_PWD_CHECK_CO
  */
 @RestController
 public class UserController {
-
-    @Autowired
-    private SystemModuleDao systemModuleDao;
 
     @Autowired
     private UserService userService;
@@ -56,25 +50,6 @@ public class UserController {
     @Autowired
     private SchoolService schoolService;
 
-    /**
-     * 在请求头中 , 通过这个属性 , 可以获取到请求到网关的用户的ip地址
-     */
-    private static final String X_FORWARDED_FOR = "x-forwarded-for";
-
-    /**
-     * ip unknown标识
-     */
-    private static final String UNKNOWN = "unknown";
-
-    /**
-     * 英文逗号
-     */
-    private static final String SEPARATOR = ",";
-
-    /**
-     * 数据库中ip最大长度
-     */
-    private static final int MAX_LEN_IP = 20;
 
     /**
      * 获取邮箱
@@ -140,7 +115,7 @@ public class UserController {
         Manager superManager=managerService.find("username","admin");
         //解密
         password = AnyviewSecurityUtil.decrypt(password);
-        Student student = new Student(name, email, null, email, sex, "正常",schoolService.find("name","游客大学").getId());
+        Student student = new Student(name, email, null, email, sex, NORMAL.getValue(),schoolService.find("name","游客大学").getId());
         student.setCreatedDate(new Date());
         student.setUpdatedDate(new Date());
         student.setIdOfCreatedBy(superManager.getId());
@@ -180,32 +155,7 @@ public class UserController {
             // 先把密码解密
             password = AnyviewSecurityUtil.decrypt(password);
         }
-
-        Map<String, Object> params = new HashMap<>();
-        params.put("roleId", roleId);
-        params.put("schoolId", schoolId);
-        params.put("username", username);
-
-        // 判断roleId , 确定要去哪张表查 , 获取User对象
-        User user = ApplicationHelper.findByRoleIdAndParams(roleId, params);
-
-        // 密码校验成功 , 进入if块进行下一步
-        if (user != null && user.compareInputPassword(password)) {
-
-            // 设置用户的登录信息(最后一次登录的时间/ip地址等)
-            user.setLastLoginDate(new Date());
-            // 设置用户登陆ip
-            user.setLastLoginIp(getIpAddress(request));
-            // 超级管理员就没有必要整redis的了
-            if (!user.isSuperManager()) {
-                // 更新用户的在线状态(数据库和redis)
-                updateLoginStatus(user);
-            }
-
-            // 构造返回数据
-            return buildLoginSuccessDataByUser(user);
-        }
-        return ResultDto.buildSimpleErrorMessage("用户名或密码错误");
+        return userService.login(roleId,schoolId,username,password,request);
     }
 
     /**
@@ -239,152 +189,5 @@ public class UserController {
     public ResultDto<?> getThisTerm() {
         return ResultDto.buildSuccessData(AnyviewSystemUtil.getThisTerm());
     }
-
-    /**
-     * 根据User对象构造响应数据
-     *
-     * @param user
-     * @return
-     */
-    private ResultDto<?> buildLoginSuccessDataByUser(User user) {
-        // 开始构造数据
-        Map<String, Object> data = new HashMap<>();
-
-        String token = JwtUtil.buildTokenByUser(user);
-
-
-        // 侧边栏数据
-        data.put("sidebarList", getSidebarListByUser(user));
-
-        // token令牌
-
-        data.put("token", token);
-
-        // 姓名
-        data.put("name", user.getName());
-
-        // 学生登录成功之后(即学生端)需要的数据
-        if (user.isStudent()) {
-            data.put("student", user);
-        }
-
-        data.put("user", user);
-
-        data.put("term", AnyviewSystemUtil.getThisTerm());
-
-        // 构建
-        return ResultDto.buildSuccessData(data);
-    }
-
-    /**
-     * 获取侧边栏数据
-     *
-     * @param user
-     * @return
-     */
-    private List<JSONObject> getSidebarListByUser(User user) {
-        List<JSONObject> jsonList = new ArrayList<>();
-        List<SystemModule> moduleList = systemModuleDao.findByRoleId(user.getRoleId());
-        moduleList.forEach(module -> {
-            JSONObject json = new JSONObject();
-            json.put("title", module.getName());
-            json.put("index", module.getIndex());
-            jsonList.add(json);
-        });
-        return jsonList;
-    }
-
-    /**
-     * 更新用户的在线状态(数据库和redis)
-     *
-     * @param user
-     */
-    private static void updateLoginStatus(User user) {
-        // 设置用户为在线状态(同时更新数据库和redis)
-        setOnline(user);
-
-        // 指定时间后执行
-        ApplicationHelper.SCHEDULED_THREAD_POOL.schedule(() -> {
-
-            // 如果直到token过期时, 用户没有再次进行登录(从redis中获取的Date没有发生变化), 那么就设置为下线
-            if (Objects.equals(RedisUtil.getLastLoginTimeInRedis(user), user.getLastLoginTime())) {
-
-                // 设置为null , 防止数据库修改
-                user.setLastLoginIp(null);
-                user.setLastLoginDate(null);
-
-                // 设置用户为下线状态(同时更新数据库和redis)
-                setOffline(user);
-            }
-
-        }, JwtUtil.EXPIRED_TIME, TimeUnit.MILLISECONDS);
-    }
-
-    /**
-     * 设置为在线(同时更新数据库和redis)
-     *
-     * @param user
-     */
-    private static void setOnline(User user) {
-        setLoginStatus(user, true);
-    }
-
-    /**
-     * 设置为下线(同时更新数据库和redis)
-     *
-     * @param user
-     */
-    private static void setOffline(User user) {
-        setLoginStatus(user, false);
-    }
-
-    /**
-     * 设置这个用户的在线状态(同时更新数据库和redis)
-     *
-     * @param user
-     * @param isSetOnline 是否在线
-     * @return
-     */
-    private static void setLoginStatus(
-            User user,
-            boolean isSetOnline
-    ) {
-        // 1. 在redis中更新用户的状态
-        RedisUtil.setLoginStatus(user, isSetOnline);
-
-        // 2. 如果是学生 , 还需要更新在数据库中的登录状态
-        if (user instanceof Student) {
-            ((Student) user).setLoginStatus(isSetOnline ? 1 : 0);
-            ApplicationHelper.update(user);
-        }
-    }
-
-    /**
-     * 获取请求ip
-     * @author oujiajun
-     * @param request http请求
-     * @return ip字符串
-     */
-    private static String getIpAddress(HttpServletRequest request){
-        String ipAddress = "";
-        try {
-            ipAddress = request.getHeader(X_FORWARDED_FOR);
-            // 堡垒机存在多层代理，所以只要第一节ip即可（真实ip），XFF获得的字段以逗号分隔
-            if (ipAddress != null && ipAddress.length() > 15 && ipAddress.contains(SEPARATOR)) {
-                if (ipAddress.indexOf(SEPARATOR) > 0) {
-                    ipAddress = ipAddress.substring(0, ipAddress.indexOf(SEPARATOR));
-                }
-            }
-            // 简单处理获取ip过长的问题
-            if (ipAddress != null && ipAddress.length() > MAX_LEN_IP) {
-                ipAddress = ipAddress.substring(0, MAX_LEN_IP);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            ipAddress = "";
-        }
-        return ipAddress;
-    }
-
 
 }

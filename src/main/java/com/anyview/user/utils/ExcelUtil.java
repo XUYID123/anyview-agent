@@ -10,6 +10,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.InputStream;
 import java.util.*;
 
+import static com.anyview.constants.UserEnum.StateEnum.DISABLE;
+import static com.anyview.constants.UserEnum.StateEnum.NORMAL;
+
 /**
  * user模块的excel工具类
  * @author pyc
@@ -235,8 +238,10 @@ public abstract class ExcelUtil {
 						break;
 					case 7:
 						// 状态列只能选择"正常"或"休学"
-						if ("正常".equals(value) || "休学".equals(value)) {
-							stu.setState(value);
+						if ( NORMAL.getStateString().equals(value) ) {
+							stu.setState(NORMAL.getValue());
+						} else if( DISABLE.getStateString().equals(value) ){
+							stu.setState(DISABLE.getValue());
 						} else {
 							throw new Exception("状态列有错！");
 						}

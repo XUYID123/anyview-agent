@@ -10,6 +10,7 @@ import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionAndKnowledgePoint;
 import com.anyview.entity.QuestionBank;
+import com.anyview.scheme.model.QuestionListDto;
 import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.QuestionAndKnowledgePointService;
 import com.anyview.scheme.service.QuestionBankService;
@@ -18,6 +19,7 @@ import com.anyview.scheme.service.excel.question.GenerateQuestionsExcel;
 import com.anyview.scheme.service.excel.questionBank.ExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessorUtil;
 import com.anyview.scheme.util.PublicUtil;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.ZipFileUtil;
 import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -26,6 +28,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
+import org.dozer.DozerBeanMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +37,7 @@ import javax.annotation.PostConstruct;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author pyc
@@ -337,9 +341,16 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		return new AnyviewPageInfo<>(questionDao.findByVIDAndPname(params));
 	}
 
+    @Override
+    public List<QuestionListDto> listByKnowledgePoint(Long knowledgePointId) {
+        UserInfo user = SchemeApplicationHelper.getCurrentUserInfo();
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        List<Question> questions = questionDao.listByKnowledgePointId(user, knowledgePointId);
+        return questions.stream().map(x->mapper.map(x,QuestionListDto.class)).collect(Collectors.toList());
+    }
 
 
-	/**
+    /**
 	 * 修改题目与学校的关系 （先删除再增加）
 	 * @param question 题目对象
 	 * @param schoolIds 部分公开学校id

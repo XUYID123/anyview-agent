@@ -4,6 +4,7 @@ import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
+import com.anyview.scheme.model.QuestionListDto;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
 import org.springframework.web.multipart.MultipartFile;
@@ -80,4 +81,11 @@ public interface QuestionService extends BaseService<Long, Question> {
 
 
 	PageInfo<Question> findByVIDAndPname(Integer pageNumber,Integer pageSize,Map<String, Object> params);
+
+    /**
+     * 根据知识点id来获取该知识点所含有的题目
+     * @param knowledgePointId 知识点id
+     * @return ：与该知识点有关的题目
+     */
+	List<QuestionListDto> listByKnowledgePoint(Long knowledgePointId);
 }

@@ -105,7 +105,7 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 				analysisForKnowledgePoint.read(excelReader);
 				//处理知识点关系数据，并存储到数据库
                 KnowledgePointRelationSheetAnalysis analysisForRelation = new KnowledgePointRelationSheetAnalysis(
-                        analysisForKnowledgePoint.getData(),systemCourse.getId(),knowledgePointRelationDao);
+                        analysisForKnowledgePoint.getData(),systemCourse.getId(),knowledgePointDao, knowledgePointRelationDao);
                 analysisForRelation.read(excelReader);
 				Set<KnowledgePoint> wantedDeleteKnowledgePoints = getWantedDeleteKnowledgePoint(analysisForChapter, analysisForSection, analysisForKnowledgePoint);
 				//把将要删除的知识点返回前端

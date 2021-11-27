@@ -2,6 +2,7 @@ package com.anyview.scheme.service.excel.knowledgepoint;
 
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.exception.ExcelAnalysisException;
+import com.anyview.dao.KnowledgePointDao;
 import com.anyview.dao.KnowledgePointRelationDao;
 import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.KnowledgePointRelation;
@@ -24,16 +25,19 @@ public class KnowledgePointRelationSheetAnalysis extends AbstractExcelAnalysisFo
     private Map<String, Long> knowledgeNumberToId = new HashMap<>();
     private StringBuilder numberExistMessage = new StringBuilder();
     private KnowledgePointRelationDao knowledgePointRelationDao;
+    private KnowledgePointDao knowledgePointDao;
     private Long systemCourseId;
     private String split = "、";
 
     public KnowledgePointRelationSheetAnalysis(List<KnowledgePoint> knowledgePoints,
                                                Long systemCourseId,
+                                               KnowledgePointDao knowledgePointDao,
                                                KnowledgePointRelationDao knowledgePointRelationDao) {
         super("kp_relation", 2, KnowledgePointRelationReceiver.class);
         relationAnalysisUtil = new KnowledgePointRelationAnalysisUtil();
         knowledgePoints.forEach(x-> this.knowledgeNumberToId.put(x.getNumber(),x.getId()));
         this.knowledgePointRelationDao = knowledgePointRelationDao;
+        this.knowledgePointDao = knowledgePointDao;
         this.systemCourseId = systemCourseId;
     }
 
@@ -52,7 +56,13 @@ public class KnowledgePointRelationSheetAnalysis extends AbstractExcelAnalysisFo
         //添加处理的数据
         Long id = knowledgeNumberToId.get(relationReceiver.getNumber());
         List<String> beforeLearnNumbers = Arrays.asList(relationReceiver.getBeforeLearnNumbers().split(split));
-        List<Long> beforeLearnIds =  beforeLearnNumbers.stream().map(x -> knowledgeNumberToId.get(x)).collect(Collectors.toList());
+        List<Long> beforeLearnIds =  beforeLearnNumbers.stream().map(x ->  {
+            Long knowledgeId = knowledgeNumberToId.get(x);
+            if (knowledgeId == null) {
+                knowledgeId = knowledgePointDao.findIdByNumber(x);
+            }
+            return knowledgeId;
+        }).collect(Collectors.toList());
         for (Long beforeLearnId : beforeLearnIds) {
             data.add(new KnowledgePointRelation(id, beforeLearnId));
         }
@@ -91,7 +101,8 @@ public class KnowledgePointRelationSheetAnalysis extends AbstractExcelAnalysisFo
         }
         List<String> noExistBeforeLearnNumber = new LinkedList<>();
         for (String number : relationReceiver.getBeforeLearnNumbers().split(split)) {
-            if (!knowledgeNumberToId.containsKey(number)) {
+            Map<String, Object> params = Collections.singletonMap("number", number);
+            if (!knowledgeNumberToId.containsKey(number) && knowledgePointDao.findByParams(params).size() == 0) {
                 noExistBeforeLearnNumber.add(number);
             }
         }

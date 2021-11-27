@@ -158,7 +158,14 @@ public class PracticeController {
     }
 
 
-
+    /**
+     * 手动结束练习
+     * @param practiceId 练习id
+     */
+    @PutMapping("/stop/{practiceId}")
+    public ResultDto<?> stopPractice(@PathVariable("practiceId") Long practiceId){
+        return practiceService.finishPractice(practiceId) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    }
 
 
 }

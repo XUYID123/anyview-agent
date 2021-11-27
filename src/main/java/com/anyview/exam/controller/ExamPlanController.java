@@ -184,7 +184,7 @@ public class ExamPlanController {
                     examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.prepareExam.getType(), content);
                     break;
                 case start:
-                    startTimeStamp = new Date().getTime();
+                    startTimeStamp = System.currentTimeMillis();
                     if(examPlanService.isConficted(examPlan.getEpId(),startTimeStamp,
                             startTimeStamp+examPlan.getDuration()*60*1000,
                             classIds)){
@@ -274,7 +274,7 @@ public class ExamPlanController {
 
     /**
      * 查看测验状态
-     *
+     * TODO: 改为后端ws推送
      * @param epId
      * @return
      */
@@ -398,8 +398,9 @@ public class ExamPlanController {
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
         //判断当前测验状态是否可交卷
         ExamPlan examPlan = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId());
-        if(examPlan.isNoStartStatus() || examPlan.isPrepareStatus())
+        if(examPlan.isNoStartStatus() || examPlan.isPrepareStatus()) {
             return ResultDto.buildSimpleErrorMessage("当前测验未开始，不可以交卷");
+        }
         Long userId=ExamApplicationHelper.getCurrentUserInfo().getId();
         //保存成绩表
         if(scoreTableService.insert(new ScoreTable(userId, examReInfo.getVId(), examReInfo.getClassId())) > 0) {

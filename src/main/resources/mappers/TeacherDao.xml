@@ -267,4 +267,14 @@
 		AND college.UnID = #{schoolId}
 	</select>
 
+	<!-- List<Long> findByClassId(Long classId, String term); -->
+	<select id="findByClassId" resultType="java.lang.Long">
+		SELECT ca.`TID`
+		FROM `course_arrange` ca
+		WHERE ca.`Enabled` = 1
+		  AND ca.`CID` = #{classId}
+		  AND ca.`term` = #{term}
+		GROUP BY ca.`TID`
+	</select>
+
 </mapper>

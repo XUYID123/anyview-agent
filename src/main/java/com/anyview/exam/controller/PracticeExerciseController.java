@@ -7,6 +7,7 @@ import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
@@ -35,6 +36,7 @@ public class PracticeExerciseController {
      */
     @GetMapping("/list")
     public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(required = false) Integer courseArrangeId,
+                                                     @RequestParam(value = "term", required = false) String term,
                                                      String sortPropertyName, String sortRule){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Map<String, Object> map = new HashMap<>(4);
@@ -43,6 +45,11 @@ public class PracticeExerciseController {
         map.put("sortRule", sortRule);
         map.put("courseArrangeId", courseArrangeId);
         map.put("studentId", user.getId());
+        if(term == null){
+            map.put("term", AnyviewSystemUtil.getThisTerm());
+        } else {
+            map.put("term", term);
+        }
         pageable.setParams(map);
         return ResultDto.buildSuccessData(new AnyviewPageInfo<>(practiceExerciseService.findByPage(pageable).getList()));
     }

@@ -38,8 +38,8 @@ public class PracticeController {
      * @return 分页查询的练习列表
      */
     @GetMapping("/list")
-    public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(required = false) String selectName,
-                                                     @RequestParam(required = false, defaultValue = "false") Boolean showThisTerm,
+    public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(value = "selectName", required = false) String selectName,
+                                                     @RequestParam(value = "showThisTerm", required = false, defaultValue = "false") Boolean showThisTerm,
                                                      String sortPropertyName, String sortRule){
         // 参数map
         Map<String, Object> map = new HashMap<>(6);

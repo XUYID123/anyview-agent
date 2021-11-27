@@ -9,6 +9,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.Practice;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,12 +39,17 @@ public class PracticeController {
      */
     @GetMapping("/list")
     public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(required = false) String selectName,
+                                                     @RequestParam(required = false, defaultValue = "false") Boolean showThisTerm,
                                                      String sortPropertyName, String sortRule){
         // 参数map
         Map<String, Object> map = new HashMap<>(6);
         map.put("sortPropertyName", sortPropertyName);
         map.put("sortRule", sortRule);
         map.put("selectName", selectName);
+        // 查看当前学期
+        if(showThisTerm){
+            map.put("term", AnyviewSystemUtil.getThisTerm());
+        }
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
 
         //教师只能看自己的，管理员能看本校的

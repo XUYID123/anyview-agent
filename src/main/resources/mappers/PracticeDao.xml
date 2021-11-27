@@ -198,6 +198,7 @@
                 , cot.`courseName` AS CourseName, clt.`CID`, clt.`Cname`
         FROM `practice` p
         INNER JOIN `coursetable` cot ON p.`course_id` = cot.`CourseID`
+        INNER JOIN `course_arrange` ca ON p.`course_id` = ca.`CourseID`
         INNER JOIN `practice_classtable` pc ON p.`id` = pc.`practice_id`
         INNER JOIN `classtable` clt ON pc.`class_id` = clt.`CID`
         <if test="schoolId != null">
@@ -210,6 +211,9 @@
         p.`Enabled` = 1
         <if test="createPersonRoleId != null">
             AND p.`CreatePersonRoleId` = #{createPersonRoleId}
+        </if>
+        <if test="term != null">
+            AND ca.`term` = #{term}
         </if>
         <if test="createPersonId != null">
             AND p.`CreatePersonId` = #{createPersonId}

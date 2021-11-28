@@ -105,7 +105,7 @@ public class PersonalController {
 			return checkResult;
 		}
 		// 重置密码
-		ApplicationHelper.resetPassword(Objects.requireNonNull(user).getId(),user.getRoleId());
+		ApplicationHelper.resetPassword(Objects.requireNonNull(user).getId(),user.getRoleId(),false);
 		return ResultDto.buildSuccessData("重置密码成功!");
 	}
 

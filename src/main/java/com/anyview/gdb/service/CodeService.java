@@ -1,7 +1,9 @@
 package com.anyview.gdb.service;
 
-import com.anyview.gdb.dto.*;
-import com.anyview.gdb.dto.dataProcessing.Data;
+//import com.anyview.gdb.dto.*;
+import com.anyview.debugger.core.dto.*;
+import com.anyview.debugger.core.dto.dataProcessing.Data;
+//import com.anyview.gdb.dto.dataProcessing.Data;
 //import com.anyview.entity.VisualRelationship;
 //import com.anyview.entity.VisualType;
 import com.anyview.entity.Visualization;

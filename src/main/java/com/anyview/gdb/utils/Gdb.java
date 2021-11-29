@@ -41,6 +41,7 @@ public class Gdb {
 
     private int error_num;//错误结果次数
 
+
     private int order;//当前调试的数据组次
 
     private String funcName;//学生文件入口函数的名称
@@ -80,6 +81,10 @@ public class Gdb {
 
     public void setCheckNumber(Integer checkNumber) {
         this.checkNumber = checkNumber;
+    }
+
+    public int getOrder() {
+        return order;
     }
 
     public Integer getCheckNumber() {

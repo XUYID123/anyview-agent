@@ -155,9 +155,7 @@ public class DebugController {
         log.info("http-gdb-[{}]：下一行",sId);
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
-
         Data data = getCodeServiceFromCache(sId).nextStep(cmd);
-
         if (data.isEnd() && !isTeacher) {
             Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
             debugService.setRandom(data, exercise);

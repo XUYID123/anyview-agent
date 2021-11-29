@@ -64,4 +64,11 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * @return 发布成功 > 0
      */
     Long publishPractice(Long practiceId);
+
+    /**
+     * 手动结束练习
+     * @param practiceId 练习id
+     * @return 成功 > 0
+     */
+    Long finishPractice(Long practiceId);
 }

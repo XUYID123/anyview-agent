@@ -9,6 +9,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.Practice;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,13 +38,18 @@ public class PracticeController {
      * @return 分页查询的练习列表
      */
     @GetMapping("/list")
-    public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(required = false) String selectName,
+    public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(value = "selectName", required = false) String selectName,
+                                                     @RequestParam(value = "showThisTerm", required = false, defaultValue = "false") Boolean showThisTerm,
                                                      String sortPropertyName, String sortRule){
         // 参数map
         Map<String, Object> map = new HashMap<>(6);
         map.put("sortPropertyName", sortPropertyName);
         map.put("sortRule", sortRule);
         map.put("selectName", selectName);
+        // 查看当前学期
+        if(showThisTerm){
+            map.put("term", AnyviewSystemUtil.getThisTerm());
+        }
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
 
         //教师只能看自己的，管理员能看本校的
@@ -158,7 +164,14 @@ public class PracticeController {
     }
 
 
-
+    /**
+     * 手动结束练习
+     * @param practiceId 练习id
+     */
+    @PutMapping("/stop/{practiceId}")
+    public ResultDto<?> stopPractice(@PathVariable("practiceId") Long practiceId){
+        return practiceService.finishPractice(practiceId) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    }
 
 
 }

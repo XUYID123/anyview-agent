@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
+import java.time.Duration;
 import java.util.*;
 
 /**
@@ -131,18 +132,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Override
     public Long publishPractice(Long practiceId){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        Map<String, Object> map = new HashMap<>(1);
-        map.put("id", practiceId);
-        List<Practice> practices = this.findByParams(map);
-        if(practices == null || practices.size() == 0){
+        Practice practice = getOnePractice(practiceId);
+        if(practice == null){
             return null;
-        }
-        Practice practice = practices.get(0);
-
-        if(user.getRoleId().equals(EnumConstants.authorityEnum.teacher.getValue())){
-           if(!user.getId().equals(practice.getIdOfCreatedBy())){
-               return null;
-           }
         }
         if(practice.getStatus() != 1){
             return null;
@@ -161,6 +153,57 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setRoleIdOfUpdatedBy(user.getRoleId());
         practice.setUpdatedDate(currentTime);
         return update(practice);
+    }
+
+    /**
+     * 手动结束练习
+     * @param practiceId 练习id
+     * @return 成功 > 0
+     */
+    @Override
+    public Long finishPractice(Long practiceId) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Practice practice = getOnePractice(practiceId);
+
+        if(practice == null){
+            return null;
+        }
+        if(practice.getStatus() != 0){
+            return null;
+        }
+
+        Date currentTime = new Date();
+        // 练习结束时间
+        practice.setFinishTime(currentTime);
+        // 计算练习时长
+        Duration between = Duration.between(practice.getBeginTime().toInstant(), practice.getFinishTime().toInstant());
+        practice.setDuration((int) between.toMinutes());
+        practice.setStatus(2);
+
+        practice.setIdOfUpdatedBy(user.getId());
+        practice.setRoleIdOfUpdatedBy(user.getRoleId());
+        practice.setUpdatedDate(currentTime);
+
+        return update(practice);
+
+    }
+
+    private Practice getOnePractice(Long practiceId){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Map<String, Object> map = new HashMap<>(1);
+        map.put("id", practiceId);
+        List<Practice> practices = this.findByParams(map);
+        if(practices == null || practices.size() == 0){
+            return null;
+        }
+        Practice practice = practices.get(0);
+
+        if(user.getRoleId().equals(EnumConstants.authorityEnum.teacher.getValue())){
+            if(!user.getId().equals(practice.getIdOfCreatedBy())){
+                return null;
+            }
+        }
+        return practice;
     }
 
 }

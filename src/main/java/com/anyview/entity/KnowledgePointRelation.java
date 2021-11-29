@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 public class KnowledgePointRelation {
 
     /** 知识点number */
-    private Long id;
+    private Long afterLearnId;
 
     /** 需要先学的知识点number */
     private Long beforeLearnId;

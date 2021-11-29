@@ -260,6 +260,7 @@
 		SET <include refid="set_column"/>
 		WHERE id = #{id}
 	</update>
+
     <select id="findSectionIdByKnowledgePointId" resultType="java.lang.Long">
         SELECT section_id FROM knowledge_point WHERE id = #{id}
     </select>
@@ -277,4 +278,21 @@
         FROM knowledge_point, practice_question_knowledge_point
         WHERE id = knowledge_point_id AND practice_question_id = #{practiceQuestionId}
     </select>
+
+    <select id="findIdByNumber" resultType="java.lang.Long">
+        SELECT id FROM knowledge_point WHERE number = #{number}
+    </select>
+
+    <select id="findBeforeLearnKnowledgePoint" resultMap="KnowledgePointResultMap">
+        <include refid="select_knowledge_all_data"/>
+        INNER JOIN knowledge_point_relation AS kr ON kr.before_learn_id = knowledge_point.id
+        WHERE kr.after_learn_id = #{id}
+    </select>
+
+    <select id="findAfterLearnKnowledgePoint" resultMap="KnowledgePointResultMap">
+        <include refid="select_knowledge_all_data"/>
+        INNER JOIN knowledge_point_relation AS kr ON kr.after_learn_id = knowledge_point.id
+        WHERE kr.before_learn_id = #{id}
+    </select>
+
 </mapper>

@@ -6,50 +6,116 @@
 <mapper namespace="com.anyview.dao.KnowledgePointRelationDao">
 
     <resultMap type="com.anyview.entity.KnowledgePointRelation" id ="KnowledgePointRelationMap">
-        <id property="id" column="id"/>
         <result property="beforeLearnId" column="before_learn_id"/>
+        <result property="afterLearnId" column="after_learn_id"/>
     </resultMap>
 
     <delete id="delete">
         DELETE FROM knowledge_point_relation
-        WHERE id = #{id} AND before_learn_id = #{beforeLearnId}
+        WHERE after_learn_id = #{afterLearnId} AND before_learn_id = #{beforeLearnId}
     </delete>
 
-    <delete id="deleteBySystemCourseId">
-        DELETE FROM knowledge_point_relation
-        WHERE id IN
-        (SELECT k.id FROM knowledge_point AS k,
+    <sql id="selectIdBySystemCourseId">
+        SELECT k.id FROM knowledge_point AS k,
         section AS s, chapter AS c
         WHERE k.section_id = s.id
         AND s.chapter_id = c.id
-        AND c.system_course_id = #{systemCourseId})
+        AND c.system_course_id = #{systemCourseId}
+    </sql>
+
+    <delete id="deleteBySystemCourseId">
+        DELETE FROM knowledge_point_relation
+        WHERE after_learn_id IN
+        (<include refid="selectIdBySystemCourseId"/>)
+        OR before_learn_id IN
+        (<include refid="selectIdBySystemCourseId"/>)
     </delete>
 
 
     <insert id="insert">
         INSERT INTO knowledge_point_relation
-        (id, before_learn_id)VALUE(#{id}, #{beforeLearnId})
+        (after_learn_id, before_learn_id)VALUE(#{afterLearnId}, #{beforeLearnId})
     </insert>
 
     <insert id="insertList">
         INSERT INTO knowledge_point_relation
-        (id, before_learn_id)VALUE
+        (after_learn_id, before_learn_id)VALUE
         <foreach collection="list" item="item" separator=",">
-            (#{item.id}, #{item.beforeLearnId})
+            (#{item.afterLearnId}, #{item.beforeLearnId})
         </foreach>
 
     </insert>
 
+    <insert id="insertBeforeLearns">
+        INSERT INTO knowledge_point_relation
+        (after_learn_id, before_learn_id)VALUE
+        <foreach collection="beforeLearnIds" item="beforeLearnId" separator=",">
+            (#{id}, #{beforeLearnId})
+        </foreach>
+    </insert>
 
-    <select id="findBySystemCourseId" resultMap="KnowledgePointRelationMap">
-        SELECT kr.id, kr.before_learn_id
-        FROM knowledge_point_relation AS kr,
+    <insert id="insertAfterLearns">
+        INSERT INTO knowledge_point_relation
+        (after_learn_id, before_learn_id)VALUE
+        <foreach collection="afterLearnIds" item="afterLearnId" separator=",">
+            (#{afterLearnId}, #{id})
+        </foreach>
+    </insert>
+
+
+    <sql id="selectIdBySystemCourseIds">
+        SELECT k.id
+        FROM
         knowledge_point AS k,
         chapter AS c,
         section AS se
-        WHERE kr.id = k.id
-        AND k.section_id = se.id
+        WHERE k.section_id = se.id
         AND se.chapter_id = c.id
-        AND c.system_course_id = #{systemCourseId}
+        AND c.system_course_id IN(
+        <foreach collection="list" item="id" separator=",">
+            #{id}
+        </foreach>)
+    </sql>
+
+    <select id="findBySystemCourseIds" resultMap="KnowledgePointRelationMap">
+        SELECT after_learn_id, before_learn_id
+        FROM knowledge_point_relation
+        WHERE after_learn_id IN (<include refid="selectIdBySystemCourseIds"/>)
+        AND before_learn_id IN (<include refid="selectIdBySystemCourseIds"/> )
     </select>
+
+    <select id="count" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM knowledge_point_relation WHERE after_learn_id = #{afterLearnId} AND before_learn_id = #{beforeLearnId}
+    </select>
+
+    <select id="countAfterLearns" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM knowledge_point_relation WHERE before_learn_id = #{id}
+        AND after_learn_id IN (
+        <foreach collection="afterLearnIds" item="afterLearnId" separator=",">
+            #{afterLearnId}
+        </foreach>
+        )
+    </select>
+
+    <select id="countBeforeLearns" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM knowledge_point_relation WHERE after_learn_id = #{id}
+        AND before_learn_id IN (
+        <foreach collection="beforeLearnIds" item="beforeLearnId" separator=",">
+            #{beforeLearnId}
+        </foreach>
+        )
+    </select>
+
+
+    <update id="updateBeforeLearn">
+        UPDATE knowledge_point_relation
+        SET after_learn_id = #{id}, before_learn_id = #{newBeforeLearnId}
+        WHERE after_learn_id = #{id} AND before_learn_id = #{oldBeforeLearnId}
+    </update>
+
+    <update id="updateAfterLearn">
+        UPDATE knowledge_point_relation
+        SET before_learn_id = #{id}, after_learn_id = #{newAfterLearnId}
+        WHERE before_learn_id = #{id} AND after_learn_id = #{oldAfterLearnId}
+    </update>
 </mapper>

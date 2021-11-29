@@ -11,6 +11,13 @@ import java.util.List;
 public interface KnowledgePointRelationDao {
 
     /**
+     * 计算该知识点关系的个数
+     * @param relation :
+     * @return ：
+     */
+    int count(KnowledgePointRelation relation);
+
+    /**
      * 根据id删除一个知识点关系
      * @param relation :
      * @return :
@@ -34,10 +41,10 @@ public interface KnowledgePointRelationDao {
 
     /**
      * 根据systemCourseId来获取所关联的所有知识点关系
-     * @param systemCourseId:知识点集合id
+     * @param systemCourseIds:知识点集合id
      * @return ：
      */
-    List<KnowledgePointRelation> findBySystemCourseId(Long systemCourseId);
+    List<KnowledgePointRelation> findBySystemCourseIds(List<Long> systemCourseIds);
 
     /**
      * 根据系统课程id来删除该系统课程id下所有知识点关系
@@ -46,4 +53,54 @@ public interface KnowledgePointRelationDao {
      */
     int deleteBySystemCourseId(Long systemCourseId);
 
+
+    /**
+     * 修改知识点的先修关系
+     * @param id :当前知识点id
+     * @param oldBeforeLearnId : 旧的先修知识点id
+     * @param newBeforeLearnId : 新的先修知识点id
+     * @return :更新行数
+     */
+    int updateBeforeLearn(Long id, Long oldBeforeLearnId, Long newBeforeLearnId);
+
+    /**
+     * 修改知识点的后修关系
+     * @param id :
+     * @param oldAfterLearnId ：
+     * @param newAfterLearnId :
+     * @return :
+     */
+    int updateAfterLearn(Long id, Long oldAfterLearnId, Long newAfterLearnId);
+
+    /**
+     * 添加知识点先修关系
+     * @param id :
+     * @param beforeLearnIds :
+     * @return :
+     */
+    int insertBeforeLearns(Long id, List<Long> beforeLearnIds);
+
+    /**
+     * 添加知识点的后修关系
+     * @param id :
+     * @param afterLearnIds :
+     * @return :
+     */
+    int insertAfterLearns(Long id, List<Long> afterLearnIds);
+
+    /**
+     * 判断计算afterLearnId存在于数据库中的数量
+     * @param id ：
+     * @param afterLearnIds ：
+     * @return ：
+     */
+    int countAfterLearns(Long id, List<Long> afterLearnIds);
+
+    /**
+     * 断计算beforeLearnId存在于数据库中的数量
+     * @param id :
+     * @param beforeLearnIds :
+     * @return ：
+     */
+    int countBeforeLearns(Long id, List<Long> beforeLearnIds);
 }

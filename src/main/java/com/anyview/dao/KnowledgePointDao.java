@@ -72,9 +72,24 @@ public interface KnowledgePointDao extends BaseDao<Long, KnowledgePoint>{
     List<KnowledgePoint> findByPracticeQuestionId(Long practiceQuestionId);
 
     /**
-     * 根据知识点结合id来获取该知识点结合下多
-     * @param systemCourseId
-     * @return
+     * 根据知识点number来获取该number对应的id
+     * @param number :
+     * @return :
      */
-    List<KnowledgePoint> findBySystemCourseId(Long systemCourseId);
+    Long findIdByNumber(String number);
+
+    /**
+     * 通过id来获取这个知识点的先修知识点
+     * @param id : 知识点id
+     * @return ：该知识点的先修知识点
+     */
+    List<KnowledgePoint> findBeforeLearnKnowledgePoint(Long id);
+
+    /**
+     * 获取根据id来获取这个知识点的后修知识点
+     * @param id : 知识点id
+     * @return : 该知识点的后修知识点
+     */
+    List<KnowledgePoint> findAfterLearnKnowledgePoint(Long id);
+
 }

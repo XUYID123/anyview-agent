@@ -16,4 +16,16 @@ public class StringConstant {
      * String：token
      */
     public static final String STRING_TOKEN = "token";
+
+    /**
+     * 做题时长时长
+     * key后缀+userId
+     * value存储学生答案id和时间戳用;分隔
+     */
+    public static final String QUESTION_TIME_CHECK = "QuestionTimeCheck";
+
+    /**
+     * 滞留时间 有效时长 30mins
+     */
+    public static final long TOKEN_LIVE_TIME = 30 * 60L;
 }

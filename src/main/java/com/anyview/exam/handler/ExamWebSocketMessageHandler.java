@@ -4,22 +4,18 @@ import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.*;
-import com.anyview.entity.ExamPlan;
-import com.anyview.entity.Exercise;
-import com.anyview.entity.Scheme;
-import com.anyview.entity.ScoreTable;
+import com.anyview.entity.*;
 import com.anyview.exam.annotation.ExamType;
+import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.controller.WebsocketController;
 import com.anyview.exam.service.*;
 import com.anyview.exam.websocket.WebsocketServer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * @author junfu
@@ -166,7 +162,7 @@ public class ExamWebSocketMessageHandler {
      * @param websocketServer websocketServer
      */
     @ExamType(type = 300)
-    public void studentStatus(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer){
+    public void studentStatus(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
         ExamRedisMsg<StudentStatus> examRedisMsg = new ExamRedisMsg<>();
         Set<Long> teacherIds = new HashSet<>();
         Set<Long> adminIds = new HashSet<>();
@@ -183,9 +179,11 @@ public class ExamWebSocketMessageHandler {
             studentService.updateLoginStatus(websocketServer.getUserId(), 1);
         } else if(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType().equals(examSocketMsg.getType())){
             studentService.updateLoginStatus(websocketServer.getUserId(), 0);
+            checkQuestionTime(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.checkQuestionTime.getType()), websocketServer);
         }
+        checkOnLineTime(examSocketMsg, websocketServer);
 
-        //
+        // 查找上级的教师和管理员
         studentService.findClassBySid(websocketServer.getUserId()).forEach(classId -> {
             teacherIds.addAll(teacherService.findByClassId(classId));
             adminIds.addAll(managerService.findByClassId(classId));
@@ -208,6 +206,106 @@ public class ExamWebSocketMessageHandler {
             });
         }
 
+    }
+
+    /**
+     * 在线时长计时、包括开始计时和结束计时
+     * 计划使用redis存储登录时长的时间戳，在退出登陆时计时并累加，配合楼上300
+     * @param examSocketMsg 暂时无用
+     * @param websocketServer 包含用户id roleId session
+     */
+    @ExamType(type = 400)
+    public void checkOnLineTime(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer){
+        // 上线计时
+        if(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType().equals(examSocketMsg.getType())){
+            redisService.set(RedisConstants.ONLINE_TIME_CHECK+websocketServer.getUserId(), System.currentTimeMillis());
+            redisService.setIfAbsent(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis(), RedisConstants.TOKEN_LIVE_TIME);
+        } else {
+            Student student = studentService.find(websocketServer.getUserId());
+            // 开始时间
+            Long startTime = (Long) redisService.get(RedisConstants.ONLINE_TIME_CHECK + websocketServer.getUserId());
+            if(startTime == null){
+                return ;
+            }
+            // 计时结束时间戳
+            Long currentTime = System.currentTimeMillis();
+            // 结束时间
+            Long accuTime = (currentTime - startTime) / 1000;
+            student.setOnlineTime(student.getOnlineTime() + accuTime.intValue());
+            student.setLastLoginDate(new Date());
+            studentService.update(student);
+            redisService.delete(RedisConstants.ONLINE_TIME_CHECK+websocketServer.getUserId());
+            redisService.delete(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId());
+            log.info("学生:{}下线，本次在线时长共计:{}s", websocketServer.getUserId(), accuTime);
+        }
+    }
+
+    /**
+     * 在线时长计时、包括开始计时和结束计时
+     * 计划每点击题目/切换题目发送一次，获取时间戳存入redis中
+     *  二次点击（切换题目）或学生下线(配合楼上300)时（websocket断开）结束计时，并累加
+     *  如果是切换题目，则再次开始计时，否则仅仅结束计时
+     * @param examSocketMsg 包含了题目id
+     * @param websocketServer 包含用户id roleId session
+     */
+    @ExamType(type = 401)
+    public void checkQuestionTime(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
+
+        // 防止请求发送过快
+        if(!redisService.setIfAbsent(RedisConstants.QUESTION_TIME_CHECK_LOCK_KEY + websocketServer.getUserId(),
+                                         RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
+            return ;
+        }
+        // 结束当前计时并累加
+        String value = (String) redisService.get(RedisConstants.QUESTION_TIME_CHECK + websocketServer.getUserId());
+        if(value == null || "".equals(value)){
+            return ;
+        }
+        String[] split = StringUtils.split(value, ";");
+        if(split == null || split.length < 2){
+            return ;
+        }
+        // 计时开始时间戳
+        String startTimeString = split[0];
+        // 学生答案id
+        String exerciseId = split[1];
+        Exercise exercise = exerciseService.find(Integer.valueOf(exerciseId).longValue());
+        // 计时结束时间戳
+        Long currentTime = examSocketMsg.getCurrentTime().getTime();
+        // 开始时间
+        Long startTime = Long.getLong(startTimeString);
+        // 结束时间
+        Long accuTime = (currentTime - startTime) / 1000;
+        exercise.setAccumTime(exercise.getAccumTime() + accuTime);
+        exerciseService.update(exercise);
+
+        redisService.delete(RedisConstants.QUESTION_TIME_CHECK + websocketServer.getUserId());
+        // 再次计时
+        if(examSocketMsg.getContent() != null){
+            redisService.set(RedisConstants.QUESTION_TIME_CHECK+websocketServer.getUserId(), examSocketMsg.getTimestamp() + ";" + examSocketMsg.getContent());
+        }
+        // 删除锁避免冗余
+        redisService.delete(RedisConstants.QUESTION_TIME_CHECK_LOCK_KEY + websocketServer.getUserId());
+    }
+
+    @ExamType(type = 402)
+    public void flushTokenLive(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
+        redisService.expire(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), RedisConstants.TOKEN_LIVE_TIME);
+    }
+
+    @ExamType(type = 403)
+    public void expTokenLive(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
+        ExamRedisMsg<StudentStatus> examRedisMsg = new ExamRedisMsg<>();
+        examRedisMsg.setUserId(websocketServer.getUserId());
+        examRedisMsg.setRoleId(websocketServer.getRoleId());
+
+        StudentStatus studentStatus = new StudentStatus();
+
+        studentStatus.setUserId(websocketServer.getUserId());
+        studentStatus.setRoleId(websocketServer.getRoleId());
+        studentStatus.setStatusType(ExamplanEnum.ExamSocketMsgType.expTokenLive.getType());
+        examRedisMsg.setContent(studentStatus);
+        websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
     }
 
 }

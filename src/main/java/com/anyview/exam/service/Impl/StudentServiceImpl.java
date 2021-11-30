@@ -4,9 +4,11 @@ import com.anyview.dao.StudentDao;
 import com.anyview.dto.StudentExercise;
 import com.anyview.entity.Student;
 import com.anyview.exam.service.StudentService;
+import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.PostConstruct;
 import java.util.HashMap;
 import java.util.List;
 
@@ -15,10 +17,16 @@ import java.util.List;
  * @create 2020/11/6
  */
 @Service
-public class StudentServiceImpl implements StudentService {
+public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implements StudentService {
 
     @Autowired
     private StudentDao studentDao;
+
+    @Override
+    @PostConstruct
+    protected void setBaseDao() {
+        this.baseDao = studentDao;
+    }
 
     @Override
     public void updateLoginStatusByExampleId(Long epId) {

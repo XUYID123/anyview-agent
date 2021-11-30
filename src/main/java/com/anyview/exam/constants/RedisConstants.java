@@ -1,0 +1,55 @@
+package com.anyview.exam.constants;
+
+/**
+ * @author Makonike
+ * @date 2021-11-30 11:48
+ **/
+public class RedisConstants {
+
+    /**
+     * 做题时长时长
+     * key后缀+userId
+     * value存储学生答案id和时间戳用;分隔
+     */
+    public static final String QUESTION_TIME_CHECK = "QuestionTimeCheck";
+
+    /**
+     * 做题时长锁前缀
+     */
+    public static final String QUESTION_TIME_CHECK_LOCK_KEY = "401.lock";
+
+    /**
+     * 在线时长锁前缀
+     */
+    public static final String ONLINE_TIME_CHECK_LOCK_KEY = "400.lock";
+
+    /**
+     * 学生的在线时长
+     * key后缀+userId
+     * value存储时间戳
+     */
+    public static final String ONLINE_TIME_CHECK = "OnLineTimeCheck";
+
+    /**
+     * 存储token存活时间
+     */
+    public static final String ONLINE_TOKEN_CHECK = "OnLineTokenCheck";
+
+
+    /**
+     * 做题计时的锁存活时长
+     * 防止死锁
+     */
+    public static final long LOCK_KEY_TIME = 5L;
+
+    /**
+     * 滞留时间 有效时长 30mins
+     */
+    public static final long TOKEN_LIVE_TIME = 30 * 60L;
+
+    /**
+     * 无特殊意义
+     */
+    public static final String LOCK_KEY_VALUE = "1";
+
+}

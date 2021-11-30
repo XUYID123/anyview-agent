@@ -8,6 +8,7 @@ import com.anyview.gateway.constant.StringConstant;
 import com.anyview.gateway.exception.InvalidException;
 import com.anyview.gateway.exception.ValidatorException;
 import com.anyview.gateway.service.AccessControlService;
+import com.anyview.gateway.service.RedisService;
 import com.anyview.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +38,9 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
 
     @Resource
     ReleasePathConfig releasePathConfig;
+
+    @Resource
+    RedisService redisService;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -78,7 +82,10 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
                 //当前旧token的用户已经再次登陆，此token失效
                 throw new InvalidException(ResultCodeEnum.IDENTITY_INVALID.getMessage());
             }
-
+            // 刷新一下可滞留时间
+            if(user.isStudent()){
+                redisService.expire(StringConstant.QUESTION_TIME_CHECK+user+";"+user.getRoleId(), StringConstant.TOKEN_LIVE_TIME);
+            }
             //进行具体到接口的鉴权
             if (accessControlService.hadApiAccess(user.getRoleId(), getAccessPath(elements))
                     ||accessControlService.hadAccess(user.getRoleId(),getAccessPath(elements))) {

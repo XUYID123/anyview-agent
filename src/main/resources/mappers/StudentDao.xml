@@ -71,7 +71,7 @@
 			<if test="sex != null and sex != ''">
 				Ssex = #{sex},
 			</if>
-			<if test="state != null and state != ''">
+			<if test="state != null">
 				State = #{state},
 			</if>
 			<if test="username != null and username != ''">

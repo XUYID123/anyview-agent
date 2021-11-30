@@ -250,7 +250,7 @@ public class SchemeController {
 			questionMap.put("remark",question.getRemark());
 			questionMap.put("difficulty",question.getDifficulty());
 
-			jsonObject.put("execise",exercise);
+			jsonObject.put("exercise",exercise);
 			jsonObject.put("question",questionMap);
 		}
 

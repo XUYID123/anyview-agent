@@ -22,4 +22,7 @@ public class PracticeQuestionBankDto {
     private PracticeQuestionBank practiceQuestionBank;
 
     private List<PracticeQuestion> practiceQuestions;
+
+    /** 公开的学校 */
+    private List<String> publicSchools;
 }

@@ -34,12 +34,12 @@ public class PracticeQuestionBankController {
      * @param listPracticeQuestionBankDto 查询所需要传递的种种参数
      */
     @GetMapping(CommonOperation.LIST)
-    public ResultDto<PageInfo<PracticeQuestionBank>> listQuestionBank(
+    public ResultDto<PageInfo<PracticeQuestionBankDto>> listQuestionBank(
             Integer pageSize,
             Integer pageNumber,
             ListPracticeQuestionBankDto listPracticeQuestionBankDto
     ) {
-        return ResultDto.buildSuccessData(practiceQuestionBankService.findByPage(pageNumber,pageSize,  listPracticeQuestionBankDto.toMap()));
+        return ResultDto.buildSuccessData(practiceQuestionBankService.listQuestionBank(pageNumber,pageSize, listPracticeQuestionBankDto));
     }
 
     /**

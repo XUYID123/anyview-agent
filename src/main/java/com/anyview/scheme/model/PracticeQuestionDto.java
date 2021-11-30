@@ -29,4 +29,6 @@ public class PracticeQuestionDto {
     /** 练习题答案 */
     private PracticeQuestionSolution solution;
 
+    /** 公开的学校 */
+    private List<String> publicSchools;
 }

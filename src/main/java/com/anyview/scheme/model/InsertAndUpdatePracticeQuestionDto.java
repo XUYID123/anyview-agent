@@ -24,6 +24,8 @@ public class InsertAndUpdatePracticeQuestionDto {
     /** 关联知识点 */
     private List<Long> knowledgePointIds;
 
-
     private PracticeQuestion practiceQuestion;
+
+    /** 公开的学校 */
+    private Long[] schoolIds;
 }

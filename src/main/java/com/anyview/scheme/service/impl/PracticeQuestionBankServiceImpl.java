@@ -5,15 +5,19 @@ import com.anyview.dao.PracticeQuestionBankAndSchoolDao;
 import com.anyview.dao.PracticeQuestionBankDao;
 import com.anyview.dao.PracticeQuestionDao;
 import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionBank;
+import com.anyview.scheme.model.ListPracticeQuestionBankDto;
 import com.anyview.scheme.model.PracticeQuestionBankDto;
+import com.anyview.scheme.model.PracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionBankService;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -133,7 +138,13 @@ public class PracticeQuestionBankServiceImpl extends BaseServiceImpl<Long, Pract
         //获取题库下所有题目
         Map<String, Object> params = Collections.singletonMap("practiceQuestionBankId", id);
         List<PracticeQuestion> practiceQuestions = practiceQuestionDao.findSimplePracticeQuestionByPage(params);
-        return new PracticeQuestionBankDto(practiceQuestionBank, practiceQuestions);
+        PracticeQuestionBankDto practiceQuestionBankDto = new PracticeQuestionBankDto();
+        practiceQuestionBankDto.setPracticeQuestionBank(practiceQuestionBank);
+        practiceQuestionBankDto.setPracticeQuestions(practiceQuestions);
+        //获取公开学校
+        List<String> schools = practiceQuestionBankAndSchoolDao.getNameByPracticeQuestionBankId(practiceQuestionBank.getId());
+        practiceQuestionBankDto.setPublicSchools(schools);
+        return practiceQuestionBankDto;
     }
 
     private void canChangeName(Long id, String name) {
@@ -149,6 +160,23 @@ public class PracticeQuestionBankServiceImpl extends BaseServiceImpl<Long, Pract
         }
     }
 
+    @Override
+    public PageInfo<PracticeQuestionBankDto> listQuestionBank(Integer pageSize, Integer pageNumber, ListPracticeQuestionBankDto listPracticeQuestionBankDto) {
+        AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, listPracticeQuestionBankDto.toMap());
+        if (anyviewPageable.isPageable()) {
+            PageHelper.startPage(anyviewPageable.getPageNumber(), anyviewPageable.getPageSize());
+        }
+        List<PracticeQuestionBank> practiceQuestionBanks = practiceQuestionBankDao.findByPage(listPracticeQuestionBankDto.toMap());
+        List<PracticeQuestionBankDto> practiceQuestionBankDtos = new LinkedList<>();
+        //添加公开学校
+        for (PracticeQuestionBank practiceQuestionBank : practiceQuestionBanks) {
+            List<String> schools = practiceQuestionBankAndSchoolDao.getNameByPracticeQuestionBankId(practiceQuestionBank.getId());
+            PracticeQuestionBankDto practiceQuestionBankDto = new PracticeQuestionBankDto();
+            practiceQuestionBankDto.setPracticeQuestionBank(practiceQuestionBank);
+            practiceQuestionBankDto.setPublicSchools(schools);
+        }
+        return new AnyviewPageInfo<>(practiceQuestionBankDtos);
+    }
 
 
 }

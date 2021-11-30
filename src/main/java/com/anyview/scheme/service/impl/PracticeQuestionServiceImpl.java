@@ -1,11 +1,13 @@
 package com.anyview.scheme.service.impl;
 
+import com.anyview.constants.EnumConstants;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.KnowledgePoint;
+import com.anyview.entity.Practice;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionSolution;
 import com.anyview.scheme.model.InsertAndUpdatePracticeQuestionDto;
@@ -20,10 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import static java.util.Collections.max;
 
@@ -46,6 +45,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     private ChapterDao chapterDao;
     @Autowired
     private KnowledgePointDao knowledgePointDao;
+    @Autowired
+    private PracticeQuestionAndSchoolDao practiceQuestionAndSchoolDao;
 
     @Override
     @PostConstruct
@@ -76,6 +77,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             }
             //删除知识点关系并添加新关系
             practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(practiceQuestion.getId());
+            //删除公开学校关系
+            practiceQuestionAndSchoolDao.deleteByPracticeQuestionId(practiceQuestion.getId());
             message = "更新成功";
         } else {
             //添加练习
@@ -94,6 +97,10 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         //添加练习题-知识点关系
         if (practiceQuestionDto.getKnowledgePointIds() != null && practiceQuestionDto.getKnowledgePointIds().size() > 0){
             practiceQuestionAndKnowledgePointDao.insertList(practiceQuestion.getId(), practiceQuestionDto.getKnowledgePointIds());
+        }
+        //添加的题-学校关系
+        if (practiceQuestion.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+            practiceQuestionAndSchoolDao.inserts(practiceQuestion.getId(), Arrays.asList(practiceQuestionDto.getSchoolIds()));
         }
         return message;
     }
@@ -131,17 +138,30 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         if (practiceQuestionSolution != null && practiceQuestionSolution.size() > 0) {
             practiceQuestionDto.setSolution(practiceQuestionSolution.get(0));
         }
+        //添加学校
+        List<String> publicSchools = practiceQuestionAndSchoolDao.getNameByPracticeQuestionId(question.getId());
+        practiceQuestionDto.setPublicSchools(publicSchools);
         practiceQuestionDtoConversion(practiceQuestionDto);
         return practiceQuestionDto;
     }
 
     @Override
-    public AnyviewPageInfo<PracticeQuestion> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+    public AnyviewPageInfo<PracticeQuestionDto> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
         AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
         if (anyviewPageable.isPageable()) {
             PageHelper.startPage(anyviewPageable.getPageNumber(), anyviewPageable.getPageSize());
         }
-        return new AnyviewPageInfo<>(practiceQuestionDao.findSimplePracticeQuestionByPage(params));
+        List<PracticeQuestion> practiceQuestions = practiceQuestionDao.findSimplePracticeQuestionByPage(params);
+        List<PracticeQuestionDto> practiceQuestionDtos = new LinkedList<>();
+        //添加学校
+        for (PracticeQuestion practiceQuestion : practiceQuestions) {
+            List<String> publicSchools = practiceQuestionAndSchoolDao.getNameByPracticeQuestionId(practiceQuestion.getId());
+            PracticeQuestionDto practiceQuestionDto = new PracticeQuestionDto();
+            practiceQuestionDto.setPracticeQuestion(practiceQuestion);
+            practiceQuestionDto.setPublicSchools(publicSchools);
+            practiceQuestionDtos.add(practiceQuestionDto);
+        }
+        return new AnyviewPageInfo<>(practiceQuestionDtos);
     }
 
     @Override

@@ -60,7 +60,7 @@ public class PracticeQuestionController {
      * 作为列表的练习题，不含有答案等信息
      */
     @GetMapping(CommonOperation.LIST)
-    public ResultDto<PageInfo<PracticeQuestion>> listPracticeQuestion(
+    public ResultDto<PageInfo<PracticeQuestionDto>> listPracticeQuestion(
             @RequestParam("pageSize") Integer pageSize,
             @RequestParam("pageNumber") Integer pageNumber,
             ListPracticeQuestionDto listPracticeQuestionDto

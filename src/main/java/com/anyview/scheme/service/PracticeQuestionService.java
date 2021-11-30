@@ -53,7 +53,7 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * @param params :
      * @return :
      */
-    PageInfo<PracticeQuestion> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params);
+    PageInfo<PracticeQuestionDto> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params);
 
     /**
      * 根据用户来获取他所创建的练习题

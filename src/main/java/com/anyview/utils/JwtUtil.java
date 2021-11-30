@@ -19,7 +19,7 @@ public abstract class JwtUtil {
 	/**
 	 * 过期时间(以毫秒为单位)
 	 */
-	public static Long EXPIRED_TIME = 24 * 3600 * 1000L;
+	public static Long EXPIRED_TIME = 12 * 3600 * 1000L;
 
 	/**
 	 * 私钥

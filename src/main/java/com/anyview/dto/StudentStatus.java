@@ -23,6 +23,7 @@ public class StudentStatus {
     /**
      * 301-该学生上线
      * 302-该学生下线
+     * 403-滞留页面超时
      */
     private Integer statusType;
 }

@@ -6,15 +6,13 @@ import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.UserInfo;
-import com.anyview.entity.KnowledgePoint;
-import com.anyview.entity.Practice;
-import com.anyview.entity.PracticeQuestion;
-import com.anyview.entity.PracticeQuestionSolution;
+import com.anyview.entity.*;
 import com.anyview.scheme.model.InsertAndUpdatePracticeQuestionDto;
 import com.anyview.scheme.model.PracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.similarCalculations.CPP14Parser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageHelper;
@@ -48,6 +46,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     private KnowledgePointDao knowledgePointDao;
     @Autowired
     private PracticeQuestionAndSchoolDao practiceQuestionAndSchoolDao;
+    @Autowired
+    private PracticeQuestionBankDao practiceQuestionBankDao;
 
     @Override
     @PostConstruct
@@ -100,8 +100,15 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             practiceQuestionAndKnowledgePointDao.insertList(practiceQuestion.getId(), practiceQuestionDto.getKnowledgePointIds());
         }
         //添加的题-学校关系
+        //如果是给指定学校公开
         if (practiceQuestion.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
             practiceQuestionAndSchoolDao.inserts(practiceQuestion.getId(), Arrays.asList(practiceQuestionDto.getSchoolIds()));
+        }
+        //给本校公开
+        if (practiceQuestion.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+            //获取响应练习题库所在学校id
+            PracticeQuestionBank practiceQuestionBank = practiceQuestionBankDao.find(practiceQuestion.getPracticeQuestionBankId());
+            practiceQuestionAndSchoolDao.insert(practiceQuestion.getId(), practiceQuestionBank.getSchoolId());
         }
         return message;
     }
@@ -148,6 +155,9 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
 
     @Override
     public AnyviewPageInfo<PracticeQuestionDto> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+        //添加user来进行过滤
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        params.put("user", userInfo);
         AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
         if (anyviewPageable.isPageable()) {
             PageHelper.startPage(anyviewPageable.getPageNumber(), anyviewPageable.getPageSize());

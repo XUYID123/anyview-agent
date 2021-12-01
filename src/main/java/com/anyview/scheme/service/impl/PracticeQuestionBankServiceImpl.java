@@ -105,9 +105,13 @@ public class PracticeQuestionBankServiceImpl extends BaseServiceImpl<Long, Pract
             practiceQuestionBankDao.insert(practiceQuestionBank);
             message = "添加成功";
         }
-        //添加的题库-学校关系
+        //如果是给指定学校公开
         if (practiceQuestionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
             practiceQuestionBankAndSchoolDao.inserts(practiceQuestionBank.getId(), schoolIds);
+        }
+        //如果是给本校公开
+        if (practiceQuestionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+            practiceQuestionBankAndSchoolDao.insert(practiceQuestionBank.getId(), practiceQuestionBank.getSchoolId());
         }
         return message;
     }
@@ -119,11 +123,8 @@ public class PracticeQuestionBankServiceImpl extends BaseServiceImpl<Long, Pract
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         practiceQuestionBank.setIsWritable(publicUtil.canWriter(practiceQuestionBank,userInfo.getSchoolId()));
         //获取题库下所有题目
-        Map<String, Object> params = Collections.singletonMap("practiceQuestionBankId", id);
-        List<PracticeQuestion> practiceQuestions = practiceQuestionDao.findSimplePracticeQuestionByPage(params);
         DozerBeanMapper mapper = new DozerBeanMapper();
         PracticeQuestionBankDto practiceQuestionBankDto = mapper.map(practiceQuestionBank, PracticeQuestionBankDto.class);
-        practiceQuestionBankDto.setPracticeQuestions(practiceQuestions);
         //获取公开学校
         List<String> schools = practiceQuestionBankAndSchoolDao.getNameByPracticeQuestionBankId(practiceQuestionBank.getId());
         practiceQuestionBankDto.setPublicSchools(schools);
@@ -145,11 +146,15 @@ public class PracticeQuestionBankServiceImpl extends BaseServiceImpl<Long, Pract
 
     @Override
     public PageInfo<PracticeQuestionBankDto> listQuestionBank(Integer pageSize, Integer pageNumber, ListPracticeQuestionBankDto listPracticeQuestionBankDto) {
-        AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, listPracticeQuestionBankDto.toMap());
+        //添加user用于做公开级别
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        Map<String, Object> params = listPracticeQuestionBankDto.toMap();
+        params.put("user", userInfo);
+        AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
         if (anyviewPageable.isPageable()) {
             PageHelper.startPage(anyviewPageable.getPageNumber(), anyviewPageable.getPageSize());
         }
-        List<PracticeQuestionBank> practiceQuestionBanks = practiceQuestionBankDao.findByPage(listPracticeQuestionBankDto.toMap());
+        List<PracticeQuestionBank> practiceQuestionBanks = practiceQuestionBankDao.findByPage(params);
         List<PracticeQuestionBankDto> practiceQuestionBankDtos = new LinkedList<>();
         //添加公开学校
         for (PracticeQuestionBank practiceQuestionBank : practiceQuestionBanks) {

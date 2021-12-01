@@ -92,7 +92,7 @@ public class WebsocketServer {
         userSessions.get(roleId).put(userId, session);
         // 学生上线，给教师端发信息
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-            ExamSocketMsg examSocketMsg = new ExamSocketMsg();
+            ExamSocketMsg<?> examSocketMsg = new ExamSocketMsg<>();
             examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType());
             Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.studentStatusChange.getType());
             if(method!=null){
@@ -116,7 +116,7 @@ public class WebsocketServer {
         close();
         // 学生下线，向教师发送信息
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-            ExamSocketMsg examSocketMsg = new ExamSocketMsg();
+            ExamSocketMsg<?> examSocketMsg = new ExamSocketMsg<>();
             examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType());
             Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.studentStatusChange.getType());
             if(method!=null){
@@ -129,6 +129,15 @@ public class WebsocketServer {
     public void OnError(Throwable error) {
         log.error("websocket异常关闭：{}, error {}",session, error);
         close();
+        // 学生 断网下线，当作正常下线一般也向教师发送信息
+        if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
+            ExamSocketMsg<?> examSocketMsg = new ExamSocketMsg<>();
+            examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType());
+            Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.studentStatusChange.getType());
+            if(method!=null){
+                ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
+            }
+        }
     }
 
     @OnMessage

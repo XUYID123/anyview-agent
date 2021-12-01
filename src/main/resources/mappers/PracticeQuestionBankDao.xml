@@ -63,6 +63,37 @@
         LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
         LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
         LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+		LEFT JOIN practice_question_lib_university u on p.id = u.practice_question_lib_id
+    </sql>
+
+    <sql id="role_control">
+        <if test="user.roleId != null and user.roleId != -1">
+            <!-- 完全保密(0),公开特定学校(1),完全公开(2),本校公开(3)-->
+            <!-- 超级管理员(-1),校级管理员：(1),教师(0)-->
+            <!--
+                对于管理员和教师获取以下题库
+                1.所有公开的题库
+                2.自己创建的题目
+                3.所在学校中部分公开的题目
+            -->
+            AND (
+                <!--所有公开的题库-->
+                p.public_level = 2
+                <!--自己创建的题目-->
+                OR (
+                    p.public_level = 0
+                    AND p.CreatePersonId = #{user.id}
+                    AND p.CreatePersonRoleId = #{user.roleId}
+                )
+                <!-- 对本校公开的学校 -->
+                OR (
+                    (p.public_level = 1 OR p.public_level = 3)
+                    <if test="user.schoolId != null">
+                        AND u.university_id = #{user.schoolId}
+                    </if>
+                )
+            )
+        </if>
     </sql>
 
     <sql id="base_value_column">
@@ -139,7 +170,7 @@
             <if test="id != null">
                 AND p.id = #{id}
             </if>
-            <if test="name != null">
+            <if test="name != null and name != ''">
                 AND p.name = CONCAT('%',#{name},'%')
             </if>
             <if test="courseId != null">
@@ -154,9 +185,10 @@
             <if test="idOfCreatedBy != null">
                 AND p.CreatePersonId = #{idOfCreateBy}
             </if>
-            <if test="courseName != null">
+            <if test="courseName != null and courseName != ''">
                 AND c.CourseName LIKE CONCAT('%', #{courseName}, '%')
             </if>
+            <include refid="role_control"/>
         </where>
         GROUP BY p.id
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>

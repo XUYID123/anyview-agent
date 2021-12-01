@@ -18,11 +18,9 @@ public class StringConstant {
     public static final String STRING_TOKEN = "token";
 
     /**
-     * 做题时长时长
-     * key后缀+userId
-     * value存储学生答案id和时间戳用;分隔
+     * 存储token存活时间
      */
-    public static final String QUESTION_TIME_CHECK = "QuestionTimeCheck";
+    public static final String ONLINE_TOKEN_CHECK = "OnLineTokenCheck";
 
     /**
      * 滞留时间 有效时长 30mins

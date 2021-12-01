@@ -145,16 +145,18 @@ public class WebsocketServer {
             //当前旧token的用户已经再次登陆，此token失效
             session.close();
         }
+
+        if(examSocketMsg.getType().equals(ExamplanEnum.ExamSocketMsgType.receivedSuccessfully.getType())) {
+            return;
+        }
+
         // 用户有行动，刷新一下缓存
-        if(user.isStudent()){
+        // 防止心跳包一直刷新缓存
+        if(user.isStudent() && !ExamplanEnum.ExamSocketMsgType.heartBeatReq.getType().equals(examSocketMsg.getType())){
             Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.flushTokenLive.getType());
             if(method!=null){
                 ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
             }
-        }
-
-        if(examSocketMsg.getType().equals(ExamplanEnum.ExamSocketMsgType.receivedSuccessfully.getType())) {
-            return;
         }
 
         Method method = methodMap.get(examSocketMsg.getType());

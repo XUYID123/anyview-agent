@@ -167,21 +167,26 @@ public class ExamWebSocketMessageHandler {
         Set<Long> teacherIds = new HashSet<>();
         Set<Long> adminIds = new HashSet<>();
         StudentStatus studentStatus = new StudentStatus();
+        Student student = studentService.find(websocketServer.getUserId());
 
         studentStatus.setUserId(websocketServer.getUserId());
         studentStatus.setRoleId(websocketServer.getRoleId());
         studentStatus.setStatusType(examSocketMsg.getType());
         examRedisMsg.setContent(studentStatus);
 
+        checkOnLineTime(examSocketMsg, websocketServer);
         // 修改数据库状态
         // TODO: 学生"已交卷"状态更改
         if(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType().equals(examSocketMsg.getType())){
-            studentService.updateLoginStatus(websocketServer.getUserId(), 1);
+            student.setLoginStatus(1);
+            studentStatus.setOnLineIp(student.getLastLoginIp());
+            studentStatus.setLastLoginDate(student.getLastLoginDate());
         } else if(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType().equals(examSocketMsg.getType())){
-            studentService.updateLoginStatus(websocketServer.getUserId(), 0);
+            student.setLoginStatus(0);
+            studentStatus.setOnLineTime(student.getOnlineTime());
             checkQuestionTime(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.checkQuestionTime.getType()), websocketServer);
         }
-        checkOnLineTime(examSocketMsg, websocketServer);
+        studentService.update(student);
 
         // 查找上级的教师和管理员
         studentService.findClassBySid(websocketServer.getUserId()).forEach(classId -> {
@@ -215,13 +220,14 @@ public class ExamWebSocketMessageHandler {
      * @param websocketServer 包含用户id roleId session
      */
     @ExamType(type = 400)
-    public void checkOnLineTime(ExamSocketMsg examSocketMsg, WebsocketServer websocketServer){
+    public void checkOnLineTime(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
+        Student student = studentService.find(websocketServer.getUserId());
         // 上线计时
         if(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType().equals(examSocketMsg.getType())){
+            student.setLastLoginDate(new Date());
             redisService.set(RedisConstants.ONLINE_TIME_CHECK+websocketServer.getUserId(), System.currentTimeMillis());
             redisService.setIfAbsent(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis(), RedisConstants.TOKEN_LIVE_TIME);
         } else {
-            Student student = studentService.find(websocketServer.getUserId());
             // 开始时间
             Long startTime = (Long) redisService.get(RedisConstants.ONLINE_TIME_CHECK + websocketServer.getUserId());
             if(startTime == null){
@@ -232,12 +238,11 @@ public class ExamWebSocketMessageHandler {
             // 结束时间
             Long accuTime = (currentTime - startTime) / 1000;
             student.setOnlineTime(student.getOnlineTime() + accuTime.intValue());
-            student.setLastLoginDate(new Date());
-            studentService.update(student);
             redisService.delete(RedisConstants.ONLINE_TIME_CHECK+websocketServer.getUserId());
             redisService.delete(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId());
             log.info("学生:{}下线，本次在线时长共计:{}s", websocketServer.getUserId(), accuTime);
         }
+        studentService.update(student);
     }
 
     /**

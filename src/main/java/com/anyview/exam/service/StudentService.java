@@ -2,6 +2,7 @@ package com.anyview.exam.service;
 
 import com.anyview.dto.StudentExercise;
 import com.anyview.entity.Student;
+import com.anyview.service.BaseService;
 
 import java.util.List;
 
@@ -9,7 +10,7 @@ import java.util.List;
  * @Author CZM
  * @create 2020/11/6
  */
-public interface StudentService {
+public interface StudentService extends BaseService<Long, Student> {
 
     void updateLoginStatusByExampleId(Long epId);
 

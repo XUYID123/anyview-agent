@@ -66,6 +66,7 @@ public class WebsocketServer {
     }
 
     static {
+        userSessions.put(EnumConstants.authorityEnum.superManager.getValue(), new ConcurrentHashMap<>());
         userSessions.put(EnumConstants.authorityEnum.schoolManager.getValue(), new ConcurrentHashMap<>());
         userSessions.put(EnumConstants.authorityEnum.teacher.getValue(), new ConcurrentHashMap<>());
         userSessions.put(EnumConstants.authorityEnum.student.getValue(), new ConcurrentHashMap<>());
@@ -96,9 +97,10 @@ public class WebsocketServer {
             Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.studentStatusChange.getType());
             if(method!=null){
                 ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
-                return;
             }
         }
+        log.info("---超 管websocket连接数---{}",userSessions.get(EnumConstants.authorityEnum.superManager
+                .getValue()).values().size());
         log.info("---管理员websocket连接数---{}",userSessions.get(EnumConstants.authorityEnum.schoolManager
                 .getValue()).values().size());
         log.info("---教 师websocket连接数---{}",userSessions.get(EnumConstants.authorityEnum.teacher
@@ -109,17 +111,16 @@ public class WebsocketServer {
 
     @OnClose
     public void onClose() {
-        log.info("角色id；{}，用户id：{}，websocket连接关闭：{}",roleId, userId, session);
+        log.info("角色id:{}，用户id:{}，websocket连接关闭:{}",roleId, userId, session);
+
         close();
         // 学生下线，向教师发送信息
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-
             ExamSocketMsg examSocketMsg = new ExamSocketMsg();
             examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType());
             Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.studentStatusChange.getType());
             if(method!=null){
                 ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
-                return;
             }
         }
     }
@@ -149,6 +150,15 @@ public class WebsocketServer {
             return;
         }
 
+        // 用户有行动，刷新一下缓存
+        // 防止心跳包一直刷新缓存
+        if(user.isStudent() && !ExamplanEnum.ExamSocketMsgType.heartBeatReq.getType().equals(examSocketMsg.getType())){
+            Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.flushTokenLive.getType());
+            if(method!=null){
+                ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
+            }
+        }
+
         Method method = methodMap.get(examSocketMsg.getType());
         if(method!=null){
             ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
@@ -170,12 +180,43 @@ public class WebsocketServer {
         }
     }
 
+    /**
+     * 关闭已经过期token用户的session
+     * @param userId 用户id
+     * @param roleId 角色id
+     */
+    public static void expTimeToCloseOneSession(Long userId, Long roleId){
+        try {
+            if(!EnumConstants.authorityEnum.student.getValue().equals(roleId)){
+                return ;
+            }
+            Session expSession = userSessions.get(roleId).remove(userId);
+            WebsocketServer websocketServer = new WebsocketServer();
+            websocketServer.setUserId(userId);
+            websocketServer.setRoleId(roleId);
+            // 不在当前服务端
+            if(expSession == null){
+                return ;
+            }
+            log.warn("用户id:{}，角色id:{}, 在同一页面停滞时间过长, websocket连接强制关闭：{}", userId, roleId, expSession);
+            // 给前端发条信息提示一下
+            Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.expTokenLive.getType());
+            if(method!=null){
+                ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,null, websocketServer);
+            }
+            // 强制关闭session
+            expSession.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     public void sendStringMessage(String message) {
         try {
             log.info("发送消息到客户端----roleId->{}----userId->{}",roleId,userId);
             userSessions.get(roleId).get(userId).getBasicRemote().sendText(message);
         } catch (IOException e) {
-            log.error("websocket发送消:{} 失败,{}",message, e.getMessage());
+            log.error("websocket发送消息:{} 失败,{}",message, e.getMessage());
         }
     }
 
@@ -199,7 +240,7 @@ public class WebsocketServer {
                 log.info("客户端----roleId->{}----userId->{}的session不存在该服务器端",roleId,userId);
             }
         } catch (IOException e) {
-            log.error("websocket发送消:{} 失败,{}",message, e.getMessage());
+            log.error("websocket发送消息:{} 失败,{}",message, e.getMessage());
         }
 
     }

@@ -2,6 +2,9 @@ package com.anyview.gdb.service;
 
 import com.anyview.entity.Exercise;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * @author jingshanccc
  * @description:
@@ -25,6 +28,18 @@ public interface ExerciseService {
 
     void savePoints(Exercise exercise);
 
+    /**
+     * 获取作业答案中的观测点
+     * @param exerciseId 作业id
+     * @return 观测点集合
+     */
+    List<String> getExerciseWatchPoints(int exerciseId);
+
+    /**
+     * 根据问题更新时间决定是否重置做题数据
+     * @param exerciseId 作业id
+     */
+    void resetExerciseWorkDataAccordingToQuestionUpdateTime(int exerciseId);
 //    void updateStatus(int sid);
 //
 //    void saveExam(int eid);

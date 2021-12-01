@@ -33,4 +33,10 @@
             (#{practiceQuestionBankId},#{schoolId})
         </foreach>
     </insert>
+
+    <select id="getNameByPracticeQuestionBankId" resultType="java.lang.String">
+        SELECT school_name FROM system_school, practice_question_lib_university
+        WHERE university_id = system_school.id
+        AND practice_question_lib_id = #{practiceQuestionBankId}
+    </select>
 </mapper>

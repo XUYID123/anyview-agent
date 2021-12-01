@@ -19,5 +19,5 @@ public class Option {
     /** 是否是正确答案 */
     private boolean isCorrect;
 
-    private List<ContentPart> content;
+    private String content;
 }

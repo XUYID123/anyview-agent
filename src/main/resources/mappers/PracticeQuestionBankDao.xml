@@ -38,6 +38,33 @@
         UpdatePersonRoleId
     </sql>
 
+    <sql id="complex_select">
+        SELECT
+        p.id,
+        p.name,
+        p.course_id,
+        p.university_id,
+        p.public_level,
+        p.Enabled,
+        p.CreateTime,
+        p.CreatePersonId,
+        p.CreatePersonRoleId,
+        p.UpdateTime,
+        p.UpdatePersonId,
+        p.UpdatePersonRoleId,
+        c.CourseName,
+        COUNT(DISTINCT pq.id) AS questionCount,
+        IFNULL(m1.NAME, t1.TName) AS CreatePerson,
+        IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+        FROM practice_question_lib AS p
+        INNER JOIN coursetable 	AS c 	ON p.course_id = c.CourseID
+        LEFT JOIN practice_question  AS pq 		ON p.id = pq.practice_question_lib_id
+        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+    </sql>
+
     <sql id="base_value_column">
         #{id},
         #{name},
@@ -74,10 +101,8 @@
     </sql>
 
     <select id="find" resultMap="PracticeQuestionBankMap">
-        SELECT
-        <include refid = "base_column"/>
-        FROM practice_question_lib
-        WHERE id = #{id}
+        <include refid="complex_select"/>
+        WHERE p.id = #{id}
     </select>
 
     <select id="findByParams" resultMap="PracticeQuestionBankMap">
@@ -108,30 +133,7 @@
     </select>
 
     <select id="findByPage" resultMap="PracticeQuestionBankMap">
-        SELECT
-        p.id,
-        p.name,
-        p.course_id,
-        p.university_id,
-        p.public_level,
-        p.Enabled,
-        p.CreateTime,
-        p.CreatePersonId,
-        p.CreatePersonRoleId,
-        p.UpdateTime,
-        p.UpdatePersonId,
-        p.UpdatePersonRoleId,
-        c.CourseName,
-        COUNT(DISTINCT pq.id) AS questionCount,
-        IFNULL(m1.NAME, t1.TName) AS CreatePerson,
-        IFNULL(m2.NAME, t2.TName) AS UpdatePerson
-        FROM practice_question_lib AS p
-        INNER JOIN coursetable 	AS c 	ON p.course_id = c.CourseID
-        LEFT JOIN practice_question  AS pq 		ON p.id = pq.practice_question_lib_id
-        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
-        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
-        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
-        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+        <include refid="complex_select"/>
         <where>
             p.Enabled = 1
             <if test="id != null">

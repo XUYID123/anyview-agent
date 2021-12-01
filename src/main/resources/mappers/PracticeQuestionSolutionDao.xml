@@ -10,13 +10,13 @@
 
     <sql id="base_value_column">
         #{id},
-        #{solutionContentJson},
+        #{solutionContent},
         #{practiceQuestionId}
     </sql>
 
     <resultMap id="practiceQuestionSolutionDoMap" type="com.anyview.entity.PracticeQuestionSolution">
         <id property="id" column="id"/>
-        <result property="solutionContentJson" column="solution_content"/>
+        <result property="solutionContent" column="solution_content"/>
         <result property="practiceQuestionId" column="practice_question_id"/>
     </resultMap>
 
@@ -70,8 +70,8 @@
     <update id="update">
         UPDATE practice_question_solution
         <set>
-            <if test = "solutionContentJson != null">
-                solution_content = #{solutionContentJson},
+            <if test = "solutionContent != null">
+                solution_content = #{solutionContent},
             </if>
             <if test = "practiceQuestionId != null">
                 practice_question_id = #{practiceQuestionId},

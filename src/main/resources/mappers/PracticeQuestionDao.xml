@@ -9,7 +9,7 @@
         <result property="difficulty" column="difficulty"/>
         <result property="subject" column="subject"/>
         <result property="chapterId" column="chapter_id"/>
-        <result property="questionStemJson" column="question_stem"/>
+        <result property="questionStem" column="question_stem"/>
         <result property="optionsJson" column="options"/>
         <result property="type" column="type"/>
         <result property="practiceQuestionBankId" column="practice_question_lib_id"/>
@@ -51,7 +51,7 @@
         #{difficulty},
         #{subject},
         #{chapterId},
-        #{questionStemJson},
+        #{questionStem},
         #{optionsJson},
         #{type},
         #{publicLevel},
@@ -64,6 +64,34 @@
         #{updatedDate},
         #{idOfUpdatedBy},
         #{roleIdOfUpdatedBy}
+    </sql>
+
+    <sql id="complex_select">
+        SELECT
+        p.id,
+        p.difficulty,
+        p.subject,
+        p.chapter_id,
+        p.question_stem,
+        p.options,
+        p.type,
+        p.public_level,
+        p.practice_question_lib_id,
+        p.number,
+        p.Enabled,
+        p.CreateTime,
+        p.CreatePersonId,
+        p.CreatePersonRoleId,
+        p.UpdateTime,
+        p.UpdatePersonId,
+        p.UpdatePersonRoleId,
+        IFNULL(m1.NAME, t1.TName) AS CreatePerson,
+        IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+        FROM practice_question AS p
+        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
     </sql>
 
     <!-- 排序相关-->
@@ -87,9 +115,8 @@
     </sql>
 
     <select id="find" resultMap="practiceQuestionMap">
-        SELECT
-        <include refid="base_column"/>
-        FROM practice_question WHERE id = #{id}
+        <include refid="complex_select"/>
+        WHERE p.id = #{id}
     </select>
 
     <!--等值查询-->
@@ -131,31 +158,7 @@
 
     <!--findByPage搜索栏上的查询-->
     <select id="findByPage" resultMap="practiceQuestionMap">
-        SELECT
-        p.id,
-        p.difficulty,
-        p.subject,
-        p.chapter_id,
-        p.question_stem,
-        p.options,
-        p.type,
-        p.public_level,
-        p.practice_question_lib_id,
-        p.number,
-        p.Enabled,
-        p.CreateTime,
-        p.CreatePersonId,
-        p.CreatePersonRoleId,
-        p.UpdateTime,
-        p.UpdatePersonId,
-        p.UpdatePersonRoleId,
-        IFNULL(m1.NAME, t1.TName) AS CreatePerson,
-        IFNULL(m2.NAME, t2.TName) AS UpdatePerson
-        FROM practice_question AS p
-        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
-        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
-        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
-        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+        <include refid="complex_select"/>
         <where>
             p.Enabled = 1
             <if test="id != null and id != 0">
@@ -193,6 +196,7 @@
         SELECT id FROM practice_question WHERE practice_question_lib_id = #{practiceQuestionId}
     </select>
 
+    <!--不含有题干等信息-->
     <select id="findSimplePracticeQuestionByPage" resultMap="practiceQuestionMap">
         SELECT
         p.id,
@@ -270,7 +274,7 @@
             #{item.difficulty},
             #{item.subject},
             #{item.chapterId},
-            #{item.questionStemJson},
+            #{item.questionStem},
             #{item.optionsJson},
             #{item.type},
             #{item.publicLevel},
@@ -298,8 +302,8 @@
         <if test="chapterId != null">
             chapter_id = #{chapterId},
         </if>
-        <if test="questionStemJson != null">
-            question_stem = #{questionStemJson},
+        <if test="questionStem != null">
+            question_stem = #{questionStem},
         </if>
         <if test="optionsJson != null">
             options = #{optionsJson},

@@ -1,10 +1,6 @@
 package com.anyview.dao;
 
-import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.QuestionAndKnowledgePoint;
-import org.apache.ibatis.annotations.Param;
-
-import java.util.List;
 
 /**
  * 题目-知识点关系表dao

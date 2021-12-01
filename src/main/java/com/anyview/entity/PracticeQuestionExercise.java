@@ -1,6 +1,5 @@
 package com.anyview.entity;
 
-import com.anyview.entity.cotent.ContentPart;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -28,10 +27,7 @@ public class PracticeQuestionExercise implements AnyviewEntity {
     private Long practiceContentId;
 
     /** 答案 - 使用json传递 */
-    private List<ContentPart> exerciseContent;
-
-    @JsonIgnore
-    private String exerciseContentJson;
+    private String exerciseContent;
 
     /** 该题得分 */
     private Integer score;

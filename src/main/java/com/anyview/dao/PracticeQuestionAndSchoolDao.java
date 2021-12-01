@@ -1,0 +1,52 @@
+package com.anyview.dao;
+
+import java.util.List;
+
+/**
+ * 练习题库和学校的联表
+ * @author fzw
+ * @date 2021-11-29 22:01
+ */
+
+public interface PracticeQuestionAndSchoolDao {
+
+
+    /**
+     * 删除一个练习题-学校关系
+     * @param practiceQuestionId:
+     * @param schoolId:
+     * @return :
+     */
+    int delete(Long practiceQuestionId, Long schoolId);
+
+
+    /**
+     * 根据练习题id删除与之相关的练习题库-学校关系
+     * @param practiceQuestionId:
+     * @return :
+     */
+    int deleteByPracticeQuestionId(Long practiceQuestionId);
+
+    /**
+     * 添加一个练习题-学校关系
+     * @param practiceQuestionId:
+     * @param schoolId:
+     * @return :
+     */
+    int insert(Long practiceQuestionId, Long schoolId);
+
+    /**
+     * 添加多个练习题-学校关系
+     * @param practiceQuestionId :
+     * @param schoolIds :
+     * @return :
+     */
+    int inserts(Long practiceQuestionId, List<Long> schoolIds);
+
+    /**
+     * 根据练习题id来获取对该练习题公开的学校名称
+     * @param practiceQuestionId :
+     * @return :
+     */
+    List<String> getNameByPracticeQuestionId(Long practiceQuestionId);
+}

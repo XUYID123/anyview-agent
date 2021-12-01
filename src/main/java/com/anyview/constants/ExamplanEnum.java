@@ -144,7 +144,12 @@ public class ExamplanEnum {
 
 		studentStatusChange(300, "学生状态改变"),
 		studentOnLine(301, "学生上线"),
-		studentOffLine(302, "学生下线");
+		studentOffLine(302, "学生下线"),
+
+		checkOnLineTime(400, "在线计时"),
+		checkQuestionTime(401, "题目计时"),
+		flushTokenLive(402,"用户存在动作"),
+		expTokenLive(403, "滞留页面超时");
 
 		private Integer type;
 		private String message;

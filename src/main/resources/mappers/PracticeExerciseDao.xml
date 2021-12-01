@@ -22,7 +22,7 @@
     <resultMap id="exerciseMap" type="com.anyview.entity.PracticeQuestionExercise">
         <id property="id" column="id" jdbcType="BIGINT"/>
         <result property="studentId" column="student_id" jdbcType="BIGINT"/>
-        <result property="exerciseContentJson" column="exercise_content" jdbcType="VARCHAR"/>
+        <result property="exerciseContent" column="exercise_content" jdbcType="VARCHAR"/>
         <result property="score" column="score" jdbcType="INTEGER"/>
         <result property="teacherComment" column="teacher_comment" jdbcType="VARCHAR"/>
         <result property="submitTime" column="submit_time" jdbcType="DATETIMEOFFSET"/>
@@ -79,7 +79,7 @@
     <sql id="exercise_basic_value">
         #{item.id},
         #{item.studentId},
-        #{item.exerciseContentJson},
+        #{item.exerciseContent},
         #{item.teacherComment},
         #{item.submitTime},
         #{item.enabled}

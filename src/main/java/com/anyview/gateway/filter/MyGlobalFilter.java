@@ -84,7 +84,7 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
             }
             // 刷新一下可滞留时间
             if(user.isStudent()){
-                redisService.expire(StringConstant.QUESTION_TIME_CHECK+user+";"+user.getRoleId(), StringConstant.TOKEN_LIVE_TIME);
+                redisService.expire(StringConstant.ONLINE_TOKEN_CHECK+user.getId()+";"+user.getRoleId(), StringConstant.TOKEN_LIVE_TIME);
             }
             //进行具体到接口的鉴权
             if (accessControlService.hadApiAccess(user.getRoleId(), getAccessPath(elements))

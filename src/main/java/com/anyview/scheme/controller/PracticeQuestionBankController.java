@@ -5,7 +5,6 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.PracticeQuestionBank;
 import com.anyview.scheme.model.ListPracticeQuestionBankDto;
 import com.anyview.scheme.model.PracticeQuestionBankDto;
-import com.anyview.scheme.model.PracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionBankService;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +38,7 @@ public class PracticeQuestionBankController {
             Integer pageNumber,
             ListPracticeQuestionBankDto listPracticeQuestionBankDto
     ) {
-        return ResultDto.buildSuccessData(practiceQuestionBankService.listQuestionBank(pageNumber,pageSize, listPracticeQuestionBankDto));
+        return ResultDto.buildSuccessData(practiceQuestionBankService.listQuestionBank(pageSize, pageNumber, listPracticeQuestionBankDto));
     }
 
     /**

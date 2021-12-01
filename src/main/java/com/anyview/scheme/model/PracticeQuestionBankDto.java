@@ -17,9 +17,28 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PracticeQuestionBankDto {
+public class PracticeQuestionBankDto extends PracticeQuestionBank{
 
-    private PracticeQuestionBank practiceQuestionBank;
+    private Long id;
+
+    private String name;
+
+    /** 所属课程Id */
+    private Long courseId;
+
+    private String courseName;
+
+    /** 是否可写 */
+    private Boolean isWritable;
+
+    /** 所属学校id */
+    private Long schoolId;
+
+    /** 公开级别 */
+    private Integer publicLevel;
+
+    /** 题库包含的题目数量 */
+    private Integer questionCount;
 
     private List<PracticeQuestion> practiceQuestions;
 

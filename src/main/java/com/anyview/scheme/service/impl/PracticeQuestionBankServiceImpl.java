@@ -20,6 +20,7 @@ import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
+import org.dozer.DozerBeanMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -79,24 +80,6 @@ public class PracticeQuestionBankServiceImpl extends BaseServiceImpl<Long, Pract
         return "共删除了" + num + "个练习题库";
     }
 
-
-    @Override
-    public AnyviewPageInfo<PracticeQuestionBank> findByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
-        //获取题库
-        PageInfo<PracticeQuestionBank> pageInfo = super.findByPage(pageNumber, pageSize, params);
-        List<PracticeQuestionBank> practiceQuestionBanks = pageInfo.getList();
-        //判断这个角色是否的写
-        practiceQuestionBanks.forEach(practiceQuestionBank -> practiceQuestionBank.setIsWritable(publicUtil.canWriter(
-                practiceQuestionBank, practiceQuestionBank.getSchoolId())));
-        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-        if (userInfo.isStudent()){
-            //这里，判断是否是学生，如果，
-            log.warn("用户:{}，职位:{}，由于不是老师或管理员，无法获取练习题库",  userInfo.getName(),userInfo.getRoleId());
-            throw new RuntimeException("无法获取角色，或者角色是学生");
-        }
-        return (AnyviewPageInfo<PracticeQuestionBank>) pageInfo;
-    }
-
     @Override
     public String updateOrInsert(PracticeQuestionBank practiceQuestionBank, List<Long> schoolIds) {
         String message;
@@ -138,8 +121,8 @@ public class PracticeQuestionBankServiceImpl extends BaseServiceImpl<Long, Pract
         //获取题库下所有题目
         Map<String, Object> params = Collections.singletonMap("practiceQuestionBankId", id);
         List<PracticeQuestion> practiceQuestions = practiceQuestionDao.findSimplePracticeQuestionByPage(params);
-        PracticeQuestionBankDto practiceQuestionBankDto = new PracticeQuestionBankDto();
-        practiceQuestionBankDto.setPracticeQuestionBank(practiceQuestionBank);
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        PracticeQuestionBankDto practiceQuestionBankDto = mapper.map(practiceQuestionBank, PracticeQuestionBankDto.class);
         practiceQuestionBankDto.setPracticeQuestions(practiceQuestions);
         //获取公开学校
         List<String> schools = practiceQuestionBankAndSchoolDao.getNameByPracticeQuestionBankId(practiceQuestionBank.getId());
@@ -171,9 +154,13 @@ public class PracticeQuestionBankServiceImpl extends BaseServiceImpl<Long, Pract
         //添加公开学校
         for (PracticeQuestionBank practiceQuestionBank : practiceQuestionBanks) {
             List<String> schools = practiceQuestionBankAndSchoolDao.getNameByPracticeQuestionBankId(practiceQuestionBank.getId());
-            PracticeQuestionBankDto practiceQuestionBankDto = new PracticeQuestionBankDto();
-            practiceQuestionBankDto.setPracticeQuestionBank(practiceQuestionBank);
+            DozerBeanMapper mapper = new DozerBeanMapper();
+            PracticeQuestionBankDto practiceQuestionBankDto = mapper.map(practiceQuestionBank, PracticeQuestionBankDto.class);
             practiceQuestionBankDto.setPublicSchools(schools);
+            //添加是否可写
+            practiceQuestionBankDto.setIsWritable(publicUtil.canWriter(
+                    practiceQuestionBank, practiceQuestionBank.getSchoolId()));
+            practiceQuestionBankDtos.add(practiceQuestionBankDto);
         }
         return new AnyviewPageInfo<>(practiceQuestionBankDtos);
     }

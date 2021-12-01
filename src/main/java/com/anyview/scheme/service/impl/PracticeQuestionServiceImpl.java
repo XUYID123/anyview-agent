@@ -18,6 +18,7 @@ import com.anyview.service.impl.BaseServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageHelper;
+import org.dozer.DozerBeanMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -127,8 +128,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             throw new RuntimeException("无该练习题");
         }
         //进行转换
-        PracticeQuestionDto practiceQuestionDto = new PracticeQuestionDto();
-        practiceQuestionDto.setPracticeQuestion(question);
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        PracticeQuestionDto practiceQuestionDto = mapper.map(question, PracticeQuestionDto.class);
         //获取知识点集合
         List<KnowledgePoint> knowledgePointList = knowledgePointDao.findByPracticeQuestionId(id);
         practiceQuestionDto.setKnowledgePoints(knowledgePointList);
@@ -156,8 +157,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         //添加学校
         for (PracticeQuestion practiceQuestion : practiceQuestions) {
             List<String> publicSchools = practiceQuestionAndSchoolDao.getNameByPracticeQuestionId(practiceQuestion.getId());
-            PracticeQuestionDto practiceQuestionDto = new PracticeQuestionDto();
-            practiceQuestionDto.setPracticeQuestion(practiceQuestion);
+            DozerBeanMapper mapper = new DozerBeanMapper();
+            PracticeQuestionDto practiceQuestionDto = mapper.map(practiceQuestion, PracticeQuestionDto.class);
             practiceQuestionDto.setPublicSchools(publicSchools);
             practiceQuestionDtos.add(practiceQuestionDto);
         }
@@ -178,33 +179,19 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         //把所有提干和选项转为json
         ObjectMapper objectMapper = new ObjectMapper();
         PracticeQuestion practiceQuestion = practiceQuestionDto.getPracticeQuestion();
-        practiceQuestion.setQuestionStemJson(objectMapper.writeValueAsString(practiceQuestion.getQuestionStem()));
         //判断是否是选择题,并转换为json
         boolean flag = practiceQuestion.getType().equals(SchemeEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())
                 || practiceQuestion.getType().equals(SchemeEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue());
         if (flag && practiceQuestion.getOptions() != null) {
             practiceQuestion.setOptionsJson(objectMapper.writeValueAsString(practiceQuestion.getOptions()));
         }
-        //判断是否有答案
-        PracticeQuestionSolution practiceQuestionSolution = practiceQuestionDto.getSolution();
-        if (practiceQuestionSolution != null) {
-            practiceQuestionSolution.setSolutionContentJson(objectMapper.writeValueAsString(practiceQuestionSolution.getSolutionContent()));
-        }
     }
 
     /** 把practiceQuestion中的json转化为object*/
     private void practiceQuestionDtoConversion(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
         ObjectMapper objectMapper = new ObjectMapper();
-        PracticeQuestion practiceQuestion = practiceQuestionDto.getPracticeQuestion();
-        if (practiceQuestion.getQuestionStemJson() != null) {
-            practiceQuestion.setQuestionStem(objectMapper.readValue(practiceQuestion.getQuestionStemJson(), List.class));
-        }
-        if (practiceQuestion.getOptionsJson() != null) {
-            practiceQuestion.setOptions(objectMapper.readValue(practiceQuestion.getOptionsJson(), List.class));
-        }
-        if (practiceQuestionDto.getSolution() != null) {
-            PracticeQuestionSolution practiceQuestionSolution = practiceQuestionDto.getSolution();
-            practiceQuestionSolution.setSolutionContent(objectMapper.readValue(practiceQuestionSolution.getSolutionContentJson(), List.class));
+        if (practiceQuestionDto.getOptionsJson() != null) {
+            practiceQuestionDto.setOptions(objectMapper.readValue(practiceQuestionDto.getOptionsJson(), List.class));
         }
     }
 

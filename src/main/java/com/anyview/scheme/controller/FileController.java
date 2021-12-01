@@ -31,7 +31,7 @@ public class FileController {
     @PostMapping("/save")
     public ResultDto<String> saveFile(MultipartFile file) throws IOException {
         String fileName = fileService.saveFile(file);
-        return ResultDto.buildSuccessData(fileName);
+        return ResultDto.buildSuccessData("http://61.174.243.15:9000/scheme-service" + fileName);
     }
 
     @RequestMapping("/read/{fileName}")

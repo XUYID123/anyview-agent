@@ -2,7 +2,8 @@ package com.anyview.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
+
+import java.util.Date;
 
 /**
  * 学生在线状态dto
@@ -11,7 +12,6 @@ import lombok.NoArgsConstructor;
  **/
 @Data
 @AllArgsConstructor
-@NoArgsConstructor
 public class StudentStatus {
 
     /** 学生id */
@@ -26,4 +26,28 @@ public class StudentStatus {
      * 403-滞留页面超时
      */
     private Integer statusType;
+
+    /**
+     * 当前记录时间
+     */
+    private Date recordTime;
+
+    /**
+     * 在线时间
+     */
+    private Integer onLineTime;
+
+    /**
+     * 登陆ip
+     */
+    private String onLineIp;
+
+    /**
+     * 最后登陆时间
+     */
+    private Date lastLoginDate;
+
+    public StudentStatus() {
+        recordTime = new Date();
+    }
 }

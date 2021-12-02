@@ -67,8 +67,7 @@ public class PracticeQuestionBankController {
     public ResultDto insertQuestionBank(
             PracticeQuestionBank practiceQuestionBank,
             Long[] schoolIds) {
-        String message = practiceQuestionBankService.updateOrInsert(practiceQuestionBank, Arrays.asList(schoolIds));
-        return ResultDto.buildSuccessMessage(message);
+        return practiceQuestionBankService.updateOrInsert(practiceQuestionBank, Arrays.asList(schoolIds));
     }
 
 

@@ -1,6 +1,7 @@
 package com.anyview.scheme.service;
 
 import com.anyview.dao.PracticeQuestionBankDao;
+import com.anyview.dto.ResultDto;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionBank;
 import com.anyview.scheme.model.ListPracticeQuestionBankDto;
@@ -32,7 +33,7 @@ public interface PracticeQuestionBankService extends BaseService<Long, PracticeQ
      * @param schoolIds            :公开的学校
      * @return 更新或添加信息
      */
-    String updateOrInsert(PracticeQuestionBank practiceQuestionBank, List<Long> schoolIds);
+    ResultDto updateOrInsert(PracticeQuestionBank practiceQuestionBank, List<Long> schoolIds);
 
     /**
      * 根据题库id来获取题库

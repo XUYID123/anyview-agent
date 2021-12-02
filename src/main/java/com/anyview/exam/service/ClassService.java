@@ -26,4 +26,11 @@ public interface ClassService extends BaseService<Long, ClassEntity> {
      * @return 可选班级
      */
     List<ClassSelectDto> getSelect(Long courseId);
+
+    /**
+     * 获取练习关联的班级
+     * @param practiceId 练习id
+     * @return 班级id+name集合
+     */
+    List<ClassSelectDto> getByPracticeId(Long practiceId);
 }

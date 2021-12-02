@@ -2,12 +2,16 @@ package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.constants.ResultCodeEnum;
-import com.anyview.dto.ResultDto;
-import com.anyview.entity.*;
+import com.anyview.constants.VisualTypeEnum;
+import com.anyview.debugger.GDB.GdbDebugger;
+import com.anyview.debugger.core.Debugger;
 import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
-import com.anyview.debugger.core.Debugger;
-import com.anyview.debugger.GDB.GdbDebugger;
+import com.anyview.dto.ResultDto;
+import com.anyview.entity.Exercise;
+import com.anyview.entity.Question;
+import com.anyview.entity.Student;
+import com.anyview.entity.Visualization;
 import com.anyview.gdb.dto.CodeServiceWithCache;
 import com.anyview.gdb.exception.DebugException;
 import com.anyview.gdb.service.*;
@@ -64,26 +68,15 @@ public class DebugController {
     @PostConstruct
     public void init(){
         Debugger.cleanAllFile();
-
-        List<Visualization> visualizations = visualService.getAll();
-        visualData = transformVisualization(visualizations);
-
-        //todo 初始化映射 LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER
-
+        visualData = transformVisualization(visualService.getAll());
+        initLanguageIdToTokenToDebuggerMap();
     }
 
     @PutMapping("/initDebug")
     public ResultDto<?> initDebug(@RequestParam("languageId") Integer languageId, @RequestHeader("token")String token){
         log.info("初始化用户[{}]Debugger信息",token);
-        Debugger debugger = getDebugger(languageId, token);
-
-        if(!Objects.isNull(debugger)) {
-            log.info("找到该学生[{}]原先gdb相关数据,准备清除",token);
-            debugger.releaseDebug();
-        }
-        Debugger newDebugger = Debugger.getDebuggerByLanguageId(languageId);
-        getTokenToDebuggerMapByLanguageId(languageId).put(token, newDebugger);
-
+        cleanPreDebugger(languageId, token);
+        initAndPutDebugger(languageId, token);
         return ResultDto.buildSuccessResult();
     }
 
@@ -554,5 +547,38 @@ public class DebugController {
         }
         return debugger;
     }
+
+    /**
+     * 初始化映射 LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER
+     */
+    private void initLanguageIdToTokenToDebuggerMap(){
+        for (VisualTypeEnum.languageEnum languageEnum : VisualTypeEnum.languageEnum.values()) {
+            LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER.put(languageEnum.getVaule(), new ConcurrentHashMap<>());
+        }
+    }
+
+    /**
+     * 清除学生原先的gdb信息
+     * @param languageId 语言id
+     * @param token token
+     */
+    private void cleanPreDebugger(Integer languageId, String token){
+        Debugger debugger = getDebugger(languageId, token);
+        if(!Objects.isNull(debugger)) {
+            log.info("找到该学生[{}]原先gdb相关数据,准备清除",token);
+            debugger.releaseDebug();
+        }
+    }
+
+    /**
+     * 初始化生成debugger并放入容器中
+     * @param languageId 语言id
+     * @param token token
+     */
+    private void initAndPutDebugger(Integer languageId, String token){
+        Debugger newDebugger = Debugger.getDebuggerByLanguageId(languageId);
+        getTokenToDebuggerMapByLanguageId(languageId).put(token, newDebugger);
+    }
+
 
 }

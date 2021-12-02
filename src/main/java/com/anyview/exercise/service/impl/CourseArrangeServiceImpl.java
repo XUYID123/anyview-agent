@@ -42,7 +42,10 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
         } else if (userInfo.isTeacher()) {
             termList = courseArrangeDao.termList(userInfo.getId(), null, null);
         } else {
-            termList = courseArrangeDao.termList(null, null, userInfo.getId());
+            // 学生只可选当前学期
+            LinkedList<String> res = new LinkedList<>();
+            res.add(AnyviewSystemUtil.getThisTerm());
+            return res;
         }
         return termList.stream()
                        // 筛选不大于当前学期的

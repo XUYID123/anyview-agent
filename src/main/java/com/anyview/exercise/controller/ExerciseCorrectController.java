@@ -759,6 +759,7 @@ public class ExerciseCorrectController {
                                             @RequestParam String term,
                                             @RequestParam Long courseId,
                                             @RequestParam Long schemeId,
+                                            String search,
                                             String sortPropertyName,
                                             String sortRule,
                                             Integer pageNumber,
@@ -769,7 +770,7 @@ public class ExerciseCorrectController {
             throw new RuntimeException("不是学生");
         }
         Long classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
-        return ResultDto.buildSuccessData(exerciseService.problemDataListOfStudent(null, term, courseId, schemeId, classId, currentUser.getId(), null, sortPropertyName, sortRule, pageNumber, pageSize));
+        return ResultDto.buildSuccessData(exerciseService.problemDataListOfStudent(null, term, courseId, schemeId, classId, currentUser.getId(), search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
 
     /**

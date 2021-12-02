@@ -23,10 +23,6 @@
         <result property="idOfUpdatedBy" column="UpdatePersonId" jdbcType="BIGINT"/>
         <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId" jdbcType="INTEGER"/>
         <result property="courseName" column="CourseName" jdbcType="VARCHAR"/>
-        <collection property="classEntities" ofType="com.anyview.entity.ClassEntity">
-            <id property="id" column="CID" jdbcType="BIGINT"/>
-            <result property="name" column="Cname" jdbcType="VARCHAR"/>
-        </collection>
     </resultMap>
 
     <sql id="order_rule" >
@@ -195,15 +191,15 @@
 
     <select id="findByPage" resultMap="practiceMap">
         SELECT <include refid="basic_column"/>
-                , cot.`courseName` AS CourseName, clt.`CID`, clt.`Cname`
+                , cot.`courseName` AS CourseName
         FROM `practice` p
         INNER JOIN `coursetable` cot ON p.`course_id` = cot.`CourseID`
         INNER JOIN `course_arrange` ca ON p.`course_id` = ca.`CourseID`
         INNER JOIN `practice_classtable` pc ON p.`id` = pc.`practice_id`
         INNER JOIN `classtable` clt ON pc.`class_id` = clt.`CID`
         <if test="schoolId != null">
-            INNER JOIN collegetable ON cot.`CeID` = collegetable.`CeID`
-            WHERE  collegetable.UnID = #{schoolId} AND
+            LEFT JOIN `teachertable` t ON ca.`TID` = t.`TID`
+            WHERE  t.`UnID` = #{schoolId} AND
         </if>
         <if test="schoolId == null">
             WHERE
@@ -223,6 +219,7 @@
                 OR (cot.`CourseName` LIKE CONCAT('%', #{selectName}, '%'))
                 OR (clt.`Cname` LIKE CONCAT('%', #{selectName}, '%')))
         </if>
+        GROUP BY p.`id`
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
 

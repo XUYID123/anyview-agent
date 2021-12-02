@@ -109,4 +109,11 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 												   @Param("courseId") Long courseId,
 												   @Param("term") String term);
 
+	/**
+	 * 根据练习id获取关联班级
+	 * @param practiceId 练习id
+	 * @return 班级集合
+	 */
+	List<ClassSelectDto> findByPracticeId(@Param("practiceId") Long practiceId);
+
 }

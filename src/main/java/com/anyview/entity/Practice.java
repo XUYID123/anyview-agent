@@ -1,5 +1,6 @@
 package com.anyview.entity;
 
+import com.anyview.dto.ClassSelectDto;
 import com.anyview.entity.base.MultiRoleControllable;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -57,7 +58,7 @@ public class Practice extends MultiRoleControllable {
     private List<Long> classIds;
 
     /** 所属班级集合 */
-    private List<ClassEntity> classEntities;
+    private List<ClassSelectDto> classEntities;
 
     /** 练习内容，即选择的题目 其中包括改题目的分值 */
     private List<PracticeContent> practiceContents;

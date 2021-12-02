@@ -337,4 +337,13 @@
 		GROUP BY c.`CID`
 	</select>
 
+	<!-- List<ClassSelectDto> findByPracticeId(Long practiceId); -->
+    <select id="findByPracticeId" resultType="com.anyview.dto.ClassSelectDto">
+		SELECT c.`CID` AS classId, c.`Cname` AS className
+		FROM `classtable` c
+		LEFT JOIN `practice_classtable` pc
+		ON pc.`class_id` = c.`CID`
+		WHERE pc.`practice_id` = #{practiceId}
+	</select>
+
 </mapper>

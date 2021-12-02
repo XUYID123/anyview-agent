@@ -6,6 +6,7 @@ import com.anyview.dao.PracticeQuestionBankDao;
 import com.anyview.dao.PracticeQuestionDao;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionBank;
@@ -81,13 +82,14 @@ public class PracticeQuestionBankServiceImpl extends BaseServiceImpl<Long, Pract
     }
 
     @Override
-    public String updateOrInsert(PracticeQuestionBank practiceQuestionBank, List<Long> schoolIds) {
+    public ResultDto updateOrInsert(PracticeQuestionBank practiceQuestionBank, List<Long> schoolIds) {
         String message;
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         //添加正确的公开级别
         practiceQuestionBank.setPublicLevel(publicUtil.getRealPublicLevel(practiceQuestionBank.getPublicLevel(),schoolIds));
         //判断是否可以改名称
         canChangeName(practiceQuestionBank.getId(), practiceQuestionBank.getName());
+        Long id = null;
         //判断添加或更新
         if (practiceQuestionBank.getId() != null) {
             //设置基本信息
@@ -102,7 +104,7 @@ public class PracticeQuestionBankServiceImpl extends BaseServiceImpl<Long, Pract
             practiceQuestionBank.setCreatedUserData(userInfo);
             practiceQuestionBank.setUpdatedUserData(userInfo);
             //添加
-            practiceQuestionBankDao.insert(practiceQuestionBank);
+            id = practiceQuestionBankDao.insert(practiceQuestionBank);
             message = "添加成功";
         }
         //如果是给指定学校公开
@@ -113,7 +115,8 @@ public class PracticeQuestionBankServiceImpl extends BaseServiceImpl<Long, Pract
         if (practiceQuestionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
             practiceQuestionBankAndSchoolDao.insert(practiceQuestionBank.getId(), practiceQuestionBank.getSchoolId());
         }
-        return message;
+
+        return ResultDto.buildSuccessResult(message, id);
     }
 
     @Override

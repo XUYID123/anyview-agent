@@ -1,17 +1,18 @@
 package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
-import com.anyview.entity.*;
-//import com.anyview.gdb.dto.*;
-//import com.anyview.gdb.dto.dataProcessing.Data;
 import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
+import com.anyview.entity.Exercise;
+import com.anyview.entity.Question;
+import com.anyview.entity.Student;
+import com.anyview.entity.Visualization;
 import com.anyview.gdb.enums.SocketMsgEnum;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
+import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.SpringUtil;
 import com.anyview.gdb.utils.XMLUtil;
-import com.anyview.gdb.utils.MapUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -19,10 +20,12 @@ import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import javax.websocket.Session;
 import javax.xml.transform.TransformerConfigurationException;
 import java.io.File;
 import java.util.*;
+
+//import com.anyview.gdb.dto.*;
+//import com.anyview.gdb.dto.dataProcessing.Data;
 
 /**
  * @author jingshanccc
@@ -169,9 +172,10 @@ public class CodeController {
         if (data.isEnd() && !isTeacher) {
             setRandom(data, exercise);
             if ((errorOrder == null || errorOrder.isEmpty()) && data.getRight_num() > 0 && data.getError_num() == 0 &&
-                    data.getException().equals("")) {
-                if (exercise.getFirstPastTime() == null)
+                    "".equals(data.getException())) {
+                if (exercise.getFirstPastTime() == null) {
                     exercise.setFirstPastTime(getDate());
+                }
                 String studentAnswer = exercise.getContent();
                 if (exercise.getFirstPastCode() == null) {
                     exercise.setFirstPastCode(studentAnswer);
@@ -234,8 +238,9 @@ public class CodeController {
 
         //是否通过题目的状态
         dtoMap.put("passed", passed);
-        if (passed)
+        if (passed) {
             exercise.setExerciseStatus(2);
+        }
 
         socketMsg.setContent(wrapData(false, dtoMap, data));
 
@@ -400,13 +405,13 @@ public class CodeController {
 
     /**
      * 在学生进行一次调试后，保存这次调试的断点到数据库中，可以用作学生重新打开该题目时恢复断点状态
-     * @param changeBpOrWpFormat
+     * @param breakPointOrWatchpointFormat
      */
-    private void saveBp(ChangeBpOrWpFormat changeBpOrWpFormat) {
-        Integer eID = changeBpOrWpFormat.getEID();
+    private void saveBp(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat) {
+        Integer eID = breakPointOrWatchpointFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
-        String[] add_bps = changeBpOrWpFormat.getAddPoints().trim().split(",");
-        String[] del_bps = changeBpOrWpFormat.getDelPoints().trim().split(",");
+        String[] add_bps = breakPointOrWatchpointFormat.getAddPoints().trim().split(",");
+        String[] del_bps = breakPointOrWatchpointFormat.getDelPoints().trim().split(",");
         List<String> breakpoints = new ArrayList<>();
         String bpStr = exercise.getBreakpoints();
         if (bpStr != null) {
@@ -414,7 +419,9 @@ public class CodeController {
         }
         for (String bp : add_bps) {
             bp = bp.trim();
-            if (!bp.equals("") && !breakpoints.contains(bp)) breakpoints.add(bp);
+            if (!"".equals(bp) && !breakpoints.contains(bp)) {
+                breakpoints.add(bp);
+            }
         }
         breakpoints.removeAll(Arrays.asList(del_bps));
 
@@ -424,25 +431,27 @@ public class CodeController {
 
     /**
      * 修改断点
-     * @param changeBpOrWpFormat
+     * @param breakPointOrWatchpointFormat
      * @return socket信息
      */
-    public SocketMsg changeBp(ChangeBpOrWpFormat changeBpOrWpFormat) {
-        boolean isTeacher = changeBpOrWpFormat.getIsTeacher();
-        if (!isTeacher) saveBp(changeBpOrWpFormat);
-        return codeService.changeBp(changeBpOrWpFormat);
+    public SocketMsg changeBp(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat) {
+        boolean isTeacher = breakPointOrWatchpointFormat.getIsTeacher();
+        if (!isTeacher) {
+            saveBp(breakPointOrWatchpointFormat);
+        }
+        return codeService.changeBp(breakPointOrWatchpointFormat);
     }
 
     /**
      * 设定监视点
-     * @param changeBpOrWpFormat
+     * @param breakPointOrWatchpointFormat
      * @return socket信息
      */
-    public SocketMsg<Map<String, Object>> setWatchPoint(ChangeBpOrWpFormat changeBpOrWpFormat) {
-        Integer eID = changeBpOrWpFormat.getEID();
+    public SocketMsg<Map<String, Object>> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat) {
+        Integer eID = breakPointOrWatchpointFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
-        String add_wp = changeBpOrWpFormat.getAddPoints().trim();
-        String del_wp = changeBpOrWpFormat.getDelPoints().trim();
+        String add_wp = breakPointOrWatchpointFormat.getAddPoints().trim();
+        String del_wp = breakPointOrWatchpointFormat.getDelPoints().trim();
         Map<String, String> watchpoints = new HashMap<>();
 
         String wpStr = exercise.getWatchpoints();
@@ -452,17 +461,17 @@ public class CodeController {
         if (watchpoints.containsValue(add_wp)) {
             add_wp = "";
         }
-        if (!del_wp.equals("") && !watchpoints.containsValue(del_wp)) {
+        if (!"".equals(del_wp) && !watchpoints.containsValue(del_wp)) {
             del_wp = "";
         }
-        if (!add_wp.equals("") && !del_wp.equals("")) {
+        if (!"".equals(add_wp) && !"".equals(del_wp)) {
             for (int i = 1; i < watchpoints.size() + 1; i++) {
                 if (watchpoints.get(String.valueOf(i)).equals(del_wp)) {
                     watchpoints.replace(String.valueOf(i), add_wp);
                     break;
                 }
             }
-        } else if (!del_wp.equals("")) {
+        } else if (!"".equals(del_wp)) {
             int count = 0;
             for (int i = 1; i < watchpoints.size() + 1; i++) {
                 if (watchpoints.get(String.valueOf(i)).equals(del_wp)) {
@@ -472,18 +481,19 @@ public class CodeController {
                     count++;
                 }
             }
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < count; i++) {
                 watchpoints.remove(String.valueOf(watchpoints.size()));
-        } else if (!add_wp.equals("")) {
+            }
+        } else if (!"".equals(add_wp)) {
             watchpoints.put(String.valueOf(watchpoints.size() + 1), add_wp);
         }
 
-        boolean isTeacher = changeBpOrWpFormat.getIsTeacher();
+        boolean isTeacher = breakPointOrWatchpointFormat.getIsTeacher();
         if (!isTeacher) {
             exercise.setWatchpoints(JSON.toJSONString(watchpoints));
             exerciseService.savePoints(exercise);
         }
-        return codeService.setWatchPoint(changeBpOrWpFormat);
+        return codeService.setWatchPoint(breakPointOrWatchpointFormat);
     }
 
     /**
@@ -509,19 +519,23 @@ public class CodeController {
 
         int count = 0;
         for (String od : errorOrder.keySet()) {
-            if (errorOrder.get(od).charAt(1) == '1') count++;
+            if (errorOrder.get(od).charAt(1) == '1') {
+                count++;
+            }
         }
-        if (count == errorOrder.size() - 1 && action.equals("disable") && exercise.getExerciseStatus() != 2) {
+        if (count == errorOrder.size() - 1 && "disable".equals(action) && exercise.getExerciseStatus() != 2) {
             socketMsg.setContent("failed");
             return socketMsg;
         }
 
-        if (action.equals("remove") && exercise.getExerciseStatus() != 2) {
+        if ("remove".equals(action) && exercise.getExerciseStatus() != 2) {
             socketMsg.setContent("failed");
             return socketMsg;
         }
         errorOrder = codeService.handleErrorOrder(order, action, errorOrder);
-        if (errorOrder.isEmpty()) exercise.setRandom(0);
+        if (errorOrder.isEmpty()) {
+            exercise.setRandom(0);
+        }
         exercise.setErrorOrder(JSON.toJSONString(errorOrder));
 
         exerciseService.saveRandom(exercise);
@@ -577,8 +591,9 @@ public class CodeController {
         Exercise exercise = exerciseService.getExercise(eID);
 
         Map<String, String> errorOrder = new LinkedHashMap<>();
-        if (exercise.getErrorOrder() != null)
+        if (exercise.getErrorOrder() != null) {
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+        }
         socketMsg.setContent(errorOrder);
 
         return socketMsg;
@@ -656,10 +671,11 @@ public class CodeController {
         Map<String, String> errorOrder = data.getErrorOrder();
         List<String> keySet = new ArrayList<>(errorOrder.keySet());
         for (String order : keySet) {
-            if (errorOrder.get(order).charAt(0) == '1')
+            if (errorOrder.get(order).charAt(0) == '1') {
                 errorOrder.remove(order);
-            else if (errorOrder.get(order).charAt(0) == '2')
+            } else if (errorOrder.get(order).charAt(0) == '2') {
                 errorOrder.replace(order, "0" + errorOrder.get(order).substring(1));
+            }
         }
 
         //System.out.println("saving random: " + random);
@@ -679,8 +695,9 @@ public class CodeController {
     private void saveRecord(Data data, Exercise exercise) {
         exercise.setRightDataCount(exercise.getRightDataCount() + data.getRight_num());
         exercise.setErrorDataCount(exercise.getErrorDataCount() + data.getError_num());
-        if (!data.getException().isEmpty())
+        if (!data.getException().isEmpty()) {
             exercise.setExceptionCount(exercise.getExceptionCount() + 1);
+        }
         exerciseService.updateExercise(exercise);
     }
 
@@ -696,7 +713,9 @@ public class CodeController {
         String[] bps = saveBPFormat.getBp().trim().split(",");
         List<String> breakpoints = new ArrayList<>();
         for (String bp : bps) {
-            if (!bp.trim().equals("")) breakpoints.add(bp);
+            if (!bp.trim().equals("")) {
+                breakpoints.add(bp);
+            }
         }
 
         exercise.setBreakpoints(JSON.toJSONString(breakpoints));

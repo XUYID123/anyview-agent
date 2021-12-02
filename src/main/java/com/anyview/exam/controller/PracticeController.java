@@ -116,7 +116,7 @@ public class PracticeController {
             return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
         }
 
-        return practiceService.addPractice(practice)> 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        return practiceService.addPractice(practice) != null ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
     /**
@@ -160,7 +160,7 @@ public class PracticeController {
      */
     @PutMapping("/publish/{practiceId}")
     public ResultDto<?> publishPractice(@PathVariable("practiceId") Long practiceId){
-        return practiceService.publishPractice(practiceId) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        return practiceService.publishPractice(practiceId) != null ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
 
@@ -170,7 +170,7 @@ public class PracticeController {
      */
     @PutMapping("/stop/{practiceId}")
     public ResultDto<?> stopPractice(@PathVariable("practiceId") Long practiceId){
-        return practiceService.finishPractice(practiceId) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        return practiceService.finishPractice(practiceId) != null ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
 

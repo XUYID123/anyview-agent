@@ -65,5 +65,9 @@ public class ClassServiceImpl extends BaseServiceImpl<Long, ClassEntity> impleme
         return classDao.findByTeacherIdAndCourseId(user.getId(), courseId, AnyviewSystemUtil.getThisTerm());
     }
 
+    @Override
+    public List<ClassSelectDto> getByPracticeId(Long practiceId) {
+        return classDao.findByPracticeId(practiceId);
+    }
 
 }

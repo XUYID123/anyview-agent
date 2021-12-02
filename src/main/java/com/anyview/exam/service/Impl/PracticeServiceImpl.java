@@ -6,6 +6,7 @@ import com.anyview.dao.PracticeDao;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Practice;
+import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -31,6 +32,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Autowired
     private PracticeContentDao practiceContentDao;
 
+    @Autowired
+    private ClassService classService;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -44,7 +48,11 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
      */
     @Override
     public PageInfo<Practice> findByPage(AnyviewPageable pageable) {
-        return super.findByPage(pageable);
+        PageInfo<Practice> practicePageInfo = super.findByPage(pageable);
+        practicePageInfo.getList().forEach(e -> {
+            e.setClassEntities(classService.getByPracticeId(e.getId()));
+        });
+        return practicePageInfo;
     }
 
     @Override
@@ -121,7 +129,11 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     @Override
     public List<Practice> findByParams(Map<String, ?> params) {
-        return practiceDao.findByParams(params);
+        List<Practice> practices = practiceDao.findByParams(params);
+        practices.forEach(e -> {
+            e.setClassEntities(classService.getByPracticeId(e.getId()));
+        });
+        return practices;
     }
 
     @Override
@@ -206,4 +218,10 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return practice;
     }
 
+    @Override
+    public Practice find(Long aLong) {
+        Practice practice = super.find(aLong);
+        practice.setClassEntities(classService.getByPracticeId(practice.getId()));
+        return practice;
+    }
 }

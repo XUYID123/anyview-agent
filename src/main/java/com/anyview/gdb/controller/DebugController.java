@@ -3,8 +3,8 @@ package com.anyview.gdb.controller;
 import com.alibaba.fastjson.JSON;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.constants.VisualTypeEnum;
-import com.anyview.debugger.GDB.GdbDebugger;
-import com.anyview.debugger.core.Debugger;
+import com.anyview.debugger.GDB.GdbCodeHandler;
+import com.anyview.debugger.core.CodeHandler;
 import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.ResultDto;
@@ -61,13 +61,15 @@ public class DebugController {
     private List<VisualData> visualData;
 
     //TODO 第二个Map用token作key可能会出现很多重复的资源(重新登录token失效，会更新token)、但要避免老师id和学生id相同的情况
-    public static final Map<Integer, Map<String, Debugger>> LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER = new ConcurrentHashMap<>();
+    //　<语言id, <token, debugger>>
+    public static final Map<Integer, Map<String, CodeHandler>> LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER = new HashMap<>();
 
+    //TODO 移至Helper
     public static final Map<String,Long> SID_DX = new ConcurrentHashMap<>();
 
     @PostConstruct
     public void init(){
-        Debugger.cleanAllFile();
+        CodeHandler.cleanAllFiles();
         visualData = transformVisualization(visualService.getAll());
         initLanguageIdToTokenToDebuggerMap();
     }
@@ -75,13 +77,14 @@ public class DebugController {
     @PutMapping("/initDebug")
     public ResultDto<?> initDebug(@RequestParam("languageId") Integer languageId, @RequestHeader("token")String token){
         log.info("初始化用户[{}]Debugger信息",token);
-        cleanPreDebugger(languageId, token);
-        initAndPutDebugger(languageId, token);
+        cleanCodeHandler(languageId, token);
+        initAndPutCodeHandler(languageId, token);
         return ResultDto.buildSuccessResult();
     }
 
     @PostMapping("/release")
-    public ResultDto<?> releaseCodeService(){
+    public ResultDto<?> releaseCodeService(@RequestHeader("token")String token){
+
         String studentIdInMd5Hex = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
 
         if (SID_CODESERVICE_WITH_CACHE.containsKey(studentIdInMd5Hex)) {
@@ -101,29 +104,11 @@ public class DebugController {
         SID_DX.put(sId,System.currentTimeMillis());
         log.info("http-gdb-[{}]：开始调试",sId);
         Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
-        String wpStr = exercise.getWatchpoints();
-        List<String> wp_list = new ArrayList<>();
-        if (wpStr != null && !debugFormat.getIsTeacher()) {
-            Map<String, String> watchpoints = JSON.toJavaObject(JSON.parseObject(wpStr), Map.class);
-            for (int i = 1; i < watchpoints.size() + 1; i++) {
-                wp_list.add(watchpoints.get(String.valueOf(i)));
-            }
-        }
-        Date randomUpdateTime = exercise.getRandomUpdateTime();
-        Question question = questionService.getById(exercise.getPid());
-        Date questionUpdateTime = question.getUpdatedDate();
-        if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
-            exercise.setRandom(0);
-            exercise.setErrorOrder("{}");
-            exercise.setRandomUpdateTime(debugService.getDate());
-            exerciseService.saveRandom(exercise);
-        }
-
-        debugService.getRandom(exercise);
-
-        debugger = new GdbDebugger(sId);
-        Data data = debugger.startDebug(debugFormat, visualData, wp_list);
-        //Data data = getCodeServiceFromCache(sId).startDebug(debugFormat, visualizations, wp_list);
+        // 获取作业答案中的观测点
+        List<String> watchPointList = exerciseService.getExerciseWatchPoints(debugFormat.getEID());
+        // 根据问题更新时间决定是否重置做题数据
+        exerciseService.resetExerciseWorkDataAccordingToQuestionUpdateTime(debugFormat.getEID());
+        Data data = new GdbCodeHandler(sId).startDebug(debugFormat, visualData, watchPointList);
         if (!debugFormat.getIsTeacher()) {
             if (data.isEnd()) {
                 debugService.setRandom(data, exercise);
@@ -158,6 +143,7 @@ public class DebugController {
 
     @PostMapping("/quitDebug")
     public ResultDto<?> quitDebug(QuitDebugFormat quitDebugFormat){
+        // todo 此段代码可优化
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         quitDebugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：终止调试",sId);
@@ -165,6 +151,7 @@ public class DebugController {
         boolean isTeacher = quitDebugFormat.getIsTeacher();
 
         if (SID_DX.containsKey(sId)) {
+            // 直接调用
             Data data = getCodeServiceFromCache(sId).quitDebug();
             if (!isTeacher) {
                 getCodeServiceFromCache(sId).setRandom(data);
@@ -188,6 +175,7 @@ public class DebugController {
         CodeService codeService = getCodeServiceFromCache(sId);
         Integer eID = compileFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
+        // todo e为null返回
         Student student= studentService.getStudentById(exercise.getSid());
         QuestionRes questionRes = compileFormat.getQuestionRes();
         Question question = questionService.getById(exercise.getPid());
@@ -197,18 +185,21 @@ public class DebugController {
         String cmpResult;
         boolean isTeacher = compileFormat.getIsTeacher();
         File filePath = new File(path);
+        CodeHandler codeHandler = new GdbCodeHandler(sId);
+        // todo 内外if 反转
         if (filePath.exists()) {
             //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
             Date folderLastModified = new Date(filePath.lastModified());
             log.info("eid为{}的用户关于题目{}的编译文件最新时间为: {}", eID, fullName, folderLastModified);
             Date questionLastUpdated = question.getUpdatedDate();
             log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
+            // 存在且晚于题目更新时间
             if(questionLastUpdated.before(folderLastModified)){ //用户之前已经编译过，执行此函数
                 //cmpResult = codeService.compile(compileFormat,student.getUsername());
-                cmpResult = debugger.compile(compileFormat, student.getUsername());
+                cmpResult = codeHandler.compile(compileFormat, student.getUsername());
             }else{  //题库最新版本比学生编译历史要新，重新生成学生编译的文件
                 //cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
-                cmpResult = debugger.compile(compileFormat, question.getContent(), student.getUsername());
+                cmpResult = codeHandler.compile(compileFormat, question.getContent(), student.getUsername());
             }
         } else {
             if (exercise == null) {
@@ -216,11 +207,12 @@ public class DebugController {
             }
             //Question question = questionService.getById(exercise.getPid());
             //cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
-            cmpResult = debugger.compile(compileFormat, question.getContent(), student.getUsername());
+            cmpResult = codeHandler.compile(compileFormat, question.getContent(), student.getUsername());
         }
-
+        // todo 暴力反射
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
         exercise.setExerciseStatus(1);
+        // todo 魔法值
         if (cmpResult.contains("编译中断")) {
             dtoMap.put("result", "编译中断!<br>");
             return ResultDto.buildSuccessData(dtoMap);
@@ -269,14 +261,15 @@ public class DebugController {
 
         debugService.getRandom(exercise);
         //Data data = getCodeServiceFromCache(sId).runGroup(runFormat);
-        Data data = debugger.runGroup(runFormat);
+        Data data = new GdbCodeHandler(sId).runGroup(runFormat);
 
 
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
         dtoMap.put("passed", passed);
-        if(passed)
+        if(passed) {
             exercise.setExerciseStatus(2);
+        }
 
         boolean endedExam = debugService.isEndedExam(exercise);
         debugService.saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
@@ -285,14 +278,15 @@ public class DebugController {
     }
 
     @PostMapping("/changeBreakPoint")
-    public ResultDto<?> changeBreakPoint(ChangeBpOrWpFormat changeBpOrWpFormat){
+    public ResultDto<?> changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        changeBpOrWpFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：增删断点",sId);
-        boolean isTeacher = changeBpOrWpFormat.getIsTeacher();
-        if (!isTeacher)
-            debugService.saveBp(changeBpOrWpFormat);
-        return ResultDto.buildSuccessData(getCodeServiceFromCache(sId).changeBp(changeBpOrWpFormat).getContent());
+        boolean isTeacher = breakPointOrWatchpointFormat.getIsTeacher();
+        if (!isTeacher) {
+            debugService.saveBp(breakPointOrWatchpointFormat);
+        }
+        return ResultDto.buildSuccessData(getCodeServiceFromCache(sId).changeBp(breakPointOrWatchpointFormat).getContent());
     }
 
     @PostMapping("/getFollowVariate")
@@ -303,7 +297,7 @@ public class DebugController {
     }
 
     @PostMapping("/setWatchPoint")
-    public ResultDto setWatchPoint(ChangeBpOrWpFormat changeBpOrWpFormat){
+    public ResultDto<?> setWatchPoint(BreakPointOrWatchpointFormat changeBpOrWpFormat){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         changeBpOrWpFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：设置观察点",sId);
@@ -320,17 +314,17 @@ public class DebugController {
         if (watchpoints.containsValue(add_wp)) {
             add_wp = "";
         }
-        if (!del_wp.equals("") && !watchpoints.containsValue(del_wp)) {
+        if (!"".equals(del_wp) && !watchpoints.containsValue(del_wp)) {
             del_wp = "";
         }
-        if (!add_wp.equals("") && !del_wp.equals("")) {
+        if (!"".equals(add_wp) && !"".equals(del_wp)) {
             for (int i = 1; i < watchpoints.size() + 1; i++) {
                 if (watchpoints.get(String.valueOf(i)).equals(del_wp)) {
                     watchpoints.replace(String.valueOf(i), add_wp);
                     break;
                 }
             }
-        } else if (!del_wp.equals("")) {
+        } else if (!"".equals(del_wp)) {
             int count = 0;
             for (int i = 1; i < watchpoints.size() + 1; i++) {
                 if (watchpoints.get(String.valueOf(i)).equals(del_wp)) {
@@ -340,9 +334,10 @@ public class DebugController {
                     count++;
                 }
             }
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < count; i++) {
                 watchpoints.remove(String.valueOf(watchpoints.size()));
-        } else if (!add_wp.equals("")) {
+            }
+        } else if (!"".equals(add_wp)) {
             watchpoints.put(String.valueOf(watchpoints.size() + 1), add_wp);
         }
 
@@ -374,8 +369,9 @@ public class DebugController {
         Exercise exercise = exerciseService.getExercise(eID);
 
         Map<String, String> errorOrder = new LinkedHashMap<>();
-        if (exercise.getErrorOrder() != null)
+        if (exercise.getErrorOrder() != null) {
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+        }
         return ResultDto.buildSuccessData(errorOrder);
     }
 
@@ -388,17 +384,21 @@ public class DebugController {
 
         int count = 0;
         for (String od : errorOrder.keySet()) {
-            if (errorOrder.get(od).charAt(1) == '1') count++;
+            if (errorOrder.get(od).charAt(1) == '1') {
+                count++;
+            }
         }
-        if (count == errorOrder.size() - 1 && action.equals("disable") && exercise.getExerciseStatus() != 2) {
+        if (count == errorOrder.size() - 1 && "disable".equals(action) && exercise.getExerciseStatus() != 2) {
             return ResultDto.buildSimpleErrorMessage("failed");
         }
 
-        if (action.equals("remove") && exercise.getExerciseStatus() != 2) {
+        if ("remove".equals(action) && exercise.getExerciseStatus() != 2) {
             return ResultDto.buildSimpleErrorMessage("failed");
         }
         errorOrder = getCodeServiceFromCache(sId).handleErrorOrder(order, action, errorOrder);
-        if (errorOrder.isEmpty()) exercise.setRandom(0);
+        if (errorOrder.isEmpty()) {
+            exercise.setRandom(0);
+        }
         exercise.setErrorOrder(JSON.toJSONString(errorOrder));
 
         exerciseService.saveRandom(exercise);
@@ -424,8 +424,9 @@ public class DebugController {
     @PostMapping("/getBreakpoints")
     public ResultDto<?> getBreakpoints(Integer eID) {
         Exercise exercise = exerciseService.getExercise(eID);
-        if (exercise.getBreakpoints() != null)
+        if (exercise.getBreakpoints() != null) {
             return ResultDto.buildSuccessData(JSON.parseArray(exercise.getBreakpoints()));
+        }
         return ResultDto.buildSimpleErrorMessage("获取失败，请刷新页面");
     }
 
@@ -514,8 +515,8 @@ public class DebugController {
         return visualData;
     }
 
-    public static Map<String, Debugger> getTokenToDebuggerMapByLanguageId(Integer languageId) {
-        Map<String, Debugger> studentIdToDebugger = LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER.get(languageId);
+    public static Map<String, CodeHandler> getTokenToDebuggerMapByLanguageId(Integer languageId) {
+        Map<String, CodeHandler> studentIdToDebugger = LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER.get(languageId);
 
         if(studentIdToDebugger == null) {
             throw new DebugException("不存在languageId为["+languageId+"]的语言");
@@ -523,37 +524,37 @@ public class DebugController {
         return studentIdToDebugger;
     }
 
-    private Debugger getDebugger(Integer languageId, String token) {
+    private CodeHandler getCodeHandler(Integer languageId, String token) {
         return getTokenToDebuggerMapByLanguageId(languageId).get(token);
     }
 
-    /**
-     * 当对应语言中没有对应token的Debugger资源则进行初始化，否则返回对应值
-     * @param languageId
-     * @param token
-     * @return
-     */
-    private Debugger getOrSetDebuggerOfLanguageIfTokenAbsent(Integer languageId, String token) {
-        Map<String, Debugger> tokenToDebugger = LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER.get(languageId);
-
-        if(tokenToDebugger == null) {
-            throw new DebugException("不存在languageId为["+languageId+"]的语言");
-        }
-        Debugger debugger = tokenToDebugger.get(token);
-        if(Objects.isNull(debugger)) {
-            Debugger newDebugger = Debugger.getDebuggerByLanguageId(languageId);
-            tokenToDebugger.put(token, newDebugger);
-            return newDebugger;
-        }
-        return debugger;
-    }
+//    /**
+//     * 当对应语言中没有对应token的Debugger资源则进行初始化，否则返回对应值
+//     * @param languageId 语言id
+//     * @param token token
+//     * @return debugger
+//     */
+//    private CodeHandler getOrSetDebuggerOfLanguageIfTokenAbsent(Integer languageId, String token) {
+//        Map<String, CodeHandler> tokenToDebugger = LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER.get(languageId);
+//
+//        if(tokenToDebugger == null) {
+//            throw new DebugException("不存在languageId为["+languageId+"]的语言");
+//        }
+//        CodeHandler debugger = tokenToDebugger.get(token);
+//        if(Objects.isNull(debugger)) {
+//            CodeHandler newDebugger = CodeHandler.getDebuggerByLanguageId(languageId);
+//            tokenToDebugger.put(token, newDebugger);
+//            return newDebugger;
+//        }
+//        return debugger;
+//    }
 
     /**
      * 初始化映射 LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER
      */
     private void initLanguageIdToTokenToDebuggerMap(){
         for (VisualTypeEnum.languageEnum languageEnum : VisualTypeEnum.languageEnum.values()) {
-            LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER.put(languageEnum.getVaule(), new ConcurrentHashMap<>());
+            LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER.put(languageEnum.getVaule(), new ConcurrentHashMap<>());
         }
     }
 
@@ -562,11 +563,11 @@ public class DebugController {
      * @param languageId 语言id
      * @param token token
      */
-    private void cleanPreDebugger(Integer languageId, String token){
-        Debugger debugger = getDebugger(languageId, token);
-        if(!Objects.isNull(debugger)) {
+    private void cleanCodeHandler(Integer languageId, String token){
+        CodeHandler codeHandler = getCodeHandler(languageId, token);
+        if(!Objects.isNull(codeHandler)) {
             log.info("找到该学生[{}]原先gdb相关数据,准备清除",token);
-            debugger.releaseDebug();
+            codeHandler.cleanFiles();
         }
     }
 
@@ -575,9 +576,9 @@ public class DebugController {
      * @param languageId 语言id
      * @param token token
      */
-    private void initAndPutDebugger(Integer languageId, String token){
-        Debugger newDebugger = Debugger.getDebuggerByLanguageId(languageId);
-        getTokenToDebuggerMapByLanguageId(languageId).put(token, newDebugger);
+    private void initAndPutCodeHandler(Integer languageId, String token){
+        CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId);
+        getTokenToDebuggerMapByLanguageId(languageId).put(token, codeHandler);
     }
 
 

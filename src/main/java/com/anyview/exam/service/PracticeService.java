@@ -54,10 +54,10 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 删除练习
-     * @param params 参数
+     * @param id 练习id
      * @return 删除成功 > 0
      */
-    Long deletePractice(Map<String, ?> params);
+    ResultDto<?> deletePractice(Long id);
 
     /**
      * 发布练习

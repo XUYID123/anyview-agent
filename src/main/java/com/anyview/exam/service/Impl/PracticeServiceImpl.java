@@ -161,8 +161,24 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     }
 
     @Override
-    public Long deletePractice(Map<String, ?> params) {
-        return practiceDao.deletePractice(params);
+    public ResultDto<?> deletePractice(Long id) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Date currentTime = new Date();
+        Practice practice = getOnePractice(id);
+
+        if(practice == null){
+            return ResultDto.buildSimpleErrorMessage("找不到该练习！");
+        }
+        if(practice.getStatus() != 1){
+            return ResultDto.buildSimpleErrorMessage("已进行的练习无法被删除！");
+        }
+        Map<String, Object> params = new HashMap<>(4);
+        params.put("id", id);
+        params.put("updatedDate", currentTime);
+        params.put("idOfUpdatedBy", user.getId());
+        params.put("roleIdOfUpdatedBy", user.getRoleId());
+        return practiceDao.deletePractice(params) > 0 ? ResultDto.buildSuccessMessage("删除练习'" + practice.getName() + "'成功!")
+                : ResultDto.buildSimpleErrorMessage("删除练习'" + practice.getName() + "'失败，请联系相关管理员!");
     }
 
     @Override

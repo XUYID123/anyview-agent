@@ -68,30 +68,7 @@ public class PracticeController {
      */
     @DeleteMapping("/operate/{id}")
     public ResultDto<?> delete(@PathVariable("id") Long id) {
-        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        Date currentTime = new Date();
-
-        Map<String, Object> map = new HashMap<>(1);
-        map.put("id", id);
-        //教师只能删除自己的，管理员可以删除所有
-        if(EnumConstants.authorityEnum.teacher.getValue().equals(user.getRoleId())) {
-            map.put("createPersonRoleId", user.getRoleId());
-            map.put("createPersonId", user.getId());
-        }
-
-        List<Practice> practices = practiceService.findByParams(map);
-        if(practices == null || practices.size() == 0){
-            return ResultDto.buildSimpleErrorMessage("找不到该练习！");
-        }
-        Practice practice = practices.get(0);
-        if(practice.getStatus() == 0 || practice.getStatus() == 2){
-            return ResultDto.buildSimpleErrorMessage("已进行的练习无法被删除！");
-        }
-
-        map.put("updatedDate", currentTime);
-        map.put("idOfUpdatedBy", user.getId());
-        map.put("roleIdOfUpdatedBy", user.getRoleId());
-        return practiceService.deletePractice(map) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        return practiceService.deletePractice(id);
     }
 
     /**

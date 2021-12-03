@@ -8,6 +8,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.SchemeDetailDto;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exercise.bo.ExerciseScoreUpdateBo;
 import com.anyview.exercise.dto.VisualDto;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.*;
@@ -462,11 +463,10 @@ public class ExerciseCorrectController {
      * @return java.lang.Long
      */
     @PutMapping("/updateScore")
-    public ResultDto<?> updateScore(@RequestHeader("token") String token,
-                                    @RequestBody Long eid,
-                                    @RequestBody Float score,
-                                    @RequestBody Integer type
-    ){
+    public ResultDto<?> updateScore(@RequestHeader("token") String token, ExerciseScoreUpdateBo exerciseScoreUpdateBo){
+        Long eid = exerciseScoreUpdateBo.getEid();
+        Float score = exerciseScoreUpdateBo.getScore();
+        Integer type = exerciseScoreUpdateBo.getType();
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         Long roleId = currentUser.getRoleId();
         if (EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {

@@ -58,7 +58,21 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
-    public Long addPractice(Practice practice) {
+    public ResultDto<?> addPractice(Practice practice) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Date currentTime = new Date();
+
+        practice.setUpdatedDate(currentTime);
+        practice.setIdOfUpdatedBy(user.getId());
+        practice.setRoleIdOfUpdatedBy(user.getRoleId());
+        practice.setCreatedDate(currentTime);
+        practice.setIdOfCreatedBy(user.getId());
+        practice.setRoleIdOfCreatedBy(user.getRoleId());
+
+        if (checkNameIsSimilar(practice)) {
+            return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
+        }
+
         practice.setQuestionNumber(practice.getPracticeContents().size());
         Long insert = practiceDao.insert(practice);
         practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
@@ -67,9 +81,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             practiceDao.insertPracticeClass(practice.getId(), practice.getClassIds());
             // 插入题目联系
             practiceContentDao.insert(practice.getPracticeContents());
-            return insert;
+            return ResultDto.buildSuccessMessage("添加练习:'" + practice.getName() + "'成功！");
         }
-        return null;
+        return ResultDto.buildSimpleErrorMessage("添加练习:'" + practice.getName() + "'失败！");
     }
 
     /**

@@ -77,23 +77,7 @@ public class PracticeController {
      */
     @PostMapping("/operate")
     public ResultDto<?> add(@RequestBody Practice practice){
-
-        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-
-        Date currentTime = new Date();
-
-        practice.setUpdatedDate(currentTime);
-        practice.setIdOfUpdatedBy(user.getId());
-        practice.setRoleIdOfUpdatedBy(user.getRoleId());
-        practice.setCreatedDate(currentTime);
-        practice.setIdOfCreatedBy(user.getId());
-        practice.setRoleIdOfCreatedBy(user.getRoleId());
-
-        if (practiceService.checkNameIsSimilar(practice)) {
-            return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
-        }
-
-        return practiceService.addPractice(practice) != null ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        return practiceService.addPractice(practice);
     }
 
     /**

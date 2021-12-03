@@ -71,5 +71,5 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * @param practiceId 练习id
      * @return 成功 > 0
      */
-    Long finishPractice(Long practiceId);
+    ResultDto<?> finishPractice(Long practiceId);
 }

@@ -147,15 +147,15 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Practice oldPractice = getOnePractice(practice.getId());
         if(oldPractice == null){
-            return ResultDto.buildImportantErrorMessage("未找到该练习!");
+            return ResultDto.buildSimpleErrorMessage("未找到该练习!");
         }
         if(oldPractice.getStatus() != 1){
-            return ResultDto.buildImportantErrorMessage("已进行的练习无法再次发布!");
+            return ResultDto.buildSimpleErrorMessage("已进行的练习无法再次发布!");
         }
 
         Date currentTime = new Date();
         if(practice.getFinishTime().before(currentTime)){
-            return ResultDto.buildImportantErrorMessage("练习截至时间不得晚于当前时间!");
+            return ResultDto.buildSimpleErrorMessage("练习截至时间不得晚于当前时间!");
         }
         // 计算练习持续时长
         Duration between = Duration.between(currentTime.toInstant(), practice.getFinishTime().toInstant());
@@ -168,8 +168,8 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         oldPractice.setIdOfUpdatedBy(user.getId());
         oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
         oldPractice.setUpdatedDate(currentTime);
-        return update(oldPractice) > 0 ? ResultDto.buildSuccessMessage("练习:'" + oldPractice.getName() + "'发布成功！")
-                : ResultDto.buildSimpleErrorMessage("练习:'" + oldPractice.getName() + "'发布失败, 请联系相关管理员!");
+        return update(oldPractice) > 0 ? ResultDto.buildSuccessMessage("发布练习:'" + oldPractice.getName() + "'成功！")
+                : ResultDto.buildSimpleErrorMessage("发布练习:'" + oldPractice.getName() + "'失败, 请联系相关管理员!");
     }
 
     /**
@@ -178,15 +178,16 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
      * @return 成功 > 0
      */
     @Override
-    public Long finishPractice(Long practiceId) {
+    public ResultDto<?> finishPractice(Long practiceId) {
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Practice practice = getOnePractice(practiceId);
 
         if(practice == null){
-            return null;
+            return ResultDto.buildSimpleErrorMessage("未找到该练习!");
         }
+
         if(practice.getStatus() != 0){
-            return null;
+            return ResultDto.buildSimpleErrorMessage("该练习未开始或已结束!");
         }
 
         Date currentTime = new Date();
@@ -201,7 +202,8 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setRoleIdOfUpdatedBy(user.getRoleId());
         practice.setUpdatedDate(currentTime);
 
-        return update(practice);
+        return update(practice) > 0 ? ResultDto.buildSimpleErrorMessage("结束练习:'" + practice.getName() + "'成功!")
+                : ResultDto.buildSimpleErrorMessage("结束练习:'" + practice.getName() + "'失败，请联系相关管理员！");
     }
 
     private Practice getOnePractice(Long practiceId){

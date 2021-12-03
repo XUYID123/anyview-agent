@@ -170,7 +170,7 @@ public class PracticeController {
      */
     @PutMapping("/stop/{practiceId}")
     public ResultDto<?> stopPractice(@PathVariable("practiceId") Long practiceId){
-        return practiceService.finishPractice(practiceId) != null ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        return practiceService.finishPractice(practiceId);
     }
 
 

@@ -78,8 +78,32 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
      */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
-    public Long updatePractice(Practice practice) {
+    public ResultDto<?> updatePractice(Practice practice) {
+        Practice oldPractice = getOnePractice(practice.getId());
 
+        if(oldPractice == null){
+            return ResultDto.buildSimpleErrorMessage("找不到该练习!");
+        }
+        if(oldPractice.getStatus() != 1){
+            return ResultDto.buildSimpleErrorMessage("已进行的练习无法被更改！");
+        }
+        // 练习名查重
+        if(!practice.getName().equals(oldPractice.getName())){
+            oldPractice.setName(practice.getName());
+            if (checkNameIsSimilar(oldPractice)) {
+                return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
+            }
+        }
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Date currentTime = new Date();
+        // 防止修改
+        practice.setUpdatedDate(currentTime);
+        practice.setIdOfUpdatedBy(user.getId());
+        practice.setRoleIdOfUpdatedBy(user.getRoleId());
+        practice.setDuration(null);
+        practice.setStatus(1);
+        practice.setBeginTime(null);
+        practice.setFinishTime(null);
         // 删除原有班级关系
         practiceDao.deleteAllPracticeClass(practice.getId());
         // 重新插入班级关系
@@ -90,12 +114,11 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practiceContentDao.deleteAllByPracticeId(practice.getId());
         // 插入新的题目联系
         practiceContentDao.insert(practice.getPracticeContents());
-
         Integer questionNumber = getQuestionNumber(practice.getId());
         // 重置题目数
         practice.setQuestionNumber(questionNumber);
-
-        return update(practice);
+        return update(practice) > 0 ? ResultDto.buildSuccessMessage("修改练习:'" + practice.getName() + "'成功!")
+                : ResultDto.buildSimpleErrorMessage("修改练习:'" + practice.getName() + "'失败，请联系相关管理员!");
     }
 
     /**

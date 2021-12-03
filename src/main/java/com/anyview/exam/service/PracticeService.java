@@ -23,7 +23,7 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * 修改练习
      * @param practice 练习实体
      */
-    Long updatePractice(Practice practice);
+    ResultDto<?> updatePractice(Practice practice);
 
     /**
      * 练习提交人数自增

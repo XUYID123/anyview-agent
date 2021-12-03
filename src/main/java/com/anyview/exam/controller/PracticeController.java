@@ -125,33 +125,7 @@ public class PracticeController {
      */
     @PutMapping("/operate")
     public ResultDto<?> update(@RequestBody Practice practice){
-
-        Map<String, Object> map = new HashMap<>(1);
-        map.put("id", practice.getId());
-        List<Practice> practices = practiceService.findByParams(map);
-
-        if(practices == null || practices.size() == 0){
-            return ResultDto.buildSimpleErrorMessage("找不到该练习！");
-        }
-        Practice oldPractice = practices.get(0);
-
-        if(oldPractice.getStatus() == 0 || oldPractice.getStatus() == 2){
-            return ResultDto.buildSimpleErrorMessage("已进行的练习无法被更改！");
-        }
-        // 练习名查重
-        if(!practice.getName().equals(oldPractice.getName())){
-            if (practiceService.checkNameIsSimilar(practice)) {
-                return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
-            }
-        }
-        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        Date currentTime = new Date();
-
-        practice.setUpdatedDate(currentTime);
-        practice.setIdOfUpdatedBy(user.getId());
-        practice.setRoleIdOfUpdatedBy(user.getRoleId());
-
-        return practiceService.updatePractice(practice)> 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        return practiceService.updatePractice(practice);
     }
 
     /**

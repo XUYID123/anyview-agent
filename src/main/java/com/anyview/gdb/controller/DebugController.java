@@ -90,7 +90,7 @@ public class DebugController {
     @PostMapping("/release")
     public ResultDto<?> releaseCodeService(@RequestHeader("token")String token){
         String studentIdInMd5Hex = DigestUtils.md5Hex(CurrentUserInfo.get().getId().toString());
-        List<CodeHandler> codeHandlerList = getHandler(token);
+        List<CodeHandler> codeHandlerList = getAllHandlerOfToken(token);
         if (!codeHandlerList.isEmpty()) {
             codeHandlerList.forEach(CodeHandler::cleanFiles);
             SID_DX.remove(studentIdInMd5Hex);
@@ -587,11 +587,11 @@ public class DebugController {
 
 
     /**
-     * 获取LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER的handler
+     * 获取token在LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER的所有handler
      * @param token token
      * @return CodeHandler
      */
-    private List<CodeHandler> getHandler(String token){
+    private List<CodeHandler> getAllHandlerOfToken(String token){
         List<CodeHandler> codeHandlerList = new LinkedList<>();
         LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER.forEach((key, map) ->
             map.entrySet()

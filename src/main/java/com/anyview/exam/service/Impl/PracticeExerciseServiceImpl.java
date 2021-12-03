@@ -4,6 +4,7 @@ import com.anyview.dao.PracticeContentDao;
 import com.anyview.dao.PracticeExerciseDao;
 import com.anyview.dao.PracticeQuestionDao;
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.service.PracticeService;
@@ -75,22 +76,23 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
      */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
-    public Long submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId) {
-        Map<String, Object> map = new HashMap<>(1);
+    public ResultDto<?> submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId) {
         Date currentTime = new Date();
+        Map<String, Object> map = new HashMap<>(1);
+        // TODO: 这里应该限制学生提交能搜索的练习范围
         map.put("id", practiceId);
         List<Practice> practices = practiceService.findByParams(map);
-        if(practices == null || practices.size() == 0){
-            return null;
+        if(practices.size() == 0){
+            return ResultDto.buildSimpleErrorMessage("找不到该练习！");
         }
         Practice practice = practices.get(0);
         // 未开始
         if(practice.getStatus() == 1){
-            return null;
+            return ResultDto.buildSimpleErrorMessage("练习未开始!");
         }
         // 已结束
-        if(practice.getFinishTime().before(currentTime)){
-            return null;
+        if(practice.getFinishTime().before(currentTime) || practice.getStatus() == 2){
+            return ResultDto.buildSimpleErrorMessage("练习已结束!");
         }
 
         // 删除上一次的学生答案, 如果是第一次提交就自增提交人数
@@ -102,7 +104,8 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             e.setStudentId(studentId);
             e.setSubmitTime(currentTime);
         });
-        return practiceExerciseDao.insertExercise(practiceQuestionExercises);
+        return practiceExerciseDao.insertExercise(practiceQuestionExercises) > 0
+                ? ResultDto.buildSuccessMessage("提交成功！") : ResultDto.buildSimpleErrorMessage("提交失败，请联系教师或管理员！");
     }
 
     @Override

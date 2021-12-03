@@ -61,10 +61,9 @@ public class PracticeExerciseController {
     @PostMapping("/submit")
     public ResultDto<?> submit(@RequestBody PracticeQuestionExerciseDto practiceQuestionExerciseDto){
         Long studentId = ExamApplicationHelper.getCurrentUserInfo().getId();
-        Long submit = practiceExerciseService.submit(practiceQuestionExerciseDto.getPracticeId(),
-                                                     practiceQuestionExerciseDto.getPracticeQuestionExercises(),
-                                                     studentId);
-        return submit > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        return practiceExerciseService.submit(practiceQuestionExerciseDto.getPracticeId(),
+                practiceQuestionExerciseDto.getPracticeQuestionExercises(),
+                studentId);
     }
 
     /**

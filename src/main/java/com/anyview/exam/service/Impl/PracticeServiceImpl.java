@@ -72,7 +72,12 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         if (checkNameIsSimilar(practice)) {
             return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
         }
-
+        // 防止恶意数据
+        practice.setStatus(1);
+        practice.setBeginTime(null);
+        practice.setFinishTime(null);
+        practice.setDuration(null);
+        practice.setSubmitNumber(0);
         practice.setQuestionNumber(practice.getPracticeContents().size());
         Long insert = practiceDao.insert(practice);
         practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
@@ -168,6 +173,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Override
     public List<Practice> findByParams(Map<String, ?> params) {
         List<Practice> practices = practiceDao.findByParams(params);
+        if(practices.size() == 0){
+            return practices;
+        }
         practices.forEach(e -> {
             e.setClassEntities(classService.getByPracticeId(e.getId()));
         });
@@ -208,7 +216,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
         Date currentTime = new Date();
         if(practice.getFinishTime().before(currentTime)){
-            return ResultDto.buildSimpleErrorMessage("练习截至时间不得晚于当前时间!");
+            return ResultDto.buildSimpleErrorMessage("练习截止时间不得晚于当前时间!");
         }
         // 计算练习持续时长
         Duration between = Duration.between(currentTime.toInstant(), practice.getFinishTime().toInstant());

@@ -155,12 +155,12 @@ public class PracticeController {
     }
 
     /**
-     * 发布练习
-     * @param practiceId 练习id
+     * 发布练习, 指定结束时间
+     * @param practice 练习
      */
-    @PutMapping("/publish/{practiceId}")
-    public ResultDto<?> publishPractice(@PathVariable("practiceId") Long practiceId){
-        return practiceService.publishPractice(practiceId) != null ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    @PutMapping("/publish")
+    public ResultDto<?> publishPractice(@RequestBody Practice practice){
+        return practiceService.publishPractice(practice);
     }
 
 

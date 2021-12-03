@@ -4,6 +4,7 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.dao.PracticeContentDao;
 import com.anyview.dao.PracticeDao;
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Practice;
 import com.anyview.exam.service.ClassService;
@@ -142,29 +143,33 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     }
 
     @Override
-    public Long publishPractice(Long practiceId){
+    public ResultDto<?> publishPractice(Practice practice){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        Practice practice = getOnePractice(practiceId);
-        if(practice == null){
-            return null;
+        Practice oldPractice = getOnePractice(practice.getId());
+        if(oldPractice == null){
+            return ResultDto.buildImportantErrorMessage("未找到该练习!");
         }
-        if(practice.getStatus() != 1){
-            return null;
+        if(oldPractice.getStatus() != 1){
+            return ResultDto.buildImportantErrorMessage("已进行的练习无法再次发布!");
         }
 
         Date currentTime = new Date();
-        Calendar cal = new GregorianCalendar();
-        cal.setTime(currentTime);
+        if(practice.getFinishTime().before(currentTime)){
+            return ResultDto.buildImportantErrorMessage("练习截至时间不得晚于当前时间!");
+        }
+        // 计算练习持续时长
+        Duration between = Duration.between(currentTime.toInstant(), practice.getFinishTime().toInstant());
+        oldPractice.setDuration((int) between.toMinutes());
         // 练习开始时间
-        practice.setBeginTime(currentTime);
-        cal.add(Calendar.MINUTE, practice.getDuration());
+        oldPractice.setBeginTime(currentTime);
         // 练习结束时间
-        practice.setFinishTime(cal.getTime());
-        practice.setStatus(0);
-        practice.setIdOfUpdatedBy(user.getId());
-        practice.setRoleIdOfUpdatedBy(user.getRoleId());
-        practice.setUpdatedDate(currentTime);
-        return update(practice);
+        oldPractice.setFinishTime(practice.getFinishTime());
+        oldPractice.setStatus(0);
+        oldPractice.setIdOfUpdatedBy(user.getId());
+        oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
+        oldPractice.setUpdatedDate(currentTime);
+        return update(oldPractice) > 0 ? ResultDto.buildSuccessMessage("练习:'" + oldPractice.getName() + "'发布成功！")
+                : ResultDto.buildSimpleErrorMessage("练习:'" + oldPractice.getName() + "'发布失败, 请联系相关管理员!");
     }
 
     /**
@@ -197,7 +202,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setUpdatedDate(currentTime);
 
         return update(practice);
-
     }
 
     private Practice getOnePractice(Long practiceId){

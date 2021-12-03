@@ -1,5 +1,6 @@
 package com.anyview.exam.service;
 
+import com.anyview.dto.ResultDto;
 import com.anyview.entity.Practice;
 import com.anyview.service.BaseService;
 
@@ -60,10 +61,10 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 发布练习
-     * @param practiceId 练习id
+     * @param practice 练习
      * @return 发布成功 > 0
      */
-    Long publishPractice(Long practiceId);
+    ResultDto<?> publishPractice(Practice practice);
 
     /**
      * 手动结束练习

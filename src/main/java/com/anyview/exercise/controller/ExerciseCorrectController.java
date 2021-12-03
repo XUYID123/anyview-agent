@@ -462,9 +462,10 @@ public class ExerciseCorrectController {
      * @return java.lang.Long
      */
     @PutMapping("/updateScore")
-    public ResultDto<?> updateScore(@RequestHeader("token") String token, Long eid,
-                                 Float score,
-                                 Integer type
+    public ResultDto<?> updateScore(@RequestHeader("token") String token,
+                                    @RequestBody Long eid,
+                                    @RequestBody Float score,
+                                    @RequestBody Integer type
     ){
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         Long roleId = currentUser.getRoleId();

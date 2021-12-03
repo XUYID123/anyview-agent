@@ -7,6 +7,7 @@ import com.anyview.debugger.GDB.GdbCodeHandler;
 import com.anyview.debugger.core.CodeHandler;
 import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
+import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
@@ -60,11 +61,15 @@ public class DebugController {
 
     private List<VisualData> visualData;
 
-    //TODO 第二个Map用token作key可能会出现很多重复的资源(重新登录token失效，会更新token)、但要避免老师id和学生id相同的情况
-    //　<语言id, <token, debugger>>
+    /**
+     * 不同语言对应的资源容器
+     * 不同语言的CodeHandler实现不同
+     */
     public static final Map<Integer, Map<String, CodeHandler>> LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER = new HashMap<>();
 
-    //TODO 移至Helper
+    /**
+     * 用户对应进程
+     */
     public static final Map<String,Long> SID_DX = new ConcurrentHashMap<>();
 
     @PostConstruct
@@ -84,15 +89,14 @@ public class DebugController {
 
     @PostMapping("/release")
     public ResultDto<?> releaseCodeService(@RequestHeader("token")String token){
-
-        String studentIdInMd5Hex = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-
-        if (SID_CODESERVICE_WITH_CACHE.containsKey(studentIdInMd5Hex)) {
-            ReleaseSource.cleanFileAndCodeService(studentIdInMd5Hex);
+        String studentIdInMd5Hex = DigestUtils.md5Hex(CurrentUserInfo.get().getId().toString());
+        List<CodeHandler> codeHandlerList = getHandler(token);
+        if (!codeHandlerList.isEmpty()) {
+            codeHandlerList.forEach(CodeHandler::cleanFiles);
             SID_DX.remove(studentIdInMd5Hex);
             log.info("http-gdb-[{}]：释放学生的codeService",studentIdInMd5Hex);
         } else {
-            log.info("http-gdb-[{}]：该学生的codeService数据在已被清除",studentIdInMd5Hex);
+            log.info("http-gdb-[{}]：该学生的codeService数据已被清除",studentIdInMd5Hex);
         }
         return ResultDto.buildSuccessResult();
     }
@@ -582,4 +586,21 @@ public class DebugController {
     }
 
 
+    /**
+     * 获取LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER的handler
+     * @param token token
+     * @return CodeHandler
+     */
+    private List<CodeHandler> getHandler(String token){
+        List<CodeHandler> codeHandlerList = new LinkedList<>();
+        LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER.forEach((key, map) ->
+            map.entrySet()
+                .stream()
+                .filter(entry -> entry.getKey().equals(token))
+                .findAny()
+                .ifPresent(entry -> codeHandlerList.add(entry.getValue())
+            )
+        );
+        return codeHandlerList;
+    }
 }

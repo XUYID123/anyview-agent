@@ -601,43 +601,51 @@
     </select>
 
     <select id="simpleFindList" resultType="com.anyview.entity.Exercise">
-		SELECT e.*
-		FROM course_arrange ca
-		INNER JOIN scheme_course_arrange sca ON ca.ID = sca.CTCID
-		INNER JOIN exercisetable e ON ca.CID = e.CID AND sca.VID = e.VID
-		where ca.Enabled = 1 and e.Enabled = 1
-		<if test="term != null and term != ''">
-			AND ca.Term = #{term}
-		</if>
-		<if test="teacherId != null">
-			AND ca.TID = #{teacherId}
-		</if>
-		<if test="courseId != null">
-			AND ca.CourseID = #{courseId}
-		</if>
-		<if test="studentId != null">
-			AND e.SID = #{studentId}
-		</if>
-		<if test="classId != null">
-			AND ca.CID = #{classId}
-		</if>
-		<if test="schemeId != null">
-			AND sca.VID = #{schemeId}
-		</if>
-		<if test="problemId != null">
-			AND e.PID = #{problemId}
-		</if>
-		GROUP BY e.EID
-	</select>
+        SELECT e.*
+        FROM course_arrange ca
+        INNER JOIN scheme_course_arrange sca ON ca.ID = sca.CTCID
+        INNER JOIN exercisetable e ON ca.CID = e.CID AND sca.VID = e.VID
+        where ca.Enabled = 1 and e.Enabled = 1
+        <if test="term != null and term != ''">
+            AND ca.Term = #{term}
+        </if>
+        <if test="teacherId != null">
+            AND ca.TID = #{teacherId}
+        </if>
+        <if test="courseId != null">
+            AND ca.CourseID = #{courseId}
+        </if>
+        <if test="studentId != null">
+            AND e.SID = #{studentId}
+        </if>
+        <if test="classId != null">
+            AND ca.CID = #{classId}
+        </if>
+        <if test="schemeId != null">
+            AND sca.VID = #{schemeId}
+        </if>
+        <if test="problemId != null">
+            AND e.PID = #{problemId}
+        </if>
+        GROUP BY e.EID
+    </select>
 
-	<select id="listExciseWithCommentByCsv" resultType="com.anyview.entity.Exercise">
-		SELECT *
-		FROM exercisetable
-		WHERE Enabled = 1
-		  AND SID = #{sId}
-		  AND CID = #{cId}
-		  AND VID = #{vId}
-		  AND commentStatus = #{commentStatus}
-	</select>
+    <select id="listExciseWithCommentByCsv" resultType="com.anyview.entity.Exercise">
+        SELECT *
+        FROM exercisetable
+        WHERE Enabled = 1
+          AND SID = #{sId}
+          AND CID = #{cId}
+          AND VID = #{vId}
+          AND commentStatus = #{commentStatus}
+    </select>
+
+    <select id="countNewCommentByVs" resultType="java.lang.Integer">
+        SELECT COUNT(EID)
+        FROM exercisetable
+        WHERE VID = #{vId}
+          AND commentStatus = 0
+          AND SID = #{sId}
+    </select>
 
 </mapper> 

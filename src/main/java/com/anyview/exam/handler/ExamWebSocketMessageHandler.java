@@ -167,7 +167,6 @@ public class ExamWebSocketMessageHandler {
         Set<Long> teacherIds = new HashSet<>();
         Set<Long> adminIds = new HashSet<>();
         StudentStatus studentStatus = new StudentStatus();
-        Student student = studentService.find(websocketServer.getUserId());
 
         studentStatus.setUserId(websocketServer.getUserId());
         studentStatus.setRoleId(websocketServer.getRoleId());
@@ -175,8 +174,8 @@ public class ExamWebSocketMessageHandler {
         examRedisMsg.setContent(studentStatus);
 
         checkOnLineTime(examSocketMsg, websocketServer);
+        Student student = studentService.find(websocketServer.getUserId());
         // 修改数据库状态
-        // TODO: 学生"已交卷"状态更改
         if(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType().equals(examSocketMsg.getType())){
             student.setLoginStatus(1);
             studentStatus.setOnLineIp(student.getLastLoginIp());
@@ -193,6 +192,7 @@ public class ExamWebSocketMessageHandler {
             teacherIds.addAll(teacherService.findByClassId(classId));
             adminIds.addAll(managerService.findByClassId(classId));
         });
+        Set<Long> superAdminIds = new HashSet<>(managerService.findAllSuperAdminIds());
 
         if (teacherIds.size() != 0){
             // 向教师发信息
@@ -202,11 +202,21 @@ public class ExamWebSocketMessageHandler {
                 websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
             });
         }
+
         if(adminIds.size() != 0){
             // 向管理员发送消息
             adminIds.forEach(e -> {
                 examRedisMsg.setUserId(e);
                 examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());
+                websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+            });
+        }
+
+        if(superAdminIds.size() != 0){
+            // 向超管发送消息
+            superAdminIds.forEach(e -> {
+                examRedisMsg.setUserId(e);
+                examRedisMsg.setRoleId(EnumConstants.authorityEnum.superManager.getValue());
                 websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
             });
         }
@@ -227,7 +237,7 @@ public class ExamWebSocketMessageHandler {
             student.setLastLoginDate(new Date());
             redisService.set(RedisConstants.ONLINE_TIME_CHECK+websocketServer.getUserId(), System.currentTimeMillis());
             redisService.setIfAbsent(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis(), RedisConstants.TOKEN_LIVE_TIME);
-        } else {
+        } else if(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType().equals(examSocketMsg.getType())){
             // 开始时间
             Long startTime = (Long) redisService.get(RedisConstants.ONLINE_TIME_CHECK + websocketServer.getUserId());
             if(startTime == null){

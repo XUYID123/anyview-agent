@@ -31,4 +31,11 @@ public class ManagerServiceImpl extends BaseServiceImpl<Long, Manager> implement
     public List<Long> findByClassId(Long classId) {
         return managerDao.findByClassId(classId, AnyviewSystemUtil.getThisTerm());
     }
+
+    @Override
+    public List<Long> findAllSuperAdminIds() {
+        return managerDao.findSuperAdminIds();
+    }
+
+
 }

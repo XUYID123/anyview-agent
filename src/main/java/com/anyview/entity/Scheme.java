@@ -100,6 +100,9 @@ public class Scheme implements AnyviewEntity {
 	/** 班级id(用于处理学生在多个班级下，各班级关联相同作业表) */
 	private Long classId;
 
+	/**该作业表是否有新评语，*/
+	private Integer newCommentNum;
+
 	public boolean isSuperManagerTable() {
 		return Objects.equals(createPersonRoleId, EnumConstants.authorityEnum.superManager.getValue());
 	}

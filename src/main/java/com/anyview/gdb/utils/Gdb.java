@@ -341,6 +341,7 @@ public class Gdb {
         getNextErrorOrder();
 
         data = start(bp, dir, status, visualizations, watchPoints);
+        data.setErrorOrder(this.errorOrderMap);
 
         return data;
     }

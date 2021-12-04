@@ -1,7 +1,6 @@
 package com.anyview.exam.controller;
 
 import com.anyview.constants.EnumConstants;
-import com.anyview.constants.OperateMessage;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
@@ -13,9 +12,8 @@ import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
+import javax.xml.transform.Result;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -108,5 +106,14 @@ public class PracticeController {
         return practiceService.finishPractice(practiceId);
     }
 
+    /**
+     * 延迟练习时长
+     * @param practice 练习实体
+     * @return resultDto
+     */
+    @PutMapping("/delay")
+    public ResultDto<?> delayPractice(@RequestBody Practice practice){
+        return practiceService.delayPractice(practice);
+    }
 
 }

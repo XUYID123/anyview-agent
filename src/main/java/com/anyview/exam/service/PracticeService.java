@@ -55,21 +55,28 @@ public interface PracticeService extends BaseService<Long, Practice> {
     /**
      * 删除练习
      * @param id 练习id
-     * @return 删除成功 > 0
+     * @return resultDto
      */
     ResultDto<?> deletePractice(Long id);
 
     /**
      * 发布练习
      * @param practice 练习
-     * @return 发布成功 > 0
+     * @return resultDto
      */
     ResultDto<?> publishPractice(Practice practice);
 
     /**
      * 手动结束练习
      * @param practiceId 练习id
-     * @return 成功 > 0
+     * @return resultDto
      */
     ResultDto<?> finishPractice(Long practiceId);
+
+    /**
+     * 延时练习
+     * @param practice 练习
+     * @return resultDto
+     */
+    ResultDto<?> delayPractice(Practice practice);
 }

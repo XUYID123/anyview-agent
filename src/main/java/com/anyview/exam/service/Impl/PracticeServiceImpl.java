@@ -267,6 +267,30 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 : ResultDto.buildSimpleErrorMessage("结束练习:'" + practice.getName() + "'失败，请联系相关管理员！");
     }
 
+    @Override
+    public ResultDto<?> delayPractice(Practice practice) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Practice oldPractice = getOnePractice(practice.getId());
+        Date currentTime = new Date();
+        if(oldPractice == null){
+            return ResultDto.buildSimpleErrorMessage("练习不存在!");
+        }
+        if(oldPractice.getStatus() != 0){
+            return ResultDto.buildSimpleErrorMessage("练习未开始或已结束!");
+        }
+        // 更改练习截至时间，计算练习持续时长
+        Duration oldBetween = Duration.between(oldPractice.getBeginTime().toInstant(), oldPractice.getFinishTime().toInstant());
+        oldPractice.setFinishTime(practice.getFinishTime());
+        Duration between = Duration.between(oldPractice.getBeginTime().toInstant(), practice.getFinishTime().toInstant());
+
+        oldPractice.setDuration((int) between.toMinutes());
+        oldPractice.setUpdatedDate(currentTime);
+        oldPractice.setIdOfUpdatedBy(user.getId());
+        oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
+        return update(oldPractice) > 0 ? ResultDto.buildSuccessMessage("练习延长'" + ((int)between.toMinutes() - (int)oldBetween.toMinutes()) +"'分钟!")
+                : ResultDto.buildSimpleErrorMessage("延长练习失败, 请联系相关管理员!");
+    }
+
     private Practice getOnePractice(Long practiceId){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Map<String, Object> map = new HashMap<>(1);

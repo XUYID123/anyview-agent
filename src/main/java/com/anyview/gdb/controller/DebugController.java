@@ -76,7 +76,7 @@ public class DebugController {
     public ResultDto<?> initDebug(@RequestParam("languageId") Integer languageId, @RequestHeader("token")String token){
         log.info("初始化用户[{}]Debugger信息",token);
         cleanCodeHandler(token);
-        CreateAndPutCodeHandler(token);
+        CreateAndPutCodeHandler(languageId, token);
         return ResultDto.buildSuccessResult();
     }
 
@@ -177,12 +177,12 @@ public class DebugController {
         QuestionRes questionRes = compileFormat.getQuestionRes();
         Question question = questionService.getById(exercise.getPid());
         String fullName = questionRes.getQuestionFullName();
-        String path = CodeHandler.FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
+        String path = CodeHandler.FILES_PATH + token + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         String answerCode = compileFormat.getStuCode();
         String cmpResult;
         boolean isTeacher = compileFormat.getIsTeacher();
         File filePath = new File(path);
-        CodeHandler codeHandler = new GdbCodeHandler(id);
+        CodeHandler codeHandler = getHandlerOfToken(token);
         // todo 内外if 反转
         if (filePath.exists()) {
             //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
@@ -545,7 +545,7 @@ public class DebugController {
      * 初始化生成debugger并放入容器中
      * @param token token
      */
-    private void CreateAndPutCodeHandler(String token){
+    private void CreateAndPutCodeHandler(Integer languageId, String token){
         CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId, token);
         TOKEN_TO_CODE_HANDLER.put(token, codeHandler);
     }

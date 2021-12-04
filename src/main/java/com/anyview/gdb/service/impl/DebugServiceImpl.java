@@ -1,21 +1,37 @@
 package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.debugger.core.CodeHandler;
+import com.anyview.debugger.core.dto.BreakPointOrWatchpointFormat;
+import com.anyview.debugger.core.dto.CompileFormat;
+import com.anyview.dto.ResultDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.Exercise;
+import com.anyview.entity.Question;
 import com.anyview.gdb.controller.DebugController;
-import com.anyview.gdb.dto.ChangeBpOrWpFormat;
 import com.anyview.gdb.dto.dataProcessing.Data;
 import com.anyview.gdb.service.DebugService;
 import com.anyview.gdb.service.ExerciseService;
+import com.anyview.gdb.service.QuestionService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
+import com.anyview.gdb.utils.MapUtil;
+import com.anyview.gdb.utils.XMLUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
+import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
+import static com.anyview.gdb.controller.DebugController.TOKEN_TO_CODE_HANDLER;
 
 @Service
+@Slf4j
 public class DebugServiceImpl implements DebugService {
 
 
@@ -110,6 +126,7 @@ public class DebugServiceImpl implements DebugService {
         return dtoMap;
     }
 
+    @Override
     public Boolean isEndedExam(Exercise exercise) {
         return exercise.getKind() != null && exercise.getKind() == 1 && exercise.getExerciseStatus() == 2;
     }
@@ -149,7 +166,7 @@ public class DebugServiceImpl implements DebugService {
 
     }
 
-    public void saveBp(ChangeBpOrWpFormat changeBpOrWpFormat) {
+    public void saveBp(BreakPointOrWatchpointFormat changeBpOrWpFormat) {
         Integer eID = changeBpOrWpFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
         String[] add_bps = changeBpOrWpFormat.getAddPoints().trim().split(",");
@@ -167,5 +184,73 @@ public class DebugServiceImpl implements DebugService {
 
         exercise.setBreakpoints(JSON.toJSONString(breakpoints));
         exerciseService.savePoints(exercise);
+    }
+
+    @Resource
+    QuestionService questionService;
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ResultDto<?> executeCompile(CompileFormat compileFormat, String token) throws TransformerConfigurationException {
+        UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
+        Integer eId = compileFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eId);
+        if (exercise == null) {
+            return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eId);
+        }
+        Question question = questionService.getById(exercise.getPid());
+        setCompileFormat(compileFormat, question);
+        String cmpResult = getHandlerOfToken(token).compile(compileFormat);
+        // todo 暴力反射
+        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
+        // 编译中断
+        if (cmpResult.contains(COMPILE_INTERRUPT)) {
+            dtoMap.put(RESULT, COMPILE_INTERRUPT_BR);
+            return ResultDto.buildSuccessData(dtoMap);
+        }
+        // 非教师执行 （学生执行）
+        if (!currentUser.isTeacher()) {
+            if (!isEndedExam(exercise)) {
+                if (cmpResult.contains(COMPILE_SUCCESS)) {
+                    exercise.setCmpRightCount(exercise.getCmpRightCount() + 1);
+                } else {
+                    exercise.setCmpErrorCount(exercise.getCmpErrorCount() + 1);
+                }
+            }
+            String xml = new XMLUtil().stringToXML_String(compileFormat.getStuCode());
+            exercise.setContent(xml);
+            exercise.setExerciseStatus(1);
+            exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
+            exerciseService.updateExercise(exercise);
+            log.info("----------------------------------------------------");
+        }
+        dtoMap.put(RESULT, cmpResult);
+        return ResultDto.buildSuccessData(dtoMap);
+    }
+
+    /**
+     * 获取token在LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER的所有handler
+     * @param token token
+     * @return CodeHandler
+     */
+    private CodeHandler getHandlerOfToken(String token){
+        AtomicReference<CodeHandler> codeHandler = new AtomicReference<>();
+        TOKEN_TO_CODE_HANDLER.entrySet()
+                .stream()
+                .filter(entry -> entry.getKey().equals(token))
+                .findAny()
+                .ifPresent(entry -> codeHandler.set(entry.getValue()));
+        return codeHandler.get();
+    }
+
+    /**
+     * 设置compileFormat
+     * @param compileFormat compileFormat
+     * @param question question
+     */
+    private void setCompileFormat(CompileFormat compileFormat,Question question){
+        compileFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        compileFormat.setQuestionLastUpdated(question.getUpdatedDate());
+        compileFormat.setContent(question.getContent());
     }
 }

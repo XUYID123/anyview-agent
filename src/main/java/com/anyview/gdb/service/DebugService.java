@@ -1,14 +1,16 @@
 package com.anyview.gdb.service;
 
-import com.anyview.entity.Exercise;
-import com.anyview.debugger.core.dto.ChangeBpOrWpFormat;
+import com.anyview.debugger.core.dto.BreakPointOrWatchpointFormat;
+import com.anyview.debugger.core.dto.CompileFormat;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
-//import com.anyview.gdb.dto.dataProcessing.Data;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.anyview.dto.ResultDto;
+import com.anyview.entity.Exercise;
 
+import javax.xml.transform.TransformerConfigurationException;
 import java.util.Date;
 import java.util.Map;
+
+//import com.anyview.gdb.dto.dataProcessing.Data;
 
 
 public interface DebugService {
@@ -27,5 +29,13 @@ public interface DebugService {
 
     void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam);
 
-    void saveBp(ChangeBpOrWpFormat changeBpOrWpFormat);
+    void saveBp(BreakPointOrWatchpointFormat changeBpOrWpFormat);
+
+    /**
+     * 执行练习(回答)编译
+     * @param compileFormat 编译信息
+     * @param token token
+     * @return 统一返回
+     */
+    ResultDto<?> executeCompile(CompileFormat compileFormat, String token) throws TransformerConfigurationException;
 }

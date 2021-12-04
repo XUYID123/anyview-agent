@@ -12,7 +12,6 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.entity.Visualization;
-import com.anyview.gdb.exception.DebugException;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
@@ -25,10 +24,8 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.PostConstruct;
 import javax.xml.transform.TransformerConfigurationException;
-import java.io.File;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * @author junfu
@@ -166,69 +163,10 @@ public class DebugController {
     public ResultDto<?> compile(CompileFormat compileFormat, @RequestHeader("token")String token) throws TransformerConfigurationException {
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
         String id = DigestUtils.md5Hex(currentUser.getId().toString());
-        String username = currentUser.getName();
-        compileFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：编译",id);
-        Integer eID = compileFormat.getEID();
-        Exercise exercise = exerciseService.getExercise(eID);
-        if (exercise == null) {
-            return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eID);
-        }
-        QuestionRes questionRes = compileFormat.getQuestionRes();
-        Question question = questionService.getById(exercise.getPid());
-        String fullName = questionRes.getQuestionFullName();
-        String path = CodeHandler.FILES_PATH + token + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
-        String answerCode = compileFormat.getStuCode();
-        String cmpResult;
-        boolean isTeacher = compileFormat.getIsTeacher();
-        File filePath = new File(path);
-        CodeHandler codeHandler = getHandlerOfToken(token);
-        // todo 内外if 反转
-        if (filePath.exists()) {
-            //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
-            Date folderLastModified = new Date(filePath.lastModified());
-            log.info("eid为{}的用户关于题目{}的编译文件最新时间为: {}", eID, fullName, folderLastModified);
-            Date questionLastUpdated = question.getUpdatedDate();
-            log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
-            // 存在且晚于题目更新时间
-            if(questionLastUpdated.before(folderLastModified)){
-                //用户之前已经编译过，执行此函数
-                cmpResult = codeHandler.compile(compileFormat, username);
-            }else{
-                //题库最新版本比学生编译历史要新，重新生成学生编译的文件
-                cmpResult = codeHandler.compile(compileFormat, question.getContent(), username);
-            }
-        } else {
-            // 此前沒有编译过
-            cmpResult = codeHandler.compile(compileFormat, question.getContent(), username);
-        }
-        // todo 暴力反射
-        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
-        exercise.setExerciseStatus(1);
-        // todo 魔法值
-        if (cmpResult.contains("编译中断")) {
-            dtoMap.put("result", "编译中断!<br>");
-            return ResultDto.buildSuccessData(dtoMap);
-        }
-        if (!isTeacher) {
-            if (!debugService.isEndedExam(exercise)) {
-                if (cmpResult.contains("编译成功")) {
-                    exercise.setCmpRightCount(exercise.getCmpRightCount() + 1);
-                } else {
-                    exercise.setCmpErrorCount(exercise.getCmpErrorCount() + 1);
-                }
-            }
-            XMLUtil xmlUtil=new XMLUtil();
-            String xml = xmlUtil.stringToXML_String(answerCode);
-            exercise.setContent(xml);
-            log.info("----------------------------------------------------");
-            exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
-            exerciseService.updateExercise(exercise);
-        }
-
-        dtoMap.put("result", cmpResult);
+        ResultDto<?> resultDto = debugService.executeCompile(compileFormat, token)
         log.info("http-gdb-[{}]：编译结束",id);
-        return ResultDto.buildSuccessData(dtoMap);
+        return resultDto;
     }
 
     @PostMapping("/runGroup")
@@ -546,7 +484,8 @@ public class DebugController {
      * @param token token
      */
     private void CreateAndPutCodeHandler(Integer languageId, String token){
-        CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId, token);
+        // TODO 获取username
+        CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId, token, CurrentUserInfo.get().getName());
         TOKEN_TO_CODE_HANDLER.put(token, codeHandler);
     }
 
@@ -561,18 +500,4 @@ public class DebugController {
             });
     }
 
-    /**
-     * 获取token在LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER的所有handler
-     * @param token token
-     * @return CodeHandler
-     */
-    private CodeHandler getHandlerOfToken(String token){
-        AtomicReference<CodeHandler> codeHandler = new AtomicReference<>();
-                TOKEN_TO_CODE_HANDLER.entrySet()
-                .stream()
-                .filter(entry -> entry.getKey().equals(token))
-                .findAny()
-                .ifPresent(entry -> codeHandler.set(entry.getValue()));
-        return codeHandler.get();
-    }
 }

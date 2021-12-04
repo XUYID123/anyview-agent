@@ -190,34 +190,29 @@ public class WebsocketServer {
     }
 
     /**
-     * 关闭已经过期token用户的session
+     * 滞留时间超时
      * @param userId 用户id
      * @param roleId 角色id
      */
     public static void expTimeToCloseOneSession(Long userId, Long roleId){
-        try {
-            if(!EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-                return ;
-            }
-            Session expSession = userSessions.get(roleId).remove(userId);
-            WebsocketServer websocketServer = new WebsocketServer();
-            websocketServer.setUserId(userId);
-            websocketServer.setRoleId(roleId);
-            // 不在当前服务端
-            if(expSession == null){
-                return ;
-            }
-            log.warn("用户id:{}，角色id:{}, 在同一页面停滞时间过长, websocket连接强制关闭：{}", userId, roleId, expSession);
-            // 给前端发条信息提示一下
-            Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.expTokenLive.getType());
-            if(method!=null){
-                ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,null, websocketServer);
-            }
-            // 强制关闭session
-            expSession.close();
-        } catch (IOException e) {
-            e.printStackTrace();
+        if(!EnumConstants.authorityEnum.student.getValue().equals(roleId)){
+            return ;
         }
+        Session expSession = userSessions.get(roleId).get(userId);
+        WebsocketServer websocketServer = new WebsocketServer();
+        websocketServer.setUserId(userId);
+        websocketServer.setRoleId(roleId);
+        // 不在当前服务端
+        if(expSession == null){
+            return ;
+        }
+        log.warn("用户id:{}，角色id:{}, 在同一页面停滞时间过长", userId, roleId);
+        // 给前端发条信息提示一下, 但是不主动关闭session
+        Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.expTokenLive.getType());
+        if(method!=null){
+            ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,null, websocketServer);
+        }
+
     }
 
     public void sendStringMessage(String message) {

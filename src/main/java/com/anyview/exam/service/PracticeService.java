@@ -1,5 +1,6 @@
 package com.anyview.exam.service;
 
+import com.anyview.dto.ResultDto;
 import com.anyview.entity.Practice;
 import com.anyview.service.BaseService;
 
@@ -16,13 +17,13 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * 添加练习
      * @param practice 练习实体
      */
-    Long addPractice(Practice practice);
+    ResultDto<?> addPractice(Practice practice);
 
     /**
      * 修改练习
      * @param practice 练习实体
      */
-    Long updatePractice(Practice practice);
+    ResultDto<?> updatePractice(Practice practice);
 
     /**
      * 练习提交人数自增
@@ -53,22 +54,35 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 删除练习
-     * @param params 参数
-     * @return 删除成功 > 0
+     * @param id 练习id
+     * @return resultDto
      */
-    Long deletePractice(Map<String, ?> params);
+    ResultDto<?> deletePractice(Long id);
 
     /**
      * 发布练习
-     * @param practiceId 练习id
-     * @return 发布成功 > 0
+     * @param practice 练习
+     * @return resultDto
      */
-    Long publishPractice(Long practiceId);
+    ResultDto<?> publishPractice(Practice practice);
 
     /**
      * 手动结束练习
      * @param practiceId 练习id
-     * @return 成功 > 0
+     * @return resultDto
      */
-    Long finishPractice(Long practiceId);
+    ResultDto<?> finishPractice(Long practiceId);
+
+    /**
+     * 延时练习
+     * @param practice 练习
+     * @return resultDto
+     */
+    ResultDto<?> delayPractice(Practice practice);
+
+    /**
+     * 更改练习状态为已截至
+     * @param practiceId 练习id
+     */
+    void changeStatusToFinish(Long practiceId);
 }

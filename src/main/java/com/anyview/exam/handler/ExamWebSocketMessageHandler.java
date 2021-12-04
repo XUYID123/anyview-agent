@@ -305,7 +305,9 @@ public class ExamWebSocketMessageHandler {
 
     @ExamType(type = 402)
     public void flushTokenLive(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
-        redisService.expire(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), RedisConstants.TOKEN_LIVE_TIME);
+        if(!redisService.setIfAbsent(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis(), RedisConstants.TOKEN_LIVE_TIME)){
+            redisService.expire(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), RedisConstants.TOKEN_LIVE_TIME);
+        }
     }
 
     @ExamType(type = 403)
@@ -313,9 +315,9 @@ public class ExamWebSocketMessageHandler {
         ExamRedisMsg<StudentStatus> examRedisMsg = new ExamRedisMsg<>();
         examRedisMsg.setUserId(websocketServer.getUserId());
         examRedisMsg.setRoleId(websocketServer.getRoleId());
+        checkQuestionTime(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.checkQuestionTime.getType()), websocketServer);
 
         StudentStatus studentStatus = new StudentStatus();
-
         studentStatus.setUserId(websocketServer.getUserId());
         studentStatus.setRoleId(websocketServer.getRoleId());
         studentStatus.setStatusType(ExamplanEnum.ExamSocketMsgType.expTokenLive.getType());

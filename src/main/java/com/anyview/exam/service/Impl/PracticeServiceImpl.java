@@ -4,13 +4,17 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.dao.PracticeContentDao;
 import com.anyview.dao.PracticeDao;
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Practice;
+import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeService;
+import com.anyview.exam.service.RedisService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +28,7 @@ import java.util.*;
  * @date 2021-11-13 16:35
  **/
 @Service
+@Slf4j
 public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> implements PracticeService {
 
     @Autowired
@@ -34,6 +39,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     @Autowired
     private ClassService classService;
+
+    @Autowired
+    private RedisService redisService;
 
     @Override
     @PostConstruct
@@ -57,7 +65,26 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
-    public Long addPractice(Practice practice) {
+    public ResultDto<?> addPractice(Practice practice) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Date currentTime = new Date();
+
+        practice.setUpdatedDate(currentTime);
+        practice.setIdOfUpdatedBy(user.getId());
+        practice.setRoleIdOfUpdatedBy(user.getRoleId());
+        practice.setCreatedDate(currentTime);
+        practice.setIdOfCreatedBy(user.getId());
+        practice.setRoleIdOfCreatedBy(user.getRoleId());
+
+        if (checkNameIsSimilar(practice)) {
+            return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
+        }
+        // 防止恶意数据
+        practice.setStatus(1);
+        practice.setBeginTime(null);
+        practice.setFinishTime(null);
+        practice.setDuration(null);
+        practice.setSubmitNumber(0);
         practice.setQuestionNumber(practice.getPracticeContents().size());
         Long insert = practiceDao.insert(practice);
         practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
@@ -66,9 +93,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             practiceDao.insertPracticeClass(practice.getId(), practice.getClassIds());
             // 插入题目联系
             practiceContentDao.insert(practice.getPracticeContents());
-            return insert;
+            return ResultDto.buildSuccessMessage("添加练习:'" + practice.getName() + "'成功！");
         }
-        return null;
+        return ResultDto.buildSimpleErrorMessage("添加练习:'" + practice.getName() + "'失败！");
     }
 
     /**
@@ -77,8 +104,32 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
      */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
-    public Long updatePractice(Practice practice) {
+    public ResultDto<?> updatePractice(Practice practice) {
+        Practice oldPractice = getOnePractice(practice.getId());
 
+        if(oldPractice == null){
+            return ResultDto.buildSimpleErrorMessage("找不到该练习!");
+        }
+        if(oldPractice.getStatus() != 1){
+            return ResultDto.buildSimpleErrorMessage("已进行的练习无法被更改！");
+        }
+        // 练习名查重
+        if(!practice.getName().equals(oldPractice.getName())){
+            oldPractice.setName(practice.getName());
+            if (checkNameIsSimilar(oldPractice)) {
+                return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
+            }
+        }
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Date currentTime = new Date();
+        // 防止修改
+        practice.setUpdatedDate(currentTime);
+        practice.setIdOfUpdatedBy(user.getId());
+        practice.setRoleIdOfUpdatedBy(user.getRoleId());
+        practice.setDuration(null);
+        practice.setStatus(1);
+        practice.setBeginTime(null);
+        practice.setFinishTime(null);
         // 删除原有班级关系
         practiceDao.deleteAllPracticeClass(practice.getId());
         // 重新插入班级关系
@@ -89,12 +140,12 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practiceContentDao.deleteAllByPracticeId(practice.getId());
         // 插入新的题目联系
         practiceContentDao.insert(practice.getPracticeContents());
-
         Integer questionNumber = getQuestionNumber(practice.getId());
         // 重置题目数
         practice.setQuestionNumber(questionNumber);
-
-        return update(practice);
+        log.info("练习:'{}'被修改, 操作人:'{}'", practice.getId(), user.getId());
+        return update(practice) > 0 ? ResultDto.buildSuccessMessage("修改练习:'" + practice.getName() + "'成功!")
+                : ResultDto.buildSimpleErrorMessage("修改练习:'" + practice.getName() + "'失败，请联系相关管理员!");
     }
 
     /**
@@ -130,6 +181,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Override
     public List<Practice> findByParams(Map<String, ?> params) {
         List<Practice> practices = practiceDao.findByParams(params);
+        if(practices.size() == 0){
+            return practices;
+        }
         practices.forEach(e -> {
             e.setClassEntities(classService.getByPracticeId(e.getId()));
         });
@@ -137,34 +191,59 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     }
 
     @Override
-    public Long deletePractice(Map<String, ?> params) {
-        return practiceDao.deletePractice(params);
+    public ResultDto<?> deletePractice(Long id) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Date currentTime = new Date();
+        Practice practice = getOnePractice(id);
+
+        if(practice == null){
+            return ResultDto.buildSimpleErrorMessage("找不到该练习！");
+        }
+        if(practice.getStatus() != 1){
+            return ResultDto.buildSimpleErrorMessage("已进行的练习无法被删除！");
+        }
+        Map<String, Object> params = new HashMap<>(4);
+        params.put("id", id);
+        params.put("updatedDate", currentTime);
+        params.put("idOfUpdatedBy", user.getId());
+        params.put("roleIdOfUpdatedBy", user.getRoleId());
+        log.info("练习:'{}'被删除, 操作人:'{}'", practice.getId(), user.getId());
+        return practiceDao.deletePractice(params) > 0 ? ResultDto.buildSuccessMessage("删除练习'" + practice.getName() + "'成功!")
+                : ResultDto.buildSimpleErrorMessage("删除练习'" + practice.getName() + "'失败，请联系相关管理员!");
     }
 
     @Override
-    public Long publishPractice(Long practiceId){
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public ResultDto<?> publishPractice(Practice practice){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        Practice practice = getOnePractice(practiceId);
-        if(practice == null){
-            return null;
+        Practice oldPractice = getOnePractice(practice.getId());
+        if(oldPractice == null){
+            return ResultDto.buildSimpleErrorMessage("未找到该练习!");
         }
-        if(practice.getStatus() != 1){
-            return null;
+        if(oldPractice.getStatus() != 1){
+            return ResultDto.buildSimpleErrorMessage("已进行的练习无法再次发布!");
         }
 
         Date currentTime = new Date();
-        Calendar cal = new GregorianCalendar();
-        cal.setTime(currentTime);
+        if(practice.getFinishTime().before(currentTime)){
+            return ResultDto.buildSimpleErrorMessage("练习截止时间不得晚于当前时间!");
+        }
+        // 计算练习持续时长
+        Duration between = Duration.between(currentTime.toInstant(), practice.getFinishTime().toInstant());
+        oldPractice.setDuration((int) between.toMinutes());
         // 练习开始时间
-        practice.setBeginTime(currentTime);
-        cal.add(Calendar.MINUTE, practice.getDuration());
+        oldPractice.setBeginTime(currentTime);
         // 练习结束时间
-        practice.setFinishTime(cal.getTime());
-        practice.setStatus(0);
-        practice.setIdOfUpdatedBy(user.getId());
-        practice.setRoleIdOfUpdatedBy(user.getRoleId());
-        practice.setUpdatedDate(currentTime);
-        return update(practice);
+        oldPractice.setFinishTime(practice.getFinishTime());
+        oldPractice.setStatus(0);
+        oldPractice.setIdOfUpdatedBy(user.getId());
+        oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
+        oldPractice.setUpdatedDate(currentTime);
+        redisService.setIfAbsent(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(),
+                         RedisConstants.LOCK_KEY_VALUE, between.toMillis() / 1000);
+        log.info("练习:'{}'被发布, 操作人:'{}'", practice.getId(), user.getId());
+        return update(oldPractice) > 0 ? ResultDto.buildSuccessMessage("发布练习:'" + oldPractice.getName() + "'成功！")
+                : ResultDto.buildSimpleErrorMessage("发布练习:'" + oldPractice.getName() + "'失败, 请联系相关管理员!");
     }
 
     /**
@@ -173,15 +252,16 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
      * @return 成功 > 0
      */
     @Override
-    public Long finishPractice(Long practiceId) {
+    public ResultDto<?> finishPractice(Long practiceId) {
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Practice practice = getOnePractice(practiceId);
 
         if(practice == null){
-            return null;
+            return ResultDto.buildSimpleErrorMessage("未找到该练习!");
         }
+
         if(practice.getStatus() != 0){
-            return null;
+            return ResultDto.buildSimpleErrorMessage("该练习未开始或已结束!");
         }
 
         Date currentTime = new Date();
@@ -195,9 +275,52 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setIdOfUpdatedBy(user.getId());
         practice.setRoleIdOfUpdatedBy(user.getRoleId());
         practice.setUpdatedDate(currentTime);
+        redisService.delete(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practiceId);
+        log.info("练习:'{}'被手动结束, 操作人:'{}'", practice.getId(), user.getId());
 
-        return update(practice);
+        return update(practice) > 0 ? ResultDto.buildSimpleErrorMessage("结束练习:'" + practice.getName() + "'成功!")
+                : ResultDto.buildSimpleErrorMessage("结束练习:'" + practice.getName() + "'失败，请联系相关管理员！");
+    }
 
+    @Override
+    public ResultDto<?> delayPractice(Practice practice) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Practice oldPractice = getOnePractice(practice.getId());
+        Date currentTime = new Date();
+        if(oldPractice == null){
+            return ResultDto.buildSimpleErrorMessage("练习不存在!");
+        }
+        if(oldPractice.getStatus() != 0){
+            return ResultDto.buildSimpleErrorMessage("练习未开始或已结束!");
+        }
+        // 更改练习截至时间，计算练习持续时长
+        Duration oldBetween = Duration.between(oldPractice.getBeginTime().toInstant(), oldPractice.getFinishTime().toInstant());
+        oldPractice.setFinishTime(practice.getFinishTime());
+        Duration between = Duration.between(oldPractice.getBeginTime().toInstant(), practice.getFinishTime().toInstant());
+        Duration nowBetween = Duration.between(currentTime.toInstant(), practice.getFinishTime().toInstant());
+
+        oldPractice.setDuration((int) between.toMinutes());
+        oldPractice.setUpdatedDate(currentTime);
+        oldPractice.setIdOfUpdatedBy(user.getId());
+        oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
+
+        int time = ((int)between.toMinutes() - (int)oldBetween.toMinutes());
+        redisService.expire(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(), nowBetween.toMillis() / 1000);
+        log.info("练习:'{}'被手动延时'{}'分钟, 操作人:{}'", practice.getId(), time, user.getId());
+
+        return update(oldPractice) > 0 ? ResultDto.buildSuccessMessage("练习延长'" + time +"'分钟!")
+                : ResultDto.buildSimpleErrorMessage("延长练习失败, 请联系相关管理员!");
+    }
+
+    @Override
+    public void changeStatusToFinish(Long practiceId) {
+        Practice practice = find(practiceId);
+        if(practice != null && practice.getStatus() != 1){
+            // changePracticeStatus
+            practice.setStatus(2);
+            update(practice);
+            log.info("练习:'{}'已结束, 最后操作人:'{}'", practice.getId(), practice.getIdOfUpdatedBy());
+        }
     }
 
     private Practice getOnePractice(Long practiceId){

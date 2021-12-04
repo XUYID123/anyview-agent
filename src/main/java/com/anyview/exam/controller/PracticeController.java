@@ -1,7 +1,6 @@
 package com.anyview.exam.controller;
 
 import com.anyview.constants.EnumConstants;
-import com.anyview.constants.OperateMessage;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
@@ -13,9 +12,8 @@ import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
+import javax.xml.transform.Result;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -68,30 +66,7 @@ public class PracticeController {
      */
     @DeleteMapping("/operate/{id}")
     public ResultDto<?> delete(@PathVariable("id") Long id) {
-        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        Date currentTime = new Date();
-
-        Map<String, Object> map = new HashMap<>(1);
-        map.put("id", id);
-        //教师只能删除自己的，管理员可以删除所有
-        if(EnumConstants.authorityEnum.teacher.getValue().equals(user.getRoleId())) {
-            map.put("createPersonRoleId", user.getRoleId());
-            map.put("createPersonId", user.getId());
-        }
-
-        List<Practice> practices = practiceService.findByParams(map);
-        if(practices == null || practices.size() == 0){
-            return ResultDto.buildSimpleErrorMessage("找不到该练习！");
-        }
-        Practice practice = practices.get(0);
-        if(practice.getStatus() == 0 || practice.getStatus() == 2){
-            return ResultDto.buildSimpleErrorMessage("已进行的练习无法被删除！");
-        }
-
-        map.put("updatedDate", currentTime);
-        map.put("idOfUpdatedBy", user.getId());
-        map.put("roleIdOfUpdatedBy", user.getRoleId());
-        return practiceService.deletePractice(map) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        return practiceService.deletePractice(id);
     }
 
     /**
@@ -100,23 +75,7 @@ public class PracticeController {
      */
     @PostMapping("/operate")
     public ResultDto<?> add(@RequestBody Practice practice){
-
-        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-
-        Date currentTime = new Date();
-
-        practice.setUpdatedDate(currentTime);
-        practice.setIdOfUpdatedBy(user.getId());
-        practice.setRoleIdOfUpdatedBy(user.getRoleId());
-        practice.setCreatedDate(currentTime);
-        practice.setIdOfCreatedBy(user.getId());
-        practice.setRoleIdOfCreatedBy(user.getRoleId());
-
-        if (practiceService.checkNameIsSimilar(practice)) {
-            return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
-        }
-
-        return practiceService.addPractice(practice)> 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        return practiceService.addPractice(practice);
     }
 
     /**
@@ -125,42 +84,16 @@ public class PracticeController {
      */
     @PutMapping("/operate")
     public ResultDto<?> update(@RequestBody Practice practice){
-
-        Map<String, Object> map = new HashMap<>(1);
-        map.put("id", practice.getId());
-        List<Practice> practices = practiceService.findByParams(map);
-
-        if(practices == null || practices.size() == 0){
-            return ResultDto.buildSimpleErrorMessage("找不到该练习！");
-        }
-        Practice oldPractice = practices.get(0);
-
-        if(oldPractice.getStatus() == 0 || oldPractice.getStatus() == 2){
-            return ResultDto.buildSimpleErrorMessage("已进行的练习无法被更改！");
-        }
-        // 练习名查重
-        if(!practice.getName().equals(oldPractice.getName())){
-            if (practiceService.checkNameIsSimilar(practice)) {
-                return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
-            }
-        }
-        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        Date currentTime = new Date();
-
-        practice.setUpdatedDate(currentTime);
-        practice.setIdOfUpdatedBy(user.getId());
-        practice.setRoleIdOfUpdatedBy(user.getRoleId());
-
-        return practiceService.updatePractice(practice)> 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        return practiceService.updatePractice(practice);
     }
 
     /**
-     * 发布练习
-     * @param practiceId 练习id
+     * 发布练习, 指定结束时间
+     * @param practice 练习
      */
-    @PutMapping("/publish/{practiceId}")
-    public ResultDto<?> publishPractice(@PathVariable("practiceId") Long practiceId){
-        return practiceService.publishPractice(practiceId) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+    @PutMapping("/publish")
+    public ResultDto<?> publishPractice(@RequestBody Practice practice){
+        return practiceService.publishPractice(practice);
     }
 
 
@@ -170,8 +103,17 @@ public class PracticeController {
      */
     @PutMapping("/stop/{practiceId}")
     public ResultDto<?> stopPractice(@PathVariable("practiceId") Long practiceId){
-        return practiceService.finishPractice(practiceId) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
+        return practiceService.finishPractice(practiceId);
     }
 
+    /**
+     * 延迟练习时长
+     * @param practice 练习实体
+     * @return resultDto
+     */
+    @PutMapping("/delay")
+    public ResultDto<?> delayPractice(@RequestBody Practice practice){
+        return practiceService.delayPractice(practice);
+    }
 
 }

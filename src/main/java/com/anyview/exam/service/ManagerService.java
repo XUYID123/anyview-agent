@@ -18,4 +18,10 @@ public interface ManagerService extends BaseService<Long, Manager> {
      */
     List<Long> findByClassId(Long classId);
 
+    /**
+     * 查找所有超管id
+     * @return 超管id集合
+     */
+    List<Long> findAllSuperAdminIds();
+
 }

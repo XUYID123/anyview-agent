@@ -15,4 +15,10 @@ public interface ManagerDao extends BaseDao<Long, Manager> {
      * @return 管理员id集合
      */
     List<Long> findByClassId(@Param("classId") Long classId, @Param("term") String term);
+
+    /**
+     * 查找所有超管id集合
+     * @return 超管id集合
+     */
+    List<Long> findSuperAdminIds();
 }

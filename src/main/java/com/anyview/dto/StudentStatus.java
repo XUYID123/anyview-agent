@@ -1,5 +1,6 @@
 package com.anyview.dto;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -30,6 +31,7 @@ public class StudentStatus {
     /**
      * 当前记录时间
      */
+    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
     private Date recordTime;
 
     /**
@@ -45,6 +47,7 @@ public class StudentStatus {
     /**
      * 最后登陆时间
      */
+    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
     private Date lastLoginDate;
 
     public StudentStatus() {

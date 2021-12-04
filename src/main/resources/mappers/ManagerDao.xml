@@ -220,6 +220,15 @@
 		AND ca.`Enabled` = 1
 		AND ca.`CID` = #{classId}
 		AND ca.`term` = #{term}
+		AND m.`MIden` = 1
+	</select>
+
+	<!-- List<Long> findSuperAdminIds(); -->
+	<select id="findSuperAdminIds" resultType="java.lang.Long">
+		SELECT m.`MID`
+		FROM `managertable` m
+		WHERE m.`Enabled` = 1
+		AND m.`MIden` = -1
 	</select>
 
 </mapper>

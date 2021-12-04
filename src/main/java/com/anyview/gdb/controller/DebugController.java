@@ -2,21 +2,18 @@ package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.constants.ResultCodeEnum;
-import com.anyview.constants.VisualTypeEnum;
 import com.anyview.debugger.GDB.GdbCodeHandler;
 import com.anyview.debugger.core.CodeHandler;
 import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
-import com.anyview.entity.Student;
 import com.anyview.entity.Visualization;
-import com.anyview.gdb.dto.CodeServiceWithCache;
 import com.anyview.gdb.exception.DebugException;
 import com.anyview.gdb.service.*;
-import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.XMLUtil;
@@ -31,6 +28,7 @@ import javax.xml.transform.TransformerConfigurationException;
 import java.io.File;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * @author junfu
@@ -61,42 +59,36 @@ public class DebugController {
 
     private List<VisualData> visualData;
 
+    // todo 教师端开启多个题目时，先打开的页面编译失败
     /**
      * 不同语言对应的资源容器
      * 不同语言的CodeHandler实现不同
      */
-    public static final Map<Integer, Map<String, CodeHandler>> LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER = new HashMap<>();
-
-    /**
-     * 用户对应进程
-     */
-    public static final Map<String,Long> SID_DX = new ConcurrentHashMap<>();
+    public static final Map<String, CodeHandler> TOKEN_TO_CODE_HANDLER = new ConcurrentHashMap<>();
 
     @PostConstruct
     public void init(){
         CodeHandler.cleanAllFiles();
         visualData = transformVisualization(visualService.getAll());
-        initLanguageIdToTokenToDebuggerMap();
     }
 
     @PutMapping("/initDebug")
     public ResultDto<?> initDebug(@RequestParam("languageId") Integer languageId, @RequestHeader("token")String token){
         log.info("初始化用户[{}]Debugger信息",token);
-        cleanCodeHandler(languageId, token);
-        initAndPutCodeHandler(languageId, token);
+        cleanCodeHandler(token);
+        CreateAndPutCodeHandler(token);
         return ResultDto.buildSuccessResult();
     }
 
     @PostMapping("/release")
     public ResultDto<?> releaseCodeService(@RequestHeader("token")String token){
         String studentIdInMd5Hex = DigestUtils.md5Hex(CurrentUserInfo.get().getId().toString());
-        List<CodeHandler> codeHandlerList = getAllHandlerOfToken(token);
-        if (!codeHandlerList.isEmpty()) {
-            codeHandlerList.forEach(CodeHandler::cleanFiles);
-            SID_DX.remove(studentIdInMd5Hex);
-            log.info("http-gdb-[{}]：释放学生的codeService",studentIdInMd5Hex);
+        CodeHandler codeHandler = getHandlerOfToken(token);
+        if (codeHandler != null) {
+            codeHandler.cleanFiles();
+            log.info("http-gdb-[{}]：释放学生的codeHandler",studentIdInMd5Hex);
         } else {
-            log.info("http-gdb-[{}]：该学生的codeService数据已被清除",studentIdInMd5Hex);
+            log.info("http-gdb-[{}]：该学生的codeHandler数据已被清除",studentIdInMd5Hex);
         }
         return ResultDto.buildSuccessResult();
     }
@@ -105,7 +97,6 @@ public class DebugController {
     public ResultDto<?> start(DebugFormat debugFormat){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
-        SID_DX.put(sId,System.currentTimeMillis());
         log.info("http-gdb-[{}]：开始调试",sId);
         Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
         // 获取作业答案中的观测点
@@ -172,24 +163,26 @@ public class DebugController {
     }
 
     @PostMapping("/compile")
-    public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+    public ResultDto<?> compile(CompileFormat compileFormat, @RequestHeader("token")String token) throws TransformerConfigurationException {
+        UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
+        String id = DigestUtils.md5Hex(currentUser.getId().toString());
+        String username = currentUser.getName();
         compileFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
-        log.info("http-gdb-[{}]：编译",sId);
-        CodeService codeService = getCodeServiceFromCache(sId);
+        log.info("http-gdb-[{}]：编译",id);
         Integer eID = compileFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
-        // todo e为null返回
-        Student student= studentService.getStudentById(exercise.getSid());
+        if (exercise == null) {
+            return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eID);
+        }
         QuestionRes questionRes = compileFormat.getQuestionRes();
         Question question = questionService.getById(exercise.getPid());
         String fullName = questionRes.getQuestionFullName();
-        String path = "/var/my_anyview1/linux_any/" + sId + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
+        String path = CodeHandler.FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         String answerCode = compileFormat.getStuCode();
         String cmpResult;
         boolean isTeacher = compileFormat.getIsTeacher();
         File filePath = new File(path);
-        CodeHandler codeHandler = new GdbCodeHandler(sId);
+        CodeHandler codeHandler = new GdbCodeHandler(id);
         // todo 内外if 反转
         if (filePath.exists()) {
             //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
@@ -198,20 +191,16 @@ public class DebugController {
             Date questionLastUpdated = question.getUpdatedDate();
             log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
             // 存在且晚于题目更新时间
-            if(questionLastUpdated.before(folderLastModified)){ //用户之前已经编译过，执行此函数
-                //cmpResult = codeService.compile(compileFormat,student.getUsername());
-                cmpResult = codeHandler.compile(compileFormat, student.getUsername());
-            }else{  //题库最新版本比学生编译历史要新，重新生成学生编译的文件
-                //cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
-                cmpResult = codeHandler.compile(compileFormat, question.getContent(), student.getUsername());
+            if(questionLastUpdated.before(folderLastModified)){
+                //用户之前已经编译过，执行此函数
+                cmpResult = codeHandler.compile(compileFormat, username);
+            }else{
+                //题库最新版本比学生编译历史要新，重新生成学生编译的文件
+                cmpResult = codeHandler.compile(compileFormat, question.getContent(), username);
             }
         } else {
-            if (exercise == null) {
-                return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eID);
-            }
-            //Question question = questionService.getById(exercise.getPid());
-            //cmpResult = codeService.compile(compileFormat, question.getContent(),student.getUsername());
-            cmpResult = codeHandler.compile(compileFormat, question.getContent(), student.getUsername());
+            // 此前沒有编译过
+            cmpResult = codeHandler.compile(compileFormat, question.getContent(), username);
         }
         // todo 暴力反射
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
@@ -238,7 +227,7 @@ public class DebugController {
         }
 
         dtoMap.put("result", cmpResult);
-        log.info("http-gdb-[{}]：编译结束",sId);
+        log.info("http-gdb-[{}]：编译结束",id);
         return ResultDto.buildSuccessData(dtoMap);
     }
 
@@ -491,14 +480,14 @@ public class DebugController {
         return ResultDto.buildSuccessMessage("终止程序输入成功！");
     }
 
-    private CodeService getCodeServiceFromCache(String sId){
-        CodeServiceWithCache codeServiceWithCache = SID_CODESERVICE_WITH_CACHE.get(sId);
-        if(codeServiceWithCache == null) {
-            codeServiceWithCache = new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis());
-            SID_CODESERVICE_WITH_CACHE.put(sId,codeServiceWithCache);
-        }
-        return codeServiceWithCache.getCodeService();
-    }
+//    private CodeService getCodeServiceFromCache(String sId){
+//        CodeServiceWithCache codeServiceWithCache = SID_CODESERVICE_WITH_CACHE.get(sId);
+//        if(codeServiceWithCache == null) {
+//            codeServiceWithCache = new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis());
+//            SID_CODESERVICE_WITH_CACHE.put(sId,codeServiceWithCache);
+//        }
+//        return codeServiceWithCache.getCodeService();
+//    }
 
     /**
      * 将basic的Visualization转换为debugger的VisualData类型
@@ -517,19 +506,6 @@ public class DebugController {
             visualData.add(data);
         }
         return visualData;
-    }
-
-    public static Map<String, CodeHandler> getTokenToDebuggerMapByLanguageId(Integer languageId) {
-        Map<String, CodeHandler> studentIdToDebugger = LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER.get(languageId);
-
-        if(studentIdToDebugger == null) {
-            throw new DebugException("不存在languageId为["+languageId+"]的语言");
-        }
-        return studentIdToDebugger;
-    }
-
-    private CodeHandler getCodeHandler(Integer languageId, String token) {
-        return getTokenToDebuggerMapByLanguageId(languageId).get(token);
     }
 
 //    /**
@@ -554,21 +530,11 @@ public class DebugController {
 //    }
 
     /**
-     * 初始化映射 LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER
-     */
-    private void initLanguageIdToTokenToDebuggerMap(){
-        for (VisualTypeEnum.languageEnum languageEnum : VisualTypeEnum.languageEnum.values()) {
-            LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER.put(languageEnum.getVaule(), new ConcurrentHashMap<>());
-        }
-    }
-
-    /**
      * 清除学生原先的gdb信息
-     * @param languageId 语言id
      * @param token token
      */
-    private void cleanCodeHandler(Integer languageId, String token){
-        CodeHandler codeHandler = getCodeHandler(languageId, token);
+    private void cleanCodeHandler(String token){
+        CodeHandler codeHandler = getHandlerOfToken(token);
         if(!Objects.isNull(codeHandler)) {
             log.info("找到该学生[{}]原先gdb相关数据,准备清除",token);
             codeHandler.cleanFiles();
@@ -577,30 +543,36 @@ public class DebugController {
 
     /**
      * 初始化生成debugger并放入容器中
-     * @param languageId 语言id
      * @param token token
      */
-    private void initAndPutCodeHandler(Integer languageId, String token){
-        CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId);
-        getTokenToDebuggerMapByLanguageId(languageId).put(token, codeHandler);
+    private void CreateAndPutCodeHandler(String token){
+        CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId, token);
+        TOKEN_TO_CODE_HANDLER.put(token, codeHandler);
     }
 
+    /**
+     * LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER是否包含该token
+     * @param token token
+     * @return 是否包含该token
+     */
+    private boolean isContainToken(String token){
+            return TOKEN_TO_CODE_HANDLER.entrySet().stream().anyMatch((entry) -> {
+                return token.equals(entry.getKey());
+            });
+    }
 
     /**
      * 获取token在LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER的所有handler
      * @param token token
      * @return CodeHandler
      */
-    private List<CodeHandler> getAllHandlerOfToken(String token){
-        List<CodeHandler> codeHandlerList = new LinkedList<>();
-        LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER.forEach((key, map) ->
-            map.entrySet()
+    private CodeHandler getHandlerOfToken(String token){
+        AtomicReference<CodeHandler> codeHandler = new AtomicReference<>();
+                TOKEN_TO_CODE_HANDLER.entrySet()
                 .stream()
                 .filter(entry -> entry.getKey().equals(token))
                 .findAny()
-                .ifPresent(entry -> codeHandlerList.add(entry.getValue())
-            )
-        );
-        return codeHandlerList;
+                .ifPresent(entry -> codeHandler.set(entry.getValue()));
+        return codeHandler.get();
     }
 }

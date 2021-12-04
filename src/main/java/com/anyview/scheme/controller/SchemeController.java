@@ -14,6 +14,7 @@ import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 
@@ -27,32 +28,17 @@ import static com.anyview.constants.ResultCodeEnum.QuestionRes;
 @RequestMapping("/scheme")
 public class SchemeController {
 
-	@Autowired
+	@Resource
 	private SchemeService schemeService;
 
-	@Autowired
-	private ClassService classService;
-
-	@Autowired
+	@Resource
 	private SchoolService schoolService;
 
-	@Autowired
-	private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
-
-	@Autowired
-	private CourseArrangeService courseArrangeService;
-
-	@Autowired
+	@Resource
 	private QuestionService questionService;
 
-	@Autowired
-	private SchemeContentService schemeContentService;
-
-	@Autowired
+	@Resource
 	private ExerciseService exerciseService;
-
-	@Autowired
-	private CatalogService catalogService;
 
 	/**
 	 * 列表查询

@@ -47,7 +47,7 @@ public class SchemeContentController {
         Scheme scheme = new Scheme(schemeId,null,null,null,null,null,null,
                 null,null,new Date(),null,null,null,null,
                 null,null,null,null, SchemeApplicationHelper.getCurrentUserInfo().getRoleId(),
-                SchemeApplicationHelper.getCurrentUserInfo().getId(),null,null,null,null,null,null);
+                SchemeApplicationHelper.getCurrentUserInfo().getId(),null,null,null,null,null,null,null);
         schemeService.update(scheme);
         return ResultDto.buildSuccessMessage("添加成功");
     }
@@ -64,7 +64,7 @@ public class SchemeContentController {
         Scheme scheme = new Scheme(schemeId,null,null,null,null,null,null,
                 null,null,new Date(),null,null,null,null,
                 null,null,null,null, SchemeApplicationHelper.getCurrentUserInfo().getRoleId(),
-                SchemeApplicationHelper.getCurrentUserInfo().getId(),null,null,null,null,null,null);
+                SchemeApplicationHelper.getCurrentUserInfo().getId(),null,null,null,null,null,null,null);
         schemeService.update(scheme);
         return ResultDto.buildSuccessMessage("删除成功");
     }

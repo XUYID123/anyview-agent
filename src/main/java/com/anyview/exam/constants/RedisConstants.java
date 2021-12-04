@@ -13,14 +13,10 @@ public class RedisConstants {
      */
     public static final String QUESTION_TIME_CHECK = "QuestionTimeCheck";
 
-    /**
-     * 做题时长锁前缀
-     */
+    /** 做题时长锁前缀 */
     public static final String QUESTION_TIME_CHECK_LOCK_KEY = "401.lock";
 
-    /**
-     * 在线时长锁前缀
-     */
+    /** 在线时长锁前缀 */
     public static final String ONLINE_TIME_CHECK_LOCK_KEY = "400.lock";
 
     /**
@@ -30,11 +26,14 @@ public class RedisConstants {
      */
     public static final String ONLINE_TIME_CHECK = "OnLineTimeCheck";
 
-    /**
-     * 存储token存活时间
-     */
+    /** 存储token存活时间 */
     public static final String ONLINE_TOKEN_CHECK = "OnLineTokenCheck";
 
+    /** 练习状态改变为已结束 */
+    public static final String PRACTICE_STATUS_PREFIX_KEY = "practiceFinishStatus";
+
+    /** 练习改变状态锁前缀 */
+    public static final String PRACTICE_STATUS_CHANGE_LOCK_KEY = "practiceStatusChange.lock";
 
     /**
      * 做题计时的锁存活时长

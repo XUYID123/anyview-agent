@@ -50,17 +50,17 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
     /**
      * 学生查找自己的所有练习，可筛选课程和各种字段排序
-     * ==========关于参数
-     * studentId 学生id 必选
-     * courseArrangeId 课程编排id 可选
-     * @param pageable 分页数据
-     * ==========以下为可排序字段
-     * name 练习名
-     * questionNumber 所含问题
-     * submitNumber 提交人数
-     * beginTime 开始时间
-     * finishTime 截至时间
-     * status 状态 0-进行中 1-未进行 2-已结束
+     *  <br/> ==========关于参数 <br/>
+     * studentId 学生id 必选  <br/>
+     * courseArrangeId 课程编排id 可选  <br/>
+     * @param pageable 分页数据  <br/>
+     * ==========以下为可排序字段 <br/>
+     * name 练习名  <br/>
+     * questionNumber 所含问题  <br/>
+     * submitNumber 提交人数  <br/>
+     * beginTime 开始时间  <br/>
+     * finishTime 截至时间  <br/>
+     * status 状态 0-进行中 1-未进行 2-已结束  <br/>
      * @return 学生自己的所有练习
      */
     @Override

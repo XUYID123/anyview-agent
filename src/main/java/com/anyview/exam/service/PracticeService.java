@@ -79,4 +79,10 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * @return resultDto
      */
     ResultDto<?> delayPractice(Practice practice);
+
+    /**
+     * 更改练习状态为已截至
+     * @param practiceId 练习id
+     */
+    void changeStatusToFinish(Long practiceId);
 }

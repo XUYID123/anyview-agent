@@ -7,11 +7,14 @@ import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Practice;
+import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeService;
+import com.anyview.exam.service.RedisService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +28,7 @@ import java.util.*;
  * @date 2021-11-13 16:35
  **/
 @Service
+@Slf4j
 public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> implements PracticeService {
 
     @Autowired
@@ -35,6 +39,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     @Autowired
     private ClassService classService;
+
+    @Autowired
+    private RedisService redisService;
 
     @Override
     @PostConstruct
@@ -136,6 +143,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         Integer questionNumber = getQuestionNumber(practice.getId());
         // 重置题目数
         practice.setQuestionNumber(questionNumber);
+        log.info("练习:'{}'被修改, 操作人:'{}'", practice.getId(), user.getId());
         return update(practice) > 0 ? ResultDto.buildSuccessMessage("修改练习:'" + practice.getName() + "'成功!")
                 : ResultDto.buildSimpleErrorMessage("修改练习:'" + practice.getName() + "'失败，请联系相关管理员!");
     }
@@ -199,11 +207,13 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         params.put("updatedDate", currentTime);
         params.put("idOfUpdatedBy", user.getId());
         params.put("roleIdOfUpdatedBy", user.getRoleId());
+        log.info("练习:'{}'被删除, 操作人:'{}'", practice.getId(), user.getId());
         return practiceDao.deletePractice(params) > 0 ? ResultDto.buildSuccessMessage("删除练习'" + practice.getName() + "'成功!")
                 : ResultDto.buildSimpleErrorMessage("删除练习'" + practice.getName() + "'失败，请联系相关管理员!");
     }
 
     @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> publishPractice(Practice practice){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Practice oldPractice = getOnePractice(practice.getId());
@@ -229,6 +239,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         oldPractice.setIdOfUpdatedBy(user.getId());
         oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
         oldPractice.setUpdatedDate(currentTime);
+        redisService.setIfAbsent(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(),
+                         RedisConstants.LOCK_KEY_VALUE, between.toMillis() / 1000);
+        log.info("练习:'{}'被发布, 操作人:'{}'", practice.getId(), user.getId());
         return update(oldPractice) > 0 ? ResultDto.buildSuccessMessage("发布练习:'" + oldPractice.getName() + "'成功！")
                 : ResultDto.buildSimpleErrorMessage("发布练习:'" + oldPractice.getName() + "'失败, 请联系相关管理员!");
     }
@@ -262,6 +275,8 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setIdOfUpdatedBy(user.getId());
         practice.setRoleIdOfUpdatedBy(user.getRoleId());
         practice.setUpdatedDate(currentTime);
+        redisService.delete(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practiceId);
+        log.info("练习:'{}'被手动结束, 操作人:'{}'", practice.getId(), user.getId());
 
         return update(practice) > 0 ? ResultDto.buildSimpleErrorMessage("结束练习:'" + practice.getName() + "'成功!")
                 : ResultDto.buildSimpleErrorMessage("结束练习:'" + practice.getName() + "'失败，请联系相关管理员！");
@@ -282,13 +297,30 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         Duration oldBetween = Duration.between(oldPractice.getBeginTime().toInstant(), oldPractice.getFinishTime().toInstant());
         oldPractice.setFinishTime(practice.getFinishTime());
         Duration between = Duration.between(oldPractice.getBeginTime().toInstant(), practice.getFinishTime().toInstant());
+        Duration nowBetween = Duration.between(currentTime.toInstant(), practice.getFinishTime().toInstant());
 
         oldPractice.setDuration((int) between.toMinutes());
         oldPractice.setUpdatedDate(currentTime);
         oldPractice.setIdOfUpdatedBy(user.getId());
         oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
-        return update(oldPractice) > 0 ? ResultDto.buildSuccessMessage("练习延长'" + ((int)between.toMinutes() - (int)oldBetween.toMinutes()) +"'分钟!")
+
+        int time = ((int)between.toMinutes() - (int)oldBetween.toMinutes());
+        redisService.expire(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(), nowBetween.toMillis() / 1000);
+        log.info("练习:'{}'被手动延时'{}'分钟, 操作人:{}'", practice.getId(), time, user.getId());
+
+        return update(oldPractice) > 0 ? ResultDto.buildSuccessMessage("练习延长'" + time +"'分钟!")
                 : ResultDto.buildSimpleErrorMessage("延长练习失败, 请联系相关管理员!");
+    }
+
+    @Override
+    public void changeStatusToFinish(Long practiceId) {
+        Practice practice = find(practiceId);
+        if(practice != null && practice.getStatus() != 1){
+            // changePracticeStatus
+            practice.setStatus(2);
+            update(practice);
+            log.info("练习:'{}'已结束, 最后操作人:'{}'", practice.getId(), practice.getIdOfUpdatedBy());
+        }
     }
 
     private Practice getOnePractice(Long practiceId){

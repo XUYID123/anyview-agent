@@ -2,6 +2,7 @@ package com.anyview.gdb.service;
 
 import com.anyview.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.debugger.core.dto.CompileFormat;
+import com.anyview.debugger.core.dto.RunFormat;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
@@ -38,4 +39,6 @@ public interface DebugService {
      * @return 统一返回
      */
     ResultDto<?> executeCompile(CompileFormat compileFormat, String token) throws TransformerConfigurationException;
+
+    ResultDto<?> executeRunGroup(RunFormat runFormat, String token);
 }

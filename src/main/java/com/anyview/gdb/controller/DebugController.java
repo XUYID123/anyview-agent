@@ -26,6 +26,7 @@ import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
 
+import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createAndPutCodeHandler;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
 
@@ -169,35 +170,9 @@ public class DebugController {
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         runFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：成组运行",sId);
-        Integer eID = runFormat.getEID();
-        Exercise exercise = exerciseService.getExercise(eID);
-        Date randomUpdateTime = exercise.getRandomUpdateTime();
-        Question question = questionService.getById(exercise.getPid());
-        Date questionUpdateTime = question.getUpdatedDate();
-        boolean isTeacher = runFormat.getIsTeacher();
-        Map errorOrder = new HashMap<>();
-        if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
-            exercise.setRandom(0);
-            exercise.setErrorOrder("{}");
-            exercise.setRandomUpdateTime(Calendar.getInstance().getTime());
-            exerciseService.saveRandom(exercise);
-        } else if (exercise.getErrorOrder() != null) {
-            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
-        }
-        Data data = new GdbCodeHandler(sId).runGroup(runFormat);
-
-
-        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
-        boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
-        dtoMap.put("passed", passed);
-        if(passed) {
-            exercise.setExerciseStatus(2);
-        }
-
-        boolean endedExam = debugService.isEndedExam(exercise);
-        debugService.saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
-
-        return ResultDto.buildSuccessData(debugService.wrapData(false, dtoMap, data));
+        ResultDto<?> resultDto = debugService.executeRunGroup(runFormat, token);
+        log.info("http-gdb-[{}]：成组运行结束",sId);
+        return resultDto;
     }
 
     @PostMapping("/changeBreakPoint")

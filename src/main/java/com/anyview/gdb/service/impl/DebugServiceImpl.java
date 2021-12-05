@@ -3,12 +3,13 @@ package com.anyview.gdb.service.impl;
 import com.alibaba.fastjson.JSON;
 import com.anyview.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.debugger.core.dto.CompileFormat;
+import com.anyview.debugger.core.dto.RunFormat;
+import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.gdb.controller.DebugController;
-import com.anyview.gdb.dto.dataProcessing.Data;
 import com.anyview.gdb.service.DebugService;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
@@ -25,6 +26,9 @@ import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
+import static com.anyview.gdb.constant.DebugConstants.RESULT;
+import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
+import static com.anyview.gdb.constant.DebugConstants.RunConstants.PASS;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
 
 @Service
@@ -133,7 +137,7 @@ public class DebugServiceImpl implements DebugService {
         if (data.isEnd() && !isTeacher) {
             setRandom(data, exercise);
             if ((errorOrder == null || errorOrder.isEmpty()) && data.getRight_num() > 0 && data.getError_num() == 0 &&
-                    data.getException().equals("")) {
+                    "".equals(data.getException())) {
                 if (exercise.getFirstPastTime() == null)
                     exercise.setFirstPastTime(getDate());
                 String studentAnswer = exercise.getContent();
@@ -225,6 +229,36 @@ public class DebugServiceImpl implements DebugService {
         return ResultDto.buildSuccessData(dtoMap);
     }
 
+    @Override
+    @Transactional
+    public ResultDto<?> executeRunGroup(RunFormat runFormat, String token) {
+        Exercise exercise = exerciseService.getExercise(runFormat.getEID());
+        Date randomUpdateTime = exercise.getRandomUpdateTime();
+        Question question = questionService.getById(exercise.getPid());
+        Date questionUpdateTime = question.getUpdatedDate();
+        Map<?, ?> errorOrder = new HashMap<>();
+
+        // 未运行过 重置做题的响应数据
+        if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
+            resetRunExercise(exercise);
+            exerciseService.saveRandom(exercise);
+        } else if (exercise.getErrorOrder() != null) {
+            // 获取错误测试集合
+            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+        }
+        Data data = getHandlerOfToken(token).runGroup(runFormat);
+
+        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
+
+        boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
+        if(passed) {
+            exercise.setExerciseStatus(2);
+        }
+        saveRunResult(data, runFormat.getIsTeacher(), exercise, errorOrder, isEndedExam(exercise));
+        dtoMap.put(PASS, passed);
+        return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
+    }
+
     /**
      * 设置compileFormat
      * @param compileFormat compileFormat
@@ -234,5 +268,15 @@ public class DebugServiceImpl implements DebugService {
         compileFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         compileFormat.setQuestionLastUpdated(question.getUpdatedDate());
         compileFormat.setContent(question.getContent());
+    }
+
+    /**
+     * 运行重置做题相应数据
+     * @param exercise 做题数据
+     */
+    private void resetRunExercise(Exercise exercise){
+        exercise.setRandom(0);
+        exercise.setErrorOrder(CURLY_BRACKET);
+        exercise.setRandomUpdateTime(Calendar.getInstance().getTime());
     }
 }

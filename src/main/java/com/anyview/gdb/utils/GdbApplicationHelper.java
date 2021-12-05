@@ -1,8 +1,13 @@
 package com.anyview.gdb.utils;
 
+import com.anyview.debugger.core.CodeHandler;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.UserInfo;
 import org.springframework.stereotype.Component;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 全局工具
@@ -35,4 +40,37 @@ public class GdbApplicationHelper {
 		CurrentUserInfo.remove();
 	}
 
+	public static class CodeHandlerContainer {
+		// todo 教师端开启多个题目时，先打开的页面编译失败
+		/**
+		 * 不同语言对应的资源容器
+		 * 不同语言的CodeHandler实现不同
+		 */
+		public static final Map<String, CodeHandler> TOKEN_TO_CODE_HANDLER = new ConcurrentHashMap<>();
+
+		/**
+		 * 获取token在LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER的所有handler
+		 * @param token token
+		 * @return CodeHandler
+		 */
+		public static CodeHandler getHandlerOfToken(String token){
+			AtomicReference<CodeHandler> codeHandler = new AtomicReference<>();
+			TOKEN_TO_CODE_HANDLER.entrySet()
+					.stream()
+					.filter(entry -> entry.getKey().equals(token))
+					.findAny()
+					.ifPresent(entry -> codeHandler.set(entry.getValue()));
+			return codeHandler.get();
+		}
+
+		/**
+		 * 初始化生成debugger并放入容器中
+		 * @param token token
+		 */
+		public static void createAndPutCodeHandler(Integer languageId, String token){
+			// TODO 获取username
+			CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId, token, CurrentUserInfo.get().getName());
+			TOKEN_TO_CODE_HANDLER.put(token, codeHandler);
+		}
+	}
 }

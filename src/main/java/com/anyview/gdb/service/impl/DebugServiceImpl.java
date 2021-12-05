@@ -1,7 +1,6 @@
 package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
-import com.anyview.debugger.core.CodeHandler;
 import com.anyview.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.debugger.core.dto.CompileFormat;
 import com.anyview.dto.ResultDto;
@@ -18,24 +17,22 @@ import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
-import static com.anyview.gdb.controller.DebugController.TOKEN_TO_CODE_HANDLER;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
 
 @Service
 @Slf4j
 public class DebugServiceImpl implements DebugService {
 
 
-    @Autowired
+    @Resource
     private ExerciseService exerciseService;
 
     public void getRandom(Exercise exercise) {
@@ -226,21 +223,6 @@ public class DebugServiceImpl implements DebugService {
         }
         dtoMap.put(RESULT, cmpResult);
         return ResultDto.buildSuccessData(dtoMap);
-    }
-
-    /**
-     * 获取token在LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER的所有handler
-     * @param token token
-     * @return CodeHandler
-     */
-    private CodeHandler getHandlerOfToken(String token){
-        AtomicReference<CodeHandler> codeHandler = new AtomicReference<>();
-        TOKEN_TO_CODE_HANDLER.entrySet()
-                .stream()
-                .filter(entry -> entry.getKey().equals(token))
-                .findAny()
-                .ifPresent(entry -> codeHandler.set(entry.getValue()));
-        return codeHandler.get();
     }
 
     /**

@@ -19,13 +19,15 @@ import com.anyview.gdb.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.dom4j.DocumentException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createAndPutCodeHandler;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
 
 /**
  * @author junfu
@@ -39,29 +41,22 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequestMapping("/debug")
 public class DebugController {
 
-    @Autowired
+    @Resource
     private StudentService studentService;
 
-    @Autowired
+    @Resource
     private ExerciseService exerciseService;
 
-    @Autowired
+    @Resource
     private QuestionService questionService;
 
-    @Autowired
+    @Resource
     private DebugService debugService;
 
-    @Autowired
+    @Resource
     private VisualService visualService;
 
     private List<VisualData> visualData;
-
-    // todo 教师端开启多个题目时，先打开的页面编译失败
-    /**
-     * 不同语言对应的资源容器
-     * 不同语言的CodeHandler实现不同
-     */
-    public static final Map<String, CodeHandler> TOKEN_TO_CODE_HANDLER = new ConcurrentHashMap<>();
 
     @PostConstruct
     public void init(){
@@ -73,7 +68,7 @@ public class DebugController {
     public ResultDto<?> initDebug(@RequestParam("languageId") Integer languageId, @RequestHeader("token")String token){
         log.info("初始化用户[{}]Debugger信息",token);
         cleanCodeHandler(token);
-        CreateAndPutCodeHandler(languageId, token);
+        createAndPutCodeHandler(languageId, token);
         return ResultDto.buildSuccessResult();
     }
 
@@ -164,13 +159,13 @@ public class DebugController {
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
         String id = DigestUtils.md5Hex(currentUser.getId().toString());
         log.info("http-gdb-[{}]：编译",id);
-        ResultDto<?> resultDto = debugService.executeCompile(compileFormat, token)
+        ResultDto<?> resultDto = debugService.executeCompile(compileFormat, token);
         log.info("http-gdb-[{}]：编译结束",id);
         return resultDto;
     }
 
     @PostMapping("/runGroup")
-    public ResultDto<?> runGroup(RunFormat runFormat){
+    public ResultDto<?> runGroup(RunFormat runFormat, @RequestHeader("token")String token){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         runFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：成组运行",sId);
@@ -184,14 +179,11 @@ public class DebugController {
         if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
             exercise.setRandom(0);
             exercise.setErrorOrder("{}");
-            exercise.setRandomUpdateTime(debugService.getDate());
+            exercise.setRandomUpdateTime(Calendar.getInstance().getTime());
             exerciseService.saveRandom(exercise);
         } else if (exercise.getErrorOrder() != null) {
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
         }
-
-        debugService.getRandom(exercise);
-        //Data data = getCodeServiceFromCache(sId).runGroup(runFormat);
         Data data = new GdbCodeHandler(sId).runGroup(runFormat);
 
 
@@ -477,27 +469,6 @@ public class DebugController {
             log.info("找到该学生[{}]原先gdb相关数据,准备清除",token);
             codeHandler.cleanFiles();
         }
-    }
-
-    /**
-     * 初始化生成debugger并放入容器中
-     * @param token token
-     */
-    private void CreateAndPutCodeHandler(Integer languageId, String token){
-        // TODO 获取username
-        CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId, token, CurrentUserInfo.get().getName());
-        TOKEN_TO_CODE_HANDLER.put(token, codeHandler);
-    }
-
-    /**
-     * LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER是否包含该token
-     * @param token token
-     * @return 是否包含该token
-     */
-    private boolean isContainToken(String token){
-            return TOKEN_TO_CODE_HANDLER.entrySet().stream().anyMatch((entry) -> {
-                return token.equals(entry.getKey());
-            });
     }
 
 }

@@ -294,7 +294,8 @@ public class ExamWebSocketMessageHandler {
         }
         // 再次计时
         if(examSocketMsg.getContent() != null){
-            redisService.set(RedisConstants.QUESTION_TIME_CHECK+websocketServer.getUserId(), examSocketMsg.getTimestamp() + ";" + examSocketMsg.getContent());
+            // 改为使用后端获取时间戳
+            redisService.set(RedisConstants.QUESTION_TIME_CHECK+websocketServer.getUserId(), System.currentTimeMillis() + ";" + examSocketMsg.getContent());
         }
         // 删除锁避免冗余
         redisService.delete(RedisConstants.QUESTION_TIME_CHECK_LOCK_KEY + websocketServer.getUserId());

@@ -6,11 +6,6 @@ spring:
       remove-abandoned: true #下面两个参数意为1分钟内数据库连接未释放则强制收回
       remove-abandoned-timeout: 60
       log-abandoned: true
-      stat-view-servlet:
-        enabled: true
-        url-pattern: /druid/*
-        login-username: druid
-        login-password: Druid123456.*.
 
   redis:
     host: 61.174.243.15

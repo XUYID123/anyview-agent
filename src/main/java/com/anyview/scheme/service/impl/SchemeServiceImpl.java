@@ -118,7 +118,6 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
                 String studentAnswer = question.getStuAnswer().replaceAll(".*####AV_DisplayArea_BEGIN:\\d*-*\n?", "");
                 studentAnswer = studentAnswer.replaceAll("\n?####AV_DisplayArea_END.*", "");
                 //保存到数据库
-                exercise.setContent(studentAnswer);
                 exerciseService.update(exercise);
                 jsonObject.put("stuCode", studentAnswer);
             } else {

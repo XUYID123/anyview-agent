@@ -11,6 +11,7 @@ spring:
         url-pattern: /druid/*
         login-username: druid
         login-password: Druid123456.*.
+        allow: ""
 
   redis:
     host: 61.174.243.15

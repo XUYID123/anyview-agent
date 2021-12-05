@@ -281,13 +281,14 @@ public class ExamWebSocketMessageHandler {
                 String exerciseId = split[1];
                 Exercise exercise = exerciseService.find(Integer.valueOf(exerciseId).longValue());
                 // 计时结束时间戳
-                Long currentTime = examSocketMsg.getCurrentTime().getTime();
+                Long currentTime = System.currentTimeMillis();
                 // 开始时间
-                Long startTime = Long.getLong(startTimeString);
-                // 结束时间
+                Long startTime = Long.parseLong(startTimeString);
+                // 用时
                 Long accuTime = (currentTime - startTime) / 1000;
                 exercise.setAccumTime(exercise.getAccumTime() + accuTime);
                 exerciseService.update(exercise);
+                log.info("用户:'{}'结束本次做题:'{}', 本次做题用时:'{}'秒", websocketServer.getUserId(), exerciseId, accuTime);
                 redisService.delete(RedisConstants.QUESTION_TIME_CHECK + websocketServer.getUserId());
             }
         }

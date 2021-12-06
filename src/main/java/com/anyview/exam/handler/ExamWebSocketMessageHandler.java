@@ -135,9 +135,19 @@ public class ExamWebSocketMessageHandler {
         }
         //保存成绩表
         ScoreTable scoreTable = scoreTableService.findBySVC(websocketServer.getUserId(), examReInfo.getVId(), examReInfo.getClassId());
+        if (scoreTable == null){
+            return ;
+        }
+        // 将学生状态改为已交卷状态
         scoreTable.setIsCommitted(1);
         if(scoreTableService.update(scoreTable) > 0) {
-            //将学生状态改为已交卷状态
+            // 发送给教师/管理员前端 学生状态-进行中>>已提交
+            StudentExamStatus studentExamStatus = new StudentExamStatus();
+            studentExamStatus.setUserId(scoreTable.getSid());
+            studentExamStatus.setRoleId(EnumConstants.authorityEnum.student.getValue());
+            studentExamStatus.setStudentExamStatus(3);
+            studentExamStatus.setType(ExamplanEnum.ExamSocketMsgType.examStatusChange.getType());
+            sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(), studentExamStatus, null);
             websocketServer.sendObjectMessgae(ExamSocketMsg.
                     getInstance(ExamplanEnum.ExamSocketMsgType.submitSuccessRes.getType(), examSocketMsg.getTimestamp()));
         }
@@ -297,6 +307,26 @@ public class ExamWebSocketMessageHandler {
         if(examSocketMsg.getContent() != null){
             // 改为使用后端获取时间戳
             redisService.set(RedisConstants.QUESTION_TIME_CHECK+websocketServer.getUserId(), System.currentTimeMillis() + ";" + examSocketMsg.getContent());
+            Long exerciseId = (Long) examSocketMsg.getContent();
+            Exercise exercise = exerciseService.find(exerciseId);
+            // 将题目未开始变成进行中
+            if(exercise.getExerciseStatus() == 0){
+                exercise.setExerciseStatus(1);
+                exerciseService.update(exercise);
+                // 测验题目状态-未开始>>进行中
+                // 先判断是否是测验中
+                Long isExamPlanOrTeacherId = teacherService.findTeacherIdByvId(exercise.getVid(), exercise.getCid());
+                if(isExamPlanOrTeacherId != null){
+                    StudentExamStatus studentExamStatus = new StudentExamStatus();
+                    studentExamStatus.setUserId(websocketServer.getUserId());
+                    studentExamStatus.setRoleId(websocketServer.getRoleId());
+                    studentExamStatus.setExerciseId(exerciseId);
+                    studentExamStatus.setType(ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType());
+                    studentExamStatus.setExerciseStatus(1);
+                    sendStudentExamStatus(exercise.getVid(), exercise.getCid(), studentExamStatus, isExamPlanOrTeacherId);
+                }
+
+            }
         }
         // 删除锁避免冗余
         redisService.delete(RedisConstants.QUESTION_TIME_CHECK_LOCK_KEY + websocketServer.getUserId());
@@ -322,6 +352,29 @@ public class ExamWebSocketMessageHandler {
         studentStatus.setStatusType(ExamplanEnum.ExamSocketMsgType.expTokenLive.getType());
         examRedisMsg.setContent(studentStatus);
         websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+    }
+
+    private<T> void sendStudentExamStatus(Long vId, Long classId, T t, Long createExamUserId){
+        ExamRedisMsg<T> examRedisMsg = new ExamRedisMsg<>();
+        examRedisMsg.setContent(t);
+        if(createExamUserId == null){
+            createExamUserId = teacherService.findTeacherIdByvId(vId, classId);
+        }
+        // 向教师发送
+        if(createExamUserId != -1L){
+            examRedisMsg.setUserId(createExamUserId);
+            examRedisMsg.setRoleId(EnumConstants.authorityEnum.teacher.getValue());
+            websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+        }
+        Set<Long> adminIds = new HashSet<>(managerService.findByClassId(classId));
+        // 向管理员发送消息
+        if(adminIds.size() != 0){
+            adminIds.forEach(e -> {
+                examRedisMsg.setUserId(e);
+                examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());
+                websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+            });
+        }
     }
 
 }

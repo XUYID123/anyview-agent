@@ -133,8 +133,8 @@
 
     <select id="find" resultMap="PracticeQuestionBankMap">
         <include refid="complex_select"/>
-        GROUP BY p.id
         WHERE p.id = #{id}
+        GROUP BY p.id
     </select>
 
     <select id="findByParams" resultMap="PracticeQuestionBankMap">

@@ -48,7 +48,7 @@ public class TeacherServiceImpl extends BaseServiceImpl<Long, Teacher> implement
     public Long findTeacherIdByvId(Long vId, Long classId) {
         ExamPlan examPlan = examPlanService.findByClassIdAndVID(vId, classId);
         // 不是进行中了
-        if(examPlan.getExamStatus() != 2){
+        if(examPlan == null || examPlan.getExamStatus() != 0){
             return null;
         }
         // 如果是校级管理员发布的, 设置为-1

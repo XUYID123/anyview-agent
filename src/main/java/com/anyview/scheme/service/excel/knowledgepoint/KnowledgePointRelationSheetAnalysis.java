@@ -87,7 +87,9 @@ public class KnowledgePointRelationSheetAnalysis extends AbstractExcelAnalysisFo
         }
         //添加到数据库
         knowledgePointRelationDao.deleteBySystemCourseId(systemCourseId);
-        knowledgePointRelationDao.insertList(data);
+        if (data.size() > 0) {
+            knowledgePointRelationDao.insertList(data);
+        }
     }
 
     /**

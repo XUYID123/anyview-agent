@@ -152,8 +152,8 @@
 			<when test="sortPropertyName == 'updatedBy'">UpdatePerson</when>
 			<when test="sortPropertyName == 'updatedDate'">UpdateTime</when>
 			<!-- 以下是非实体属性(非ClassEntity的属性)的对应 -->
-			<when test="sortPropertyName == 'schoolName'">universitytable.UnName</when>
-			<when test="sortPropertyName == 'collegeName'">collegetable.CeName</when>
+			<when test="sortPropertyName == 'schoolName'">school.UnName</when>
+			<when test="sortPropertyName == 'collegeName'">college.CeName</when>
 			<when test="sortPropertyName == 'majorName'">major.major_name</when>
 			<otherwise>Cname</otherwise>
 		</choose>

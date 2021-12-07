@@ -405,9 +405,24 @@ public class ExamPlanController {
 
     @PostMapping("/checkIfSubmited")
     public ResultDto<?> checkIfSubmited(String examReInfoJsonStr,String timestamp){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
-        ScoreTable scoreTable = scoreTableService.findBySVC(ExamApplicationHelper.getCurrentUserInfo().getId(), examReInfo.getVId(), examReInfo.getClassId());
+        ScoreTable scoreTable = scoreTableService.findBySVC(user.getId(), examReInfo.getVId(), examReInfo.getClassId());
         //未交卷
+        // 初次生成
+        if(scoreTable == null){
+            scoreTableService.createScoreTable(user.getId(), examReInfo.getVId(), examReInfo.getClassId());
+            scoreTable = scoreTableService.findBySVC(user.getId(), examReInfo.getVId(), examReInfo.getClassId());
+            // 缺考 >> 进行中
+            StudentExamStatus studentExamStatus = new StudentExamStatus(scoreTable.getSid(),
+                    EnumConstants.authorityEnum.student.getValue(),
+                    ExamplanEnum.ExamSocketMsgType.examStatusChange.getType(),
+                    ExamplanEnum.StudentExamStatusEnum.starting.getValue());
+            examPlanService.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(), studentExamStatus, null);
+        }
+        if(scoreTable.getIsCommitted() == null){
+            scoreTable.setIsCommitted(0);
+        }
         if (scoreTable.getIsCommitted() == 0) {
             return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.unSubmitRes.getType(), timestamp));
         } else {

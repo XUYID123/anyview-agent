@@ -2,11 +2,13 @@ package com.anyview.exam.config;
 
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.exam.cache.RedisListener;
+import com.anyview.exam.constants.RedisConstants;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -23,6 +25,9 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
  */
 @Configuration
 public class RedisConfig {
+
+    @Autowired
+    private RedisListener redisListener;
 
     @Bean("redisTemplate")
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {
@@ -71,14 +76,20 @@ public class RedisConfig {
 
     @Bean
     public MessageListenerAdapter setMessageListenerAdapter(){
-        return new MessageListenerAdapter(new RedisListener());
+        return new MessageListenerAdapter(redisListener, RedisConstants.EXAM_REDIS_LISTENER_METHOD);
     }
 
     @Bean
-    public RedisMessageListenerContainer setRedisMessageListenerContainer(RedisConnectionFactory redisConnectionFactory, MessageListenerAdapter messageListenerAdapter){
+    public MessageListenerAdapter messageQuestionPassListenerAdapter(){
+        return new MessageListenerAdapter(redisListener, RedisConstants.QUESTION_PASS_LISTENER_METHOD);
+    }
+
+    @Bean
+    public RedisMessageListenerContainer setRedisMessageListenerContainer(RedisConnectionFactory redisConnectionFactory){
         RedisMessageListenerContainer messageListenerContainer=new RedisMessageListenerContainer();
         messageListenerContainer.setConnectionFactory(redisConnectionFactory);
-        messageListenerContainer.addMessageListener(messageListenerAdapter, new PatternTopic(ExamplanEnum.EXAM_CHANNEL));
+        messageListenerContainer.addMessageListener(setMessageListenerAdapter(), new PatternTopic(ExamplanEnum.EXAM_CHANNEL));
+        messageListenerContainer.addMessageListener(messageQuestionPassListenerAdapter(), new PatternTopic(ExamplanEnum.QUESTION_PASS_CHANNEL));
         return messageListenerContainer;
     }
 }

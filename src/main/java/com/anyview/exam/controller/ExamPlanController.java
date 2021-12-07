@@ -180,7 +180,6 @@ public class ExamPlanController {
                     examPlan.setStartTime(new Date(startTimeStamp));
                     examPlan.setDoneTime(0);
                     result = examPlanService.update(examPlan);
-                    studentService.updateLoginStatusByExampleId(examPlan.getEpId());
                     examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.prepareExam.getType(), content);
                     break;
                 case start:
@@ -304,7 +303,7 @@ public class ExamPlanController {
         List<StudentExercise> studentExerciseList = new ArrayList<>();
         //按班级为单位遍历
         classIdsByEpId.forEach(classId->{
-            List<StudentExercise> studentExercisesByClassId = studentService.findStudentExercisesByClassId(classId);
+            List<StudentExercise> studentExercisesByClassId = studentService.findStudentExercisesByClassId(classId, examPlan.getVId());
             for(int index = 0; index < questionNum; index++) {
                 for (StudentExercise student: studentExercisesByClassId) {
                     if (student.getExerciseStatus() == null) {
@@ -315,23 +314,15 @@ public class ExamPlanController {
                         if(questionList.get(index).getPId().equals(exercise.getPid())) {
                             student.getExerciseId()[index] = exercise.getEid();
                             student.getExerciseStatus()[index] = exercise.getExerciseStatus();
-                            //做题过程中掉线
-                            if(Objects.equals(0, student.getLoginStatus())) {
-                                student.setLoginStatus(3);
-                            }
-                            // 通过判断是否存在评分记录来看该次测验是否交卷, 重新赋值
-                            if(!Objects.equals(2, student.getLoginStatus()) && scoreTableService.findBySVC(student.getId(), examPlan.getVId(), classId) != null) {
-                                student.setLoginStatus(2);
-                            }
                             if(exercise.getExerciseStatus().equals(2)) {
-                                //对应题目的学生完成数加一
+                                // 对应题目的学生完成数加一
                                 completedStudentNum[index]++;
                                 student.setCompletedNum(1+student.getCompletedNum());
-                                //增加该学生获得分数
+                                // 增加该学生获得分数
                                 student.setTotalScore(student.getTotalScore()+
                                         (exercise.getScore()>0?exercise.getScore():questionList.get(index).getScore()));
                             }
-                            //统计每道题目的做题情况
+                            // 统计每道题目的做题情况
                             questionList.get(index).countData(exercise);
                         }
                     }
@@ -341,7 +332,7 @@ public class ExamPlanController {
         });
         map.put("examPlan", examPlan);
         //计算平均值
-        questionList.stream().forEach(e->e.countAvg(studentExerciseList.size()));
+        questionList.forEach(e->e.countAvg(studentExerciseList.size()));
         map.put("questionList",questionList);
         map.put("completedStudentNum", completedStudentNum);
         map.put("studentExerciseList", studentExerciseList);
@@ -376,9 +367,10 @@ public class ExamPlanController {
 
     @PostMapping("/getOneScheme")
     public ResultDto<?> getOneScheme(String examReInfoJsonStr,String timestamp){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
-        Scheme scheme = schemeService.findAndCatalog(examReInfo.getVId(), ExamApplicationHelper.getCurrentUserInfo().getId(), examReInfo.getClassId());
-
+        Scheme scheme = schemeService.findAndCatalog(examReInfo.getVId(), user.getId(), examReInfo.getClassId());
+        scoreTableService.createScoreTable(user.getId(), examReInfo.getVId(), examReInfo.getClassId());
         return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.getOneSchemeRes.getType(),scheme,timestamp));
     }
 
@@ -395,17 +387,17 @@ public class ExamPlanController {
 
     @PostMapping("/submitExam")
     public ResultDto<?> submitExam(String examReInfoJsonStr,String timestamp){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
         //判断当前测验状态是否可交卷
         ExamPlan examPlan = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId());
         if(examPlan.isNoStartStatus() || examPlan.isPrepareStatus()) {
             return ResultDto.buildSimpleErrorMessage("当前测验未开始，不可以交卷");
         }
-        Long userId=ExamApplicationHelper.getCurrentUserInfo().getId();
         //保存成绩表
-        if(scoreTableService.insert(new ScoreTable(userId, examReInfo.getVId(), examReInfo.getClassId())) > 0) {
-            //将学生状态改为已交卷状态
-            studentService.updateLoginStatus(userId, 2);
+        ScoreTable scoreTable = scoreTableService.findBySVC(user.getId(), examReInfo.getVId(), examPlan.getClassId());
+        scoreTable.setIsCommitted(1);
+        if(scoreTableService.update(scoreTable) > 0) {
             return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitSuccessRes.getType(), timestamp));
         }
         return ResultDto.buildSimpleErrorMessage("交卷失败，请联系管理员或者教师");
@@ -414,9 +406,9 @@ public class ExamPlanController {
     @PostMapping("/checkIfSubmited")
     public ResultDto<?> checkIfSubmited(String examReInfoJsonStr,String timestamp){
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
-        ScoreTable bySVC = scoreTableService.findBySVC(ExamApplicationHelper.getCurrentUserInfo().getId(), examReInfo.getVId(), examReInfo.getClassId());
+        ScoreTable scoreTable = scoreTableService.findBySVC(ExamApplicationHelper.getCurrentUserInfo().getId(), examReInfo.getVId(), examReInfo.getClassId());
         //未交卷
-        if (bySVC == null) {
+        if (scoreTable.getIsCommitted() == 0) {
             return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.unSubmitRes.getType(), timestamp));
         } else {
             return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitedRes.getType(), timestamp));

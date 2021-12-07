@@ -172,6 +172,16 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
     }
 
     @Override
+    public List<ExamPlan> findNowByClassId(Long classId) {
+        Map<String, Object> params = new HashMap<>(2);
+        params.put("classId", classId);
+        params.put("status", ExamplanEnum.ExamStatusEnum.starting.getValue());
+        Date semesterStartTime = TimeUtil.getStartDate();
+        return findList(params).stream().filter(examPlan -> semesterStartTime.before(examPlan.getStartTime()))
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public List<ExamPlan> findHistroryByClassIdAndCourseId(Long classId, Long courseId) {
         Map<String, Object> params = new HashMap<>(2);
         params.put("courseId", courseId);

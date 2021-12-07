@@ -2,7 +2,6 @@ package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.dao.ExerciseDao;
-import com.anyview.debugger.GDB.GdbDebugger;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.gdb.service.ExerciseService;
@@ -79,8 +78,7 @@ public class ExerciseServiceImpl implements ExerciseService {
     }
 
     @Override
-    public List<String> getExerciseWatchPoints(int exerciseId) {
-        Exercise exercise = getExercise(exerciseId);
+    public List<String> getExerciseWatchPoints(Exercise exercise) {
         String wpStr = exercise.getWatchpoints();
         List<String> watchPointList = new ArrayList<>();
         if (wpStr != null && !GdbApplicationHelper.getCurrentUserInfo().isTeacher()) {
@@ -93,8 +91,7 @@ public class ExerciseServiceImpl implements ExerciseService {
     }
 
     @Override
-    public void resetExerciseWorkDataAccordingToQuestionUpdateTime(int exerciseId) {
-        Exercise exercise = getExercise(exerciseId);
+    public void resetExerciseWorkDataAccordingToQuestionUpdateTime(Exercise exercise) {
         Date randomUpdateTime = exercise.getRandomUpdateTime();
         Question question = questionService.getById(exercise.getPid());
         Date questionUpdateTime = question.getUpdatedDate();

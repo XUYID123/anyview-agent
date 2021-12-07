@@ -30,16 +30,16 @@ public interface ExerciseService {
 
     /**
      * 获取作业答案中的观测点
-     * @param exerciseId 作业id
+     * @param exercise 做题数据
      * @return 观测点集合
      */
-    List<String> getExerciseWatchPoints(int exerciseId);
+    List<String> getExerciseWatchPoints(Exercise exercise);
 
     /**
      * 根据问题更新时间决定是否重置做题数据
-     * @param exerciseId 作业id
+     * @param exercise 做题数据
      */
-    void resetExerciseWorkDataAccordingToQuestionUpdateTime(int exerciseId);
+    void resetExerciseWorkDataAccordingToQuestionUpdateTime(Exercise exercise);
 //    void updateStatus(int sid);
 //
 //    void saveExam(int eid);

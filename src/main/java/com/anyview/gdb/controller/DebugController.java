@@ -26,9 +26,9 @@ import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
 
+import static com.anyview.gdb.constant.DebugConstants.COMMA;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createAndPutCodeHandler;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 /**
  * @author junfu
@@ -54,23 +54,16 @@ public class DebugController {
     @Resource
     private DebugService debugService;
 
-    @Resource
-    private VisualService visualService;
-
-    private List<VisualData> visualData;
-
     @PostConstruct
     public void init(){
         CodeHandler.cleanAllFiles();
-        visualData = transformVisualization(visualService.getAll());
     }
 
     @PutMapping("/initDebug")
     public ResultDto<?> initDebug(@RequestParam("languageId") Integer languageId, @RequestHeader("token")String token){
-        log.info("初始化用户[{}]Debugger信息",token);
-        cleanCodeHandler(token);
-        createAndPutCodeHandler(languageId, token);
-        return ResultDto.buildSuccessResult();
+        String studentIdInMd5Hex = DigestUtils.md5Hex(CurrentUserInfo.get().getId().toString());
+        log.info("初始化用户[{}]Debugger信息",studentIdInMd5Hex);
+        return debugService.executeInitDebugger(languageId, token);
     }
 
     @PostMapping("/release")
@@ -87,27 +80,10 @@ public class DebugController {
     }
 
     @PostMapping("/start")
-    public ResultDto<?> start(DebugFormat debugFormat){
+    public ResultDto<?> startDebugger(DebugFormat debugFormat, @RequestHeader("token")String token){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：开始调试",sId);
-        Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
-        // 获取作业答案中的观测点
-        List<String> watchPointList = exerciseService.getExerciseWatchPoints(debugFormat.getEID());
-        // 根据问题更新时间决定是否重置做题数据
-        exerciseService.resetExerciseWorkDataAccordingToQuestionUpdateTime(debugFormat.getEID());
-        Data data = new GdbCodeHandler(sId).startDebug(debugFormat, visualData, watchPointList);
-        if (!debugFormat.getIsTeacher()) {
-            if (data.isEnd()) {
-                debugService.setRandom(data, exercise);
-                debugService.saveRecord(data, exercise);
-            }
-            exercise.setBreakpoints(JSON.toJSONString(debugFormat.getBp().split(",")));
-            exerciseService.savePoints(exercise);
-        }
-
-        Map<String, Object> dtoMap = new HashMap<>();
-        return ResultDto.buildSuccessData(debugService.wrapData(true, dtoMap, data));
+        return debugService.executeStartDebugger(debugFormat, token);
     }
 
     @PostMapping("/nextStep")
@@ -394,25 +370,6 @@ public class DebugController {
 //        return codeServiceWithCache.getCodeService();
 //    }
 
-    /**
-     * 将basic的Visualization转换为debugger的VisualData类型
-     * @param Visualization 从VisualService里读到的Visualization列表
-     * @return debugger对应的VisualData列表
-     */
-    private List<VisualData> transformVisualization(List<Visualization> Visualization) {
-        List<VisualData> visualData = new ArrayList<>();
-        for(Visualization v: Visualization) {
-            VisualData data = new VisualData();
-            data.setData(v.getData());
-            data.setPointer(v.getPointer());
-            data.setSizeName(v.getSizeName());
-            data.setType(v.getType());
-            data.setTypeName(v.getTypeName());
-            visualData.add(data);
-        }
-        return visualData;
-    }
-
 //    /**
 //     * 当对应语言中没有对应token的Debugger资源则进行初始化，否则返回对应值
 //     * @param languageId 语言id
@@ -434,16 +391,6 @@ public class DebugController {
 //        return debugger;
 //    }
 
-    /**
-     * 清除学生原先的gdb信息
-     * @param token token
-     */
-    private void cleanCodeHandler(String token){
-        CodeHandler codeHandler = getHandlerOfToken(token);
-        if(!Objects.isNull(codeHandler)) {
-            log.info("找到该学生[{}]原先gdb相关数据,准备清除",token);
-            codeHandler.cleanFiles();
-        }
-    }
+
 
 }

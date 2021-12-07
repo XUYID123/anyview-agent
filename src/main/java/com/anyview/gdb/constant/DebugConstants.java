@@ -7,6 +7,7 @@ package com.anyview.gdb.constant;
 public abstract class DebugConstants {
 
     public static final String RESULT = "result";
+    public static final String COMMA = ",";
 
     public static class CompileConstants {
         public static final String COMPILE_INTERRUPT = "编译中断";

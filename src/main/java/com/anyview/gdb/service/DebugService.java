@@ -2,6 +2,7 @@ package com.anyview.gdb.service;
 
 import com.anyview.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.debugger.core.dto.CompileFormat;
+import com.anyview.debugger.core.dto.DebugFormat;
 import com.anyview.debugger.core.dto.RunFormat;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.ResultDto;
@@ -33,6 +34,14 @@ public interface DebugService {
     void saveBp(BreakPointOrWatchpointFormat changeBpOrWpFormat);
 
     /**
+     * 执行调试初始化
+     * @param languageId 调试题目的语言id
+     * @param token token
+     * @return 统一返回
+     */
+    ResultDto<?> executeInitDebugger(Integer languageId, String token);
+
+    /**
      * 执行练习(回答)编译
      * @param compileFormat 编译信息
      * @param token token
@@ -40,5 +49,19 @@ public interface DebugService {
      */
     ResultDto<?> executeCompile(CompileFormat compileFormat, String token) throws TransformerConfigurationException;
 
+    /**
+     * 执行运行
+     * @param runFormat 运行信息
+     * @param token token
+     * @return 统一返回
+     */
     ResultDto<?> executeRunGroup(RunFormat runFormat, String token);
+
+    /**
+     * 执行开始调试
+     * @param debugFormat 调试信息
+     * @param token token
+     * @return 统一返回
+     */
+    ResultDto<?> executeStartDebugger(DebugFormat debugFormat, String token);
 }

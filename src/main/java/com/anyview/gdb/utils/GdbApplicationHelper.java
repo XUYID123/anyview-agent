@@ -3,9 +3,11 @@ package com.anyview.gdb.utils;
 import com.anyview.debugger.core.CodeHandler;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.UserInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -15,7 +17,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * @date 2020/11/16 11:58
  */
 @Component
-public class GdbApplicationHelper {
+public abstract class GdbApplicationHelper {
 
 	/**
 	 * 从当前线程获取UserInfo对象
@@ -40,13 +42,14 @@ public class GdbApplicationHelper {
 		CurrentUserInfo.remove();
 	}
 
+	@Slf4j
 	public static class CodeHandlerContainer {
 		// todo 教师端开启多个题目时，先打开的页面编译失败
 		/**
 		 * 不同语言对应的资源容器
 		 * 不同语言的CodeHandler实现不同
 		 */
-		public static final Map<String, CodeHandler> TOKEN_TO_CODE_HANDLER = new ConcurrentHashMap<>();
+		private static final Map<String, CodeHandler> TOKEN_TO_CODE_HANDLER = new ConcurrentHashMap<>();
 
 		/**
 		 * 获取token在LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER的所有handler
@@ -71,6 +74,18 @@ public class GdbApplicationHelper {
 			// TODO 获取username
 			CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId, token, CurrentUserInfo.get().getName());
 			TOKEN_TO_CODE_HANDLER.put(token, codeHandler);
+		}
+
+		/**
+		 * 清除学生原先的gdb信息
+		 * @param token token
+		 */
+		public static void cleanCodeHandler(String token){
+			CodeHandler codeHandler = getHandlerOfToken(token);
+			if(!Objects.isNull(codeHandler)) {
+				log.info("找到该学生[{}]原先gdb相关数据,准备清除",token);
+				codeHandler.cleanFiles();
+			}
 		}
 	}
 }

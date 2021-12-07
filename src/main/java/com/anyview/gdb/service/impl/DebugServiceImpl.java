@@ -1,18 +1,19 @@
 package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
-import com.anyview.debugger.core.dto.BreakPointOrWatchpointFormat;
-import com.anyview.debugger.core.dto.CompileFormat;
-import com.anyview.debugger.core.dto.RunFormat;
+import com.anyview.debugger.core.CodeHandler;
+import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
+import com.anyview.entity.Visualization;
 import com.anyview.gdb.controller.DebugController;
 import com.anyview.gdb.service.DebugService;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
+import com.anyview.gdb.service.VisualService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.XMLUtil;
@@ -21,15 +22,17 @@ import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
 
+import static com.anyview.gdb.constant.DebugConstants.COMMA;
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.RESULT;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.PASS;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 @Service
 @Slf4j
@@ -38,6 +41,16 @@ public class DebugServiceImpl implements DebugService {
 
     @Resource
     private ExerciseService exerciseService;
+
+    @Resource
+    private VisualService visualService;
+
+    private List<VisualData> visualData;
+
+    @PostConstruct
+    public void init(){
+        visualData = transformVisualization(visualService.getAll());
+    }
 
     public void getRandom(Exercise exercise) {
         long randomSeed = exercise.getRandom();
@@ -50,6 +63,7 @@ public class DebugServiceImpl implements DebugService {
     }
 
 
+    @Override
     public void setRandom(Data data, Exercise exercise) {
 
         Map<String,String> errorOrderMap=data.getErrorOrder();
@@ -191,6 +205,13 @@ public class DebugServiceImpl implements DebugService {
     QuestionService questionService;
 
     @Override
+    public ResultDto<?> executeInitDebugger(Integer languageId, String token) {
+        cleanCodeHandler(token);
+        createAndPutCodeHandler(languageId, token);
+        return ResultDto.buildSuccessResult();
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public ResultDto<?> executeCompile(CompileFormat compileFormat, String token) throws TransformerConfigurationException {
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
@@ -259,6 +280,27 @@ public class DebugServiceImpl implements DebugService {
         return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ResultDto<?> executeStartDebugger(DebugFormat debugFormat, String token) {
+        debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
+        // 获取作业答案中的观测点
+        List<String> watchPointList = exerciseService.getExerciseWatchPoints(exercise);
+        // 根据问题更新时间决定是否重置做题数据
+        exerciseService.resetExerciseWorkDataAccordingToQuestionUpdateTime(exercise);
+        Data data = getHandlerOfToken(token).startDebug(debugFormat, visualData, watchPointList);
+        if (!debugFormat.getIsTeacher()) {
+            if (data.isEnd()) {
+                debugService.setRandom(data, exercise);
+                debugService.saveRecord(data, exercise);
+            }
+            exercise.setBreakpoints(JSON.toJSONString(debugFormat.getBp().split(COMMA)));
+            exerciseService.savePoints(exercise);
+        }
+        return ResultDto.buildSuccessData(debugService.wrapData(true, new HashMap<>(), data));
+    }
+
     /**
      * 设置compileFormat
      * @param compileFormat compileFormat
@@ -278,5 +320,25 @@ public class DebugServiceImpl implements DebugService {
         exercise.setRandom(0);
         exercise.setErrorOrder(CURLY_BRACKET);
         exercise.setRandomUpdateTime(Calendar.getInstance().getTime());
+    }
+
+
+    /**
+     * 将basic的Visualization转换为debugger的VisualData类型
+     * @param Visualization 从VisualService里读到的Visualization列表
+     * @return debugger对应的VisualData列表
+     */
+    private List<VisualData> transformVisualization(List<Visualization> Visualization) {
+        List<VisualData> visualData = new ArrayList<>();
+        for(Visualization v: Visualization) {
+            VisualData data = new VisualData();
+            data.setData(v.getData());
+            data.setPointer(v.getPointer());
+            data.setSizeName(v.getSizeName());
+            data.setType(v.getType());
+            data.setTypeName(v.getTypeName());
+            visualData.add(data);
+        }
+        return visualData;
     }
 }

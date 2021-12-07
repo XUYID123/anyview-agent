@@ -7,7 +7,7 @@ import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamReInfo;
 import com.anyview.dto.ExamRedisMsg;
 import com.anyview.dto.StudentExamStatus;
-import com.anyview.exam.controller.WebsocketController;
+import com.anyview.exam.service.ExamPlanService;
 import com.anyview.exam.service.TeacherService;
 import com.anyview.exam.websocket.WebsocketServer;
 import lombok.SneakyThrows;
@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component;
 public class RedisListener{
 
     @Autowired
-    private WebsocketController websocketController;
+    private ExamPlanService examPlanService;
 
     @Autowired
     private TeacherService teacherService;
@@ -54,7 +54,7 @@ public class RedisListener{
                     ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType(),
                     examReInfo.getNowExerciseId(),
                     ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue());
-            websocketController.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(),
+            examPlanService.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(),
                     examStatus, isExamPlanOrTeacherId);
         }
     }

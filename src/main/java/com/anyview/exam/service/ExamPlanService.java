@@ -66,4 +66,6 @@ public interface ExamPlanService extends BaseService<Long, ExamPlan> {
     Boolean isConficted(Long EPID, Long examPlanStartTime, Long examPlanEndTime, Long[] classIds);
 
     ExamPlan findByClassIdAndVID(Long vId, Long classId);
+
+    <T> void sendStudentExamStatus(Long vId, Long classId, T t, Long createExamUserId);
 }

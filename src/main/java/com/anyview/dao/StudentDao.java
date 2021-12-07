@@ -16,20 +16,10 @@ public interface StudentDao extends BaseDao<Long, Student>{
 	/**
 	 * 根据班级id查询学生部分信息
 	 * 用于测验功能状态显示
-	 *
-	 * @param cId
-	 *
-	 * @return
+	 * @param cId 班级id
+	 * @return 部分学生信息
 	 */
 	List<StudentExercise> findStudentExercisesByClassId(Long cId);
-
-	/**
-	 * 根据测验id将已交卷的学生状态改为在线状态
-	 *
-	 * @param params
-	 */
-	void updateLoginStatus(Map<String, Object> params);
-
 
 	/**
 	 * 根据班级id找学生List
@@ -56,8 +46,8 @@ public interface StudentDao extends BaseDao<Long, Student>{
 
 	/**
 	 * 更新学生在线时长
-	 * @param onlineTime
-	 * @param studentId
+	 * @param onlineTime 在线时长
+	 * @param studentId 学生id
 	 */
 	void updateOnlineTimeByStudentId(@Param("onlineTime")Integer onlineTime,
 						  			 @Param("studentId")Long studentId);

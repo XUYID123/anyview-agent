@@ -53,7 +53,7 @@ public class ExamPlan implements AnyviewEntity {
 	/** 类型 0手动 1自动 */
 	private Integer kind;
 
-	/** 考试状态 0 进行中 1准备 2未开始3已结束 */
+	/** 考试状态 0 进行中 1准备 2未开始 3已结束 */
 	private Integer examStatus = 2;
 
 	/** 操作 0准备 1开始 2延时 3结束  4批改*/

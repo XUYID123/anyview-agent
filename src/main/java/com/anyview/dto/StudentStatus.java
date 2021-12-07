@@ -53,4 +53,28 @@ public class StudentStatus {
     public StudentStatus() {
         recordTime = new Date();
     }
+
+    public StudentStatus(Long userId, Long roleId, Integer statusType) {
+        this();
+        this.userId = userId;
+        this.roleId = roleId;
+        this.statusType = statusType;
+    }
+
+    public StudentStatus(Long userId, Long roleId, Integer statusType, String onLineIp, Date lastLoginDate) {
+        this();
+        this.userId = userId;
+        this.roleId = roleId;
+        this.statusType = statusType;
+        this.onLineIp = onLineIp;
+        this.lastLoginDate = lastLoginDate;
+    }
+
+    public StudentStatus(Long userId, Long roleId, Integer statusType, Integer onLineTime) {
+        this();
+        this.userId = userId;
+        this.roleId = roleId;
+        this.statusType = statusType;
+        this.onLineTime = onLineTime;
+    }
 }

@@ -52,7 +52,8 @@ public class RedisListener{
             StudentExamStatus examStatus = new StudentExamStatus(examRedisMsg.getUserId(),
                     examRedisMsg.getRoleId(),
                     ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType(),
-                    examReInfo.getNowExerciseId(), 2);
+                    examReInfo.getNowExerciseId(),
+                    ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue());
             websocketController.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(),
                     examStatus, isExamPlanOrTeacherId);
         }

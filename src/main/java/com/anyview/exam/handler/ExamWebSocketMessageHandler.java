@@ -149,7 +149,8 @@ public class ExamWebSocketMessageHandler {
             // 发送给教师/管理员前端 学生状态-进行中>>已提交
             StudentExamStatus studentExamStatus = new StudentExamStatus(scoreTable.getSid(),
                     EnumConstants.authorityEnum.student.getValue(),
-                    ExamplanEnum.ExamSocketMsgType.examStatusChange.getType(), 3);
+                    ExamplanEnum.ExamSocketMsgType.examStatusChange.getType(),
+                    ExamplanEnum.StudentExamStatusEnum.submit.getValue());
             websocketController.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(), studentExamStatus, null);
             websocketServer.sendObjectMessgae(ExamSocketMsg.
                     getInstance(ExamplanEnum.ExamSocketMsgType.submitSuccessRes.getType(), examSocketMsg.getTimestamp()));
@@ -210,13 +211,14 @@ public class ExamWebSocketMessageHandler {
                 ExamPlan examPlan = examPlanList.get(0);
                 ScoreTable scoreTable = scoreTableService.findBySVC(student.getId(), examPlan.getVId(), classId);
                 StudentExamStatus studentExamStatus = new StudentExamStatus(student.getId(),
-                        EnumConstants.authorityEnum.student.getValue(), ExamplanEnum.ExamSocketMsgType.examStatusChange.getType());
+                        EnumConstants.authorityEnum.student.getValue(),
+                        ExamplanEnum.ExamSocketMsgType.examStatusChange.getType());
                 // 学生测验状态改变: 离线 >> 缺考, 离线 >> 进行中
                 if(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType().equals(examSocketMsg.getType())){
                     if(scoreTable == null){
-                        studentExamStatus.setStudentExamStatus(0);
+                        studentExamStatus.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.absent.getValue());
                     } else if(scoreTable.getIsCommitted().equals(0)){
-                        studentExamStatus.setStudentExamStatus(2);
+                        studentExamStatus.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.starting.getValue());
                     }
                     if(EnumConstants.authorityEnum.teacher.getValue().equals(examPlan.getCreatePersonRoleId())){
                         websocketController.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, examPlan.getCreatePersonId());
@@ -226,7 +228,7 @@ public class ExamWebSocketMessageHandler {
                 } else if(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType().equals(examSocketMsg.getType())){
                     // 学生测验状态改变:进行中、缺考 >> 离线
                     if(scoreTable == null || scoreTable.getIsCommitted().equals(0)){
-                        studentExamStatus.setStudentExamStatus(1);
+                        studentExamStatus.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.offLine.getValue());
                         if(EnumConstants.authorityEnum.teacher.getValue().equals(examPlan.getCreatePersonRoleId())){
                             websocketController.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, examPlan.getCreatePersonId());
                         } else {
@@ -354,8 +356,10 @@ public class ExamWebSocketMessageHandler {
                 Long isExamPlanOrTeacherId = teacherService.findTeacherIdByvId(exercise.getVid(), exercise.getCid());
                 if(isExamPlanOrTeacherId != null){
                     StudentExamStatus studentExamStatus = new StudentExamStatus(websocketServer.getUserId(),
-                            websocketServer.getRoleId(), ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType(),
-                            exerciseId, 1);
+                            websocketServer.getRoleId(),
+                            ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType(),
+                            exerciseId,
+                            ExamplanEnum.StudentExamExerciseStatusEnum.starting.getValue());
                     websocketController.sendStudentExamStatus(exercise.getVid(), exercise.getCid(), studentExamStatus, isExamPlanOrTeacherId);
                 }
 

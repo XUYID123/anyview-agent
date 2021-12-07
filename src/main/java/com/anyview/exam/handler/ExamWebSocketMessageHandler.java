@@ -217,7 +217,11 @@ public class ExamWebSocketMessageHandler {
                 if(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType().equals(examSocketMsg.getType())){
                     if(scoreTable == null){
                         studentExamStatus.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.absent.getValue());
-                    } else if(scoreTable.getIsCommitted().equals(0)){
+                        // 防止脏数据
+                    } else if (scoreTable.getIsCommitted() == null){
+                        scoreTable.setIsCommitted(0);
+                        studentExamStatus.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.starting.getValue());
+                    } else if(scoreTable.getIsCommitted() == 0){
                         studentExamStatus.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.starting.getValue());
                     }
                     if(EnumConstants.authorityEnum.teacher.getValue().equals(examPlan.getCreatePersonRoleId())){
@@ -227,7 +231,7 @@ public class ExamWebSocketMessageHandler {
                     }
                 } else if(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType().equals(examSocketMsg.getType())){
                     // 学生测验状态改变:进行中、缺考 >> 离线
-                    if(scoreTable == null || scoreTable.getIsCommitted().equals(0)){
+                    if(scoreTable == null || scoreTable.getIsCommitted() == 0){
                         studentExamStatus.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.offLine.getValue());
                         if(EnumConstants.authorityEnum.teacher.getValue().equals(examPlan.getCreatePersonRoleId())){
                             examPlanService.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, examPlan.getCreatePersonId());

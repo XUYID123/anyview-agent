@@ -144,7 +144,7 @@ public class WebsocketServer {
     public void OnMessage(String message) throws IOException {
         log.info("{} 发来消息：{}", session, message);
         //判断账号是否已经在其他地方登陆
-        ExamSocketMsg examSocketMsg = JSON.parseObject(message, ExamSocketMsg.class);
+        ExamSocketMsg<?> examSocketMsg = JSON.parseObject(message, ExamSocketMsg.class);
         String token = examSocketMsg.getToken();
         UserInfo user = JwtUtil.getCurrentUser(token);
         if(user.isStudent() &&
@@ -218,6 +218,10 @@ public class WebsocketServer {
     public void sendStringMessage(String message) {
         try {
             log.info("发送消息到客户端----roleId->{}----userId->{}",roleId,userId);
+            // 防止空指针
+            if(message == null){
+                return ;
+            }
             userSessions.get(roleId).get(userId).getBasicRemote().sendText(message);
         } catch (IOException e) {
             log.error("websocket发送消息:{} 失败,{}",message, e.getMessage());

@@ -52,7 +52,7 @@ public class ScoreTable implements AnyviewEntity {
 	private Integer correctFlag;
 
 	/** 是否提交 0-未提交 1-已提交 */
-	private Integer isCommitted;
+	private Integer isCommitted = 0;
 
 	/** 更新者 */
 	private String updater;

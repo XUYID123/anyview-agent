@@ -151,7 +151,7 @@ public class ExamWebSocketMessageHandler {
                     EnumConstants.authorityEnum.student.getValue(),
                     ExamplanEnum.ExamSocketMsgType.examStatusChange.getType(),
                     ExamplanEnum.StudentExamStatusEnum.submit.getValue());
-            websocketController.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(), studentExamStatus, null);
+            examPlanService.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(), studentExamStatus, null);
             websocketServer.sendObjectMessgae(ExamSocketMsg.
                     getInstance(ExamplanEnum.ExamSocketMsgType.submitSuccessRes.getType(), examSocketMsg.getTimestamp()));
         }
@@ -221,18 +221,18 @@ public class ExamWebSocketMessageHandler {
                         studentExamStatus.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.starting.getValue());
                     }
                     if(EnumConstants.authorityEnum.teacher.getValue().equals(examPlan.getCreatePersonRoleId())){
-                        websocketController.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, examPlan.getCreatePersonId());
+                        examPlanService.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, examPlan.getCreatePersonId());
                     } else {
-                        websocketController.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, null);
+                        examPlanService.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, null);
                     }
                 } else if(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType().equals(examSocketMsg.getType())){
                     // 学生测验状态改变:进行中、缺考 >> 离线
                     if(scoreTable == null || scoreTable.getIsCommitted().equals(0)){
                         studentExamStatus.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.offLine.getValue());
                         if(EnumConstants.authorityEnum.teacher.getValue().equals(examPlan.getCreatePersonRoleId())){
-                            websocketController.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, examPlan.getCreatePersonId());
+                            examPlanService.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, examPlan.getCreatePersonId());
                         } else {
-                            websocketController.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, null);
+                            examPlanService.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, null);
                         }
                     }
                 }
@@ -360,7 +360,7 @@ public class ExamWebSocketMessageHandler {
                             ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType(),
                             exerciseId,
                             ExamplanEnum.StudentExamExerciseStatusEnum.starting.getValue());
-                    websocketController.sendStudentExamStatus(exercise.getVid(), exercise.getCid(), studentExamStatus, isExamPlanOrTeacherId);
+                    examPlanService.sendStudentExamStatus(exercise.getVid(), exercise.getCid(), studentExamStatus, isExamPlanOrTeacherId);
                 }
 
             }

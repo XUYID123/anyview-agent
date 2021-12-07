@@ -39,6 +39,7 @@ public class ScoreController {
         scoreTable.setScore(score);
         List<ScoreTable> entity = scoreTableService.findListByEntity(scoreTable);
         if (entity == null || 0 == entity.size()) {
+            // TODO: 解决缺考者无scoreTable的问题
             return ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
         } else {
             scoreTable.setId(entity.get(0).getId());

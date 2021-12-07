@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -25,9 +25,6 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
  */
 @Configuration
 public class RedisConfig {
-
-    @Autowired
-    private RedisListener redisListener;
 
     @Bean("redisTemplate")
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {
@@ -74,22 +71,24 @@ public class RedisConfig {
         return template;
     }
 
-    @Bean
-    public MessageListenerAdapter setMessageListenerAdapter(){
+    @Bean("examMessage")
+    public MessageListenerAdapter setMessageListenerAdapter(RedisListener redisListener){
         return new MessageListenerAdapter(redisListener, RedisConstants.EXAM_REDIS_LISTENER_METHOD);
     }
 
-    @Bean
-    public MessageListenerAdapter messageQuestionPassListenerAdapter(){
+    @Bean("questionPass")
+    public MessageListenerAdapter messageQuestionPassListenerAdapter(RedisListener redisListener){
         return new MessageListenerAdapter(redisListener, RedisConstants.QUESTION_PASS_LISTENER_METHOD);
     }
 
     @Bean
-    public RedisMessageListenerContainer setRedisMessageListenerContainer(RedisConnectionFactory redisConnectionFactory){
+    public RedisMessageListenerContainer setRedisMessageListenerContainer(RedisConnectionFactory redisConnectionFactory,
+                                                                          @Qualifier("examMessage") MessageListenerAdapter setMessageListenerAdapter,
+                                                                          @Qualifier("questionPass") MessageListenerAdapter messageQuestionPassListenerAdapter){
         RedisMessageListenerContainer messageListenerContainer=new RedisMessageListenerContainer();
         messageListenerContainer.setConnectionFactory(redisConnectionFactory);
-        messageListenerContainer.addMessageListener(setMessageListenerAdapter(), new PatternTopic(ExamplanEnum.EXAM_CHANNEL));
-        messageListenerContainer.addMessageListener(messageQuestionPassListenerAdapter(), new PatternTopic(ExamplanEnum.QUESTION_PASS_CHANNEL));
+        messageListenerContainer.addMessageListener(setMessageListenerAdapter, new PatternTopic(ExamplanEnum.EXAM_CHANNEL));
+        messageListenerContainer.addMessageListener(messageQuestionPassListenerAdapter, new PatternTopic(ExamplanEnum.QUESTION_PASS_CHANNEL));
         return messageListenerContainer;
     }
 }

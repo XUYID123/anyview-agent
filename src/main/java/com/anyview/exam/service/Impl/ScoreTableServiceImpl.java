@@ -90,20 +90,9 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
         ScoreTable scoreTable = findBySVC(userId, vId, classId);
         if(scoreTable == null){
             // 非常冗余的初始化属性<3
-            ScoreTable newScoreTable = new ScoreTable(userId, vId, classId);
-            newScoreTable.setCreateTime(currentTime);
-            newScoreTable.setCreater("student_" + userId);
-            newScoreTable.setUpdateTime(currentTime);
-            newScoreTable.setUpdater("student_" + userId);
-            newScoreTable.setScore(0f);
-            newScoreTable.setPassNum(0);
-            newScoreTable.setTotalTime(0L);
-            newScoreTable.setAttitudeScore(0f);
-            newScoreTable.setPaperScore(0f);
-            newScoreTable.setIsCommitted(0);
-            newScoreTable.setCorrectFlag(0);
-            newScoreTable.setRank(0);
-            newScoreTable.setEnabled(true);
+            ScoreTable newScoreTable = new ScoreTable(userId, vId, classId,
+                    0f, 0f, 0f, 0, 0, 0L, 0, "student_"+userId, currentTime, "student_"+userId,
+                    currentTime, true);
             insert(newScoreTable);
         }
 

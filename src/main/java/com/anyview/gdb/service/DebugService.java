@@ -1,9 +1,6 @@
 package com.anyview.gdb.service;
 
-import com.anyview.debugger.core.dto.BreakPointOrWatchpointFormat;
-import com.anyview.debugger.core.dto.CompileFormat;
-import com.anyview.debugger.core.dto.DebugFormat;
-import com.anyview.debugger.core.dto.RunFormat;
+import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
@@ -64,4 +61,12 @@ public interface DebugService {
      * @return 统一返回
      */
     ResultDto<?> executeStartDebugger(DebugFormat debugFormat, String token);
+
+    /**
+     * 执行调试下一步
+     * @param nextStepFormat nextStepFormat
+     * @param token token
+     * @return 统一返回
+     */
+    ResultDto<?> executeNextStep(NextStepFormat nextStepFormat, String token);
 }

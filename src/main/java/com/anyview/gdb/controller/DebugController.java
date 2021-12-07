@@ -87,22 +87,10 @@ public class DebugController {
     }
 
     @PostMapping("/nextStep")
-    public ResultDto<?> nextStep(NextStepFormat nextStepFormat){
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        nextStepFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
-        log.info("http-gdb-[{}]：下一行",sId);
-        String cmd = nextStepFormat.getCmd();
-        boolean isTeacher = nextStepFormat.getIsTeacher();
-
-        Data data = getCodeServiceFromCache(sId).nextStep(cmd);
-
-        if (data.isEnd() && !isTeacher) {
-            Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
-            debugService.setRandom(data, exercise);
-            debugService.saveRecord(data, exercise);
-        }
-        Map<String, Object> dtoMap = new HashMap<>();
-        return ResultDto.buildSuccessData(debugService.wrapData(true, dtoMap, data));
+    public ResultDto<?> nextStep(NextStepFormat nextStepFormat, @RequestHeader("token")String token){
+        String currentUserId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        log.info("http-gdb-[{}]：下一行", currentUserId);
+        return debugService.executeNextStep(nextStepFormat, token);
     }
 
     @PostMapping("/quitDebug")

@@ -292,13 +292,28 @@ public class DebugServiceImpl implements DebugService {
         Data data = getHandlerOfToken(token).startDebug(debugFormat, visualData, watchPointList);
         if (!debugFormat.getIsTeacher()) {
             if (data.isEnd()) {
-                debugService.setRandom(data, exercise);
-                debugService.saveRecord(data, exercise);
+                setRandom(data, exercise);
+                saveRecord(data, exercise);
             }
             exercise.setBreakpoints(JSON.toJSONString(debugFormat.getBp().split(COMMA)));
             exerciseService.savePoints(exercise);
         }
-        return ResultDto.buildSuccessData(debugService.wrapData(true, new HashMap<>(), data));
+        return ResultDto.buildSuccessData(wrapData(true, new HashMap<>(), data));
+    }
+
+    @Override
+    public ResultDto<?> executeNextStep(NextStepFormat nextStepFormat, String token) {
+        nextStepFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        String cmd = nextStepFormat.getCmd();
+        boolean isTeacher = nextStepFormat.getIsTeacher();
+        Data data = getHandlerOfToken(token).nextStep(cmd);
+        if (data.isEnd() && !isTeacher) {
+            Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
+            setRandom(data, exercise);
+            saveRecord(data, exercise);
+        }
+        Map<String, Object> dtoMap = new HashMap<>();
+        return ResultDto.buildSuccessData(wrapData(true, dtoMap, data));
     }
 
     /**

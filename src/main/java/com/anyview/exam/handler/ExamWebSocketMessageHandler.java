@@ -147,12 +147,10 @@ public class ExamWebSocketMessageHandler {
         scoreTable.setIsCommitted(1);
         if(scoreTableService.update(scoreTable) > 0) {
             // 发送给教师/管理员前端 学生状态-进行中>>已提交
-            StudentExamStatus studentExamStatus = new StudentExamStatus();
-            studentExamStatus.setUserId(scoreTable.getSid());
-            studentExamStatus.setRoleId(EnumConstants.authorityEnum.student.getValue());
-            studentExamStatus.setStudentExamStatus(3);
-            studentExamStatus.setType(ExamplanEnum.ExamSocketMsgType.examStatusChange.getType());
-            sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(), studentExamStatus, null);
+            StudentExamStatus studentExamStatus = new StudentExamStatus(scoreTable.getSid(),
+                    EnumConstants.authorityEnum.student.getValue(),
+                    ExamplanEnum.ExamSocketMsgType.examStatusChange.getType(), 3);
+            websocketController.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(), studentExamStatus, null);
             websocketServer.sendObjectMessgae(ExamSocketMsg.
                     getInstance(ExamplanEnum.ExamSocketMsgType.submitSuccessRes.getType(), examSocketMsg.getTimestamp()));
         }
@@ -182,11 +180,8 @@ public class ExamWebSocketMessageHandler {
         ExamRedisMsg<StudentStatus> examRedisMsg = new ExamRedisMsg<>();
         Set<Long> teacherIds = new HashSet<>();
         Set<Long> adminIds = new HashSet<>();
-        StudentStatus studentStatus = new StudentStatus();
-
-        studentStatus.setUserId(websocketServer.getUserId());
-        studentStatus.setRoleId(websocketServer.getRoleId());
-        studentStatus.setStatusType(examSocketMsg.getType());
+        StudentStatus studentStatus = new StudentStatus(websocketServer.getUserId(),
+                                websocketServer.getRoleId(), examSocketMsg.getType());
         examRedisMsg.setContent(studentStatus);
 
         checkOnLineTime(examSocketMsg, websocketServer);
@@ -214,10 +209,8 @@ public class ExamWebSocketMessageHandler {
             if (examPlanList.size() == 1){
                 ExamPlan examPlan = examPlanList.get(0);
                 ScoreTable scoreTable = scoreTableService.findBySVC(student.getId(), examPlan.getVId(), classId);
-                StudentExamStatus studentExamStatus = new StudentExamStatus();
-                studentExamStatus.setUserId(student.getId());
-                studentExamStatus.setRoleId(EnumConstants.authorityEnum.student.getValue());
-                studentExamStatus.setType(ExamplanEnum.ExamSocketMsgType.examStatusChange.getType());
+                StudentExamStatus studentExamStatus = new StudentExamStatus(student.getId(),
+                        EnumConstants.authorityEnum.student.getValue(), ExamplanEnum.ExamSocketMsgType.examStatusChange.getType());
                 // 学生测验状态改变: 离线 >> 缺考, 离线 >> 进行中
                 if(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType().equals(examSocketMsg.getType())){
                     if(scoreTable == null){
@@ -226,18 +219,18 @@ public class ExamWebSocketMessageHandler {
                         studentExamStatus.setStudentExamStatus(2);
                     }
                     if(EnumConstants.authorityEnum.teacher.getValue().equals(examPlan.getCreatePersonRoleId())){
-                        sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, examPlan.getCreatePersonId());
+                        websocketController.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, examPlan.getCreatePersonId());
                     } else {
-                        sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, null);
+                        websocketController.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, null);
                     }
                 } else if(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType().equals(examSocketMsg.getType())){
                     // 学生测验状态改变:进行中、缺考 >> 离线
                     if(scoreTable == null || scoreTable.getIsCommitted().equals(0)){
                         studentExamStatus.setStudentExamStatus(1);
                         if(EnumConstants.authorityEnum.teacher.getValue().equals(examPlan.getCreatePersonRoleId())){
-                            sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, examPlan.getCreatePersonId());
+                            websocketController.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, examPlan.getCreatePersonId());
                         } else {
-                            sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, null);
+                            websocketController.sendStudentExamStatus(examPlan.getVId(), classId, studentExamStatus, null);
                         }
                     }
                 }
@@ -271,7 +264,6 @@ public class ExamWebSocketMessageHandler {
                 websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
             });
         }
-
     }
 
     /**
@@ -361,13 +353,10 @@ public class ExamWebSocketMessageHandler {
                 // 先判断是否是测验中
                 Long isExamPlanOrTeacherId = teacherService.findTeacherIdByvId(exercise.getVid(), exercise.getCid());
                 if(isExamPlanOrTeacherId != null){
-                    StudentExamStatus studentExamStatus = new StudentExamStatus();
-                    studentExamStatus.setUserId(websocketServer.getUserId());
-                    studentExamStatus.setRoleId(websocketServer.getRoleId());
-                    studentExamStatus.setExerciseId(exerciseId);
-                    studentExamStatus.setType(ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType());
-                    studentExamStatus.setExerciseStatus(1);
-                    sendStudentExamStatus(exercise.getVid(), exercise.getCid(), studentExamStatus, isExamPlanOrTeacherId);
+                    StudentExamStatus studentExamStatus = new StudentExamStatus(websocketServer.getUserId(),
+                            websocketServer.getRoleId(), ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType(),
+                            exerciseId, 1);
+                    websocketController.sendStudentExamStatus(exercise.getVid(), exercise.getCid(), studentExamStatus, isExamPlanOrTeacherId);
                 }
 
             }
@@ -385,40 +374,15 @@ public class ExamWebSocketMessageHandler {
 
     @ExamType(type = 403)
     public void expTokenLive(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
-        ExamRedisMsg<StudentStatus> examRedisMsg = new ExamRedisMsg<>();
-        examRedisMsg.setUserId(websocketServer.getUserId());
-        examRedisMsg.setRoleId(websocketServer.getRoleId());
         checkQuestionTime(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.checkQuestionTime.getType()), websocketServer);
 
-        StudentStatus studentStatus = new StudentStatus();
-        studentStatus.setUserId(websocketServer.getUserId());
-        studentStatus.setRoleId(websocketServer.getRoleId());
-        studentStatus.setStatusType(ExamplanEnum.ExamSocketMsgType.expTokenLive.getType());
-        examRedisMsg.setContent(studentStatus);
+        StudentStatus studentStatus = new StudentStatus(websocketServer.getUserId(),
+                websocketServer.getRoleId(), ExamplanEnum.ExamSocketMsgType.expTokenLive.getType());
+
+        ExamRedisMsg<StudentStatus> examRedisMsg = new ExamRedisMsg<>(studentStatus,
+                websocketServer.getRoleId(), websocketServer.getUserId());
         websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
     }
 
-    private<T> void sendStudentExamStatus(Long vId, Long classId, T t, Long createExamUserId){
-        ExamRedisMsg<T> examRedisMsg = new ExamRedisMsg<>();
-        examRedisMsg.setContent(t);
-        if(createExamUserId == null){
-            createExamUserId = teacherService.findTeacherIdByvId(vId, classId);
-        }
-        // 向教师发送
-        if(createExamUserId != -1L){
-            examRedisMsg.setUserId(createExamUserId);
-            examRedisMsg.setRoleId(EnumConstants.authorityEnum.teacher.getValue());
-            websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
-        }
-        Set<Long> adminIds = new HashSet<>(managerService.findByClassId(classId));
-        // 向管理员发送消息
-        if(adminIds.size() != 0){
-            adminIds.forEach(e -> {
-                examRedisMsg.setUserId(e);
-                examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());
-                websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
-            });
-        }
-    }
 
 }

@@ -51,4 +51,9 @@ public class RedisConstants {
      */
     public static final String LOCK_KEY_VALUE = "1";
 
+    /** exam channel监听信息调用的相关方法 */
+    public static final String EXAM_REDIS_LISTENER_METHOD = "examRedisMsg";
+
+    /** question pass channel监听信息调用的相关方法 */
+    public static final String QUESTION_PASS_LISTENER_METHOD = "questionPassMsg";
 }

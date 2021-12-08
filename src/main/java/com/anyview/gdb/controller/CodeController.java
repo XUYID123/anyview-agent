@@ -1,6 +1,10 @@
 package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.constants.EnumConstants;
+import com.anyview.constants.ExamplanEnum;
+import com.anyview.dto.ExamReInfo;
+import com.anyview.dto.ExamRedisMsg;
 import com.anyview.entity.*;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.Data;
@@ -232,8 +236,15 @@ public class CodeController {
 
         //是否通过题目的状态
         dtoMap.put("passed", passed);
-        if (passed)
+        if (passed) {
+            // redis channel publish msg of question pass
             exercise.setExerciseStatus(2);
+            ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
+                                    exercise.getCid(), exercise.getEid());
+            ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
+                    EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
+            redisTemplate.convertAndSend(ExamplanEnum.QUESTION_PASS_CHANNEL, examRedisMsg);
+        }
 
         socketMsg.setContent(wrapData(false, dtoMap, data));
 

@@ -130,7 +130,7 @@ public class DebugController {
     public ResultDto<?> getFollowVariate(String name,@RequestHeader("token")String token){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         log.info("http-gdb-[{}]：继续展开变量信息",sId);
-        return ResultDto.buildSuccessData(getHandlerOfToken(token).getFollowVariate(name).getContent());
+        return debugService.executeGetFollowVariate(name, token);
     }
 
     @PostMapping("/setWatchPoint")

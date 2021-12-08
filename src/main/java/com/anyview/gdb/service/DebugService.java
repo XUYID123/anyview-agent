@@ -4,6 +4,7 @@ import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.Date;
@@ -85,6 +86,14 @@ public interface DebugService {
      * @return 统一返回
      */
     ResultDto<?> executeChangeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, String token);
+
+    /**
+     * 执行获取展开变量信息
+     * @param name 名称
+     * @param token token
+     * @return 统一返回
+     */
+    ResultDto<?> executeGetFollowVariate(String name, String token);
 
     /**
      * 执行设置观察点

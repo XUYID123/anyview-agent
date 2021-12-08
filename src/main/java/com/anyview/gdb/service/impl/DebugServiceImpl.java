@@ -355,6 +355,11 @@ public class DebugServiceImpl implements DebugService {
     }
 
     @Override
+    public ResultDto<?> executeGetFollowVariate(String name, String token) {
+        return ResultDto.buildSuccessData(getHandlerOfToken(token).getFollowVariate(name).getContent());
+    }
+
+    @Override
     @Transactional
     public ResultDto<?> executeSetWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, String token) {
         boolean isTeacher = breakPointOrWatchpointFormat.getIsTeacher();

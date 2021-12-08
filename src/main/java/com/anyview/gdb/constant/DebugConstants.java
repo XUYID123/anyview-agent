@@ -23,4 +23,13 @@ public abstract class DebugConstants {
         public static final String RUN_RIGHT_COUNT = "runrightcount";
         public static final String RUN_ERROR_COUNT = "runerrcount";
     }
+
+    public static class HandleErrorOrderConstants {
+        public static final String DISABLE = "disable";
+        public static final String FAILED = "failed";
+        public static final String REMOVE = "remove";
+        public static final String SUCCESS = "success";
+        public static final int ZERO = 0;
+        public static final int TWO = 2;
+    }
 }

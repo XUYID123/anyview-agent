@@ -31,6 +31,7 @@ import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.COMMA;
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
+import static com.anyview.gdb.constant.DebugConstants.HandleErrorOrderConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.RESULT;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.PASS;
@@ -389,6 +390,34 @@ public class DebugServiceImpl implements DebugService {
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
         }
         return ResultDto.buildSuccessData(errorOrder);
+    }
+
+    @Override
+    public ResultDto<?> executeHandleErrorOrder(String order, String action, Integer exerciseId, String token) {
+        Exercise exercise = exerciseService.getExercise(exerciseId);
+        Map<String, String> errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+
+        int count = 0;
+        for (String od : errorOrder.keySet()) {
+            if (errorOrder.get(od).charAt(1) == '1') {
+                count++;
+            }
+        }
+        if (count == errorOrder.size() - 1 && DISABLE.equals(action) && exercise.getExerciseStatus() != TWO) {
+            return ResultDto.buildSimpleErrorMessage(FAILED);
+        }
+
+        if (REMOVE.equals(action) && exercise.getExerciseStatus() != TWO) {
+            return ResultDto.buildSimpleErrorMessage(FAILED);
+        }
+        errorOrder = getHandlerOfToken(token).handleErrorOrder(order, action, errorOrder);
+        if (errorOrder.isEmpty()) {
+            exercise.setRandom(0);
+        }
+        exercise.setErrorOrder(JSON.toJSONString(errorOrder));
+
+        exerciseService.saveRandom(exercise);
+        return ResultDto.buildSuccessMessage(SUCCESS);
     }
 
     /**

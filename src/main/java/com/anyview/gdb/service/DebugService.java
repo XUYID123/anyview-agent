@@ -5,6 +5,7 @@ import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
 import com.anyview.gdb.dto.ChangeBpOrWpFormat;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import javax.xml.transform.Result;
 import javax.xml.transform.TransformerConfigurationException;
@@ -111,4 +112,14 @@ public interface DebugService {
      * @return 统一返回
      */
     ResultDto<?> executeGetErrorOrder(Integer exerciseId);
+
+    /**
+     * 执行处理错误测试集合
+     * @param order 测试集合
+     * @param action action
+     * @param exerciseId 练习id
+     * @param token token
+     * @return 统一返回
+     */
+    ResultDto<?> executeHandleErrorOrder(String order, String action, Integer exerciseId, String token);
 }

@@ -24,7 +24,6 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
@@ -155,34 +154,10 @@ public class DebugController {
     }
 
     @PostMapping("/handleErrorOrder")
-    public ResultDto<?> handleErrorOrder(String order, String action, Integer eID) {
+    public ResultDto<?> handleErrorOrder(String order, String action, Integer eID, @RequestHeader("token")String token) {
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         log.info("http-gdb-[{}]：启用或禁用错误数据组",sId);
-        Exercise exercise = exerciseService.getExercise(eID);
-        Map<String, String> errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
-
-        int count = 0;
-        for (String od : errorOrder.keySet()) {
-            if (errorOrder.get(od).charAt(1) == '1') {
-                count++;
-            }
-        }
-        if (count == errorOrder.size() - 1 && "disable".equals(action) && exercise.getExerciseStatus() != 2) {
-            return ResultDto.buildSimpleErrorMessage("failed");
-        }
-
-        if ("remove".equals(action) && exercise.getExerciseStatus() != 2) {
-            return ResultDto.buildSimpleErrorMessage("failed");
-        }
-        errorOrder = getCodeServiceFromCache(sId).handleErrorOrder(order, action, errorOrder);
-        if (errorOrder.isEmpty()) {
-            exercise.setRandom(0);
-        }
-        exercise.setErrorOrder(JSON.toJSONString(errorOrder));
-
-        exerciseService.saveRandom(exercise);
-        return ResultDto.buildSuccessMessage("success");
-
+        return debugService.executeHandleErrorOrder(order, action, eID, token);
     }
 
     @PostMapping("/getPastCode")

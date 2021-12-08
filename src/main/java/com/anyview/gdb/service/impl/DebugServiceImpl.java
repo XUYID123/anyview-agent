@@ -154,8 +154,9 @@ public class DebugServiceImpl implements DebugService {
             setRandom(data, exercise);
             if ((errorOrder == null || errorOrder.isEmpty()) && data.getRight_num() > 0 && data.getError_num() == 0 &&
                     "".equals(data.getException())) {
-                if (exercise.getFirstPastTime() == null)
+                if (exercise.getFirstPastTime() == null) {
                     exercise.setFirstPastTime(getDate());
+                }
                 String studentAnswer = exercise.getContent();
                 if (exercise.getFirstPastCode() == null) {
                     exercise.setFirstPastCode(studentAnswer);
@@ -195,7 +196,9 @@ public class DebugServiceImpl implements DebugService {
         }
         for (String bp : add_bps) {
             bp = bp.trim();
-            if (!bp.equals("") && !breakpoints.contains(bp)) breakpoints.add(bp);
+            if (!"".equals(bp) && !breakpoints.contains(bp)) {
+                breakpoints.add(bp);
+            }
         }
         breakpoints.removeAll(Arrays.asList(del_bps));
 
@@ -346,6 +349,66 @@ public class DebugServiceImpl implements DebugService {
             saveBp(breakPointOrWatchpointFormat);
         }
         return ResultDto.buildSuccessData(getHandlerOfToken(token).changeBreakPoint(breakPointOrWatchpointFormat).getContent());
+    }
+
+    @Override
+    public ResultDto<?> executeSetWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, String token) {
+        boolean isTeacher = breakPointOrWatchpointFormat.getIsTeacher();
+        if (!isTeacher) {
+            Integer exerciseId = breakPointOrWatchpointFormat.getEID();
+            Exercise exercise = exerciseService.getExercise(exerciseId);
+            String watchPoints = exercise.getWatchpoints();
+            String addedWatchPoints = breakPointOrWatchpointFormat.getAddPoints().trim();
+            String deletedWatchPoints = breakPointOrWatchpointFormat.getDelPoints().trim();
+
+            exercise.setWatchpoints(JSON.toJSONString(changeWatchPoint(watchPoints,addedWatchPoints,deletedWatchPoints)));
+            exerciseService.savePoints(exercise);
+        }
+        return ResultDto.buildSuccessData(getHandlerOfToken(token).setWatchPoint(breakPointOrWatchpointFormat).getContent());
+    }
+
+    /**
+     * 改变观察点
+     * @param preWatchPoints 之前的观察点集合
+     * @param addedWatchPoints 被增加的观察点集合
+     * @param deletedWatchPoints 被删除的观察点集合
+     * @return 改变后的观察点集合
+     */
+    private Map<String, String> changeWatchPoint(String preWatchPoints, String addedWatchPoints, String deletedWatchPoints){
+        Map<String, String> watchpoints = new HashMap<>();
+        if (preWatchPoints != null) {
+            watchpoints = JSON.toJavaObject(JSON.parseObject(preWatchPoints), Map.class);
+        }
+        if (watchpoints.containsValue(addedWatchPoints)) {
+            addedWatchPoints = "";
+        }
+        if (!"".equals(deletedWatchPoints) && !watchpoints.containsValue(deletedWatchPoints)) {
+            deletedWatchPoints = "";
+        }
+        if (!"".equals(addedWatchPoints) && !"".equals(deletedWatchPoints)) {
+            for (int i = 1; i < watchpoints.size() + 1; i++) {
+                if (watchpoints.get(String.valueOf(i)).equals(deletedWatchPoints)) {
+                    watchpoints.replace(String.valueOf(i), addedWatchPoints);
+                    break;
+                }
+            }
+        } else if (!"".equals(deletedWatchPoints)) {
+            int count = 0;
+            for (int i = 1; i < watchpoints.size() + 1; i++) {
+                if (watchpoints.get(String.valueOf(i)).equals(deletedWatchPoints)) {
+                    for (int j = i; j < watchpoints.size(); j++) {
+                        watchpoints.replace(String.valueOf(j), watchpoints.get(String.valueOf(j + 1)));
+                    }
+                    count++;
+                }
+            }
+            for (int i = 0; i < count; i++) {
+                watchpoints.remove(String.valueOf(watchpoints.size()));
+            }
+        } else if (!"".equals(addedWatchPoints)) {
+            watchpoints.put(String.valueOf(watchpoints.size() + 1), addedWatchPoints);
+        }
+        return watchpoints;
     }
 
     /**

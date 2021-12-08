@@ -136,56 +136,11 @@ public class DebugController {
     }
 
     @PostMapping("/setWatchPoint")
-    public ResultDto<?> setWatchPoint(BreakPointOrWatchpointFormat changeBpOrWpFormat){
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        changeBpOrWpFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
-        log.info("http-gdb-[{}]：设置观察点",sId);
-        Integer eID = changeBpOrWpFormat.getEID();
-        Exercise exercise = exerciseService.getExercise(eID);
-        String add_wp = changeBpOrWpFormat.getAddPoints().trim();
-        String del_wp = changeBpOrWpFormat.getDelPoints().trim();
-        Map<String, String> watchpoints = new HashMap<>();
-
-        String wpStr = exercise.getWatchpoints();
-        if (wpStr != null) {
-            watchpoints = JSON.toJavaObject(JSON.parseObject(wpStr), Map.class);
-        }
-        if (watchpoints.containsValue(add_wp)) {
-            add_wp = "";
-        }
-        if (!"".equals(del_wp) && !watchpoints.containsValue(del_wp)) {
-            del_wp = "";
-        }
-        if (!"".equals(add_wp) && !"".equals(del_wp)) {
-            for (int i = 1; i < watchpoints.size() + 1; i++) {
-                if (watchpoints.get(String.valueOf(i)).equals(del_wp)) {
-                    watchpoints.replace(String.valueOf(i), add_wp);
-                    break;
-                }
-            }
-        } else if (!"".equals(del_wp)) {
-            int count = 0;
-            for (int i = 1; i < watchpoints.size() + 1; i++) {
-                if (watchpoints.get(String.valueOf(i)).equals(del_wp)) {
-                    for (int j = i; j < watchpoints.size(); j++) {
-                        watchpoints.replace(String.valueOf(j), watchpoints.get(String.valueOf(j + 1)));
-                    }
-                    count++;
-                }
-            }
-            for (int i = 0; i < count; i++) {
-                watchpoints.remove(String.valueOf(watchpoints.size()));
-            }
-        } else if (!"".equals(add_wp)) {
-            watchpoints.put(String.valueOf(watchpoints.size() + 1), add_wp);
-        }
-
-        boolean isTeacher = changeBpOrWpFormat.getIsTeacher();
-        if (!isTeacher) {
-            exercise.setWatchpoints(JSON.toJSONString(watchpoints));
-            exerciseService.savePoints(exercise);
-        }
-        return ResultDto.buildSuccessData(getCodeServiceFromCache(sId).setWatchPoint(changeBpOrWpFormat).getContent());
+    public ResultDto<?> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat,@RequestHeader("token")String token){
+        String id = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
+        log.info("http-gdb-[{}]：设置观察点",id);
+        breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        return debugService.executeSetWatchPoint(breakPointOrWatchpointFormat, token);
     }
 
     @PostMapping("/saveStudentCode")

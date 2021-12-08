@@ -87,4 +87,12 @@ public interface DebugService {
      * @return 统一返回
      */
     ResultDto<?> executeChangeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, String token);
+
+    /**
+     * 执行设置观察点
+     * @param breakPointOrWatchpointFormat 断点或观察点信息
+     * @param token token
+     * @return 统一返回
+     */
+    ResultDto<?> executeSetWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, String  token);
 }

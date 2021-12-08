@@ -352,6 +352,7 @@ public class DebugServiceImpl implements DebugService {
     }
 
     @Override
+    @Transactional
     public ResultDto<?> executeSetWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, String token) {
         boolean isTeacher = breakPointOrWatchpointFormat.getIsTeacher();
         if (!isTeacher) {
@@ -365,6 +366,18 @@ public class DebugServiceImpl implements DebugService {
             exerciseService.savePoints(exercise);
         }
         return ResultDto.buildSuccessData(getHandlerOfToken(token).setWatchPoint(breakPointOrWatchpointFormat).getContent());
+    }
+
+    @Override
+    public ResultDto<?> executeSaveStudentCode(Integer exerciseId, String studentCode) throws TransformerConfigurationException {
+        Exercise exercise = exerciseService.getExercise(exerciseId);
+        XMLUtil xmlUtil=new XMLUtil();
+        exercise.setContent(xmlUtil.stringToXML_String(studentCode));
+        if (exerciseService.updateExercise(exercise) == 1) {
+            return ResultDto.buildSuccessMessage("保存成功");
+        } else {
+            return ResultDto.buildSimpleErrorMessage("保存失败，请尝试重新保存");
+        }
     }
 
     /**
@@ -435,12 +448,12 @@ public class DebugServiceImpl implements DebugService {
 
     /**
      * 将basic的Visualization转换为debugger的VisualData类型
-     * @param Visualization 从VisualService里读到的Visualization列表
+     * @param visualizations 从VisualService里读到的Visualization列表
      * @return debugger对应的VisualData列表
      */
-    private List<VisualData> transformVisualization(List<Visualization> Visualization) {
+    private List<VisualData> transformVisualization(List<Visualization> visualizations) {
         List<VisualData> visualData = new ArrayList<>();
-        for(Visualization v: Visualization) {
+        for(Visualization v: visualizations) {
             VisualData data = new VisualData();
             data.setData(v.getData());
             data.setPointer(v.getPointer());

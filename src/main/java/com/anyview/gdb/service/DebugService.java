@@ -95,4 +95,6 @@ public interface DebugService {
      * @return 统一返回
      */
     ResultDto<?> executeSetWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, String  token);
+
+    ResultDto<?> executeSaveStudentCode(Integer exerciseId, String studentCode) throws TransformerConfigurationException;
 }

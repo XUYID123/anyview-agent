@@ -1,8 +1,6 @@
 package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
-import com.anyview.constants.ResultCodeEnum;
-import com.anyview.debugger.GDB.GdbCodeHandler;
 import com.anyview.debugger.core.CodeHandler;
 import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
@@ -10,9 +8,10 @@ import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Exercise;
-import com.anyview.entity.Question;
-import com.anyview.entity.Visualization;
-import com.anyview.gdb.service.*;
+import com.anyview.gdb.service.DebugService;
+import com.anyview.gdb.service.ExerciseService;
+import com.anyview.gdb.service.QuestionService;
+import com.anyview.gdb.service.StudentService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.XMLUtil;
@@ -24,11 +23,11 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
-import java.util.*;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
-import static com.anyview.gdb.constant.DebugConstants.COMMA;
-import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
 
 /**
  * @author junfu
@@ -144,17 +143,9 @@ public class DebugController {
     }
 
     @PostMapping("/saveStudentCode")
-    public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
-        log.info("http-gdb-[{}]：保存学生代码","eid:"+eID);
-        Exercise exercise = exerciseService.getExercise(eID);
-        XMLUtil xmlUtil=new XMLUtil();
-        exercise.setContent(xmlUtil.stringToXML_String(studentCode));
-        if (exerciseService.updateExercise(exercise) == 1) {
-            return ResultDto.buildSuccessMessage("保存成功");
-        } else {
-            return ResultDto.buildSimpleErrorMessage("保存失败，请尝试重新保存");
-        }
-
+    public ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode) throws TransformerConfigurationException {
+        log.info("http-gdb-[{}]：保存学生代码","exerciseId:"+exerciseId);
+        return debugService.executeSaveStudentCode(exerciseId, studentCode);
     }
 
     @PostMapping("/getErrorOrder")

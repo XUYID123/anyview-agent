@@ -1,15 +1,22 @@
 package com.anyview.scheme.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
+import com.anyview.dto.ResultDto;
 import com.anyview.scheme.service.FileService;
 import com.anyview.scheme.util.SchemeFileUtil;
+import io.netty.handler.codec.json.JsonObjectDecoder;
+import org.apache.commons.compress.utils.Lists;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.print.DocFlavor;
 import javax.servlet.ServletContext;
 import java.io.*;
 import java.nio.file.Path;
-import java.util.Objects;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author fzw
@@ -22,7 +29,7 @@ public class FileServiceImpl implements FileService {
     private String relativelyPath = "/practiceFile";
 
     @Override
-    public String saveFile(MultipartFile multipartFile) throws IOException {
+    public ResultDto saveFile(MultipartFile multipartFile) throws IOException {
         String filename = multipartFile.getOriginalFilename();
         String extension = FilenameUtils.getExtension(filename);
         filename = SchemeFileUtil.getFileName("." + extension);
@@ -33,9 +40,24 @@ public class FileServiceImpl implements FileService {
             f.mkdirs();
         }
         //保存文件
-        File file = new File(userPath + relativelyPath + "/" + filename);
-        multipartFile.transferTo(file);
-        return filename;
+        if (isPicture(filename) || isVideo(filename) || isVoice(filename)) {
+            File file = new File(userPath + relativelyPath + "/" + filename);
+            multipartFile.transferTo(file);
+        }
+        //根据不同类型返回不同result
+        if (isPicture(filename)) {
+            JSONObject object = new JSONObject();
+            object.put("url","http://61.174.243.15:9000/scheme-service/practiceFile/read/" + filename);
+            List<JSONObject> list = new LinkedList<>();
+            list.add(object);
+            return ResultDto.buildSuccessData(list);
+        }
+        if (isVideo(filename) || isVoice(filename)) {
+            JSONObject object = new JSONObject();
+            object.put("url", "http://61.174.243.15:9000/scheme-service/practiceFile/read/" + filename);
+            return ResultDto.buildSuccessData(object);
+        }
+        return ResultDto.buildSuccessData("无法上传非视频，音频，图片以外的文件");
     }
 
 
@@ -43,6 +65,23 @@ public class FileServiceImpl implements FileService {
     public InputStream readFile(String fileName) throws FileNotFoundException {
         String userPath = System.getProperty("user.dir");
         return new FileInputStream(userPath + relativelyPath + "/" + fileName);
+    }
+
+    /** 判断是否是图片 */
+    private boolean isPicture(String filename) {
+        String pictureType = "(.*\\.?(bmp|jpg|png|tif|gif|pcx|tga|exif" +
+                "|fpx|svg|psd|cdr|pcd|dxf|ufo|eps|ai|raw|WMF))$";
+        return filename.matches(pictureType);
+    }
+
+    private boolean isVoice(String filename) {
+        String voiceType = "(.*\\.?(cda|mav|mp3|wma|ra|midi|ogg|ape|flac|acc))$";
+        return filename.matches(voiceType);
+    }
+
+    private boolean isVideo(String filename) {
+        String videoType = "(.*\\.?(mpg|mpeg|avi|rm|rmvb|mov|wmv|mkv|asf))$";
+        return filename.matches(videoType);
     }
 
 }

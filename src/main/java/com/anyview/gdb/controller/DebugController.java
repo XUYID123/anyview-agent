@@ -161,27 +161,13 @@ public class DebugController {
     }
 
     @PostMapping("/getPastCode")
-    public ResultDto<?> getPastCode(Integer eID, Integer type) {//0-首次通过的代码，1-上一次通过的代码
-        Exercise exercise = exerciseService.getExercise(eID);
-
-        String code = type == 0 ? exercise.getFirstPastCode() : exercise.getLastPastCode();
-        if (code != null) {
-            try {
-                code = XMLUtil.exerciseContent(code);
-            } catch (DocumentException e) {
-                e.printStackTrace();
-            }
-        }
-        return ResultDto.buildSuccessData(code);
+    public ResultDto<?> getPastCode(Integer eID, Integer type) {
+        return debugService.executeGetPastCode(eID, type);
     }
 
     @PostMapping("/getBreakpoints")
     public ResultDto<?> getBreakpoints(Integer eID) {
-        Exercise exercise = exerciseService.getExercise(eID);
-        if (exercise.getBreakpoints() != null) {
-            return ResultDto.buildSuccessData(JSON.parseArray(exercise.getBreakpoints()));
-        }
-        return ResultDto.buildSimpleErrorMessage("获取失败，请刷新页面");
+        return debugService.executeGetBreakpoints(eID);
     }
 
 //    @PostMapping("/interruptCompile")

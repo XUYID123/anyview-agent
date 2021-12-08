@@ -122,4 +122,19 @@ public interface DebugService {
      * @return 统一返回
      */
     ResultDto<?> executeHandleErrorOrder(String order, String action, Integer exerciseId, String token);
+
+    /**
+     * 获取通过的代码
+     * @param exerciseId 练习id
+     * @param type 获取操作的类型 0-首次通过的代码，1-上一次通过的代码
+     * @return 统一返回
+     */
+    ResultDto<?> executeGetPastCode(Integer exerciseId, Integer type);
+
+    /**
+     * 获取练习的断点信息
+     * @param exerciseId 练习id
+     * @return 统一返回
+     */
+    ResultDto<?> executeGetBreakpoints(Integer exerciseId);
 }

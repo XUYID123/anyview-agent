@@ -21,6 +21,7 @@ import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.dom4j.DocumentException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -418,6 +419,30 @@ public class DebugServiceImpl implements DebugService {
 
         exerciseService.saveRandom(exercise);
         return ResultDto.buildSuccessMessage(SUCCESS);
+    }
+
+    @Override
+    public ResultDto<?> executeGetPastCode(Integer exerciseId, Integer type) {
+        Exercise exercise = exerciseService.getExercise(exerciseId);
+
+        String code = type == 0 ? exercise.getFirstPastCode() : exercise.getLastPastCode();
+        if (code != null) {
+            try {
+                code = XMLUtil.exerciseContent(code);
+            } catch (DocumentException e) {
+                e.printStackTrace();
+            }
+        }
+        return ResultDto.buildSuccessData(code);
+    }
+
+    @Override
+    public ResultDto<?> executeGetBreakpoints(Integer exerciseId) {
+        Exercise exercise = exerciseService.getExercise(exerciseId);
+        if (exercise.getBreakpoints() != null) {
+            return ResultDto.buildSuccessData(JSON.parseArray(exercise.getBreakpoints()));
+        }
+        return ResultDto.buildSimpleErrorMessage("获取失败，请刷新页面");
     }
 
     /**

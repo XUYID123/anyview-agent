@@ -196,11 +196,10 @@ public class DebugController {
     }
 
     @PostMapping("/interruptInput")
-    public ResultDto<?> interruptInput() {
+    public ResultDto<?> interruptInput(@RequestHeader("token")String token) {
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         log.info("http-gdb-[{}]：终止程序输入",sId);
-        getCodeServiceFromCache(sId).interruptInput();
-        return ResultDto.buildSuccessMessage("终止程序输入成功！");
+        return debugService.executeInterruptInput(token);
     }
 
 //    private CodeService getCodeServiceFromCache(String sId){

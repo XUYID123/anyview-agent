@@ -142,4 +142,11 @@ public interface DebugService {
      * @return 统一返回
      */
     ResultDto<?> executeExeInput(ExeInputFormat exeInputFormat, String token);
+
+    /**
+     * 执行终止程序输入
+     * @param token token
+     * @return 统一返回
+     */
+    ResultDto<?> executeInterruptInput(String token);
 }

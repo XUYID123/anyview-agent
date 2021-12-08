@@ -475,6 +475,12 @@ public class DebugServiceImpl implements DebugService {
         return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
     }
 
+    @Override
+    public ResultDto<?> executeInterruptInput(String token) {
+        getHandlerOfToken(token).interruptInput();
+        return ResultDto.buildSuccessMessage("终止程序输入成功！");
+    }
+
     /**
      * 改变观察点
      * @param preWatchPoints 之前的观察点集合

@@ -32,6 +32,7 @@ import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.COMMA;
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
+import static com.anyview.gdb.constant.DebugConstants.ExeInputConstants.RUN;
 import static com.anyview.gdb.constant.DebugConstants.HandleErrorOrderConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.RESULT;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
@@ -443,6 +444,35 @@ public class DebugServiceImpl implements DebugService {
             return ResultDto.buildSuccessData(JSON.parseArray(exercise.getBreakpoints()));
         }
         return ResultDto.buildSimpleErrorMessage("获取失败，请刷新页面");
+    }
+
+    @Override
+    public ResultDto<?> executeExeInput(ExeInputFormat exeInputFormat, String token) {
+        Integer exerciseId = exeInputFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(exerciseId);
+        String inputStr = exeInputFormat.getInputStr();
+        boolean isTeacher = exeInputFormat.getIsTeacher();
+
+        Data data = getHandlerOfToken(token).exeInput(inputStr);
+        if (data.isEnd() && !isTeacher) {
+            setRandom(data, exercise);
+            saveRecord(data, exercise);
+        }
+        Map<String, Object> dtoMap;
+        if (data.getStatus().contains(RUN)) {
+            boolean endedExam = isEndedExam(exercise);
+            saveRunResult(data, isTeacher, exercise, JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class), endedExam);
+            dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
+            boolean passed = exercise.getFirstPastCode() != null;
+            dtoMap.put(PASS, passed);
+            return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
+        }
+        if (data.isEnd() && !isTeacher) {
+            setRandom(data, exercise);
+            saveRecord(data, exercise);
+        }
+        dtoMap = new HashMap<>();
+        return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
     }
 
     /**

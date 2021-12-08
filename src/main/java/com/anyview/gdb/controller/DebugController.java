@@ -188,35 +188,11 @@ public class DebugController {
 //    }
 
     @PostMapping("/exeInput")
-    public ResultDto<?> exeInput(ExeInputFormat exeInputFormat) {
+    public ResultDto<?> exeInput(ExeInputFormat exeInputFormat, @RequestHeader("token")String token) {
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         exeInputFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：程序输入",sId);
-        Integer eID = exeInputFormat.getEID();
-        Exercise exercise = exerciseService.getExercise(eID);
-        String inputStr = exeInputFormat.getInputStr();
-        boolean isTeacher = exeInputFormat.getIsTeacher();
-
-        Data data = getCodeServiceFromCache(sId).exeInput(inputStr);
-        if (data.isEnd() && !isTeacher) {
-            debugService.setRandom(data, exercise);
-            debugService.saveRecord(data, exercise);
-        }
-        Map<String, Object> dtoMap;
-        if (data.getStatus().contains("Run")) {
-            boolean endedExam = debugService.isEndedExam(exercise);
-            debugService.saveRunResult(data, isTeacher, exercise, JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class), endedExam);
-            dtoMap = MapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
-            boolean passed = exercise.getFirstPastCode() != null;
-            dtoMap.put("passed", passed);
-            return ResultDto.buildSuccessData(debugService.wrapData(false, dtoMap, data));
-        }
-        if (data.isEnd() && !isTeacher) {
-            debugService.setRandom(data, exercise);
-            debugService.saveRecord(data, exercise);
-        }
-        dtoMap = new HashMap<>();
-        return ResultDto.buildSuccessData(debugService.wrapData(false, dtoMap, data));
+        return debugService.executeExeInput(exeInputFormat, token);
     }
 
     @PostMapping("/interruptInput")

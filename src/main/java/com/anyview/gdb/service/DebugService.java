@@ -4,10 +4,7 @@ import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
-import com.anyview.gdb.dto.ChangeBpOrWpFormat;
-import org.springframework.web.bind.annotation.RequestHeader;
 
-import javax.xml.transform.Result;
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.Date;
 import java.util.Map;
@@ -137,4 +134,12 @@ public interface DebugService {
      * @return 统一返回
      */
     ResultDto<?> executeGetBreakpoints(Integer exerciseId);
+
+    /**
+     * ?
+     * @param exeInputFormat ?
+     * @param token token
+     * @return 统一返回
+     */
+    ResultDto<?> executeExeInput(ExeInputFormat exeInputFormat, String token);
 }

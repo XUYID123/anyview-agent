@@ -32,4 +32,8 @@ public abstract class DebugConstants {
         public static final int ZERO = 0;
         public static final int TWO = 2;
     }
+
+    public static class ExeInputConstants{
+        public static final String RUN = "Run";
+    }
 }

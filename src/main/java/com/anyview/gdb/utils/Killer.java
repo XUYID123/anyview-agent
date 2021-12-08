@@ -25,10 +25,10 @@ public class Killer implements Runnable {
 
     private static final ThreadFactory NAMED_THREAD_FACTORY = new ThreadFactoryBuilder()
             .setNameFormat("killer-queue-thread-%d").build();
-    /** killer线程池 */
+    /** killer线程池 每个任务必须立即执行 所以设置为空的任务队列*/
     public static final ExecutorService KILLER_THREAD_POOL
         = new ThreadPoolExecutor(10, Integer.MAX_VALUE, 1,
-            TimeUnit.SECONDS, new LinkedBlockingQueue<>(), NAMED_THREAD_FACTORY);
+            TimeUnit.SECONDS, new LinkedBlockingQueue<>(0), NAMED_THREAD_FACTORY, new ThreadPoolExecutor.CallerRunsPolicy());
 
     private boolean isKilled(){
         StringBuilder s = new StringBuilder();

@@ -2,8 +2,11 @@ package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.constants.ResultCodeEnum;
+import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
+import com.anyview.gdb.GdbApplication;
 import com.anyview.gdb.dto.*;
 import com.anyview.gdb.dto.dataProcessing.Data;
 import com.anyview.gdb.service.*;
@@ -154,9 +157,11 @@ public class DebugController {
         nextStepFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：下一行",sId);
         String cmd = nextStepFormat.getCmd();
-        boolean isTeacher = nextStepFormat.getIsTeacher();
+
         Data data = getCodeServiceFromCache(sId).nextStep(cmd);
-        if (data.isEnd() && !isTeacher) {
+
+        UserInfo userInfo = GdbApplicationHelper.getCurrentUserInfo();
+        if (data.isEnd() && !userInfo.isTeacher()) {
             Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
             debugService.setRandom(data, exercise);
             debugService.saveRecord(data, exercise);
@@ -197,6 +202,14 @@ public class DebugController {
         CodeService codeService = getCodeServiceFromCache(sId);
         Integer eID = compileFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
+
+        //信息校验
+        UserInfo userInfo = GdbApplicationHelper.getCurrentUserInfo();
+        if(userInfo.isStudent() && !exercise.getSid().equals(userInfo.getId())) {
+            log.info("id为[{}]的用户[{}]编译他人代码,请特别留意",userInfo.getId(), userInfo.getName());
+            return ResultDto.buildSuccessMessage("用户出现异常行为,该行为已被记录");
+        }
+
         Student student= studentService.getStudentById(exercise.getSid());
         QuestionRes questionRes = compileFormat.getQuestionRes();
         Question question = questionService.getById(exercise.getPid());
@@ -204,7 +217,6 @@ public class DebugController {
         String path = "/var/my_anyview1/linux_any/" + sId + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         String answerCode = compileFormat.getStuCode();
         String cmpResult;
-        boolean isTeacher = compileFormat.getIsTeacher();
         File filePath = new File(path);
         if (filePath.exists()) {
             //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
@@ -231,7 +243,8 @@ public class DebugController {
             dtoMap.put("result", "编译中断!<br>");
             return ResultDto.buildSuccessData(dtoMap);
         }
-        if (!isTeacher) {
+        //不是老师则进行数据更新
+        if (!userInfo.isTeacher()) {
             if (!debugService.isEndedExam(exercise)) {
                 if (cmpResult.contains("编译成功")) {
                     exercise.setCmpRightCount(exercise.getCmpRightCount() + 1);
@@ -259,6 +272,14 @@ public class DebugController {
         log.info("http-gdb-[{}]：成组运行",sId);
         Integer eID = runFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eID);
+
+        //信息校验
+        UserInfo userInfo = GdbApplicationHelper.getCurrentUserInfo();
+        if(userInfo.isStudent() && !userInfo.getId().equals(exercise.getSid())) {
+            log.info("id为[{}]的用户[{}]异常运行他人代码,请特别留意",userInfo.getId(), userInfo.getName());
+            return ResultDto.buildSuccessMessage("用户出现异常行为,该行为已被记录");
+        }
+
         Date randomUpdateTime = exercise.getRandomUpdateTime();
         Question question = questionService.getById(exercise.getPid());
         Date questionUpdateTime = question.getUpdatedDate();
@@ -362,6 +383,13 @@ public class DebugController {
     public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
         log.info("http-gdb-[{}]：保存学生代码","eid:"+eID);
         Exercise exercise = exerciseService.getExercise(eID);
+
+        UserInfo userInfo = GdbApplicationHelper.getCurrentUserInfo();
+        if(userInfo.isStudent() && !userInfo.getId().equals(exercise.getSid())) {
+            log.info("id为[{}]的用户[{}]异常保存他人代码,请特别留意",userInfo.getId(), userInfo.getName());
+            return ResultDto.buildSuccessMessage("用户出现异常行为,该行为已被记录");
+        }
+
         XMLUtil xmlUtil=new XMLUtil();
         exercise.setContent(xmlUtil.stringToXML_String(studentCode));
         if (exerciseService.updateExercise(exercise) == 1) {
@@ -411,8 +439,15 @@ public class DebugController {
     }
 
     @PostMapping("/getPastCode")
-    public ResultDto<?> getPastCode(Integer eID, Integer type) {//0-首次通过的代码，1-上一次通过的代码
+    public ResultDto<?> getPastCode(Integer eID, Integer type) {
+        //0-首次通过的代码，1-上一次通过的代码
         Exercise exercise = exerciseService.getExercise(eID);
+
+        UserInfo userInfo = GdbApplicationHelper.getCurrentUserInfo();
+        if(userInfo.isStudent() && !userInfo.getId().equals(exercise.getSid())) {
+            log.info("id为[{}]的用户[{}]异常获取他人代码,请特别留意",userInfo.getId(), userInfo.getName());
+            return ResultDto.buildSuccessMessage("用户出现异常行为,该行为已被记录");
+        }
 
         String code = type == 0 ? exercise.getFirstPastCode() : exercise.getLastPastCode();
         if (code != null) {

@@ -96,5 +96,19 @@ public interface DebugService {
      */
     ResultDto<?> executeSetWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, String  token);
 
+    /**
+     * 执行保存学生代码
+     * @param exerciseId 练习(做题数据)id
+     * @param studentCode 学生代码
+     * @return 统一返回
+     * @throws TransformerConfigurationException 转换异常
+     */
     ResultDto<?> executeSaveStudentCode(Integer exerciseId, String studentCode) throws TransformerConfigurationException;
+
+    /**
+     * 执行获取学生错误测试集合
+     * @param exerciseId 练习(做题数据)id
+     * @return 统一返回
+     */
+    ResultDto<?> executeGetErrorOrder(Integer exerciseId);
 }

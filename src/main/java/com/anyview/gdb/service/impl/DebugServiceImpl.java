@@ -380,6 +380,17 @@ public class DebugServiceImpl implements DebugService {
         }
     }
 
+    @Override
+    public ResultDto<?> executeGetErrorOrder(Integer exerciseId) {
+        Exercise exercise = exerciseService.getExercise(exerciseId);
+
+        Map<String, String> errorOrder = new LinkedHashMap<>();
+        if (exercise.getErrorOrder() != null) {
+            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+        }
+        return ResultDto.buildSuccessData(errorOrder);
+    }
+
     /**
      * 改变观察点
      * @param preWatchPoints 之前的观察点集合

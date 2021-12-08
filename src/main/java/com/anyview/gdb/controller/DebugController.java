@@ -143,21 +143,15 @@ public class DebugController {
     }
 
     @PostMapping("/saveStudentCode")
-    public ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode) throws TransformerConfigurationException {
-        log.info("http-gdb-[{}]：保存学生代码","exerciseId:"+exerciseId);
-        return debugService.executeSaveStudentCode(exerciseId, studentCode);
+    public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
+        log.info("http-gdb-[{}]：保存学生代码","eiD:"+eID);
+        return debugService.executeSaveStudentCode(eID, studentCode);
     }
 
     @PostMapping("/getErrorOrder")
     public ResultDto<?> getErrorOrder(Integer eID) {
-
-        Exercise exercise = exerciseService.getExercise(eID);
-
-        Map<String, String> errorOrder = new LinkedHashMap<>();
-        if (exercise.getErrorOrder() != null) {
-            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
-        }
-        return ResultDto.buildSuccessData(errorOrder);
+        log.info("http-gdb-[{}]：获取练习错误","eiD:"+eID);
+        return debugService.executeGetErrorOrder(eID);
     }
 
     @PostMapping("/handleErrorOrder")

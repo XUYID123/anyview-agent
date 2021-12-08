@@ -96,7 +96,7 @@ public class DetectionServiceImpl implements DetectionService {
     private static String FROM_EMAIL = "ad_progview@foxmail.com";
 
     @Override
-    @Async
+    @Async("fixedThreadExecutor")
     public Future<List<DetectionResultDto>> singleDetection(Long vId, Long pId, Long sId, Long createId, Date date) throws DocumentException {
         List<DetectionResultDto> drDtoList = new ArrayList<>();
         String fpc1 = exerciseService.getExercise(pId, vId, sId).getFirstPastCode();
@@ -741,7 +741,7 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    @Async
+    @Async("fixedThreadExecutor")
     public Future<List<BatchDetectionResult>> batchDetectionImport(List<MultipartFile> multipartFiles,Long createId, Date date) throws IOException {
         String batchId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
         //保存本次检测信息（上传检测的批号同id）
@@ -839,7 +839,7 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    @Async
+    @Async("singleThreadExecutor")
     public Future<List<DetectionResultDto>> batchDetectionOnline(Long[] cIds, Long courseId, Long vId, Long createId, Date date) throws DocumentException {
         String batchCode = UUID.randomUUID().toString().replace("-", "").toLowerCase();
         DetectionBatch batch = new DetectionBatch();
@@ -1091,7 +1091,7 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    @Async
+    @Async("fixedThreadExecutor")
     public Future<Long[]> clearBatch(String[] batchCodes) {
         Long[] result = new Long[]{0L,0L};
         for (String batchCode : batchCodes) {

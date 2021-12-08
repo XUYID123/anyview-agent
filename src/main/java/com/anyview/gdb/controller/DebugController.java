@@ -83,7 +83,7 @@ public class DebugController {
     public ResultDto<?> startDebugger(DebugFormat debugFormat, @RequestHeader("token")String token){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         log.info("http-gdb-[{}]：开始调试",sId);
-        return debugService.executeStartDebugger(debugFormat, token);
+        return debugService.executeStartDebug(debugFormat, token);
     }
 
     @PostMapping("/nextStep")
@@ -94,29 +94,10 @@ public class DebugController {
     }
 
     @PostMapping("/quitDebug")
-    public ResultDto<?> quitDebug(QuitDebugFormat quitDebugFormat){
-        // todo 此段代码可优化
+    public ResultDto<?> quitDebug(QuitDebugFormat quitDebugFormat, @RequestHeader("token")String token){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        quitDebugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：终止调试",sId);
-        Integer eID = quitDebugFormat.getEID();
-        boolean isTeacher = quitDebugFormat.getIsTeacher();
-
-        if (SID_DX.containsKey(sId)) {
-            // 直接调用
-            Data data = getCodeServiceFromCache(sId).quitDebug();
-            if (!isTeacher) {
-                getCodeServiceFromCache(sId).setRandom(data);
-                Exercise exercise = exerciseService.getExercise(eID);
-                debugService.setRandom(data, exercise);
-                debugService.saveRecord(data, exercise);
-            }
-        } else {
-            return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
-                    ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
-        }
-
-        return ResultDto.buildSuccessResult();
+        return debugService.executeQuitDebug(quitDebugFormat, token);
     }
 
     @PostMapping("/compile")
@@ -140,22 +121,18 @@ public class DebugController {
     }
 
     @PostMapping("/changeBreakPoint")
-    public ResultDto<?> changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat){
+    public ResultDto<?> changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, @RequestHeader("token")String token){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         log.info("http-gdb-[{}]：增删断点",sId);
-        boolean isTeacher = breakPointOrWatchpointFormat.getIsTeacher();
-        if (!isTeacher) {
-            debugService.saveBp(breakPointOrWatchpointFormat);
-        }
-        return ResultDto.buildSuccessData(getCodeServiceFromCache(sId).changeBp(breakPointOrWatchpointFormat).getContent());
+        return debugService.executeChangeBreakPoint(breakPointOrWatchpointFormat, token);
     }
 
     @PostMapping("/getFollowVariate")
-    public ResultDto<?> getFollowVariate(String name){
+    public ResultDto<?> getFollowVariate(String name,@RequestHeader("token")String token){
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         log.info("http-gdb-[{}]：继续展开变量信息",sId);
-        return ResultDto.buildSuccessData(getCodeServiceFromCache(sId).getFollowVariate(name).getContent());
+        return ResultDto.buildSuccessData(getHandlerOfToken(token).getFollowVariate(name).getContent());
     }
 
     @PostMapping("/setWatchPoint")

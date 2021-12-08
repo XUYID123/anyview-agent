@@ -4,7 +4,9 @@ import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
+import com.anyview.gdb.dto.ChangeBpOrWpFormat;
 
+import javax.xml.transform.Result;
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.Date;
 import java.util.Map;
@@ -60,7 +62,7 @@ public interface DebugService {
      * @param token token
      * @return 统一返回
      */
-    ResultDto<?> executeStartDebugger(DebugFormat debugFormat, String token);
+    ResultDto<?> executeStartDebug(DebugFormat debugFormat, String token);
 
     /**
      * 执行调试下一步
@@ -69,4 +71,20 @@ public interface DebugService {
      * @return 统一返回
      */
     ResultDto<?> executeNextStep(NextStepFormat nextStepFormat, String token);
+
+    /**
+     * 执行退出调试
+     * @param quitDebugFormat 退出调试信息
+     * @param token token
+     * @return 统一返回
+     */
+    ResultDto<?> executeQuitDebug(QuitDebugFormat quitDebugFormat, String token);
+
+    /**
+     * 执行改变断电
+     * @param breakPointOrWatchpointFormat 断电或观察点信息
+     * @param token token
+     * @return 统一返回
+     */
+    ResultDto<?> executeChangeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, String token);
 }

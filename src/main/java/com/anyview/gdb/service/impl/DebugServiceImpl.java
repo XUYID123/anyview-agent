@@ -1,6 +1,7 @@
 package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.constants.ResultCodeEnum;
 import com.anyview.debugger.core.CodeHandler;
 import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
@@ -10,6 +11,7 @@ import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.entity.Visualization;
 import com.anyview.gdb.controller.DebugController;
+import com.anyview.gdb.dto.ChangeBpOrWpFormat;
 import com.anyview.gdb.service.DebugService;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
@@ -282,7 +284,7 @@ public class DebugServiceImpl implements DebugService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public ResultDto<?> executeStartDebugger(DebugFormat debugFormat, String token) {
+    public ResultDto<?> executeStartDebug(DebugFormat debugFormat, String token) {
         debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
         // 获取作业答案中的观测点
@@ -314,6 +316,36 @@ public class DebugServiceImpl implements DebugService {
         }
         Map<String, Object> dtoMap = new HashMap<>();
         return ResultDto.buildSuccessData(wrapData(true, dtoMap, data));
+    }
+
+    @Override
+    public ResultDto<?> executeQuitDebug(QuitDebugFormat quitDebugFormat, String token) {
+        quitDebugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        Integer exerciseId = quitDebugFormat.getEID();
+        boolean isTeacher = quitDebugFormat.getIsTeacher();
+        CodeHandler codeHandler = getHandlerOfToken(token);
+        if (codeHandler == null) {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
+                    ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
+        }
+        // 直接调用
+        Data data = codeHandler.quitDebug();
+        if (!isTeacher) {
+            codeHandler.setRandomSeedAndErrorOrder(data);
+            Exercise exercise = exerciseService.getExercise(exerciseId);
+            setRandom(data, exercise);
+            saveRecord(data, exercise);
+        }
+        return ResultDto.buildSuccessResult();
+    }
+
+    @Override
+    public ResultDto<?> executeChangeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, String token) {
+        boolean isTeacher = breakPointOrWatchpointFormat.getIsTeacher();
+        if (!isTeacher) {
+            saveBp(breakPointOrWatchpointFormat);
+        }
+        return ResultDto.buildSuccessData(getHandlerOfToken(token).changeBreakPoint(breakPointOrWatchpointFormat).getContent());
     }
 
     /**

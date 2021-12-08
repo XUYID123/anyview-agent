@@ -61,8 +61,8 @@ public class PracticeQuestionController {
      */
     @GetMapping(CommonOperation.LIST)
     public ResultDto<PageInfo<PracticeQuestionDto>> listPracticeQuestion(
-            @RequestParam("pageSize") Integer pageSize,
-            @RequestParam("pageNumber") Integer pageNumber,
+            Integer pageSize,
+            Integer pageNumber,
             ListPracticeQuestionDto listPracticeQuestionDto
             ){
         return ResultDto.buildSuccessData(practiceQuestionService.findSimplePracticeQuestionByPage(pageNumber,pageSize,listPracticeQuestionDto.toMap()));

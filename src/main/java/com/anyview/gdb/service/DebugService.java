@@ -1,35 +1,12 @@
 package com.anyview.gdb.service;
 
 import com.anyview.debugger.core.dto.*;
-import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.ResultDto;
-import com.anyview.entity.Exercise;
-import org.springframework.web.bind.annotation.RequestHeader;
 
 import javax.xml.transform.TransformerConfigurationException;
-import java.util.Date;
-import java.util.Map;
-
-//import com.anyview.gdb.dto.dataProcessing.Data;
 
 
 public interface DebugService {
-
-    void getRandom(Exercise exercise);
-
-    void setRandom(Data data, Exercise exercise);
-
-    void saveRecord(Data data, Exercise exercise);
-
-    Date getDate();
-
-    Map<String, Object> wrapData(boolean debug, Map<String, Object> dtoMap, Data data);
-
-    Boolean isEndedExam(Exercise exercise);
-
-    void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam);
-
-    void saveBp(BreakPointOrWatchpointFormat changeBpOrWpFormat);
 
     /**
      * 执行调试初始化

@@ -1,30 +1,19 @@
 package com.anyview.gdb.controller;
 
-import com.alibaba.fastjson.JSON;
 import com.anyview.debugger.core.CodeHandler;
 import com.anyview.debugger.core.dto.*;
-import com.anyview.debugger.core.dto.dataProcessing.Data;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
-import com.anyview.entity.Exercise;
 import com.anyview.gdb.service.DebugService;
-import com.anyview.gdb.service.ExerciseService;
-import com.anyview.gdb.service.QuestionService;
-import com.anyview.gdb.service.StudentService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
-import com.anyview.gdb.utils.MapUtil;
-import com.anyview.gdb.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.dom4j.DocumentException;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
-import java.util.HashMap;
-import java.util.Map;
 
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
 
@@ -34,20 +23,13 @@ import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.ge
  * @date 2021/9/8
  * @Modified By: ShallCanyon
  * @Modified at: 2021-11-4 16:08
+ * @Modified By: oujiajun
+ * @Modified at: 2021-12-8 16:57
  * */
 @Slf4j
 @RestController
 @RequestMapping("/debug")
 public class DebugController {
-
-    @Resource
-    private StudentService studentService;
-
-    @Resource
-    private ExerciseService exerciseService;
-
-    @Resource
-    private QuestionService questionService;
 
     @Resource
     private DebugService debugService;
@@ -201,37 +183,5 @@ public class DebugController {
         log.info("http-gdb-[{}]：终止程序输入",sId);
         return debugService.executeInterruptInput(token);
     }
-
-//    private CodeService getCodeServiceFromCache(String sId){
-//        CodeServiceWithCache codeServiceWithCache = SID_CODESERVICE_WITH_CACHE.get(sId);
-//        if(codeServiceWithCache == null) {
-//            codeServiceWithCache = new CodeServiceWithCache(new CodeServiceImpl(sId),System.currentTimeMillis());
-//            SID_CODESERVICE_WITH_CACHE.put(sId,codeServiceWithCache);
-//        }
-//        return codeServiceWithCache.getCodeService();
-//    }
-
-//    /**
-//     * 当对应语言中没有对应token的Debugger资源则进行初始化，否则返回对应值
-//     * @param languageId 语言id
-//     * @param token token
-//     * @return debugger
-//     */
-//    private CodeHandler getOrSetDebuggerOfLanguageIfTokenAbsent(Integer languageId, String token) {
-//        Map<String, CodeHandler> tokenToDebugger = LANGUAGE_ID_TO_TOKEN_TO_DEBUGGER.get(languageId);
-//
-//        if(tokenToDebugger == null) {
-//            throw new DebugException("不存在languageId为["+languageId+"]的语言");
-//        }
-//        CodeHandler debugger = tokenToDebugger.get(token);
-//        if(Objects.isNull(debugger)) {
-//            CodeHandler newDebugger = CodeHandler.getDebuggerByLanguageId(languageId);
-//            tokenToDebugger.put(token, newDebugger);
-//            return newDebugger;
-//        }
-//        return debugger;
-//    }
-
-
 
 }

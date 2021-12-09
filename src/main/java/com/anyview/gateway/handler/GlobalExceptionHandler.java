@@ -1,6 +1,7 @@
 package com.anyview.gateway.handler;
 
 
+import com.alibaba.csp.sentinel.slots.block.flow.param.ParamFlowException;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.gateway.exception.InvalidException;
@@ -15,7 +16,6 @@ import org.springframework.boot.autoconfigure.web.reactive.error.DefaultErrorWeb
 import org.springframework.boot.web.error.ErrorAttributeOptions;
 import org.springframework.boot.web.reactive.error.ErrorAttributes;
 import org.springframework.context.ApplicationContext;
-
 import org.springframework.web.reactive.function.server.*;
 
 import java.util.Map;
@@ -30,7 +30,7 @@ import java.util.Map;
 public class GlobalExceptionHandler extends DefaultErrorWebExceptionHandler {
 
     public GlobalExceptionHandler(ErrorAttributes errorAttributes, ResourceProperties resourceProperties,
-                                ErrorProperties errorProperties, ApplicationContext applicationContext) {
+                                  ErrorProperties errorProperties, ApplicationContext applicationContext) {
         super(errorAttributes, resourceProperties, errorProperties, applicationContext);
     }
 
@@ -40,7 +40,7 @@ public class GlobalExceptionHandler extends DefaultErrorWebExceptionHandler {
     @Override
     protected Map<String, Object> getErrorAttributes(ServerRequest request, ErrorAttributeOptions options) {
         int code = 500;
-        String exceptionMessage = null;
+        String exceptionMessage;
         Throwable error = super.getError(request);
         if (error instanceof org.springframework.cloud.gateway.support.NotFoundException) {
             code = ResultCodeEnum.NOT_FOUND.getCode();
@@ -54,7 +54,10 @@ public class GlobalExceptionHandler extends DefaultErrorWebExceptionHandler {
         } else if (error instanceof ValidatorException) {
             code = ResultCodeEnum.NOT_TOKEN_REQUEST.getCode();
             exceptionMessage = error.getMessage();
-        } else {
+        } else if (error instanceof ParamFlowException){
+            code=ResultCodeEnum.TOO_MANY_REQUEST.getCode();
+            exceptionMessage = ResultCodeEnum.TOO_MANY_REQUEST.getMessage();
+        }else {
             exceptionMessage = error.getMessage();
         }
 
@@ -64,7 +67,8 @@ public class GlobalExceptionHandler extends DefaultErrorWebExceptionHandler {
 
     /**
      * 指定响应处理方法为JSON处理的方法
-     * @param errorAttributes
+     *
+     * @param errorAttributes errorAttributes
      */
     @Override
     protected RouterFunction<ServerResponse> getRoutingFunction(ErrorAttributes errorAttributes) {
@@ -73,35 +77,36 @@ public class GlobalExceptionHandler extends DefaultErrorWebExceptionHandler {
 
     /**
      * 根据code获取对应的HttpStatus
-     * @param errorAttributes
+     *
+     * @param errorAttributes errorAttributes
      */
     @Override
     protected int getHttpStatus(Map<String, Object> errorAttributes) {
-        return (int)errorAttributes.get("code");
+        return (int) errorAttributes.get("code");
     }
 
     /**
      * 构建异常信息
-     * @param request
-     * @param exceptionMessage
-     * @return
+     *
+     * @param request          请求
+     * @param exceptionMessage 异常信息
+     * @return 返回构建的异常信息
      */
     private String buildMessage(ServerRequest request, String exceptionMessage) {
-        StringBuilder message = new StringBuilder("Failed to handle request [");
-        message.append(request.methodName());
-        message.append(" ");
-        message.append(request.uri());
-        message.append("]");
-        message.append(": ");
-        message.append(exceptionMessage);
-        return message.toString();
+        return "Failed to handle request [" + request.methodName() +
+                " " +
+                request.uri() +
+                "]" +
+                ": " +
+                exceptionMessage;
     }
 
     /**
      * 构建返回的JSON数据格式
-     * @param code		状态码
-     * @param errorMessage  异常信息
-     * @return
+     *
+     * @param code         状态码
+     * @param errorMessage 异常信息
+     * @return 返回JSON数据格式
      */
     public static Map<String, Object> response(Integer code, String errorMessage) {
         ResultDto<?> stringResultDto = ResultDto.buildErrorMessage(code, errorMessage);

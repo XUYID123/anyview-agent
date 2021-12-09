@@ -6,12 +6,11 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.AccessControl;
 import com.anyview.gateway.service.AccessControlService;
 import com.anyview.service.impl.BaseServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
-import java.util.Date;
+import javax.annotation.Resource;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -22,13 +21,11 @@ import java.util.regex.Pattern;
  */
 @Service
 public class AccessControlServiceImpl extends BaseServiceImpl<Long, AccessControl> implements AccessControlService {
-
-    @Autowired
+    @Resource
     private AccessControlDao accessControlDao;
 
-    @Autowired
+    @Resource
     private RedisTemplate<String, Object> redisTemplate;
-
 
     @Override
     @PostConstruct
@@ -39,13 +36,13 @@ public class AccessControlServiceImpl extends BaseServiceImpl<Long, AccessContro
     @Override
     public Set<String> findUrlByRoleId(Long roleId) {
 
-        Set<String> accessSet = null;
+        Set<String> accessSet;
         Object object = redisTemplate.opsForValue().get("access_" + roleId);
-        if (object == null){
+        if (object == null) {
             accessSet = accessControlDao.findUrlByRoleId(roleId);
-            redisTemplate.opsForValue().set("access_"+roleId, accessSet);
+            redisTemplate.opsForValue().set("access_" + roleId, accessSet);
         } else {
-            accessSet = (Set<String>)object;
+            accessSet = (Set<String>) object;
         }
         return accessSet;
     }
@@ -53,8 +50,19 @@ public class AccessControlServiceImpl extends BaseServiceImpl<Long, AccessContro
     @Override
     public boolean hadAccess(Long roleId, String path) {
         Set<String> urlByRoleId = this.findUrlByRoleId(roleId);
-        for(String url: urlByRoleId) {
-            if(Pattern.matches(url, path)) {
+        for (String url : urlByRoleId) {
+            if (Pattern.matches(url, path)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean hadApiAccess(Long roleId, String path) {
+        Set<String> apiAccessSet = this.findUrlByRoleId(roleId);
+        for (String apiAccess : apiAccessSet) {
+            if (path.startsWith(apiAccess)) {
                 return true;
             }
         }

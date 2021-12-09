@@ -1,14 +1,14 @@
 package com.anyview.user.controller;
 
 import com.anyview.dto.ResultDto;
+import com.anyview.entity.AccessControl;
+import com.anyview.user.bo.AddAccessBo;
 import com.anyview.user.service.AccessControlService;
 import com.anyview.user.utils.RedisStrongUtil;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @author junfu
@@ -18,22 +18,34 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/access")
 public class AccessController {
-
-    @Autowired
+    @Resource
     private AccessControlService accessControlService;
 
-    @PostMapping("addUrl")
-    public ResultDto<?> addUrl(String url){
-        return accessControlService.addUrl(url)>0?ResultDto.buildSuccessData("添加成功"):ResultDto.buildSimpleErrorMessage("添加失败");
+    @PostMapping("/addUrl")
+    public ResultDto<?> addUrl(@RequestParam("url") String url, @RequestParam("description") String description) {
+        if(accessControlService.findUrlId(url)!=null){
+            return ResultDto.buildSimpleErrorMessage("该权限已存在数据库");
+        }
+        return accessControlService.addUrl(url, description) > 0 ? ResultDto.buildSuccessData("添加成功") : ResultDto.buildSimpleErrorMessage("添加失败");
     }
 
-    @PostMapping("addUrlToRole")
-    public ResultDto<?> addUrlToRole(Long roleId,String url){
-        if (accessControlService.addUrlToRole(roleId,accessControlService.findUrlId(url))>0){
+    @PostMapping("/addUrlToRole")
+    public ResultDto<?> addUrlToRole(@RequestParam("roleId") Long roleId, @RequestParam("url") String url) {
+        if (accessControlService.addUrlToRole(roleId, accessControlService.findUrlId(url)) > 0) {
             RedisStrongUtil.del("access_" + roleId);
             return ResultDto.buildSuccessData("添加成功");
         }
         return ResultDto.buildSimpleErrorMessage("添加失败");
+    }
+
+    @PostMapping("/addAccessToRoles")
+    public ResultDto<?> addAccessToRoles(@RequestBody AddAccessBo addAccessBo) {
+        return accessControlService.addAccessToRoles(addAccessBo);
+    }
+
+    @GetMapping("/listAccess")
+    public ResultDto<List<AccessControl>> listAccess(){
+        return accessControlService.listAccess();
     }
 
 }

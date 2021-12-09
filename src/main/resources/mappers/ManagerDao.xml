@@ -206,4 +206,29 @@
 		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
 	</select>
 
+
+	<!-- List<Long> findByClassId(Long classId, String term); -->
+	<select id="findByClassId" resultType="java.lang.Long">
+		SELECT m.`MID`
+		FROM `managertable` m
+		LEFT JOIN `teachertable` t
+		ON m.`UnID` = t.`UnID`
+		LEFT JOIN `course_arrange` ca
+		ON t.`TID` = ca.`TID`
+		WHERE m.`Enabled` = 1
+		AND t.`Enabled` = 1
+		AND ca.`Enabled` = 1
+		AND ca.`CID` = #{classId}
+		AND ca.`term` = #{term}
+		AND m.`MIden` = 1
+	</select>
+
+	<!-- List<Long> findSuperAdminIds(); -->
+	<select id="findSuperAdminIds" resultType="java.lang.Long">
+		SELECT m.`MID`
+		FROM `managertable` m
+		WHERE m.`Enabled` = 1
+		AND m.`MIden` = -1
+	</select>
+
 </mapper>

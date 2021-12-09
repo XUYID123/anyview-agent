@@ -1,11 +1,9 @@
 package com.anyview.dto;
 
-import com.anyview.entity.ExamPlan;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * @author junfu

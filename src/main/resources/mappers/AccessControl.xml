@@ -5,29 +5,42 @@
     <resultMap type="com.anyview.entity.AccessControl"
                id="AccessControl">
         <!-- id主键手动装配 -->
-        <id property="id" column="id"></id>
+        <id property="id" column="id"/>
         <result property="id" column="id"/>
         <result property="roleId" column="roleId"/>
+        <result property="description" column="description"/>
+        <result property="access" column="url"/>
     </resultMap>
     <sql id="base_column">
-        id , roleId
+        id
+        , roleId
     </sql>
     <insert id="addUrl">
-        INSERT INTO access_control(url)
-        VALUES(#{url})
+        INSERT INTO access_control(url, description)
+        VALUES (#{url}, #{description})
     </insert>
     <insert id="addUrlToRole">
-        INSERT INTO access_control_role(roleId,accessId)
-        VALUES(#{roleId},#{accessId})
+        INSERT INTO access_control_role(roleId, accessId)
+        VALUES (#{roleId}, #{accessId})
     </insert>
 
     <select id="findUrlByRoleId" resultType="java.lang.String">
-        select a.url from access_control  a
-        inner join access_control_role  b on a.id = b.accessId where b.roleId = #{roleId}
+        select a.url
+        from access_control a
+                 inner join access_control_role b on a.id = b.accessId
+        where b.roleId = #{roleId}
     </select>
 
     <select id="findUrlId" resultType="java.lang.Long">
-        SELECT ac.id FROM access_control AS  ac WHERE url=#{url}
+        SELECT ac.id
+        FROM access_control AS ac
+        WHERE url = #{url}
     </select>
+
+    <select id="listAccess" resultType="com.anyview.entity.AccessControl" resultMap="AccessControl">
+        SELECT *
+        FROM access_control
+    </select>
+
 
 </mapper>

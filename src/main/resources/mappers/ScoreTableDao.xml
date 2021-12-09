@@ -19,6 +19,7 @@
         <result property="enabled" column="Enabled"/>
         <result property="manualPaperScore" column="ManualPaperScore"/>
         <result property="manualAttitudeScore" column="ManualAttitudeScore"/>
+        <result property="isCommitted" column="Commited"/>
     </resultMap>
     <sql id="set_column">
         <if test="sid != null">
@@ -66,6 +67,9 @@
         <if test="proportion != null">
             proportion = #{proportion},
         </if>
+        <if test="isCommitted != null">
+            Commited = #{isCommitted},
+        </if>
         UpdateTime = now()
     </sql>
     <sql id="base_column">
@@ -84,7 +88,8 @@
         PaperScore,
 		AttitudeScore,
         ManualPaperScore,
-        ManualAttitudeScore
+        ManualAttitudeScore,
+        Commited
     </sql>
     <sql id="base_value">
         #{sid},
@@ -107,16 +112,13 @@
         #{paperScore},
         #{attitudeScore},
         #{manualPaperScore},
-        #{manualAttitudeScore}
+        #{manualAttitudeScore},
+        #{isCommitted}
     </sql>
 
     <insert id="insert">
-        insert into ScoreTable (
-        <include refid="base_column"/>
-        )
-        values (
-        <include refid="base_value"/>
-        )
+        insert into ScoreTable (<include refid="base_column"/>)
+        values (<include refid="base_value"/>)
     </insert>
 
     <select id="findByPage" parameterType="com.anyview.entity.ScoreTable"

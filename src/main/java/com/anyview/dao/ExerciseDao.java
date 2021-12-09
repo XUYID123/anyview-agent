@@ -46,19 +46,31 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      */
     String PARAM_SEARCH = "search";
 
-	/**
-	 * 查询某班级某学生某作业表有教师批注的数据
-	 *
-	 * @param cId           班级id
-	 * @param sId           学生id
-	 * @param vId           作业表id
-	 * @param commentStatus 教师批注状态
-	 * @return 返回List<Exercise>
-	 */
-	List<Exercise> listExciseWithCommentByCsv(@Param("cId") Integer cId,
-											  @Param("sId") Integer sId,
-											  @Param("vId") Integer vId,
-											  @Param("commentStatus") Integer commentStatus);
+    /**
+     *
+     * 根据作业表id和学生id统计该作业表新评语数量，即：
+     * SELECT COUNT(EID) FROM `exercisetable` WHERE VID=vId AND commentStatus=0 AND SID=sId
+     *
+     * @param vId 作业表id
+     * @param sId 学生id
+     * @return 作业表新评语数量
+     */
+    Integer countNewCommentByVs(@Param("vId") Long vId,
+                             @Param("sId") Long sId);
+
+    /**
+     * 查询某班级某学生某作业表有教师批注的数据
+     *
+     * @param cId           班级id
+     * @param sId           学生id
+     * @param vId           作业表id
+     * @param commentStatus 教师批注状态
+     * @return 返回List<Exercise>
+     */
+    List<Exercise> listExciseWithCommentByCsv(@Param("cId") Integer cId,
+                                              @Param("sId") Integer sId,
+                                              @Param("vId") Integer vId,
+                                              @Param("commentStatus") Integer commentStatus);
 
     List<Exercise> simpleFindByVPC(Map<String, Object> map);
 
@@ -84,8 +96,8 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 
     Integer getStuExerciseCount(@Param("sid") Integer sid);
 
-    /* add  */
-    Exercise getExerciseByEid(int Eid);
+
+    Exercise getExerciseByEid(Integer Eid);
 
     int saveExercise1(Exercise exercise);
 

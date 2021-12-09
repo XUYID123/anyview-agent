@@ -13,9 +13,22 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 public class ExamReInfo {
+
+    /** 作业表id */
     private Long vId;
-    //班级id
+
+    /** 班级id */
     private Long classId;
+
+    /** 当前答案id */
     private Long nowExerciseId;
+
+    /** 下一个答案id */
     private Long nextExerciseId;
+
+    public ExamReInfo(Long vId, Long classId, Long nowExerciseId) {
+        this.vId = vId;
+        this.classId = classId;
+        this.nowExerciseId = nowExerciseId;
+    }
 }

@@ -763,7 +763,7 @@ public class CodeServiceImpl implements CodeService {
         //获取当前超时的错误数据下标
         int order=this.gdb.getOrder()+1;
         if(!errorOrder.containsKey(String.valueOf(order))) {
-            errorOrder.put(String.valueOf(order), "00<br>“程序执行超时<br>--------ERROR--------<br>");
+            errorOrder.put(String.valueOf(order), "00<br>程序执行超时<br>--------ERROR--------<br>");
             Map<String, String> errorOrderByKey = new TreeMap<>((o1, o2) -> o2.compareTo(o1));
             errorOrderByKey.putAll(errorOrder);
             this.gdb.getData().setErrorOrder(errorOrderByKey);

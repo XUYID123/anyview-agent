@@ -43,7 +43,7 @@ public class Practice extends MultiRoleControllable {
     /** 练习结束时间 */
     private Date finishTime;
 
-    /** 练习状态 0-已进行，1-未进行 */
+    /** 练习状态 0-已进行，1-未进行, 2-已完成 */
     private int status;
 
     /* ========= 以下为非数据库字段 ======== */

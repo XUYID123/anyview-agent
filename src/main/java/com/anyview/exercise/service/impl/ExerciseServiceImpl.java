@@ -15,7 +15,6 @@ import com.anyview.exercise.service.constant.XmlTagConstant;
 import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.exercise.util.PageUtil;
 import com.anyview.exercise.util.SortComparator;
-import com.anyview.exercise.vo.SchemeCommentVo;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.XmlUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -109,38 +108,6 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             return ResultDto.buildSuccessResult();
         }
         return ResultDto.buildErrorMessage(ResultCodeEnum.ERROR.getCode(), ResultCodeEnum.ERROR.getMessage());
-    }
-
-    @Override
-    public ResultDto<List<SchemeCommentVo>> listSchemeCommentNotRead(Integer cId, Integer sId, List<Integer> vIds) {
-        List<SchemeCommentVo> list = new ArrayList<>();
-        //遍历某班级某学生具有的作业表id
-        vIds.forEach(vId -> {
-            //查询该vid下有教师批注的id
-            List<Exercise> exerciseList = exerciseDao.listExciseWithCommentByCsv(cId, sId, vId, CommentStatusConstant.STUDENT_NO_READ);
-            List<Long> eIds = new ArrayList<>();
-            exerciseList.forEach(e -> eIds.add(e.getEid()));
-
-            SchemeCommentVo commentVo = new SchemeCommentVo();
-            //当前作业表
-            commentVo.setVId(vId);
-            //当前作业表有新的教师批注的eid
-            commentVo.setEIdList(eIds);
-            //当前作业表有教师批注的题目数量
-            commentVo.setCommentNum(eIds.size());
-            list.add(commentVo);
-        });
-        return ResultDto.buildSuccessData(list);
-    }
-
-    @Override
-    public ResultDto<String> getCommentByEid(Long eId) {
-        Exercise exercise = exerciseDao.find(eId);
-        if (exercise == null) {
-            return ResultDto.buildSimpleErrorMessage("eId不合法");
-        }
-        System.out.println(exercise);
-        return ResultDto.buildSuccessData(XmlUtil.getContent(exercise.getComment(), XmlTagConstant.E_COMMENT));
     }
 
     @Override

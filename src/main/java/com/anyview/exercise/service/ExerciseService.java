@@ -4,7 +4,6 @@ import com.anyview.dto.*;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Teacher;
 import com.anyview.exercise.bo.CommentBo;
-import com.anyview.exercise.vo.SchemeCommentVo;
 import com.anyview.service.BaseService;
 
 import java.util.HashMap;
@@ -27,24 +26,6 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
      * @return 返回提示信息
      */
     ResultDto<?> saveComment(CommentBo commentBo);
-
-    /**
-     * 获取某班级某学生的作业表具有的教师批注
-     *
-     * @param cId  班级id
-     * @param sId  学生id
-     * @param vIds 作业表id集合
-     * @return 返回List<SchemeCommentVo>
-     */
-    ResultDto<List<SchemeCommentVo>> listSchemeCommentNotRead(Integer cId, Integer sId, List<Integer> vIds);
-
-    /**
-     * 查询某班级某学生某作业表的某道题的教师批注
-     *
-     * @param eId 学生答案id
-     * @return 返回这道题的教师批注
-     */
-    ResultDto<String> getCommentByEid(Long eId);
 
     List<Exercise> simpleFindByVPC(Long vid, List<Long> problemIds, List<Long> classIds);
 

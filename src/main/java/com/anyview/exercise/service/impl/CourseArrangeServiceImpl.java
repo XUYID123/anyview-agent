@@ -1,6 +1,5 @@
 package com.anyview.exercise.service.impl;
 
-import com.anyview.constants.EnumConstants;
 import com.anyview.dao.CourseArrangeDao;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.CourseArrange;

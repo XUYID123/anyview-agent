@@ -6,17 +6,12 @@ import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.exercise.bo.CommentBo;
-import com.anyview.exercise.bo.CommentNotReadBo;
 import com.anyview.exercise.service.ExerciseService;
-import com.anyview.exercise.vo.SchemeCommentVo;
-import org.dom4j.Document;
 import org.dom4j.DocumentException;
 import org.dom4j.DocumentHelper;
-import org.dom4j.Element;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.List;
 
 /**
  * @Author hwy
@@ -52,29 +47,7 @@ public class ExerciseController {
     }
 
     /**
-     * 查询学生首页作业表的未读的教师批注相关信息
-     *
-     * @param commentNotReadBo cId-该学生班级id、sId-学生id、vIds-该学生拥有的作业表id的集合，注意是从方法体里面获取的封装类
-     * @return 返回List<SchemeCommentVo>集合
-     */
-    @RequestMapping("/listSchemeCommentNotRead")
-    public ResultDto<List<SchemeCommentVo>> listSchemeCommentNotRead(@RequestBody CommentNotReadBo commentNotReadBo) {
-        return exerciseService.listSchemeCommentNotRead(commentNotReadBo.getCId(), commentNotReadBo.getSId(), commentNotReadBo.getVIds());
-    }
-
-    /**
-     * 查询某班级某学生某作业表中某道题的教师批注
-     *
-     * @param eId 学生答案id
-     * @return 返回这道题目的批注
-     */
-    @GetMapping("/getCommentByEid")
-    public ResultDto<String> getCommentByEid(@RequestParam("eId") Long eId) {
-        return exerciseService.getCommentByEid(eId);
-    }
-
-    /**
-     * 获取单道题首次通过时的答案
+     * 获取单道题答案或获取单道题首次通过时的答案
      *
      * @param pId 题目id
      * @param vId 作业表id

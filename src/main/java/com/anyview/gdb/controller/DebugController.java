@@ -303,7 +303,6 @@ public class DebugController {
         dtoMap.put("passed", passed);
         if(passed)
             exercise.setExerciseStatus(2);
-
         boolean endedExam = debugService.isEndedExam(exercise);
         debugService.saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
 

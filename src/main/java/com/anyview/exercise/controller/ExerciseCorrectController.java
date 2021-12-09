@@ -8,6 +8,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.SchemeDetailDto;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exercise.bo.ExerciseScoreUpdateBo;
 import com.anyview.exercise.dto.VisualDto;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.*;
@@ -462,10 +463,10 @@ public class ExerciseCorrectController {
      * @return java.lang.Long
      */
     @PutMapping("/updateScore")
-    public ResultDto<?> updateScore(@RequestHeader("token") String token, Long eid,
-                                 Float score,
-                                 Integer type
-    ){
+    public ResultDto<?> updateScore(@RequestHeader("token") String token, ExerciseScoreUpdateBo exerciseScoreUpdateBo){
+        Long eid = exerciseScoreUpdateBo.getEid();
+        Float score = exerciseScoreUpdateBo.getScore();
+        Integer type = exerciseScoreUpdateBo.getType();
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         Long roleId = currentUser.getRoleId();
         if (EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
@@ -759,6 +760,7 @@ public class ExerciseCorrectController {
                                             @RequestParam String term,
                                             @RequestParam Long courseId,
                                             @RequestParam Long schemeId,
+                                            String search,
                                             String sortPropertyName,
                                             String sortRule,
                                             Integer pageNumber,
@@ -769,7 +771,7 @@ public class ExerciseCorrectController {
             throw new RuntimeException("不是学生");
         }
         Long classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
-        return ResultDto.buildSuccessData(exerciseService.problemDataListOfStudent(null, term, courseId, schemeId, classId, currentUser.getId(), null, sortPropertyName, sortRule, pageNumber, pageSize));
+        return ResultDto.buildSuccessData(exerciseService.problemDataListOfStudent(null, term, courseId, schemeId, classId, currentUser.getId(), search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
 
     /**

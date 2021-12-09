@@ -795,7 +795,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             log.info("作业表{}没有题目", schemeId);
             throw new DataSimpleException("作业表没有题目");
         }
-        questions = questions.stream().filter(q -> search == null || "".equals(search) || q.getName().contains(search) || q.getRemark().contains(search)).collect(Collectors.toList());
+        questions = questions.stream().filter(q -> search == null || "".equals(search) || search.contains(String.valueOf(q.getChapter())) || q.getName().contains(search) || q.getRemark().contains(search)).collect(Collectors.toList());
         List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, null, classId, studentId);
         if (exercises == null || exercises.size() <= 0) {
             log.info("班级{}作业表{}学生{}没有做题数据", classId, schemeId, studentId);
@@ -817,6 +817,9 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             dto.setEContent(exercise.getContent() == null ? null : XmlUtil.getContent(exercise.getContent(), "econtent"));
             dto.setEComment(exercise.getComment() == null ? null : XmlUtil.getContent(exercise.getComment(), "ecomment"));
             dto.setErrorOrder(exercise.getErrorOrder());
+            // 去掉分数
+            dto.setPaperScore(null);
+            dto.setAttitudeScore(null);
             // 每道题的分数不可修改
             dto.setPagerReadOnly(0);
             dto.setAttitudeReadOnly(0);

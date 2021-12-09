@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.lang.reflect.Field;
 import java.text.Collator;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -68,7 +69,10 @@ public class SortComparator implements Comparator<Object> {
         DOUBLE("class " + double.class.getName()),
 
         // Double
-        DOUBLE_BIG("class " + Double.class.getName());
+        DOUBLE_BIG("class " + Double.class.getName()),
+
+        // Date
+        DATE("class " + Date.class.getName());
 
         private final String value;
 
@@ -233,6 +237,12 @@ public class SortComparator implements Comparator<Object> {
         } else if (Type.DOUBLE_BIG.getValue().equals(fieldType)) {
 
             result = Double.compare((Double) v1, (Double) v2);
+
+        } else if (Type.DATE.getValue().equals(fieldType)) {
+
+            Date date1 = (Date) v1;
+            Date date2 = (Date) v2;
+            result = date1.compareTo(date2);
 
         } else {
 

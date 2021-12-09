@@ -12,3 +12,8 @@ spring:
     nacos:
       discovery:
         server-addr: anyview.gdut.edu.cn:9527
+
+#配置常量
+detection:
+  path: /var/anyview/detection-file/
+  location: file:/var/anyview/

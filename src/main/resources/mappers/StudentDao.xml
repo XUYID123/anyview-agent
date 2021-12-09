@@ -301,28 +301,6 @@
 		  AND c.CID = #{classId}
 	</select>
 
-	<update id="updateLoginStatus">
-		<choose>
-			<when test="epId != null">
-				update studenttable
-				set studenttable.LoginStatus =1
-				where studenttable.LoginStatus = 2
-				and studenttable.Enabled = 1
-				and studenttable.SID in
-				(select class_studenttable.sid
-				from examplan_classtable,
-				class_studenttable
-				WHERE class_studenttable.CID = examplan_classtable.class_CID
-				and class_studenttable.SID = class_studenttable.SID
-				and examplan_classtable.examplan_EPID = #{epId})
-			</when>
-			<otherwise>
-				update studenttable set LoginStatus = #{loginStatus} where SID = #{sId} and Enabled = 1
-			</otherwise>
-		</choose>
-
-	</update>
-
 	<select id="findClassBySid" parameterType="long" resultType="long">
 		select CID from class_studenttable where SID = #{sId}
 	</select>

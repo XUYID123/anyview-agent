@@ -27,7 +27,7 @@ public class StudentExercise implements Serializable {
 	/** 学生姓名 */
 	private String name;
 
-	/** 学生状态 0-离线 1-在线 2-已交卷 */
+	/** 学生登陆状态 0-离线 1-在线 */
 	private Integer LoginStatus;
 
 	/** 学生登录用户名/学号 */
@@ -42,7 +42,18 @@ public class StudentExercise implements Serializable {
 	/** 做题id */
 	private Long[] exerciseId;
 
-	/** 作业表题目对应情况 0-未开始 1-进行中 2-已完成 3-离线（做题过程掉线）*/
+	/** 作业表题目对应情况 0-未开始 1-进行中 2-已通过 */
 	private Integer[] exerciseStatus;
+
+	/*=============== 非数据库字段 ===============*/
+
+	/**
+	 * 学生测验状态:<br/>
+	 * 0-离线 <br/>
+	 * 1-缺考 <br/>
+	 * 2-进行中 <br/>
+	 * 3-已提交
+	 */
+	private Integer studentExamStatus;
 
 }

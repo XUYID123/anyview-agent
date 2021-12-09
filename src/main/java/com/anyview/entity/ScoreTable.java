@@ -40,7 +40,7 @@ public class ScoreTable implements AnyviewEntity {
 	private Integer proportion = 30;
 
 	/** 排名 */
-	private Integer rank;
+	private Integer rank = 0;
 
 	/** 通过题数 */
 	private Integer passNum;
@@ -50,6 +50,9 @@ public class ScoreTable implements AnyviewEntity {
 
 	/** 批改标志 0未批改1已批改 */
 	private Integer correctFlag;
+
+	/** 是否提交 0-未提交 1-已提交 */
+	private Integer isCommitted = 0;
 
 	/** 更新者 */
 	private String updater;
@@ -76,6 +79,7 @@ public class ScoreTable implements AnyviewEntity {
 		this.sid = sid;
 		this.vid = vid;
 		this.cid = cid;
+		this.isCommitted = 0;
 	}
 
 	public ScoreTable(Long sid, Long vid, Long cid, float score, float paperScore, float attitudeScore,
@@ -96,6 +100,7 @@ public class ScoreTable implements AnyviewEntity {
 		this.creater = creater;
 		this.createTime = createTime;
 		this.enabled = enabled;
+		this.isCommitted = 0;
 	}
 
 }

@@ -6,17 +6,18 @@ package com.anyview.constants;
  * 测验常量定义
  */
 public class ExamplanEnum {
-	/**examplan存在redis的key前缀*/
+
+	/** examplan存在redis的key前缀 */
 	public static String EXAMPLAN_REDIS_PRE = "ExamPlan_Class_";
 
-	/**
-	 * exam订阅、发布的channel
-	 */
+	/** exam订阅、发布的channel */
 	public static final String EXAM_CHANNEL="exam_message_channel";
 
-	// 考试编排种类
-	public enum kindEnum {
+	/** 题目通过的channel */
+	public static final String QUESTION_PASS_CHANNEL="question_pass_channel";
 
+	public enum kindEnum {
+		/** 考试编排种类 */
 		manual("手动", 0),
 		automatic("自动", 1);
 
@@ -44,11 +45,8 @@ public class ExamplanEnum {
 		}
 	}
 
-	/**
-	 *	考试编排状态
-	 */
 	public enum ExamStatusEnum {
-
+		/** 考试编排状态 */
 		notStarted("未开始", 2),
 		prepare("准备中", 1),
 		starting("进行中", 0),
@@ -78,9 +76,8 @@ public class ExamplanEnum {
 		}
 	}
 
-	// 考试编排操作
 	public enum OperationEnum {
-
+		/** 考试编排操作 */
 		prepared("准备", 0),
 		start("开始", 1),
 		delayed("延时", 2),
@@ -111,6 +108,68 @@ public class ExamplanEnum {
 		}
 	}
 
+	public enum StudentExamStatusEnum {
+
+		/** 学生考试状态 */
+		absent("缺考", 0),
+		offLine("离线", 1),
+		starting("进行中", 2),
+		submit("已提交", 3);
+
+		private String text;
+
+		private Integer value;
+
+		private StudentExamStatusEnum(String status, int desc) {
+			text = status;
+			value = desc;
+		}
+
+		/**
+		 * @return 当前枚举对象的值。
+		 */
+		public Integer getValue() {
+			return value;
+		}
+
+		/**
+		 * @return 当前状态的中文描述。
+		 */
+		public String getText() {
+			return text;
+		}
+	}
+
+	public enum StudentExamExerciseStatusEnum {
+
+		/** 学生考试做题状态 */
+		notStarted("未开始", 0),
+		starting("进行中", 1),
+		pass("已通过", 2);
+
+		private String text;
+
+		private Integer value;
+
+		private StudentExamExerciseStatusEnum(String status, int desc) {
+			text = status;
+			value = desc;
+		}
+
+		/**
+		 * @return 当前枚举对象的值。
+		 */
+		public Integer getValue() {
+			return value;
+		}
+
+		/**
+		 * @return 当前状态的中文描述。
+		 */
+		public String getText() {
+			return text;
+		}
+	}
 
 	public enum ExamSocketMsgType {
 		/** websocket类型 */
@@ -149,7 +208,9 @@ public class ExamplanEnum {
 		checkOnLineTime(400, "在线计时"),
 		checkQuestionTime(401, "题目计时"),
 		flushTokenLive(402,"用户存在动作"),
-		expTokenLive(403, "滞留页面超时");
+		expTokenLive(403, "滞留页面超时"),
+		examStatusChange(404, "学生测验状态改变"),
+		examExerciseChange(405, "学生做题状态改变");
 
 		private Integer type;
 		private String message;

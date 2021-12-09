@@ -87,6 +87,12 @@ public class Gdb {
         return order;
     }
 
+    public int getErrorOrderIndex() {
+        return errorOrder;
+    }
+
+
+
     public Integer getCheckNumber() {
         return checkNumber;
     }

@@ -238,7 +238,6 @@ public class DebugController {
         }
 
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "cmprightcount", "cmperrorcount");
-        exercise.setExerciseStatus(1);
         if (cmpResult.contains("编译中断")) {
             dtoMap.put("result", "编译中断!<br>");
             return ResultDto.buildSuccessData(dtoMap);
@@ -303,6 +302,8 @@ public class DebugController {
         dtoMap.put("passed", passed);
         if(passed)
             exercise.setExerciseStatus(2);
+        if(!passed&&exercise.getExerciseStatus()!=2)
+            exercise.setExerciseStatus(1);
         boolean endedExam = debugService.isEndedExam(exercise);
         debugService.saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
 

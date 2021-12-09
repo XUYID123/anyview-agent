@@ -59,16 +59,26 @@ public class RedisKeyExpirationListener extends KeyExpirationEventMessageListene
             }
             //
             String userIdAndRoleId = key.replace(RedisConstants.ONLINE_TOKEN_CHECK, "");
-            if("".equals(userIdAndRoleId)){
-                return;
+            if(!"".equals(userIdAndRoleId)){
+                String[] split = userIdAndRoleId.split(";");
+                if(split.length == 2){
+                    String userId = split[0];
+                    String roleId = split[1];
+                    WebsocketServer.expTimeToCloseOneSession(Long.parseLong(userId), Long.parseLong(roleId));
+                }
             }
-            String[] split = userIdAndRoleId.split(";");
-            if(split.length < 2){
-                return;
+        }
+
+        // 练习结束状态改变
+        if(key.startsWith(RedisConstants.PRACTICE_STATUS_PREFIX_KEY)){
+            if(!redisService.setIfAbsent(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY + key,
+                                     RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
+                return ;
             }
-            String userId = split[0];
-            String roleId = split[1];
-            WebsocketServer.expTimeToCloseOneSession(Long.parseLong(userId), Long.parseLong(roleId));
+            String practiceId = key.replace(RedisConstants.PRACTICE_STATUS_PREFIX_KEY, "");
+            if(!"".equals(practiceId)){
+                practiceService.changeStatusToFinish(Long.parseLong(practiceId));
+            }
         }
 
         // 练习结束状态改变

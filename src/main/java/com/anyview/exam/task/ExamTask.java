@@ -63,7 +63,6 @@ public class ExamTask {
                 sendFlag = true;
                 examPlanService.update(examPlan);
                 examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.prepareExam.getType());
-                studentService.updateLoginStatusByExampleId(examPlan.getEpId());
             } else if (examPlan.isPrepareStatus() && systemTime >= examPlan.getStartTime().getTime()) {
                 // 准备变进行
                 examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.starting.getValue());

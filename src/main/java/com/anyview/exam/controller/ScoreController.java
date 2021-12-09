@@ -25,23 +25,22 @@ public class ScoreController {
 
     /**
      * 更新学生成绩
-     * @param studentId
-     * @param vId
-     * @param classId
-     * @param score
-     * @return
+     * @param studentId 学生id
+     * @param vId 作业表id
+     * @param classId 班级id
+     * @param score 综合分
      */
     @PutMapping("/operate")
-    public ResultDto updateScore(@RequestParam Long studentId, @RequestParam Long vId, @RequestParam Long classId, @RequestParam Float score) {
+    public ResultDto<?> updateScore(@RequestParam Long studentId, @RequestParam Long vId, @RequestParam Long classId, @RequestParam Float score) {
         ScoreTable scoreTable = new ScoreTable();
         scoreTable.setSid(studentId);
         scoreTable.setVid(vId);
         scoreTable.setCid(classId);
         scoreTable.setScore(score);
         List<ScoreTable> entity = scoreTableService.findListByEntity(scoreTable);
-        if (0 == entity.size()) {
-//            return ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
-            scoreTableService.insert(scoreTable);
+        if (entity == null || 0 == entity.size()) {
+            // TODO: 解决缺考者无scoreTable的问题
+            return ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
         } else {
             scoreTable.setId(entity.get(0).getId());
             scoreTableService.update(scoreTable);

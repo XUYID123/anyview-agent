@@ -8,5 +8,8 @@ import com.anyview.service.BaseService;
  * @create 2020/11/8
  */
 public interface ScoreTableService extends BaseService<Long, ScoreTable> {
+
     ScoreTable findBySVC(Long sId, Long vId, Long cId);
+
+    void createScoreTable(Long userId, Long vId, Long classId);
 }

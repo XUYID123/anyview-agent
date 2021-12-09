@@ -18,4 +18,12 @@ public interface TeacherService extends BaseService<Long, Teacher> {
      */
     List<Long> findByClassId(Long classId);
 
+    /**
+     * 获取本次测验的发起教师id
+     * @param vId 作业表id
+     * @param classId 班级id
+     * @return 教师id
+     */
+    Long findTeacherIdByvId(Long vId, Long classId);
+
 }

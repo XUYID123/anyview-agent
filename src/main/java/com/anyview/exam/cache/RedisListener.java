@@ -1,22 +1,19 @@
 package com.anyview.exam.cache;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.parser.Feature;
-import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
+import com.anyview.dto.ExamReInfo;
 import com.anyview.dto.ExamRedisMsg;
-import com.anyview.dto.ExamSocketMsg;
-import com.anyview.entity.ExamPlan;
-import com.anyview.exam.controller.WebsocketController;
+import com.anyview.dto.StudentExamStatus;
+import com.anyview.exam.service.ExamPlanService;
+import com.anyview.exam.service.TeacherService;
 import com.anyview.exam.websocket.WebsocketServer;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.connection.Message;
-import org.springframework.data.redis.connection.MessageListener;
-import org.springframework.data.redis.listener.adapter.MessageListenerAdapter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
-import java.io.IOException;
 
 /**
  * @author junfu
@@ -25,17 +22,40 @@ import java.io.IOException;
  */
 @Component
 @Slf4j
-public class RedisListener implements MessageListener {
+public class RedisListener{
+
+    @Autowired
+    private ExamPlanService examPlanService;
+
+    @Autowired
+    private TeacherService teacherService;
 
     @SneakyThrows
-    @Override
-    public void onMessage(Message message, byte[] bytes) {
+    public void examRedisMsg(String message) {
         log.info("channel：{}，发来消息", ExamplanEnum.EXAM_CHANNEL);
-
-        Object parse = JSON.parse(message.getBody());
+        Object parse = JSON.parse(message);
         String messageBody = parse.toString();
-        ExamRedisMsg examRedisMsg = JSON.parseObject(messageBody,ExamRedisMsg.class, Feature.OrderedField);
+        ExamRedisMsg<?> examRedisMsg = JSON.parseObject(messageBody,ExamRedisMsg.class, Feature.OrderedField);
         WebsocketServer.sendObjectMessgae(examRedisMsg.getContent(), examRedisMsg.getRoleId(), examRedisMsg.getUserId());
+    }
 
+    @SneakyThrows
+    public void questionPassMsg(String message) {
+        log.info("channel：{}，发来消息", ExamplanEnum.QUESTION_PASS_CHANNEL);
+        Object parse = JSON.parse(message);
+        String messageBody = parse.toString();
+        ExamRedisMsg<?> examRedisMsg = JSON.parseObject(messageBody,ExamRedisMsg.class, Feature.OrderedField);
+        ExamReInfo examReInfo = JSONObject.parseObject(examRedisMsg.getContent().toString(), ExamReInfo.class);
+        Long isExamPlanOrTeacherId = teacherService.findTeacherIdByvId(examReInfo.getVId(), examReInfo.getClassId());
+        // 判断是否是测验中
+        if(isExamPlanOrTeacherId != null){
+            StudentExamStatus examStatus = new StudentExamStatus(examRedisMsg.getUserId(),
+                    examRedisMsg.getRoleId(),
+                    ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType(),
+                    examReInfo.getNowExerciseId(),
+                    ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue());
+            examPlanService.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(),
+                    examStatus, isExamPlanOrTeacherId);
+        }
     }
 }

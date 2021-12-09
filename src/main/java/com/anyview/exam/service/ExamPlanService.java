@@ -46,6 +46,13 @@ public interface ExamPlanService extends BaseService<Long, ExamPlan> {
     List<ExamPlan> findHistroryByClassId(Long classId);
 
     /**
+     * 查询班级当前学期进行中的测验
+     * @param classId
+     * @return
+     */
+    List<ExamPlan> findNowByClassId(Long classId);
+
+    /**
      * 查询班级对应课程的当前学期的历史测验
      * @param classId
      * @param courseId
@@ -59,4 +66,6 @@ public interface ExamPlanService extends BaseService<Long, ExamPlan> {
     Boolean isConficted(Long EPID, Long examPlanStartTime, Long examPlanEndTime, Long[] classIds);
 
     ExamPlan findByClassIdAndVID(Long vId, Long classId);
+
+    <T> void sendStudentExamStatus(Long vId, Long classId, T t, Long createExamUserId);
 }

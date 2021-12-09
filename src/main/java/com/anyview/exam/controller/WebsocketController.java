@@ -2,23 +2,18 @@ package com.anyview.exam.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamRedisMsg;
 import com.anyview.dto.ExamSocketMsg;
 import com.anyview.entity.ExamPlan;
 import com.anyview.exam.service.*;
 import com.anyview.exam.cache.RedisPublisher;
-import com.anyview.exam.websocket.WebsocketServer;
-import com.anyview.utils.similarCalculations.Java8Parser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
-import java.io.IOException;
 import java.util.*;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.FutureTask;
 
 /**
  * @Author CZM
@@ -36,6 +31,12 @@ public class WebsocketController {
 
     @Autowired
     private RedisPublisher redisPublisher;
+
+    @Autowired
+    private TeacherService teacherService;
+
+    @Autowired
+    private ManagerService managerService;
 
     /**
      * 将测验转台消息推送到redis
@@ -69,8 +70,32 @@ public class WebsocketController {
         );
     }
 
-    public void sendExamRedisMsgToManagerOrTeacher(ExamRedisMsg examRedisMsg){
+    public void sendExamRedisMsgToManagerOrTeacher(ExamRedisMsg<?> examRedisMsg){
         redisPublisher.publish(ExamplanEnum.EXAM_CHANNEL,JSON.toJSONString(examRedisMsg, SerializerFeature.WriteMapNullValue));
+    }
+
+
+    public <T> void sendStudentExamStatus(Long vId, Long classId, T t, Long createExamUserId){
+        ExamRedisMsg<T> examRedisMsg = new ExamRedisMsg<>();
+        examRedisMsg.setContent(t);
+        if(createExamUserId == null){
+            createExamUserId = teacherService.findTeacherIdByvId(vId, classId);
+        }
+        // 向教师发送
+        if(createExamUserId != -1L){
+            examRedisMsg.setUserId(createExamUserId);
+            examRedisMsg.setRoleId(EnumConstants.authorityEnum.teacher.getValue());
+            sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+        }
+        Set<Long> adminIds = new HashSet<>(managerService.findByClassId(classId));
+        // 向管理员发送消息
+        if(adminIds.size() != 0){
+            adminIds.forEach(e -> {
+                examRedisMsg.setUserId(e);
+                examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());
+                sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+            });
+        }
     }
 
 }

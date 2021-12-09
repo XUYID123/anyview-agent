@@ -25,6 +25,7 @@ import org.dom4j.DocumentException;
 import org.dom4j.DocumentHelper;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
@@ -88,7 +89,8 @@ public class DetectionServiceImpl implements DetectionService {
     @Autowired
     JavaMailSender mailSender;
 
-    private static String SERVER_PATH = "/var/my_anyview1/detection-file/";
+    @Value("${detection.path}")
+    private String SERVER_PATH;
     private static String REQUEST_PATH = "/detection-file/";
     private static Integer SINGLE_LIMIT = 10;
     private static Integer PAIR_LIMIT = 100;

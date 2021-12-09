@@ -9,6 +9,7 @@ import org.dom4j.Document;
 import org.dom4j.DocumentHelper;
 import org.dom4j.Element;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -45,7 +46,8 @@ public class DownloadController {
     @Autowired
     private ClassAndStudentService classAndStudentService;
 
-    private static String SERVER_PATH = "/var/my_anyview1/detection-file/";
+    @Value("${detection.path}")
+    private String SERVER_PATH;
 
     /** 耗时任务的进度 key是随机值以支持并发 */
     public static final Map<String, Object> process = new HashMap<>();

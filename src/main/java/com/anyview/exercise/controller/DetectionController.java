@@ -17,6 +17,7 @@ import com.anyview.exercise.util.SortComparator;
 import com.anyview.utils.JwtUtil;
 import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -43,7 +44,8 @@ public class DetectionController {
     @Autowired
     DetectionService detectionService;
 
-    private static String UPLOAD_PATH = "/var/my_anyview1/detection-file/";
+    @Value("${detection.path}")
+    private String UPLOAD_PATH;
 
     /**
      * 单人检测

@@ -11,3 +11,8 @@ spring:
     nacos:
       discovery:
         server-addr: 61.174.243.15:8848
+
+#配置常量
+detection:
+  path: /var/my_anyview1/detection-file/
+  location: file:/var/my_anyview1/

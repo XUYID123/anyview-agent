@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 //import com.anyview.entity.VisualRelationship;
 //import com.anyview.entity.VisualType;
 import com.anyview.entity.Visualization;
+import com.anyview.gdb.utils.AddressMap;
 import com.anyview.gdb.utils.GdbReader;
 import lombok.extern.slf4j.Slf4j;
 
@@ -12,7 +13,7 @@ import java.util.*;
 
 /**
  * @author ?
- * @description
+ * @description 用于解析gdb进程中的局部变量和参数，并转换为Variate类型
  * @create ?
  * @Modified By ShallCanyon
  * @Modified time 2021-11-4 16:21
@@ -27,19 +28,21 @@ public class AnalLocal {
 
     private BufferedWriter writer;
 
-    private Map<String,Variate> idList = new HashMap();
+    /** 用于变量或参数解析过程中保存变量及其地址对应关系的映射表 */
+    private AddressMap<Variate> addressMap = new AddressMap<>();
 
     private GdbReader gdbReader;
     /** 可视化数据表中的所有数据域长度变量名，作为缓存进行快速查询 */
     private Map<String, Map<String, String>> sizeNameMap = new HashMap<>();
     /** 用于保存被释放的内存地址 */
     private List<String> freedAddresses = new ArrayList<>();
-
+    /** 需要特别处理的结构体的名字列表 */
+    private List<String> specialStructs;
 
     /**
      * 构造方法，初始化成员变量
      *
-     * @param p
+     * @param p gdb进程
      * @param data 存储变量的对象
      */
     public AnalLocal(Process p, Data data) {
@@ -47,6 +50,7 @@ public class AnalLocal {
         this.writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
         this.data = data;
         this.gdbReader = new GdbReader(reader, writer);
+        this.specialStructs = new ArrayList<>(Arrays.asList("ChainHashTab"));
     }
 
     public void setFreedAddresses(List<String> freedAddresses) {
@@ -111,10 +115,10 @@ public class AnalLocal {
         return result;
     }
 
-
     /**
-     * 获取局部变量和参数
-     * 并设置在data的variables中
+     * 获取局部变量和参数并设置于data的variables字段
+     * @param visualizations 可视化数据表，用于在变量解析过程中赋值对应的可视化数据
+     * @throws IOException
      */
     public void getLocal(List<Visualization> visualizations) throws IOException {
 
@@ -226,7 +230,7 @@ public class AnalLocal {
      * @throws IOException
      */
     public Variate getVariate(String name) throws IOException {
-        idList = new HashMap<>();
+        addressMap = new AddressMap<>();
         Variate variate = new Variate();
         variate.setName(name);
 
@@ -238,7 +242,6 @@ public class AnalLocal {
         writer.flush();
         String value = gdbReader.read(data);
         variate.setValue(value.substring(value.indexOf("=") + 2).trim());
-
         variate = classify(variate);
 
         return variate;
@@ -256,7 +259,7 @@ public class AnalLocal {
         if (!variates.isEmpty()) {//变量不为空
             //一行变量一行变量的分析
             for (String variate : variates) {
-                idList = new HashMap<>();
+                addressMap = new AddressMap<>();
 
                 Variate var = new Variate();
                 int index = variate.indexOf("=");
@@ -316,9 +319,12 @@ public class AnalLocal {
             int lastIndex = typeLines.length - 1;
 
             if (typeLines[lastIndex].contains("*")) {//结构体指针
-                if ((idList.containsKey(var.getValue()) && typeLines[0].contains("struct")) || idList.size() > 200) {//存在循环结构或超出最大长度
-                    if(idList.get(var.getValue())!=null){
-                        Variate cvar =(Variate)clone(idList.get(var.getValue()));
+                //判断名字中带[0]的原因是因为数组指针其本身等于其指向的第一个单位，拥有相同的地址导致第一个单位的innerObj变成数组指针的innerObj
+                //      若两者没有变化则没有问题，但当第一个单位的属性发生变化时，被赋予的innerObj是未发生变化的数据，产生问题
+                if ((addressMap.containsKey(var.getValue()) && typeLines[0].contains("struct")) && !var.getName().contains("[0]")
+                        || addressMap.size() > 200) {//存在循环结构或超出最大长度
+                    if(addressMap.get(var.getValue()) != null){
+                        Variate cvar =(Variate)clone(addressMap.get(var.getValue()));
                         if(cvar.getInnerObj()!=null){
                             var.setInnerObj(cvar.getInnerObj());
                         }else{
@@ -331,20 +337,19 @@ public class AnalLocal {
                 } else {
                     //把这个结构体指针的地址存到idList，来做是否循环结构的判断，后续又遇到这个地址的话，说明之前已经分析过了，不用再分析了
                     String id = var.getValue();
-                    idList.put(id,null);
+                    addressMap.put(id, null);
                     //对结构体指针进行处理，主要对它的innerobj赋值
                     var = dealPointer(var);
-                    idList.put(id,var);
+                    addressMap.put(id, var);
                     if (var.getInnerObj() != null)
                         try {
-                            //dealPointer之后的innerobj是一个varite，里面包含了name，type，value。但我们只要它的innerobj，所以执行下面操作。
+                            //dealPointer之后的innerobj是一个variate，里面包含了name，type，value。但我们只要它的innerobj，所以执行下面操作。
                             var.setInnerObj(((Variate) var.getInnerObj()).getInnerObj());
                         } catch (ClassCastException e) {
                             StringWriter errors = new StringWriter();
                             e.printStackTrace(new PrintWriter(errors));
                             log.warn("exeInput Exception: {}", errors);
                         }
-
                 }
             } else if (typeLines[lastIndex].contains("[")) {//结构体数组
                 var = dealArray(var);
@@ -364,9 +369,9 @@ public class AnalLocal {
                         var = dealArray(var);//指针数组
                 }
                 else {//指针
-                    if (idList.containsKey(var.getValue())) {//循环结构
-                        if(idList.get(var.getValue())!=null){
-                            Variate cvar =(Variate)clone(idList.get(var.getValue()));
+                    if (addressMap.containsKey(var.getValue())) {//循环结构
+                        if(addressMap.get(var.getValue())!=null){
+                            Variate cvar =(Variate)clone(addressMap.get(var.getValue()));
                             if(cvar.getInnerObj()!=null){
                                 var.setInnerObj(cvar.getInnerObj());
                             }else{
@@ -379,9 +384,9 @@ public class AnalLocal {
                         }
                     } else {
                         String id = var.getValue();
-                        idList.put(id,null);
+                        addressMap.put(id, null);
                         var = dealPointer(var);
-                        idList.put(id,var);
+                        addressMap.put(id, var);
                     }
                 }
             }
@@ -502,6 +507,10 @@ public class AnalLocal {
             }
 
             //这个ptobj的type应该是要赋值*(pointer.getName)的type，这里写错了，但没关系，后面都会清除无用信息
+            writer.write("whatis " + ptObj.getName() + "\n");
+            writer.flush();
+            type = gdbReader.read(data).replace("type = ", "").
+                    replace("&", "").trim();
             ptObj.setType(type);
             ptObj.setIsCite(pointer.getIsCite());
             //获取这个指针所指向对象的具体内容(例 print *p)
@@ -513,12 +522,18 @@ public class AnalLocal {
                 int start = value.indexOf("=");
                 //把gdb输出的value=以及之前的去掉，只保留值$1 = {data = 0 '\000', next = 0x6051d0} 变成 {data = 0 '\000', next = 0x6051d0}
                 value = value.substring(start + 2);
+                /*start = value.indexOf(")");
+                if(start != -1)
+                    value = value.substring(start + 2);*/
                 ptObj.setValue(value);
                 //因为你现在的ptObj只有name*p ,值就是{data = 0 '\000', next = 0x6051d0}，type，innnerobj还没有，它本质就是一个结构体，结构体内容还没解析出来
                 ptObj = classify(ptObj);//指针所指对象再进行分类处理，一直递归，直到那个变量变成简单变量
             }
             //给指针设置innerobj，到此对指针的解析就结束了。得到了这个指针的name，tye，指向对象的地址，指向对象(innerobj)
             pointer.setInnerObj(ptObj);
+        }
+        if(isSpecialStruct(pointer)) {
+            pointer = dealSpecailStruct(pointer);
         }
         return pointer;
     }
@@ -687,7 +702,7 @@ public class AnalLocal {
                 if (index != -1)
                     elem = elem.substring(0, index);
                 //整合一下data和p，变成p.data或者*p->data
-                String memStr = struct.getType().contains("*") ? "->" : ".";
+                String memStr = (struct.getType().contains("*") || struct.getName().contains("*")) ? "->" : ".";
                 // <ElemType data,LNode *next> 比如这里*next 我们只要next
                 String name = (struct.getName() + memStr + elem).replace("*", "");
                 //System.out.println("********elem********: " + elem + "\nname: " + name);
@@ -721,8 +736,58 @@ public class AnalLocal {
         if (!members.isEmpty()) {//设置结构体变量的值
             struct.setInnerObj(members);
         }
+        if(isSpecialStruct(struct)) {
+            struct = dealSpecailStruct(struct);
+            //return struct;
+        }
 
         return struct;
+    }
+
+    /**
+     * 用于处理需要特别处理的结构体，获得正常流程无法解析的结果
+     * @param struct 需要特别处理的结构体
+     * @return 处理完成的结构体结果
+     * @throws IOException
+     */
+    private Variate dealSpecailStruct(Variate struct) throws IOException {
+        if(struct.getType().contains("ChainHashTab") && !struct.getName().contains("(")) {
+            if (struct.getType().contains("*"))
+                struct.setInnerObj(dealChainHashTable((Variate) struct.getInnerObj()));
+            else if (struct.getType().contains("&"))
+                struct = dealChainHashTable(struct);
+        }
+        return struct;
+    }
+
+    private Variate dealChainHashTable(Variate struct) throws IOException {
+        String size = "";
+        for(Variate v :(ArrayList<Variate>)struct.getInnerObj()) {
+            if(v.getName().contains("size")) {
+                //size = Integer.parseInt(v.getValue());
+                size = v.getValue();
+                break;
+            }
+        }
+        if(!size.isEmpty()) {
+            for(Variate v :(ArrayList<Variate>)struct.getInnerObj()) {
+                if(v.getType().contains("HLink")) {
+                    Variate HLinkArray = new Variate();
+                    HLinkArray.setType("HLink[" + size +"]");
+                    HLinkArray.setValue(v.getValue());
+                    HLinkArray.setIsCite(v.getIsCite());
+                    HLinkArray.setName(v.getName());
+                    HLinkArray = dealArray(HLinkArray);
+                    v.setInnerObj(HLinkArray.getInnerObj());
+                    break;
+                }
+            }
+        }
+        return struct;
+    }
+
+    private boolean isSpecialStruct(Variate struct) {
+        return specialStructs.contains(struct.getType().replace("&", "").replace("*", "").trim());
     }
 
     private boolean isFreedAddr(String addr) {
@@ -757,5 +822,24 @@ public class AnalLocal {
         return cloneObj;
     }
 
+    /**
+     * 删除gdb运行命令后得到的字符串其等于号之前的字符
+     * 当hasQuote为true时，同时删除括号及内部的内容
+     * 示例：$16 = (HLink *) 0x606030  --> 0x606030
+     * @param output gdb运行命令后得到的原始字符串
+     * @param hasQuote 是否有括号
+     * @return 清除干净的字符串
+     */
+    private String getCleanGdbOutput(String output, boolean hasQuote) {
+        if(output.indexOf("=") != -1)
+            output = output.substring(output.indexOf("=") + 2).trim();
+        if(hasQuote) {
+            int indexOfEqual = output.indexOf("=");
+            int indexOfQuote = output.indexOf(")");
+            if(indexOfQuote != -1 && (indexOfEqual == -1) || (indexOfQuote < indexOfEqual))
+                output = output.substring(output.indexOf(")") + 2).trim();
+        }
+        return output;
+    }
 
 }

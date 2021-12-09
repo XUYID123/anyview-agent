@@ -26,10 +26,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -299,6 +296,7 @@ public class CodeServiceImpl implements CodeService {
                         kill();
                         runThread.interrupt();
                         Thread.sleep(300);
+                        handleOutTimeOrder();
                         data.set(gdb.getData());
                         data.get().setEnd(true);
                         data.get().setException("程序执行超时!");
@@ -427,8 +425,9 @@ public class CodeServiceImpl implements CodeService {
                         kill();
                         debugThread.interrupt();
                         Thread.sleep(300);
+                        handleOutTimeOrder();
                         data.set(gdb.getData());
-                        data.get().setException("程序执行超时!");
+                        data.get().setException("程序执行超时!<br>请重试");
                         data.get().setEnd(true);
                         gdb.quit();
                     }
@@ -497,6 +496,7 @@ public class CodeServiceImpl implements CodeService {
                         kill();
                         debugThread.interrupt();
                         Thread.sleep(300);
+                        handleOutTimeOrder();
                         data.set(gdb.getData());
                         data.get().setException("程序执行超时!");
                         data.get().setEnd(true);
@@ -756,6 +756,21 @@ public class CodeServiceImpl implements CodeService {
             socketMsg.setContent("调试进程异常中断！<br>");
 
         return socketMsg;
+    }
+
+    public void handleOutTimeOrder(){
+        Map<String,String> errorOrder = this.gdb.getErrorOrder();
+        //获取当前超时的错误数据下标
+        int order=this.gdb.getOrder()+1;
+        if(!errorOrder.containsKey(String.valueOf(order))) {
+            errorOrder.put(String.valueOf(order), "00<br>程序执行超时<br>--------ERROR--------<br>");
+            Map<String, String> errorOrderByKey = new TreeMap<>((o1, o2) -> o2.compareTo(o1));
+            errorOrderByKey.putAll(errorOrder);
+            this.gdb.getData().setErrorOrder(errorOrderByKey);
+        }
+
+
+
     }
 
 

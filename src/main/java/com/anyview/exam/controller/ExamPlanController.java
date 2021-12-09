@@ -180,11 +180,10 @@ public class ExamPlanController {
                     examPlan.setStartTime(new Date(startTimeStamp));
                     examPlan.setDoneTime(0);
                     result = examPlanService.update(examPlan);
-                    studentService.updateLoginStatusByExampleId(examPlan.getEpId());
                     examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.prepareExam.getType(), content);
                     break;
                 case start:
-                    startTimeStamp = new Date().getTime();
+                    startTimeStamp = System.currentTimeMillis();
                     if(examPlanService.isConficted(examPlan.getEpId(),startTimeStamp,
                             startTimeStamp+examPlan.getDuration()*60*1000,
                             classIds)){
@@ -221,7 +220,7 @@ public class ExamPlanController {
                 //更新redis
                 redisService.setExamPlan(examSocketMsg.getContent().get(0), examPlanService.findClassIdsByEpId(examPlan.getEpId()));
                 //推送给学生
-                websocketController.sendToStudent(examSocketMsg);
+                websocketController.sendExamRedisMsgToStudent(examSocketMsg);
             }
         }
         return result > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
@@ -274,7 +273,6 @@ public class ExamPlanController {
 
     /**
      * 查看测验状态
-     *
      * @param epId
      * @return
      */
@@ -304,7 +302,7 @@ public class ExamPlanController {
         List<StudentExercise> studentExerciseList = new ArrayList<>();
         //按班级为单位遍历
         classIdsByEpId.forEach(classId->{
-            List<StudentExercise> studentExercisesByClassId = studentService.findStudentExercisesByClassId(classId);
+            List<StudentExercise> studentExercisesByClassId = studentService.findStudentExercisesByClassId(classId, examPlan.getVId());
             for(int index = 0; index < questionNum; index++) {
                 for (StudentExercise student: studentExercisesByClassId) {
                     if (student.getExerciseStatus() == null) {
@@ -315,19 +313,15 @@ public class ExamPlanController {
                         if(questionList.get(index).getPId().equals(exercise.getPid())) {
                             student.getExerciseId()[index] = exercise.getEid();
                             student.getExerciseStatus()[index] = exercise.getExerciseStatus();
-                            //做题过程中掉线
-                            if(Objects.equals(0, student.getLoginStatus())) {
-                                student.setLoginStatus(3);
-                            }
                             if(exercise.getExerciseStatus().equals(2)) {
-                                //对应题目的学生完成数加一
+                                // 对应题目的学生完成数加一
                                 completedStudentNum[index]++;
                                 student.setCompletedNum(1+student.getCompletedNum());
-                                //增加该学生获得分数
+                                // 增加该学生获得分数
                                 student.setTotalScore(student.getTotalScore()+
                                         (exercise.getScore()>0?exercise.getScore():questionList.get(index).getScore()));
                             }
-                            //统计每道题目的做题情况
+                            // 统计每道题目的做题情况
                             questionList.get(index).countData(exercise);
                         }
                     }
@@ -337,7 +331,7 @@ public class ExamPlanController {
         });
         map.put("examPlan", examPlan);
         //计算平均值
-        questionList.stream().forEach(e->e.countAvg(studentExerciseList.size()));
+        questionList.forEach(e->e.countAvg(studentExerciseList.size()));
         map.put("questionList",questionList);
         map.put("completedStudentNum", completedStudentNum);
         map.put("studentExerciseList", studentExerciseList);
@@ -372,9 +366,10 @@ public class ExamPlanController {
 
     @PostMapping("/getOneScheme")
     public ResultDto<?> getOneScheme(String examReInfoJsonStr,String timestamp){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
-        Scheme scheme = schemeService.findAndCatalog(examReInfo.getVId(), ExamApplicationHelper.getCurrentUserInfo().getId(), examReInfo.getClassId());
-
+        Scheme scheme = schemeService.findAndCatalog(examReInfo.getVId(), user.getId(), examReInfo.getClassId());
+        scoreTableService.createScoreTable(user.getId(), examReInfo.getVId(), examReInfo.getClassId());
         return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.getOneSchemeRes.getType(),scheme,timestamp));
     }
 
@@ -391,16 +386,17 @@ public class ExamPlanController {
 
     @PostMapping("/submitExam")
     public ResultDto<?> submitExam(String examReInfoJsonStr,String timestamp){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
         //判断当前测验状态是否可交卷
         ExamPlan examPlan = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId());
-        if(examPlan.isNoStartStatus() || examPlan.isPrepareStatus())
+        if(examPlan.isNoStartStatus() || examPlan.isPrepareStatus()) {
             return ResultDto.buildSimpleErrorMessage("当前测验未开始，不可以交卷");
-        Long userId=ExamApplicationHelper.getCurrentUserInfo().getId();
+        }
         //保存成绩表
-        if(scoreTableService.insert(new ScoreTable(userId, examReInfo.getVId(), examReInfo.getClassId())) > 0) {
-            //将学生状态改为已交卷状态
-            studentService.updateLoginStatus(userId, 2);
+        ScoreTable scoreTable = scoreTableService.findBySVC(user.getId(), examReInfo.getVId(), examPlan.getClassId());
+        scoreTable.setIsCommitted(1);
+        if(scoreTableService.update(scoreTable) > 0) {
             return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitSuccessRes.getType(), timestamp));
         }
         return ResultDto.buildSimpleErrorMessage("交卷失败，请联系管理员或者教师");
@@ -408,10 +404,25 @@ public class ExamPlanController {
 
     @PostMapping("/checkIfSubmited")
     public ResultDto<?> checkIfSubmited(String examReInfoJsonStr,String timestamp){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
-        ScoreTable bySVC = scoreTableService.findBySVC(ExamApplicationHelper.getCurrentUserInfo().getId(), examReInfo.getVId(), examReInfo.getClassId());
-        //未交卷
-        if (bySVC == null) {
+        ScoreTable scoreTable = scoreTableService.findBySVC(user.getId(), examReInfo.getVId(), examReInfo.getClassId());
+        // 未交卷
+        // 初次生成
+        if(scoreTable == null){
+            scoreTableService.createScoreTable(user.getId(), examReInfo.getVId(), examReInfo.getClassId());
+            scoreTable = scoreTableService.findBySVC(user.getId(), examReInfo.getVId(), examReInfo.getClassId());
+            // 缺考 >> 进行中
+            StudentExamStatus studentExamStatus = new StudentExamStatus(scoreTable.getSid(),
+                    EnumConstants.authorityEnum.student.getValue(),
+                    ExamplanEnum.ExamSocketMsgType.examStatusChange.getType(),
+                    ExamplanEnum.StudentExamStatusEnum.starting.getValue());
+            examPlanService.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(), studentExamStatus, null);
+        }
+        if(scoreTable.getIsCommitted() == null){
+            scoreTable.setIsCommitted(0);
+        }
+        if (scoreTable.getIsCommitted() == 0) {
             return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.unSubmitRes.getType(), timestamp));
         } else {
             return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitedRes.getType(), timestamp));
@@ -429,9 +440,7 @@ public class ExamPlanController {
     public ResultDto<?> isAllPassed(Long schemeId, Long classId, @RequestHeader("token") String token) {
         Long sId = JwtUtil.getCurrentUser(token).getId();
         List<CatalogInfo> catalogInfos = catalogService.getCatalogs(schemeId, sId, classId);
-        return ResultDto.buildSuccessData(catalogInfos.stream()
-                .filter(catalogInfo -> catalogInfo.getExerciseStatus()!=2)
-                .count()==0);
+        return ResultDto.buildSuccessData(catalogInfos.stream().noneMatch(catalogInfo -> catalogInfo.getExerciseStatus() != 2));
     }
 
 }

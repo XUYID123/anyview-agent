@@ -10,5 +10,6 @@ import java.util.List;
  * @create 2020/11/9
  */
 public interface CourseService extends BaseService<Long, Course> {
+
     List<Course> findByClassId(Long classId);
 }

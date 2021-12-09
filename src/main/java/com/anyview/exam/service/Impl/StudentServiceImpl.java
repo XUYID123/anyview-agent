@@ -2,12 +2,15 @@ package com.anyview.exam.service.Impl;
 
 import com.anyview.dao.StudentDao;
 import com.anyview.dto.StudentExercise;
+import com.anyview.entity.ScoreTable;
 import com.anyview.entity.Student;
+import com.anyview.exam.service.ScoreTableService;
 import com.anyview.exam.service.StudentService;
+import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
+import javax.annotation.PostConstruct;
 import java.util.List;
 
 /**
@@ -15,16 +18,18 @@ import java.util.List;
  * @create 2020/11/6
  */
 @Service
-public class StudentServiceImpl implements StudentService {
+public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implements StudentService {
 
     @Autowired
     private StudentDao studentDao;
 
+    @Autowired
+    private ScoreTableService scoreTableService;
+
     @Override
-    public void updateLoginStatusByExampleId(Long epId) {
-        HashMap<String, Object> params = new HashMap<>(1);
-        params.put("epId", epId);
-        studentDao.updateLoginStatus(params);
+    @PostConstruct
+    protected void setBaseDao() {
+        this.baseDao = studentDao;
     }
 
     @Override
@@ -38,15 +43,33 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
-    public void updateLoginStatus(Long sid, Integer loginStatus) {
-        HashMap<String, Object> params = new HashMap<>(2);
-        params.put("sId", sid);
-        params.put("loginStatus", loginStatus);
-        studentDao.updateLoginStatus(params);
-    }
-
-    @Override
-    public List<StudentExercise> findStudentExercisesByClassId(Long epId) {
-        return studentDao.findStudentExercisesByClassId(epId);
+    public List<StudentExercise> findStudentExercisesByClassId(Long classId, Long VID) {
+        List<StudentExercise> studentExercises = studentDao.findStudentExercisesByClassId(classId);
+        studentExercises.forEach(e -> {
+            ScoreTable scoreTable = scoreTableService.findBySVC(e.getId(), VID, classId);
+            if(scoreTable != null){
+                if (scoreTable.getIsCommitted() == 1) {
+                    // 已提交
+                    e.setStudentExamStatus(3);
+                } else {
+                    if(e.getLoginStatus() == 0){
+                        // 测验进行中离线（掉线）
+                        e.setStudentExamStatus(0);
+                    } else {
+                        // 进行中
+                        e.setStudentExamStatus(2);
+                    }
+                }
+            } else {
+                if(e.getLoginStatus() == 0){
+                    // 离线（缺考离线）
+                    e.setStudentExamStatus(0);
+                } else {
+                    // 缺考
+                    e.setStudentExamStatus(1);
+                }
+            }
+        });
+        return studentExercises;
     }
 }

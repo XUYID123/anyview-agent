@@ -59,7 +59,6 @@ public class ExamTask {
                 sendFlag = true;
                 examPlanService.update(examPlan);
                 examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.prepareExam.getType());
-                studentService.updateLoginStatusByExampleId(examPlan.getEpId());
             } else if (examPlan.isPrepareStatus() && systemTime >= examPlan.getStartTime().getTime()) {
                 // 准备变进行
                 examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.starting.getValue());
@@ -86,8 +85,8 @@ public class ExamTask {
                 //推送消息到redis
                 examSocketMsg.setContent(Arrays.asList(new ExamPlan[]{examByEpId}));
                 examSocketMsg.setCurrentTime(new Date());
-
-                websocketController.sendExamMeaasge(examSocketMsg);
+                websocketController.sendExamMeaasgeToRedis(examSocketMsg);
+                sendFlag = false;
             }
 
         }

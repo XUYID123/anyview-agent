@@ -3,23 +3,21 @@ package com.anyview.exam.service.Impl;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dao.ExamPlanDao;
-import com.anyview.dao.ManagerDao;
-import com.anyview.dao.TeacherDao;
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.ExamRedisMsg;
 import com.anyview.entity.ClassEntity;
 import com.anyview.entity.ExamPlan;
 import com.anyview.entity.Manager;
 import com.anyview.entity.Teacher;
+import com.anyview.exam.controller.WebsocketController;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.TimeUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageInfo;
-import com.mysql.cj.log.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-import sun.util.calendar.ZoneInfo;
 
 import javax.annotation.PostConstruct;
 import java.util.*;
@@ -43,6 +41,9 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
 
     @Autowired
     private ManagerService managerService;
+
+    @Autowired
+    private WebsocketController websocketController;
 
 
     @Override
@@ -172,6 +173,16 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
     }
 
     @Override
+    public List<ExamPlan> findNowByClassId(Long classId) {
+        Map<String, Object> params = new HashMap<>(2);
+        params.put("classId", classId);
+        params.put("status", ExamplanEnum.ExamStatusEnum.starting.getValue());
+        Date semesterStartTime = TimeUtil.getStartDate();
+        return findList(params).stream().filter(examPlan -> semesterStartTime.before(examPlan.getStartTime()))
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public List<ExamPlan> findHistroryByClassIdAndCourseId(Long classId, Long courseId) {
         Map<String, Object> params = new HashMap<>(2);
         params.put("courseId", courseId);
@@ -183,6 +194,7 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         return res;
     }
 
+    @Override
     public Integer getCurrentExamStatus(Integer status){
         switch (status) {
             //准备中
@@ -195,25 +207,49 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         return null;
     }
 
+    @Override
     public Boolean isConficted(Long EPID, Long examPlanStartTime, Long examPlanEndTime, Long[] classIds){
+        //留下测验id不同的，且开始时间不是空的，且时间有冲突的
         return examPlanDao.findByClassesAndKind(ExamplanEnum.ExamStatusEnum.end.getValue(), classIds)
-                .stream()
-                .filter(examPlan ->
+                .stream().anyMatch(examPlan ->
                         //留下测验id不同的，且开始时间不是空的，且时间有冲突的
-                        EPID.compareTo(examPlan.getEpId())!=0 && examPlan.getStartTime()!=null &&
+                        EPID.compareTo(examPlan.getEpId()) != 0 && examPlan.getStartTime() != null &&
 
-                        ((examPlanStartTime >= examPlan.getStartTime().getTime() &&
-                         examPlanStartTime <= examPlan.getStartTime().getTime()
-                                 + examPlan.getDuration()*60*1000) ||
-                        (examPlanEndTime >= examPlan.getStartTime().getTime() &&
-                                examPlanEndTime <= examPlan.getStartTime().getTime()
-                                 + examPlan.getDuration()*60*1000))
-                )
-                .count() > 0 ;
+                                ((examPlanStartTime >= examPlan.getStartTime().getTime() &&
+                                        examPlanStartTime <= examPlan.getStartTime().getTime()
+                                                + examPlan.getDuration() * 60 * 1000) ||
+                                        (examPlanEndTime >= examPlan.getStartTime().getTime() &&
+                                                examPlanEndTime <= examPlan.getStartTime().getTime()
+                                                        + examPlan.getDuration() * 60 * 1000)));
     }
 
     @Override
     public ExamPlan findByClassIdAndVID(Long vId, Long classId) {
         return examPlanDao.findByClassIdAndVID(vId,classId);
+    }
+
+
+    @Override
+    public <T> void sendStudentExamStatus(Long vId, Long classId, T t, Long createExamUserId){
+        ExamRedisMsg<T> examRedisMsg = new ExamRedisMsg<>();
+        examRedisMsg.setContent(t);
+        if(createExamUserId == null){
+            createExamUserId = teacherService.findTeacherIdByvId(vId, classId);
+        }
+        // 向教师发送
+        if(createExamUserId != -1L){
+            examRedisMsg.setUserId(createExamUserId);
+            examRedisMsg.setRoleId(EnumConstants.authorityEnum.teacher.getValue());
+            websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+        }
+        Set<Long> adminIds = new HashSet<>(managerService.findByClassId(classId));
+        // 向管理员发送消息
+        if(adminIds.size() != 0){
+            adminIds.forEach(e -> {
+                examRedisMsg.setUserId(e);
+                examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());
+                websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+            });
+        }
     }
 }

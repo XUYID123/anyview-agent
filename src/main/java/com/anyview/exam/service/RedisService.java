@@ -19,4 +19,8 @@ public interface RedisService {
     ExamPlan getExamPlan(Long classId);
 
     Object get(String key);
+
+    boolean setIfAbsent(final String key, Object value, long time);
+
+    boolean expire(String key, long time);
 }

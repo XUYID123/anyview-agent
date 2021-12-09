@@ -7,10 +7,7 @@ import com.anyview.entity.ClassEntity;
 import com.anyview.exam.service.ClassService;
 import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Calendar;
 import java.util.List;
@@ -28,7 +25,7 @@ public class ClassController {
     private ClassService classService;
 
     /**
-     * 获取可选学校列表
+     * 获取可选班级列表
      * @return
      */
     @GetMapping("/list")

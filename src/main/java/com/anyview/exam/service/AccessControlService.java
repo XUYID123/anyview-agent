@@ -17,5 +17,4 @@ public interface AccessControlService extends BaseService<Long, AccessControl> {
     boolean hadAccess(Long roleId, String path);
 
     boolean isCurrentUser(UserInfo user, Long lastLoginTime);
-
 }

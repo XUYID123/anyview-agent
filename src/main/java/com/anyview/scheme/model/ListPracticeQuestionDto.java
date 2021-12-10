@@ -16,7 +16,7 @@ public class ListPracticeQuestionDto {
 
     private Long id;
     private Integer difficulty;
-    private Long chapterId;
+    private String chapter;
     private Integer type;
     private Long practiceQuestionBankId;
     private String number;
@@ -28,7 +28,7 @@ public class ListPracticeQuestionDto {
         Map<String, Object> paramMap = new LinkedMap<>();
         paramMap.put("id", id);
         paramMap.put("difficulty", difficulty);
-        paramMap.put("chapterId", chapterId);
+        paramMap.put("chapter", chapter);
         paramMap.put("type", type);
         paramMap.put("practiceQuestionBankId", practiceQuestionBankId);
         paramMap.put("number", number);

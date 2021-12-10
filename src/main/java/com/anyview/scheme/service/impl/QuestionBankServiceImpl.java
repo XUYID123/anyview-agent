@@ -7,6 +7,7 @@ import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
+import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.util.PublicUtil;
@@ -33,22 +34,22 @@ import java.util.*;
 public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> implements QuestionBankService {
     @Autowired
     private QuestionBankDao questionBankDao;
-
     @Autowired
     private QuestionDao questionDao;
-
     @Autowired
     private SchoolDao schoolDao;
-
     @Autowired
     private QuestionBankAndSchoolDao questionBankAndSchoolDao;
-
     @Autowired
     private SchemeContentTableDao schemeContentTableDao;
-
     @Autowired
     private ExerciseDao exerciseDao;
-
+    @Autowired
+    private PracticeDao practiceDao;
+    @Autowired
+    private PracticeQuestionService practiceQuestionService;
+    @Autowired
+    private PracticeQuestionDao practiceQuestionDao;
     @Autowired
     private QuestionService questionService;
     @Autowired
@@ -105,12 +106,23 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
                 questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,Collections.singletonList(questionBank.getSchoolId()));
             }
 
-            //获取题目列表
-            List<Question> questions = QuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
-            //检测题目重名问题
-            checkIfRepeatQuestionName(questions);
-            //并添加入数据库 并返回数据
-            return saveProblems(questionBank, schoolIds, userInfo, questions);
+            //判断是否符合编程题库和和练习题库的规则，练习题库不需要添加zip
+            if (questionBank.getKind().equals(SchemeEnum.questionKind.PROGRAM_QUESTION.getValue())){
+                //获取题目列表
+                List<Question> questions = QuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
+                //检测题目重名问题
+                checkIfRepeatQuestionName(questions);
+                //并添加入数据库 并返回数据
+                return saveProblems(questionBank, schoolIds, userInfo, questions);
+            }else if (questionBank.getKind().equals(SchemeEnum.questionKind.PRACTICE_QUESTION.getValue())) {
+                if (zip == null) {
+                    return "添加练习题库成功";
+                } else {
+                    throw new RuntimeException("练习题库无需添加文件");
+                }
+            } else {
+                return "不支持改题库类型";
+            }
         } catch (IOException e) {
             log.error("ERROR", e);
             throw new RuntimeException("系统异常");
@@ -128,12 +140,24 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
         //判断测试表和作业表中是否有使用中的题库
         Long count = 0L;
         for (Long id : ids) {
-            if (exerciseDao.countExercisesByQuestionIdOrBankId(null,id) != 0 ||
-                schemeContentTableDao.countSchemeByQuestionIdOrBankId(null,id) != 0) {
-                QuestionBank bank = questionBankDao.find(id);
-                throw new RuntimeException("题库["+bank.getName()+"]中包含题目正在被使用正在被使用中，不能删除！");
+            QuestionBank questionBank = questionBankDao.find(id);
+            //如果是练习题库，那么需要手动删除关联信息，和练习题之间无外键
+            if (questionBank.getKind().equals(SchemeEnum.questionKind.PRACTICE_QUESTION.getValue())) {
+                //删除题库获取题库下的练习题
+                List<Long> practiceQuestionIds = practiceQuestionDao.findIdByQuestionBankId(id);
+                practiceQuestionService.deletes(practiceQuestionIds);
+                //删除练习题库
+                int i = questionBankDao.delete(id).intValue();
+                count += i;
             }
-            count += questionDao.deleteByBankId(id);
+            if (questionBank.getKind().equals(SchemeEnum.questionKind.PROGRAM_QUESTION.getValue())) {
+                if (exerciseDao.countExercisesByQuestionIdOrBankId(null,id) != 0 ||
+                        schemeContentTableDao.countSchemeByQuestionIdOrBankId(null,id) != 0) {
+                    QuestionBank bank = questionBankDao.find(id);
+                    throw new RuntimeException("题库["+bank.getName()+"]中包含题目正在被使用正在被使用中，不能删除！");
+                }
+                count += questionDao.deleteByBankId(id);
+            }
         }
         super.deleteAll(ids);
         return count;
@@ -164,7 +188,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             }
 
             //若传入zip不为null则要解析文件获取题目内容
-            if(zip != null) {
+            if(zip != null && questionBank.getKind().equals(SchemeEnum.questionKind.PROGRAM_QUESTION)) {
                 //获取题目列表
                 List<Question> questions = QuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
                 //检测题目重名问题

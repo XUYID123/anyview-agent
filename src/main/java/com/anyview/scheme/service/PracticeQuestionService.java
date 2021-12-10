@@ -25,7 +25,7 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * @throws JsonProcessingException :
      * @return :
      */
-    String updateOrInsert(InsertAndUpdatePracticeQuestionDto practiceQuestion) throws JsonProcessingException;
+    String updateOrInsert(PracticeQuestionDto practiceQuestion) throws JsonProcessingException;
 
     /**
      * 删除多个练习题

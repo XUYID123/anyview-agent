@@ -39,8 +39,8 @@ public class PracticeQuestionController {
      * 添加或更新题目
      */
     @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
-    public ResultDto updateOrInsertPracticeQuestion(@RequestBody InsertAndUpdatePracticeQuestionDto practiceQuestion) throws JsonProcessingException {
-        String message = practiceQuestionService.updateOrInsert(practiceQuestion);
+    public ResultDto updateOrInsertPracticeQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+        String message = practiceQuestionService.updateOrInsert(practiceQuestionDto);
         return ResultDto.buildSuccessData(message);
     }
 
@@ -50,7 +50,7 @@ public class PracticeQuestionController {
     @DeleteMapping(CommonOperation.OPERATE)
     public ResultDto deletePracticeQuestions(Long[] ids) {
         String message = practiceQuestionService.deletes(Arrays.asList(ids));
-        return ResultDto.buildSuccessMessage(message);
+        return ResultDto.buildSuccessData(message);
     }
 
     /**

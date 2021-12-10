@@ -19,6 +19,7 @@
 		<result property="courseName" column="courseName"/>
 		<result property="chapterName" column="chapterName"/>
 		<result property="sectionName" column="sectionName"/>
+        <result property="weight" column="weight"/>
 	</resultMap>
 
     <!--设置一些公用的sql-->
@@ -275,6 +276,7 @@
     <select id="findByPracticeQuestionId" resultMap="KnowledgePointResultMap">
         SELECT
         <include refid="base_column"/>
+        ,practice_question_knowledge_point.weight
         FROM knowledge_point, practice_question_knowledge_point
         WHERE id = knowledge_point_id AND practice_question_id = #{practiceQuestionId}
     </select>

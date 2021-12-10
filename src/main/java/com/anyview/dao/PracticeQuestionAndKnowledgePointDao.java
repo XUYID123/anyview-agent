@@ -19,7 +19,7 @@ public interface PracticeQuestionAndKnowledgePointDao {
      * @param knowledgePointId :
      * @return :
      */
-    int delete(Long practiceQuestionId, Long knowledgePointId);
+    int delete(Long practiceQuestionId, Long knowledgePointId, Float weight);
 
     /**
      * 根据练习题id来删除关系
@@ -39,10 +39,10 @@ public interface PracticeQuestionAndKnowledgePointDao {
     /**
      * 添加多个关系
      * @param practiceQuestionId:
-     * @param knowledgePointIds:
+     * @param knowledgePoints:
      * @return :
      */
-    int insertList(Long practiceQuestionId, List<Long> knowledgePointIds);
+    int insertList(Long practiceQuestionId, List<KnowledgePoint> knowledgePoints);
 
 
 }

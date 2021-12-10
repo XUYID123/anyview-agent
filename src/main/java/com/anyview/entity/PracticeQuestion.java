@@ -1,7 +1,6 @@
 package com.anyview.entity;
 
 import com.anyview.entity.base.MultiRoleControllable;
-import com.anyview.entity.cotent.Option;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -31,13 +30,14 @@ public class PracticeQuestion extends MultiRoleControllable {
     /** 题目编号 */
     private String number;
 
-    private Long chapterId;
+    /** 章节 */
+    private String chapter;
 
     /** 题干内容 */
     private String questionStem;
 
     /** 选项json内容 */
-    private List<Option> options;
+    private List<String> options;
 
     @JsonIgnore
     private String optionsJson;
@@ -46,7 +46,7 @@ public class PracticeQuestion extends MultiRoleControllable {
     private Integer type;
 
     /** 练习题库id */
-    private Long practiceQuestionBankId;
+    private Long questionBankId;
 
     /** 公开等级 */
     private Integer publicLevel;

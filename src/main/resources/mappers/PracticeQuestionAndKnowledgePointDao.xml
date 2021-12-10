@@ -21,17 +21,17 @@
 
     <insert id="insert">
         INSERT INTO practice_question_knowledge_point
-        (practice_question_id, knowledge_point_id)
+        (practice_question_id, knowledge_point_id, weight)
         VALUE
-        (#{practiceQuestionId}, #{knowledgePointId})
+        (#{practiceQuestionId}, #{knowledgePointId},#{weight})
     </insert>
 
     <insert id="insertList">
         INSERT INTO practice_question_knowledge_point
-        (practice_question_id, knowledge_point_id)
+        (practice_question_id, knowledge_point_id,weight)
         VALUE
-        <foreach collection="knowledgePointIds" item="item" separator=",">
-            (#{practiceQuestionId}, #{item})
+        <foreach collection="knowledgePoints" item="item" separator=",">
+            (#{practiceQuestionId}, #{item.id}, #{item.weight})
         </foreach>
     </insert>
 

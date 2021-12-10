@@ -23,6 +23,7 @@
         <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
         <result property="updatedDate" column="UpdateTime"/>
         <result property="enabled" column="Enabled"/>
+        <result property="kind" column="kind"/>
 
         <result property="courseName" column="CourseName"/>
         <result property="questionCount" column="questionCount"/>
@@ -43,6 +44,7 @@
 		,UpdatePersonRoleId
 		,UpdateTime
 		,Enabled
+		,kind
 	</sql>
 
     <sql id="base_value_column">
@@ -58,6 +60,7 @@
 		,#{roleIdOfUpdatedBy}
 		,#{updatedDate}
 		,#{enabled}
+		,#{kind}
 	</sql>
 
     <sql id="set_column">
@@ -81,6 +84,9 @@
         </if>
         <if test="updatedDate != null">
             UpdateTime = #{updatedDate}
+        </if>
+        <if test="kind != null">
+            kind = #{kind}
         </if>
     </sql>
 
@@ -136,14 +142,15 @@
 
     <select id="find" resultMap="QuestionBankResultMap">
 		SELECT
-			lib.*
-			 ,course.CourseName
-			 ,COUNT(DISTINCT p.PName) AS questionCount
-			 ,GROUP_CONCAT(DISTINCT u.UnName) AS specific_schools
-			 ,GROUP_CONCAT(DISTINCT u.UnID) AS schoolIds
+		lib.*
+		,course.CourseName
+        ,IF(COUNT(p.PName) > COUNT(pq.id), COUNT(p.PName), COUNT(pq.id)) questionCount
+		,GROUP_CONCAT(DISTINCT u.UnName) AS specific_schools
+		,GROUP_CONCAT(DISTINCT u.UnID) AS schoolIds
 		FROM problemlibtable 	AS lib
 		INNER JOIN coursetable 	AS course 	ON lib.CourseID = course.CourseID
 		LEFT JOIN problemtable 	AS p 		ON p.LID = lib.LID
+		LEFT JOIN practice_question AS pq ON (pq.question_lib_id = lib.LID AND pq.Enabled = 1)
 		LEFT JOIN problemlib_university pu on lib.LID = pu.lid
  		LEFT JOIN universitytable u on pu.uid = u.UnID
 		WHERE lib.LID = #{id}
@@ -187,6 +194,9 @@
             <if test="updatedDate != null">
                 AND UpdateTime = #{updatedDate}
             </if>
+            <if test="kind != null">
+                AND kind = #{kind}
+            </if>
         </where>
     </select>
 
@@ -195,13 +205,14 @@
         SELECT
         lib.*
         ,course.CourseName
-        ,COUNT(DISTINCT p.PName) AS questionCount
+        ,IF(COUNT(p.PName) > COUNT(pq.id), COUNT(p.PName), COUNT(pq.id)) questionCount
         ,GROUP_CONCAT(DISTINCT u.UnName) AS specific_schools
         ,IFNULL(m1.NAME, t1.TName) AS CreatePerson
         ,IFNULL(m2.NAME, t2.TName) AS UpdatePerson
         FROM problemlibtable 	AS lib
         INNER JOIN coursetable 	AS course 	ON lib.CourseID = course.CourseID
         LEFT JOIN problemtable 	AS p 		ON (p.LID = lib.LID AND p.Enabled = 1)
+        LEFT JOIN practice_question AS pq ON (pq.question_lib_id = lib.LID AND pq.Enabled = 1)
         LEFT JOIN problemlib_university pu ON lib.LID = pu.lid
         LEFT JOIN universitytable u ON pu.uid = u.UnID
         <!--获取创建者名称的外连接-->
@@ -217,6 +228,9 @@
             </if>
             <if test="name != null and name != ''">
                 AND lib.LName 			LIKE CONCAT('%',#{name},'%')
+            </if>
+            <if test="kind != null">
+                AND lib.kind = #{kind}
             </if>
             <!-- 对超管以外其他角色(管理员,教师)进行展示题目的筛选和排序 -->
             <if test="user.roleId != null and user.roleId != -1">

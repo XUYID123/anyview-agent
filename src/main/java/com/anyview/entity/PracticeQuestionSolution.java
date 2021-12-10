@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /**
  * 练习题的解析Do
  * @author fzw
@@ -20,6 +22,9 @@ public class PracticeQuestionSolution implements AnyviewEntity {
     /** 解析内容 */
     private String solutionContent;
 
-    /** 所属练习题id */
-    private Long practiceQuestionId;
+    /** 选择题答案 */
+    private List<Boolean> optionSolution;
+
+    /** 选择题答案的json格式 */
+    private String optionSolutionJson;
 }

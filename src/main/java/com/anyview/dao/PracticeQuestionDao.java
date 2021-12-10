@@ -16,10 +16,10 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
 
     /**
      * 练习题库id来获取该练习题库下的练习题id
-     * @param practiceQuestionBankId :
+     * @param questionBankId :
      * @return :
      */
-    List<Long> findIdByPracticeQuestionId(Long practiceQuestionBankId);
+    List<Long> findIdByQuestionBankId(Long questionBankId);
 
     /**
      * 获取简单的练习题
@@ -29,11 +29,12 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
     List<PracticeQuestion> findSimplePracticeQuestionByPage(Map<String, Object> params);
 
     /**
-     * 根据章节id来获取所有该章节下的练习题的number
-     * @param chapterId :
+     * 根据章节和题库来获取所有该章节下的练习题的number
+     * @param chapter:
+     * @param questionBankId :
      * @return :
      */
-    List<String> findNumberByChapterId(Long chapterId);
+    List<String> findNumberByChapterAndQuestionBankId(String chapter, Long questionBankId);
 
     /**
      * 更新练习题number

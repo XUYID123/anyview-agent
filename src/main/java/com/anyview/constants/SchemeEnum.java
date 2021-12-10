@@ -69,27 +69,24 @@ public class SchemeEnum {
 	}
 
 
-	public enum contentType {
-
-	    /** 内容类型 */
-	    STRING("字符串类型", 0),
-        PICTURE("图片", 1),
-		SOUND("音频", 2),
-		VIDEO("视频", 3);
-
-	    private String text;
-	    private int value;
-	    private contentType(String text, int value){
-	        this.text = text;
-	        this.value = value;
-        }
-        public String getText() {
-	        return text;
+    public enum questionKind {
+        PROGRAM_QUESTION("编程题", 1),
+        PRACTICE_QUESTION("练习题", 2);
+        private int value;
+        private String text;
+        private questionKind(String text, int value){
+            this.text = text;
+            this.value = value;
         }
         public int getValue() {
-	        return value;
+            return value;
         }
+        public String getText() {
+            return text;
+        }
+
     }
+
 
 
 }

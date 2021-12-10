@@ -35,8 +35,8 @@
     </insert>
 
     <select id="getNameByPracticeQuestionId" resultType="java.lang.String">
-        SELECT school_name FROM system_school, practice_question_university
-        WHERE university_id = system_school.id
+        SELECT UnName FROM universitytable, practice_question_university
+        WHERE university_id = UnId
         AND practice_question_id = #{practiceQuestionId}
     </select>
 </mapper>

@@ -1,12 +1,10 @@
 package com.anyview.scheme.service;
 
-import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.scheme.model.InsertAndUpdatePracticeQuestionDto;
 import com.anyview.scheme.model.PracticeQuestionDto;
 import com.anyview.service.BaseService;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.node.LongNode;
 import com.github.pagehelper.PageInfo;
 
 import java.util.List;

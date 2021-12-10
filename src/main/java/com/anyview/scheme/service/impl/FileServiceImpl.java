@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
 
 /**
  * @author fzw
+ * 文件服务
  * @date 2021-11-12 15:14
  */
 
@@ -48,6 +49,8 @@ public class FileServiceImpl implements FileService {
         if (isPicture(filename)) {
             JSONObject object = new JSONObject();
             object.put("url","http://61.174.243.15:9000/scheme-service/practiceFile/read/" + filename);
+            object.put("alt", null);
+            object.put("href", null);
             List<JSONObject> list = new LinkedList<>();
             list.add(object);
             return ResultDto.buildSuccessData(list);

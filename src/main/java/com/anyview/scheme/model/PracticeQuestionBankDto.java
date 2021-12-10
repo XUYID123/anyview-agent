@@ -17,7 +17,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PracticeQuestionBankDto extends PracticeQuestionBank{
+public class PracticeQuestionBankDto extends PracticeQuestionBank {
 
     private Long id;
 

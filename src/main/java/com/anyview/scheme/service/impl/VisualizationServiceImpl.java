@@ -1,9 +1,7 @@
 package com.anyview.scheme.service.impl;
-import com.anyview.constants.DetectionEnum;
 import com.anyview.constants.VisualTypeEnum;
 import com.anyview.dao.VisualizationDao;
 import com.anyview.dto.ResultDto;
-
 import com.anyview.entity.Visualization;
 import com.anyview.scheme.config.ExcelListener;
 import com.anyview.scheme.service.ExcelService;

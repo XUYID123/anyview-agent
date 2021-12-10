@@ -161,6 +161,7 @@ public class  NewVisualController {
             Visualization visualization=visualService.changeFormat(visual);
             visualService.insert(visualization);
         }
+
         return  ResultDto.buildSuccessMessage("添加成功!");
     }
 

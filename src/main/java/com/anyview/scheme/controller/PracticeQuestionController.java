@@ -2,7 +2,6 @@ package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
-import com.anyview.entity.PracticeQuestion;
 import com.anyview.scheme.model.InsertAndUpdatePracticeQuestionDto;
 import com.anyview.scheme.model.ListPracticeQuestionDto;
 import com.anyview.scheme.model.PracticeQuestionDto;
@@ -12,7 +11,6 @@ import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.Arrays;
-import java.util.List;
 
 /**
  * 练习题管理

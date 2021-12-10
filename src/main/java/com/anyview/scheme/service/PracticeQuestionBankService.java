@@ -1,8 +1,6 @@
 package com.anyview.scheme.service;
 
-import com.anyview.dao.PracticeQuestionBankDao;
 import com.anyview.dto.ResultDto;
-import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionBank;
 import com.anyview.scheme.model.ListPracticeQuestionBankDto;
 import com.anyview.scheme.model.PracticeQuestionBankDto;

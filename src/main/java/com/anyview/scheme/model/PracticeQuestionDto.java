@@ -20,7 +20,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PracticeQuestionDto extends PracticeQuestion{
+public class PracticeQuestionDto extends PracticeQuestion {
 
     private Long id;
 

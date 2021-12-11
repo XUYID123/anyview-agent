@@ -87,5 +87,13 @@ public abstract class GdbApplicationHelper {
 				codeHandler.cleanFiles();
 			}
 		}
+
+		/**
+		 * 获取容器
+		 * @return 容器集合
+ 		 */
+		public static Map<String, CodeHandler> getCodeHandlerContainer(){
+			return TOKEN_TO_CODE_HANDLER;
+		}
 	}
 }

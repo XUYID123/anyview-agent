@@ -137,7 +137,6 @@ public class DebugServiceImpl implements DebugService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ResultDto<?> executeStartDebug(DebugFormat debugFormat, String token) {
-        debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
         // 获取作业答案中的观测点
         List<String> watchPointList = exerciseService.getExerciseWatchPoints(exercise);
@@ -157,7 +156,6 @@ public class DebugServiceImpl implements DebugService {
 
     @Override
     public ResultDto<?> executeNextStep(NextStepFormat nextStepFormat, String token) {
-        nextStepFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
         Data data = getHandlerOfToken(token).nextStep(cmd);
@@ -172,7 +170,6 @@ public class DebugServiceImpl implements DebugService {
 
     @Override
     public ResultDto<?> executeQuitDebug(QuitDebugFormat quitDebugFormat, String token) {
-        quitDebugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         Integer exerciseId = quitDebugFormat.getEID();
         boolean isTeacher = quitDebugFormat.getIsTeacher();
         CodeHandler codeHandler = getHandlerOfToken(token);

@@ -63,6 +63,7 @@ public class DebugController {
 
     @PostMapping("/start")
     public ResultDto<?> startDebugger(DebugFormat debugFormat, @RequestHeader("token")String token){
+        debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("用户({})",userInfoLogString);
@@ -71,6 +72,7 @@ public class DebugController {
 
     @PostMapping("/nextStep")
     public ResultDto<?> nextStep(NextStepFormat nextStepFormat, @RequestHeader("token")String token){
+        nextStepFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("用户({})",userInfoLogString);
@@ -79,6 +81,7 @@ public class DebugController {
 
     @PostMapping("/quitDebug")
     public ResultDto<?> quitDebug(QuitDebugFormat quitDebugFormat, @RequestHeader("token")String token){
+        quitDebugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("用户({})",userInfoLogString);
@@ -124,9 +127,9 @@ public class DebugController {
 
     @PostMapping("/setWatchPoint")
     public ResultDto<?> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat,@RequestHeader("token")String token){
+        breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         String id = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         log.info("http-gdb-[{}]：设置观察点",id);
-        breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeSetWatchPoint(breakPointOrWatchpointFormat, token);
     }
 

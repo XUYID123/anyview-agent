@@ -41,77 +41,84 @@ public class DebugController {
 
     @PutMapping("/initDebug")
     public ResultDto<?> initDebug(@RequestParam("languageId") Integer languageId, @RequestHeader("token")String token){
-        String studentIdInMd5Hex = DigestUtils.md5Hex(CurrentUserInfo.get().getId().toString());
-        log.info("初始化用户[{}]Debugger信息",studentIdInMd5Hex);
+        UserInfo currentUser = CurrentUserInfo.get();
+        log.info("用户({})","姓名:" + currentUser.getName() + ",ID:" + currentUser.getId());
         return debugService.executeInitDebugger(languageId, token);
     }
 
     @PostMapping("/release")
     public ResultDto<?> releaseCodeService(@RequestHeader("token")String token){
-        String studentIdInMd5Hex = DigestUtils.md5Hex(CurrentUserInfo.get().getId().toString());
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("用户({})",userInfoLogString);
         CodeHandler codeHandler = getHandlerOfToken(token);
         if (codeHandler != null) {
             codeHandler.cleanFiles();
-            log.info("http-gdb-[{}]：释放学生的codeHandler",studentIdInMd5Hex);
+            log.info("成功释放用户({})的codeHandler",userInfoLogString);
         } else {
-            log.info("http-gdb-[{}]：该学生的codeHandler数据已被清除",studentIdInMd5Hex);
+            log.info("无需释放用户({})的codeHandler,数据已经被清除",userInfoLogString);
         }
         return ResultDto.buildSuccessResult();
     }
 
     @PostMapping("/start")
     public ResultDto<?> startDebugger(DebugFormat debugFormat, @RequestHeader("token")String token){
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        log.info("http-gdb-[{}]：开始调试",sId);
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("用户({})",userInfoLogString);
         return debugService.executeStartDebug(debugFormat, token);
     }
 
     @PostMapping("/nextStep")
     public ResultDto<?> nextStep(NextStepFormat nextStepFormat, @RequestHeader("token")String token){
-        String currentUserId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        log.info("http-gdb-[{}]：下一行", currentUserId);
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("用户({})",userInfoLogString);
         return debugService.executeNextStep(nextStepFormat, token);
     }
 
     @PostMapping("/quitDebug")
     public ResultDto<?> quitDebug(QuitDebugFormat quitDebugFormat, @RequestHeader("token")String token){
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        log.info("http-gdb-[{}]：终止调试",sId);
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("用户({})",userInfoLogString);
         return debugService.executeQuitDebug(quitDebugFormat, token);
     }
 
     @PostMapping("/compile")
     public ResultDto<?> compile(CompileFormat compileFormat, @RequestHeader("token")String token) throws TransformerConfigurationException {
-        UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
-        String id = DigestUtils.md5Hex(currentUser.getId().toString());
-        log.info("http-gdb-[{}]：编译",id);
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("START,用户({})",userInfoLogString);
         ResultDto<?> resultDto = debugService.executeCompile(compileFormat, token);
-        log.info("http-gdb-[{}]：编译结束",id);
+        log.info("END,用户({})",userInfoLogString);
         return resultDto;
     }
 
     @PostMapping("/runGroup")
     public ResultDto<?> runGroup(RunFormat runFormat, @RequestHeader("token")String token){
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        runFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
-        log.info("http-gdb-[{}]：成组运行",sId);
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("START,用户({})",userInfoLogString);
         ResultDto<?> resultDto = debugService.executeRunGroup(runFormat, token);
-        log.info("http-gdb-[{}]：成组运行结束",sId);
+        log.info("END,用户({})",userInfoLogString);
         return resultDto;
     }
 
     @PostMapping("/changeBreakPoint")
     public ResultDto<?> changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, @RequestHeader("token")String token){
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
-        log.info("http-gdb-[{}]：增删断点",sId);
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("START,用户({})",userInfoLogString);
         return debugService.executeChangeBreakPoint(breakPointOrWatchpointFormat, token);
     }
 
     @PostMapping("/getFollowVariate")
     public ResultDto<?> getFollowVariate(String name,@RequestHeader("token")String token){
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        log.info("http-gdb-[{}]：继续展开变量信息",sId);
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("START,用户({})",userInfoLogString);
         return debugService.executeGetFollowVariate(name, token);
     }
 
@@ -125,20 +132,25 @@ public class DebugController {
 
     @PostMapping("/saveStudentCode")
     public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
-        log.info("http-gdb-[{}]：保存学生代码","eiD:"+eID);
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("START,用户({})",userInfoLogString);
         return debugService.executeSaveStudentCode(eID, studentCode);
     }
 
     @PostMapping("/getErrorOrder")
     public ResultDto<?> getErrorOrder(Integer eID) {
-        log.info("http-gdb-[{}]：获取练习错误","eiD:"+eID);
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("START,用户({})",userInfoLogString);;
         return debugService.executeGetErrorOrder(eID);
     }
 
     @PostMapping("/handleErrorOrder")
     public ResultDto<?> handleErrorOrder(String order, String action, Integer eID, @RequestHeader("token")String token) {
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        log.info("http-gdb-[{}]：启用或禁用错误数据组",sId);
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("START,用户({})",userInfoLogString);
         return debugService.executeHandleErrorOrder(order, action, eID, token);
     }
 
@@ -171,16 +183,18 @@ public class DebugController {
 
     @PostMapping("/exeInput")
     public ResultDto<?> exeInput(ExeInputFormat exeInputFormat, @RequestHeader("token")String token) {
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         exeInputFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
-        log.info("http-gdb-[{}]：程序输入",sId);
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("START,用户({})",userInfoLogString);
         return debugService.executeExeInput(exeInputFormat, token);
     }
 
     @PostMapping("/interruptInput")
     public ResultDto<?> interruptInput(@RequestHeader("token")String token) {
-        String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        log.info("http-gdb-[{}]：终止程序输入",sId);
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("START,用户({})",userInfoLogString);
         return debugService.executeInterruptInput(token);
     }
 

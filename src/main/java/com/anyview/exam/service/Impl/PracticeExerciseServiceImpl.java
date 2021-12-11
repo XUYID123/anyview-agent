@@ -128,16 +128,11 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             return null;
         }
         practiceContents.forEach(e -> {
-            log.info(e + "");
             PracticeQuestion practiceQuestion = practiceQuestionDao.find(e.getPracticeQuestionId());
             // 转换题干和选项 json为obj
             try {
                 if (practiceQuestion.getOptionsJson() != null) {
                     practiceQuestion.setOptions(objectMapper.readValue(practiceQuestion.getOptionsJson(), List.class));
-                    /// TODO: 将所有答案的正确与否都改为否
-//                    practiceQuestion.getOptions().forEach(o -> {
-//                        o.setCorrect(false);
-//                    });
                 }
             } catch (JsonProcessingException ex) {
                 log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionJson:{}", e.getId(), practiceQuestion.getOptionsJson());

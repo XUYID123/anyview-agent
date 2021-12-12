@@ -9,11 +9,14 @@ import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.exam.util.ExcelUtils;
 import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -332,7 +335,14 @@ public class ExamPlanController {
         });
         map.put("examPlan", examPlan);
         //计算平均值
-        questionList.forEach(e->e.countAvg(studentExerciseList.size()));
+        questionList.forEach(e -> {
+            e.countAvg(studentExerciseList.size());
+            // 保留两位小数
+            e.setCmpRightAvg(BigDecimal.valueOf(e.getCmpRightAvg()).setScale(2, RoundingMode.HALF_UP).floatValue());
+            e.setCmpErrorAvg(BigDecimal.valueOf(e.getCmpErrorAvg()).setScale(2, RoundingMode.HALF_UP).floatValue());
+            e.setRunRightAvg(BigDecimal.valueOf(e.getRunRightAvg()).setScale(2, RoundingMode.HALF_UP).floatValue());
+            e.setRunErrorAvg(BigDecimal.valueOf(e.getRunErrorAvg()).setScale(2, RoundingMode.HALF_UP).floatValue());
+        });
         map.put("questionList",questionList);
         map.put("completedStudentNum", completedStudentNum);
         map.put("studentExerciseList", studentExerciseList);

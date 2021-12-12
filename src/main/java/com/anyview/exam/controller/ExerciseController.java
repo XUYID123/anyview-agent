@@ -16,6 +16,8 @@ import org.springframework.web.servlet.resource.HttpResource;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -204,6 +206,11 @@ public class ExerciseController {
         if(totalStudent != 0) {
             for (WorktableQuestion worktableQuestion : questionList) {
                 worktableQuestion.countAvg(totalStudent);
+                // 保留两位小数
+                worktableQuestion.setCmpRightAvg(BigDecimal.valueOf(worktableQuestion.getCmpRightAvg()).setScale(2, RoundingMode.HALF_UP).floatValue());
+                worktableQuestion.setCmpErrorAvg(BigDecimal.valueOf(worktableQuestion.getCmpErrorAvg()).setScale(2, RoundingMode.HALF_UP).floatValue());
+                worktableQuestion.setRunRightAvg(BigDecimal.valueOf(worktableQuestion.getRunRightAvg()).setScale(2, RoundingMode.HALF_UP).floatValue());
+                worktableQuestion.setRunErrorAvg(BigDecimal.valueOf(worktableQuestion.getRunErrorAvg()).setScale(2, RoundingMode.HALF_UP).floatValue());
             }
         }
 

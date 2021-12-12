@@ -1,5 +1,6 @@
 package com.anyview.exam.service.Impl;
 
+import com.anyview.constants.ExamplanEnum;
 import com.anyview.dao.StudentDao;
 import com.anyview.dto.StudentExercise;
 import com.anyview.entity.ScoreTable;
@@ -50,23 +51,23 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
             if(scoreTable != null){
                 if (scoreTable.getIsCommitted() == 1) {
                     // 已提交
-                    e.setStudentExamStatus(3);
+                    e.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.submit.getValue());
                 } else {
                     if(e.getLoginStatus() == 0){
                         // 测验进行中离线（掉线）
-                        e.setStudentExamStatus(0);
+                        e.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.offLine.getValue());
                     } else {
                         // 进行中
-                        e.setStudentExamStatus(2);
+                        e.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.starting.getValue());
                     }
                 }
             } else {
                 if(e.getLoginStatus() == 0){
                     // 离线（缺考离线）
-                    e.setStudentExamStatus(0);
+                    e.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.offLine.getValue());
                 } else {
                     // 缺考
-                    e.setStudentExamStatus(1);
+                    e.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.starting.getValue());
                 }
             }
         });

@@ -16,7 +16,7 @@ spring:
 xxl:
   job:
     admin:
-      addresses: http://222.200.96.48:10003/xxl-job-admin
+      addresses: http://anyview.gdut.edu.cn:10003/xxl-job-admin
     accessToken: anyview*.*
     executor:
       appname: examTask-executor

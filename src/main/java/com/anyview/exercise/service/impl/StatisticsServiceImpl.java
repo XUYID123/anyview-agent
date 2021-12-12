@@ -456,6 +456,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
         HashSet<Long> teacherIdSet = new HashSet<>();
         HashSet<Long> courseIdSet = new HashSet<>();
         HashSet<Long> schemeIdSet = new HashSet<>();
+        HashSet<Long> classIdSet = new HashSet<>();
         String term = null;
         long quesPassCount = 0L, quesDoneCount = 0L, onlineTime = 0L;
         int studentCount = 0;
@@ -467,6 +468,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
             teacherIdSet.addAll(schoolStatistics.getTeacherIdSet());
             courseIdSet.addAll(schoolStatistics.getCourseIdSet());
             schemeIdSet.addAll(schoolStatistics.getSchemeIdSet());
+            classIdSet.addAll(schoolStatistics.getClassIdSet());
             quesDoneCount += schoolStatistics.getQuesDoneCount();
             quesPassCount += schoolStatistics.getQuesPassCount();
             studentCount += schoolStatistics.getStudentCount();
@@ -479,6 +481,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
         dto.setQuesDoneCount(quesDoneCount);
         dto.setCourseCount(courseIdSet.size());
         dto.setSchemeCount(schemeIdSet.size());
+        dto.setClassCount(classIdSet.size());
         long quesCount = 0L;
         for (Long schemeId : schemeIdSet) {
             quesCount += getScheme(schemeId).getQuestionCount();
@@ -496,6 +499,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
         HashSet<Long> teacherIdSet = new HashSet<>();
         HashSet<Long> courseIdSet = new HashSet<>();
         HashSet<Long> schemeIdSet = new HashSet<>();
+        HashSet<Long> classIdSet = new HashSet<>();
         String term = null;
         long quesPassCount = 0L, quesDoneCount = 0L, onlineTime = 0L;
         int studentCount = 0;
@@ -507,6 +511,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
             teacherIdSet.addAll(collegeStatistics.getTeacherIdSet());
             courseIdSet.addAll(collegeStatistics.getCourseIdSet());
             schemeIdSet.addAll(collegeStatistics.getSchemeIdSet());
+            classIdSet.addAll(collegeStatistics.getClassIdSet());
             quesDoneCount += collegeStatistics.getQuesDoneCount();
             quesPassCount += collegeStatistics.getQuesPassCount();
             studentCount += collegeStatistics.getStudentCount();
@@ -519,6 +524,7 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
         dto.setQuesDoneCount(quesDoneCount);
         dto.setCourseCount(courseIdSet.size());
         dto.setSchemeCount(schemeIdSet.size());
+        dto.setClassCount(classIdSet.size());
         long quesCount = 0L;
         for (Long schemeId : schemeIdSet) {
             quesCount += getScheme(schemeId).getQuestionCount();

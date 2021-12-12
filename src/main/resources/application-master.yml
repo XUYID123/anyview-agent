@@ -17,11 +17,10 @@ xxl:
   job:
     admin:
       addresses: http://anyview.gdut.edu.cn:10003/xxl-job-admin
-#    accessToken: anyview*.*
     executor:
       appname: examTask-executor
-      address: anyview.gdut.edu.cn:8080
+      address: anyview.gdut.edu.cn:8892
       ip: anyview.gdut.edu.cn
-      port: 8080
+      port: 8892
       logpath: /var/anyview/xxl-job/jobhandler/logs
       logretentiondays: 15

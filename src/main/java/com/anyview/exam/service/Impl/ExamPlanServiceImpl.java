@@ -240,6 +240,9 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         if(createExamUserId == null){
             createExamUserId = teacherService.findTeacherIdByvId(vId, classId);
         }
+        if(createExamUserId == null){
+            return ;
+        }
         // 向教师发送
         if(createExamUserId != -1L){
             examRedisMsg.setUserId(createExamUserId);

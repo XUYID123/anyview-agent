@@ -240,7 +240,7 @@ public class CodeController {
             // redis channel publish msg of question pass
             exercise.setExerciseStatus(2);
             ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
-                                    exercise.getCid(), exercise.getEid());
+                    exercise.getCid(), exercise.getEid());
             ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
                     EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
             redisTemplate.convertAndSend(ExamplanEnum.QUESTION_PASS_CHANNEL, examRedisMsg);

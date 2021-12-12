@@ -170,6 +170,9 @@
         <if test="commentStatus != null">
             commentStatus=#{commentStatus}
         </if>
+        <if test="exerciseStatus != null">
+            ExerciseStatus=#{exerciseStatus}
+        </if>
     </sql>
 
     <sql id="order_column">

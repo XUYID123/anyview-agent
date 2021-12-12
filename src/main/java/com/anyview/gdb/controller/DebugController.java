@@ -306,12 +306,15 @@ public class DebugController {
         dtoMap.put("passed", passed);
         if (passed) {
             // redis channel publish msg of question pass
+            if(exercise.getExerciseStatus() != 2){
+                // if passed not publish msg
+                ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
+                        exercise.getCid(), exercise.getEid());
+                ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
+                        EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
+                redisTemplate.convertAndSend(ExamplanEnum.QUESTION_PASS_CHANNEL, examRedisMsg);
+            }
             exercise.setExerciseStatus(2);
-            ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
-                    exercise.getCid(), exercise.getEid());
-            ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
-                    EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
-            redisTemplate.convertAndSend(ExamplanEnum.QUESTION_PASS_CHANNEL, examRedisMsg);
         }
         if(!passed&&exercise.getExerciseStatus()!=2) {
             exercise.setExerciseStatus(1);

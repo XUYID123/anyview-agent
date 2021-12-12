@@ -136,6 +136,7 @@ public class DebugServiceImpl implements DebugService {
 
             } else if (data.getError_num() > 0 && !endedExam) {
                 exercise.setRunErrCount(exercise.getRunErrCount() + 1);
+                exercise.setExerciseStatus(1);
             }
 
             if (!endedExam) {

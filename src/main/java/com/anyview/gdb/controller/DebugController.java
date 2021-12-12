@@ -1,10 +1,10 @@
 package com.anyview.gdb.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.constants.EnumConstants;
+import com.anyview.constants.ExamplanEnum;
 import com.anyview.constants.ResultCodeEnum;
-import com.anyview.dto.CurrentUserInfo;
-import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
+import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.gdb.GdbApplication;
 import com.anyview.gdb.dto.*;
@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.PostConstruct;
@@ -49,17 +50,20 @@ public class DebugController {
 
     @Autowired
     private DebugService debugService;
-/*
-    @Autowired
-    private VisualRelationshipService visualRelationshipService;
 
     @Autowired
-    private VisualTypeService visualTypeService;
+    private RedisTemplate<String,Object> redisTemplate;
+    /*
+        @Autowired
+        private VisualRelationshipService visualRelationshipService;
 
-    private List<VisualType> visualTypes;
+        @Autowired
+        private VisualTypeService visualTypeService;
 
-    private List<VisualRelationship> visualRelationships;
-*/
+        private List<VisualType> visualTypes;
+
+        private List<VisualRelationship> visualRelationships;
+    */
     @Autowired
     private VisualService visualService;
 
@@ -300,10 +304,21 @@ public class DebugController {
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, "runerrcount", "runrightcount");
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
         dtoMap.put("passed", passed);
-        if(passed)
+        if (passed) {
+            // redis channel publish msg of question pass
+            if(exercise.getExerciseStatus() != 2){
+                // if passed not publish msg
+                ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
+                        exercise.getCid(), exercise.getEid());
+                ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
+                        EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
+                redisTemplate.convertAndSend(ExamplanEnum.QUESTION_PASS_CHANNEL, examRedisMsg);
+            }
             exercise.setExerciseStatus(2);
-        if(!passed&&exercise.getExerciseStatus()!=2)
+        }
+        if(!passed&&exercise.getExerciseStatus()!=2) {
             exercise.setExerciseStatus(1);
+        }
         boolean endedExam = debugService.isEndedExam(exercise);
         debugService.saveRunResult(data, isTeacher, exercise, errorOrder, endedExam);
 

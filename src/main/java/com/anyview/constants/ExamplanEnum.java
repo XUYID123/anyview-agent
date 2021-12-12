@@ -111,8 +111,8 @@ public class ExamplanEnum {
 	public enum StudentExamStatusEnum {
 
 		/** 学生考试状态 */
-		absent("缺考", 0),
-		offLine("离线", 1),
+		offLine("离线", 0),
+		absent("缺考", 1),
 		starting("进行中", 2),
 		submit("已提交", 3);
 

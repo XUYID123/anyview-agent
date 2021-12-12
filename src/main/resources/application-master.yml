@@ -17,6 +17,7 @@ xxl:
   job:
     admin:
       addresses: http://anyview.gdut.edu.cn:10003/xxl-job-admin
+    accessToken: anyview*.*
     executor:
       appname: examTask-executor
       address: anyview.gdut.edu.cn:8892

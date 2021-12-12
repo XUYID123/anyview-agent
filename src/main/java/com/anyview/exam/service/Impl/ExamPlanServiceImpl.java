@@ -234,6 +234,9 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         ExamRedisMsg<T> examRedisMsg = new ExamRedisMsg<>();
         examRedisMsg.setContent(t);
         if(createExamUserId == null){
+            createExamUserId = teacherService.findTeacherIdByvId(vId, classId);
+        }
+        if(createExamUserId == null){
             return ;
         }
         // 向教师发送

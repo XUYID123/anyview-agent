@@ -7,10 +7,10 @@ import com.anyview.exam.controller.WebsocketController;
 import com.anyview.exam.service.ExamPlanService;
 import com.anyview.exam.service.RedisService;
 import com.anyview.exam.service.StudentService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
@@ -38,18 +38,18 @@ public class ExamTask {
     @Autowired
     RedisService redisService;
 
-///    @Value("${xxl.job.executor.port}")
-//    private Integer port;
+    @Value("${xxl.job.executor.port}")
+    private Integer port;
     /**
      * 刷新频率
      */
     @Value("${scheduled.frequency}")
     int frequency;
 
-    @Scheduled(cron = "${scheduled.cron}")
-//    @XxlJob("examJobHandler")
+    //@Scheduled(cron = "${scheduled.cron}")
+    @XxlJob("examJobHandler")
     public void task() {
-//        log.info("{}执行器执行",port);
+        log.info("{}执行器执行",port);
         List<ExamPlan> examPlanList1 = examPlanService.taskFind();
         long systemTime = System.currentTimeMillis();
         boolean sendFlag = false;

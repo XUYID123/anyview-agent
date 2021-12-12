@@ -16,12 +16,12 @@ spring:
 xxl:
   job:
     admin:
-      addresses: http://anyview.gdut.edu.cn:10003/xxl-job-admin
+      addresses: http://anyview.gdut.edu.cn:8892/xxl-job-admin
     accessToken: anyview*.*
     executor:
       appname: examTask-executor
-      address: anyview.gdut.edu.cn:10004
+      address: anyview.gdut.edu.cn:10003
       ip: anyview.gdut.edu.cn
-      port: 10004
+      port: 10003
       logpath: /var/anyview/xxl-job/jobhandler/logs
       logretentiondays: 15

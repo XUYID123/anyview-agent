@@ -202,6 +202,8 @@ public class DebugController {
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         compileFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        // base64解码
+        compileFormat.setStuCode(new String(Base64.getDecoder().decode(compileFormat.getStuCode())));
         log.info("http-gdb-[{}]：编译",sId);
         CodeService codeService = getCodeServiceFromCache(sId);
         Integer eID = compileFormat.getEID();
@@ -396,6 +398,8 @@ public class DebugController {
 
     @PostMapping("/saveStudentCode")
     public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
+        // base64解码
+        studentCode = (new String(Base64.getDecoder().decode(studentCode)));
         log.info("http-gdb-[{}]：保存学生代码","eid:"+eID);
         Exercise exercise = exerciseService.getExercise(eID);
 

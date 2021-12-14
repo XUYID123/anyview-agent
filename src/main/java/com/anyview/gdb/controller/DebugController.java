@@ -24,8 +24,6 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.PostConstruct;
 import javax.xml.transform.TransformerConfigurationException;
 import java.io.File;
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -55,17 +53,17 @@ public class DebugController {
 
     @Autowired
     private RedisTemplate<String,Object> redisTemplate;
-/*
-    @Autowired
-    private VisualRelationshipService visualRelationshipService;
+    /*
+        @Autowired
+        private VisualRelationshipService visualRelationshipService;
 
-    @Autowired
-    private VisualTypeService visualTypeService;
+        @Autowired
+        private VisualTypeService visualTypeService;
 
-    private List<VisualType> visualTypes;
+        private List<VisualType> visualTypes;
 
-    private List<VisualRelationship> visualRelationships;
-*/
+        private List<VisualRelationship> visualRelationships;
+    */
     @Autowired
     private VisualService visualService;
 
@@ -201,12 +199,9 @@ public class DebugController {
     }
 
     @PostMapping("/compile")
-    public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException, UnsupportedEncodingException {
+    public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
         String sId = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
         compileFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
-        // base64解码
-        // 转码
-        compileFormat.setStuCode(URLDecoder.decode(new String(Base64.getDecoder().decode(compileFormat.getStuCode())),"UTF-8"));
         log.info("http-gdb-[{}]：编译",sId);
         CodeService codeService = getCodeServiceFromCache(sId);
         Integer eID = compileFormat.getEID();
@@ -400,9 +395,7 @@ public class DebugController {
     }
 
     @PostMapping("/saveStudentCode")
-    public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException, UnsupportedEncodingException {
-        // base64解码
-        studentCode = URLDecoder.decode(new String(Base64.getDecoder().decode(studentCode)),"UTF-8");
+    public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException {
         log.info("http-gdb-[{}]：保存学生代码","eid:"+eID);
         Exercise exercise = exerciseService.getExercise(eID);
 

@@ -187,9 +187,10 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
                 questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,Collections.singletonList(questionBank.getSchoolId()));
             }
-
+            //获取并判断是否是编程题
+            QuestionBank checkBank = questionBankDao.find(questionBank.getId());
             //若传入zip不为null则要解析文件获取题目内容
-            if(zip != null && questionBank.getKind().equals(SchemeEnum.questionKind.PROGRAM_QUESTION)) {
+            if(zip != null && checkBank.getKind().equals(SchemeEnum.questionKind.PROGRAM_QUESTION.getValue())) {
                 //获取题目列表
                 List<Question> questions = QuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
                 //检测题目重名问题

@@ -83,7 +83,10 @@
             UpdatePersonRoleId = #{roleIdOfUpdatedBy},
         </if>
         <if test="updatedDate != null">
-            UpdateTime = #{updatedDate}
+            UpdateTime = #{updatedDate},
+        </if>
+        <if test="kind != null">
+            kind = #{kind}
         </if>
         <if test="kind != null">
             kind = #{kind}

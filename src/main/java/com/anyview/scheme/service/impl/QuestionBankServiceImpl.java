@@ -174,6 +174,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             //设置题库中的一些基本信息
             questionBank.setUpdatedUserData(userInfo);
             //更新题库
+            questionBank.setKind(null);
             questionBankDao.update(questionBank);
             //先删除该所有原先有的关联信息 再根据公开程度判断修改中间表信息
             questionBankAndSchoolDao.deleteRelBetweenBankAndSchools(questionBankId);

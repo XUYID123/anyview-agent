@@ -12,6 +12,7 @@ import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.service.RedisService;
 import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.exam.util.RedisUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -42,6 +43,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     @Autowired
     private RedisService redisService;
+
+    @Autowired
+    private RedisUtil redisUtil;
 
     @Override
     @PostConstruct
@@ -287,27 +291,40 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Practice oldPractice = getOnePractice(practice.getId());
         Date currentTime = new Date();
+        int time = 0;
         if(oldPractice == null){
             return ResultDto.buildSimpleErrorMessage("练习不存在!");
         }
-        if(oldPractice.getStatus() != 0){
-            return ResultDto.buildSimpleErrorMessage("练习未开始或已结束!");
+        if(oldPractice.getStatus() == 1){
+            return ResultDto.buildSimpleErrorMessage("练习未开始!");
         }
-        // 更改练习截至时间，计算练习持续时长
-        Duration oldBetween = Duration.between(oldPractice.getBeginTime().toInstant(), oldPractice.getFinishTime().toInstant());
-        oldPractice.setFinishTime(practice.getFinishTime());
-        Duration between = Duration.between(oldPractice.getBeginTime().toInstant(), practice.getFinishTime().toInstant());
+        if(practice.getFinishTime().before(currentTime)){
+            return ResultDto.buildSimpleErrorMessage("练习截止时间不得晚于当前时间!");
+        }
         Duration nowBetween = Duration.between(currentTime.toInstant(), practice.getFinishTime().toInstant());
-
-        oldPractice.setDuration((int) between.toMinutes());
         oldPractice.setUpdatedDate(currentTime);
         oldPractice.setIdOfUpdatedBy(user.getId());
         oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
+        if(oldPractice.getStatus() == 0){
+            // 更改练习截至时间，计算练习持续时长
+            Duration oldBetween = Duration.between(oldPractice.getBeginTime().toInstant(), oldPractice.getFinishTime().toInstant());
+            Duration between = Duration.between(oldPractice.getBeginTime().toInstant(), practice.getFinishTime().toInstant());
+            time = ((int)between.toMinutes() - (int)oldBetween.toMinutes());
+            oldPractice.setDuration(oldPractice.getDuration() + time);
+            redisService.expire(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(), nowBetween.toMillis() / 1000);
+        }else if(oldPractice.getStatus() == 2){
+            // 重新修改为进行中
+            oldPractice.setStatus(0);
+            time = ((int)nowBetween.toMinutes());
+            oldPractice.setDuration(oldPractice.getDuration() + time);
 
-        int time = ((int)between.toMinutes() - (int)oldBetween.toMinutes());
-        redisService.expire(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(), nowBetween.toMillis() / 1000);
+            redisUtil.set(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(), RedisConstants.LOCK_KEY_VALUE, nowBetween.toMillis() / 1000);
+        }
+        if(time < 0){
+            time = 0;
+        }
+        oldPractice.setFinishTime(practice.getFinishTime());
         log.info("练习:'{}'被手动延时'{}'分钟, 操作人:{}'", practice.getId(), time, user.getId());
-
         return update(oldPractice) > 0 ? ResultDto.buildSuccessMessage("练习延长'" + time +"'分钟!")
                 : ResultDto.buildSimpleErrorMessage("延长练习失败, 请联系相关管理员!");
     }

@@ -4,6 +4,7 @@ import com.anyview.dao.PracticeContentDao;
 import com.anyview.dao.PracticeExerciseDao;
 import com.anyview.dao.PracticeQuestionDao;
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.PracticeQuestionListDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.exam.service.PracticeExerciseService;
@@ -119,15 +120,17 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
      * @return 某个练习下的所有练习题
      */
     @Override
-    public List<PracticeQuestion> getById(Long practiceId){
+    public List<PracticeQuestionListDto> getById(Long practiceId){
 
+        List<PracticeQuestionListDto> practiceQuestionList = new ArrayList<>();
         List<PracticeContent> practiceContents = practiceContentDao.selectByPracticeId(practiceId);
         ObjectMapper objectMapper = new ObjectMapper();
-        List<PracticeQuestion> practiceQuestions = new ArrayList<>();
         if(practiceContents == null){
             return null;
         }
         practiceContents.forEach(e -> {
+            PracticeQuestionListDto practiceQuestionListDto = new PracticeQuestionListDto();
+            practiceQuestionListDto.setPracticeContent(e);
             PracticeQuestion practiceQuestion = practiceQuestionDao.find(e.getPracticeQuestionId());
             // 转换题干和选项 json为obj
             try {
@@ -137,9 +140,10 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             } catch (JsonProcessingException ex) {
                 log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionJson:{}", e.getId(), practiceQuestion.getOptionsJson());
             }
-            practiceQuestions.add(practiceQuestion);
+            practiceQuestionListDto.setPracticeQuestion(practiceQuestion);
+            practiceQuestionList.add(practiceQuestionListDto);
         });
-        return practiceQuestions;
+        return practiceQuestionList;
     }
 
 }

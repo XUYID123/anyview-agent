@@ -1,5 +1,6 @@
 package com.anyview.exam.service;
 
+import com.anyview.dto.PracticeQuestionListDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Practice;
 import com.anyview.entity.PracticeQuestion;
@@ -33,6 +34,6 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
      * @param practiceId 练习id
      * @return 某一练习下的所有题目
      */
-    List<PracticeQuestion> getById(Long practiceId);
+    List<PracticeQuestionListDto> getById(Long practiceId);
 
 }

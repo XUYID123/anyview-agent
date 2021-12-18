@@ -78,7 +78,7 @@ public class PracticeExerciseController {
     }
 
     @GetMapping("/get/question/{practiceId}")
-    public ResultDto<List<PracticeQuestion>> getPracticeQuestionList(@PathVariable("practiceId") Long practiceId){
+    public ResultDto<List<PracticeQuestionListDto>> getPracticeQuestionList(@PathVariable("practiceId") Long practiceId){
         return ResultDto.buildSuccessData(practiceExerciseService.getById(practiceId));
     }
 

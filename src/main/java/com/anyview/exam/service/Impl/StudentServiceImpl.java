@@ -67,7 +67,7 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
                     e.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.offLine.getValue());
                 } else {
                     // 缺考
-                    e.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.starting.getValue());
+                    e.setStudentExamStatus(ExamplanEnum.StudentExamStatusEnum.absent.getValue());
                 }
             }
         });

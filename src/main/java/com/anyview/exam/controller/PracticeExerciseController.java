@@ -29,13 +29,13 @@ public class PracticeExerciseController {
     /**
      * 学生查询自己的练习（可根据课程筛选）
      * @param pageable 分页包装数据
-     * @param courseArrangeId 课程编排id
+     * @param courseId 课程id
      * @param sortPropertyName 排序字段
      * @param sortRule 排序规则
      * @return 学生自己的练习
      */
     @GetMapping("/list")
-    public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(required = false) Integer courseArrangeId,
+    public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(value = "courseId", required = false) Integer courseId,
                                                      @RequestParam(value = "term", required = false) String term,
                                                      String sortPropertyName, String sortRule){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
@@ -43,7 +43,7 @@ public class PracticeExerciseController {
 
         map.put("sortPropertyName", sortPropertyName);
         map.put("sortRule", sortRule);
-        map.put("courseArrangeId", courseArrangeId);
+        map.put("courseId", courseId);
         map.put("studentId", user.getId());
         if(term == null){
             map.put("term", AnyviewSystemUtil.getThisTerm());

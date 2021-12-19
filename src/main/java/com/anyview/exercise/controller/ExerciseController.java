@@ -2,6 +2,7 @@ package com.anyview.exercise.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.dto.ResultDto;
+import com.anyview.exercise.bo.CommentBo;
 import com.anyview.exercise.service.ExerciseService;
 import com.anyview.dto.AnyviewRole;
 import com.anyview.dto.CurrentUserInfo;
@@ -28,6 +29,28 @@ public class ExerciseController {
 
     @Autowired
     private ExerciseService exerciseService;
+
+    /**
+     * 教师添加批注
+     *
+     * @param commentBo eId-答案id、comment-教师批注
+     * @return 没有数据返回
+     */
+    @PostMapping("/saveComment")
+    public ResultDto<?> saveComment(@RequestBody CommentBo commentBo) {
+        return exerciseService.saveComment(commentBo);
+    }
+
+    /**
+     * 修改某条答案的教师批注状态为已读
+     *
+     * @param eId 作业答案id
+     * @return 返回修改结果
+     */
+    @RequestMapping("/updateCommentStatus")
+    public ResultDto<?> updateCommentStatus(@RequestParam("eId") Long eId) {
+        return exerciseService.updateCommentStatus(eId);
+    }
 
     /**
      * 获取单道题答案

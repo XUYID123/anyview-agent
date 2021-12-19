@@ -60,7 +60,10 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
 			for (CourseArrange courseArrange : courseArranges) {
 				Long schemeId = scheme.getId();
 				if (courseArrange.isThisTerm() && courseArrange.getSchemeId().equals(schemeId)) {
-					scheme.setPassNum(exerciseDao.countPassExerciseNum(schemeId,studentId,scheme.getClassId()));
+					//通过的题目数量
+					scheme.setPassNum(exerciseDao.countPassExerciseNum(schemeId, studentId, scheme.getClassId()));
+					//该作业表是否有新评语,即评语数量
+					scheme.setNewCommentNum(exerciseDao.countNewCommentByVs(schemeId, studentId));
 					return true;
 				}
 			}

@@ -1,14 +1,23 @@
 package com.anyview.scheme.controller;
 
+import com.anyview.dao.ExerciseDao;
 import com.anyview.dto.CatalogInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.entity.Exercise;
 import com.anyview.scheme.service.CatalogService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import com.anyview.utils.XmlUtil;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.*;
+import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @author dada
@@ -17,33 +26,38 @@ import java.util.*;
 @RestController
 @RequestMapping("/catalog")
 public class CatalogController {
-
-    @Autowired
+    @Resource
     private CatalogService catalogService;
 
+    @Resource
+    private ExerciseDao exerciseDao;
+
     @GetMapping("/list")
-    public ResultDto getCatalogInfo(@RequestParam("schemeId") Long schemeId,
-                                    @RequestParam("classId") Long classId){
+    public ResultDto<?> getCatalogInfo(@RequestParam("schemeId") Long schemeId,
+                                    @RequestParam("classId") Long classId) {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
 
         // 判断用户权限
         if (!userInfo.isStudent()) {
             throw new RuntimeException(userInfo + "不是学生");
         }
-        List<CatalogInfo> catalogInfoList = catalogService.getCatalogBySchemeIdAndStudentIdAndClassId(schemeId,userInfo.getId(),classId);
+        List<CatalogInfo> catalogInfoList = catalogService.getCatalogBySchemeIdAndStudentIdAndClassId(schemeId, userInfo.getId(), classId);
 
         //减少信息量
-        List<Map<String,Object>> smallerCatalogInfoList = new LinkedList<>();
+        List<Map<String, Object>> smallerCatalogInfoList = new LinkedList<>();
         for (CatalogInfo catalogInfo : catalogInfoList) {
-            Map<String,Object> smallerCatalogInfo = new HashMap<>(7);
+            Map<String, Object> smallerCatalogInfo = new HashMap<>(7);
+            Exercise exercise = exerciseDao.getExerciseByEid(Integer.valueOf(catalogInfo.getEid().toString()));
 
-            smallerCatalogInfo.put("eid",catalogInfo.getEid());
-            smallerCatalogInfo.put("chapName",catalogInfo.getChapName());
-            smallerCatalogInfo.put("pass",catalogInfo.getFirstPastTime() != null);
-            smallerCatalogInfo.put("difficulty",catalogInfo.getDifficulty());
-            smallerCatalogInfo.put("pmemo",catalogInfo.getPMemo());
-            smallerCatalogInfo.put("pname",catalogInfo.getPName());
-            smallerCatalogInfo.put("accumTime",catalogInfo.getAccumTime());
+            smallerCatalogInfo.put("eid", catalogInfo.getEid());
+            smallerCatalogInfo.put("chapName", catalogInfo.getChapName());
+            smallerCatalogInfo.put("pass", catalogInfo.getFirstPastTime() != null);
+            smallerCatalogInfo.put("difficulty", catalogInfo.getDifficulty());
+            smallerCatalogInfo.put("pmemo", catalogInfo.getPMemo());
+            smallerCatalogInfo.put("pname", catalogInfo.getPName());
+            smallerCatalogInfo.put("accumTime", catalogInfo.getAccumTime());
+            smallerCatalogInfo.put("commentStatus", exercise.getCommentStatus());
+            smallerCatalogInfo.put("comment", XmlUtil.getContent(exercise.getComment(), "ecomment"));
 
             smallerCatalogInfoList.add(smallerCatalogInfo);
         }

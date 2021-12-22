@@ -117,7 +117,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
             if (exercise.getContent() == null) {
                 //从题目模板中获取
-                String studentAnswer = question.getStuAnswer().replaceAll("[\\w\\W]*####AV_DisplayArea_BEGIN:\\d*-*\n?", "");
+                String studentAnswer = question.getStuAnswer().replaceAll("[\\w\\W]*####AV_DisplayArea_BEGIN:?\\d*-*\n?", "");
                 studentAnswer = studentAnswer.replaceAll("\n?####AV_DisplayArea_END[\\w\\W]*", "");
                 //保存到数据库
                 jsonObject.put("stuCode", studentAnswer);

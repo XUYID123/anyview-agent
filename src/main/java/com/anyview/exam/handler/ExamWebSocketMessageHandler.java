@@ -132,19 +132,6 @@ public class ExamWebSocketMessageHandler {
         log.info("总共花了{}毫秒初始化一个学生的信息",System.currentTimeMillis()-startTime);
     }
 
-    /** TODO: 可废弃 */
-    @ExamType(type = 213)
-    public void changeExercise(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
-        ExamReInfo examReInfo = JSONObject.parseObject(examSocketMsg.getContent().toString(), ExamReInfo.class);
-        Exercise exercise = exerciseService.find(examReInfo.getNextExerciseId());
-        // 更改状态为进行中
-        exercise.setExerciseStatus(ExamplanEnum.StudentExamExerciseStatusEnum.starting.getValue());
-        exerciseService.update(exercise);
-        websocketServer.sendObjectMessgae(ExamSocketMsg.
-                getInstance(ExamplanEnum.ExamSocketMsgType.changeExerciseRes.getType(),
-                        "请求切换题目成功", examSocketMsg.getTimestamp()));
-    }
-
     @ExamType(type = 208)
     public void submitExam(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
         ExamReInfo examReInfo = JSONObject.parseObject(examSocketMsg.getContent().toString(), ExamReInfo.class);

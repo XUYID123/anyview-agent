@@ -1,7 +1,9 @@
 package com.anyview.scheme.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.anyview.entity.Scheme;
 import com.anyview.service.BaseService;
+import org.dom4j.DocumentException;
 
 import java.util.HashMap;
 import java.util.List;
@@ -37,4 +39,13 @@ public interface SchemeService extends BaseService<Long, Scheme> {
 	List<Scheme> findByCourseArrangeId(Long courseArrangeId);
 
 	List<Scheme> findByParams(Map<String,Object> params);
+
+
+    /**
+     * 获取学生答案
+     * @param exerciseId 答案id
+     * @return 学生答案的json
+     * @throws DocumentException :
+     */
+	JSONObject getExercise(Long exerciseId) throws DocumentException;
 }

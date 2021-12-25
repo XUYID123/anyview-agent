@@ -369,29 +369,33 @@ public class ExamWebSocketMessageHandler {
                 redisUtil.hdel(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId());
             }
         }
-        // 再次计时
+        // 再次计时 如果是已通过则不再计时
         if(examSocketMsg.getContent() != null){
             // 改为使用后端获取时间戳
-            redisUtil.hset(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId(), System.currentTimeMillis() + ";" + examSocketMsg.getContent());
+            // DONE: 已通过题目不再计时 & 题目通过时停止计时
             Integer content = (Integer) examSocketMsg.getContent();
             Long exerciseId = content.longValue();
             Exercise exercise = exerciseService.find(exerciseId);
-            // 将题目未开始变成进行中
-            if(exercise.getExerciseStatus() == 0){
-                exercise.setExerciseStatus(1);
-                exerciseService.update(exercise);
-                // 测验题目状态-未开始>>进行中
-                // 先判断是否是测验中
-                Long isExamPlanOrTeacherId = teacherService.findTeacherIdByvId(exercise.getVid(), exercise.getCid());
-                if(isExamPlanOrTeacherId != null){
-                    StudentExamStatus studentExamStatus = new StudentExamStatus(websocketServer.getUserId(),
-                            websocketServer.getRoleId(),
-                            ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType(),
-                            exerciseId,
-                            ExamplanEnum.StudentExamExerciseStatusEnum.starting.getValue());
-                    examPlanService.sendStudentExamStatus(exercise.getVid(), exercise.getCid(), studentExamStatus, isExamPlanOrTeacherId);
-                }
+            // 已通过题目不再计时
+            if(!ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())) {
+                redisUtil.hset(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId(), System.currentTimeMillis() + ";" + examSocketMsg.getContent());
+                // 将题目未开始变成进行中
+                if(exercise.getExerciseStatus() == 0){
+                    exercise.setExerciseStatus(ExamplanEnum.StudentExamExerciseStatusEnum.starting.getValue());
+                    exerciseService.update(exercise);
+                    // 测验题目状态-未开始>>进行中
+                    // 先判断是否是测验中
+                    Long isExamPlanOrTeacherId = teacherService.findTeacherIdByvId(exercise.getVid(), exercise.getCid());
+                    if(isExamPlanOrTeacherId != null){
+                        StudentExamStatus studentExamStatus = new StudentExamStatus(websocketServer.getUserId(),
+                                websocketServer.getRoleId(),
+                                ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType(),
+                                exerciseId,
+                                ExamplanEnum.StudentExamExerciseStatusEnum.starting.getValue());
+                        examPlanService.sendStudentExamStatus(exercise.getVid(), exercise.getCid(), studentExamStatus, isExamPlanOrTeacherId);
+                    }
 
+                }
             }
         }
         // 删除锁避免冗余

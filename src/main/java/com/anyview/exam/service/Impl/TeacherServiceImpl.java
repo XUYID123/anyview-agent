@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @author CZM
@@ -46,8 +47,8 @@ public class TeacherServiceImpl extends BaseServiceImpl<Long, Teacher> implement
     @Override
     public Long findTeacherIdByvId(Long vId, Long classId) {
         ExamPlan examPlan = examPlanService.findByClassIdAndVID(vId, classId);
-        // 不是进行中了
-        if(examPlan == null || examPlan.getExamStatus() != 0 || examPlan.getExamStatus() != 1){
+        // 不是进行中/准备中
+        if(examPlan == null || examPlan.getExamStatus() == 2 || examPlan.getExamStatus() == 3){
             return null;
         }
         // 如果是校级管理员发布的, 设置为-1

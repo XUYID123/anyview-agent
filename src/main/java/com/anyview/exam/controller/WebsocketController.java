@@ -75,4 +75,28 @@ public class WebsocketController {
         redisPublisher.publish(ExamplanEnum.EXAM_CHANNEL,JSON.toJSONString(examRedisMsg, SerializerFeature.WriteMapNullValue));
     }
 
+
+    public <T> void sendStudentExamStatus(Long vId, Long classId, T t, Long createExamUserId){
+        ExamRedisMsg<T> examRedisMsg = new ExamRedisMsg<>();
+        examRedisMsg.setContent(t);
+        if(createExamUserId == null){
+            createExamUserId = teacherService.findTeacherIdByvId(vId, classId);
+        }
+        // 向教师发送
+        if(createExamUserId != -1L){
+            examRedisMsg.setUserId(createExamUserId);
+            examRedisMsg.setRoleId(EnumConstants.authorityEnum.teacher.getValue());
+            sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+        }
+        Set<Long> adminIds = new HashSet<>(managerService.findByClassId(classId));
+        // 向管理员发送消息
+        if(adminIds.size() != 0){
+            adminIds.forEach(e -> {
+                examRedisMsg.setUserId(e);
+                examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());
+                sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+            });
+        }
+    }
+
 }

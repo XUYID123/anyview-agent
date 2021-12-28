@@ -168,7 +168,7 @@
             ManualAttitudeScore = #{manualAttitudeScore},
         </if>
         <if test="commentStatus != null">
-            commentStatus=#{commentStatus}
+            commentStatus=#{commentStatus},
         </if>
         <if test="exerciseStatus != null">
             ExerciseStatus=#{exerciseStatus}

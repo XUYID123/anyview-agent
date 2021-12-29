@@ -912,7 +912,7 @@ public class Gdb {
      */
     private void dealOutput() {
         String outputText;
-        if(this.status.contains("Repeat"))
+        if(this.status.contains("Repeat")&&data.getOutput().contains("RIGHT"))
             outputText= String.valueOf(this.outputText);
         else
             outputText = data.getOutput();

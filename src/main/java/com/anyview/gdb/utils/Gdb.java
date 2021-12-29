@@ -911,7 +911,11 @@ public class Gdb {
      * 处理获取的运行结果，删去不必要的信息
      */
     private void dealOutput() {
-        String outputText = data.getOutput();
+        String outputText;
+        if(this.status.contains("Repeat"))
+            outputText= String.valueOf(this.outputText);
+        else
+            outputText = data.getOutput();
         String[] regex = new String[]{"", "", "", "", "Continuing."};
         int i, start, end;
 

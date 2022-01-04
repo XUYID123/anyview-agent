@@ -72,4 +72,13 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         }
     }
 
+    @Override
+    public Exercise findForChangeTime(Long eid) {
+        return exerciseDao.findForChangeTime(eid);
+    }
+    @Override
+    public void updateExerciseTime(Exercise exercise) {
+        exerciseDao.updateExerciseTime(exercise);
+    }
+
 }

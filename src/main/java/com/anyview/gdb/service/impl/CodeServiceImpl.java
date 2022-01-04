@@ -61,7 +61,7 @@ public class CodeServiceImpl implements CodeService {
     private Thread runThread;
     private Thread debugThread;
     private Thread inputThread;
-    private int sleepTime = 1000 * 10000;
+    private int sleepTime = 1000 * 10;
     private String studentCode;
     private Integer eid;
     private String  questionName;

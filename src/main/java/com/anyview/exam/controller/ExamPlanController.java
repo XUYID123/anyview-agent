@@ -399,17 +399,6 @@ public class ExamPlanController {
         return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.getOneSchemeRes.getType(),scheme,timestamp));
     }
 
-    @PostMapping("/changeExercise")
-    public ResultDto<?> changeExercise(String examReInfoJsonStr,String timestamp){
-        ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
-        Exercise exercise = exerciseService.find(examReInfo.getNextExerciseId());
-        //更改状态为进行中
-        exercise.setExerciseStatus(1);
-        exerciseService.update(exercise);
-
-        return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.changeExerciseRes.getType(),"请求切换题目成功",timestamp));
-    }
-
     @PostMapping("/submitExam")
     public ResultDto<?> submitExam(String examReInfoJsonStr,String timestamp){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();

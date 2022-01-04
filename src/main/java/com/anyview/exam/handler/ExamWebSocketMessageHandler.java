@@ -14,6 +14,7 @@ import com.anyview.exam.websocket.WebsocketServer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
  * @description
  * @date 2021/10/29 19:17
  */
+@Transactional
 @Component
 @Slf4j
 public class ExamWebSocketMessageHandler {
@@ -130,19 +132,6 @@ public class ExamWebSocketMessageHandler {
         websocketServer.sendObjectMessgae(ExamSocketMsg.
                 getInstance(ExamplanEnum.ExamSocketMsgType.getOneSchemeRes.getType(),scheme, examSocketMsg.getTimestamp()));
         log.info("总共花了{}毫秒初始化一个学生的信息",System.currentTimeMillis()-startTime);
-    }
-
-    /** TODO: 可废弃 */
-    @ExamType(type = 213)
-    public void changeExercise(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
-        ExamReInfo examReInfo = JSONObject.parseObject(examSocketMsg.getContent().toString(), ExamReInfo.class);
-        Exercise exercise = exerciseService.find(examReInfo.getNextExerciseId());
-        // 更改状态为进行中
-        exercise.setExerciseStatus(ExamplanEnum.StudentExamExerciseStatusEnum.starting.getValue());
-        exerciseService.update(exercise);
-        websocketServer.sendObjectMessgae(ExamSocketMsg.
-                getInstance(ExamplanEnum.ExamSocketMsgType.changeExerciseRes.getType(),
-                        "请求切换题目成功", examSocketMsg.getTimestamp()));
     }
 
     @ExamType(type = 208)

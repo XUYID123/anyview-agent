@@ -652,4 +652,20 @@
           AND SID = #{sId}
     </select>
 
+    <!-- Exercise findForChangeTime(@Param("eid") Long eid); -->
+    <select id="findForChangeTime" resultMap="exerciseResultMap">
+        SELECT EID, accumTime
+        FROM exercisetable
+        WHERE Enabled = 1
+          AND EID = #{eid}
+    </select>
+
+    <!-- void updateExerciseTime(Exercise exercise); -->
+    <update id="updateExerciseTime">
+        update exercisetable
+        set AccumTime = #{accumTime}
+        WHERE EID = #{eid}
+    </update>
+
+
 </mapper>

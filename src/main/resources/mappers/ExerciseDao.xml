@@ -651,4 +651,18 @@
           AND SID = #{sId}
     </select>
 
+
+    <select id="findForChangeTime" resultMap="exerciseResultMap">
+        SELECT EID, accumTime
+        FROM exercisetable
+        WHERE Enabled = 1
+        AND EID = #{eid}
+    </select>
+
+    <update id="updateExerciseTime">
+        update exercisetable
+        set AccumTime = #{accumTime}
+        WHERE EID = #{eid}
+    </update>
+
 </mapper> 

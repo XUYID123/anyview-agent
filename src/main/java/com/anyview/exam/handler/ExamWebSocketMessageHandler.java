@@ -356,7 +356,7 @@ public class ExamWebSocketMessageHandler {
                 String startTimeString = split[0];
                 // 学生答案id
                 String exerciseId = split[1];
-                Exercise exercise = exerciseService.find(Integer.valueOf(exerciseId).longValue());
+                Exercise exercise = exerciseService.findForChangeTime(Integer.valueOf(exerciseId).longValue());
                 if(exercise != null){
                     // 计时结束时间戳
                     Long currentTime = System.currentTimeMillis();
@@ -365,7 +365,7 @@ public class ExamWebSocketMessageHandler {
                     // 用时
                     Long accuTime = (currentTime - startTime) / 1000;
                     exercise.setAccumTime(exercise.getAccumTime() + accuTime);
-                    exerciseService.update(exercise);
+                    exerciseService.updateExerciseTime(exercise);
                     log.info("用户:'{}'结束本次做题:'{}', 本次做题用时:'{}'秒", websocketServer.getUserId(), exerciseId, accuTime);
                 }
                 redisUtil.hdel(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId());

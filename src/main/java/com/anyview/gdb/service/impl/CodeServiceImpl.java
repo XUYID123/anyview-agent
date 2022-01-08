@@ -343,7 +343,7 @@ public class CodeServiceImpl implements CodeService {
                            mail.sendSimpleMail(String.valueOf(eid),questionName+"测试数据组数为:"+this.gdb.getCheckNumber()+"错误数据下标为"+textDataNumber,studentCode,username);
                        }
                        if(data.get().getError_num()==0&&this.gdb.getCheckNumber()<textDataNumber&&data.get().getException().contains("please check your code"))
-                           data.get().setException(data.get().getException()+"虽然您的程序已经通过所有测试数据，但仍然存在运行时异常，往往与堆中内存的分配和访问有关\n");
+                           data.get().setException(data.get().getException()+"即使您的程序已经通过部分甚至所有测试数据，但仍然存在运行时异常，往往与堆中内存的分配和访问有关\n");
                        if(data.get().getException().contains("please check your code"))
                            data.get().setException(data.get().getException().replace("please check your code",""));
                     if (timer.isAlive()) timer.interrupt();

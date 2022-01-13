@@ -241,7 +241,7 @@
     <insert id="insert" parameterType="com.anyview.entity.Exercise">
         INSERT
         IGNORE INTO exercisetable
-		(SID	,CID	,VID	,PID	,EContent	,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus)
+		(SID	,CID	,VID	,PID	,EContent	,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus, CreateTime)
 		VALUES
 		(
         #{sid} ,
@@ -252,17 +252,18 @@
         1,
         0,
         0,
-        0
+        0,
+        #{createTime}
         )
     </insert>
 
     <!-- 一行exercise表示一个学生在某个班级做某道作业表的某道题目的做题数据 -->
     <insert id="insertAll" parameterType="java.util.ArrayList">
         INSERT IGNORE INTO exercisetable
-        (SID ,CID ,VID ,PID ,EContent ,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus)
+        (SID ,CID ,VID ,PID ,EContent ,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus, CreateTime)
         VALUES
         <foreach collection="list" index="index" separator="," item="exercise" close=";">
-            (#{exercise.sid} ,#{exercise.cid} ,#{exercise.vid} ,#{exercise.pid} ,#{exercise.content} ,1,0,0,0)
+            (#{exercise.sid} ,#{exercise.cid} ,#{exercise.vid} ,#{exercise.pid} ,#{exercise.content} ,1,0,0,0, #{createTime})
         </foreach>
     </insert>
 

@@ -1,9 +1,9 @@
 package com.anyview.user.controller;
 
 import com.anyview.constants.CommonOperation;
+import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
-import com.anyview.dto.User;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.AnyviewEntity;
 import com.anyview.entity.ClassEntity;
@@ -11,7 +11,6 @@ import com.anyview.entity.Student;
 import com.anyview.user.provider.PropertyProvider;
 import com.anyview.user.service.ClassService;
 import com.anyview.user.service.StudentService;
-import com.anyview.user.utils.ApplicationHelper;
 import com.anyview.user.utils.ExcelUtil;
 import com.anyview.user.utils.FileUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,10 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -91,11 +87,15 @@ public class StudentController {
 			params.put("schoolId", currentUserInfo.getSchoolId());
 		} else if (currentUserInfo.isTeacher()) {
 			// 如果是教师 , 查看教的所有班级(如果showThisTerm为true, 筛选出当前学期的班级)
-			params.put("classIds", classService.findByTeacherId(currentUserInfo.getId(), showThisTerm)
-											   .stream()
-											   .map(ClassEntity::getId)
-											   .collect(Collectors.toList())
-			);
+			List<Long> classEntities = classService.findByTeacherId(currentUserInfo.getId(), showThisTerm)
+					.stream()
+					.map(ClassEntity::getId)
+					.collect(Collectors.toList());
+			// 沒有教学班级 返回空
+			if(classEntities.isEmpty()){
+				return ResultDto.buildSuccessData(new AnyviewPageInfo<>(new LinkedList<>()));
+			}
+			params.put("classIds", classEntities);
 		}
 
 		return ResultDto.buildSuccessData(studentService.findByPage(pageNumber, pageSize, params));

@@ -263,7 +263,7 @@
         (SID ,CID ,VID ,PID ,EContent ,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus, CreateTime)
         VALUES
         <foreach collection="list" index="index" separator="," item="exercise" close=";">
-            (#{exercise.sid} ,#{exercise.cid} ,#{exercise.vid} ,#{exercise.pid} ,#{exercise.content} ,1,0,0,0, #{createTime})
+            (#{exercise.sid} ,#{exercise.cid} ,#{exercise.vid} ,#{exercise.pid} ,#{exercise.content} ,1,0,0,0, #{exercise.createTime})
         </foreach>
     </insert>
 

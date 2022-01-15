@@ -14,6 +14,7 @@ import com.anyview.exam.websocket.WebsocketServer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
  * @description
  * @date 2021/10/29 19:17
  */
+@Transactional
 @Component
 @Slf4j
 public class ExamWebSocketMessageHandler {
@@ -341,7 +343,7 @@ public class ExamWebSocketMessageHandler {
                 String startTimeString = split[0];
                 // 学生答案id
                 String exerciseId = split[1];
-                Exercise exercise = exerciseService.find(Integer.valueOf(exerciseId).longValue());
+                Exercise exercise = exerciseService.findForChangeTime(Integer.valueOf(exerciseId).longValue());
                 if(exercise != null){
                     // 计时结束时间戳
                     Long currentTime = System.currentTimeMillis();
@@ -350,7 +352,7 @@ public class ExamWebSocketMessageHandler {
                     // 用时
                     Long accuTime = (currentTime - startTime) / 1000;
                     exercise.setAccumTime(exercise.getAccumTime() + accuTime);
-                    exerciseService.update(exercise);
+                    exerciseService.updateExerciseTime(exercise);
                     log.info("用户:'{}'结束本次做题:'{}', 本次做题用时:'{}'秒", websocketServer.getUserId(), exerciseId, accuTime);
                 }
                 redisUtil.hdel(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId());
@@ -362,12 +364,14 @@ public class ExamWebSocketMessageHandler {
             // DONE: 已通过题目不再计时 & 题目通过时停止计时
             Integer content = (Integer) examSocketMsg.getContent();
             Long exerciseId = content.longValue();
+            log.info("用户:'{}',做题:'{}',开始计时:'{}'", websocketServer.getUserId(), exerciseId, System.currentTimeMillis());
             Exercise exercise = exerciseService.find(exerciseId);
             // 已通过题目不再计时
             if(!ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())) {
                 redisUtil.hset(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId(), System.currentTimeMillis() + ";" + examSocketMsg.getContent());
                 // 将题目未开始变成进行中
                 if(exercise.getExerciseStatus() == 0){
+                    log.info("用户:'{}',开始做题:'{}',做题状态改变0 to 1", websocketServer.getUserId(), exerciseId);
                     exercise.setExerciseStatus(ExamplanEnum.StudentExamExerciseStatusEnum.starting.getValue());
                     exerciseService.update(exercise);
                     // 测验题目状态-未开始>>进行中

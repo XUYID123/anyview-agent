@@ -181,6 +181,7 @@ public class ExamPlanController {
                         return ResultDto.buildSimpleErrorMessage("有的班级在该测验所设定的时间已经存在测验，请重新设定测验准备时间时间");
                     }
                     examPlan.setStartTime(new Date(startTimeStamp));
+                    examPlan.setPreparedStartTime(new Date());
                     examPlan.setDoneTime(0);
                     result = examPlanService.update(examPlan);
                     examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.prepareExam.getType(), content);

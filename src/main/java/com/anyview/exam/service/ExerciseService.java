@@ -12,4 +12,8 @@ import java.util.Map;
 public interface ExerciseService extends BaseService<Long, Exercise> {
 
     Map<String, String> getAnswerByExerciseId(Long exerciseId);
+
+    Exercise findForChangeTime(Long eid);
+
+    void updateExerciseTime(Exercise exercise);
 }

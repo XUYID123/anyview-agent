@@ -23,6 +23,8 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
 
     /**
      * 批量插入学生答案数据
+     * @param practiceQuestionExercises 学生答案数据集合
+     * @return 修改条数
      */
     Long insertExercise(@Param("practiceQuestionExercises") List<PracticeQuestionExercise> practiceQuestionExercises);
 
@@ -30,6 +32,15 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      * 删除某个练习的指定学生的所有答案
      * 用于再次提交时，直接覆盖原有答案
      * @param practiceId 练习Id
+     * @param studentId 学生id
+     * @return 修改条数
      */
     Long deleteAllExercise(@Param("practiceId") Long practiceId, @Param("studentId") Long studentId);
+
+    /**
+     * 更新批改结果
+     * @param practiceQuestionExercise 学生某题的答案
+     * @return 修改条数
+     */
+    boolean updateEvaluateResult(PracticeQuestionExercise practiceQuestionExercise);
 }

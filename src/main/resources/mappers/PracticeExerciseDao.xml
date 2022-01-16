@@ -113,6 +113,16 @@
         </foreach>
     </insert>
 
+    <!-- boolean updateEvaluateResult(PracticeQuestionExercise practiceQuestionExercise); -->
+    <update id="updateEvaluateResult">
+        UPDATE `practice_question_exercise` pqe
+        SET pqe.`score` = #{score}
+        <if test="teacherComment != null">
+            , pqe.`teacher_comment` = #{teacherComment}
+        </if>
+        WHERE pqe.`Enabled` = 1
+    </update>
+
     <!-- Long deleteAllExercise(Integer practiceId, Integer studentId); -->
     <delete id="deleteAllExercise">
         UPDATE `practice_question_exercise` pqe

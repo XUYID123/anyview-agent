@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * @Author CZM
- * @create 2020/11/21
+ * @author CZM
+ * @date 2020/11/21
  */
 @RestController
 @RequestMapping("/score")
@@ -31,7 +31,7 @@ public class ScoreController {
      * @param score 综合分
      */
     @PutMapping("/operate")
-    public ResultDto<?> updateScore(@RequestParam Long studentId, @RequestParam Long vId, @RequestParam Long classId, @RequestParam Float score) {
+    public ResultDto<?> updateScore(@RequestParam(value = "studentId") Long studentId, @RequestParam(value = "vId") Long vId, @RequestParam(value = "classId") Long classId, @RequestParam(value = "score") Float score) {
         ScoreTable scoreTable = new ScoreTable();
         scoreTable.setSid(studentId);
         scoreTable.setVid(vId);
@@ -39,12 +39,12 @@ public class ScoreController {
         scoreTable.setScore(score);
         List<ScoreTable> entity = scoreTableService.findListByEntity(scoreTable);
         if (entity == null || 0 == entity.size()) {
-            // TODO: 解决缺考者无scoreTable的问题
-            return ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
-        } else {
-            scoreTable.setId(entity.get(0).getId());
-            scoreTableService.update(scoreTable);
+            // DONE: 解决缺考者无scoreTable的问题
+            scoreTableService.createScoreTable(studentId, vId, classId);
+            entity = scoreTableService.findListByEntity(scoreTable);
         }
+        scoreTable.setId(entity.get(0).getId());
+        scoreTableService.updateScore(scoreTable);
         return  ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS);
     }
 

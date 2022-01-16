@@ -7,6 +7,7 @@ import com.anyview.entity.ScoreTable;
 import com.anyview.exam.service.ExerciseService;
 import com.anyview.exam.service.SchemeContentService;
 import com.anyview.exam.service.ScoreTableService;
+import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -50,8 +51,7 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
         Map<Long, Float> scoreMap = schemeContentService.getContentBySchemeId(entity.getVid())
                 .stream().collect(Collectors.toMap(SchemeContentTable::getPid, SchemeContentTable::getScore));
         entity.setUpdater("student_" + entity.getSid());
-        Date time = new Date();
-        entity.setUpdateTime(time);
+        entity.setUpdateTime(new Date());
         Map<String, Object> params = new HashMap<>(4);
         params.put("vid", entity.getVid());
         params.put("sid", entity.getSid());
@@ -63,7 +63,7 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
         float totalScore = 0f;
         for (Exercise exercise : exerciseList) {
             totalTime += exercise.getAccumTime() == null ? 0 : exercise.getAccumTime();
-            //已通过就得分
+            // 已通过就得分
             totalScore += scoreMap.get(exercise.getPid());
         }
         entity.setTotalTime(totalTime);
@@ -96,5 +96,17 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             insert(newScoreTable);
         }
 
+    }
+
+    @Override
+    public void updateScore(ScoreTable scoreTable) {
+        scoreTable.setUpdateTime(new Date());
+        Long id = ExamApplicationHelper.getCurrentUserInfo().getId();
+        if(ExamApplicationHelper.getCurrentUserInfo().isTeacher()){
+            scoreTable.setUpdater("teacher_" + id);
+        } else {
+            scoreTable.setUpdater("admin_" + id);
+        }
+        super.update(scoreTable);
     }
 }

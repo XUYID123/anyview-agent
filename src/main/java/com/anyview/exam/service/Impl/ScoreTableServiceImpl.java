@@ -1,12 +1,8 @@
 package com.anyview.exam.service.Impl;
 
 import com.anyview.dao.ScoreTableDao;
-import com.anyview.entity.Exercise;
-import com.anyview.entity.SchemeContentTable;
-import com.anyview.entity.ScoreTable;
-import com.anyview.exam.service.ExerciseService;
-import com.anyview.exam.service.SchemeContentService;
-import com.anyview.exam.service.ScoreTableService;
+import com.anyview.entity.*;
+import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +30,12 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
 
     @Autowired
     private SchemeContentService schemeContentService;
+
+    @Autowired
+    private ClassService classService;
+
+    @Autowired
+    private StudentService studentService;
 
     @Override
     @PostConstruct
@@ -108,5 +110,23 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             scoreTable.setUpdater("admin_" + id);
         }
         super.update(scoreTable);
+    }
+
+    @Override
+    public void afterExamAddScoreTable(ExamPlan examPlan) {
+        ScoreTable scoreTable = new ScoreTable();
+        List<ClassEntity> classes = classService.findByExamPlanId(examPlan.getEpId());
+        classes.forEach(aClass -> {
+            List<Student> students = studentService.findByClassId(aClass.getId());
+            students.forEach(s -> {
+                scoreTable.setSid(s.getId());
+                scoreTable.setVid(examPlan.getVId());
+                scoreTable.setCid(aClass.getId());
+                List<ScoreTable> entity = this.findListByEntity(scoreTable);
+                if (entity == null || 0 == entity.size()) {
+                    this.createScoreTable(s.getId(), examPlan.getVId(), aClass.getId());
+                }
+            });
+        });
     }
 }

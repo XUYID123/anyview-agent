@@ -9,7 +9,6 @@ import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
-import com.anyview.exam.util.ExcelUtils;
 import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -101,8 +100,8 @@ public class ExamPlanController {
      */
     @GetMapping("/list")
     public ResultDto<AnyviewPageInfo<ExamPlan>> list(AnyviewPageable pageable, @RequestParam(required = false) String epName,
-                                              @RequestHeader("token") String token,
-                                              String sortPropertyName, String sortRule) {
+                                                     @RequestHeader("token") String token,
+                                                     String sortPropertyName, String sortRule) {
         Map<String, Object> map = new HashMap<>();
         map.put("sortPropertyName", sortPropertyName);
         map.put("sortRule", sortRule);
@@ -216,6 +215,8 @@ public class ExamPlanController {
                     examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.end.getValue());
                     result = examPlanService.update(examPlan);
                     examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.endExam.getType(), content);
+                    // DONE: 解决缺考者无scoreTable的问题
+                    scoreTableService.afterExamAddScoreTable(examPlan);
                     break;
                 default:
                     //……

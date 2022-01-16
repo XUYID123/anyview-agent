@@ -73,7 +73,7 @@ public class QuestionBankController {
      */
 	@PostMapping(CommonOperation.OPERATE)
 	public ResultDto insertQuestionBank(
-										@RequestParam("zip") MultipartFile zip,
+										MultipartFile zip,
 										QuestionBank questionBank,
 										Long[] schoolIds) {
 

@@ -453,4 +453,9 @@ public class ExamPlanController {
         return ResultDto.buildSuccessData(catalogInfos.stream().noneMatch(catalogInfo -> catalogInfo.getExerciseStatus() != 2));
     }
 
+    @GetMapping("/getTime")
+    public ResultDto<?> getBackendTime(){
+        return ResultDto.buildSuccessData(new Date());
+    }
+
 }

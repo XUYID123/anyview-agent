@@ -167,4 +167,17 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      * @return
      */
     List<Exercise> simpleFindList(@Param("teacherId") Long teacherId, @Param("term") String term, @Param("courseId") Long courseId, @Param("schemeId") Long schemeId, @Param("problemId") Long problemId, @Param("classId") Long classId, @Param("studentId") Long studentId);
+
+    /**
+     * 根据EID查找部分数据，用于更新做题时长
+     * @param eid eid
+     * @return the exercise
+     */
+    Exercise findForChangeTime(@Param("eid") Long eid);
+
+    /**
+     * 更新做题时长
+     * @param exercise updated exercise
+     */
+    void updateExerciseTime(Exercise exercise);
 }

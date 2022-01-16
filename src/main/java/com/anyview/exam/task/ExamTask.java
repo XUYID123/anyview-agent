@@ -4,16 +4,13 @@ import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamSocketMsg;
 import com.anyview.entity.ExamPlan;
 import com.anyview.exam.controller.WebsocketController;
-import com.anyview.exam.service.ExamPlanService;
-import com.anyview.exam.service.RedisService;
-import com.anyview.exam.service.StudentService;
+import com.anyview.exam.service.*;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -31,6 +28,9 @@ public class ExamTask {
 
     @Autowired
     StudentService studentService;
+
+    @Autowired
+    ScoreTableService scoreTableService;
 
     @Autowired
     WebsocketController websocketController;
@@ -75,7 +75,10 @@ public class ExamTask {
                 examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.end.getValue());
                 sendFlag = true;
                 examPlanService.update(examPlan);
+                ExamPlan updateScoreExamPlan = examPlanService.find(examPlan.getEpId());
                 examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.endExam.getType());
+                // DONE: 解决缺考者无scoreTable的问题
+                scoreTableService.afterExamAddScoreTable(updateScoreExamPlan);
             } else if (examPlan.isNeedUpdateDoneTime()) {
                 examPlan.setDoneTime(examPlan.getDoneTime() + frequency);
                 examPlanService.update(examPlan);

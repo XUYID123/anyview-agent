@@ -2,11 +2,12 @@ package com.anyview.exam.task;
 
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamSocketMsg;
+import com.anyview.entity.ClassEntity;
 import com.anyview.entity.ExamPlan;
+import com.anyview.entity.ScoreTable;
+import com.anyview.entity.Student;
 import com.anyview.exam.controller.WebsocketController;
-import com.anyview.exam.service.ExamPlanService;
-import com.anyview.exam.service.RedisService;
-import com.anyview.exam.service.StudentService;
+import com.anyview.exam.service.*;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,12 @@ public class ExamTask {
 
     @Autowired
     StudentService studentService;
+
+    @Autowired
+    ClassService classService;
+
+    @Autowired
+    ScoreTableService scoreTableService;
 
     @Autowired
     WebsocketController websocketController;
@@ -76,6 +83,21 @@ public class ExamTask {
                 sendFlag = true;
                 examPlanService.update(examPlan);
                 examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.endExam.getType());
+                // DONE: 解决缺考者无scoreTable的问题
+                ScoreTable scoreTable = new ScoreTable();
+                List<ClassEntity> classes = classService.findByExamPlanId(examPlan.getEpId());
+                classes.forEach(aClass -> {
+                    List<Student> students = studentService.findByClassId(aClass.getId());
+                    students.forEach(s -> {
+                        scoreTable.setSid(s.getId());
+                        scoreTable.setVid(examPlan.getVId());
+                        scoreTable.setCid(aClass.getId());
+                        List<ScoreTable> entity = scoreTableService.findListByEntity(scoreTable);
+                        if (entity == null || 0 == entity.size()) {
+                            scoreTableService.createScoreTable(s.getId(), examPlan.getVId(), aClass.getId());
+                        }
+                    });
+                });
             } else if (examPlan.isNeedUpdateDoneTime()) {
                 examPlan.setDoneTime(examPlan.getDoneTime() + frequency);
                 examPlanService.update(examPlan);

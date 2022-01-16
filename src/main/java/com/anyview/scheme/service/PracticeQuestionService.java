@@ -1,5 +1,6 @@
 package com.anyview.scheme.service;
 
+import com.anyview.dto.ResultDto;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.scheme.model.InsertAndUpdatePracticeQuestionDto;
 import com.anyview.scheme.model.PracticeQuestionDto;
@@ -25,7 +26,7 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * @throws JsonProcessingException :
      * @return :
      */
-    String updateOrInsert(PracticeQuestionDto practiceQuestion) throws JsonProcessingException;
+    ResultDto updateOrInsert(PracticeQuestionDto practiceQuestion) throws JsonProcessingException;
 
     /**
      * 删除多个练习题

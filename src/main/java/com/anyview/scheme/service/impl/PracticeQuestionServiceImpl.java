@@ -5,6 +5,7 @@ import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.PracticeQuestionDto;
@@ -56,8 +57,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
 
 
     @Override
-    public String updateOrInsert(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
-        String message;
+    public ResultDto<Long> updateOrInsert(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+        ResultDto<Long> resultDto;
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         //进行转换
         practiceQuestionConversion(practiceQuestionDto);
@@ -69,7 +70,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
             //删除公开学校关系
             practiceQuestionAndSchoolDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
-            message = "更新成功";
+            resultDto = ResultDto.buildSuccessMessage("更新成功");
         } else {
             practiceQuestionDto.setCreatedUserData(userInfo);
             practiceQuestionDto.setUpdatedUserData(userInfo);
@@ -77,7 +78,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             setNumber(practiceQuestionDto);
             //添加
             practiceQuestionDao.insert(practiceQuestionDto);
-            message = "添加成功";
+            resultDto = ResultDto.buildSuccessMessage("添加成功");
+            resultDto.setData(practiceQuestionDto.getId());
         }
         //添加答案
         boolean flag = practiceQuestionDto.getSolutionContent() != null && !"".equals(practiceQuestionDto.getSolutionContent())
@@ -110,7 +112,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             QuestionBank questionBank = questionBankDao.find(practiceQuestionDto.getQuestionBankId());
             practiceQuestionAndSchoolDao.insert(practiceQuestionDto.getId(), questionBank.getSchoolId());
         }
-        return message;
+        return resultDto;
     }
 
 

@@ -40,8 +40,7 @@ public class PracticeQuestionController {
      */
     @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
     public ResultDto updateOrInsertPracticeQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
-        String message = practiceQuestionService.updateOrInsert(practiceQuestionDto);
-        return ResultDto.buildSuccessData(message);
+        return practiceQuestionService.updateOrInsert(practiceQuestionDto);
     }
 
     /**

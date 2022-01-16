@@ -333,7 +333,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     public void changeStatusToFinish(Long practiceId) {
         Practice practice = find(practiceId);
         if(practice != null && practice.getStatus() != 1){
-            // changePracticeStatus
+            // change practice status
             practice.setStatus(2);
             update(practice);
             log.info("练习:'{}'已结束, 最后操作人:'{}'", practice.getId(), practice.getIdOfUpdatedBy());

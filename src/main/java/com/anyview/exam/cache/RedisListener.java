@@ -35,6 +35,10 @@ public class RedisListener{
     @Autowired
     private ExamWebSocketMessageHandler webSocketMessageHandler;
 
+    /**
+     * 监听exam channel传来的信息
+     * @param message message
+     */
     @SneakyThrows
     public void examRedisMsg(String message) {
         log.info("channel：{}，发来消息", ExamplanEnum.EXAM_CHANNEL);
@@ -44,6 +48,10 @@ public class RedisListener{
         WebsocketServer.sendObjectMessgae(examRedisMsg.getContent(), examRedisMsg.getRoleId(), examRedisMsg.getUserId());
     }
 
+    /**
+     * 监听题目通过传来的消息
+     * @param message message
+     */
     @SneakyThrows
     public void questionPassMsg(String message) {
         log.info("channel：{}，发来消息", ExamplanEnum.QUESTION_PASS_CHANNEL);

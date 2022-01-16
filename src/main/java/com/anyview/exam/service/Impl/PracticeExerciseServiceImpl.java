@@ -1,12 +1,13 @@
 package com.anyview.exam.service.Impl;
 
-import com.anyview.dao.PracticeContentDao;
-import com.anyview.dao.PracticeExerciseDao;
-import com.anyview.dao.PracticeQuestionDao;
+import com.anyview.constants.SchemeEnum;
+import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.ClassSelectDto;
 import com.anyview.dto.PracticeQuestionListDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
+import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -42,6 +43,15 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
     @Autowired
     private PracticeContentDao practiceContentDao;
+
+    @Autowired
+    private ClassService classService;
+
+    @Autowired
+    private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
+
+    @Autowired
+    private StudentDao studentDao;
 
     @Override
     @PostConstruct
@@ -144,6 +154,90 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             practiceQuestionList.add(practiceQuestionListDto);
         });
         return practiceQuestionList;
+    }
+
+    /**
+     * 自动批改练习（选择题）
+     * @param practiceId 练习id
+     */
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public boolean autoEvaluatePractice(Long practiceId) {
+        // TODO: 使用线程池优化？？
+        ObjectMapper objectMapper = new ObjectMapper();
+        // 存储正确答案
+        Map<Long, List<Boolean>> solutionsMap = new HashMap<>();
+        // 获取练习
+        Practice practice = find(practiceId);
+        if(practice == null || practice.getStatus() != 2){
+            return false;
+        }
+        // 获取练习的问题
+        List<PracticeQuestionListDto> questionList = getById(practiceId);
+        // 获取正确答案
+        questionList.forEach(e -> {
+            PracticeQuestion practiceQuestion = e.getPracticeQuestion();
+            // 过滤掉选择题以外的题目
+            if(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue() != practiceQuestion.getType()){
+                Map<String, Object> params = Collections.singletonMap("practiceQuestionId", practiceQuestion.getId());
+                List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
+                if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
+                    PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
+                    if (practiceQuestionSolution.getOptionSolutionJson() != null) {
+                        try {
+                            solutionsMap.put(practiceQuestion.getId(),objectMapper.readValue(practiceQuestionSolution.getOptionSolutionJson(), List.class));
+                        } catch (JsonProcessingException ex) {
+                            log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionSolutionJson:{}"
+                                    , practiceQuestion.getId()
+                                    , practiceQuestionSolution.getOptionSolutionJson());
+                        }
+                    }
+                }
+            }
+        });
+        // 是选择题的练习题id
+        Set<Long> keySet = solutionsMap.keySet();
+        // 获取参与练习的班级id集合
+        List<ClassSelectDto> classes = classService.getByPracticeId(practice.getId());
+        for (ClassSelectDto aClass : classes) {
+            // 获取所有学生id
+            List<Long> studentIds = studentDao.selectAllStudentIdByClassId(aClass.getClassId());
+            studentIds.forEach(id -> {
+                List<PracticeQuestionExercise> exercises = getList(practiceId, id);
+                exercises.forEach(exercise -> {
+                    // 遍历检查答案的循环变量
+                    int i = 0;
+                    // 如果是选择题, 遍历查看是否正确并给分
+                    if(exercise != null && keySet.contains(exercise.getPracticeContent().getPracticeQuestionId())){
+                        // 学生答案的json形式
+                        String exerciseContent = exercise.getExerciseContent();
+                        List<Boolean> studentSolutions = null;
+                        try {
+                            // 将json string转为object
+                            studentSolutions = objectMapper.readValue(exerciseContent, List.class);
+                        } catch (JsonProcessingException ex) {
+                            log.warn(">> json格式转换obj失败！ > exerciseId:{} > optionSolutionJson:{}"
+                                    , exercise.getId()
+                                    , exerciseContent);
+                        }
+                        List<Boolean> solutions = solutionsMap.get(exercise.getPracticeContent().getPracticeQuestionId());
+                        if(studentSolutions != null){
+                            for (i = 0; i < solutions.size(); i++) {
+                                if(!solutions.get(i).equals(studentSolutions.get(i))){
+                                    break;
+                                }
+                            }
+                        }
+                        // 全对给满分, 少选漏选错选通通0分
+                        if(i == solutions.size()){
+                            exercise.setScore(exercise.getPracticeContent().getPoint());
+                            practiceExerciseDao.updateEvaluateResult(exercise);
+                        }
+                    }
+                });
+            });
+        }
+        return true;
     }
 
 }

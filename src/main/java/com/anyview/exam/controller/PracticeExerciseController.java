@@ -1,9 +1,7 @@
 package com.anyview.exam.controller;
 
-import com.anyview.constants.OperateMessage;
 import com.anyview.dto.*;
 import com.anyview.entity.Practice;
-import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.util.ExamApplicationHelper;
@@ -81,6 +79,5 @@ public class PracticeExerciseController {
     public ResultDto<List<PracticeQuestionListDto>> getPracticeQuestionList(@PathVariable("practiceId") Long practiceId){
         return ResultDto.buildSuccessData(practiceExerciseService.getById(practiceId));
     }
-
 
 }

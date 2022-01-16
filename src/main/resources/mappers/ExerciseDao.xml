@@ -240,29 +240,30 @@
     <!-- 一行exercise表示一个学生在某个班级做某道作业表的某道题目的做题数据 -->
     <insert id="insert" parameterType="com.anyview.entity.Exercise">
         INSERT
-        IGNORE INTO exercisetable
-		(SID	,CID	,VID	,PID	,EContent	,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus)
-		VALUES
-		(
-        #{sid} ,
-        #{cid} ,
-        #{vid} ,
-        #{pid} ,
-        #{content} ,
-        1,
-        0,
-        0,
-        0
-        )
+            IGNORE INTO exercisetable
+        (SID	,CID	,VID	,PID	,EContent	,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus, CreateTime)
+        VALUES
+            (
+                #{sid} ,
+                #{cid} ,
+                #{vid} ,
+                #{pid} ,
+                #{content} ,
+                1,
+                0,
+                0,
+                0,
+                #{createTime}
+            )
     </insert>
 
     <!-- 一行exercise表示一个学生在某个班级做某道作业表的某道题目的做题数据 -->
     <insert id="insertAll" parameterType="java.util.ArrayList">
         INSERT IGNORE INTO exercisetable
-        (SID ,CID ,VID ,PID ,EContent ,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus)
+        (SID ,CID ,VID ,PID ,EContent ,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus, CreateTime)
         VALUES
         <foreach collection="list" index="index" separator="," item="exercise" close=";">
-            (#{exercise.sid} ,#{exercise.cid} ,#{exercise.vid} ,#{exercise.pid} ,#{exercise.content} ,1,0,0,0)
+            (#{exercise.sid} ,#{exercise.cid} ,#{exercise.vid} ,#{exercise.pid} ,#{exercise.content} ,1,0,0,0, #{exercise.createTime})
         </foreach>
     </insert>
 
@@ -422,7 +423,6 @@
             exceptionCount=#{exceptionCount},
             exerciseStatus=#{exerciseStatus}
         where eId = #{eid}
-
     </update>
 
     <select id="getExerciseByEid" parameterType="INTEGER" resultMap="exerciseResultMap">
@@ -652,7 +652,7 @@
           AND SID = #{sId}
     </select>
 
-    <!-- Exercise findForChangeTime(@Param("eid") Long eid); -->
+
     <select id="findForChangeTime" resultMap="exerciseResultMap">
         SELECT EID, accumTime
         FROM exercisetable

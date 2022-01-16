@@ -75,9 +75,13 @@ public class ExamTask {
                 examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.end.getValue());
                 sendFlag = true;
                 examPlanService.update(examPlan);
+                // 从redis中获取的examPlan好像是有序列化的问题还是怎样
+                // vId显示不对
+                log.info("测验{}:{}", examPlan.getEpId(), examPlan);
+                ExamPlan updateScoreExamPlan = examPlanService.find(examPlan.getEpId());
                 examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.endExam.getType());
                 // DONE: 解决缺考者无scoreTable的问题
-                scoreTableService.afterExamAddScoreTable(examPlan);
+                scoreTableService.afterExamAddScoreTable(updateScoreExamPlan);
             } else if (examPlan.isNeedUpdateDoneTime()) {
                 examPlan.setDoneTime(examPlan.getDoneTime() + frequency);
                 examPlanService.update(examPlan);

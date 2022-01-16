@@ -9,6 +9,7 @@ import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.exam.util.ExcelUtils;
 import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -180,6 +181,7 @@ public class ExamPlanController {
                         return ResultDto.buildSimpleErrorMessage("有的班级在该测验所设定的时间已经存在测验，请重新设定测验准备时间时间");
                     }
                     examPlan.setStartTime(new Date(startTimeStamp));
+                    examPlan.setPreparedStartTime(new Date());
                     examPlan.setDoneTime(0);
                     result = examPlanService.update(examPlan);
                     examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.prepareExam.getType(), content);
@@ -396,17 +398,6 @@ public class ExamPlanController {
             scoreTable.setIsCommitted(0);
         }
         return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.getOneSchemeRes.getType(),scheme,timestamp));
-    }
-
-    @PostMapping("/changeExercise")
-    public ResultDto<?> changeExercise(String examReInfoJsonStr,String timestamp){
-        ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
-        Exercise exercise = exerciseService.find(examReInfo.getNextExerciseId());
-        //更改状态为进行中
-        exercise.setExerciseStatus(1);
-        exerciseService.update(exercise);
-
-        return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.changeExerciseRes.getType(),"请求切换题目成功",timestamp));
     }
 
     @PostMapping("/submitExam")

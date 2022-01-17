@@ -49,16 +49,22 @@ public class FileServiceImpl implements FileService {
         if (isPicture(filename)) {
             JSONObject object = new JSONObject();
             object.put("url","http://61.174.243.15:9000/scheme-service/practiceFile/read/" + filename);
-            object.put("alt", null);
-            object.put("href", null);
+            object.put("alt", "");
+            object.put("href", "");
             List<JSONObject> list = new LinkedList<>();
             list.add(object);
-            return ResultDto.buildSuccessData(list);
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("errno", 0);
+            jsonObject.put("data",list);
+            return ResultDto.buildSuccessData(jsonObject);
         }
         if (isVideo(filename) || isVoice(filename)) {
             JSONObject object = new JSONObject();
             object.put("url", "http://61.174.243.15:9000/scheme-service/practiceFile/read/" + filename);
-            return ResultDto.buildSuccessData(object);
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("errno",0);
+            jsonObject.put("data",object);
+            return ResultDto.buildSuccessData(jsonObject);
         }
         return ResultDto.buildSuccessData("无法上传非视频，音频，图片以外的文件");
     }

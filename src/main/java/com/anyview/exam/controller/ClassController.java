@@ -39,7 +39,6 @@ public class ClassController {
             classEntityList = classService.findClassByManagerId(currentUser.getId());
         }
         classEntityList=classEntityList.stream()
-                .filter(classEntity -> classEntity.getYear()>=Calendar.getInstance().get(Calendar.YEAR)-1 && classEntity.getYear()<=Calendar.getInstance().get(Calendar.YEAR))
                 .sorted((classEntity1,classEntity2)-> classEntity2.getYear()-classEntity1.getYear())
                 .collect(Collectors.toList());
         return ResultDto.buildSuccessData(classEntityList);

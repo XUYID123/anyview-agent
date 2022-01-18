@@ -29,6 +29,14 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
     ResultDto updateOrInsert(PracticeQuestionDto practiceQuestion) throws JsonProcessingException;
 
     /**
+     * 教师立即添加一个练习题
+     * 立即添加的题目一定是私有的，并且不关联任何题库，需要添加知识点
+     * @param practiceQuestionDto 要添加的练习题
+     * @return ：
+     */
+    ResultDto instantlyAdd(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException;
+
+    /**
      * 删除多个练习题
      * @param practiceQuestionIds :
      * @return :

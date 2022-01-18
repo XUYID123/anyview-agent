@@ -3,10 +3,13 @@ package com.anyview.exam.service.Impl;
 import com.anyview.constants.EnumConstants;
 import com.anyview.dao.PracticeContentDao;
 import com.anyview.dao.PracticeDao;
+import com.anyview.dao.PracticeExerciseDao;
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.PracticeScoreDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Practice;
+import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeService;
@@ -21,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.time.Duration;
 import java.util.*;
 
@@ -32,19 +36,22 @@ import java.util.*;
 @Slf4j
 public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> implements PracticeService {
 
-    @Autowired
+    @Resource
     private PracticeDao practiceDao;
 
-    @Autowired
+    @Resource
     private PracticeContentDao practiceContentDao;
 
-    @Autowired
+    @Resource
+    private PracticeExerciseDao practiceExerciseDao;
+
+    @Resource
     private ClassService classService;
 
-    @Autowired
+    @Resource
     private RedisService redisService;
 
-    @Autowired
+    @Resource
     private RedisUtil redisUtil;
 
     @Override
@@ -338,6 +345,36 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             update(practice);
             log.info("练习:'{}'已结束, 最后操作人:'{}'", practice.getId(), practice.getIdOfUpdatedBy());
         }
+    }
+
+    /**
+     * 更新练习分数和教师评论
+     * @param practiceScoreDto 包含批改数据的传输对象
+     * @return resultDto
+     */
+    @Override
+    public ResultDto<?> updatePracticeScore(PracticeScoreDto practiceScoreDto) {
+        PracticeQuestionExercise practiceExercise = practiceExerciseDao.findByStudentIdAndPracticeContentId(practiceScoreDto.getStudentId()
+                , practiceScoreDto.getPracticeContentId());
+        // 缺交练习，这种情况和测验缺考差不多
+        if(practiceExercise == null){
+            return ResultDto.buildSimpleErrorMessage("评分失败，所赋分值不合理!");
+        }
+        // 分值小于0或超过题目最大分值
+        if(practiceScoreDto.getScore() < 0 || practiceScoreDto.getScore() > practiceExercise.getPracticeContent().getPoint()){
+            return ResultDto.buildSimpleErrorMessage("评分失败，所赋分值不合理!");
+        }
+        practiceExercise.setScore(practiceScoreDto.getScore());
+        practiceExercise.setIsCorrect(1);
+        practiceExercise.setCorrectTime(new Date());
+        boolean isCorrectSuccessfully = practiceExerciseDao.updateEvaluateResult(practiceExercise);
+        if(isCorrectSuccessfully){
+            log.info("修改学生'{}':题目'{}'为'{}'分成功！", practiceScoreDto.getStudentId()
+                    , practiceExercise.getPracticeContent().getPracticeQuestionId()
+                    , practiceExercise.getScore());
+            return ResultDto.buildSuccessMessage("修改成功！");
+        }
+        return ResultDto.buildSimpleErrorMessage("修改失败，请联系管理员！");
     }
 
     private Practice getOnePractice(Long practiceId){

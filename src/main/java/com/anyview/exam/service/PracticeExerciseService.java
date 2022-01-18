@@ -17,8 +17,10 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
 
     /**
      * 学生提交练习
+     * @param practiceId 练习id
      * @param practiceQuestionExercises 学生答案
      * @param studentId 学生id
+     * @return resultDto
      */
     ResultDto<?> submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId);
 
@@ -26,6 +28,7 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
      * 获取学生练习的答案
      * @param practiceId 练习id
      * @param studentId 学生id
+     * @return 获取学生练习的答案
      */
     List<PracticeQuestionExercise> getList(Long practiceId, Long studentId);
 

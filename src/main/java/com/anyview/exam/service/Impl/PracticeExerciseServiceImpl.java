@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.*;
 
 /**
@@ -32,25 +33,25 @@ import java.util.*;
 @Slf4j
 public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice> implements PracticeExerciseService {
 
-    @Autowired
+    @Resource
     private PracticeExerciseDao practiceExerciseDao;
 
-    @Autowired
+    @Resource
     private PracticeService practiceService;
 
-    @Autowired
+    @Resource
     private PracticeQuestionDao practiceQuestionDao;
 
-    @Autowired
+    @Resource
     private PracticeContentDao practiceContentDao;
 
-    @Autowired
+    @Resource
     private ClassService classService;
 
-    @Autowired
+    @Resource
     private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
 
-    @Autowired
+    @Resource
     private StudentDao studentDao;
 
     @Override
@@ -113,6 +114,8 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // 设置
         practiceQuestionExercises.forEach(e -> {
             e.setStudentId(studentId);
+            e.setIsCorrect(0);
+            e.setScore(0);
             e.setSubmitTime(currentTime);
         });
         return practiceExerciseDao.insertExercise(practiceQuestionExercises) > 0
@@ -204,37 +207,42 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             List<Long> studentIds = studentDao.selectAllStudentIdByClassId(aClass.getClassId());
             studentIds.forEach(id -> {
                 List<PracticeQuestionExercise> exercises = getList(practiceId, id);
-                exercises.forEach(exercise -> {
-                    // 遍历检查答案的循环变量
-                    int i = 0;
-                    // 如果是选择题, 遍历查看是否正确并给分
-                    if(exercise != null && keySet.contains(exercise.getPracticeContent().getPracticeQuestionId())){
-                        // 学生答案的json形式
-                        String exerciseContent = exercise.getExerciseContent();
-                        List<Boolean> studentSolutions = null;
-                        try {
-                            // 将json string转为object
-                            studentSolutions = objectMapper.readValue(exerciseContent, List.class);
-                        } catch (JsonProcessingException ex) {
-                            log.warn(">> json格式转换obj失败！ > exerciseId:{} > optionSolutionJson:{}"
-                                    , exercise.getId()
-                                    , exerciseContent);
-                        }
-                        List<Boolean> solutions = solutionsMap.get(exercise.getPracticeContent().getPracticeQuestionId());
-                        if(studentSolutions != null){
-                            for (i = 0; i < solutions.size(); i++) {
-                                if(!solutions.get(i).equals(studentSolutions.get(i))){
-                                    break;
+                // TODO: 防止缺考者
+                if(exercises != null && exercises.size() > 0){
+                    exercises.forEach(exercise -> {
+                        // 遍历检查答案的循环变量
+                        int i = 0;
+                        // 如果是选择题, 遍历查看是否正确并给分
+                        if(exercise != null && keySet.contains(exercise.getPracticeContent().getPracticeQuestionId())){
+                            // 学生答案的json形式
+                            String exerciseContent = exercise.getExerciseContent();
+                            List<Boolean> studentSolutions = null;
+                            try {
+                                // 将json string转为object
+                                studentSolutions = objectMapper.readValue(exerciseContent, List.class);
+                            } catch (JsonProcessingException ex) {
+                                log.warn(">> json格式转换obj失败！ > exerciseId:{} > optionSolutionJson:{}"
+                                        , exercise.getId()
+                                        , exerciseContent);
+                            }
+                            List<Boolean> solutions = solutionsMap.get(exercise.getPracticeContent().getPracticeQuestionId());
+                            if(studentSolutions != null){
+                                for (i = 0; i < solutions.size(); i++) {
+                                    if(!solutions.get(i).equals(studentSolutions.get(i))){
+                                        break;
+                                    }
                                 }
                             }
+                            // 全对给满分, 少选漏选错选通通0分
+                            if(i == solutions.size()){
+                                exercise.setScore(exercise.getPracticeContent().getPoint());
+                                exercise.setCorrectTime(new Date());
+                                exercise.setIsCorrect(1);
+                                practiceExerciseDao.updateEvaluateResult(exercise);
+                            }
                         }
-                        // 全对给满分, 少选漏选错选通通0分
-                        if(i == solutions.size()){
-                            exercise.setScore(exercise.getPracticeContent().getPoint());
-                            practiceExerciseDao.updateEvaluateResult(exercise);
-                        }
-                    }
-                });
+                    });
+                }
             });
         }
         return true;

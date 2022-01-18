@@ -86,7 +86,9 @@ public class RedisKeyExpirationListener extends KeyExpirationEventMessageListene
                 return ;
             }
             practiceService.changeStatusToFinish(Long.parseLong(practiceId));
-            practiceExerciseService.autoEvaluatePractice(Long.parseLong(practiceId));
+            if (!practiceExerciseService.autoEvaluatePractice(Long.parseLong(practiceId))) {
+                log.warn("自动批改练习失败:'{}'", Long.parseLong(practiceId));
+            }
         }
 
         // 删除冗余锁

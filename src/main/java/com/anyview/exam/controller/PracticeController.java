@@ -1,10 +1,7 @@
 package com.anyview.exam.controller;
 
 import com.anyview.constants.EnumConstants;
-import com.anyview.dto.AnyviewPageInfo;
-import com.anyview.dto.AnyviewPageable;
-import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
+import com.anyview.dto.*;
 import com.anyview.entity.Practice;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.util.ExamApplicationHelper;
@@ -114,6 +111,11 @@ public class PracticeController {
     @PutMapping("/delay")
     public ResultDto<?> delayPractice(@RequestBody Practice practice){
         return practiceService.delayPractice(practice);
+    }
+
+    @PostMapping("/score")
+    public ResultDto<?> updateScore(@RequestBody PracticeScoreDto practiceScoreDto){
+        return practiceService.updatePracticeScore(practiceScoreDto);
     }
 
 }

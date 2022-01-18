@@ -44,6 +44,14 @@ public class PracticeQuestionController {
     }
 
     /**
+     * 教师立即添加一个练习题
+     */
+    @PostMapping("/instantlyAdd")
+    public ResultDto instantlyAddPracticeQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+        return practiceQuestionService.instantlyAdd(practiceQuestionDto);
+    }
+
+    /**
      * 删除题目
      */
     @DeleteMapping(CommonOperation.OPERATE)

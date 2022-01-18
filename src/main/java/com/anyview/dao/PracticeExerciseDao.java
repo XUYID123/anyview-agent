@@ -43,4 +43,14 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      * @return 修改条数
      */
     boolean updateEvaluateResult(PracticeQuestionExercise practiceQuestionExercise);
+
+    /**
+     * 根据学生id和练习题id查找学生练习题答案
+     * @param studentId 学生id
+     * @param practiceContentId 练习题内容id
+     * @return 练习题答案
+     */
+    PracticeQuestionExercise findByStudentIdAndPracticeContentId(@Param("studentId") Long studentId,
+                                                                 @Param("practiceContentId") Long practiceContentId);
+
 }

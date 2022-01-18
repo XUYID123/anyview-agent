@@ -24,8 +24,9 @@
         <result property="studentId" column="student_id" jdbcType="BIGINT"/>
         <result property="exerciseContent" column="exercise_content" jdbcType="VARCHAR"/>
         <result property="score" column="score" jdbcType="INTEGER"/>
-        <result property="teacherComment" column="teacher_comment" jdbcType="VARCHAR"/>
+        <result property="isCorrect" column="is_correct" jdbcType="INTEGER"/>
         <result property="submitTime" column="submit_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="correctTime" column="correct_time" jdbcType="DATETIMEOFFSET"/>
         <result property="enabled" column="Enabled" jdbcType="INTEGER"/>
         <collection property="practiceContent" ofType="com.anyview.entity.PracticeContent">
             <id property="id" column="id" jdbcType="BIGINT"/>
@@ -62,7 +63,7 @@
         pqe.`id`,
         pqe.`student_id`,
         pqe.`exercise_content`,
-        pqe.`teacher_comment`,
+        pqe.`is_correct`,
         pqe.`submit_time`,
         pqe.`Enabled`
     </sql>
@@ -71,7 +72,7 @@
         `id`,
         `student_id`,
         `exercise_content`,
-        `teacher_comment`,
+        `is_correct`,
         `submit_time`,
         `Enabled`
     </sql>
@@ -80,7 +81,7 @@
         #{item.id},
         #{item.studentId},
         #{item.exerciseContent},
-        #{item.teacherComment},
+        #{item.isCorrect},
         #{item.submitTime},
         #{item.enabled}
     </sql>
@@ -116,11 +117,10 @@
     <!-- boolean updateEvaluateResult(PracticeQuestionExercise practiceQuestionExercise); -->
     <update id="updateEvaluateResult">
         UPDATE `practice_question_exercise` pqe
-        SET pqe.`score` = #{score}
-        <if test="teacherComment != null">
-            , pqe.`teacher_comment` = #{teacherComment}
-        </if>
+        SET pqe.`score` = #{score}, pqe.`correct_time` = #{correctTime},
+            pqe.`is_correct` = 1
         WHERE pqe.`Enabled` = 1
+        AND pqe.`id` = #{id}
     </update>
 
     <!-- Long deleteAllExercise(Integer practiceId, Integer studentId); -->
@@ -164,6 +164,17 @@
         WHERE pqe.`Enabled` = 1
         AND pc.`practice_id` = #{practiceId}
         AND pqe.`student_id` = #{studentId}
+    </select>
+
+    <!-- practiceQuestionExercise findByStudentIdAndPracticeContentId(Long studentId, Long practiceExerciseId); -->
+    <select id="findByStudentIdAndPracticeContentId" resultMap="exerciseMap">
+        SELECT <include refid="exercise_basic_column"/>, pqe.`score`, pc.`id`, pc.`practice_question_id`, pc.point
+        FROM `practiceQuestionExercise` pqe
+        LEFT JOIN `practice_content` pc
+        ON pqe.`practice_content_id` = pc.`id`
+        WHERE pqe.`student_id` = #{studentId}
+        AND pc.`id` = #{practiceContentId}
+        AND pqe.`Enabled` = 1
     </select>
 
 </mapper>

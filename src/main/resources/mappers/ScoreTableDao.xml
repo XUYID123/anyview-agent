@@ -70,7 +70,8 @@
         <if test="isCommitted != null">
             Commited = #{isCommitted},
         </if>
-        UpdateTime = now()
+        UpdateTime = #{updateTime},
+        Updater = #{updater}
     </sql>
     <sql id="base_column">
         SID,

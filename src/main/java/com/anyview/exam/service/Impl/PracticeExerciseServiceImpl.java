@@ -116,6 +116,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if(practiceExerciseDao.deleteAllExercise(practiceId, studentId) <= 0){
             practiceService.incrSubmitNumber(practiceId);
             // 自增提交次数以及修改最后提交时间
+            exerciseScore.setSubmitTime(new Date());
             exerciseScore.setUpdatedDate(new Date());
             practiceExerciseScoreDao.increSubmitNumber(exerciseScore);
         }

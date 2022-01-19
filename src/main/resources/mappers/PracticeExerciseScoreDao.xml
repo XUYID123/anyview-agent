@@ -69,6 +69,7 @@
         UPDATE `practice_exercise_score` pes
         SET pes.`submit_number` = pes.`submit_number` + 1,
             pes.`is_submit` = 1,
+            pes.`submit_time` = #{submitTime},
             pes.`update_time` = #{updatedDate},
             pes.`update_person_id` = #{idOfUpdatedBy},
             pes.`update_person_role_id` = #{roleIdOfUpdatedBy}

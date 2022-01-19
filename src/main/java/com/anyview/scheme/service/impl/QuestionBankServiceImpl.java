@@ -93,6 +93,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
 
     @Override
     public String insertQuestionBank(MultipartFile zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds) {
+        questionBank.setSchoolId(userInfo.getSchoolId());
         //进行判断，如果是教师，那么questionBank中存储的是courseId需要转换到systemCourseId
         if (userInfo.isTeacher()){
             questionBank.setSystemCourseId(courseAndSystemCourseDao.findScIdsByCourseId(questionBank.getCourseId()));
@@ -171,6 +172,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     @Override
     public String updateQuestionBank(MultipartFile zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds) {
         try {
+            questionBank.setSchoolId(userInfo.getSchoolId());
             Long questionBankId = questionBank.getId();
             //判断是否允许保存题目 判断重名现象
             judgeIfRepeatQuestionBankName(questionBank.getName(),questionBankId);
@@ -214,23 +216,8 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
         //本校公开的时候添加单一关系
         if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
             //判断是否是超级管理员，如果是超级管理员则没有本校公开
-            Long schoolId = getSchoolId(userInfo);
-            questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,Collections.singletonList(schoolId));
+            questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,Collections.singletonList(userInfo.getSchoolId()));
         }
-    }
-
-    Long getSchoolId(UserInfo userInfo){
-        if (userInfo.isSuperManager()){
-            throw new RuntimeException("超级管理员无法本校公开");
-        }
-        Long schoolId = null;
-        if (userInfo.isTeacher()){
-            schoolId = teacherDao.findSchoolIdByTeacherId(userInfo.getId());
-        }
-        if (userInfo.isSchoolManager()){
-            schoolId = managerDao.findSchoolIdByManagerId(userInfo.getId());
-        }
-        return schoolId;
     }
 
     /**

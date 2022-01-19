@@ -115,11 +115,11 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         practiceQuestionDto.setCreatedUserData(userInfo);
         practiceQuestionDto.setUpdatedUserData(userInfo);
+        //设置私有
+        practiceQuestionDto.setPublicLevel(EnumConstants.publiclevelEnum.secrecy.getValue());
         //设置number,直接就是id即可
         practiceQuestionDao.insert(practiceQuestionDto);
         practiceQuestionDao.updateNumber(practiceQuestionDto.getId().toString(),practiceQuestionDto.getId());
-        //设置私有
-        practiceQuestionDto.setPublicLevel(EnumConstants.publiclevelEnum.secrecy.getValue());
         //添加练习题-知识点关系
         if (practiceQuestionDto.getKnowledgePoints() != null && practiceQuestionDto.getKnowledgePoints().size() > 0){
             practiceQuestionAndKnowledgePointDao.insertList(practiceQuestionDto.getId(), practiceQuestionDto.getKnowledgePoints());

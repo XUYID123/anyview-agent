@@ -1,5 +1,6 @@
 package com.anyview.scheme.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import com.anyview.dto.ResultDto;
 import com.anyview.scheme.service.FileService;
 import org.apache.commons.io.FilenameUtils;
@@ -29,7 +30,7 @@ public class FileController {
 
 
     @PostMapping("/save")
-    public ResultDto saveFile(MultipartFile file) throws IOException {
+    public JSONObject saveFile(MultipartFile file) throws IOException {
         return fileService.saveFile(file);
     }
 

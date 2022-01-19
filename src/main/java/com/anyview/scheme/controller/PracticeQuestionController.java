@@ -77,8 +77,6 @@ public class PracticeQuestionController {
     public ResultDto getByUserId() {
         return ResultDto.buildSuccessData(practiceQuestionService.findByUser());
     }
-
-
 }
 
 

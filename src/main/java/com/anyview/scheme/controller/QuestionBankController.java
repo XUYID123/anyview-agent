@@ -32,7 +32,7 @@ public class QuestionBankController {
 	/**
 	 * 获取题库
      * @param name 搜索框中题库名称
-     * @param courseName 搜索框中课程名称
+     * @param systemCourseName 搜索框中课程名称
      * @param kind 题库类型 1编程题，2练习题
 	 */
 	@GetMapping(CommonOperation.LIST)
@@ -42,7 +42,7 @@ public class QuestionBankController {
 			String sortPropertyName,
 			String sortRule,
 			String name,
-			String courseName,
+			String systemCourseName,
             Integer kind
 	) {
 		Map<String,Object> params = new HashMap<>(10);
@@ -50,7 +50,7 @@ public class QuestionBankController {
 		params.put("sortPropertyName", sortPropertyName);
 		params.put("sortRule", sortRule);
 		params.put("name", name);
-        params.put("courseName", courseName);
+        params.put("systemCourseName", systemCourseName);
         params.put("kind", kind);
 		return ResultDto.buildSuccessData(questionBankService.findByPage(pageNumber,pageSize,params));
 	}

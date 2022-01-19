@@ -5,8 +5,11 @@ import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.UserInfo;
+import com.anyview.entity.CourseAndSystemCourse;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
+import com.anyview.entity.School;
+import com.anyview.scheme.SchemeApplication;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
@@ -54,6 +57,12 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     private QuestionService questionService;
     @Autowired
     private PublicUtil publicUtil;
+    @Autowired
+    private CourseAndSystemCourseDao courseAndSystemCourseDao;
+    @Autowired
+    private TeacherDao teacherDao;
+    @Autowired
+    private ManagerDao managerDao;
 
     @Override
     @PostConstruct
@@ -84,6 +93,10 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
 
     @Override
     public String insertQuestionBank(MultipartFile zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds) {
+        //进行判断，如果是教师，那么questionBank中存储的是courseId需要转换到systemCourseId
+        if (userInfo.isTeacher()){
+            questionBank.setSystemCourseId(courseAndSystemCourseDao.findScIdsByCourseId(questionBank.getCourseId()));
+        }
         try {
             //判断是否允许保存题目 判断重名现象
             judgeIfRepeatQuestionBankName(questionBank.getName(),questionBank.getId());
@@ -95,16 +108,8 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             //添加题库入数据库
             questionBankDao.insert(questionBank);
 
-            Long questionBankId = questionBank.getId();
-            //部分公开的时候添加单一关系
-            if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
-                //添加题库和题目关联信息
-                questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,schoolIds);
-            }
-            //本校公开的时候添加单一关系
-            if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
-                questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,Collections.singletonList(questionBank.getSchoolId()));
-            }
+            //添加公开学校
+            insertPublicSchool(questionBank,schoolIds,userInfo);
 
             //判断是否符合编程题库和和练习题库的规则，练习题库不需要添加zip
             if (questionBank.getKind().equals(SchemeEnum.questionKind.PROGRAM_QUESTION.getValue())){
@@ -179,14 +184,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             //先删除该所有原先有的关联信息 再根据公开程度判断修改中间表信息
             questionBankAndSchoolDao.deleteRelBetweenBankAndSchools(questionBankId);
             //部分公开的时候添加单一关系
-            if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
-                //添加题库和题目关联信息
-                questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,schoolIds);
-            }
-            //本校公开的时候添加单一关系
-            if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
-                questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,Collections.singletonList(questionBank.getSchoolId()));
-            }
+            insertPublicSchool(questionBank, schoolIds,userInfo);
             //获取并判断是否是编程题
             QuestionBank checkBank = questionBankDao.find(questionBank.getId());
             //若传入zip不为null则要解析文件获取题目内容
@@ -204,6 +202,35 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             log.error("ERROR", e);
             throw new RuntimeException("系统异常");
         }
+    }
+
+    void insertPublicSchool(QuestionBank questionBank,List<Long> schoolIds, UserInfo userInfo){
+        Long questionBankId = questionBank.getId();
+        //部分公开的时候添加单一关系
+        if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+            //添加题库和题目关联信息
+            questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,schoolIds);
+        }
+        //本校公开的时候添加单一关系
+        if (questionBank.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+            //判断是否是超级管理员，如果是超级管理员则没有本校公开
+            Long schoolId = getSchoolId(userInfo);
+            questionBankAndSchoolDao.insertRelBetweenBankAndSchools(questionBankId,Collections.singletonList(schoolId));
+        }
+    }
+
+    Long getSchoolId(UserInfo userInfo){
+        if (userInfo.isSuperManager()){
+            throw new RuntimeException("超级管理员无法本校公开");
+        }
+        Long schoolId = null;
+        if (userInfo.isTeacher()){
+            schoolId = teacherDao.findSchoolIdByTeacherId(userInfo.getId());
+        }
+        if (userInfo.isSchoolManager()){
+            schoolId = managerDao.findSchoolIdByManagerId(userInfo.getId());
+        }
+        return schoolId;
     }
 
     /**

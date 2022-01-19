@@ -67,6 +67,7 @@ public class FileServiceImpl implements FileService {
         } else {
             JSONObject jsonObject = new JSONObject();
             jsonObject.put("errno",1);
+            jsonObject.put("object","");
             return jsonObject;
         }
     }
@@ -91,7 +92,7 @@ public class FileServiceImpl implements FileService {
     }
 
     private boolean isVideo(String filename) {
-        String videoType = "(.*\\.?(mpg|mpeg|avi|rm|rmvb|mov|wmv|mkv|asf))$";
+        String videoType = "(.*\\.?(mpg|mpeg|avi|rm|rmvb|mov|wmv|mkv|asf|mp4))$";
         return filename.matches(videoType);
     }
 

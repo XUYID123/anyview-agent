@@ -383,7 +383,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             exerciseScore.setScore(exerciseScore.getScore() - practiceExercise.getScore());
         }
         practiceExercise.setScore(practiceScoreDto.getScore());
-        practiceExercise.setIsCorrect(1);
+        practiceExercise.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.correct.getValue());
         practiceExercise.setCorrectTime(new Date());
         // 修改总分数记录
         exerciseScore.setScore(exerciseScore.getScore() + practiceScoreDto.getScore());
@@ -439,7 +439,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             List<Long> studentIds = studentDao.selectAllStudentIdByClassId(aClass.getClassId());
             studentIds.forEach(e -> {
                 PracticeExerciseScore exerciseScore = new PracticeExerciseScore(e, practiceId, 0, 0, 0);
-                exerciseScore.setIsSubmit(0);
+                exerciseScore.setIsSubmit(PracticeEnum.ExerciseSubmitEnum.notSubmit.getValue());
                 exerciseScore.setCreatedDate(new Date());
                 exerciseScore.setUpdatedDate(new Date());
                 exerciseScore.setIdOfCreatedBy(e);

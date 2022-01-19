@@ -122,7 +122,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // 设置
         practiceQuestionExercises.forEach(e -> {
             e.setStudentId(studentId);
-            e.setIsCorrect(0);
+            e.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
             e.setScore(0);
             e.setSubmitTime(currentTime);
         });
@@ -246,7 +246,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                             if(i == solutions.size()){
                                 exercise.setScore(exercise.getPracticeContent().getPoint());
                                 exercise.setCorrectTime(new Date());
-                                exercise.setIsCorrect(1);
+                                exercise.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.correct.getValue());
                                 exerciseScore.setScore(exerciseScore.getScore() + exercise.getScore());
                                 practiceExerciseDao.updateEvaluateResult(exercise);
                             }

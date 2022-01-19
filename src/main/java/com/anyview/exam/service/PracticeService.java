@@ -90,7 +90,7 @@ public interface PracticeService extends BaseService<Long, Practice> {
     void changeStatusToFinish(Long practiceId);
 
     /**
-     * 更新某学生练习答案的分数和教师评价
+     * 更新某学生练习答案的分数
      * @param practiceScoreDto 包含批改数据的传输对象
      * @return resultDto
      */

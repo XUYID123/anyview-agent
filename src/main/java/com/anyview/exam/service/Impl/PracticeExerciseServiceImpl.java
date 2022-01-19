@@ -1,5 +1,6 @@
 package com.anyview.exam.service.Impl;
 
+import com.anyview.constants.PracticeEnum;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageable;
@@ -54,6 +55,9 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Resource
     private StudentDao studentDao;
 
+    @Resource
+    private PracticeExerciseScoreDao practiceExerciseScoreDao;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -99,17 +103,21 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         }
         Practice practice = practices.get(0);
         // 未开始
-        if(practice.getStatus() == 1){
+        if(PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
             return ResultDto.buildSimpleErrorMessage("练习未开始!");
         }
         // 已结束
-        if(practice.getFinishTime().before(currentTime) || practice.getStatus() == 2){
+        if(practice.getFinishTime().before(currentTime) || PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
             return ResultDto.buildSimpleErrorMessage("练习已结束!");
         }
 
+        PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, studentId);
         // 删除上一次的学生答案, 如果是第一次提交就自增提交人数
         if(practiceExerciseDao.deleteAllExercise(practiceId, studentId) <= 0){
             practiceService.incrSubmitNumber(practiceId);
+            // 自增提交次数以及修改最后提交时间
+            exerciseScore.setUpdatedDate(new Date());
+            practiceExerciseScoreDao.increSubmitNumber(exerciseScore);
         }
         // 设置
         practiceQuestionExercises.forEach(e -> {
@@ -169,10 +177,10 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // TODO: 使用线程池优化？？
         ObjectMapper objectMapper = new ObjectMapper();
         // 存储正确答案
-        Map<Long, List<Boolean>> solutionsMap = new HashMap<>();
+        Map<Long, List<Boolean>> solutionsMap = new HashMap<>(5);
         // 获取练习
         Practice practice = find(practiceId);
-        if(practice == null || practice.getStatus() != 2){
+        if(practice == null || !PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
             return false;
         }
         // 获取练习的问题
@@ -207,6 +215,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             List<Long> studentIds = studentDao.selectAllStudentIdByClassId(aClass.getClassId());
             studentIds.forEach(id -> {
                 List<PracticeQuestionExercise> exercises = getList(practiceId, id);
+                PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, id);
                 // TODO: 防止缺考者
                 if(exercises != null && exercises.size() > 0){
                     exercises.forEach(exercise -> {
@@ -238,11 +247,15 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                                 exercise.setScore(exercise.getPracticeContent().getPoint());
                                 exercise.setCorrectTime(new Date());
                                 exercise.setIsCorrect(1);
+                                exerciseScore.setScore(exerciseScore.getScore() + exercise.getScore());
                                 practiceExerciseDao.updateEvaluateResult(exercise);
                             }
                         }
                     });
                 }
+                // 修改总分数表
+                exerciseScore.setUpdatedDate(new Date());
+                practiceExerciseScoreDao.updateScore(exerciseScore);
             });
         }
         return true;

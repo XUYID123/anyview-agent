@@ -12,7 +12,7 @@
         <result property="questionStem" column="question_stem"/>
         <result property="optionsJson" column="options"/>
         <result property="type" column="type"/>
-        <result property="questionBankId" column="question_lib_id"/>
+        <result property="bankId" column="question_lib_id"/>
         <result property="number" column="number"/>
         <result property="publicLevel" column="public_level"/>
         <result property="enabled" column="Enable"/>
@@ -55,7 +55,7 @@
         #{optionsJson},
         #{type},
         #{publicLevel},
-        #{questionBankId},
+        #{bankId},
         #{number},
         #{enabled},
         #{createdDate},
@@ -174,8 +174,8 @@
             <if test="publicLevel != null">
                 AND public_level = #{publicLevel}
             </if>
-            <if test="questionBankId != null and questionBankId != 0">
-                AND question_lib_id = #{questionBankId}
+            <if test="bankId != null and bankId != 0">
+                AND question_lib_id = #{bankId}
             </if>
             <if test="number != null and number != ''">
                 AND number = #{number}
@@ -209,8 +209,8 @@
             <if test="publicLevel != null">
                 AND p.public_level = #{publicLevel}
             </if>
-            <if test="questionBankId != null and questionBankId != 0">
-                AND p.question_lib_id = #{questionBankId}
+            <if test="bankId != null and bankId != 0">
+                AND p.question_lib_id = #{bankId}
             </if>
             <if test="number != null and number != ''">
                 AND p.number LIKE CONCAT('%', #{number}, '%')
@@ -223,7 +223,7 @@
     </select>
 
     <select id="findIdByQuestionBankId" resultType="java.lang.Long">
-        SELECT id FROM practice_question WHERE question_lib_id = #{questionBankId}
+        SELECT id FROM practice_question WHERE question_lib_id = #{bankId}
     </select>
 
     <!--不含有题干等信息-->
@@ -272,8 +272,8 @@
         <if test="publicLevel != null">
             AND p.public_level = #{publicLevel}
         </if>
-        <if test="questionBankId != null and questionBankId != 0">
-            AND p.question_lib_id = #{questionBankId}
+        <if test="bankId != null and bankId != 0">
+            AND p.question_lib_id = #{bankId}
         </if>
         <if test="number != null and number != ''">
             AND p.number LIKE CONCAT('%', #{number}, '%')
@@ -289,7 +289,7 @@
     </select>
 
     <select id="findNumberByChapterAndQuestionBankId" resultType="java.lang.String">
-        SELECT number FROM practice_question WHERE chapter = #{chapter} AND question_lib_id = #{questionBankId}
+        SELECT number FROM practice_question WHERE chapter = #{chapter} AND question_lib_id = #{bankId}
     </select>
 
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
@@ -309,7 +309,7 @@
             #{item.optionsJson},
             #{item.type},
             #{item.publicLevel},
-            #{item.questionBankId},
+            #{item.bankId},
             #{item.number},
             #{item.enabled},
             #{item.createdDate},
@@ -345,8 +345,8 @@
         <if test="publicLevel != null">
             public_level = #{publicLevel},
         </if>
-        <if test="questionBankId != null">
-            question_lib_id = #{questionBankId},
+        <if test="bankId != null">
+            question_lib_id = #{bankId},
         </if>
         <if test="number != null and number != ''">
             number = #{number},

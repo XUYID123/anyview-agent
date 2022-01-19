@@ -42,7 +42,7 @@ public class CourseAndSystemCourseServiceImpl extends BaseServiceImpl<Long, Cour
 	}
 
 	@Override
-	public List<Long> findScIdsByCourseId(Long courseId) {
+	public Long findScIdsByCourseId(Long courseId) {
 		return courseAndSystemCourseDao.findScIdsByCourseId(courseId);
 	}
 }

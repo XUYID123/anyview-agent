@@ -26,5 +26,5 @@ public interface CourseAndSystemCourseService extends BaseService<Long, CourseAn
 	 * @param courseId
 	 * @return
 	 */
-	List<Long> findScIdsByCourseId(Long courseId);
+	Long findScIdsByCourseId(Long courseId);
 }

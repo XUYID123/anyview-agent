@@ -35,17 +35,20 @@ public class QuestionBank extends MultiRoleControllable {
 	/** 所属学校id */
 	private Long schoolId;
 
-	/** 课程id */
+	/** 如果是教师，前端接收到的课程id*/
 	private Long courseId;
+
+	/** 课程id */
+	private Long systemCourseId;
+
+    /** 所属系统课程名称 */
+    private String systemCourseName;
 
 	/** 公开级别 */
 	private Integer publicLevel;
 
 	/** 题库包含的题目数量 */
 	private Integer questionCount;
-
-	/** 课程名字 */
-	private String courseName;
 
 	/** 是否可写 */
 	private Boolean isWritable;
@@ -59,5 +62,7 @@ public class QuestionBank extends MultiRoleControllable {
 
 	/** 题库类型 1编程题 2练习题*/
 	private Integer kind;
+
+
 
 }

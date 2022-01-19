@@ -1,5 +1,6 @@
 package com.anyview.scheme.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.anyview.dto.ResultDto;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,7 +22,7 @@ public interface FileService {
      * @param multipartFile：
      * @return :可以访问的url路径
      */
-    ResultDto saveFile(MultipartFile multipartFile) throws IOException;
+    JSONObject saveFile(MultipartFile multipartFile) throws IOException;
 
 
     InputStream readFile(String fileName) throws FileNotFoundException;

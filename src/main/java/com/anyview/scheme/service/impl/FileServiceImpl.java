@@ -30,7 +30,7 @@ public class FileServiceImpl implements FileService {
     private String relativelyPath = "/practiceFile";
 
     @Override
-    public ResultDto saveFile(MultipartFile multipartFile) throws IOException {
+    public JSONObject saveFile(MultipartFile multipartFile) throws IOException {
         String filename = multipartFile.getOriginalFilename();
         String extension = FilenameUtils.getExtension(filename);
         filename = SchemeFileUtil.getFileName("." + extension);
@@ -56,17 +56,19 @@ public class FileServiceImpl implements FileService {
             JSONObject jsonObject = new JSONObject();
             jsonObject.put("errno", 0);
             jsonObject.put("data",list);
-            return ResultDto.buildSuccessData(jsonObject);
-        }
-        if (isVideo(filename) || isVoice(filename)) {
+            return jsonObject;
+        }else if (isVideo(filename) || isVoice(filename)) {
             JSONObject object = new JSONObject();
             object.put("url", "http://61.174.243.15:9000/scheme-service/practiceFile/read/" + filename);
             JSONObject jsonObject = new JSONObject();
             jsonObject.put("errno",0);
             jsonObject.put("data",object);
-            return ResultDto.buildSuccessData(jsonObject);
+            return jsonObject;
+        } else {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("errno",1);
+            return jsonObject;
         }
-        return ResultDto.buildSuccessData("无法上传非视频，音频，图片以外的文件");
     }
 
 

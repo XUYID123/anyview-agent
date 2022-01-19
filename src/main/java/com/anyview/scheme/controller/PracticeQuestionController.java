@@ -2,7 +2,6 @@ package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
-import com.anyview.scheme.model.InsertAndUpdatePracticeQuestionDto;
 import com.anyview.scheme.model.ListPracticeQuestionDto;
 import com.anyview.scheme.model.PracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionService;

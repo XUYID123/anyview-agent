@@ -18,7 +18,7 @@ public class ListPracticeQuestionDto {
     private Integer difficulty;
     private String chapter;
     private Integer type;
-    private Long practiceQuestionBankId;
+    private Long bankId;
     private String number;
     private Integer publicLevel;
     private String sortPropertyName;
@@ -30,7 +30,7 @@ public class ListPracticeQuestionDto {
         paramMap.put("difficulty", difficulty);
         paramMap.put("chapter", chapter);
         paramMap.put("type", type);
-        paramMap.put("practiceQuestionBankId", practiceQuestionBankId);
+        paramMap.put("bankId", bankId);
         paramMap.put("number", number);
         paramMap.put("publicLevel", publicLevel);
         paramMap.put("sortPropertyName", sortPropertyName);

@@ -98,7 +98,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         }
         //给本校公开
         if (practiceQuestionDto.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
-            QuestionBank questionBank = questionBankDao.find(practiceQuestionDto.getQuestionBankId());
+            QuestionBank questionBank = questionBankDao.find(practiceQuestionDto.getBankId());
             practiceQuestionAndSchoolDao.insert(practiceQuestionDto.getId(), questionBank.getSchoolId());
         }
         return resultDto;
@@ -106,7 +106,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
 
     @Override
     public ResultDto instantlyAdd(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
-        if (Objects.nonNull(practiceQuestionDto.getQuestionBankId()) || Objects.nonNull(practiceQuestionDto.getChapter())){
+        if (Objects.nonNull(practiceQuestionDto.getBankId()) || Objects.nonNull(practiceQuestionDto.getChapter())){
             throw new RuntimeException("无需关联题库");
         }
         //进行转换
@@ -256,16 +256,16 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         String number;
         //更具该章节id来获取所有number
         List<String> numbers = practiceQuestionDao.findNumberByChapterAndQuestionBankId(practiceQuestion.getChapter(),
-                practiceQuestion.getQuestionBankId());
+                practiceQuestion.getBankId());
         //获取原本的题库中最大的编号，并+1;
         numbers.removeAll(Collections.singleton(null));
         if (numbers.size() == 0) {
             //number规则：知识点集合number+题库number+章节+章内编号
-            number = practiceQuestion.getQuestionBankId() + practiceQuestion.getChapter() + "0001";
+            number = practiceQuestion.getBankId() + practiceQuestion.getChapter() + "0001";
         } else {
             List<Integer> endNumbers = numbers.stream().map(x -> Integer.parseInt(x.substring(x.length() - 4))).collect(Collectors.toList());
             int intNumber = max(endNumbers) + 1;
-            number = practiceQuestion.getQuestionBankId().toString() + practiceQuestion.getChapter() + String.format("%04d",intNumber);
+            number = practiceQuestion.getBankId().toString() + practiceQuestion.getChapter() + String.format("%04d",intNumber);
         }
         practiceQuestion.setNumber(number);
     }

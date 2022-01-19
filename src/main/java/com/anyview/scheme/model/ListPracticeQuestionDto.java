@@ -19,7 +19,7 @@ public class ListPracticeQuestionDto {
     private String chapter;
     private Integer type;
     private Long bankId;
-    private String number;
+    private String name;
     private Integer publicLevel;
     private String sortPropertyName;
     private String sortRule;
@@ -31,7 +31,7 @@ public class ListPracticeQuestionDto {
         paramMap.put("chapter", chapter);
         paramMap.put("type", type);
         paramMap.put("bankId", bankId);
-        paramMap.put("number", number);
+        paramMap.put("name", name);
         paramMap.put("publicLevel", publicLevel);
         paramMap.put("sortPropertyName", sortPropertyName);
         paramMap.put("sortRule", sortRule);

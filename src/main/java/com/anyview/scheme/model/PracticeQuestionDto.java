@@ -27,10 +27,10 @@ public class PracticeQuestionDto extends PracticeQuestion {
     private List<KnowledgePoint> knowledgePoints;
 
     /** 公开的学校id */
-    private List<Long> publicSchoolIds;
+    private List<Long> specificSchoolIds;
 
     /** 公开的学校 */
-    private List<String> publicSchools;
+    private List<String> specificSchools;
 
     @JsonIgnore
     private String optionSolutionJson;

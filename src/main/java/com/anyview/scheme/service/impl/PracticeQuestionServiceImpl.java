@@ -94,7 +94,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         //添加的题-学校关系
         //如果是给指定学校公开
         if (practiceQuestionDto.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
-            practiceQuestionAndSchoolDao.inserts(practiceQuestionDto.getId(), practiceQuestionDto.getPublicSchoolIds());
+            practiceQuestionAndSchoolDao.inserts(practiceQuestionDto.getId(), practiceQuestionDto.getSpecificSchoolIds());
         }
         //给本校公开
         if (practiceQuestionDto.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
@@ -119,7 +119,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         practiceQuestionDto.setPublicLevel(EnumConstants.publiclevelEnum.secrecy.getValue());
         //设置number,直接就是id即可
         practiceQuestionDao.insert(practiceQuestionDto);
-        practiceQuestionDao.updateNumber(practiceQuestionDto.getId().toString(),practiceQuestionDto.getId());
+        practiceQuestionDao.updateName(practiceQuestionDto.getId().toString(),practiceQuestionDto.getId());
         //添加练习题-知识点关系
         if (practiceQuestionDto.getKnowledgePoints() != null && practiceQuestionDto.getKnowledgePoints().size() > 0){
             practiceQuestionAndKnowledgePointDao.insertList(practiceQuestionDto.getId(), practiceQuestionDto.getKnowledgePoints());
@@ -166,7 +166,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         }
         //添加学校
         List<String> publicSchools = practiceQuestionAndSchoolDao.getNameByPracticeQuestionId(question.getId());
-        practiceQuestionDto.setPublicSchools(publicSchools);
+        practiceQuestionDto.setSpecificSchools(publicSchools);
         practiceQuestionDtoConversion(practiceQuestionDto);
         return practiceQuestionDto;
     }
@@ -187,7 +187,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             List<String> publicSchools = practiceQuestionAndSchoolDao.getNameByPracticeQuestionId(practiceQuestion.getId());
             DozerBeanMapper mapper = new DozerBeanMapper();
             PracticeQuestionDto practiceQuestionDto = mapper.map(practiceQuestion, PracticeQuestionDto.class);
-            practiceQuestionDto.setPublicSchools(publicSchools);
+            practiceQuestionDto.setSpecificSchools(publicSchools);
             practiceQuestionDtos.add(practiceQuestionDto);
         }
         return new AnyviewPageInfo<>(practiceQuestionDtos);
@@ -255,7 +255,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         //number为练习题库id+章+递增的id
         String number;
         //更具该章节id来获取所有number
-        List<String> numbers = practiceQuestionDao.findNumberByChapterAndQuestionBankId(practiceQuestion.getChapter(),
+        List<String> numbers = practiceQuestionDao.findNameByChapterAndQuestionBankId(practiceQuestion.getChapter(),
                 practiceQuestion.getBankId());
         //获取原本的题库中最大的编号，并+1;
         numbers.removeAll(Collections.singleton(null));
@@ -267,6 +267,6 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             int intNumber = max(endNumbers) + 1;
             number = practiceQuestion.getBankId().toString() + practiceQuestion.getChapter() + String.format("%04d",intNumber);
         }
-        practiceQuestion.setNumber(number);
+        practiceQuestion.setName(number);
     }
 }

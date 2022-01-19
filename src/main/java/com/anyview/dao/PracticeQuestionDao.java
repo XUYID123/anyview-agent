@@ -34,13 +34,13 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @param bankId :
      * @return :
      */
-    List<String> findNumberByChapterAndQuestionBankId(String chapter, Long bankId);
+    List<String> findNameByChapterAndQuestionBankId(String chapter, Long bankId);
 
     /**
-     * 更新练习题number
-     * @param number number
+     * 更新练习题编号
+     * @param name 练习题编号
      * @param id：练习题id
      * @return ：
      */
-    Integer updateNumber(String number, Long id);
+    Integer updateName(String name, Long id);
 }

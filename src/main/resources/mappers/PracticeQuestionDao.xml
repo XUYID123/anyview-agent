@@ -7,13 +7,13 @@
     <resultMap id="practiceQuestionMap" type = "com.anyview.entity.PracticeQuestion">
         <id property="id" column="id"/>
         <result property="difficulty" column="difficulty"/>
-        <result property="subject" column="subject"/>
+        <result property="remark" column="remark"/>
         <result property="chapter" column="chapter"/>
         <result property="questionStem" column="question_stem"/>
         <result property="optionsJson" column="options"/>
         <result property="type" column="type"/>
         <result property="bankId" column="question_lib_id"/>
-        <result property="number" column="number"/>
+        <result property="name" column="name"/>
         <result property="publicLevel" column="public_level"/>
         <result property="enabled" column="Enable"/>
         <result property="createdDate" column="CreateTime"/>
@@ -29,14 +29,14 @@
     <sql id="base_column">
         id,
         difficulty,
-        subject,
+        remark,
         chapter,
         question_stem,
         options,
         type,
         public_level,
         question_lib_id,
-        number,
+        name,
         Enabled,
         CreateTime,
         CreatePersonId,
@@ -49,14 +49,14 @@
     <sql id="base_value_column">
         #{id},
         #{difficulty},
-        #{subject},
+        #{remark},
         #{chapter},
         #{questionStem},
         #{optionsJson},
         #{type},
         #{publicLevel},
         #{bankId},
-        #{number},
+        #{name},
         #{enabled},
         #{createdDate},
         #{idOfCreatedBy},
@@ -70,14 +70,14 @@
         SELECT
         p.id,
         p.difficulty,
-        p.subject,
+        p.remark,
         p.chapter,
         p.question_stem,
         p.options,
         p.type,
         p.public_level,
         p.question_lib_id,
-        p.number,
+        p.name,
         p.Enabled,
         p.CreateTime,
         p.CreatePersonId,
@@ -99,7 +99,7 @@
         <choose>
             <when test="sortPropertyName=='id' ">p.id</when>
             <when test="sortPropertyName=='difficulty' ">p.difficulty</when>
-            <when test="sortPropertyName=='number' ">p.number</when>
+            <when test="sortPropertyName=='name' ">p.name</when>
             <when test="sortPropertyName=='createdDate' ">p.CreateTime</when>
             <when test="sortPropertyName=='updatedDate' ">p.UpdateTime</when>
             <otherwise>p.UpdateTime</otherwise>
@@ -162,8 +162,8 @@
             <if test="difficulty != null">
                 AND difficulty = #{difficulty}
             </if>
-            <if test="subject != null and subject != ''">
-                AND subject = #{subject}
+            <if test="remark != null and remark != ''">
+                AND remark = #{remark}
             </if>
             <if test="chapter != null and chapter != 0">
                 AND chapter = #{chapter}
@@ -177,8 +177,8 @@
             <if test="bankId != null and bankId != 0">
                 AND question_lib_id = #{bankId}
             </if>
-            <if test="number != null and number != ''">
-                AND number = #{number}
+            <if test="name != null and name != ''">
+                AND name = #{name}
             </if>
             <if test="idOfCreatedBy != null">
                 AND CreatePersonId = #{idOfCreatedBy}
@@ -197,8 +197,8 @@
             <if test="difficulty != null">
                 AND p.difficulty = #{difficulty}
             </if>
-            <if test="subject != null and subject != ''">
-                AND p.subject LIKE CONCAT('%', #{subject}, '%')
+            <if test="remark != null and remark != ''">
+                AND p.remark LIKE CONCAT('%', #{remark}, '%')
             </if>
             <if test="chapter != null and chapter != 0">
                 AND p.chapter = #{chapter}
@@ -212,8 +212,8 @@
             <if test="bankId != null and bankId != 0">
                 AND p.question_lib_id = #{bankId}
             </if>
-            <if test="number != null and number != ''">
-                AND p.number LIKE CONCAT('%', #{number}, '%')
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
             </if>
             <if test="idOfCreatedBy != null">
                 AND p.CreatePersonId = #{idOfCreatedBy}
@@ -231,12 +231,12 @@
         SELECT
         p.id,
         p.difficulty,
-        p.subject,
+        p.remark,
         p.chapter,
         p.type,
         p.public_level,
         p.question_lib_id,
-        p.number,
+        p.name,
         p.Enabled,
         p.CreateTime,
         p.CreatePersonId,
@@ -260,8 +260,8 @@
         <if test="difficulty != null">
             AND p.difficulty = #{difficulty}
         </if>
-        <if test="subject != null and subject != ''">
-            AND p.subject LIKE CONCAT('%', #{subject}, '%')
+        <if test="remark != null and remark != ''">
+            AND p.remark LIKE CONCAT('%', #{remark}, '%')
         </if>
         <if test="chapter != null and chapter != 0">
             AND p.chapter = #{chapter}
@@ -275,8 +275,8 @@
         <if test="bankId != null and bankId != 0">
             AND p.question_lib_id = #{bankId}
         </if>
-        <if test="number != null and number != ''">
-            AND p.number LIKE CONCAT('%', #{number}, '%')
+        <if test="name != null and name != ''">
+            AND p.name LIKE CONCAT('%', #{name}, '%')
         </if>
         <if test="idOfCreatedBy != null">
             AND p.CreatePersonId = #{idOfCreatedBy}
@@ -288,8 +288,8 @@
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
 
-    <select id="findNumberByChapterAndQuestionBankId" resultType="java.lang.String">
-        SELECT number FROM practice_question WHERE chapter = #{chapter} AND question_lib_id = #{bankId}
+    <select id="findNameByChapterAndQuestionBankId" resultType="java.lang.String">
+        SELECT name FROM practice_question WHERE chapter = #{chapter} AND question_lib_id = #{bankId}
     </select>
 
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
@@ -303,14 +303,14 @@
         <foreach collection="list" item="item" separator = ",">
             (#{item.id},
             #{item.difficulty},
-            #{item.subject},
+            #{item.remark},
             #{item.chapter},
             #{item.questionStem},
             #{item.optionsJson},
             #{item.type},
             #{item.publicLevel},
             #{item.bankId},
-            #{item.number},
+            #{item.name},
             #{item.enabled},
             #{item.createdDate},
             #{item.idOfCreatedBy},
@@ -327,8 +327,8 @@
         <if test="difficulty != null">
             difficulty = #{difficulty},
         </if>
-        <if test="subject != null">
-            subject = #{subject},
+        <if test="remark != null">
+            remark = #{remark},
         </if>
         <if test="chapter != null">
             chapter = #{chapter},
@@ -348,8 +348,8 @@
         <if test="bankId != null">
             question_lib_id = #{bankId},
         </if>
-        <if test="number != null and number != ''">
-            number = #{number},
+        <if test="name != null and name != ''">
+            name = #{name},
         </if>
         <if test="enabled != null">
             Enabled = #{enabled},
@@ -370,8 +370,8 @@
         UPDATE practice_question SET Enabled = 0 WHERE id = #{id}
     </update>
 
-    <update id="updateNumber">
-        UPDATE practice_question SET number = #{number} WHERE id = #{id}
+    <update id="updateName">
+        UPDATE practice_question SET name = #{name} WHERE id = #{id}
     </update>
 
 

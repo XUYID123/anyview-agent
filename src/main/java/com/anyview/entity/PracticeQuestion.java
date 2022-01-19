@@ -26,10 +26,10 @@ public class PracticeQuestion extends MultiRoleControllable {
     private Integer difficulty;
 
     /** 题库简介 */
-    private String subject;
+    private String remark;
 
     /** 题目编号 */
-    private String number;
+    private String name;
 
     /** 章节 */
     private String chapter;

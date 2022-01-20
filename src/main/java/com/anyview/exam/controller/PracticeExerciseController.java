@@ -90,4 +90,9 @@ public class PracticeExerciseController {
         return ResultDto.buildSuccessData(practiceQuestionService.getById(practiceId));
     }
 
+    @GetMapping("/get/score/{practiceId}")
+    public ResultDto<?> getScore(@PathVariable("practiceId") Long practiceId){
+        return practiceExerciseService.getScoreInfo(practiceId);
+    }
+
 }

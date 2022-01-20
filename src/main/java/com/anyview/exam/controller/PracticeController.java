@@ -6,11 +6,9 @@ import com.anyview.entity.Practice;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.utils.AnyviewSystemUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import javax.xml.transform.Result;
 import java.util.HashMap;
 import java.util.Map;
 

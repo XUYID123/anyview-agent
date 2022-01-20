@@ -12,12 +12,12 @@ import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.service.PracticeService;
+import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,12 +40,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
     @Resource
     private PracticeService practiceService;
-
-    @Resource
-    private PracticeQuestionDao practiceQuestionDao;
-
-    @Resource
-    private PracticeContentDao practiceContentDao;
 
     @Resource
     private ClassService classService;
@@ -232,6 +226,16 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             });
         }
         return true;
+    }
+
+    /**
+     * 获取自己的分数表
+     * @param practiceId 练习id
+     * @return 分数表
+     */
+    @Override
+    public ResultDto<PracticeExerciseScore> getScoreInfo(Long practiceId) {
+        return ResultDto.buildSuccessData(practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, ExamApplicationHelper.getCurrentUserInfo().getId()));
     }
 
 }

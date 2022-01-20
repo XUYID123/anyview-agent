@@ -1,8 +1,8 @@
 package com.anyview.exam.service;
 
-import com.anyview.dto.PracticeQuestionListDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Practice;
+import com.anyview.entity.PracticeExerciseScore;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.service.BaseService;
@@ -38,4 +38,11 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
      * @return 是否成功
      */
     boolean autoEvaluatePractice(Long practiceId);
+
+    /**
+     * 获取自己的分数表
+     * @param practiceId 练习id
+     * @return 分数表
+     */
+    ResultDto<PracticeExerciseScore> getScoreInfo(Long practiceId);
 }

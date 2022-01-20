@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.swing.text.AbstractDocument;
 import java.util.List;
 
 /**
@@ -25,10 +26,10 @@ public class PracticeQuestion extends MultiRoleControllable {
     private Integer difficulty;
 
     /** 题库简介 */
-    private String subject;
+    private String remark;
 
     /** 题目编号 */
-    private String number;
+    private String name;
 
     /** 章节 */
     private String chapter;
@@ -37,7 +38,7 @@ public class PracticeQuestion extends MultiRoleControllable {
     private String questionStem;
 
     /** 选项json内容 */
-    private List<String> options;
+    private List<List<ContentPart>> options;
 
     @JsonIgnore
     private String optionsJson;
@@ -46,11 +47,9 @@ public class PracticeQuestion extends MultiRoleControllable {
     private Integer type;
 
     /** 练习题库id */
-    private Long questionBankId;
+    private Long bankId;
 
     /** 公开等级 */
     private Integer publicLevel;
-
-
 
 }

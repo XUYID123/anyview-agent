@@ -277,4 +277,10 @@
 		GROUP BY ca.`TID`
 	</select>
 
+    <select id="findSchoolIdByTeacherId" resultType="java.lang.Long">
+        SELECT UnID
+        FROM teachertable
+        WHERE TID = #{id}
+    </select>
+
 </mapper>

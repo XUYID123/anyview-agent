@@ -24,11 +24,11 @@ public interface CourseAndSystemCourseDao extends BaseDao<Long, CourseAndSystemC
 	);
 
 	/**
-	 * @param courseId
-	 *
-	 * @return
+	 * 根据课程id来获取系统课程id
+     * @param courseId 课程id
+	 * @return 课程id
 	 */
-	List<Long> findScIdsByCourseId(Long courseId);
+	Long findScIdsByCourseId(Long courseId);
 
     /**
      * 获取知识点集合被课程引用的次数

@@ -1,15 +1,15 @@
 package com.anyview.exam.controller;
 
-import com.anyview.constants.OperateMessage;
 import com.anyview.dto.*;
 import com.anyview.entity.Practice;
-import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.exam.service.PracticeExerciseService;
+import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.utils.AnyviewSystemUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,8 +23,11 @@ import java.util.Map;
 @RequestMapping("/practice/exercise")
 public class PracticeExerciseController {
 
-    @Autowired
+    @Resource
     private PracticeExerciseService practiceExerciseService;
+
+    @Resource
+    private PracticeQuestionService practiceQuestionService;
 
     /**
      * 学生查询自己的练习（可根据课程筛选）
@@ -77,10 +80,19 @@ public class PracticeExerciseController {
         return ResultDto.buildSuccessData(practiceExerciseService.getList(practiceId, studentId));
     }
 
+    /**
+     * 根据练习id获取练习题列表
+     * @param practiceId 练习id
+     * @return 练习题列表
+     */
     @GetMapping("/get/question/{practiceId}")
     public ResultDto<List<PracticeQuestionListDto>> getPracticeQuestionList(@PathVariable("practiceId") Long practiceId){
-        return ResultDto.buildSuccessData(practiceExerciseService.getById(practiceId));
+        return ResultDto.buildSuccessData(practiceQuestionService.getById(practiceId));
     }
 
+    @GetMapping("/get/score/{practiceId}")
+    public ResultDto<?> getScore(@PathVariable("practiceId") Long practiceId){
+        return practiceExerciseService.getScoreInfo(practiceId);
+    }
 
 }

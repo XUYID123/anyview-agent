@@ -187,7 +187,7 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
     }
 
     @Override
-    public List<ExamPlan> findHistroryByClassIdAndCourseId(Long classId, Long courseId) {
+    public List<ExamPlan> findHistoryByClassIdAndCourseId(Long classId, Long courseId) {
         Map<String, Object> params = new HashMap<>(2);
         params.put("courseId", courseId);
         params.put("classId", classId);

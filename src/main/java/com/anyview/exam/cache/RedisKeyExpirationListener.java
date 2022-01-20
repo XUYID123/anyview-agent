@@ -1,6 +1,7 @@
 package com.anyview.exam.cache;
 
 import com.anyview.exam.constants.RedisConstants;
+import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.service.RedisService;
 import com.anyview.exam.websocket.WebsocketServer;
@@ -10,6 +11,8 @@ import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.listener.KeyExpirationEventMessageListener;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
 
 /**
  * redis监听过期key
@@ -26,6 +29,9 @@ public class RedisKeyExpirationListener extends KeyExpirationEventMessageListene
 
     @Autowired
     private PracticeService practiceService;
+
+    @Resource
+    private PracticeExerciseService practiceExerciseService;
 
     /**
      * 需要修改redis配置
@@ -76,22 +82,13 @@ public class RedisKeyExpirationListener extends KeyExpirationEventMessageListene
                 return ;
             }
             String practiceId = key.replace(RedisConstants.PRACTICE_STATUS_PREFIX_KEY, "");
-            if(!"".equals(practiceId)){
-                practiceService.changeStatusToFinish(Long.parseLong(practiceId));
-            }
-        }
-
-        // 练习结束状态改变
-        if(key.startsWith(RedisConstants.PRACTICE_STATUS_PREFIX_KEY)){
-            if(!redisService.setIfAbsent(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY + key,
-                                     RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
-                return ;
-            }
-            String practiceId = key.replace(RedisConstants.PRACTICE_STATUS_PREFIX_KEY, "");
             if("".equals(practiceId)){
                 return ;
             }
             practiceService.changeStatusToFinish(Long.parseLong(practiceId));
+            if (!practiceExerciseService.autoEvaluatePractice(Long.parseLong(practiceId))) {
+                log.warn("自动批改练习失败:'{}'", Long.parseLong(practiceId));
+            }
         }
 
         // 删除冗余锁

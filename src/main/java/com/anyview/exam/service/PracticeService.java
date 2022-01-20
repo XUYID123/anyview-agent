@@ -1,5 +1,7 @@
 package com.anyview.exam.service;
 
+import com.anyview.dto.PracticeQuestionListDto;
+import com.anyview.dto.PracticeScoreDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Practice;
 import com.anyview.service.BaseService;
@@ -16,12 +18,14 @@ public interface PracticeService extends BaseService<Long, Practice> {
     /**
      * 添加练习
      * @param practice 练习实体
+     * @return resultDto
      */
     ResultDto<?> addPractice(Practice practice);
 
     /**
      * 修改练习
      * @param practice 练习实体
+     * @return resultDto
      */
     ResultDto<?> updatePractice(Practice practice);
 
@@ -85,4 +89,19 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * @param practiceId 练习id
      */
     void changeStatusToFinish(Long practiceId);
+
+    /**
+     * 更新某学生练习答案的分数
+     * @param practiceScoreDto 包含批改数据的传输对象
+     * @return resultDto
+     */
+    ResultDto<?> updatePracticeScore(PracticeScoreDto practiceScoreDto);
+
+    /**
+     * 获取批改数据列表
+     * @param practiceId 练习id
+     * @return 批改数据列表
+     */
+    ResultDto<?> getCorrectList(Long practiceId);
+
 }

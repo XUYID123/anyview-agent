@@ -1,18 +1,14 @@
 package com.anyview.exam.controller;
 
 import com.anyview.constants.EnumConstants;
-import com.anyview.dto.AnyviewPageInfo;
-import com.anyview.dto.AnyviewPageable;
-import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
+import com.anyview.dto.*;
 import com.anyview.entity.Practice;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.utils.AnyviewSystemUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import javax.xml.transform.Result;
+import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -24,7 +20,7 @@ import java.util.Map;
 @RequestMapping("/practice")
 public class PracticeController {
 
-    @Autowired
+    @Resource
     private PracticeService practiceService;
 
     /**
@@ -114,6 +110,26 @@ public class PracticeController {
     @PutMapping("/delay")
     public ResultDto<?> delayPractice(@RequestBody Practice practice){
         return practiceService.delayPractice(practice);
+    }
+
+    /**
+     * 教师为单题赋分
+     * @param practiceScoreDto 练习题分数dto
+     * @return  resultDto
+     */
+    @PostMapping("/score")
+    public ResultDto<?> updateScore(@RequestBody PracticeScoreDto practiceScoreDto){
+        return practiceService.updatePracticeScore(practiceScoreDto);
+    }
+
+    /**
+     * 返回批改数据列表
+     * @param practiceId  练习id
+     * @return resultDto
+     */
+    @GetMapping("/get/correct/{practiceId}")
+    public ResultDto<?> practiceCorrect(@PathVariable("practiceId") Long practiceId){
+        return practiceService.getCorrectList(practiceId);
     }
 
 }

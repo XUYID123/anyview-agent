@@ -32,11 +32,14 @@ public class PracticeQuestionExercise implements AnyviewEntity {
     /** 该题得分 */
     private Integer score;
 
-    /** 教师评价 */
-    private String teacherComment;
-
     /** 提交时间 */
     private Date submitTime;
+
+    /** 标记是否已批改: 0-未批改 1-已批改 **/
+    private Integer isCorrect;
+
+    /** 批改时间 **/
+    private Date correctTime;
 
     private Boolean enabled = true;
 

@@ -4,6 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * 练习可选班级下拉框
  * @author Makonike
@@ -20,4 +23,6 @@ public class ClassSelectDto {
     /** 班级名 */
     private String className;
 
+    /** 学生批改数据集合 **/
+    private List<PracticeStudentCorrect> studentList;
 }

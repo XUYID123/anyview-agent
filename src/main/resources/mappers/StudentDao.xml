@@ -355,4 +355,14 @@
 		  AND major.college_id = #{collegeId}
 	</select>
 
+	<!-- List<Long> selectAllStudentIdByClassId(Long classId); -->
+	<select id="selectAllStudentIdByClassId" resultType="java.lang.Long">
+		SELECT s.`SID`
+		FROM `studenttable` s
+		LEFT JOIN `class_studenttable` cs
+		ON s.`SID` = cs.`SID`
+		WHERE cs.`CID` = #{classId}
+		AND s.`Enabled` = 1
+	</select>
+
 </mapper>

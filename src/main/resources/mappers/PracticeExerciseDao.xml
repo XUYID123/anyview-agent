@@ -65,6 +65,7 @@
         pqe.`exercise_content`,
         pqe.`is_correct`,
         pqe.`submit_time`,
+        pqe.`correct_time`,
         pqe.`Enabled`
     </sql>
 

@@ -23,7 +23,7 @@ public class ReleaseSource {
     public static void releaseDebugService(){
         SCHEDULED_EXECUTOR_SERVICE.scheduleAtFixedRate(()->{
             StringBuilder errorTip = new StringBuilder();
-            errorTip.append("\n-------------------CODE_SERVICE数据报告-------------------\n");
+            errorTip.append("\n-------------------CODE_HANDLER数据报告-------------------\n");
             int removeNum = 0;
             int totalNum = 0;
             Map<String, CodeHandler> codeHandlerMap = getCodeHandlerContainer();
@@ -38,7 +38,7 @@ public class ReleaseSource {
                 //调试超时
                 codeHandler.judgeDebugOutDatedAndReleaseDebug();
             }
-            errorTip.append("当前DebugHandler数量:").append(totalNum).append("\n");
+            errorTip.append("当前CodeHandler数量:").append(totalNum).append("\n");
             errorTip.append("过期数量(已清除):").append(removeNum).append("\n");
             log.info(errorTip.toString());
         },0,2,TimeUnit.MINUTES);

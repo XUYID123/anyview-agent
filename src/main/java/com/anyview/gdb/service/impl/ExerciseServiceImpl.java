@@ -32,25 +32,81 @@ public class ExerciseServiceImpl implements ExerciseService {
         this.exerciseDao = exerciseDao;
     }
 
-//    @Override
-//    public Integer getStuExerciseNum(Integer sid) {
-//        return exerciseDao.getStuExerciseCount(sid);
-//    }
 
-//    @Override
-//    public Exercise getExercise(Integer questionId, Integer schemeId, Integer sid) {
-//        List<Exercise> exercises = exerciseDao.getExercise(questionId, schemeId, sid);
-//        if (exercises.size() == 0) {
-//            return null;
-//        } else {
-//            return exercises.get(0);
-//        }
-//    }
+    @Override
+    public ResultDto<?> getErrorOrder(Integer exerciseId) {
+        Exercise exercise =  exerciseDao.getExerciseByEid(exerciseId);
 
-//    @Override
-//    public Exercise getById(Long id) {
-//        return exerciseDao.getExerciseContent(id);
-//    }
+        Map<String, String> errorOrder = new LinkedHashMap<>();
+        if (exercise.getErrorOrder() != null) {
+            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+        }
+        return ResultDto.buildSuccessData(errorOrder);
+    }
+
+    @Override
+    public ResultDto<?> handleErrorOrder(String order, String action, Integer exerciseId, String token) {
+        Exercise exercise =  exerciseDao.getExerciseByEid(exerciseId);
+        Map<String, String> errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+
+        int count = 0;
+        for (String od : errorOrder.keySet()) {
+            if (errorOrder.get(od).charAt(1) == '1') {
+                count++;
+            }
+        }
+        if (count == errorOrder.size() - 1 && DISABLE.equals(action) && exercise.getExerciseStatus() != TWO) {
+            return ResultDto.buildSimpleErrorMessage(FAILED);
+        }
+
+        if (REMOVE.equals(action) && exercise.getExerciseStatus() != TWO) {
+            return ResultDto.buildSimpleErrorMessage(FAILED);
+        }
+        errorOrder = getHandlerOfToken(token).handleErrorOrder(order, action, errorOrder);
+        if (errorOrder.isEmpty()) {
+            exercise.setRandom(0);
+        }
+        exercise.setErrorOrder(JSON.toJSONString(errorOrder));
+
+        saveRandom(exercise);
+        return ResultDto.buildSuccessMessage(SUCCESS);
+    }
+
+    @Override
+    public ResultDto<?> getBreakpoints(Integer exerciseId) {
+        Exercise exercise = exerciseDao.getExerciseByEid(exerciseId);
+        if (exercise.getBreakpoints() != null) {
+            return ResultDto.buildSuccessData(JSON.parseArray(exercise.getBreakpoints()));
+        }
+        return ResultDto.buildSimpleErrorMessage("获取失败，请刷新页面");
+    }
+
+
+    @Override
+    public ResultDto<?> getPastCode(Integer exerciseId, Integer type) {
+        Exercise exercise = exerciseDao.getExerciseByEid(exerciseId);
+
+        String code = type == 0 ? exercise.getFirstPastCode() : exercise.getLastPastCode();
+        if (code != null) {
+            try {
+                code = XMLUtil.exerciseContent(code);
+            } catch (DocumentException e) {
+                e.printStackTrace();
+            }
+        }
+        return ResultDto.buildSuccessData(code);
+    }
+
+    @Override
+    public ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode) throws TransformerConfigurationException {
+        Exercise exercise = exerciseDao.getExerciseByEid(exerciseId);
+        exercise.setContent(new XMLUtil().stringToXML_String(studentCode));
+        if (exerciseDao.saveExercise1(exercise) == 1) {
+            return ResultDto.buildSuccessMessage("保存成功");
+        } else {
+            return ResultDto.buildSimpleErrorMessage("保存失败，请尝试重新保存");
+        }
+    }
 
     @Override
     public int updateExercise(Exercise exercise1) {

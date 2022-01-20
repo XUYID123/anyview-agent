@@ -65,8 +65,8 @@ public class ExamPlanController {
     /**
      * 根据测验id查询
      *
-     * @param epId
-     * @return
+     * @param epId 测验id
+     * @return 测验信息
      */
     @GetMapping("/list/{epId}")
     public ResultDto<?> findById(@PathVariable("epId") Long epId) {
@@ -95,8 +95,8 @@ public class ExamPlanController {
     /**
      * 分页查询
      *
-     * @param pageable
-     * @return
+     * @param pageable 分页数据
+     * @return 测验信息
      */
     @GetMapping("/list")
     public ResultDto<AnyviewPageInfo<ExamPlan>> list(AnyviewPageable pageable, @RequestParam(required = false) String epName,
@@ -121,19 +121,19 @@ public class ExamPlanController {
 
     /**
      * 测验批改下拉框数据获取
-     * @param courseId
-     * @param classId
-     * @return
+     * @param courseId 课程id
+     * @param classId 班级id
+     * @return 批改下拉框
      */
     @GetMapping("/selectList")
     public ResultDto<List<ExamPlan>> list(@RequestParam Long courseId, @RequestParam Long classId) {
-        return ResultDto.buildSuccessData(examPlanService.findHistroryByClassIdAndCourseId(classId, courseId));
+        return ResultDto.buildSuccessData(examPlanService.findHistoryByClassIdAndCourseId(classId, courseId));
     }
 
     /**
      * 删除
-     * @param epIds
-     * @return
+     * @param epIds 测验id数组
+     * @return resultDto
      */
     @DeleteMapping("/operate")
     public ResultDto<?> delete(@RequestParam("epIds") Long[] epIds) {
@@ -143,10 +143,10 @@ public class ExamPlanController {
     /**
      * 修改测验
      *
-     * @param examPlan
-     * @param classIds
-     * @param token
-     * @return
+     * @param examPlan 测验
+     * @param classIds 班级id数组
+     * @param token    token
+     * @return resultDto
      */
     @PutMapping("/operate")
     public ResultDto<?> update(ExamPlan examPlan, Long[] classIds, @RequestHeader("token") String token, Integer time) {
@@ -235,8 +235,8 @@ public class ExamPlanController {
     /**
      * 添加
      *
-     * @param examPlan
-     * @return
+     * @param examPlan 测验
+     * @return resultDto
      */
     @PostMapping("/operate")
     public ResultDto<?> insert(ExamPlan examPlan, Long[] classIds, @RequestHeader("token") String token) {
@@ -248,12 +248,12 @@ public class ExamPlanController {
         }
 
         UserInfo user = JwtUtil.getCurrentUser(token);
-        Date curentTime = new Date();
+        Date currentTime = new Date();
 
-        examPlan.setUpdateDate(curentTime);
+        examPlan.setUpdateDate(currentTime);
         examPlan.setUpdatePersonId(user.getId());
         examPlan.setUpdatePersonRoleId(user.getRoleId());
-        examPlan.setCreateDate(curentTime);
+        examPlan.setCreateDate(currentTime);
         examPlan.setCreatePersonId(user.getId());
         examPlan.setCreatePersonRoleId(user.getRoleId());
 
@@ -272,15 +272,15 @@ public class ExamPlanController {
         params.put("createPersonRoleId", currentUser.getRoleId());
         params.put("createPersonId",currentUser.getId());
         ExamPlan examPlan = examPlanService.find(params);
-        return ResultDto.buildSuccessData(examPlan == null || Objects.equals(examPlan.getEpId(), epId) ? false : true);
+        return ResultDto.buildSuccessData(examPlan != null && !Objects.equals(examPlan.getEpId(), epId));
     }
 
 
     /**
      * 查看测验状态
      * TODO: 改为后端ws推送
-     * @param epId
-     * @return
+     * @param epId 测验id
+     * @return resultDto
      */
     @GetMapping("/examStatus/{epId}")
     public ResultDto<?> examStatus(@PathVariable("epId") Long epId) {
@@ -441,10 +441,10 @@ public class ExamPlanController {
 
     /**
      * 检查学生题目是否都已经完成
-     * @param schemeId
-     * @param classId
-     * @param token
-     * @return
+     * @param schemeId 题目表id
+     * @param classId  班级id
+     * @param token    token
+     * @return resultDto
      */
     @GetMapping("/isAllPassed")
     public ResultDto<?> isAllPassed(Long schemeId, Long classId, @RequestHeader("token") String token) {
@@ -453,6 +453,10 @@ public class ExamPlanController {
         return ResultDto.buildSuccessData(catalogInfos.stream().noneMatch(catalogInfo -> catalogInfo.getExerciseStatus() != 2));
     }
 
+    /**
+     * 获取服务器时间
+     * @return resultDto
+     */
     @GetMapping("/getTime")
     public ResultDto<?> getBackendTime(){
         return ResultDto.buildSuccessData(new Date());

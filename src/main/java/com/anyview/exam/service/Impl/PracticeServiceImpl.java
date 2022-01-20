@@ -1,14 +1,17 @@
 package com.anyview.exam.service.Impl;
 
 import com.anyview.constants.EnumConstants;
+import com.anyview.constants.OperateMessage;
 import com.anyview.constants.PracticeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.Practice;
 import com.anyview.entity.PracticeExerciseScore;
 import com.anyview.entity.PracticeQuestionExercise;
+import com.anyview.entity.Student;
 import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.ClassService;
+import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.service.RedisService;
 import com.anyview.exam.util.ExamApplicationHelper;
@@ -55,6 +58,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     @Resource
     private PracticeExerciseScoreDao practiceExerciseScoreDao;
+
+    @Resource
+    private PracticeQuestionService practiceQuestionService;
 
     @Override
     @PostConstruct
@@ -399,6 +405,41 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             return ResultDto.buildSuccessMessage("修改成功！");
         }
         return ResultDto.buildSimpleErrorMessage("修改失败，请联系管理员！");
+    }
+
+    /**
+     * practice || class
+     * -> student
+     * -> score || exercise
+     * @param practiceId 练习id
+     * @return resultDto
+     */
+    @Override
+    public ResultDto<?> getCorrectList(Long practiceId) {
+
+        Map<String, Object> result = new HashMap<>(2);
+        Practice practice = getOnePractice(practiceId);
+        if(practice == null){
+            return ResultDto.buildSimpleErrorMessage("找不到该练习!");
+        }
+        result.put("practice", practice);
+        // practice data (contains class data)
+        for (ClassSelectDto aClass : practice.getClassEntities()) {
+            // class data (contain student data)
+            List<Student> students = studentDao.findByClassId(aClass.getClassId());
+            List<PracticeStudentCorrect> studentDataList = new ArrayList<>();
+            students.forEach(e -> {
+                // student data (contain score and exercise)
+                PracticeExerciseScore practiceExerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), e.getId());
+                List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(practice.getId(), e.getId());
+                studentDataList.add(new PracticeStudentCorrect(e.getId(), e.getUsername(), e.getName(),
+                        e.getSex(), practiceExerciseScore, practiceQuestionExercises));
+            });
+            aClass.setStudentList(studentDataList);
+        }
+        List<PracticeQuestionListDto> practiceQuestionList = practiceQuestionService.getById(practiceId);
+        result.put("questionList", practiceQuestionList);
+        return ResultDto.buildSuccessResult(OperateMessage.OPERATE_SUCCESS, result);
     }
 
     private Practice getOnePractice(Long practiceId){

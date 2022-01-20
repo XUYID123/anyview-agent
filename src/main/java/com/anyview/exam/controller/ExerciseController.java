@@ -22,8 +22,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * @Author CZM
- * @create 2020/11/12
+ * @author CZM
+ * @date 2020/11/12
  */
 @RestController
 @RequestMapping("/exercise")
@@ -34,9 +34,6 @@ public class ExerciseController {
 
     @Autowired
     private ExamPlanService examPlanService;
-
-    @Autowired
-    private SchemeContentService schemeContentService;
 
     @Autowired
     private StudentService studentService;
@@ -53,8 +50,8 @@ public class ExerciseController {
 
     /***
      * 获取学生答案
-     * @param exerciseId
-     * @return
+     * @param exerciseId exerciseId
+     * @return resultDto
      */
     @GetMapping("/getAnswer/{exerciseId}")
     public ResultDto<Map<String, String>> getAnswer(@PathVariable("exerciseId") Long exerciseId) {
@@ -64,8 +61,8 @@ public class ExerciseController {
     /**
      * 测验批改
      *
-     * @param epId
-     * @return
+     * @param epId 测验id
+     * @return resultDto
      */
     @GetMapping("/corret")
     public ResultDto<Map<String, Object>> examCorret(@RequestParam Long epId, Long classId) {
@@ -224,11 +221,11 @@ public class ExerciseController {
 
     /***
      * 导出测验信息
-     * @param classId
-     * @param courseId
-     * @param epId
-     * @param response
-     * @throws IOException
+     * @param classId   班级id
+     * @param courseId  课程id
+     * @param epId      测验id
+     * @param response  当前http响应
+     * @throws IOException IOException
      */
     @GetMapping("/download")
     public void download(@RequestParam Long classId, Long courseId, Long epId, HttpServletResponse response) throws IOException {
@@ -244,7 +241,7 @@ public class ExerciseController {
             List<ExamPlan> examPlanList;
             if (Objects.nonNull(courseId)) {
                 //一个班级对应课程的所有历史测验
-                examPlanList = examPlanService.findHistroryByClassIdAndCourseId(classId, courseId);
+                examPlanList = examPlanService.findHistoryByClassIdAndCourseId(classId, courseId);
             } else {
                 //一个班级所有历史测验
                 examPlanList = examPlanService.findHistroryByClassId(classId);

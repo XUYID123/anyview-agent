@@ -9,6 +9,7 @@ import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
 import javax.xml.transform.Result;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,7 +22,7 @@ import java.util.Map;
 @RequestMapping("/practice")
 public class PracticeController {
 
-    @Autowired
+    @Resource
     private PracticeService practiceService;
 
     /**
@@ -113,9 +114,24 @@ public class PracticeController {
         return practiceService.delayPractice(practice);
     }
 
+    /**
+     * 教师为单题赋分
+     * @param practiceScoreDto 练习题分数dto
+     * @return  resultDto
+     */
     @PostMapping("/score")
     public ResultDto<?> updateScore(@RequestBody PracticeScoreDto practiceScoreDto){
         return practiceService.updatePracticeScore(practiceScoreDto);
+    }
+
+    /**
+     * 返回批改数据列表
+     * @param practiceId  练习id
+     * @return resultDto
+     */
+    @GetMapping("/get/correct/{practiceId}")
+    public ResultDto<?> practiceCorrect(@PathVariable("practiceId") Long practiceId){
+        return practiceService.getCorrectList(practiceId);
     }
 
 }

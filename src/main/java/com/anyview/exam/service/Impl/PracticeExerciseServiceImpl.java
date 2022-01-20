@@ -10,6 +10,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeExerciseService;
+import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -57,6 +58,9 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
     @Resource
     private PracticeExerciseScoreDao practiceExerciseScoreDao;
+
+    @Resource
+    private PracticeQuestionService practiceQuestionService;
 
     @Override
     @PostConstruct
@@ -137,38 +141,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     }
 
     /**
-     * 获取某个练习下的所有练习题
-     * @param practiceId 练习id
-     * @return 某个练习下的所有练习题
-     */
-    @Override
-    public List<PracticeQuestionListDto> getById(Long practiceId){
-
-        List<PracticeQuestionListDto> practiceQuestionList = new ArrayList<>();
-        List<PracticeContent> practiceContents = practiceContentDao.selectByPracticeId(practiceId);
-        ObjectMapper objectMapper = new ObjectMapper();
-        if(practiceContents == null){
-            return null;
-        }
-        practiceContents.forEach(e -> {
-            PracticeQuestionListDto practiceQuestionListDto = new PracticeQuestionListDto();
-            practiceQuestionListDto.setPracticeContent(e);
-            PracticeQuestion practiceQuestion = practiceQuestionDao.find(e.getPracticeQuestionId());
-            // 转换题干和选项 json为obj
-            try {
-                if (practiceQuestion.getOptionsJson() != null) {
-                    practiceQuestion.setOptions(objectMapper.readValue(practiceQuestion.getOptionsJson(), List.class));
-                }
-            } catch (JsonProcessingException ex) {
-                log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionJson:{}", e.getId(), practiceQuestion.getOptionsJson());
-            }
-            practiceQuestionListDto.setPracticeQuestion(practiceQuestion);
-            practiceQuestionList.add(practiceQuestionListDto);
-        });
-        return practiceQuestionList;
-    }
-
-    /**
      * 自动批改练习（选择题）
      * @param practiceId 练习id
      */
@@ -185,7 +157,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             return false;
         }
         // 获取练习的问题
-        List<PracticeQuestionListDto> questionList = getById(practiceId);
+        List<PracticeQuestionListDto> questionList = practiceQuestionService.getById(practiceId);
         // 获取正确答案
         questionList.forEach(e -> {
             PracticeQuestion practiceQuestion = e.getPracticeQuestion();

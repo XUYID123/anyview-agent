@@ -213,7 +213,10 @@
             AND p.`course_id` = #{showCourse}
         </if>
         <if test="showClass != null">
-            AND pc.`class_id` = #{showClass}
+            AND pc.`class_id` in (
+            <foreach collection="showClass" separator="," item="item">
+                #{item}
+            </foreach>)
         </if>
         <if test="showStatus != null">
             AND p.`status` = #{showStatus}

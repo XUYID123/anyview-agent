@@ -38,15 +38,21 @@ public class PracticeExerciseController {
      * @return 学生自己的练习
      */
     @GetMapping("/list")
-    public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(value = "courseId", required = false) Integer courseId,
+    public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable,
                                                      @RequestParam(value = "term", required = false) String term,
-                                                     String sortPropertyName, String sortRule){
+                                                     @RequestParam(value = "showCourse", required = false) Long courseId,
+                                                     @RequestParam(value = "showClass", required = false) Long classId,
+                                                     @RequestParam(value = "showStatus", required = false) Integer status,
+                                                     @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
+                                                     @RequestParam(value = "sortRule", required = false) String sortRule){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Map<String, Object> map = new HashMap<>(4);
 
         map.put("sortPropertyName", sortPropertyName);
         map.put("sortRule", sortRule);
-        map.put("courseId", courseId);
+        map.put("showCourse", courseId);
+        map.put("showClass", classId);
+        map.put("showStatus", status);
         map.put("studentId", user.getId());
         if(term == null){
             map.put("term", AnyviewSystemUtil.getThisTerm());

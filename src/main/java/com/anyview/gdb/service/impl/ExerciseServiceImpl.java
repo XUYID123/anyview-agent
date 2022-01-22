@@ -2,16 +2,23 @@ package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.dao.ExerciseDao;
+import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
+import com.anyview.gdb.utils.XMLUtil;
+import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
+
+import static com.anyview.gdb.constant.DebugConstants.HandleErrorOrderConstants.*;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
 
 /**
  * @author jingshanccc

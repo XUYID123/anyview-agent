@@ -1,10 +1,14 @@
 package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.constants.EnumConstants;
+import com.anyview.constants.ExamplanEnum;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.debugger.core.CodeHandler;
 import com.anyview.debugger.core.dto.*;
 import com.anyview.debugger.core.dto.dataProcessing.Data;
+import com.anyview.dto.ExamReInfo;
+import com.anyview.dto.ExamRedisMsg;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Exercise;
@@ -19,6 +23,8 @@ import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,6 +53,9 @@ public class DebugServiceImpl implements DebugService {
     private VisualService visualService;
 
     private List<VisualData> visualData;
+
+    @Autowired
+    private RedisTemplate<String,Object> redisTemplate;
 
     @PostConstruct
     public void init(){
@@ -79,12 +88,14 @@ public class DebugServiceImpl implements DebugService {
         String cmpResult = getHandlerOfToken(token).compile(compileFormat);
         // todo 暴力反射
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
+        // todo 此行todo为合并后注意事项
+        exercise.setExerciseStatus(1);
         // 编译中断
         if (cmpResult.contains(COMPILE_INTERRUPT)) {
             dtoMap.put(RESULT, COMPILE_INTERRUPT_BR);
             return ResultDto.buildSuccessData(dtoMap);
         }
-        // 非教师执行 （学生执行）
+        // 非教师执行则进行数据更新
         if (!currentUser.isTeacher()) {
             if (!isEndedExam(exercise)) {
                 if (cmpResult.contains(COMPILE_SUCCESS)) {
@@ -95,7 +106,6 @@ public class DebugServiceImpl implements DebugService {
             }
             String xml = new XMLUtil().stringToXML_String(compileFormat.getStuCode());
             exercise.setContent(xml);
-            exercise.setExerciseStatus(1);
             exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
             exerciseService.updateExercise(exercise);
             log.info("----------------------------------------------------");
@@ -126,8 +136,20 @@ public class DebugServiceImpl implements DebugService {
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
 
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
-        if(passed) {
+        if (passed) {
+            // redis channel publish msg of question pass
+            if(exercise.getExerciseStatus() != 2){
+                // if passed not publish msg
+                ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
+                        exercise.getCid(), exercise.getEid());
+                ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
+                        EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
+                redisTemplate.convertAndSend(ExamplanEnum.QUESTION_PASS_CHANNEL, examRedisMsg);
+            }
             exercise.setExerciseStatus(2);
+        }
+        if(!passed&&exercise.getExerciseStatus()!=2) {
+            exercise.setExerciseStatus(1);
         }
         saveRunResult(data, runFormat.getIsTeacher(), exercise, errorOrder, isEndedExam(exercise));
         dtoMap.put(PASS, passed);
@@ -456,6 +478,9 @@ public class DebugServiceImpl implements DebugService {
 
             } else if (data.getError_num() > 0 && !endedExam) {
                 exercise.setRunErrCount(exercise.getRunErrCount() + 1);
+                if(exercise.getExerciseStatus() != 2){
+                    exercise.setExerciseStatus(1);
+                }
             }
 
             if (!endedExam) {

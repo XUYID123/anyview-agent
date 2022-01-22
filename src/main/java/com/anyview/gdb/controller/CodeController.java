@@ -56,7 +56,7 @@ public class CodeController {
     public ResultDto<?> init(@RequestParam("languageId") Integer languageId, @RequestHeader("token")String token){
         UserInfo currentUser = CurrentUserInfo.get();
         log.info("用户({})","姓名:" + currentUser.getName() + ",ID:" + currentUser.getId());
-        return debugService.executeInit(languageId, token);
+        return debugService.executeInitDebugger(languageId, token);
     }
 
     /**

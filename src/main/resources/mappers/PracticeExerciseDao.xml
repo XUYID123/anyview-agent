@@ -146,11 +146,17 @@
         ON pc.`class_id` = cs.`CID`
         WHERE cs.`SID` = #{studentId}
         AND p.`Enabled` = 1
-        <if test="courseId != null">
-            AND  p.`course_id` = #{courseId}
-        </if>
         <if test="term != null">
             AND  ca.`term` = #{term}
+        </if>
+        <if test="showCourse != null">
+            AND p.`course_id` = #{showCourse}
+        </if>
+        <if test="showClass != null">
+            AND pc.`class_id` = #{showClass}
+        </if>
+        <if test="showStatus != null">
+            AND p.`status` = #{showStatus}
         </if>
         GROUP BY p.`id`
         ORDER BY <include refid="stu_order_column"/> <include refid="order_rule"/>

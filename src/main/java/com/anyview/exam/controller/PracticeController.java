@@ -34,12 +34,18 @@ public class PracticeController {
     @GetMapping("/list")
     public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(value = "selectName", required = false) String selectName,
                                                      @RequestParam(value = "showThisTerm", required = false, defaultValue = "false") Boolean showThisTerm,
-                                                     String sortPropertyName, String sortRule){
+                                                     @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
+                                                     @RequestParam(value = "sortRule", required = false) String sortRule,
+                                                     @RequestParam(value = "showCourse", required = false) Long courseId,
+                                                     @RequestParam(value = "showClass", required = false) Long classId,
+                                                     @RequestParam(value = "showStatus", required = false) Integer status){
         // 参数map
         Map<String, Object> map = new HashMap<>(6);
         map.put("sortPropertyName", sortPropertyName);
         map.put("sortRule", sortRule);
-        map.put("selectName", selectName);
+        map.put("showCourse", courseId);
+        map.put("showClass", classId);
+        map.put("showStatus", status);
         // 查看当前学期
         if(showThisTerm){
             map.put("term", AnyviewSystemUtil.getThisTerm());

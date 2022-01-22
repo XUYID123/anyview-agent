@@ -209,6 +209,15 @@
         <if test="term != null">
             AND ca.`term` = #{term}
         </if>
+        <if test="showCourse != null">
+            AND p.`course_id` = #{showCourse}
+        </if>
+        <if test="showClass != null">
+            AND pc.`class_id` = #{showClass}
+        </if>
+        <if test="showStatus != null">
+            AND p.`status` = #{showStatus}
+        </if>
         <if test="createPersonId != null">
             AND p.`CreatePersonId` = #{createPersonId}
         </if>

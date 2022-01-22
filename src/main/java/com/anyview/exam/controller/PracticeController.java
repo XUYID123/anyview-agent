@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -37,7 +38,7 @@ public class PracticeController {
                                                      @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
                                                      @RequestParam(value = "sortRule", required = false) String sortRule,
                                                      @RequestParam(value = "showCourse", required = false) Long courseId,
-                                                     @RequestParam(value = "showClass", required = false) Long classId,
+                                                     @RequestParam(value = "showClass", required = false) List<Long> classId,
                                                      @RequestParam(value = "showStatus", required = false) Integer status){
         // 参数map
         Map<String, Object> map = new HashMap<>(6);

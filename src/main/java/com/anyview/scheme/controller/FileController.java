@@ -1,14 +1,12 @@
 package com.anyview.scheme.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.scheme.service.FileService;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletRequest;
@@ -29,7 +27,7 @@ public class FileController {
     private FileService fileService;
 
 
-    @PostMapping("/save")
+    @PutMapping(CommonOperation.OPERATE)
     public JSONObject saveFile(MultipartFile file) throws IOException {
         return fileService.saveFile(file);
     }
@@ -51,5 +49,10 @@ public class FileController {
             servletOutputStream.write(buff, 0, len);
         }
         inputStream.close();
+    }
+
+    @DeleteMapping(CommonOperation.OPERATE+"/{fileName}")
+    public ResultDto<String> deleteFile(@PathVariable("fileName")String fileName){
+        return ResultDto.buildSuccessData(fileService.deleteFile(fileName));
     }
 }

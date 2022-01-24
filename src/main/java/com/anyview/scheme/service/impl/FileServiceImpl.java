@@ -79,6 +79,18 @@ public class FileServiceImpl implements FileService {
         return new FileInputStream(userPath + relativelyPath + "/" + fileName);
     }
 
+    @Override
+    public String deleteFile(String fileName) {
+        String userPath = System.getProperty("user.dir");
+        File file = new File(userPath + relativelyPath +"/"+ fileName);
+        if (!file.exists()){
+            throw new RuntimeException("文件不存在");
+        } else {
+            file.deleteOnExit();
+        }
+        return "删除成功";
+    }
+
     /** 判断是否是图片 */
     private boolean isPicture(String filename) {
         String pictureType = "(.*\\.?(bmp|jpg|png|tif|gif|pcx|tga|exif" +

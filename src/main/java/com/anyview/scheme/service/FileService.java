@@ -1,17 +1,13 @@
 package com.anyview.scheme.service;
 
 import com.alibaba.fastjson.JSONObject;
-import com.anyview.dto.ResultDto;
 import org.springframework.web.multipart.MultipartFile;
-
-import javax.servlet.ServletContext;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 
 /**
- * @author nbzw
+ * @author fzw
  * @date 2021-11-12 15:11
  */
 public interface FileService {
@@ -25,7 +21,20 @@ public interface FileService {
     JSONObject saveFile(MultipartFile multipartFile) throws IOException;
 
 
+    /**
+     * 读取一个文件的内容
+     * @param fileName 文件名称
+     * @return ：
+     * @throws FileNotFoundException
+     */
     InputStream readFile(String fileName) throws FileNotFoundException;
+
+    /**
+     * 删除一个文件
+     * @param fileName 文件名称
+     * @return 是否删除成功
+     */
+    String deleteFile(String fileName);
 
 
 }

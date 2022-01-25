@@ -18,6 +18,7 @@ import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.HandleErrorOrderConstants.*;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createGdbIdOfCurrentUser;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
 
 /**
@@ -52,7 +53,7 @@ public class ExerciseServiceImpl implements ExerciseService {
     }
 
     @Override
-    public ResultDto<?> handleErrorOrder(String order, String action, Integer exerciseId, String token) {
+    public ResultDto<?> handleErrorOrder(String order, String action, Integer exerciseId) {
         Exercise exercise =  exerciseDao.getExerciseByEid(exerciseId);
         Map<String, String> errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
 
@@ -69,7 +70,7 @@ public class ExerciseServiceImpl implements ExerciseService {
         if (REMOVE.equals(action) && exercise.getExerciseStatus() != TWO) {
             return ResultDto.buildSimpleErrorMessage(FAILED);
         }
-        errorOrder = getHandlerOfToken(token).handleErrorOrder(order, action, errorOrder);
+        errorOrder = getHandlerOfToken(createGdbIdOfCurrentUser()).handleErrorOrder(order, action, errorOrder);
         if (errorOrder.isEmpty()) {
             exercise.setRandom(0);
         }

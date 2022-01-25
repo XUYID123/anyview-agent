@@ -1,7 +1,6 @@
 package com.anyview.gdb.controller;
 
 import com.anyview.debugger.core.CodeHandler;
-import com.anyview.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.debugger.core.dto.CompileFormat;
 import com.anyview.debugger.core.dto.ExeInputFormat;
 import com.anyview.debugger.core.dto.RunFormat;
@@ -165,31 +164,6 @@ public class CodeController {
     @GetMapping("/pastCode")
     public ResultDto<?> getPastCode(Integer eID, Integer type) {
         return exerciseService.getPastCode(eID, type);
-    }
-
-    /**
-     * 获取练习(做题)代码中的断点
-     * @param eID 练习(做题)ID
-     * @return ResultDto
-     */
-    @GetMapping("/breakPoints")
-    public ResultDto<?> getBreakpoints(Integer eID) {
-        return exerciseService.getBreakpoints(eID);
-    }
-
-    /**
-     * 修改练习(做题)代码中的断点
-     * @param breakPointOrWatchpointFormat 断点信息
-     * @param token token
-     * @return ResultDto
-     */
-    @PutMapping("/breakPoints")
-    public ResultDto<?> changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, @RequestHeader("token")String token){
-        breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
-        UserInfo currentUser = CurrentUserInfo.get();
-        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
-        return debugService.executeChangeBreakPoint(breakPointOrWatchpointFormat, token);
     }
 
     /**

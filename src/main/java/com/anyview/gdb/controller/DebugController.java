@@ -8,6 +8,7 @@ import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.gdb.service.DebugService;
+import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -25,6 +26,9 @@ public class DebugController {
 
     @Resource
     DebugService debugService;
+
+    @Resource
+    ExerciseService exerciseService;
 
     /**
      * 开始调试
@@ -98,4 +102,30 @@ public class DebugController {
         log.info("http-gdb-[{}]：设置观察点",id);
         return debugService.executeSetWatchPoint(breakPointOrWatchpointFormat, token);
     }
+
+    /**
+     * 获取练习(做题)代码中的断点
+     * @param eID 练习(做题)ID
+     * @return ResultDto
+     */
+    @GetMapping("/breakPoints")
+    public ResultDto<?> getBreakpoints(Integer eID) {
+        return exerciseService.getBreakpoints(eID);
+    }
+
+    /**
+     * 修改练习(做题)代码中的断点
+     * @param breakPointOrWatchpointFormat 断点信息
+     * @param token token
+     * @return ResultDto
+     */
+    @PutMapping("/breakPoints")
+    public ResultDto<?> changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, @RequestHeader("token")String token){
+        breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        UserInfo currentUser = CurrentUserInfo.get();
+        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
+        log.info("START,用户({})",userInfoLogString);
+        return debugService.executeChangeBreakPoint(breakPointOrWatchpointFormat, token);
+    }
+
 }

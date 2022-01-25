@@ -182,12 +182,15 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         }
         List<PracticeQuestion> practiceQuestions = practiceQuestionDao.findSimplePracticeQuestionByPage(params);
         List<PracticeQuestionDto> practiceQuestionDtos = new LinkedList<>();
-        //添加学校
         for (PracticeQuestion practiceQuestion : practiceQuestions) {
+            //添加学校
             List<String> publicSchools = practiceQuestionAndSchoolDao.getNameByPracticeQuestionId(practiceQuestion.getId());
             DozerBeanMapper mapper = new DozerBeanMapper();
             PracticeQuestionDto practiceQuestionDto = mapper.map(practiceQuestion, PracticeQuestionDto.class);
             practiceQuestionDto.setSpecificSchools(publicSchools);
+            //添加知识点集合名称
+            List<String> knowledgePointNames = practiceQuestionAndKnowledgePointDao.getKnowledgePointNameByPracticeQuestionId(practiceQuestion.getId());
+            practiceQuestionDto.setKnowledgePointNames(knowledgePointNames);
             practiceQuestionDtos.add(practiceQuestionDto);
         }
         return new AnyviewPageInfo<>(practiceQuestionDtos);

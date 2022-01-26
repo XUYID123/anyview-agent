@@ -7,12 +7,10 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
 import java.util.List;
 
 /**
  * 返回练习题的详细信息
- * 先继承父类
  * @author fzw
  * @date 2021-11-14 14:48
  */
@@ -40,5 +38,8 @@ public class PracticeQuestionDto extends PracticeQuestion {
 
    /** 解析内容 */
     private String solutionContent;
+
+    /** 知识点集合名称 */
+    private List<String> knowledgePointNames;
 
 }

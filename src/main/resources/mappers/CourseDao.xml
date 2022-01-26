@@ -102,8 +102,8 @@
 		INNER JOIN universitytable 	AS school 	ON school.UnID = college.UnID
 		INNER JOIN managertable 	AS m1 		ON m1.MID = course.CreatePersonId
 		INNER JOIN managertable 	AS m2 		ON m2.MID = course.UpdatePersonId
-		INNER JOIN course_systemcourse as cs 	ON cs.cid = course.CourseID
-		INNER JOIN system_course 	AS sc 		ON sc.id = cs.scid
+		LEFT JOIN course_systemcourse as cs 	ON cs.cid = course.CourseID
+		LEFT JOIN system_course 	AS sc 		ON sc.id = cs.scid
 		WHERE course.Enabled = 1
 		<!-- 以下为搜索框内容 -->
 		<if test="name != null and name != ''">

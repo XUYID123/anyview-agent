@@ -11,6 +11,13 @@ import java.util.List;
 public interface KnowledgePointRelationDao {
 
     /**
+     * 通过知识点id获取该知识点的先修知识点名称集合
+     * @param knowledgePointId 知识点id
+     * @return 先修知识点名称
+     */
+    List<String> findBeforeLearnKnowledgePointNames(Long knowledgePointId);
+
+    /**
      * 计算该知识点关系的个数
      * @param relation :
      * @return ：

@@ -43,4 +43,11 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @return ：
      */
     Integer updateName(String name, Long id);
+
+    /**
+     * 通过练习题id来获取练习题的解析id
+     * @param practiceQuestionId 练习题id
+     * @return 解析id
+     */
+    Long findSolutionId(String practiceQuestionId);
 }

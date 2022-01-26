@@ -27,4 +27,7 @@ public class PracticeQuestionSolution implements AnyviewEntity {
 
     /** 选择题答案的json格式 */
     private String optionSolutionJson;
+
+    /** 练习题id */
+    private Long practiceQuestionId;
 }

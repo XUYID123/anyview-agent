@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import javax.print.DocFlavor;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -73,9 +74,11 @@ public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePo
 		}
 		//获取知识点
 		PageInfo<KnowledgePoint> page = new AnyviewPageInfo<>(knowledgePointDao.findByPage(anyviewPageable.getParams()));
-		//向知识点中添加关联的题目数量
+		//向知识点中添加关联的题目数量，和先修知识点名称
 		for(KnowledgePoint knowledgePoint : page.getList()){
 			knowledgePoint.setRelationNum(questionAndKnowledgePointDao.countRelationNum(knowledgePoint.getId()));
+            List<String> beforeLearnNames = knowledgePointRelationDao.findBeforeLearnKnowledgePointNames(knowledgePoint.getId());
+            knowledgePoint.setBeforeLearnKnowledgePointNames(beforeLearnNames);
 		}
 		return page;
 	}

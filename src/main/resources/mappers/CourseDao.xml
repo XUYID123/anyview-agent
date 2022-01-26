@@ -141,8 +141,7 @@
 	</update>
 
 	<delete id="delete" >
-		UPDATE coursetable
-		SET Enabled = 0
+		DELETE FROM coursetable
 		WHERE CourseID = #{id}
 	</delete>
 

@@ -82,7 +82,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         }
         PracticeQuestionSolution solution = getSolution(practiceQuestionDto);
         //判断是否有解析，有则更新没有则添加
-        if (Objects.isNull(practiceQuestionSolutionDao.find(practiceQuestionDto.getId()))){
+        if (Objects.isNull(solution.getId())){
             practiceQuestionSolutionDao.insert(solution);
         } else {
             practiceQuestionSolutionDao.update(solution);
@@ -214,8 +214,10 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         boolean flag = Objects.nonNull(practiceQuestionDto.getSolutionContent()) && !"".equals(practiceQuestionDto.getSolutionContent())
                 ||  Objects.nonNull(practiceQuestionDto.getOptionsJson()) && !"".equals(practiceQuestionDto.getOptionsJson());
         if (flag) {
-            solution.setId(practiceQuestionDto.getId());
+            Long solutionId = practiceQuestionSolutionDao.findIdByPracticeQuestionId(practiceQuestionDto.getId());
+            solution.setId(solutionId);
             solution.setOptionSolution(practiceQuestionDto.getOptionSolution());
+            solution.setPracticeQuestionId(practiceQuestionDto.getId());
             solution.setOptionSolutionJson(practiceQuestionDto.getOptionSolutionJson());
             //设置解析内容
             solution.setSolutionContent(practiceQuestionDto.getSolutionContent());

@@ -66,40 +66,29 @@ public class CourseServiceImpl extends BaseServiceImpl<Long, Course> implements 
 	@Override
 	public ResultDto<?> update(
 			Course course,
-			Long[] systemCourseIds
+			Long systemCourseId
 	) {
-		if (systemCourseIds != null && systemCourseIds.length > 0) {
-			// 删除cid = courseId AND scid NOT IN scids(也就是删除掉用户取消了的知识点集合)
-			courseAndSystemCourseService.deleteNotInScIds(course.getId(), systemCourseIds);
-
-			for (Long scid : systemCourseIds) {
-				CourseAndSystemCourse courseAndSystemCourse = new CourseAndSystemCourse();
-				courseAndSystemCourse.setCid(course.getId());
-				courseAndSystemCourse.setScid(scid);
-				// 注意, 这里的 save 使用的是 insert ignore into
-				courseAndSystemCourseService.insert(courseAndSystemCourse);
-			}
-		}
-
+		CourseAndSystemCourse courseAndSystemCourse = new CourseAndSystemCourse();
+		courseAndSystemCourse.setCid(course.getId());
+		courseAndSystemCourse.setScid(systemCourseId);
+		// 注意, 这里的 save 使用的是 insert ignore into
+		courseAndSystemCourseService.update(courseAndSystemCourse);
 		return update(course) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
 	}
 
 	@Override
 	public ResultDto<?> insert(
 			Course course,
-			Long[] systemCourseIds
+			Long systemCourseId
 	) {
-		if (systemCourseIds != null && systemCourseIds.length > 0) {
-			for (Long scid : systemCourseIds) {
-				CourseAndSystemCourse courseAndSystemCourse = new CourseAndSystemCourse();
-				courseAndSystemCourse.setCid(course.getId());
-				courseAndSystemCourse.setScid(scid);
-				// 注意, 这里的 save 使用的是 insert ignore into
-				courseAndSystemCourseService.insert(courseAndSystemCourse);
-			}
+		if(insert(course) <= 0){
+			return ResultDto.buildSimpleErrorMessage("添加失败");
 		}
-
-		return insert(course) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSimpleErrorMessage("添加失败");
+		CourseAndSystemCourse courseAndSystemCourse = new CourseAndSystemCourse();
+		courseAndSystemCourse.setCid(course.getId());
+		courseAndSystemCourse.setScid(systemCourseId);
+		// 注意, 这里的 save 使用的是 insert ignore into
+		return courseAndSystemCourseService.insert(courseAndSystemCourse) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSimpleErrorMessage("添加失败");
 	}
 
 	@Override

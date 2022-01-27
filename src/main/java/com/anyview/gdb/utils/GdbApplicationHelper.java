@@ -46,10 +46,11 @@ public abstract class GdbApplicationHelper {
 	public static class CodeHandlerContainer {
 		// todo 教师端开启多个题目时，先打开的页面编译失败
 		/**
+		 * id为gdbId 现有用于编译文件路径组成，故不应太长
 		 * 不同语言对应的资源容器
 		 * 不同语言的CodeHandler实现不同
 		 */
-		private static final Map<String, CodeHandler> TOKEN_TO_CODE_HANDLER = new ConcurrentHashMap<>();
+		private static final Map<String, CodeHandler> ID_TO_CODE_HANDLER = new ConcurrentHashMap<>();
 
 		/**
 		 * 获取token在LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER的所有handler
@@ -58,7 +59,7 @@ public abstract class GdbApplicationHelper {
 		 */
 		public static CodeHandler getHandlerOfToken(String token){
 			AtomicReference<CodeHandler> codeHandler = new AtomicReference<>();
-			TOKEN_TO_CODE_HANDLER.entrySet()
+			ID_TO_CODE_HANDLER.entrySet()
 					.stream()
 					.filter(entry -> entry.getKey().equals(token))
 					.findAny()
@@ -73,7 +74,7 @@ public abstract class GdbApplicationHelper {
 		public static void createAndPutCodeHandler(Integer languageId, String token){
 			// TODO 获取username
 			CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId, token, CurrentUserInfo.get().getName());
-			TOKEN_TO_CODE_HANDLER.put(token, codeHandler);
+			ID_TO_CODE_HANDLER.put(token, codeHandler);
 		}
 
 		/**
@@ -93,7 +94,19 @@ public abstract class GdbApplicationHelper {
 		 * @return 容器集合
  		 */
 		public static Map<String, CodeHandler> getCodeHandlerContainer(){
-			return TOKEN_TO_CODE_HANDLER;
+			return ID_TO_CODE_HANDLER;
+		}
+
+		/**
+		 * 生成用户的GdbId
+		 * @return GdbId
+		 */
+		public static String createGdbIdOfCurrentUser() {
+			UserInfo currentUser = getCurrentUserInfo();
+			if(currentUser == null){
+				return null;
+			}
+			return currentUser.getRoleId() + "_" + currentUser.getId();
 		}
 	}
 }

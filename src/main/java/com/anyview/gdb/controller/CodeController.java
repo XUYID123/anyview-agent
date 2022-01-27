@@ -1,7 +1,6 @@
 package com.anyview.gdb.controller;
 
 import com.anyview.debugger.core.CodeHandler;
-import com.anyview.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.debugger.core.dto.CompileFormat;
 import com.anyview.debugger.core.dto.ExeInputFormat;
 import com.anyview.debugger.core.dto.RunFormat;
@@ -49,14 +48,13 @@ public class CodeController {
     /**
      * 初始化CodeHandler
      * @param languageId 编程语言类型id
-     * @param token token
      * @return ResultDto
      */
     @PutMapping("/init")
-    public ResultDto<?> init(@RequestParam("languageId") Integer languageId, @RequestHeader("token")String token){
+    public ResultDto<?> init(@RequestParam("languageId") Integer languageId){
         UserInfo currentUser = CurrentUserInfo.get();
         log.info("用户({})","姓名:" + currentUser.getName() + ",ID:" + currentUser.getId());
-        return debugService.executeInit(languageId, token);
+        return debugService.executeInitDebugger(languageId);
     }
 
     /**
@@ -82,16 +80,15 @@ public class CodeController {
     /**
      * 编译
      * @param compileFormat 编译信息
-     * @param token token
      * @return ResultDto
      * @throws TransformerConfigurationException TransformerConfigurationException
      */
     @PostMapping("/compile")
-    public ResultDto<?> compile(CompileFormat compileFormat, @RequestHeader("token")String token) throws TransformerConfigurationException {
+    public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("START,用户({})",userInfoLogString);
-        ResultDto<?> resultDto = debugService.executeCompile(compileFormat, token);
+        ResultDto<?> resultDto = debugService.executeCompile(compileFormat);
         log.info("END,用户({})",userInfoLogString);
         return resultDto;
     }
@@ -99,15 +96,14 @@ public class CodeController {
     /**
      * 成组运行
      * @param runFormat 运行信息
-     * @param token token
      * @return ResultDto
      */
     @PostMapping("/runGroup")
-    public ResultDto<?> runGroup(RunFormat runFormat, @RequestHeader("token")String token){
+    public ResultDto<?> runGroup(RunFormat runFormat){
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("START,用户({})",userInfoLogString);
-        ResultDto<?> resultDto = debugService.executeRunGroup(runFormat, token);
+        ResultDto<?> resultDto = debugService.executeRunGroup(runFormat);
         log.info("END,用户({})",userInfoLogString);
         return resultDto;
     }
@@ -130,15 +126,14 @@ public class CodeController {
      * @param order 数据组次
      * @param action "disable"：禁用；"enable"：启用；"remove"：移除
      * @param eID 做题练习id
-     * @param token token
      * @return ResultDto
      */
     @PostMapping("/handleErrorOrder")
-    public ResultDto<?> handleErrorOrder(String order, String action, Integer eID, @RequestHeader("token")String token) {
+    public ResultDto<?> handleErrorOrder(String order, String action, Integer eID) {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("START,用户({})",userInfoLogString);
-        return exerciseService.handleErrorOrder(order, action, eID, token);
+        return exerciseService.handleErrorOrder(order, action, eID);
     }
 
     /**
@@ -168,56 +163,29 @@ public class CodeController {
     }
 
     /**
-     * 获取练习(做题)代码中的断点
-     * @param eID 练习(做题)ID
-     * @return ResultDto
-     */
-    @GetMapping("/breakPoints")
-    public ResultDto<?> getBreakpoints(Integer eID) {
-        return exerciseService.getBreakpoints(eID);
-    }
-
-    /**
-     * 修改练习(做题)代码中的断点
-     * @param breakPointOrWatchpointFormat 断点信息
-     * @param token token
-     * @return ResultDto
-     */
-    @PutMapping("/breakPoints")
-    public ResultDto<?> changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat, @RequestHeader("token")String token){
-        breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
-        UserInfo currentUser = CurrentUserInfo.get();
-        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
-        return debugService.executeChangeBreakPoint(breakPointOrWatchpointFormat, token);
-    }
-
-    /**
      * 程序输入
      * @param exeInputFormat 程序输入信息
-     * @param token token
      * @return ResultDto
      */
     @PostMapping("/exeInput")
-    public ResultDto<?> exeInput(ExeInputFormat exeInputFormat, @RequestHeader("token")String token) {
+    public ResultDto<?> exeInput(ExeInputFormat exeInputFormat) {
         exeInputFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("START,用户({})",userInfoLogString);
-        return debugService.executeExeInput(exeInputFormat, token);
+        return debugService.executeExeInput(exeInputFormat);
     }
 
     /**
      * 中断程序输入
-     * @param token token
      * @return ResultDto
      */
     @PostMapping("/interruptInput")
-    public ResultDto<?> interruptInput(@RequestHeader("token")String token) {
+    public ResultDto<?> interruptInput() {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("START,用户({})",userInfoLogString);
-        return debugService.executeInterruptInput(token);
+        return debugService.executeInterruptInput();
     }
 
 }

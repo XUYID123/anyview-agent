@@ -2,16 +2,24 @@ package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.dao.ExerciseDao;
+import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
+import com.anyview.gdb.utils.XMLUtil;
+import org.dom4j.DocumentException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
+
+import static com.anyview.gdb.constant.DebugConstants.HandleErrorOrderConstants.*;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createGdbIdOfCurrentUser;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
 
 /**
  * @author jingshanccc
@@ -45,7 +53,7 @@ public class ExerciseServiceImpl implements ExerciseService {
     }
 
     @Override
-    public ResultDto<?> handleErrorOrder(String order, String action, Integer exerciseId, String token) {
+    public ResultDto<?> handleErrorOrder(String order, String action, Integer exerciseId) {
         Exercise exercise =  exerciseDao.getExerciseByEid(exerciseId);
         Map<String, String> errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
 
@@ -62,7 +70,7 @@ public class ExerciseServiceImpl implements ExerciseService {
         if (REMOVE.equals(action) && exercise.getExerciseStatus() != TWO) {
             return ResultDto.buildSimpleErrorMessage(FAILED);
         }
-        errorOrder = getHandlerOfToken(token).handleErrorOrder(order, action, errorOrder);
+        errorOrder = getHandlerOfToken(createGdbIdOfCurrentUser()).handleErrorOrder(order, action, errorOrder);
         if (errorOrder.isEmpty()) {
             exercise.setRandom(0);
         }

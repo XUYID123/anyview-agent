@@ -32,10 +32,9 @@ public interface ExerciseService {
      * @param order 测试集合
      * @param action action
      * @param exerciseId 练习id
-     * @param token token
      * @return 统一返回
      */
-    ResultDto<?> handleErrorOrder(String order, String action, Integer exerciseId, String token);
+    ResultDto<?> handleErrorOrder(String order, String action, Integer exerciseId);
 
     /**
      * 获取练习的断点信息

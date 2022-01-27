@@ -18,7 +18,7 @@ import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
 import java.io.UnsupportedEncodingException;
 
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerById;
 
 /**
  * @author junfu
@@ -67,7 +67,7 @@ public class CodeController {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("用户({})",userInfoLogString);
-        CodeHandler codeHandler = getHandlerOfToken(token);
+        CodeHandler codeHandler = getHandlerById(token);
         if (codeHandler != null) {
             codeHandler.cleanFiles();
             log.info("成功释放用户({})的codeHandler",userInfoLogString);

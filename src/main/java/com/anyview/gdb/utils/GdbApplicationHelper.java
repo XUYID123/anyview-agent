@@ -54,37 +54,37 @@ public abstract class GdbApplicationHelper {
 
 		/**
 		 * 获取token在LANGUAGE_ID_TO_TOKEN_TO_CODE_HANDLER的所有handler
-		 * @param token token
+		 * @param id id
 		 * @return CodeHandler
 		 */
-		public static CodeHandler getHandlerOfToken(String token){
+		public static CodeHandler getHandlerById(String id){
 			AtomicReference<CodeHandler> codeHandler = new AtomicReference<>();
 			ID_TO_CODE_HANDLER.entrySet()
 					.stream()
-					.filter(entry -> entry.getKey().equals(token))
+					.filter(entry -> entry.getKey().equals(id))
 					.findAny()
 					.ifPresent(entry -> codeHandler.set(entry.getValue()));
 			return codeHandler.get();
 		}
 
 		/**
-		 * 初始化生成debugger并放入容器中
-		 * @param token token
+		 * 初始化生成CodeHandler并放入容器中
+		 * @param id id
 		 */
-		public static void createAndPutCodeHandler(Integer languageId, String token){
+		public static void createAndPutCodeHandler(Integer languageId, String id){
 			// TODO 获取username
-			CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId, token, CurrentUserInfo.get().getName());
-			ID_TO_CODE_HANDLER.put(token, codeHandler);
+			CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId, id, CurrentUserInfo.get().getName());
+			ID_TO_CODE_HANDLER.put(id, codeHandler);
 		}
 
 		/**
 		 * 清除学生原先的gdb信息
-		 * @param token token
+		 * @param id id
 		 */
-		public static void cleanCodeHandler(String token){
-			CodeHandler codeHandler = getHandlerOfToken(token);
+		public static void cleanCodeHandler(String id){
+			CodeHandler codeHandler = getHandlerById(id);
 			if(!Objects.isNull(codeHandler)) {
-				log.info("找到该学生[{}]原先gdb相关数据,准备清除",token);
+				log.info("找到该学生[{}]原先gdb相关数据,准备清除",id);
 				codeHandler.cleanFiles();
 			}
 		}
@@ -101,7 +101,7 @@ public abstract class GdbApplicationHelper {
 		 * 生成用户的GdbId
 		 * @return GdbId
 		 */
-		public static String createGdbIdOfCurrentUser() {
+		public static String createCodeHandlerIdOfCurrentUser() {
 			UserInfo currentUser = getCurrentUserInfo();
 			if(currentUser == null){
 				return null;

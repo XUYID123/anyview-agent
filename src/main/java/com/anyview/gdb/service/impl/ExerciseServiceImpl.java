@@ -18,8 +18,8 @@ import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.HandleErrorOrderConstants.*;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createGdbIdOfCurrentUser;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerOfToken;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerById;
 
 /**
  * @author jingshanccc
@@ -70,7 +70,7 @@ public class ExerciseServiceImpl implements ExerciseService {
         if (REMOVE.equals(action) && exercise.getExerciseStatus() != TWO) {
             return ResultDto.buildSimpleErrorMessage(FAILED);
         }
-        errorOrder = getHandlerOfToken(createGdbIdOfCurrentUser()).handleErrorOrder(order, action, errorOrder);
+        errorOrder = getHandlerById(createCodeHandlerIdOfCurrentUser()).handleErrorOrder(order, action, errorOrder);
         if (errorOrder.isEmpty()) {
             exercise.setRandom(0);
         }

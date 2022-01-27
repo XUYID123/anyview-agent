@@ -67,7 +67,7 @@ public class DebugServiceImpl implements DebugService {
 
     @Override
     public ResultDto<?> executeInitDebugger(Integer languageId) {
-        String gdbId = createGdbIdOfCurrentUser();
+        String gdbId = createCodeHandlerIdOfCurrentUser();
         cleanCodeHandler(gdbId);
         createAndPutCodeHandler(languageId, gdbId);
         return ResultDto.buildSuccessResult();
@@ -84,7 +84,7 @@ public class DebugServiceImpl implements DebugService {
         }
         Question question = questionService.getById(exercise.getPid());
         setCompileFormat(compileFormat, question);
-        String cmpResult = getHandlerOfToken(createGdbIdOfCurrentUser()).compile(compileFormat);
+        String cmpResult = getHandlerById(createCodeHandlerIdOfCurrentUser()).compile(compileFormat);
         // todo 暴力反射
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
         // todo 此行todo为合并后注意事项
@@ -130,7 +130,7 @@ public class DebugServiceImpl implements DebugService {
             // 获取错误测试集合
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
         }
-        Data data = getHandlerOfToken(createGdbIdOfCurrentUser()).runGroup(runFormat);
+        Data data = getHandlerById(createCodeHandlerIdOfCurrentUser()).runGroup(runFormat);
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
         if (passed) {
@@ -161,7 +161,7 @@ public class DebugServiceImpl implements DebugService {
         List<String> watchPointList = exerciseService.getExerciseWatchPoints(exercise);
         // 根据问题更新时间决定是否重置做题数据
         exerciseService.resetExerciseWorkDataAccordingToQuestionUpdateTime(exercise);
-        Data data = getHandlerOfToken(createGdbIdOfCurrentUser()).startDebug(debugFormat, visualData, watchPointList);
+        Data data = getHandlerById(createCodeHandlerIdOfCurrentUser()).startDebug(debugFormat, visualData, watchPointList);
         if (!debugFormat.getIsTeacher()) {
             if (data.isEnd()) {
                 setRandom(data, exercise);
@@ -177,7 +177,7 @@ public class DebugServiceImpl implements DebugService {
     public ResultDto<?> executeNextStep(NextStepFormat nextStepFormat) {
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
-        Data data = getHandlerOfToken(createGdbIdOfCurrentUser()).nextStep(cmd);
+        Data data = getHandlerById(createCodeHandlerIdOfCurrentUser()).nextStep(cmd);
         if (data.isEnd() && !isTeacher) {
             Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
             setRandom(data, exercise);
@@ -191,7 +191,7 @@ public class DebugServiceImpl implements DebugService {
     public ResultDto<?> executeQuitDebug(QuitDebugFormat quitDebugFormat) {
         Integer exerciseId = quitDebugFormat.getEID();
         boolean isTeacher = quitDebugFormat.getIsTeacher();
-        CodeHandler codeHandler = getHandlerOfToken(createGdbIdOfCurrentUser());
+        CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
         if (codeHandler == null) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
@@ -213,12 +213,12 @@ public class DebugServiceImpl implements DebugService {
         if (!isTeacher) {
             saveBp(breakPointOrWatchpointFormat);
         }
-        return ResultDto.buildSuccessData(getHandlerOfToken(createGdbIdOfCurrentUser()).changeBreakPoint(breakPointOrWatchpointFormat).getContent());
+        return ResultDto.buildSuccessData(getHandlerById(createCodeHandlerIdOfCurrentUser()).changeBreakPoint(breakPointOrWatchpointFormat).getContent());
     }
 
     @Override
     public ResultDto<?> executeGetFollowVariate(String name) {
-        return ResultDto.buildSuccessData(getHandlerOfToken(createGdbIdOfCurrentUser()).getFollowVariate(name).getContent());
+        return ResultDto.buildSuccessData(getHandlerById(createCodeHandlerIdOfCurrentUser()).getFollowVariate(name).getContent());
     }
 
     @Override
@@ -235,7 +235,7 @@ public class DebugServiceImpl implements DebugService {
             exercise.setWatchpoints(JSON.toJSONString(changeWatchPoint(watchPoints,addedWatchPoints,deletedWatchPoints)));
             exerciseService.savePoints(exercise);
         }
-        return ResultDto.buildSuccessData(getHandlerOfToken(createGdbIdOfCurrentUser()).setWatchPoint(breakPointOrWatchpointFormat).getContent());
+        return ResultDto.buildSuccessData(getHandlerById(createCodeHandlerIdOfCurrentUser()).setWatchPoint(breakPointOrWatchpointFormat).getContent());
     }
 
 
@@ -246,7 +246,7 @@ public class DebugServiceImpl implements DebugService {
         String inputStr = exeInputFormat.getInputStr();
         boolean isTeacher = exeInputFormat.getIsTeacher();
 
-        Data data = getHandlerOfToken(createGdbIdOfCurrentUser()).exeInput(inputStr);
+        Data data = getHandlerById(createCodeHandlerIdOfCurrentUser()).exeInput(inputStr);
         if (data.isEnd() && !isTeacher) {
             setRandom(data, exercise);
             saveRecord(data, exercise);
@@ -270,7 +270,7 @@ public class DebugServiceImpl implements DebugService {
 
     @Override
     public ResultDto<?> executeInterruptInput() {
-        getHandlerOfToken(createGdbIdOfCurrentUser()).interruptInput();
+        getHandlerById(createCodeHandlerIdOfCurrentUser()).interruptInput();
         return ResultDto.buildSuccessMessage("终止程序输入成功！");
     }
 

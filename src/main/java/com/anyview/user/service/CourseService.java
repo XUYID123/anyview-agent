@@ -14,12 +14,12 @@ public interface CourseService extends BaseService<Long, Course> {
 
 	ResultDto<?> update(
 			Course course,
-			Long systemCourseId
+			Long[] systemCourseIds
 	);
 
 	ResultDto<?> insert(
 			Course course,
-			Long systemCourseId
+			Long[] systemCourseIds
 	);
 
 	Object getDataById(Long id);

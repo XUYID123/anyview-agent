@@ -6,7 +6,6 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
 import com.anyview.entity.Student;
 import com.anyview.entity.SystemModule;
-import com.anyview.user.service.ManagerService;
 import com.anyview.user.service.StudentService;
 import com.anyview.user.service.TeacherService;
 import com.anyview.user.service.UserService;
@@ -43,9 +42,6 @@ public class UserServiceImpl implements UserService {
     @Resource
     private TeacherService teacherService;
 
-    @Resource
-    private ManagerService managerService;
-
     @Override
     public void logout() {
         User user = ApplicationHelper.getCurrentUserEntity();
@@ -64,9 +60,6 @@ public class UserServiceImpl implements UserService {
         }
         if(user.isTeacher()){
             email = teacherService.find(user.getId()).getEmail();
-        }
-        if(user.isManager()){
-            email = managerService.find(user.getId()).getEmail();
         }
         return email;
     }

@@ -883,12 +883,12 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             runErrorList.add(new VisualDto<>(chapter, chapterStr, ore, are / stuNum));
             accumTimeList.add(new VisualDto<>(chapter, chapterStr, oat, aat / stuNum));
         }
-        accumNumList.sort(Comparator.comparing(VisualDto::getId));
-        cmpRightList.sort(Comparator.comparing(VisualDto::getId));
-        cmpErrorList.sort(Comparator.comparing(VisualDto::getId));
-        runRightList.sort(Comparator.comparing(VisualDto::getId));
-        runErrorList.sort(Comparator.comparing(VisualDto::getId));
-        accumTimeList.sort(Comparator.comparing(VisualDto::getId));
+        accumNumList.sort(Comparator.comparing(VisualDto::getName));
+        cmpRightList.sort(Comparator.comparing(VisualDto::getName));
+        cmpErrorList.sort(Comparator.comparing(VisualDto::getName));
+        runRightList.sort(Comparator.comparing(VisualDto::getName));
+        runErrorList.sort(Comparator.comparing(VisualDto::getName));
+        accumTimeList.sort(Comparator.comparing(VisualDto::getName));
         Map<String, Object> res = new HashMap<>();
         res.put("accumNumList", accumNumList);
         res.put("cmpRightList", cmpRightList);
@@ -959,11 +959,11 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             runErrorList.add(new VisualDto<>(id, question.getName(), ExerciseHelper.parseIfNull(exercise.getRunErrCount(), 0), re / stuNum));
             accumTimeList.add(new VisualDto<>(id, question.getName(), ExerciseHelper.parseIfNull(exercise.getAccumTime(), 0L), at / stuNum));
         }
-        cmpRightList.sort(Comparator.comparing(VisualDto::getId));
-        cmpErrorList.sort(Comparator.comparing(VisualDto::getId));
-        runRightList.sort(Comparator.comparing(VisualDto::getId));
-        runErrorList.sort(Comparator.comparing(VisualDto::getId));
-        accumTimeList.sort(Comparator.comparing(VisualDto::getId));
+        cmpRightList.sort(Comparator.comparing(VisualDto::getName));
+        cmpErrorList.sort(Comparator.comparing(VisualDto::getName));
+        runRightList.sort(Comparator.comparing(VisualDto::getName));
+        runErrorList.sort(Comparator.comparing(VisualDto::getName));
+        accumTimeList.sort(Comparator.comparing(VisualDto::getName));
         Map<String, Object> res = new HashMap<>(5);
         res.put("cmpRightList", cmpRightList);
         res.put("cmpErrorList", cmpErrorList);

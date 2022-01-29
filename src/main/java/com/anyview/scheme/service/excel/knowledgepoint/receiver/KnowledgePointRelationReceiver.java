@@ -23,10 +23,6 @@ public class KnowledgePointRelationReceiver extends KnowledgePointRelation {
 
     /** 需要先学的知识点number */
     @ExcelIgnore
-    private Long beforeLearnId;
-
-    /** 需要先学的知识点number */
-    @ExcelIgnore
     private String beforeLearnNumber;
 
     /** 知识点number */

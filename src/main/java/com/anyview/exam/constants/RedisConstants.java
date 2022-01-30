@@ -56,4 +56,22 @@ public class RedisConstants {
 
     /** question pass channel监听信息调用的相关方法 */
     public static final String QUESTION_PASS_LISTENER_METHOD = "questionPassMsg";
+
+    /** 学生在线计数 **/
+    public static final String ONLINE_STUDENT_COUNT = "online:student";
+
+    /** 教师在线计数 **/
+    public static final String ONLINE_TEACHER_COUNT = "online:teacher";
+
+    /** 校级管理员在线计数 **/
+    public static final String ONLINE_SCHOOL_MANAGER_COUNT = "online:schoolManager";
+
+    /** 超级管理员在线计数 **/
+    public static final String ONLINE_SUPER_MANAGER_COUNT = "online:superManager";
+
+    /** 初始值 **/
+    public static final int COMMON_REDIS_INIT_VALUE = 0;
+
+    /** 递增和递减因子 **/
+    public static final long COMMON_REDIS_CR_VALUE = 1;
 }

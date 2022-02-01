@@ -3,13 +3,11 @@ package com.anyview.exam.config;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.exam.cache.RedisListener;
 import com.anyview.exam.constants.RedisConstants;
-import com.anyview.exam.util.RedisUtil;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -94,12 +92,4 @@ public class RedisConfig {
         return messageListenerContainer;
     }
 
-    @Autowired
-    public void initCount(RedisUtil redisUtil){
-        // 初始化redis连接数，每次启动应用时将全部初始为0
-        redisUtil.set(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_INIT_VALUE);
-        redisUtil.set(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_INIT_VALUE);
-        redisUtil.set(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_INIT_VALUE);
-        redisUtil.set(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_INIT_VALUE);
-    }
 }

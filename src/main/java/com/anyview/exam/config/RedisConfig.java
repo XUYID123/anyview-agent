@@ -91,4 +91,5 @@ public class RedisConfig {
         messageListenerContainer.addMessageListener(messageQuestionPassListenerAdapter, new PatternTopic(ExamplanEnum.QUESTION_PASS_CHANNEL));
         return messageListenerContainer;
     }
+
 }

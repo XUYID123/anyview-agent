@@ -41,25 +41,11 @@ public class ChapterSheetAnalysis extends AbstractExcelAnalysisForSheet<Chapter,
         }
         //这个当前数据排数
         Integer rowIndex = context.readRowHolder().getRowIndex() + 1;
-
         //校验chapterReceiver的参数是否合法
         chapterAnalysisUtil.analysis(chapterReceiver);
-
         //检验是否有number与数据库重复的请况
-        if (chapterReceiver.getNumber() != null){
-            Map<String, Object> map = Collections.singletonMap("number", chapterReceiver.getNumber());
-            List<Chapter> chapters = chapterDao.findByParams(map);
-            if (!chapters.isEmpty()) {
-                Chapter oldChapter = chapters.get(0);
-                //判断数据库中的章是否和传递过来的章是是属于同一个systemCourse，如果不是，则说明重复了
-                if(!oldChapter.getSystemCourseId().equals(chapterReceiver.getSystemCourseId())) {
-                    String message = String.format("sheet[%s]第%d行章number与数据库中章[%s]number重复\n",
-                            sheetName, rowIndex, oldChapter.getName());
-                    numberRepeatMessage.append(message);
-                }
-            }
-        }
-
+        isRepeatWithDatabase(chapterReceiver, rowIndex);
+        data.add(chapterReceiver);
     }
 
     @Override
@@ -77,7 +63,6 @@ public class ChapterSheetAnalysis extends AbstractExcelAnalysisForSheet<Chapter,
                 chapterReceiver.setId(oldChapter.getId());
                 chapterDao.update(chapterReceiver);
                 updateNum++;
-
             } else {
                 chapterDao.insert(chapterReceiver);
                 saveNum++;
@@ -85,6 +70,21 @@ public class ChapterSheetAnalysis extends AbstractExcelAnalysisForSheet<Chapter,
         }
     }
 
+    private void isRepeatWithDatabase(ChapterReceiver chapterReceiver, Integer rowIndex) {
+        if (chapterReceiver.getNumber() != null){
+            Map<String, Object> map = Collections.singletonMap("number", chapterReceiver.getNumber());
+            List<Chapter> chapters = chapterDao.findByParams(map);
+            if (!chapters.isEmpty()) {
+                Chapter oldChapter = chapters.get(0);
+                //判断数据库中的章是否和传递过来的章是是属于同一个systemCourse，如果不是，则说明重复了
+                if(!oldChapter.getSystemCourseId().equals(chapterReceiver.getSystemCourseId())) {
+                    String message = String.format("sheet[%s]第%d行章number与数据库中章[%s]number重复\n",
+                            sheetName, rowIndex, oldChapter.getName());
+                    numberRepeatMessage.append(message);
+                }
+            }
+        }
+    }
     /**
      * 获得更新需要删除的数据
      */

@@ -1,19 +1,20 @@
 package com.anyview.scheme.service.excel.knowledgepoint.analysis;
 
 import com.alibaba.excel.exception.ExcelAnalysisException;
-import org.apache.commons.collections4.map.LinkedMap;
+
+import java.util.HashMap;
 import java.util.Map;
 
 /**
  * sheet错误信息报错的工具
  * 分析是否重复或者无值
- * @author nbzw
+ * @author fzw
  * @date 2021-10-03 14:52
  */
-public class RepeatAndNoValueErrorMessageUtil<T> {
+public class AnalysisDataUtil<T> {
 
     /** 存储数据的map，String存储数据，Index存储索引 */
-    private Map<String, Integer> dataMap = new LinkedMap<>();
+    private Map<String, Integer> dataMap = new HashMap<>();
     /** 数据所在列 */
     private Integer rowIndex;
     private String sheetName;
@@ -23,9 +24,10 @@ public class RepeatAndNoValueErrorMessageUtil<T> {
     /** 用于存储出错信息 */
     private StringBuilder repeatMessage = new StringBuilder();
     private StringBuilder nullMessage = new StringBuilder();
+    private StringBuilder formatMessage = new StringBuilder();
 
 
-    public RepeatAndNoValueErrorMessageUtil(String sheetName, String propertyName, Integer dataNum) {
+    public AnalysisDataUtil(String sheetName, String propertyName, Integer dataNum) {
         this.rowIndex = dataNum;
         this.propertyName = propertyName;
         this.sheetName = sheetName;
@@ -42,6 +44,22 @@ public class RepeatAndNoValueErrorMessageUtil<T> {
                 throw new ExcelAnalysisException(exceptionMessage);
             } else {
                 repeatMessage.append(exceptionMessage);
+            }
+        }
+    }
+
+    /**
+     * 使用正则匹配里判断格式
+     */
+    public void analysisFormat(String newData,String regular) {
+        boolean flag = newData.matches(regular);
+        if (!flag) {
+            String exceptionMessage = String.format("sheet[%s]第%d行的[%s]格式不对\n",
+                    sheetName, rowIndex, propertyName);
+            if (isException) {
+                throw new ExcelAnalysisException(exceptionMessage);
+            } else {
+                formatMessage.append(exceptionMessage);
             }
         }
     }
@@ -118,13 +136,20 @@ public class RepeatAndNoValueErrorMessageUtil<T> {
         return nullMessage.toString();
     }
 
+    public String errorFormatMessage() {
+        return formatMessage.toString();
+    }
+
+    public String formatMessage() {
+        return formatMessage.toString();
+    }
     /** 获取分析结果的信息 */
     public String getMessage() {
-        return repeatMessage.append(nullMessage).toString();
+        return repeatMessage.append(nullMessage).append(formatMessage).toString();
     }
 
     /** 判断是否有问题 */
     public boolean isNoProblem () {
-        return "".equals(noNullMessage()) && "".equals(noRepeatMessage());
+        return "".equals(noNullMessage()) && "".equals(noRepeatMessage()) && "".equals(errorFormatMessage());
     }
 }

@@ -3,6 +3,8 @@ package com.anyview.scheme.controller;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
+import com.anyview.scheme.model.KnowledgePointRelationDto;
+import com.anyview.scheme.model.map.KnowledgePointMapDto;
 import com.anyview.scheme.service.*;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -152,4 +154,81 @@ public class KnowledgePointController {
         }
         return ResultDto.buildSuccessData(knowledgePoints);
     }
+
+    /**
+     * 获取知识点所有的先修和后修知识点
+     */
+    @GetMapping("/getRelation/{id}")
+    public ResultDto<KnowledgePointRelationDto> getRelationKnowledgePoint(@PathVariable("id")Long knowledgePointId) {
+        KnowledgePointRelationDto knowledgePointRelationDto = knowledgePointService.getRelationKnowledgePoint(knowledgePointId);
+        return ResultDto.buildSuccessData(knowledgePointRelationDto);
+    }
+
+    /**
+     * 更新先修
+     */
+    @PostMapping("/updateBeforeLearn")
+    public ResultDto<String> updateBeforeLearn(Long id, Long oldBeforeLearnId, Long newBeforeLearnId) {
+        String message = knowledgePointService.updateBeforeLearn(id, oldBeforeLearnId, newBeforeLearnId);
+        return ResultDto.buildSuccessData(message);
+    }
+
+    /**
+     * 更新后修
+     */
+    @PostMapping("/updateAfterLearn")
+    public ResultDto<String> updateAfterLearn(Long id, Long oldAfterLearnId, Long newAfterLearnId) {
+        String message = knowledgePointService.updateAfterLearn(id, oldAfterLearnId, newAfterLearnId);
+        return ResultDto.buildSuccessData(message);
+    }
+
+    /**
+     * 删除一个先修关系
+     */
+    @DeleteMapping("/deleteBeforeLearn")
+    public ResultDto<String> deleteBeforeLearn(Long id,
+                                               Long beforeLearnId) {
+        String message = knowledgePointService.deleteRelation(beforeLearnId, id);
+        return ResultDto.buildSuccessData(message);
+    }
+
+    /**
+     * 删除一个后修关系
+     */
+    @DeleteMapping("/deleteAfterLearn")
+    public ResultDto<String> deleteAfterLearn(Long id,
+                                              Long afterLearnId) {
+        String message = knowledgePointService.deleteRelation(id, afterLearnId);
+        return ResultDto.buildSuccessData(message);
+    }
+
+    /**
+     * 添加多个知识点先修关系
+     */
+    @PostMapping("/insertBeforeLearn")
+    public ResultDto<String> insertBeforeLearn(Long id,
+                                               Long[] beforeLearnIds){
+        String message = knowledgePointService.insertBeforeLearn(id, Arrays.asList(beforeLearnIds));
+        return ResultDto.buildSuccessData(message);
+    }
+
+    /**
+     * 添加多个知识点后修关系
+     */
+    @PostMapping("/insertAfterLearn")
+    public ResultDto<String> insertAfterLearn(Long id,
+                                              Long[] afterLearnIds) {
+        String message = knowledgePointService.insertAfterLearn(id, Arrays.asList(afterLearnIds));
+        return ResultDto.buildSuccessData(message);
+    }
+
+    /**
+     * 根据系统知识点集合id来获取知识点地图
+     */
+    @GetMapping("/getMap")
+    public ResultDto<KnowledgePointMapDto> getKnowledgePointMapBySystemCourseId(Long[] systemCourseIds) {
+        KnowledgePointMapDto knowledgePointMapDto = knowledgePointService.getKnowledgePointMapBySystemCourseIds(Arrays.asList(systemCourseIds));
+        return ResultDto.buildSuccessData(knowledgePointMapDto);
+    }
+
 }

@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 /**
  * 章读取对象
  * 继承Chapter，给属性添加读取excel的注解
- * @author nbzw
+ * @author fzw
  * @date 2021-10-03 10:42
  */
 

@@ -4,6 +4,7 @@ import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
+import com.anyview.scheme.model.QuestionListDto;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
 import org.springframework.web.multipart.MultipartFile;
@@ -40,7 +41,7 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 * @param multipartFile excel文件
 	 * @return 解析完成的题目对象
 	 */
-	Question getQuestionFromExcel(MultipartFile multipartFile);
+	Question getQuestionFromExcel(MultipartFile multipartFile, Integer language);
 	/**
 	 * 保存单个题目
 	 * 注意：题目中公开程度是在传入前赋值好的
@@ -50,7 +51,7 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 * @param question 单个题目
 	 * @return
 	 */
-	void saveQuestion(List<Long> schoolIds, UserInfo userInfo, List<FileDto> fileDtos,Question question);
+	void saveQuestion(List<Long> schoolIds, UserInfo userInfo, List<FileDto> fileDtos, Question question);
 
 	/**
 	 * 保存多个题目
@@ -64,23 +65,7 @@ public interface QuestionService extends BaseService<Long, Question> {
 	Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, UserInfo userInfo, List<Question> questions);
 
 
-	/**
-	 * 获取正确的公开级别
-	 * @param publicLevel 公开级别
-	 * @param schoolIds 学校id列表
-	 * @return 正确的公开级别的值
-	 */
-	Integer getRealPublicLevel(Integer publicLevel,List<Long> schoolIds);
 
-		/**
-         * 判断题目名称是否存在了
-         * @param questionName 题目名
-         * @param questionId 题目id
-         * @return
-         */
-	Boolean ifQuestionNameContain(String questionName, Long questionId);
-
-	String findContentById(Long pk);
 
 	/**
 	 * 找这个作业表关联的所有的题目(schemecontenttable的Enabled=1,还有problemtable的Enabled=1)
@@ -89,18 +74,18 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 */
 	List<Question> findBySchemeId(Long schemeId);
 
-	/**
-	 * 找这个题库关联的所有的题目(Enabled=1)
-	 * @param bankId
-	 * @return
-	 */
-	List<Question> findByBankId(Long bankId);
 
-	List<Question> findAllFieldsByVID(Long schemeId);
 	PageInfo<Question> findPageAnother(Integer pageNumber,
-									   Integer pageSize,
-									   Map<String, Object> params);
+                                       Integer pageSize,
+                                       Map<String, Object> params);
 
 
-	PageInfo<Question> findByVIDAndPname(Integer pageNumber,Integer pageSize,Map<String, Object> params);
+	PageInfo<Question> findByVIDAndPname(Integer pageNumber, Integer pageSize, Map<String, Object> params);
+
+    /**
+     * 根据知识点id来获取该知识点所含有的题目
+     * @param knowledgePointId 知识点id
+     * @return ：与该知识点有关的题目
+     */
+	List<QuestionListDto> listByKnowledgePoint(Long knowledgePointId);
 }

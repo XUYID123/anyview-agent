@@ -9,7 +9,7 @@ import java.util.stream.Collector;
 
 /**
  * 知识点集合相关service
- * @author nbzw
+ * @author fzw
  */
 public interface SystemCourseService extends BaseService<Long, SystemCourse>{
 

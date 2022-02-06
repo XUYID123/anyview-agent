@@ -6,6 +6,8 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /**
  * 知识点对象
  * @author nbzw
@@ -59,4 +61,6 @@ public class KnowledgePoint implements AnyviewEntity {
 	/**关联题目数量*/
 	@ExcelIgnore
 	private Integer relationNum;
+	/** 先修知识点 */
+	private List<String> beforeLearnKnowledgePointNames;
 }

@@ -22,7 +22,7 @@
 	<select id="findScIdsByCourseId" parameterType="java.lang.Long" resultType="java.lang.Long">
 		SELECT course_systemcourse.scid
 		FROM system_course
-				 INNER JOIN course_systemcourse ON course_systemcourse.scid = system_course.id
+		INNER JOIN course_systemcourse ON course_systemcourse.scid = system_course.id
 		WHERE course_systemcourse.cid = #{cid}
 	</select>
 

@@ -1,6 +1,7 @@
 package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
+import com.anyview.constants.SchemeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.QuestionBank;
@@ -31,7 +32,8 @@ public class QuestionBankController {
 	/**
 	 * 获取题库
      * @param name 搜索框中题库名称
-     * @param courseName 搜索框中课程名称
+     * @param systemCourseName 搜索框中课程名称
+     * @param kind 题库类型 1编程题，2练习题
 	 */
 	@GetMapping(CommonOperation.LIST)
 	public ResultDto<PageInfo<QuestionBank>> listQuestionBank(
@@ -40,19 +42,23 @@ public class QuestionBankController {
 			String sortPropertyName,
 			String sortRule,
 			String name,
-			String courseName
+			String systemCourseName,
+            Integer kind
 	) {
 		Map<String,Object> params = new HashMap<>(10);
 		//添加 排序信息 和 搜索框
 		params.put("sortPropertyName", sortPropertyName);
 		params.put("sortRule", sortRule);
 		params.put("name", name);
-        params.put("courseName", courseName);
-
+        params.put("systemCourseName", systemCourseName);
+        params.put("kind", kind);
 		return ResultDto.buildSuccessData(questionBankService.findByPage(pageNumber,pageSize,params));
 	}
 
 
+    /**
+     * 删除题库
+     */
 	@DeleteMapping(CommonOperation.OPERATE)
 	public ResultDto deleteQuestionBanks(@RequestParam("ids")List<Long> ids) {
 		Long deleteNum = questionBankService.deleteAll(ids);
@@ -60,18 +66,14 @@ public class QuestionBankController {
 	}
 
     /**
-     * 添加题库
+     * 添加题库，编程题库需要添加文件，练习题库不需要
      * @param zip 要添加的题库文件
      * @param questionBank questionBank中需要传递以下参数
-     * name 题库名称 必填
-     * courseId 课程id 必填
-     * publicLevel 公开等级 必填
-     * schoolId 学校id 必填
      * @param schoolIds 如果公开等级为学校的话，对这些id所对应的学校公开
      */
 	@PostMapping(CommonOperation.OPERATE)
 	public ResultDto insertQuestionBank(
-										@RequestParam("zip") MultipartFile zip,
+										MultipartFile zip,
 										QuestionBank questionBank,
 										Long[] schoolIds) {
 
@@ -87,12 +89,6 @@ public class QuestionBankController {
     /**
      * @param zip 传入的压缩文件
      * @param questionBank 传入的题库，可传递的参数如下
-     * Long id,
-     * String name,
-     * Long courseId,
-     * Integer publicLevel,
-     * String token,
-     * Long schoolId,
      * @param schoolIds 开放的学校id
      */
 	@PutMapping(CommonOperation.OPERATE)
@@ -110,14 +106,7 @@ public class QuestionBankController {
 
 	@GetMapping("/get/{id}")
 	public ResultDto<QuestionBank> getBankByBankId(@PathVariable("id") Long bankId) {
-		QuestionBank questionBank = questionBankService.find(bankId);
-		String schoolIdsString = questionBank.getSchoolIdsString();
-		List<String> stringList = new LinkedList<>();
-		if (schoolIdsString != null) {
-			stringList = Arrays.asList(schoolIdsString.split(","));
-		}
-
-		questionBank.setSchoolIds(stringList);
+		QuestionBank questionBank = questionBankService.findDetailQuestionBank(bankId);
 		return ResultDto.buildSuccessData(questionBank);
 	}
 
@@ -125,4 +114,5 @@ public class QuestionBankController {
 	public ResultDto ifQuestionBankContain(@RequestParam("name") String name,Long id) {
 		return ResultDto.buildSuccessData(questionBankService.ifQuestionBankNameContain(name,id));
 	}
+
 }

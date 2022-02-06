@@ -106,12 +106,15 @@ public class SchemeFileUtil {
 
     /**
      * 生成文件名称
-     * @param filename 原始文件名称
+     * @param filename 原始文件名称或类型
      * @return 生成的文件名称
      */
     public static String getFileName(String filename){
-        String uuidFileName = UUID.randomUUID().toString().replace("-","");
-        return uuidFileName+filename;
+        return getFileName()+filename;
+    }
+
+    public static String getFileName() {
+        return UUID.randomUUID().toString().replace("-","");
     }
 
 }

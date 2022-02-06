@@ -70,25 +70,9 @@ public class KnowledgePointSheetAnalysis extends AbstractExcelAnalysisForSheet<K
                     sheetName,rowIndex);
             sectionNumberMessage.append(message);
         }
-
-        //进行更新或插入
-        if (knowledgePointReceiver.getNumber() != null) {
-            Map<String, Object> map = Collections.singletonMap("number", knowledgePointReceiver.getNumber());
-            List<KnowledgePoint> knowledgePoints = knowledgePointDao.findByPage(map);
-            if (!knowledgePoints.isEmpty()) {
-                //获取的oldKnowledgePoints对应的systemCourseId
-                KnowledgePoint oldKnowledgePoint = knowledgePoints.get(0);
-                Section section = sectionDao.findByParams(Collections.singletonMap("id", oldKnowledgePoint.getSectionId())).get(0);
-                Chapter chapter = chapterDao.findByParams(Collections.singletonMap("id", section.getChapterId())).get(0);
-                Long oldSystemCourseId = chapter.getSystemCourseId();
-                if(!oldSystemCourseId.equals(systemCourseId)) {
-                    String message = String.format("sheet[%s]第%d行知识点number与数据库中知识点[%s]number重复\n",
-                            sheetName, rowIndex, oldKnowledgePoint.getName());
-                    numberRepeatMessage.append(message);
-                }
-            }
-
-        }
+        //判断是number和数据库中的重复
+        isRepeatWithDatabase(knowledgePointReceiver, rowIndex);
+        data.add(knowledgePointReceiver);
     }
 
     @Override
@@ -115,6 +99,25 @@ public class KnowledgePointSheetAnalysis extends AbstractExcelAnalysisForSheet<K
         }
     }
 
+    /**判断知识点number是否与数据库中的重复*/
+    private void isRepeatWithDatabase(KnowledgePointReceiver knowledgePointReceiver, Integer rowIndex) {
+        if (knowledgePointReceiver.getNumber() != null) {
+            Map<String, Object> map = Collections.singletonMap("number", knowledgePointReceiver.getNumber());
+            List<KnowledgePoint> knowledgePoints = knowledgePointDao.findByPage(map);
+            if (!knowledgePoints.isEmpty()) {
+                //获取的oldKnowledgePoints对应的systemCourseId
+                KnowledgePoint oldKnowledgePoint = knowledgePoints.get(0);
+                Section section = sectionDao.findByParams(Collections.singletonMap("id", oldKnowledgePoint.getSectionId())).get(0);
+                Chapter chapter = chapterDao.findByParams(Collections.singletonMap("id", section.getChapterId())).get(0);
+                Long oldSystemCourseId = chapter.getSystemCourseId();
+                if(!oldSystemCourseId.equals(systemCourseId)) {
+                    String message = String.format("sheet[%s]第%d行知识点number与数据库中知识点[%s]number重复\n",
+                            sheetName, rowIndex, oldKnowledgePoint.getName());
+                    numberRepeatMessage.append(message);
+                }
+            }
+        }
+    }
     /**
      * 获取所有数据库中含有而excel中不含有的知识点，也就是获取要删除的知识点
      */

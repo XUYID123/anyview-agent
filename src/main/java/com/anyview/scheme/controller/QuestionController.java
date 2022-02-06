@@ -7,6 +7,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.model.InsertAndUpdateQuestionInfo;
+import com.anyview.scheme.model.QuestionListDto;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
@@ -117,13 +118,13 @@ public class QuestionController {
      * @param excel excel文件
      */
     @PostMapping("/getFromExcel")
-    public ResultDto<Question> getQuestionFromExcel(@RequestParam("excel") MultipartFile excel) {
-        return ResultDto.buildSuccessData(questionService.getQuestionFromExcel(excel));
+    public ResultDto<Question> getQuestionFromExcel(@RequestParam("excel") MultipartFile excel,
+                                                    Integer language) {
+        return ResultDto.buildSuccessData(questionService.getQuestionFromExcel(excel, language));
     }
 
     /**
      * 获取file对应的信息 名称 大小 以及对应的内容
-     *todo:这里有问题，鄙人认为date数据不需要传递
      * @param language 编程语言
      */
     @PostMapping("/getFilesValue")
@@ -197,5 +198,14 @@ public class QuestionController {
             params.put("schemeId", schemeId);
         }
         return ResultDto.buildSuccessData(questionService.findPageAnother(pageNumber, pageSize, params));
+    }
+
+    /**
+     * 获取某个知识点所关联的题目的列表
+     */
+    @GetMapping("/listByKnowledgePoint")
+    public ResultDto<List<QuestionListDto>> listByKnowledgePoint(Long knowledgePointId) {
+        List<QuestionListDto> questions = questionService.listByKnowledgePoint(knowledgePointId);
+        return ResultDto.buildSuccessData(questions);
     }
 }

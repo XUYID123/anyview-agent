@@ -11,7 +11,7 @@ import java.util.Arrays;
 
 /**
  * 这个工具是用来判断是否支持该语言的处理，用来根据语言的编号的不同来生成不同的FileAndXmlProcessor
- * @author nbzw
+ * @author fzw
  * @date 2021-09-20 13:46
  */
 @Slf4j

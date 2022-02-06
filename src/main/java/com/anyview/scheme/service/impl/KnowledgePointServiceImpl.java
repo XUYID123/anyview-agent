@@ -4,23 +4,33 @@ import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.entity.*;
+import com.anyview.scheme.model.KnowledgePointRelationDto;
+import com.anyview.scheme.model.map.KnowledgePointEdge;
+import com.anyview.scheme.model.map.KnowledgePointMapDto;
+import com.anyview.scheme.model.map.KnowledgePointNode;
 import com.anyview.scheme.service.ChapterService;
 import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.SectionService;
 import com.anyview.scheme.service.SystemCourseService;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.checkerframework.checker.units.qual.A;
+import org.dozer.DozerBeanMapper;
+import org.dozer.Mapper;
+import org.dozer.DozerBeanMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
+import javax.print.DocFlavor;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
- * @author pyc
+ * @author pyc fzw
  * @date 2020/11/7 17:45
  */
 @Service
@@ -41,6 +51,8 @@ public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePo
 	private ChapterService chapterService;
 	@Autowired
 	private SectionService sectionService;
+	@Autowired
+	private KnowledgePointRelationDao knowledgePointRelationDao;
 
 
 
@@ -62,9 +74,11 @@ public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePo
 		}
 		//获取知识点
 		PageInfo<KnowledgePoint> page = new AnyviewPageInfo<>(knowledgePointDao.findByPage(anyviewPageable.getParams()));
-		//向知识点中添加关联的题目数量
+		//向知识点中添加关联的题目数量，和先修知识点名称
 		for(KnowledgePoint knowledgePoint : page.getList()){
 			knowledgePoint.setRelationNum(questionAndKnowledgePointDao.countRelationNum(knowledgePoint.getId()));
+            List<String> beforeLearnNames = knowledgePointRelationDao.findBeforeLearnKnowledgePointNames(knowledgePoint.getId());
+            knowledgePoint.setBeforeLearnKnowledgePointNames(beforeLearnNames);
 		}
 		return page;
 	}
@@ -178,4 +192,109 @@ public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePo
 		}
 		return courseMaps;
 	}
+
+    @Override
+    public KnowledgePointMapDto getKnowledgePointMapBySystemCourseIds(List<Long> systemCourseIds) {
+        //获取所有的知识点边
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        List<KnowledgePointRelation> knowledgePointRelations = knowledgePointRelationDao.findBySystemCourseIds(systemCourseIds);
+        List<KnowledgePointEdge> edges = knowledgePointRelations.stream()
+                .map(x -> mapper.map(x, KnowledgePointEdge.class))
+                .collect(Collectors.toList());
+        //获取知识点节点
+        List<KnowledgePoint> knowledgePoints = new LinkedList<>();
+        for (Long systemCourseId:systemCourseIds) {
+            Map<String, Object> params = Collections.singletonMap("systemCourseId", systemCourseId);
+            knowledgePoints.addAll(knowledgePointDao.findByParams(params));
+        }
+        List<KnowledgePointNode> nodes = knowledgePoints.stream().map(x -> mapper.map(x,KnowledgePointNode.class)).collect(Collectors.toList());
+        return new KnowledgePointMapDto(nodes, edges);
+    }
+
+    @Override
+    public KnowledgePointRelationDto getRelationKnowledgePoint(Long id) {
+        List<KnowledgePoint> beforeLearnKnowledgePoints = knowledgePointDao.findBeforeLearnKnowledgePoint(id);
+        List<KnowledgePoint> afterLearnKnowledgePoints = knowledgePointDao.findAfterLearnKnowledgePoint(id);
+        return new KnowledgePointRelationDto(beforeLearnKnowledgePoints, afterLearnKnowledgePoints);
+    }
+
+    @Override
+    public String updateBeforeLearn(Long id, Long oldBeforeLearnId, Long newBeforeLearnId) {
+        //判断要更新的知识点后修是否存在
+        KnowledgePointRelation knowledgePointRelation = new KnowledgePointRelation();
+        knowledgePointRelation.setAfterLearnId(id);
+        knowledgePointRelation.setBeforeLearnId(newBeforeLearnId);
+        int count = knowledgePointRelationDao.count(knowledgePointRelation);
+        if (count > 0) {
+            return "该先修关系已存在";
+        }
+        //更新先修
+        int updateSize = knowledgePointRelationDao.updateBeforeLearn(id, oldBeforeLearnId, newBeforeLearnId);
+        if (updateSize > 0) {
+            return "更新先修成功";
+        } else {
+            return "更新失败";
+        }
+    }
+
+    @Override
+    public String updateAfterLearn(Long id, Long oldAfterLearnId, Long newAfterLearnId) {
+        KnowledgePointRelation knowledgePointRelation = new KnowledgePointRelation();
+        knowledgePointRelation.setAfterLearnId(newAfterLearnId);
+        knowledgePointRelation.setBeforeLearnId(id);
+        int count = knowledgePointRelationDao.count(knowledgePointRelation);
+        if (count > 0) {
+            return "该后修关系已存在";
+        }
+        //更新后修
+        int updateSize = knowledgePointRelationDao.updateAfterLearn(id, oldAfterLearnId, newAfterLearnId);
+        if (updateSize > 0) {
+            return "更新后修成功";
+        } else {
+            return "更新失败";
+        }
+    }
+
+    @Override
+    public String deleteRelation(Long beforeLearnId, Long afterLearnId) {
+        KnowledgePointRelation knowledgePointRelation = new KnowledgePointRelation();
+        knowledgePointRelation.setBeforeLearnId(beforeLearnId);
+        knowledgePointRelation.setAfterLearnId(afterLearnId);
+        int count = knowledgePointRelationDao.delete(knowledgePointRelation);
+        if (count > 0) {
+            return "删除成功";
+        } else {
+            return "删除失败";
+        }
+    }
+
+    @Override
+    public String insertBeforeLearn(Long id, List<Long> beforeLearnIds) {
+        int c = knowledgePointRelationDao.countBeforeLearns(id, beforeLearnIds);
+        if (c > 0) {
+            return "数据库中已含有该关系";
+        }
+        int count = knowledgePointRelationDao.insertBeforeLearns(id, beforeLearnIds);
+        if (count > 0) {
+            return "添加成功";
+        } else {
+            return "添加失败";
+        }
+    }
+
+    @Override
+    public String insertAfterLearn(Long id, List<Long> afterLearnIds) {
+        int c = knowledgePointRelationDao.countAfterLearns(id, afterLearnIds);
+        if (c > 0) {
+            return "数据库中已还含有该关系";
+        }
+        int count = knowledgePointRelationDao.insertAfterLearns(id, afterLearnIds);
+        if (count > 0) {
+            return "添加成功";
+        } else {
+            return "添加失败";
+        }
+    }
+
+
 }

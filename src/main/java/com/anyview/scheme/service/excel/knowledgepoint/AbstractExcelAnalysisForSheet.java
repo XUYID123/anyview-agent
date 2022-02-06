@@ -66,7 +66,6 @@ public abstract class AbstractExcelAnalysisForSheet<T, DTO extends T> {
             public void invoke(DTO dto, AnalysisContext context) {
                 //处理获取到的数据
                 doWhenInvoke(dto, context);
-                data.add(dto);
             }
 
             @Override

@@ -1,5 +1,6 @@
 package com.anyview.dao;
 
+import com.anyview.dto.UserInfo;
 import com.anyview.dto.WorktableQuestion;
 import com.anyview.entity.Question;
 import org.apache.ibatis.annotations.Param;
@@ -59,6 +60,14 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	 * @return
 	 */
 	List<WorktableQuestion> findByWorkingTableVid(Long vId);
+
+    /**
+     * 根据知识点id来获取该知识点所关联的题目的列表
+     * @param user user用于题目是否对用户公开
+     * @param knowledgePointId :知识点id
+     * @return :
+     */
+	List<Question> listByKnowledgePointId(UserInfo user, Long knowledgePointId);
 
 	List<Question> findByPageAnother(Map<String, Object> params);
 

@@ -19,6 +19,7 @@
 		<result property="courseName" column="courseName"/>
 		<result property="chapterName" column="chapterName"/>
 		<result property="sectionName" column="sectionName"/>
+        <result property="weight" column="weight"/>
 	</resultMap>
 
     <!--设置一些公用的sql-->
@@ -260,6 +261,7 @@
 		SET <include refid="set_column"/>
 		WHERE id = #{id}
 	</update>
+
     <select id="findSectionIdByKnowledgePointId" resultType="java.lang.Long">
         SELECT section_id FROM knowledge_point WHERE id = #{id}
     </select>
@@ -270,4 +272,45 @@
 		FROM  knowledge_point
 		WHERE section_id = #{sectionId}
 	</select>
+
+    <select id="findByPracticeQuestionId" resultMap="KnowledgePointResultMap">
+        SELECT
+        knowledge_point.id,
+        knowledge_point.name,
+        knowledge_point.number,
+        knowledge_point.definition,
+        knowledge_point.another_name,
+        knowledge_point.required_of_mastery,
+        knowledge_point.degree_of_difficulty,
+        knowledge_point.remark,
+        section.id AS sectionId,
+        chapter.id AS chapterId,
+        section.name AS sectionName,
+        chapter.name AS chapterName,
+        pk.weight,
+        system_course.name AS courseName
+        FROM knowledge_point
+        INNER JOIN section ON section.id = knowledge_point.section_id
+        INNER JOIN chapter ON chapter.id = section.chapter_id
+        INNER JOIN system_course ON system_course.id = chapter.system_course_id
+        INNER JOIN practice_question_knowledge_point AS pk ON knowledge_point.id = pk.knowledge_point_id
+        WHERE practice_question_id = #{practiceQuestionId}
+    </select>
+
+    <select id="findIdByNumber" resultType="java.lang.Long">
+        SELECT id FROM knowledge_point WHERE number = #{number}
+    </select>
+
+    <select id="findBeforeLearnKnowledgePoint" resultMap="KnowledgePointResultMap">
+        <include refid="select_knowledge_all_data"/>
+        INNER JOIN knowledge_point_relation AS kr ON kr.before_learn_id = knowledge_point.id
+        WHERE kr.after_learn_id = #{id}
+    </select>
+
+    <select id="findAfterLearnKnowledgePoint" resultMap="KnowledgePointResultMap">
+        <include refid="select_knowledge_all_data"/>
+        INNER JOIN knowledge_point_relation AS kr ON kr.after_learn_id = knowledge_point.id
+        WHERE kr.before_learn_id = #{id}
+    </select>
+
 </mapper>

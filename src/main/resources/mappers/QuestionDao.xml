@@ -313,6 +313,38 @@
         <if test="sortPropertyName=='chapter' ">, p.PName</if>
     </sql>
 
+    <sql id="userControl">
+        <if test="user.roleId != null and user.roleId != -1">
+            <!-- 完全保密(0),公开特定学校(1),完全公开(2)-->
+            <!-- 超级管理员(-1),校级管理员：(1),教师(0)-->
+            <!--
+                对于管理员和教师获取以下题库
+                1.所有公开的题库
+                2.自己创建的题目
+                3.所在学校中部分公开的题目
+            -->
+            AND (
+            <!--所有公开的题库-->
+            p.public_level = 2
+            <!--自己创建的题目-->
+            OR (p.public_level = 0
+            AND p.UpdatePersonId = #{user.id}
+            AND p.UpdatePersonRoleId = #{user.roleId}
+            )
+            OR ((p.public_level = 1 OR p.public_level = 3)
+            <if test="user.schoolId != null">
+                AND u.UnID = #{user.schoolId}
+            </if>
+            )
+            <!--管理员可以获取本学校中所有老师的题库 -->
+            <if test="roleId == 1">
+                OR(p.UpdatePersonRoleId = 0
+                AND u.UnID = #{user.schoolId}
+                )
+            </if>
+            )
+        </if>
+    </sql>
 
     <!--对于非超管必须传入userInfo-->
     <select id="findByPage" resultMap="QuestionResultMap">
@@ -366,36 +398,7 @@
                     AND p.PName LIKE CONCAT("%",#{name},"%")
                 </if>
                 <!-- 对超管以外其他角色(管理员,教师)进行展示题目的筛选和排序 -->
-                <if test="user.roleId != null and user.roleId != -1">
-                    <!-- 完全保密(0),公开特定学校(1),完全公开(2)-->
-                    <!-- 超级管理员(-1),校级管理员：(1),教师(0)-->
-                    <!--
-                        对于管理员和教师获取以下题库
-                        1.所有公开的题库
-                        2.自己创建的题目
-                        3.所在学校中部分公开的题目
-                    -->
-                    AND (
-                    <!--所有公开的题库-->
-                    p.public_level = 2
-                    <!--自己创建的题目-->
-                    OR (p.public_level = 0
-                    AND p.CreatePersonId = #{user.id}
-                    AND p.CreatePersonRoleId = #{user.roleId}
-                    )
-                    OR ((p.public_level = 1 OR p.public_level = 3)
-                    <if test="user.schoolId != null">
-                        AND u.UnID = #{user.schoolId}
-                    </if>
-                    )
-                    <!--管理员可以获取本学校中所有老师的题库 -->
-                    <if test="roleId == 1">
-                        OR(p.CreatePersonRoleId = 0
-                        AND u.UnID = #{user.schoolId}
-                        )
-                    </if>
-                    )
-                </if>
+                <include refid="userControl"/>
             </where>
             GROUP BY p.PID
         </if>
@@ -522,6 +525,8 @@
 		where schemecontenttable.VID = #{vId}
         ORDER BY schemecontenttable.ID
 	</select>
+
+
     <select id="findByPageAnother" resultMap="QuestionResultMap">
         SELECT
         p.PID,
@@ -547,40 +552,12 @@
             AND s.VName LIKE CONCAT('%',#{schemeName},'%')
         </if>
         <!-- 对超管以外其他角色(管理员,教师)进行展示题目的筛选和排序 -->
-        <if test="user.roleId != null and user.roleId != -1">
-            <!-- 完全保密(0),公开特定学校(1),完全公开(2)-->
-            <!-- 超级管理员(-1),校级管理员：(1),教师(0)-->
-            <!--
-                对于管理员和教师获取以下题库
-                1.所有公开的题库
-                2.自己创建的题目
-                3.所在学校中部分公开的题目
-            -->
-            AND (
-            <!--所有公开的题库-->
-            p.public_level = 2
-            <!--自己创建的题目-->
-            OR (p.public_level = 0
-            AND p.UpdatePersonId = #{user.id}
-            AND p.UpdatePersonRoleId = #{user.roleId}
-            )
-            OR ((p.public_level = 1 OR p.public_level = 3)
-            <if test="user.schoolId != null">
-                AND u.UnID = #{user.schoolId}
-            </if>
-            )
-            <!--管理员可以获取本学校中所有老师的题库 -->
-            <if test="roleId == 1">
-                OR(p.UpdatePersonRoleId = 0
-                AND u.UnID = #{user.schoolId}
-                )
-            </if>
-            )
-        </if>
+        <include refid="userControl"/>
         GROUP BY p.PID
         <!-- 排序设置,即使不在map中设置sortPropertyName和sortRule,也不会报错 -->
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
+
     <select id="findByVIDAndPname" resultMap="QuestionResultMap">
         SELECT
         p.PID
@@ -629,6 +606,31 @@
         <foreach collection="ids" index="index" item="id" separator="," open="(" close=")">
             #{id}
         </foreach>
+    </select>
+
+    <select id="listByKnowledgePointId" resultMap="QuestionResultMap">
+        SELECT
+        p.PID,
+        p.PName,
+        p.subject,
+        p.language,
+        p.Degree,
+        p.PMemo,
+        p.kind,
+        p.std_answer,
+        p.IsRecursion,
+        lib.LName
+        FROM
+        problemtable AS p
+        LEFT JOIN problemlibtable AS lib ON lib.LID = p.LID
+        LEFT JOIN problem_university AS pu ON p.PID = pu.pid
+        LEFT JOIN universitytable AS u ON pu.uid = u.UnID
+        RIGHT JOIN problem_knowledge_point AS kp ON kp.pid=p.PID
+        WHERE
+        p.Enabled = 1
+        <include refid="userControl"/>
+        AND kp.kid = #{knowledgePointId}
+        ORDER BY kp.weight DESC
     </select>
 
 </mapper>

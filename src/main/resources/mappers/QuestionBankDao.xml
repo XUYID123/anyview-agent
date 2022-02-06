@@ -9,7 +9,8 @@
         <id property="id" column="LID"/>
         <result property="name" column="LName"/>
         <result property="schoolId" column="UnID"/>
-        <result property="courseId" column="CourseID"/>
+        <result property="systemCourseId" column="system_course_id"/>
+        <result property="systemCourseName" column="system_course_name"/>
         <result property="publicLevel" column="public_level"/>
         <result property="specificSchools" column="specific_schools"/>
 
@@ -23,8 +24,8 @@
         <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
         <result property="updatedDate" column="UpdateTime"/>
         <result property="enabled" column="Enabled"/>
+        <result property="kind" column="kind"/>
 
-        <result property="courseName" column="CourseName"/>
         <result property="questionCount" column="questionCount"/>
         <result property="schoolIdsString" column="schoolIds"/>
     </resultMap>
@@ -34,7 +35,7 @@
 		LID
 		,LName
 		,UnID
-		,CourseID
+		,system_course_id
 		,public_level
 		,CreatePersonId
 		,CreatePersonRoleId
@@ -43,13 +44,14 @@
 		,UpdatePersonRoleId
 		,UpdateTime
 		,Enabled
+		,kind
 	</sql>
 
     <sql id="base_value_column">
 		#{id}
 		,#{name}
 		,#{schoolId}
-		,#{courseId}
+		,#{systemCourseId}
 		,#{publicLevel}
 		,#{idOfCreatedBy}
 		,#{roleIdOfCreatedBy}
@@ -58,6 +60,7 @@
 		,#{roleIdOfUpdatedBy}
 		,#{updatedDate}
 		,#{enabled}
+		,#{kind}
 	</sql>
 
     <sql id="set_column">
@@ -67,8 +70,8 @@
         <if test="schoolId != null">
             UnID = #{schoolId},
         </if>
-        <if test="courseId != null">
-            CourseID = #{courseId},
+        <if test="systemCourseId != null">
+            system_course_id = #{systemCourseId},
         </if>
         <if test="publicLevel != null">
             public_level = #{publicLevel},
@@ -80,7 +83,13 @@
             UpdatePersonRoleId = #{roleIdOfUpdatedBy},
         </if>
         <if test="updatedDate != null">
-            UpdateTime = #{updatedDate}
+            UpdateTime = #{updatedDate},
+        </if>
+        <if test="kind != null">
+            kind = #{kind}
+        </if>
+        <if test="kind != null">
+            kind = #{kind}
         </if>
     </sql>
 
@@ -113,7 +122,7 @@
         <choose>
             <when test="sortPropertyName == 'id'">lib.LID</when>
             <when test="sortPropertyName == 'name'">lib.LName</when>
-            <when test="sortPropertyName == 'courseName'">CourseName</when>
+            <when test="sortPropertyName == 'systemCourseName'">system_course_name</when>
             <when test="sortPropertyName == 'publicLevel'">lib.public_level</when>
             <when test="sortPropertyName == 'createdBy'">CreatePerson</when>
             <when test="sortPropertyName == 'createdDate'">lib.CreateTime</when>
@@ -136,14 +145,15 @@
 
     <select id="find" resultMap="QuestionBankResultMap">
 		SELECT
-			lib.*
-			 ,course.CourseName
-			 ,COUNT(DISTINCT p.PName) AS questionCount
-			 ,GROUP_CONCAT(DISTINCT u.UnName) AS specific_schools
-			 ,GROUP_CONCAT(DISTINCT u.UnID) AS schoolIds
+		lib.*
+		,course.name AS system_course_name
+        ,IF(COUNT(p.PName) > COUNT(pq.id), COUNT(p.PName), COUNT(pq.id)) questionCount
+		,GROUP_CONCAT(DISTINCT u.UnName) AS specific_schools
+		,GROUP_CONCAT(DISTINCT u.UnID) AS schoolIds
 		FROM problemlibtable 	AS lib
-		INNER JOIN coursetable 	AS course 	ON lib.CourseID = course.CourseID
+		INNER JOIN system_course 	AS course 	ON lib.system_course_id = course.id
 		LEFT JOIN problemtable 	AS p 		ON p.LID = lib.LID
+		LEFT JOIN practice_question AS pq ON (pq.question_lib_id = lib.LID AND pq.Enabled = 1)
 		LEFT JOIN problemlib_university pu on lib.LID = pu.lid
  		LEFT JOIN universitytable u on pu.uid = u.UnID
 		WHERE lib.LID = #{id}
@@ -163,8 +173,8 @@
             <if test="schoolId != null">
                 AND UnID = #{schoolId}
             </if>
-            <if test="courseId != null">
-                AND CourseID = #{courseId}
+            <if test="systemCourseId != null">
+                AND system_course_id = #{system_course_id}
             </if>
             <if test="publicLevel != null">
                 AND public_level = #{publicLevel}
@@ -187,6 +197,9 @@
             <if test="updatedDate != null">
                 AND UpdateTime = #{updatedDate}
             </if>
+            <if test="kind != null">
+                AND kind = #{kind}
+            </if>
         </where>
     </select>
 
@@ -194,14 +207,15 @@
     <select id="findByPage" resultMap="QuestionBankResultMap">
         SELECT
         lib.*
-        ,course.CourseName
-        ,COUNT(DISTINCT p.PName) AS questionCount
+        ,course.name AS system_course_name
+        ,IF(COUNT(p.PName) > COUNT(pq.id), COUNT(p.PName), COUNT(pq.id)) questionCount
         ,GROUP_CONCAT(DISTINCT u.UnName) AS specific_schools
         ,IFNULL(m1.NAME, t1.TName) AS CreatePerson
         ,IFNULL(m2.NAME, t2.TName) AS UpdatePerson
         FROM problemlibtable 	AS lib
-        INNER JOIN coursetable 	AS course 	ON lib.CourseID = course.CourseID
+        INNER JOIN system_course 	AS course 	ON lib.system_course_id = course.id
         LEFT JOIN problemtable 	AS p 		ON (p.LID = lib.LID AND p.Enabled = 1)
+        LEFT JOIN practice_question AS pq ON (pq.question_lib_id = lib.LID AND pq.Enabled = 1)
         LEFT JOIN problemlib_university pu ON lib.LID = pu.lid
         LEFT JOIN universitytable u ON pu.uid = u.UnID
         <!--获取创建者名称的外连接-->
@@ -212,11 +226,14 @@
         <where>
             lib.Enabled = 1
             <!-- 下面是搜索框的东西 -->
-            <if test="courseName != null and courseName != ''">
-                AND course.CourseName 	LIKE CONCAT('%',#{courseName},'%')
+            <if test="systemCourseName != null and systemCourseName != ''">
+                AND course.name 	LIKE CONCAT('%',#{systemCourseName},'%')
             </if>
             <if test="name != null and name != ''">
                 AND lib.LName 			LIKE CONCAT('%',#{name},'%')
+            </if>
+            <if test="kind != null">
+                AND lib.kind = #{kind}
             </if>
             <!-- 对超管以外其他角色(管理员,教师)进行展示题目的筛选和排序 -->
             <if test="user.roleId != null and user.roleId != -1">

@@ -16,5 +16,5 @@ public interface QuestionBankAndSchoolDao {
      */
     void deleteRelBetweenBankAndSchools(@Param("bankId") Long bankId);
 
-    void insertRelBetweenBankAndSchools(@Param("bankId") Long bankId,@Param("ids") List<Long> ids);
+    void insertRelBetweenBankAndSchools(@Param("bankId") Long bankId, @Param("ids") List<Long> ids);
 }

@@ -18,6 +18,7 @@
 
 		<result property="collegeName" column="CeName"/>
 		<result property="schoolName" column="UnName"/>
+		<result property="systemCourseName" column="systemCourseName"/>
 	</resultMap>
 
 	<sql id="base_column">
@@ -94,12 +95,15 @@
 			CONCAT(college.CeName , IF(college.Enabled = 0 , '(已删除)' , '') ) 	AS 	CeName,
 			CONCAT(school.UnName , IF(school.Enabled = 0 , '(已删除)' , '')	)	AS	UnName,
 			m1.NAME AS Creater,
-		    m2.NAME AS Updater
+		    m2.NAME AS Updater,
+			sc.name AS systemCourseName
 		FROM coursetable			AS course
 		INNER JOIN collegetable 	AS college 	ON college.CeID = course.CeID
 		INNER JOIN universitytable 	AS school 	ON school.UnID = college.UnID
 		INNER JOIN managertable 	AS m1 		ON m1.MID = course.CreatePersonId
 		INNER JOIN managertable 	AS m2 		ON m2.MID = course.UpdatePersonId
+		LEFT JOIN course_systemcourse as cs 	ON cs.cid = course.CourseID
+		LEFT JOIN system_course 	AS sc 		ON sc.id = cs.scid
 		WHERE course.Enabled = 1
 		<!-- 以下为搜索框内容 -->
 		<if test="name != null and name != ''">
@@ -137,8 +141,7 @@
 	</update>
 
 	<delete id="delete" >
-		UPDATE coursetable
-		SET Enabled = 0
+		DELETE FROM coursetable
 		WHERE CourseID = #{id}
 	</delete>
 

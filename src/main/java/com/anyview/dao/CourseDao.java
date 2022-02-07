@@ -39,8 +39,8 @@ public interface CourseDao extends BaseDao<Long, Course> {
 	 * @return
 	 */
     List<Course> findListByCeID(@Param("collegeId") Long collegeId,
-                                @Param("courseName") String courseName,
-                                @Param("enabled") boolean enabled);
+								@Param("courseName") String courseName,
+								@Param("enabled") boolean enabled);
 
 	/**
 	 * 教师

@@ -7,6 +7,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.Course;
 import com.anyview.user.service.CollegeService;
 import com.anyview.user.service.CourseService;
+import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -78,8 +79,8 @@ public class CourseController {
 		}
 
 		params.put("schoolIds", schoolIds);
-
-		return ResultDto.buildSuccessData(courseService.findByPage(pageNumber, pageSize, params));
+		PageInfo<Course> courses = courseService.findByPage(pageNumber, pageSize, params);
+		return ResultDto.buildSuccessData(courses);
 	}
 
 	/**
@@ -136,31 +137,31 @@ public class CourseController {
 	/**
 	 * restful - put , 更新
 	 * @param course
-	 * @param systemCourseIds
+	 * @param systemCourseId
 	 * @return
 	 */
 	@PutMapping(CommonOperation.OPERATE)
 	public ResultDto<?> putUpdate(
 			Course course,
-			@RequestParam Long[] systemCourseIds
+			@RequestParam Long systemCourseId
 	) throws Exception {
 		course.setNewestInfo();
 		Objects.requireNonNull(course.getId());
-		return courseService.update(course, systemCourseIds);
+		return courseService.update(course, systemCourseId);
 	}
 
 	/**
 	 * restful - post , 新增
 	 * @param course
-	 * @param systemCourseIds
+	 * @param systemCourseId
 	 * @return
 	 */
 	@PostMapping(CommonOperation.OPERATE)
 	public ResultDto<?> postInsert(
 			Course course,
-			@RequestParam Long[] systemCourseIds
+			@RequestParam Long systemCourseId
 	) throws Exception {
 		course.setNewestInfo();
-		return courseService.insert(course, systemCourseIds);
+		return courseService.insert(course, systemCourseId);
 	}
 }

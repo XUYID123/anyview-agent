@@ -27,6 +27,11 @@ public class Course extends SingleRoleControllable implements AnyviewEntity{
 
 	private String schoolName;
 
+	/**
+	 * 系统课程名称
+	 */
+	private String systemCourseName;
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) {

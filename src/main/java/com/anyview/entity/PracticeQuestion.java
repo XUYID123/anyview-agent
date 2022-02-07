@@ -52,4 +52,5 @@ public class PracticeQuestion extends MultiRoleControllable {
     /** 公开等级 */
     private Integer publicLevel;
 
+
 }

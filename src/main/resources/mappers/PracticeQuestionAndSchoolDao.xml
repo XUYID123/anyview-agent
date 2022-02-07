@@ -39,4 +39,9 @@
         WHERE university_id = UnId
         AND practice_question_id = #{practiceQuestionId}
     </select>
+
+    <select id="getIdByPracticeQuestionId" resultType="java.lang.Long">
+        SELECT university_id FROM practice_question_university
+        WHERE practice_question_id = #{practiceQuestionId}
+    </select>
 </mapper>

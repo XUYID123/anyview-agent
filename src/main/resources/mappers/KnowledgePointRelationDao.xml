@@ -106,6 +106,12 @@
         )
     </select>
 
+    <select id="findBeforeLearnKnowledgePointNames" resultType="java.lang.String">
+        SELECT name
+        FROM knowledge_point, knowledge_point_relation
+        WHERE id = before_learn_id AND after_learn_id = #{knowledgePointId}
+    </select>
+
 
     <update id="updateBeforeLearn">
         UPDATE knowledge_point_relation

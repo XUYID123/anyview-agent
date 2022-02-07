@@ -49,4 +49,11 @@ public interface PracticeQuestionAndSchoolDao {
      * @return :
      */
     List<String> getNameByPracticeQuestionId(Long practiceQuestionId);
+
+    /**
+     * 根据练习题id来获取该练习题公开的学校id
+     * @param practiceQuestionId 练习题id
+     * @return 公开学校id
+     */
+    List<Long> getIdByPracticeQuestionId(Long practiceQuestionId);
 }

@@ -291,6 +291,9 @@
     <select id="findNameByChapterAndQuestionBankId" resultType="java.lang.String">
         SELECT name FROM practice_question WHERE chapter = #{chapter} AND question_lib_id = #{bankId}
     </select>
+    <select id="findSolutionId" resultType="java.lang.Long">
+        SELECT
+    </select>
 
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
         INSERT INTO practice_question

@@ -442,7 +442,13 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return ResultDto.buildSuccessResult(OperateMessage.OPERATE_SUCCESS, result);
     }
 
-    private Practice getOnePractice(Long practiceId){
+    /**
+     * 获取单个练习
+     * @param practiceId 练习id
+     * @return 练习
+     */
+    @Override
+    public Practice getOnePractice(Long practiceId){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Map<String, Object> map = new HashMap<>(1);
         map.put("id", practiceId);

@@ -196,7 +196,7 @@ public class WebsocketServer {
                 } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
                     redisUtil.decr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
                 } else {
-                    redisUtil.decr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+                    redisUtil.decr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
                 }
                 log.info("---超  管websocket连接数---{}", countUser(EnumConstants.authorityEnum.superManager.getValue()));
                 log.info("---管理员websocket连接数---{}", countUser(EnumConstants.authorityEnum.schoolManager.getValue()));

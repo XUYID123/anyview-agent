@@ -146,7 +146,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // 存储正确答案
         Map<Long, List<Boolean>> solutionsMap = new HashMap<>(5);
         // 获取练习
-        Practice practice = practiceService.getOnePractice(practiceId);
+        Practice practice = practiceService.getPracticeWithoutCheck(practiceId);
         if(practice == null || !PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
             return false;
         }

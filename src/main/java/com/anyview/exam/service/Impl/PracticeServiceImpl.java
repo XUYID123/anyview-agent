@@ -447,16 +447,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
      * @param practiceId 练习id
      * @return 练习
      */
-    @Override
-    public Practice getOnePractice(Long practiceId){
+    private Practice getOnePractice(Long practiceId){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        Map<String, Object> map = new HashMap<>(1);
-        map.put("id", practiceId);
-        List<Practice> practices = this.findByParams(map);
-        if(practices == null || practices.size() == 0){
-            return null;
-        }
-        Practice practice = practices.get(0);
+        Practice practice = getPracticeWithoutCheck(practiceId);
 
         if(user.getRoleId().equals(EnumConstants.authorityEnum.teacher.getValue())){
             if(!user.getId().equals(practice.getIdOfCreatedBy())){
@@ -464,6 +457,22 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             }
         }
         return practice;
+    }
+
+    /**
+     * 不带验证获取单个练习
+     * @param practiceId 练习id
+     * @return 练习
+     */
+    @Override
+    public Practice getPracticeWithoutCheck(Long practiceId){
+        Map<String, Object> map = new HashMap<>(1);
+        map.put("id", practiceId);
+        List<Practice> practices = this.findByParams(map);
+        if(practices == null || practices.size() == 0){
+            return null;
+        }
+        return practices.get(0);
     }
 
     @Override

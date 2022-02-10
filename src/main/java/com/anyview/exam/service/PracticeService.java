@@ -109,5 +109,5 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * @param practiceId 练习id
      * @return 练习实体
      */
-    Practice getOnePractice(Long practiceId);
+    Practice getPracticeWithoutCheck(Long practiceId);
 }

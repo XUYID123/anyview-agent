@@ -10,10 +10,7 @@ import com.anyview.entity.PracticeExerciseScore;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.entity.Student;
 import com.anyview.exam.constants.RedisConstants;
-import com.anyview.exam.service.ClassService;
-import com.anyview.exam.service.PracticeQuestionService;
-import com.anyview.exam.service.PracticeService;
-import com.anyview.exam.service.RedisService;
+import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.RedisUtil;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -61,6 +58,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     @Resource
     private PracticeQuestionService practiceQuestionService;
+
+    @Resource
+    private CourseDao courseDao;
 
     @Override
     @PostConstruct
@@ -422,6 +422,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         if(practice == null){
             return ResultDto.buildSimpleErrorMessage("找不到该练习!");
         }
+        practice.setCourseName(courseDao.find(practice.getCourseId()).getName());
         result.put("practice", practice);
         // practice data (contains class data)
         for (ClassSelectDto aClass : practice.getClassEntities()) {

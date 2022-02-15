@@ -26,6 +26,9 @@ public class ExamReInfo {
     /** 下一个答案id */
     private Long nextExerciseId;
 
+    /** 是否是自动提交 0-否 1-是 **/
+    private Integer isAutoSubmit;
+
     public ExamReInfo(Long vId, Long classId, Long nowExerciseId) {
         this.vId = vId;
         this.classId = classId;

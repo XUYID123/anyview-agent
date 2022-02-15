@@ -228,8 +228,9 @@
 		GROUP_CONCAT(classtable.CID) as classIds
 		FROM examplantable inner join coursetable on coursetable.CourseID = EXAMPLANTABLE.CourseID
 		inner join schemetable on schemetable.VID = EXAMPLANTABLE.VID
-		inner join  examplan_classtable on examplan_classtable.examplan_EPID = examplantable.EPID
+		inner join examplan_classtable on examplan_classtable.examplan_EPID = examplantable.EPID
 		inner join classtable on classtable.CID = examplan_classtable.class_CID
+		INNER JOIN course_arrange ON examplan_classtable.class_CID = course_arrange.CID
 		<if test="schoolId != null">
 			inner join collegetable on coursetable.CeID = collegetable.CeID
 			where  collegetable.UnID = #{schoolId} and
@@ -238,6 +239,7 @@
 			where
 		</if>
 		examplantable.Enabled=1
+		AND course_arrange.CourseID = examplantable.CourseID
 		<if test="createPersonRoleId != null">
 			and examplantable.CreatePersonRoleId = #{createPersonRoleId}
 		</if>
@@ -246,6 +248,19 @@
 		</if>
 		<if test="epName!=null and epName!=''">
 			and examplantable.EPName like concat('%',#{epName},'%')
+		</if>
+		<if test="courseId != null">
+			and examplantable.CourseID = #{courseId}
+		</if>
+		<if test="term != null and term!=''">
+			and course_arrange.Term like concat('%',#{term},'%')
+		</if>
+		<if test="classIds != null">
+			and examplan_classtable.class_CID in (
+			<foreach collection="classIds" item="classId" separator=",">
+				#{classId}
+			</foreach>
+			)
 		</if>
 		group by examplantable.EPID
 		order by <include refid="order_column"/> <include refid="order_rule"/>

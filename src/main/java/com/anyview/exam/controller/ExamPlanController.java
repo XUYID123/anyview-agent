@@ -106,6 +106,7 @@ public class ExamPlanController {
                                                      @RequestParam(value = "sortRule", required = false) String sortRule,
                                                      @RequestParam(value = "courseId", required = false) Integer courseId,
                                                      @RequestParam(value = "term", required = false) String term,
+                                                     @RequestParam(value = "status", required = false) Integer status,
                                                      @RequestParam(value = "classIds", required = false) List<Integer> classIds) {
         Map<String, Object> map = new HashMap<>(9);
         map.put("sortPropertyName", sortPropertyName);
@@ -113,6 +114,7 @@ public class ExamPlanController {
         map.put("epName", epName);
         map.put("courseId", courseId);
         map.put("term", term);
+        map.put("status", status);
         map.put("classIds", classIds);
         UserInfo user = JwtUtil.getCurrentUser(token);
         //教师只能看自己的，管理员能看本校的
@@ -122,7 +124,7 @@ public class ExamPlanController {
         }
         map.put("schoolId", user.getSchoolId());
         pageable.setParams(map);
-        return ResultDto.buildSuccessData(new AnyviewPageInfo(examPlanService.findByPage(pageable).getList()));
+        return ResultDto.buildSuccessData(new AnyviewPageInfo<>(examPlanService.findByPage(pageable).getList()));
     }
 
 

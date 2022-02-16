@@ -80,6 +80,9 @@ public class ExamCorrectDto {
      */
     private Integer runErrorCount;
 
+    /** 是否提早交卷 true-是 false-否 **/
+    private Boolean isSubmitAhead;
+
     public Integer getCompletedNum() {
         return completedNum == null ? 0 : completedNum;
     }

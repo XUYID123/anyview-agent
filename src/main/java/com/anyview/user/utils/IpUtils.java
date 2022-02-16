@@ -35,23 +35,42 @@ public class IpUtils {
      * @return ip字符串
      */
     public static String getIpAddress(HttpServletRequest request){
-        String ipAddress = "";
-        try {
-            ipAddress = request.getHeader(X_FORWARDED_FOR);
-            // 堡垒机存在多层代理，所以只要第一节ip即可（真实ip），XFF获得的字段以逗号分隔
-            if (ipAddress != null && ipAddress.length() > 15 && ipAddress.contains(SEPARATOR)) {
-                if (ipAddress.indexOf(SEPARATOR) > 0) {
-                    ipAddress = ipAddress.substring(0, ipAddress.indexOf(SEPARATOR));
+        String remoteAddr = request.getHeader(X_FORWARDED_FOR);
+        // 如果通过多级反向代理，X-Forwarded-For的值不止一个，而是一串用逗号分隔的IP值，此时取X-Forwarded-For中第一个非unknown的有效IP字符串
+        if (isEffective(remoteAddr) && (remoteAddr.contains(SEPARATOR))) {
+            String[] array = remoteAddr.split(SEPARATOR);
+            for (String element : array) {
+                if (isEffective(element)) {
+                    remoteAddr = element;
+                    break;
                 }
             }
-            // 简单处理获取ip过长的问题
-            if (ipAddress != null && ipAddress.length() > MAX_LEN_IP) {
-                ipAddress = ipAddress.substring(0, MAX_LEN_IP);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            ipAddress = "";
         }
-        return ipAddress;
+        if (!isEffective(remoteAddr)) {
+            remoteAddr = request.getHeader("x-real-ip");
+        }
+        if (!isEffective(remoteAddr)) {
+            remoteAddr = request.getRemoteAddr();
+        }
+        // 简单处理获取ip过长的问题
+        if (remoteAddr != null && remoteAddr.length() > MAX_LEN_IP) {
+            remoteAddr = remoteAddr.substring(0, MAX_LEN_IP);
+        }
+        return remoteAddr;
+    }
+
+
+    /**
+     * 远程地址是否有效.
+     *
+     * @param remoteAddr 远程地址
+     * @return true代表远程地址有效，false代表远程地址无效
+     */
+    private static boolean isEffective(final String remoteAddr) {
+        boolean isEffective = false;
+        if ((null != remoteAddr) && (!"".equals(remoteAddr.trim())) && (!UNKNOWN.equalsIgnoreCase(remoteAddr.trim()))) {
+            isEffective = true;
+        }
+        return isEffective;
     }
 }

@@ -250,7 +250,7 @@
 			and examplantable.EPName like concat('%',#{epName},'%')
 		</if>
 		<if test="status != null">
-			and examplantable.Status = #{status}
+			and examplantable.ExamStatus = #{status}
 		</if>
 		<if test="courseId != null">
 			and examplantable.CourseID = #{courseId}

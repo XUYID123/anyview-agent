@@ -55,11 +55,11 @@ public class ExamPlanController {
     @Autowired
     private CatalogService catalogService;
 
-    private static Map<Integer, ExamplanEnum.OperationEnum> oprateMap;
+    private static final Map<Integer, ExamplanEnum.OperationEnum> OPERATE_MAP;
 
     static {
-        oprateMap = new HashMap<>();
-        Arrays.stream(ExamplanEnum.OperationEnum.values()).forEach(item-> oprateMap.put(item.getValue(), item));
+        OPERATE_MAP = new HashMap<>();
+        Arrays.stream(ExamplanEnum.OperationEnum.values()).forEach(item-> OPERATE_MAP.put(item.getValue(), item));
     }
 
     /**
@@ -99,13 +99,21 @@ public class ExamPlanController {
      * @return 测验信息
      */
     @GetMapping("/list")
-    public ResultDto<AnyviewPageInfo<ExamPlan>> list(AnyviewPageable pageable, @RequestParam(required = false) String epName,
+    public ResultDto<AnyviewPageInfo<ExamPlan>> list(AnyviewPageable pageable,
+                                                     @RequestParam(value ="epName", required = false) String epName,
                                                      @RequestHeader("token") String token,
-                                                     String sortPropertyName, String sortRule) {
-        Map<String, Object> map = new HashMap<>();
+                                                     @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
+                                                     @RequestParam(value = "sortRule", required = false) String sortRule,
+                                                     @RequestParam(value = "courseId", required = false) Integer courseId,
+                                                     @RequestParam(value = "term", required = false) String term,
+                                                     @RequestParam(value = "classIds", required = false) List<Integer> classIds) {
+        Map<String, Object> map = new HashMap<>(9);
         map.put("sortPropertyName", sortPropertyName);
         map.put("sortRule", sortRule);
         map.put("epName", epName);
+        map.put("courseId", courseId);
+        map.put("term", term);
+        map.put("classIds", classIds);
         UserInfo user = JwtUtil.getCurrentUser(token);
         //教师只能看自己的，管理员能看本校的
         if(EnumConstants.authorityEnum.teacher.getValue().equals(user.getRoleId())) {
@@ -168,7 +176,7 @@ public class ExamPlanController {
             examPlan.setUpdatePersonId(user.getId());
             examPlan.setUpdatePersonRoleId(user.getRoleId());
             content.add(examPlan);
-            ExamplanEnum.OperationEnum operationEnum = oprateMap.get(operation);
+            ExamplanEnum.OperationEnum operationEnum = OPERATE_MAP.get(operation);
             Long startTimeStamp;
             switch (operationEnum) {
                 case prepared:

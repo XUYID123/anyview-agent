@@ -36,8 +36,8 @@ public class CourseController {
      * @return 可选课程id+课程名集合
      */
     @GetMapping("/get/select")
-    public ResultDto<List<CourseSelectDto>> getList(){
-        return ResultDto.buildSuccessData(courseService.getSelect());
+    public ResultDto<List<CourseSelectDto>> getList(@RequestParam(value = "term", required = false) String term){
+        return ResultDto.buildSuccessData(courseService.getSelect(term));
     }
 
 }

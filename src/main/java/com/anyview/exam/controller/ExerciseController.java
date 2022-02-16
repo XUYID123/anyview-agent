@@ -1,6 +1,8 @@
 package com.anyview.exam.controller;
 
+import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamCorrectDto;
+import com.anyview.dto.ExamCorrectExcelDataDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.WorktableQuestion;
 import com.anyview.entity.*;
@@ -64,7 +66,7 @@ public class ExerciseController {
      * @param epId 测验id
      * @return resultDto
      */
-    @GetMapping("/corret")
+    @GetMapping("/correct")
     public ResultDto<Map<String, Object>> examCorret(@RequestParam Long epId, Long classId) {
         List<ClassEntity> classList = null;
         Map<Long, List<Student>> classStudentMap = new HashMap<>();
@@ -78,14 +80,14 @@ public class ExerciseController {
             classList = classService.findByExamPlanId(epId);
             classList.forEach(classEntity -> classStudentMap.put(classEntity.getId(), studentService.findByClassId(classEntity.getId())));
         }
-        return ResultDto.buildSuccessData(getCorretData(epId, classList, classStudentMap));
+        return ResultDto.buildSuccessData(getCorrectData(epId, classList, classStudentMap));
     }
 
 
     /**
      * 获取测验批改的信息
      */
-    private Map<String, Object> getCorretData(Long epId, List<ClassEntity> classList,
+    private Map<String, Object> getCorrectData(Long epId, List<ClassEntity> classList,
                                               Map<Long, List<Student>> classStudentMap) {
         Map<String, Object> res = new HashMap<>(14);
         ExamPlan examPlan = examPlanService.find(epId);
@@ -141,7 +143,7 @@ public class ExerciseController {
                 examCorrectDto.setClassId(classEntity.getId());
                 examCorrectDto.setClassName(classEntity.getName());
                 List<Exercise> exerciseslist = exerciseMap.getOrDefault(student.getId(), Collections.emptyList());
-                ExamCorrectDto.AnswerStatus[] answerStatus = new ExamCorrectDto.AnswerStatus[exerciseslist.size()];
+                ExamCorrectDto.AnswerStatus[] answerStatus = new ExamCorrectDto.AnswerStatus[questionList.size()];
                 //编译正确次数
                 int cmpRightCount = 0;
                 //编译错误次数
@@ -152,21 +154,30 @@ public class ExerciseController {
                 int runErrorCount = 0;
                 //完成做题时长
                 long accumTimeCount = 0L;
-                for (int index = 0; index < exerciseslist.size(); index++) {
-                    Exercise exercise = exerciseslist.get(index);
-                    answerStatus[index] = new ExamCorrectDto.AnswerStatus(exercise.getPid(), exercise.getEid(), exercise.getExerciseStatus(), exercise.getAccumTime());
-                    cmpRightCount += exercise.getCmpRightCount();
-                    cmpErrorCount += exercise.getCmpErrorCount();
-                    runRightCount += exercise.getRunRightCount();
-                    runErrorCount += exercise.getRunErrCount();
-                    accumTimeCount += exercise.getAccumTime() != null ? exercise.getAccumTime() : 0;
-                    /**
-                     *  统计每道题的做题情况，
-                     *  注：此时张存总数，最后再求平均
-                     */
-                    WorktableQuestion worktableQuestion = worktableQuestionMap.get(exercise.getPid());
-                    if (null != worktableQuestion) {
-                        worktableQuestion.countData(exercise);
+                for (int index = 0; index < questionList.size(); index++) {
+                    if(exerciseslist == null || exerciseslist.size() == 0){
+                        answerStatus[index] = new ExamCorrectDto.AnswerStatus(questionList.get(index).getPId(), null, ExamplanEnum.StudentExamExerciseStatusEnum.notStarted.getValue(), 0L);
+                        cmpRightCount += 0;
+                        cmpErrorCount += 0;
+                        runRightCount += 0;
+                        runErrorCount += 0;
+                        accumTimeCount += 0L;
+                    } else {
+                        Exercise exercise = exerciseslist.get(index);
+                        answerStatus[index] = new ExamCorrectDto.AnswerStatus(questionList.get(index).getPId(), exercise.getEid(), exercise.getExerciseStatus(), exercise.getAccumTime());
+                        cmpRightCount += exercise.getCmpRightCount();
+                        cmpErrorCount += exercise.getCmpErrorCount();
+                        runRightCount += exercise.getRunRightCount();
+                        runErrorCount += exercise.getRunErrCount();
+                        accumTimeCount += exercise.getAccumTime() != null ? exercise.getAccumTime() : 0;
+                        /*
+                         *  统计每道题的做题情况，
+                         *  注：此时张存总数，最后再求平均
+                         */
+                        WorktableQuestion worktableQuestion = worktableQuestionMap.get(exercise.getPid());
+                        if (null != worktableQuestion) {
+                            worktableQuestion.countData(exercise);
+                        }
                     }
                 }
                 //增加总次数
@@ -188,6 +199,8 @@ public class ExerciseController {
                     examCorrectDto.setScore(scoreTable.getScore());
                     examCorrectDto.setCompletedNum(scoreTable.getPassNum());
                 }
+                assert scoreTable != null;
+                examCorrectDto.setIsSubmitAhead(scoreTable.getIsCommitted() == 1);
 
             }
 
@@ -221,33 +234,48 @@ public class ExerciseController {
 
     /***
      * 导出测验信息
-     * @param classId   班级id
-     * @param courseId  课程id
-     * @param epId      测验id
+     * @param examCorrectExcelDataDtoList   需要导出表格数据的
      * @param response  当前http响应
      * @throws IOException IOException
      */
     @GetMapping("/download")
-    public void download(@RequestParam Long classId, Long courseId, Long epId, HttpServletResponse response) throws IOException {
-        List<Map<String, Object>> examParamList = Collections.synchronizedList(new ArrayList<>());
-        List classList = new ArrayList(1);
-        classList.add(classService.find(classId));
-        Map<Long, List<Student>> classStudentMap = new HashMap<>(1);
-        classStudentMap.put(classId, studentService.findByClassId(classId));
-        if (Objects.nonNull(epId)) {
-            //一场历史测验
-            examParamList.add(getCorretData(epId, classList, classStudentMap));
-        } else {
-            List<ExamPlan> examPlanList;
-            if (Objects.nonNull(courseId)) {
-                //一个班级对应课程的所有历史测验
-                examPlanList = examPlanService.findHistoryByClassIdAndCourseId(classId, courseId);
-            } else {
-                //一个班级所有历史测验
-                examPlanList = examPlanService.findHistroryByClassId(classId);
+    public void download(@RequestBody List<ExamCorrectExcelDataDto> examCorrectExcelDataDtoList,
+                                      HttpServletResponse response) throws IOException {
+        // 校验测验与班级的对应关系
+        boolean flag = true;
+        for (ExamCorrectExcelDataDto data : examCorrectExcelDataDtoList) {
+            List<ClassEntity> examClasses = classService.findByExamPlanId(data.getEpId());
+            List<Long> classIds = new ArrayList<>();
+
+            examClasses.forEach(e -> classIds.add(e.getId()));
+            for (Long classId : data.getClassIds()) {
+                if (!classIds.contains(classId)) {
+                    flag = false;
+                    break;
+                }
             }
-            examPlanList.parallelStream().forEach(examPlan -> examParamList.add(getCorretData(examPlan.getEpId(), classList, classStudentMap)));
         }
+        if(!flag){
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            return ;
+        }
+
+        List<Map<String, Object>> examParamList = Collections.synchronizedList(new ArrayList<>());
+        // 每个表
+        examCorrectExcelDataDtoList.forEach(data -> {
+            // 将一次测验的班级数据都分开来，后面再进行一个一个组表
+            data.getClassIds().forEach(classId -> {
+                List<ClassEntity> classList = new ArrayList<>(1);
+                // 班级数据
+                classList.add(classService.find(classId));
+                Map<Long, List<Student>> classStudentMap = new HashMap<>(1);
+                // 班级学生数据
+                classStudentMap.put(classId, studentService.findByClassId(classId));
+                // 组表数据(单个表)
+                examParamList.add(getCorrectData(data.getEpId(), classList, classStudentMap));
+            });
+        });
+
         response.setContentType("application/octet-stream");
         response.setHeader("Content-disposition", "attachment;filename=examSituation.xlsx");
         response.flushBuffer();

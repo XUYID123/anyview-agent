@@ -38,15 +38,17 @@ public class ClassController {
         } else if (EnumConstants.authorityEnum.schoolManager.getValue().equals(currentUser.getRoleId())){
             classEntityList = classService.findClassByManagerId(currentUser.getId());
         }
+        assert classEntityList != null;
         classEntityList=classEntityList.stream()
                 .sorted((classEntity1,classEntity2)-> classEntity2.getYear()-classEntity1.getYear())
                 .collect(Collectors.toList());
         return ResultDto.buildSuccessData(classEntityList);
     }
 
-    @GetMapping("/get/select/{courseId}")
-    public ResultDto<List<ClassSelectDto>> getClassSelect(@PathVariable("courseId") Long courseId){
-        return ResultDto.buildSuccessData(classService.getSelect(courseId));
+    @GetMapping("/get/select")
+    public ResultDto<?> getClassSelectByCourseIdAndTerm(@RequestParam(value = "courseId") Long courseId,
+                                                        @RequestParam(value = "term", required = false) String term){
+        return ResultDto.buildSuccessData(classService.getSelect(courseId, term));
     }
 
 }

@@ -198,9 +198,12 @@ public class ExerciseController {
                 if (scoreTable != null) {
                     examCorrectDto.setScore(scoreTable.getScore());
                     examCorrectDto.setCompletedNum(scoreTable.getPassNum());
+                    examCorrectDto.setIsSubmitAhead(scoreTable.getIsCommitted() == 1);
+                } else {
+                    examCorrectDto.setScore(0f);
+                    examCorrectDto.setCompletedNum(0);
+                    examCorrectDto.setIsSubmitAhead(false);
                 }
-                assert scoreTable != null;
-                examCorrectDto.setIsSubmitAhead(scoreTable.getIsCommitted() == 1);
 
             }
 

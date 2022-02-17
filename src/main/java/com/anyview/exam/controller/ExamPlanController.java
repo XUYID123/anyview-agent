@@ -325,22 +325,29 @@ public class ExamPlanController {
                         student.setExerciseStatus(new Integer[questionNum]);
                         student.setExerciseId(new Long[questionNum]);
                     }
-                    for(Exercise exercise: classExerciseMap.getOrDefault(student.getId(), Collections.emptyList())) {
-                        if(questionList.get(index).getPId().equals(exercise.getPid())) {
-                            student.getExerciseId()[index] = exercise.getEid();
-                            student.getExerciseStatus()[index] = exercise.getExerciseStatus();
-                            if(exercise.getExerciseStatus().equals(2)) {
-                                // 对应题目的学生完成数加一
-                                completedStudentNum[index]++;
-                                student.setCompletedNum(1+student.getCompletedNum());
-                                // 增加该学生获得分数
-                                student.setTotalScore(student.getTotalScore()+
-                                        (exercise.getScore()>0?exercise.getScore():questionList.get(index).getScore()));
+                    List<Exercise> exercises = classExerciseMap.getOrDefault(student.getId(), Collections.emptyList());
+                    if(exercises == null || exercises.size() == 0){
+                        student.getExerciseId()[index] = questionList.get(index).getPId();
+                        student.getExerciseStatus()[index] = ExamplanEnum.StudentExamExerciseStatusEnum.notStarted.getValue();
+                    } else {
+                        for(Exercise exercise: exercises) {
+                            if(questionList.get(index).getPId().equals(exercise.getPid())) {
+                                student.getExerciseId()[index] = exercise.getEid();
+                                student.getExerciseStatus()[index] = exercise.getExerciseStatus();
+                                if(ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())) {
+                                    // 对应题目的学生完成数加一
+                                    completedStudentNum[index]++;
+                                    student.setCompletedNum(1+student.getCompletedNum());
+                                    // 增加该学生获得分数
+                                    student.setTotalScore(student.getTotalScore()+
+                                            (exercise.getScore()>0?exercise.getScore():questionList.get(index).getScore()));
+                                }
+                                // 统计每道题目的做题情况
+                                questionList.get(index).countData(exercise);
                             }
-                            // 统计每道题目的做题情况
-                            questionList.get(index).countData(exercise);
                         }
                     }
+
                 }
             }
             studentExerciseList.addAll(studentExercisesByClassId);

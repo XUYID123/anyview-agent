@@ -301,6 +301,29 @@
 		  AND c.CID = #{classId}
 	</select>
 
+	<select id="findByExerciseId" parameterType="long" resultMap="StudentResultMap">
+		SELECT
+			student.*,
+			GROUP_CONCAT(
+					DISTINCT CONCAT(class.Cname, IF(class.Enabled = 0 , '(已删除)' , ''))
+				) 	AS className,
+			GROUP_CONCAT(
+					DISTINCT CONCAT(major.major_name, IF(major.Enabled = 0 , '(已删除)' , '') )
+				) 	AS majorName,
+			GROUP_CONCAT(
+					DISTINCT CONCAT(college.CeName, IF(college.Enabled = 0 , '(已删除)' , ''))
+				) 	AS collegeName,
+			CONCAT(school.UnName, IF(school.Enabled = 0 , '(已删除)' , '')) AS schoolName
+		FROM exercisetable AS exercise
+				 LEFT JOIN studenttable AS student ON student.SID = exercise.SID
+				 LEFT JOIN class_studenttable 	AS cs 		ON cs.SID = student.SID
+				 LEFT JOIN classtable 			AS class 	ON class.CID = cs.CID
+				 LEFT JOIN major 				AS major 	ON major.id = class.MID
+				 LEFT JOIN collegetable 			AS college 	ON college.CeID = major.college_id
+				 LEFT JOIN universitytable 		AS school 	ON student.UnID = school.UnID
+		WHERE exercise.EID = #{eId}
+	</select>
+
 	<select id="findClassBySid" parameterType="long" resultType="long">
 		select CID from class_studenttable where SID = #{sId}
 	</select>

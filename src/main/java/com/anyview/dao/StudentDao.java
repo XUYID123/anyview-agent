@@ -42,6 +42,8 @@ public interface StudentDao extends BaseDao<Long, Student>{
 
 	Student getStudentById(Long id);
 
+	Student findByExerciseId(Long eId);
+
 	void setLogin(Long sid);
 
 	/**

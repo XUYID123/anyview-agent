@@ -66,7 +66,7 @@ public class ExerciseController {
      * @param epId 测验id
      * @return resultDto
      */
-    @GetMapping("/correct")
+    @PostMapping("/correct")
     public ResultDto<Map<String, Object>> examCorrect(@RequestParam Long epId, Long classId) {
         List<ClassEntity> classList = null;
         Map<Long, List<Student>> classStudentMap = new HashMap<>(2);

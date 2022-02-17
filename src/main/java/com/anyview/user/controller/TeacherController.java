@@ -23,6 +23,11 @@ public class TeacherController {
 	@Autowired
 	private TeacherService teacherService;
 
+	@GetMapping("/currentTeacher")
+	public ResultDto<?> getCurrentTeacher(){
+		return teacherService.getCurrentTeacherDetailInfo();
+	}
+
 	/**
 	 * 分页列表查询
 	 * @param pageNumber

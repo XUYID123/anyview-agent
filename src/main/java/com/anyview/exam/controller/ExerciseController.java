@@ -66,7 +66,7 @@ public class ExerciseController {
      * @param epId 测验id
      * @return resultDto
      */
-    @PostMapping("/correct")
+    @GetMapping("/correct")
     public ResultDto<Map<String, Object>> examCorrect(@RequestParam Long epId, Long classId) {
         List<ClassEntity> classList = null;
         Map<Long, List<Student>> classStudentMap = new HashMap<>(2);
@@ -238,7 +238,7 @@ public class ExerciseController {
      * @param response  当前http响应
      * @throws IOException IOException
      */
-    @GetMapping("/download")
+    @PostMapping("/download")
     public void download(@RequestBody List<ExamCorrectExcelDataDto> examCorrectExcelDataDtoList,
                                       HttpServletResponse response) throws IOException {
         // 校验测验与班级的对应关系

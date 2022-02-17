@@ -67,9 +67,9 @@ public class ExerciseController {
      * @return resultDto
      */
     @GetMapping("/correct")
-    public ResultDto<Map<String, Object>> examCorret(@RequestParam Long epId, Long classId) {
+    public ResultDto<Map<String, Object>> examCorrect(@RequestParam Long epId, Long classId) {
         List<ClassEntity> classList = null;
-        Map<Long, List<Student>> classStudentMap = new HashMap<>();
+        Map<Long, List<Student>> classStudentMap = new HashMap<>(2);
         if (classId != null) {
             //按班级批改
             classList = new ArrayList<>(1);

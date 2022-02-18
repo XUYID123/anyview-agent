@@ -1017,6 +1017,13 @@ public class ExerciseCorrectController {
         Map<Long, Exercise> oneExerciseMap = allExercises.stream()
                                                          .filter(e -> e.getSid().equals(studentId))
                                                          .collect(Collectors.toMap(Exercise::getPid, e -> e));
+        // 班级人数
+        int stuNum = 0;
+        for (Long classId : cids) {
+            stuNum += classAndStudentService.howManyStudents(classId);
+        }
+
+
         // 结果统计
         HashMap<String, Object> resMap = new HashMap<>();
         LinkedList<VisualDto<Long,Integer>> cmpRightList = new LinkedList<>();
@@ -1040,12 +1047,12 @@ public class ExerciseCorrectController {
                 allRunErrorAvg += e.getRunErrCount();
                 allAccumTimeAvg += e.getAccumTime();
             }
-            if (exerciseList.size() > 0) {
-                allCmpRightAvg = allCmpRightAvg/exerciseList.size();
-                allCmpErrorAvg = allCmpErrorAvg/exerciseList.size();
-                allRunRightAvg = allRunRightAvg/exerciseList.size();
-                allRunErrorAvg = allRunErrorAvg/exerciseList.size();
-                allAccumTimeAvg = allAccumTimeAvg/exerciseList.size();
+            if (stuNum > 0) {
+                allCmpRightAvg = allCmpRightAvg / stuNum;
+                allCmpErrorAvg = allCmpErrorAvg / stuNum;
+                allRunRightAvg = allRunRightAvg / stuNum;
+                allRunErrorAvg = allRunErrorAvg / stuNum;
+                allAccumTimeAvg = allAccumTimeAvg / stuNum;
             }
             // 统计个人
             Exercise exercise = oneExerciseMap.get(key);

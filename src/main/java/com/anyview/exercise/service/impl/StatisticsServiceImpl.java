@@ -397,9 +397,11 @@ public class StatisticsServiceImpl extends BaseServiceImpl<Long,Exercise> implem
         }
         Map<Long, List<SchemeAndCourseArrangeStatisticsDto>> schemeToDtoMap = dtos.stream().collect(Collectors.groupingBy(SchemeAndCourseArrangeStatisticsDto::getSchemeId));
         schemeToDtoMap.values().forEach(list -> {
-            for (SchemeAndCourseArrangeStatisticsDto dto : list) {
-                SchemeAndCourseArrangeStatisticsDto dto0 = list.get(0);
-                dto0.setClassId(null);
+            SchemeAndCourseArrangeStatisticsDto dto0 = list.get(0);
+            dto0.setClassId(null);
+            for (int i = 1; i < list.size(); i++) {
+                SchemeAndCourseArrangeStatisticsDto dto = list.get(i);
+                dto0.setQuesPassCount(dto0.getQuesPassCount() + dto.getQuesPassCount());
                 dto0.setOnlineTime(dto0.getOnlineTime() + dto.getOnlineTime());
             }
         });

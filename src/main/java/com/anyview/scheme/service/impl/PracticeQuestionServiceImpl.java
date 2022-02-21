@@ -98,8 +98,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         }
         //给本校公开
         if (practiceQuestionDto.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
-            QuestionBank questionBank = questionBankDao.find(practiceQuestionDto.getBankId());
-            practiceQuestionAndSchoolDao.insert(practiceQuestionDto.getId(), questionBank.getSchoolId());
+            practiceQuestionAndSchoolDao.insert(practiceQuestionDto.getId(), userInfo.getSchoolId());
         }
         return resultDto;
     }

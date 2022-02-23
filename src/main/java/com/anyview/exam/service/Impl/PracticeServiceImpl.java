@@ -363,6 +363,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         if(practice != null && !PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
             // change practice status
             practice.setStatus(PracticeEnum.PracticeStatusEnum.end.getValue());
+            practice.setUpdatedDate(new Date());
             update(practice);
             log.info("练习:'{}'已结束, 最后操作人:'{}'", practice.getId(), practice.getIdOfUpdatedBy());
         }

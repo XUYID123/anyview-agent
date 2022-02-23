@@ -104,14 +104,20 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setFinishTime(null);
         practice.setDuration(null);
         practice.setSubmitNumber(0);
-        practice.setQuestionNumber(practice.getPracticeContents().size());
+        if(practice.getPracticeContents() == null){
+            practice.setQuestionNumber(0);
+        } else {
+            practice.setQuestionNumber(practice.getPracticeContents().size());
+        }
         Long insert = practiceDao.insert(practice);
-        practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
         if(insert > 0){
             // 插入班级联系
             practiceDao.insertPracticeClass(practice.getId(), practice.getClassIds());
-            // 插入题目联系
-            practiceContentDao.insert(practice.getPracticeContents());
+            if (practice.getPracticeContents() != null){
+                practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
+                // 插入题目联系
+                practiceContentDao.insert(practice.getPracticeContents());
+            }
             return ResultDto.buildSuccessMessage("添加练习:'" + practice.getName() + "'成功！");
         }
         return ResultDto.buildSimpleErrorMessage("添加练习:'" + practice.getName() + "'失败！");
@@ -357,6 +363,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         if(practice != null && !PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
             // change practice status
             practice.setStatus(PracticeEnum.PracticeStatusEnum.end.getValue());
+            practice.setUpdatedDate(new Date());
             update(practice);
             log.info("练习:'{}'已结束, 最后操作人:'{}'", practice.getId(), practice.getIdOfUpdatedBy());
         }

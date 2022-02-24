@@ -52,6 +52,8 @@ public class PracticeController {
         // 查看当前学期
         if(term == null || "".equals(term)){
             map.put("term", AnyviewSystemUtil.getThisTerm());
+        } else {
+            map.put("term", term);
         }
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
 

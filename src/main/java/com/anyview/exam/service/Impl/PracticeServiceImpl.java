@@ -96,6 +96,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setCreatedDate(currentTime);
         practice.setIdOfCreatedBy(user.getId());
         practice.setRoleIdOfCreatedBy(user.getRoleId());
+        practice.setModifyTime(new Date());
 
         if (checkNameIsSimilar(practice)) {
             return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
@@ -157,6 +158,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setStatus(PracticeEnum.PracticeStatusEnum.notStarted.getValue());
         practice.setBeginTime(null);
         practice.setFinishTime(null);
+
+        // 更新修改时间
+        practice.setModifyTime(new Date());
         // 删除原有班级关系
         practiceDao.deleteAllPracticeClass(practice.getId());
         // 重新插入班级关系

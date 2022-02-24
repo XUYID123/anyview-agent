@@ -5,15 +5,14 @@ import com.anyview.constants.OperateMessage;
 import com.anyview.constants.PracticeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
-import com.anyview.entity.Practice;
-import com.anyview.entity.PracticeExerciseScore;
-import com.anyview.entity.PracticeQuestionExercise;
-import com.anyview.entity.Student;
+import com.anyview.entity.*;
 import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.RedisUtil;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,6 +30,9 @@ import java.util.*;
 @Service
 @Slf4j
 public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> implements PracticeService {
+
+    @Resource
+    private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
 
     @Resource
     private PracticeDao practiceDao;
@@ -424,6 +426,8 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Override
     public ResultDto<?> getCorrectList(Long practiceId) {
 
+
+        ObjectMapper objectMapper = new ObjectMapper();
         Map<String, Object> result = new HashMap<>(2);
         Practice practice = getOnePractice(practiceId);
         if(practice == null){
@@ -446,6 +450,25 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             aClass.setStudentList(studentDataList);
         }
         List<PracticeQuestionListDto> practiceQuestionList = practiceQuestionService.getById(practiceId);
+        // add solution
+        for (PracticeQuestionListDto practiceQuestionListDto : practiceQuestionList) {
+            Map<String, Object> params = Collections.singletonMap("practiceQuestionId", practiceQuestionListDto.getPracticeQuestion().getId());
+            List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
+            if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
+                PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
+                practiceQuestionListDto.setSolutionContent(practiceQuestionSolution.getSolutionContent());
+                List<Boolean> studentSolutions = null;
+                try {
+                    // 将json string转为object
+                    studentSolutions = objectMapper.readValue(practiceQuestionSolution.getOptionSolutionJson(), List.class);
+                    practiceQuestionListDto.setOptionSolution(studentSolutions);
+                } catch (JsonProcessingException ex) {
+                    log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionSolutionJson:{}"
+                            , practiceQuestionListDto.getPracticeQuestion().getId()
+                            , practiceQuestionSolution.getOptionSolutionJson());
+                }
+            }
+        }
         result.put("questionList", practiceQuestionList);
         return ResultDto.buildSuccessResult(OperateMessage.OPERATE_SUCCESS, result);
     }

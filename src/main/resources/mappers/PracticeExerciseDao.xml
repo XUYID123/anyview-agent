@@ -13,6 +13,7 @@
         <result property="beginTime" column="begin_time" jdbcType="DATETIMEOFFSET"/>
         <result property="duration" column="duration" jdbcType="INTEGER"/>
         <result property="finishTime" column="finish_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="modifyTime" column="modify_time" jdbcType="DATETIMEOFFSET"/>
         <result property="status" column="status" jdbcType="INTEGER"/>
         <result property="enabled" column="Enabled" jdbcType="INTEGER"/>
         <result property="createdDate" column="CreateTime" jdbcType="DATETIMEOFFSET"/>
@@ -52,6 +53,7 @@
             <when test="sortPropertyName == 'name'">p.`name`</when>
             <when test="sortPropertyName == 'questionNumber'">p.`question_number`</when>
             <when test="sortPropertyName == 'submitNumber'">p.`submit_number`</when>
+            <when test="sortPropertyName == 'modifyTime'">p.`modify_time`</when>
             <when test="sortPropertyName == 'beginTime'">p.`begin_time`</when>
             <when test="sortPropertyName == 'finishTime'">p.`finish_time`</when>
             <when test="sortPropertyName == 'status'">p.`status`</when>
@@ -98,6 +100,7 @@
         p.`finish_time`,
         p.`status`,
         p.`Enabled`,
+        p.`modify_time`,
         p.`CreateTime`,
         p.`CreatePersonId`,
         p.`CreatePersonRoleId`,

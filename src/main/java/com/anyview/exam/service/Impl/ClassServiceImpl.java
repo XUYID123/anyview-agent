@@ -57,12 +57,15 @@ public class ClassServiceImpl extends BaseServiceImpl<Long, ClassEntity> impleme
      * @return 可选班级
      */
     @Override
-    public List<ClassSelectDto> getSelect(Long courseId) {
+    public List<ClassSelectDto> getSelect(Long courseId, String term) {
+        if(term == null || "".equals(term)){
+            term = AnyviewSystemUtil.getThisTerm();
+        }
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         if (EnumConstants.authorityEnum.schoolManager.getValue().equals(user.getRoleId())) {
-            return classDao.findBySchoolIdAndCourseId(user.getSchoolId().intValue(), courseId, AnyviewSystemUtil.getThisTerm());
+            return classDao.findBySchoolIdAndCourseId(user.getSchoolId().intValue(), courseId, term);
         }
-        return classDao.findByTeacherIdAndCourseId(user.getId(), courseId, AnyviewSystemUtil.getThisTerm());
+        return classDao.findByTeacherIdAndCourseId(user.getId(), courseId, term);
     }
 
     @Override

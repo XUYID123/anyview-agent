@@ -37,12 +37,15 @@ public class CourseServiceImpl extends BaseServiceImpl<Long, Course> implements 
     }
 
     @Override
-    public List<CourseSelectDto> getSelect() {
+    public List<CourseSelectDto> getSelect(String term) {
+        if (term == null || "".equals(term)){
+            term = AnyviewSystemUtil.getThisTerm();
+        }
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         if(EnumConstants.authorityEnum.schoolManager.getValue().equals(user.getRoleId())){
-            return courseDao.findAllCourseIdName(user.getSchoolId().intValue(), AnyviewSystemUtil.getThisTerm());
+            return courseDao.findAllCourseIdName(user.getSchoolId().intValue(), term);
         }
-        return courseDao.findCourseIdNameByTeacherId(user.getId(), AnyviewSystemUtil.getThisTerm());
+        return courseDao.findCourseIdNameByTeacherId(user.getId(), term);
     }
 
 }

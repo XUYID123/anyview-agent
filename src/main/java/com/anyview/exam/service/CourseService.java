@@ -18,6 +18,6 @@ public interface CourseService extends BaseService<Long, Course> {
      * 获取练习可选课程列表
      * @return 可选课程列表
      */
-    List<CourseSelectDto> getSelect();
+    List<CourseSelectDto> getSelect(String term);
 
 }

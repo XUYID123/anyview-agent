@@ -55,11 +55,11 @@ public class ExamPlanController {
     @Autowired
     private CatalogService catalogService;
 
-    private static Map<Integer, ExamplanEnum.OperationEnum> oprateMap;
+    private static final Map<Integer, ExamplanEnum.OperationEnum> OPERATE_MAP;
 
     static {
-        oprateMap = new HashMap<>();
-        Arrays.stream(ExamplanEnum.OperationEnum.values()).forEach(item-> oprateMap.put(item.getValue(), item));
+        OPERATE_MAP = new HashMap<>();
+        Arrays.stream(ExamplanEnum.OperationEnum.values()).forEach(item-> OPERATE_MAP.put(item.getValue(), item));
     }
 
     /**
@@ -99,13 +99,23 @@ public class ExamPlanController {
      * @return 测验信息
      */
     @GetMapping("/list")
-    public ResultDto<AnyviewPageInfo<ExamPlan>> list(AnyviewPageable pageable, @RequestParam(required = false) String epName,
+    public ResultDto<AnyviewPageInfo<ExamPlan>> list(AnyviewPageable pageable,
+                                                     @RequestParam(value ="epName", required = false) String epName,
                                                      @RequestHeader("token") String token,
-                                                     String sortPropertyName, String sortRule) {
-        Map<String, Object> map = new HashMap<>();
+                                                     @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
+                                                     @RequestParam(value = "sortRule", required = false) String sortRule,
+                                                     @RequestParam(value = "courseId", required = false) Integer courseId,
+                                                     @RequestParam(value = "term", required = false) String term,
+                                                     @RequestParam(value = "status", required = false) Integer status,
+                                                     @RequestParam(value = "classIds", required = false) List<Integer> classIds) {
+        Map<String, Object> map = new HashMap<>(9);
         map.put("sortPropertyName", sortPropertyName);
         map.put("sortRule", sortRule);
         map.put("epName", epName);
+        map.put("courseId", courseId);
+        map.put("term", term);
+        map.put("status", status);
+        map.put("classIds", classIds);
         UserInfo user = JwtUtil.getCurrentUser(token);
         //教师只能看自己的，管理员能看本校的
         if(EnumConstants.authorityEnum.teacher.getValue().equals(user.getRoleId())) {
@@ -114,7 +124,7 @@ public class ExamPlanController {
         }
         map.put("schoolId", user.getSchoolId());
         pageable.setParams(map);
-        return ResultDto.buildSuccessData(new AnyviewPageInfo(examPlanService.findByPage(pageable).getList()));
+        return ResultDto.buildSuccessData(new AnyviewPageInfo<>(examPlanService.findByPage(pageable).getList()));
     }
 
 
@@ -168,7 +178,7 @@ public class ExamPlanController {
             examPlan.setUpdatePersonId(user.getId());
             examPlan.setUpdatePersonRoleId(user.getRoleId());
             content.add(examPlan);
-            ExamplanEnum.OperationEnum operationEnum = oprateMap.get(operation);
+            ExamplanEnum.OperationEnum operationEnum = OPERATE_MAP.get(operation);
             Long startTimeStamp;
             switch (operationEnum) {
                 case prepared:
@@ -315,22 +325,29 @@ public class ExamPlanController {
                         student.setExerciseStatus(new Integer[questionNum]);
                         student.setExerciseId(new Long[questionNum]);
                     }
-                    for(Exercise exercise: classExerciseMap.getOrDefault(student.getId(), Collections.emptyList())) {
-                        if(questionList.get(index).getPId().equals(exercise.getPid())) {
-                            student.getExerciseId()[index] = exercise.getEid();
-                            student.getExerciseStatus()[index] = exercise.getExerciseStatus();
-                            if(exercise.getExerciseStatus().equals(2)) {
-                                // 对应题目的学生完成数加一
-                                completedStudentNum[index]++;
-                                student.setCompletedNum(1+student.getCompletedNum());
-                                // 增加该学生获得分数
-                                student.setTotalScore(student.getTotalScore()+
-                                        (exercise.getScore()>0?exercise.getScore():questionList.get(index).getScore()));
+                    List<Exercise> exercises = classExerciseMap.getOrDefault(student.getId(), Collections.emptyList());
+                    if(exercises == null || exercises.size() == 0){
+                        student.getExerciseId()[index] = questionList.get(index).getPId();
+                        student.getExerciseStatus()[index] = ExamplanEnum.StudentExamExerciseStatusEnum.notStarted.getValue();
+                    } else {
+                        for(Exercise exercise: exercises) {
+                            if(questionList.get(index).getPId().equals(exercise.getPid())) {
+                                student.getExerciseId()[index] = exercise.getEid();
+                                student.getExerciseStatus()[index] = exercise.getExerciseStatus();
+                                if(ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())) {
+                                    // 对应题目的学生完成数加一
+                                    completedStudentNum[index]++;
+                                    student.setCompletedNum(1+student.getCompletedNum());
+                                    // 增加该学生获得分数
+                                    student.setTotalScore(student.getTotalScore()+
+                                            (exercise.getScore()>0?exercise.getScore():questionList.get(index).getScore()));
+                                }
+                                // 统计每道题目的做题情况
+                                questionList.get(index).countData(exercise);
                             }
-                            // 统计每道题目的做题情况
-                            questionList.get(index).countData(exercise);
                         }
                     }
+
                 }
             }
             studentExerciseList.addAll(studentExercisesByClassId);

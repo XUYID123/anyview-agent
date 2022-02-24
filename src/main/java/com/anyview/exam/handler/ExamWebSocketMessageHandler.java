@@ -17,18 +17,21 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
 /**
  * @author junfu
- * @description
  * @date 2021/10/29 19:17
  */
 @Transactional
 @Component
 @Slf4j
 public class ExamWebSocketMessageHandler {
+
+    @Resource
+    private CatalogService catalogService;
 
     @Autowired
     private RedisService redisService;
@@ -152,7 +155,13 @@ public class ExamWebSocketMessageHandler {
             return ;
         }
         // 将学生状态改为已交卷状态
-        scoreTable.setIsCommitted(1);
+        List<CatalogInfo> catalogInfos = catalogService.getCatalogs(examReInfo.getVId(), websocketServer.getUserId(), examReInfo.getClassId());
+        if (catalogInfos.stream().noneMatch(catalogInfo -> ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(catalogInfo.getExerciseStatus()))) {
+            // 全部完成，说明算是提前交卷
+            scoreTable.setIsCommitted(1);
+        } else {
+            scoreTable.setIsCommitted(2);
+        }
         if(scoreTableService.update(scoreTable) > 0) {
             // 发送给教师/管理员前端 学生状态-进行中>>已提交
             StudentExamStatus studentExamStatus = new StudentExamStatus(scoreTable.getSid(),

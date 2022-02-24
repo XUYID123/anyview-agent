@@ -16,6 +16,7 @@
         <result property="finishTime" column="finish_time" jdbcType="DATETIMEOFFSET"/>
         <result property="status" column="status" jdbcType="INTEGER"/>
         <result property="enabled" column="Enabled" jdbcType="INTEGER"/>
+        <result property="modifyTime" column="modify_time" jdbcType="DATETIMEOFFSET"/>
         <result property="createdDate" column="CreateTime" jdbcType="DATETIMEOFFSET"/>
         <result property="idOfCreatedBy" column="CreatePersonId" jdbcType="BIGINT"/>
         <result property="roleIdOfCreatedBy" column="CreatePersonRoleId" jdbcType="INTEGER"/>
@@ -45,6 +46,7 @@
             <when test="sortPropertyName == 'beginTime'">p.`begin_time`</when>
             <when test="sortPropertyName == 'duration'">p.`duration`</when>
             <when test="sortPropertyName == 'finishTime'">p.`finish_time`</when>
+            <when test="sortPropertyName == 'modifyTime'">p.`modify_time`</when>
             <when test="sortPropertyName == 'status'">p.`status`</when>
             <when test="sortPropertyName == 'updateDate'">p.`UpdateTime`</when>
             <otherwise>p.`status`</otherwise>
@@ -62,6 +64,7 @@
         p.`finish_time`,
         p.`status`,
         p.`Enabled`,
+        p.`modify_time`,
         p.`CreateTime`,
         p.`CreatePersonId`,
         p.`CreatePersonRoleId`,
@@ -81,6 +84,7 @@
         #{finishTime},
         #{status},
         #{enabled},
+        #{modifyTime},
         #{createdDate},
         #{idOfCreatedBy},
         #{roleIdOfCreatedBy},
@@ -94,6 +98,7 @@
         `course_id`,
         `name`,
         `question_number`,
+        `modify_time`,
         `CreateTime`,
         `CreatePersonId`,
         `CreatePersonRoleId`,
@@ -107,6 +112,7 @@
         #{courseId},
         #{name},
         #{questionNumber},
+        #{modifyTime},
         #{createdDate},
         #{idOfCreatedBy},
         #{roleIdOfCreatedBy},

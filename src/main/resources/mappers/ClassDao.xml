@@ -262,6 +262,12 @@
 		select CID from scheme_course_arrange where VID=#{schemeId}
 	</select>
 
+	<select id="findByExerciseId" resultMap="ClassEntityResultMap" parameterType="java.lang.Long">
+		SELECT * FROM classtable
+		    LEFT JOIN exercisetable ON exercisetable.`CID` = classtable.`CID`
+		WHERE exercisetable.`EID` = #{eId}
+	</select>
+
 	<select id="findByExamPlanId" resultMap="ClassEntityResultMap" parameterType="java.lang.Long">
 		SELECT * FROM classtable INNER JOIN examplan_classtable
 		ON examplan_classtable.class_CID = classtable.CID

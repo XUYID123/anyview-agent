@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /**
  * @author Makonike
  * @date 2021-12-18 12:56
@@ -21,4 +23,9 @@ public class PracticeQuestionListDto {
     /** 练习内容 */
     private PracticeContent practiceContent;
 
+    /** 选择题答案 */
+    private List<Boolean> optionSolution;
+
+    /** 解析内容 */
+    private String solutionContent;
 }

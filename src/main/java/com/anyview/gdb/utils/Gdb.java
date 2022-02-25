@@ -965,6 +965,9 @@ public class Gdb {
             System.out.println(freedAddresses);
 
             //解析局部遍历
+            for (Visualization visualization : visualizations) {
+                log.info("vis:{}", visualization);
+            }
             analLocal.getLocal(visualizations);
 
             List<String> bts = getBackTrace(true);

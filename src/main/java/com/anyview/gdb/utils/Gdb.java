@@ -805,7 +805,7 @@ public class Gdb {
         //保存输出结果，如果不包含repeat(既第一次运行或者调试)把之前的运行结果添加至outputText(gdb类里面的)
         if (!status.contains("Repeat")) outputText.append(data.getOutput().replace(outputText, ""));
         //在重复调试或者运作中，如果当前的运行数据不是错误数据，则这组数据的输出要做处理
-        else if (order < errorOrder)
+        else if (order != errorOrder)
             data.clearUnusefulOutput();
             //在重复调试或者运作中，当前的运行数据是错误数据，除了要把之前的运行结果添加至outputText(gdb类里面的)，还要添加一个换行符号
         else if(order == errorOrder)
@@ -911,7 +911,11 @@ public class Gdb {
      * 处理获取的运行结果，删去不必要的信息
      */
     private void dealOutput() {
-        String outputText = data.getOutput();
+        String outputText;
+//        if(this.status.contains("Repeat")&&data.getOutput().contains("RIGHT"))
+//            outputText= String.valueOf(this.outputText);
+//        else
+            outputText = data.getOutput();
         String[] regex = new String[]{"", "", "", "", "Continuing."};
         int i, start, end;
 

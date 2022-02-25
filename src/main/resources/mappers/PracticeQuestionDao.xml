@@ -295,6 +295,10 @@
         SELECT
     </select>
 
+    <select id="findBankId" resultType="java.lang.Long">
+        SELECT question_lib_id FROM practice_question WHERE id = #{id}
+    </select>
+
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
         INSERT INTO practice_question
         (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)

@@ -4,10 +4,12 @@ import com.alibaba.fastjson.JSON;
 import com.anyview.entity.Exercise;
 import com.anyview.gdb.controller.DebugController;
 import com.anyview.gdb.dto.ChangeBpOrWpFormat;
+import com.anyview.gdb.dto.CodeServiceWithCache;
 import com.anyview.gdb.dto.dataProcessing.Data;
 import com.anyview.gdb.service.DebugService;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 @Service
+@Slf4j
 public class DebugServiceImpl implements DebugService {
 
 
@@ -27,6 +30,12 @@ public class DebugServiceImpl implements DebugService {
         Map<String, String> errorOrder = new HashMap<>();
         if (exercise.getErrorOrder() != null)
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+        log.info("seed:{}", randomSeed);
+        log.info("errorOrder:{}", errorOrder);
+        log.info("SCWC:{}", DebugController.SID_CODESERVICE_WITH_CACHE);
+        for (Map.Entry<String, CodeServiceWithCache> key : DebugController.SID_CODESERVICE_WITH_CACHE.entrySet()) {
+            log.info("key:{},value:{}", key.getKey(), key.getValue());
+        }
         DebugController.SID_CODESERVICE_WITH_CACHE.
                 get(DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString()))
                 .getCodeService().setRandom(randomSeed,errorOrder);

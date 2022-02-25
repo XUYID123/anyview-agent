@@ -43,11 +43,11 @@ public class RedisListener{
     @SneakyThrows
     @Deprecated
     public void examRedisMsg(String message) {
-        log.info("channel：{}，发来消息", ExamplanEnum.EXAM_CHANNEL);
-        Object parse = JSON.parse(message);
-        String messageBody = parse.toString();
-        ExamRedisMsg<?> examRedisMsg = JSON.parseObject(messageBody,ExamRedisMsg.class, Feature.OrderedField);
-        WebsocketServer.sendObjectMessage(examRedisMsg.getContent(), examRedisMsg.getRoleId(), examRedisMsg.getUserId());
+//        log.info("channel：{}，发来消息", ExamplanEnum.EXAM_CHANNEL);
+//        Object parse = JSON.parse(message);
+//        String messageBody = parse.toString();
+//        ExamRedisMsg<?> examRedisMsg = JSON.parseObject(messageBody,ExamRedisMsg.class, Feature.OrderedField);
+//        WebsocketServer.sendObjectMessage(examRedisMsg.getContent(), examRedisMsg.getRoleId(), examRedisMsg.getUserId());
     }
 
     /**
@@ -57,29 +57,29 @@ public class RedisListener{
      */
     @SneakyThrows
     public void questionPassMsg(String message) {
-        log.info("channel：{}，发来消息", ExamplanEnum.QUESTION_PASS_CHANNEL);
-        Object parse = JSON.parse(message);
-        String messageBody = parse.toString();
-        ExamRedisMsg<?> examRedisMsg = JSON.parseObject(messageBody,ExamRedisMsg.class, Feature.OrderedField);
-        ExamReInfo examReInfo = JSONObject.parseObject(examRedisMsg.getContent().toString(), ExamReInfo.class);
-        Long isExamPlanOrTeacherId = teacherService.findTeacherIdByvId(examReInfo.getVId(), examReInfo.getClassId());
-        WebsocketServer websocketServer = new WebsocketServer();
-        websocketServer.setSession(null);
-        websocketServer.setUserId(examRedisMsg.getUserId());
-        websocketServer.setRoleId(examRedisMsg.getRoleId());
-        websocketServer.setWebsocketController(null);
-        // DONE: 题目通过时停止计时, 此处基于每个未通过的题目只会发送一次该消息，防止停止了别的题目的计时
-        webSocketMessageHandler.checkQuestionTime(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.checkQuestionTime.getType()), websocketServer);
-
-        // 判断是否是测验中
-        if(isExamPlanOrTeacherId != null){
-            StudentExamStatus examStatus = new StudentExamStatus(examRedisMsg.getUserId(),
-                    examRedisMsg.getRoleId(),
-                    ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType(),
-                    examReInfo.getNowExerciseId(),
-                    ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue());
-            examPlanService.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(),
-                    examStatus, isExamPlanOrTeacherId);
-        }
+//        log.info("channel：{}，发来消息", ExamplanEnum.QUESTION_PASS_CHANNEL);
+//        Object parse = JSON.parse(message);
+//        String messageBody = parse.toString();
+//        ExamRedisMsg<?> examRedisMsg = JSON.parseObject(messageBody,ExamRedisMsg.class, Feature.OrderedField);
+//        ExamReInfo examReInfo = JSONObject.parseObject(examRedisMsg.getContent().toString(), ExamReInfo.class);
+//        Long isExamPlanOrTeacherId = teacherService.findTeacherIdByvId(examReInfo.getVId(), examReInfo.getClassId());
+//        WebsocketServer websocketServer = new WebsocketServer();
+//        websocketServer.setSession(null);
+//        websocketServer.setUserId(examRedisMsg.getUserId());
+//        websocketServer.setRoleId(examRedisMsg.getRoleId());
+//        websocketServer.setWebsocketController(null);
+//        // DONE: 题目通过时停止计时, 此处基于每个未通过的题目只会发送一次该消息，防止停止了别的题目的计时
+//        webSocketMessageHandler.checkQuestionTime(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.checkQuestionTime.getType()), websocketServer);
+//
+//        // 判断是否是测验中
+//        if(isExamPlanOrTeacherId != null){
+//            StudentExamStatus examStatus = new StudentExamStatus(examRedisMsg.getUserId(),
+//                    examRedisMsg.getRoleId(),
+//                    ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType(),
+//                    examReInfo.getNowExerciseId(),
+//                    ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue());
+//            examPlanService.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(),
+//                    examStatus, isExamPlanOrTeacherId);
+//        }
     }
 }

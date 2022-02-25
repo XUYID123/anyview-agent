@@ -9,6 +9,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.PracticeQuestionDto;
+import com.anyview.scheme.model.SimplePracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -16,6 +17,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageHelper;
 import org.dozer.DozerBeanMapper;
+import org.dozer.Mapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +49,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     private PracticeQuestionAndSchoolDao practiceQuestionAndSchoolDao;
     @Autowired
     private QuestionBankDao questionBankDao;
+    @Autowired
+    private PracticeContentDao practiceContentDao;
 
     @Override
     @PostConstruct
@@ -104,19 +108,19 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     }
 
     @Override
-    public ResultDto instantlyAdd(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
-        if (Objects.nonNull(practiceQuestionDto.getBankId()) || Objects.nonNull(practiceQuestionDto.getChapter())){
-            throw new RuntimeException("无需关联题库");
-        }
+    public Long instantlyAdd(SimplePracticeQuestionDto simplePracticeQuestionDto) throws JsonProcessingException {
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        PracticeQuestionDto practiceQuestionDto = mapper.map(simplePracticeQuestionDto,PracticeQuestionDto.class);
         //进行转换
         practiceQuestionConversion(practiceQuestionDto);
         //添加用户信息
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         practiceQuestionDto.setCreatedUserData(userInfo);
         practiceQuestionDto.setUpdatedUserData(userInfo);
+        //转换为练习题
         //设置私有
         practiceQuestionDto.setPublicLevel(EnumConstants.publiclevelEnum.secrecy.getValue());
-        //设置number,直接就是id即可
+        //添加，并设置number,直接就是id即可
         practiceQuestionDao.insert(practiceQuestionDto);
         practiceQuestionDao.updateName(practiceQuestionDto.getId().toString(),practiceQuestionDto.getId());
         //添加练习题-知识点关系
@@ -126,7 +130,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         //添加解析器
         PracticeQuestionSolution solution = getSolution(practiceQuestionDto);
         practiceQuestionSolutionDao.insert(solution);
-        return ResultDto.buildSuccessData(practiceQuestionDto.getId());
+        return practiceQuestionDto.getId();
     }
 
     @Override
@@ -206,6 +210,37 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         param.put("roleIdOfCreatedBy", userInfo.getRoleId());
         return practiceQuestionDao.findSimplePracticeQuestionByPage(param);
     }
+
+    @Override
+    public Long updateInPractice(SimplePracticeQuestionDto simplePracticeQuestionDto) throws JsonProcessingException {
+        Long id = null;
+        //判断是否是题库里面的题目
+        Long bankId = practiceQuestionDao.findBankId(simplePracticeQuestionDto.getId());
+        //用于判断是否需要新添加一道题
+        boolean flag = true;
+        if (Objects.isNull(bankId)) {
+            //如果不是题库里面的题,且没有关联其他练习，则不需要新添加一道题目
+            List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(simplePracticeQuestionDto.getId());
+            for (PracticeContent practiceContent : practiceContents) {
+                if (!practiceContent.getPracticeId().equals(simplePracticeQuestionDto.getPracticeId())) {
+                    flag = false;
+                    break;
+                }
+            }
+        }
+        if (flag) {
+            //添加一道新题目
+            simplePracticeQuestionDto.setId(null);
+            id = instantlyAdd(simplePracticeQuestionDto);
+        } else {
+            //更新题目
+            DozerBeanMapper mapper = new DozerBeanMapper();
+            PracticeQuestionDto practiceQuestionDto = mapper.map(simplePracticeQuestionDto, PracticeQuestionDto.class);
+            updateOrInsert(practiceQuestionDto);
+        }
+        return id;
+    }
+
 
     private PracticeQuestionSolution getSolution(PracticeQuestionDto practiceQuestionDto){
         PracticeQuestionSolution solution = new PracticeQuestionSolution();

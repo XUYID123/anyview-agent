@@ -47,6 +47,9 @@ public class QuestionController {
         return ResultDto.buildSuccessData(questionService.find(id));
     }
 
+    /**
+     * 根据题库id获取excel文件
+     */
     @GetMapping("/download/{bankId}")
     public void download(@PathVariable("bankId")Long bankId,
                          HttpServletResponse response) throws IOException {
@@ -147,7 +150,7 @@ public class QuestionController {
     }
 
     /**
-     * 查询某张作业表的题目
+     * 查询某张作业表的题目，接口分类在schemeContent上才对
      */
     @GetMapping("/homework" + CommonOperation.LIST + "FromScheme")
     public ResultDto<?> listBySchemeId(

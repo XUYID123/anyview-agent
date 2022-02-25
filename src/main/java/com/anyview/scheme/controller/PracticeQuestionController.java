@@ -4,6 +4,7 @@ import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.scheme.model.ListPracticeQuestionDto;
 import com.anyview.scheme.model.PracticeQuestionDto;
+import com.anyview.scheme.model.SimplePracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
@@ -46,8 +47,17 @@ public class PracticeQuestionController {
      * 教师立即添加一个练习题
      */
     @PostMapping("/instantlyAdd")
-    public ResultDto instantlyAddPracticeQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
-        return practiceQuestionService.instantlyAdd(practiceQuestionDto);
+    public ResultDto instantlyAddPracticeQuestion(@RequestBody SimplePracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+        return ResultDto.buildSuccessData(practiceQuestionService.instantlyAdd(practiceQuestionDto));
+    }
+
+    /**
+     * 在练习中修改练习题
+     * 注：练习中修改练习题相当于添加一个新的练习题
+     */
+    @PostMapping("/updateInPractice")
+    public ResultDto<Long> updatePracticeQuestionInPractice(@RequestBody SimplePracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+        return ResultDto.buildSuccessData(practiceQuestionService.updateInPractice(practiceQuestionDto));
     }
 
     /**

@@ -4,6 +4,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.scheme.model.InsertAndUpdatePracticeQuestionDto;
 import com.anyview.scheme.model.PracticeQuestionDto;
+import com.anyview.scheme.model.SimplePracticeQuestionDto;
 import com.anyview.service.BaseService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
@@ -34,7 +35,7 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * @param practiceQuestionDto 要添加的练习题
      * @return ：
      */
-    ResultDto instantlyAdd(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException;
+    Long instantlyAdd(SimplePracticeQuestionDto practiceQuestionDto) throws JsonProcessingException;
 
     /**
      * 删除多个练习题
@@ -67,4 +68,12 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * @return :用于做列表的练习题
      */
     List<PracticeQuestion> findByUser();
+
+    /**
+     * 在练习中修改题目
+     * @param practiceQuestionDto 更新练习题
+     * 注：practiceId如果有，说明是在发布练习以后修改，如果无，则是在添加练习时修改
+     * @return 新题目id
+     */
+    Long updateInPractice(SimplePracticeQuestionDto practiceQuestionDto) throws JsonProcessingException;
 }

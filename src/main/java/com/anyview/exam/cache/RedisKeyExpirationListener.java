@@ -22,6 +22,7 @@ import javax.annotation.Resource;
  **/
 @Component
 @Slf4j
+@Deprecated
 public class RedisKeyExpirationListener extends KeyExpirationEventMessageListener {
 
     @Autowired
@@ -63,7 +64,6 @@ public class RedisKeyExpirationListener extends KeyExpirationEventMessageListene
                 // 锁已经存在， 返回false
                 return ;
             }
-            //
             String userIdAndRoleId = key.replace(RedisConstants.ONLINE_TOKEN_CHECK, "");
             if(!"".equals(userIdAndRoleId)){
                 String[] split = userIdAndRoleId.split(";");

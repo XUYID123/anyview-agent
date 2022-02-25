@@ -180,7 +180,7 @@ public class WebsocketServer {
             return;
         }
         //未定义消息，错误
-        this.sendObjectMessgae(ExamSocketMsg.
+        this.sendObjectMessage(ExamSocketMsg.
                 getInstance(ExamplanEnum.ExamSocketMsgType.unknownRequest.getType(), examSocketMsg.getTimestamp()));
     }
 
@@ -247,7 +247,7 @@ public class WebsocketServer {
         }
     }
 
-    public void sendObjectMessgae(Object message) {
+    public void sendObjectMessage(Object message) {
         try {
             sendStringMessage(objectMapper.writeValueAsString(message));
         } catch (JsonProcessingException e) {
@@ -258,7 +258,7 @@ public class WebsocketServer {
     /**
      * 推送给指定用户
      */
-    public static void sendObjectMessgae(Object message, Long roleId, Long userId) {
+    public static void sendObjectMessage(Object message, Long roleId, Long userId) {
         try {
             if(userSessions.get(roleId).get(userId) != null) {
                 log.info("发送消息到客户端----roleId->{}----userId->{}",roleId,userId);

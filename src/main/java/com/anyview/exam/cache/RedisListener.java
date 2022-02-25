@@ -24,6 +24,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @Slf4j
+@Deprecated
 public class RedisListener{
 
     @Autowired
@@ -40,15 +41,17 @@ public class RedisListener{
      * @param message message
      */
     @SneakyThrows
+    @Deprecated
     public void examRedisMsg(String message) {
         log.info("channel：{}，发来消息", ExamplanEnum.EXAM_CHANNEL);
         Object parse = JSON.parse(message);
         String messageBody = parse.toString();
         ExamRedisMsg<?> examRedisMsg = JSON.parseObject(messageBody,ExamRedisMsg.class, Feature.OrderedField);
-        WebsocketServer.sendObjectMessgae(examRedisMsg.getContent(), examRedisMsg.getRoleId(), examRedisMsg.getUserId());
+        WebsocketServer.sendObjectMessage(examRedisMsg.getContent(), examRedisMsg.getRoleId(), examRedisMsg.getUserId());
     }
 
     /**
+     * TODO: gdb通知
      * 监听题目通过传来的消息
      * @param message message
      */

@@ -41,14 +41,10 @@ public class RedisConstants {
      */
     public static final long LOCK_KEY_TIME = 5L;
 
-    /**
-     * 滞留时间 有效时长 30mins
-     */
-    public static final long TOKEN_LIVE_TIME = 30 * 60L;
+    /** 滞留时间 有效时长 30分钟 */
+    public static final Integer TOKEN_LIVE_TIME = 30 * 60 * 1000;
 
-    /**
-     * 无特殊意义
-     */
+    /** 无特殊意义 */
     public static final String LOCK_KEY_VALUE = "1";
 
     /** exam channel监听信息调用的相关方法 */
@@ -74,4 +70,11 @@ public class RedisConstants {
 
     /** 递增和递减因子 **/
     public static final long COMMON_REDIS_CR_VALUE = 1;
+
+    /** 存储检测学生在线状态的延迟任务zSet-key **/
+    public static final String Z_SET_KEY_FOR_ONLINE_TIME_CHECK = "delay:OnLineTokenCheck";
+
+    /** 存储检测练习结束状态的延迟任务zSet-key **/
+    public static final String Z_SET_KEY_FOR_PRACTICE = "delay:practiceFinishStatus";
+
 }

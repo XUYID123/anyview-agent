@@ -216,6 +216,7 @@ public class AnalLocal {
     private void storeSizeName(List<Visualization> visualizations) {
         for (Visualization visualization : visualizations) {
             if (visualization.getSizeName() != null) {
+                log.info("storeSizeName:{}, sizeName:{}", visualization.getType(), visualization.getSizeName());
                 sizeNameMap.put(visualization.getType(),
                         JSON.toJavaObject(JSON.parseObject(visualization.getSizeName()), Map.class));
             }

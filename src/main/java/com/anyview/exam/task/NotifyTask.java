@@ -85,8 +85,6 @@ public class NotifyTask {
                 String userId = split[0];
                 String roleId = split[1];
                 WebsocketServer.expTimeToCloseOneSession(Long.parseLong(userId), Long.parseLong(roleId));
-                // 防止重复提醒
-                redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, userId + ";" + roleId);
             }
         }
         log.info("任务'notifyOnlineTokenCheck'执行完成");
@@ -181,7 +179,8 @@ public class NotifyTask {
             if(Objects.requireNonNull(object.getScore()).longValue() < System.currentTimeMillis()){
                 // 获取延期事件成功
                 log.info("start to handle delayed event:'{}', delay time:'{}'", object.getValue(), Objects.requireNonNull(object.getScore()).longValue());
-                redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, object.getValue());
+                // 防止重复提醒
+                redisUtil.zSetRemove(key, object.getValue());
                 return object.getValue();
             }
         }

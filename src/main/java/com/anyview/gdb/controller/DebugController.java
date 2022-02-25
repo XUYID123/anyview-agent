@@ -145,7 +145,7 @@ public class DebugController {
             exercise.setRandomUpdateTime(debugService.getDate());
             exerciseService.saveRandom(exercise);
         }
-
+        log.info("exercise:{}", exercise);
         debugService.getRandom(exercise);
 
         Data data = getCodeServiceFromCache(sId).startDebug(debugFormat, visualizations, wp_list);

@@ -51,7 +51,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     private QuestionBankDao questionBankDao;
     @Autowired
     private PracticeContentDao practiceContentDao;
-
+    @Autowired
+    private PracticeExerciseDao practiceExerciseDao;
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -218,16 +219,19 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         Long bankId = practiceQuestionDao.findBankId(simplePracticeQuestionDto.getId());
         //用于判断是否需要新添加一道题
         boolean flag = true;
+        List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(simplePracticeQuestionDto.getId());
         if (Objects.isNull(bankId)) {
             //如果不是题库里面的题,且没有关联其他练习，则不需要新添加一道题目
-            List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(simplePracticeQuestionDto.getId());
+            flag = false;
             for (PracticeContent practiceContent : practiceContents) {
                 if (!practiceContent.getPracticeId().equals(simplePracticeQuestionDto.getPracticeId())) {
-                    flag = false;
+                    flag = true;
                     break;
                 }
             }
         }
+        //获取旧题目的类型
+        Integer oldType = practiceQuestionDao.findType(simplePracticeQuestionDto.getId());
         if (flag) {
             //添加一道新题目
             simplePracticeQuestionDto.setId(null);
@@ -238,7 +242,36 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             PracticeQuestionDto practiceQuestionDto = mapper.map(simplePracticeQuestionDto, PracticeQuestionDto.class);
             updateOrInsert(practiceQuestionDto);
         }
+        //更新练习内容和学生答案
+        updatePracticeContentAndExercise(simplePracticeQuestionDto, practiceContents, oldType);
+
         return id;
+    }
+
+    /**
+     * 更新练习内容和学生答案
+     */
+    void updatePracticeContentAndExercise(SimplePracticeQuestionDto practiceQuestion, List<PracticeContent> practiceContents,Integer oldType) {
+        for (PracticeContent practiceContent : practiceContents) {
+            if (practiceContent.getPracticeId().equals(practiceQuestion.getPracticeId())
+                    && practiceContent.getPracticeQuestionId().equals(practiceQuestion.getId())){
+                //更新练习内容id
+                practiceContent.setPracticeQuestionId(practiceQuestion.getId());
+                practiceContentDao.update(practiceContent);
+                //更新学生答案
+                if (!practiceQuestion.getType().equals(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
+                    //如果练习题不是填空题，那么更新所有的练习题的作业答案为初始值
+                    String exerciseJson = Arrays.toString(new boolean[practiceQuestion.getOptions().size()]);
+                    practiceExerciseDao.updateExerciseByPracticeContentId(practiceContent.getId(), exerciseJson);
+                }
+                if (!oldType.equals(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())
+                        && practiceQuestion.getType().equals(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
+                    //如果之前是填空题，现在不是填空题，需要把学生答案置空
+                    practiceExerciseDao.updateExerciseByPracticeContentId(practiceContent.getId(), "");
+                }
+
+            }
+        }
     }
 
 

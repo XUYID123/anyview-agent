@@ -15,5 +15,4 @@ import java.util.List;
 @ConfigurationProperties(prefix = "release-path")
 public class ReleasePathConfig {
     List<String> endWith;
-    List<String> startWith;
 }

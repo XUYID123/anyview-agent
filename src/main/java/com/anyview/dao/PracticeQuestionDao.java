@@ -34,7 +34,7 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @param params :
      * @return :
      */
-    List<PracticeQuestion> findSimplePracticeQuestionByPage(@Param("params") Map<String, Object> params);
+    List<PracticeQuestion> findSimplePracticeQuestionByPage( Map<String, Object> params);
 
     /**
      * 根据章节和题库来获取所有该章节下的练习题的number

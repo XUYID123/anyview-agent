@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: gateway-service-wjh
+    name: gateway-service
   profiles:
     active: develop
   datasource:
@@ -98,5 +98,3 @@ release-path:
     - /exercise/reload
     - /student/updateOnlineTime
     - /exercise/operate
-  startWith:
-    - /scheme-service/practiceFile/read

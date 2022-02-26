@@ -634,9 +634,15 @@ public class AnalLocal {
             writer.flush();
             value = gdbReader.read(data).trim();
 
+            log.info("shape:{}", shape);
+            log.info("name:{}", Arrays.asList(name));
+            log.info("data:{}", data);
+            log.info("value:{}", value);
             start = value.indexOf("=");
+            log.info("start:{}", start);
             value = value.substring(start + 2);
             array.setValue(value);
+            log.info("value success:{}", value);
 
             array = classify(array);//对数组元素进行再分类
         }

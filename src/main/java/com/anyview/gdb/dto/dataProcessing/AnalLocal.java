@@ -636,11 +636,13 @@ public class AnalLocal {
 
             log.info("shape:{}", shape);
             log.info("name:{}", Arrays.asList(name));
-            log.info("data:{}", data);
             log.info("value:{}", value);
             start = value.indexOf("=");
             log.info("start:{}", start);
-            value = value.substring(start + 2);
+            int subLength = start + 2;
+            if(value.length() - 1 >= subLength){
+                value = value.substring(subLength);
+            }
             array.setValue(value);
             log.info("value success:{}", value);
 

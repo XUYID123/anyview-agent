@@ -40,4 +40,19 @@
        </foreach>
     </insert>
 
+    <update id="update">
+        UPDATE `practice_content`
+        <set>
+            <if test="practiceQuestionId != null">
+                SET practice_question_id = #{practiceQuestionId},
+            </if>
+            <if test="practiceId != null">
+                SET practice_id = #{practiceQuestionId},
+            </if>
+            <if test="point != null">
+                SET point = #{point}
+            </if>
+        </set>
+        WHERE `id` = #{id}
+    </update>
 </mapper>

@@ -37,4 +37,10 @@ public interface PracticeContentDao{
      * @return 练习内容
      */
     List<PracticeContent> findByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
+
+    /**
+     * 更新练习内容
+     * @return :
+     */
+    int update(PracticeContent practiceContent);
 }

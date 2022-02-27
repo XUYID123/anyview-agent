@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.FileInformationDao">
+
+    <resultMap id="fileInformationMap" type="com.anyview.entity.FileInformation">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="realityName" column="reality_name"/>
+        <result property="readFrequency" column="read_frequency"/>
+        <result property="recentReadTime" column="recent_read_time"/>
+        <result property="createdDate" column="CreateTime"/>
+        <result property="idOfCreatedBy" column="CreatePersonId"/>
+        <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
+    </resultMap>
+
+    <insert id="insert">
+        INSERT file_information
+        (name, reality_name,read_frequency, recent_read_time, CreateTime, CreatePersonRoleId, CreatePersonId)
+        VALUE(
+        #{name},
+        #{realityName},
+        #{readFrequency},
+        #{recentReadTime},
+        #{createdDate},
+        #{idOfCreatedBy},
+        #{roleIdOfCreatedBy}
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE file_information
+        SET
+        name = #{name},
+        reality_name = #{realityName},
+        read_frequency = #{readFrequency},
+        recent_read_time = #{recentReadTime}
+        WHERE name = #{name}
+    </update>
+
+    <select id="findByRealityName" resultMap="fileInformationMap">
+        SELECT id, name, reality_name, read_frequency, recent_read_time
+        FROM file_information
+        WHERE reality_name = #{realityName}
+    </select>
+
+    <delete id="deleteByRealityName">
+        DELETE FROM file_information
+        WHERE reality_name = #{realityName}
+    </delete>
+</mapper>

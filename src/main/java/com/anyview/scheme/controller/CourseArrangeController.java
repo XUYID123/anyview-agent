@@ -33,18 +33,6 @@ public class CourseArrangeController {
 
 	/**
 	 * 分页列表查询
-	 * @param pageNumber
-	 * @param pageSize
-	 * @param sortPropertyName
-	 * @param sortRule
-	 * @param schoolName
-	 * @param collegeName
-	 * @param majorName
-	 * @param className
-	 * @param courseName
-	 * @param teacherName
-	 * @param showThisTerm
-	 * @return
 	 */
 	@GetMapping(CommonOperation.LIST)
 	public ResultDto<?> list(
@@ -60,7 +48,7 @@ public class CourseArrangeController {
 			String teacherName,
 			@RequestParam(required = false, defaultValue = "true") Boolean showThisTerm
 	) {
-		Map<String, Object> params = new HashMap<>();
+		Map<String, Object> params = new HashMap<>(9);
 
 		// 排序参数
 		params.put("sortPropertyName", sortPropertyName);
@@ -95,8 +83,6 @@ public class CourseArrangeController {
 
 	/**
 	 * restful - delete , 删除
-	 * @param ids
-	 * @return
 	 */
 	@DeleteMapping(CommonOperation.OPERATE)
 	public ResultDto<?> delete(@RequestParam Long[] ids) {
@@ -106,12 +92,6 @@ public class CourseArrangeController {
 	/**
 	 * 插入和更新都在这里执行
 	 * @param courseArrangeId 如果是修改 , 那么courseArrangeId就是非null
-	 * @param classIds
-	 * @param courseId
-	 * @param teacherId
-	 * @param schemeIds
-	 * @param term
-	 * @return
 	 */
 	@RequestMapping(value = CommonOperation.OPERATE, method = { RequestMethod.POST, RequestMethod.PUT })
 	public ResultDto<?> update(
@@ -153,8 +133,6 @@ public class CourseArrangeController {
 
 	/**
 	 * 获取指定课程编排的详细信息
-	 * @param id
-	 * @return
 	 */
 	@GetMapping(CommonOperation.LIST + "/{id}")
 	public ResultDto<?> getDateById(@PathVariable Long id) {

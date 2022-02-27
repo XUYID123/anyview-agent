@@ -118,7 +118,7 @@ public class FileServiceImpl implements FileService {
         String userPath = System.getProperty("user.dir");
         File file = new File(userPath + relativelyPath + "/" + time + "/"+ fileName);
         boolean flag = file.delete();
-        if (flag) {
+        if (!flag) {
             return "文件不存在";
         } else {
             //删除数据库中数据

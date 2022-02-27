@@ -23,18 +23,20 @@ public interface FileService {
 
     /**
      * 读取一个文件的内容
+     * @param time 文件存储时间
      * @param fileName 文件名称
      * @return ：
      * @throws FileNotFoundException
      */
-    InputStream readFile(String fileName) throws FileNotFoundException;
+    InputStream readFile(String time, String fileName) throws FileNotFoundException;
 
     /**
      * 删除一个文件
+     * @param time 文件存储时间
      * @param fileName 文件名称
      * @return 是否删除成功
      */
-    String deleteFile(String fileName);
+    String deleteFile(String time, String fileName);
 
 
 }

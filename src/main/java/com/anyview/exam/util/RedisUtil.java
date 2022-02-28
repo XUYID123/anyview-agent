@@ -3,6 +3,7 @@ package com.anyview.exam.util;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -408,6 +409,57 @@ public class RedisUtil {
             return 0;
         }
     }
+
+    /**
+     * 向zSet(有序不重复集合)中插入数据
+     * @param key       key
+     * @param value     value
+     * @param score     sortProperty
+     * @return is successful
+     */
+    public boolean zSet(String key, Object value, double score){
+        try {
+            return redisTemplate.opsForZSet().add(key, value, score);
+        }catch (Exception e){
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /**
+     * 移除zSet中的元素
+     * @param key       key
+     * @param values    values
+     * @return  is successful
+     */
+    public boolean zSetRemove(String key, Object... values){
+        try {
+            return redisTemplate.opsForZSet().remove(key, values) > 0;
+        }catch (Exception e){
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /**
+     * range by score
+     * @param key key
+     * @param min min
+     * @param max max
+     * @return the set of obj
+     */
+    public Set<Object> zSetRangeByScore(String key, double min, double max){
+        return redisTemplate.opsForZSet().rangeByScore(key, min, max);
+    }
+
+    public Set<Object> zSetRangeByScoreOne(String key, double min, double max, long offset, long count){
+        return redisTemplate.opsForZSet().rangeByScore(key, min, max, offset, count);
+    }
+
+    public Set<ZSetOperations.TypedTuple<Object>> zSetRangeWithScore(String key, double min, double max, long offset, long count){
+        return redisTemplate.opsForZSet().rangeByScoreWithScores(key, min, max, offset, count);
+    }
+
     // ===============================list=================================
 
     /**

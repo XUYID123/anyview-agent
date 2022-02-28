@@ -115,7 +115,7 @@ public class NotifyTask {
             redisUtil.del(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY);
             return ;
         }
-        Long practiceId = (Long)object;
+        Long practiceId = Long.valueOf(String.valueOf(object));
         log.info("msg:'{}'", practiceId);
         // 修改做题状态为已完成
         practiceService.changeStatusToFinish(practiceId);

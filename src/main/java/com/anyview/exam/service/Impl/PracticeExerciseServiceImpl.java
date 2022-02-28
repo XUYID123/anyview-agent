@@ -56,6 +56,9 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Resource
     private PracticeQuestionService practiceQuestionService;
 
+    @Resource
+    private PracticeContentDao practiceContentDao;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -79,7 +82,17 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
      */
     @Override
     public PageInfo<Practice> findByPage(AnyviewPageable pageable) {
-        return super.findByPage(pageable);
+        PageInfo<Practice> pageInfo = super.findByPage(pageable);
+        Long id = ExamApplicationHelper.getCurrentUserInfo().getId();
+        for (Practice practice : pageInfo.getList()) {
+            List<PracticeContent> practiceContents = practiceContentDao.selectByPracticeId(practice.getId());
+            // 获取练习总分
+            practiceContents.forEach(e -> practice.setPointSum(e.getPoint() + practice.getPointSum()));
+            // 获取学生总分
+            PracticeExerciseScore score = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), id);
+            practice.setStudentPoint(score.getScore());
+        }
+        return pageInfo;
     }
 
     /**

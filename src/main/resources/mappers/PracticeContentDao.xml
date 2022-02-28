@@ -12,10 +12,34 @@
         <result property="point" column="point" jdbcType="INTEGER"/>
     </resultMap>
 
+    <!-- void update(PracticeContent practiceContent); -->
+    <update id="update" parameterType="com.anyview.entity.PracticeContent">
+        UPDATE practice_content pc
+        SET
+        <if test="practiceId != null">
+            pc.practice_id = #{practiceId},
+        </if>
+        <if test="practiceQuestionId != null">
+            pc.practice_question_id = #{practiceQuestionId},
+        </if>
+        <if test="point != null">
+            pc.point = #{point},
+        </if>
+            pc.id = pc.id
+        WHERE pc.id = #{id}
+    </update>
+
     <!-- void deleteAllByPracticeId(Integer practiceId); -->
     <delete id="deleteAllByPracticeId">
         DELETE FROM `practice_content` pc
         WHERE pc.`practice_id` = #{practiceId}
+    </delete>
+
+    <!-- void delete(Long practiceQuestionId, Long practiceId); -->
+    <delete id="delete">
+        DELETE FROM `practice_content` pc
+        WHERE pc.practice_id = #{practiceId}
+        AND pc.practice_question_id = #{practiceQuestionId}
     </delete>
 
     <!-- List<PracticeContent> selectByPracticeId(Integer practiceId); -->

@@ -24,6 +24,19 @@ public interface PracticeContentDao{
     void insert(@Param("practiceContents") List<PracticeContent> practiceContents);
 
     /**
+     * 选择性修改题目联系
+     * @param practiceContent 练习内容
+     */
+    void update(PracticeContent practiceContent);
+
+    /**
+     * 删除已有的题目联系
+     * @param practiceQuestionId 题目id
+     * @param practiceId         作业id
+     */
+    void delete(@Param("practiceQuestionId") Long practiceQuestionId,@Param("practiceId") Long practiceId);
+
+    /**
      * 查找某个练习的练习内容
      * @param practiceId 练习id
      * @return 某个练习的练习内容

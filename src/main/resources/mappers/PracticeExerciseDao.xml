@@ -138,6 +138,23 @@
         AND pc.`practice_id` = #{practiceId}
     </delete>
 
+    <!-- void deleteByPracticeContentId(Long practiceContentId); -->
+    <delete id="deleteByPracticeContentId">
+        UPDATE `practice_question_exercise` pqe
+        SET pqe.Enabled = 0
+        WHERE practice_content_id = #{practiceContentId}
+    </delete>
+
+    <!-- void deleteByPracticeClassId(Long practiceContentId, Long classId); -->
+    <delete id="deleteByPracticeClassId">
+        UPDATE `practice_question_exercise` pqe
+        LEFT JOIN class_studenttable cs
+        ON cs.SID = pqe.student_id
+        SET pqe.Enabled = 0
+        WHERE cs.CID = #{classId}
+        AND pqe.practice_content_id = #{practiceContentId}
+    </delete>
+
     <select id="findByPage" resultMap="practiceMap">
         SELECT <include refid="practice_basic_column"/>
         FROM `practice` p

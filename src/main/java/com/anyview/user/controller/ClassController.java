@@ -42,7 +42,7 @@ public class ClassController {
 	 * @param showThisTerm
 	 * @return
 	 */
-	@GetMapping(CommonOperation.LIST)
+	@PostMapping(CommonOperation.LIST)
 	public ResultDto<?> list(
 			Integer pageNumber,
 			Integer pageSize,

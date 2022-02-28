@@ -220,6 +220,7 @@
             AND p.`CreatePersonRoleId` = #{createPersonRoleId}
         </if>
         <if test="term != null">
+            AND ca.`CID` = pc.`class_id`
             AND ca.`term` = #{term}
         </if>
         <if test="showCourse != null">

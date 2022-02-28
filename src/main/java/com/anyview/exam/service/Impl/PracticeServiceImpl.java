@@ -201,7 +201,19 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         // 删除班级的放在了最后边
         // 插入新的班级关系
         if(newClassIds.size() > 0){
+            List<PracticeExerciseScore> practiceExerciseScores = new ArrayList<>();
             practiceDao.insertPracticeClass(practice.getId(), newClassIds);
+            log.info("===补充初始化班级:'{}'学生练习'{}'分数表===", newClassIds, practice.getId());
+            for (Long newClassId : newClassIds) {
+                practiceExerciseScores.addAll(initScoreTable(practice.getId(), newClassId));
+            }
+            // 批量插入分数表
+            boolean isSuccess =  practiceExerciseScoreDao.insertBatchExerciseScore(practiceExerciseScores) > 0;
+            if (isSuccess) {
+                log.info("===补充初始化班级:'{}'学生练习'{}'分数表完成！===", newClassIds, practice.getId());
+            } else {
+                log.warn("===补充初始化班级:'{}'学生练习'{}'分数表完成！===", newClassIds, practice.getId());
+            }
         }
 
         practice.getPracticeContents().forEach(e -> {
@@ -650,22 +662,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         log.info("===初始化学生练习'{}'分数表===", practiceId);
         List<ClassSelectDto> classSelects = classService.getByPracticeId(practiceId);
         List<PracticeExerciseScore> practiceExerciseScores = new ArrayList<>();
-        // TODO: 多个班级存在同一个人时，一个人会有多个分数表
-        for (ClassSelectDto aClass : classSelects) {
-            List<Long> studentIds = studentDao.selectAllStudentIdByClassId(aClass.getClassId());
-            studentIds.forEach(e -> {
-                PracticeExerciseScore exerciseScore = new PracticeExerciseScore(e, practiceId, 0, 0, 0);
-                exerciseScore.setIsSubmit(PracticeEnum.ExerciseSubmitEnum.notSubmit.getValue());
-                exerciseScore.setCreatedDate(new Date());
-                exerciseScore.setUpdatedDate(new Date());
-                exerciseScore.setIdOfCreatedBy(e);
-                exerciseScore.setIdOfUpdatedBy(e);
-                exerciseScore.setRoleIdOfCreatedBy(EnumConstants.authorityEnum.student.getValue());
-                exerciseScore.setRoleIdOfUpdatedBy(EnumConstants.authorityEnum.student.getValue());
-                exerciseScore.setEnabled(true);
-                practiceExerciseScores.add(exerciseScore);
-            });
-        }
+        classSelects.forEach(e -> {
+            practiceExerciseScores.addAll(initScoreTable(practiceId, e.getClassId()));
+        });
         // 批量插入分数表
         boolean isSuccess =  practiceExerciseScoreDao.insertBatchExerciseScore(practiceExerciseScores) > 0;
         if (isSuccess) {
@@ -673,5 +672,30 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         } else {
             log.warn("===初始化学生练习'{}'分数表失败！===", practiceId);
         }
+    }
+
+    /**
+     * 初始化一个班级某次练习的分数表
+     * @param practiceId 练习作业id
+     * @param classId    班级id
+     * @return 分数表的列表
+     */
+    private List<PracticeExerciseScore> initScoreTable(Long practiceId, Long classId){
+        // TODO: 多个班级存在同一个人时，一个人会有多个分数表
+        List<PracticeExerciseScore> practiceExerciseScores = new ArrayList<>();
+        List<Long> studentIds = studentDao.selectAllStudentIdByClassId(classId);
+        studentIds.forEach(e -> {
+            PracticeExerciseScore exerciseScore = new PracticeExerciseScore(e, practiceId, 0, 0, 0);
+            exerciseScore.setIsSubmit(PracticeEnum.ExerciseSubmitEnum.notSubmit.getValue());
+            exerciseScore.setCreatedDate(new Date());
+            exerciseScore.setUpdatedDate(new Date());
+            exerciseScore.setIdOfCreatedBy(e);
+            exerciseScore.setIdOfUpdatedBy(e);
+            exerciseScore.setRoleIdOfCreatedBy(EnumConstants.authorityEnum.student.getValue());
+            exerciseScore.setRoleIdOfUpdatedBy(EnumConstants.authorityEnum.student.getValue());
+            exerciseScore.setEnabled(true);
+            practiceExerciseScores.add(exerciseScore);
+        });
+        return practiceExerciseScores;
     }
 }

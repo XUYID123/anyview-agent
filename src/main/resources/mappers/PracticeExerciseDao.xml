@@ -127,6 +127,12 @@
         AND pqe.`id` = #{id}
     </update>
 
+    <update id="updateExerciseByPracticeContentId">
+        UPDATE `practice_question_exercise`
+        SET `exercise_content` = #{exerciseContent}
+        WHERE exercise_content_id = #{practiceContentId}
+    </update>
+
     <!-- Long deleteAllExercise(Integer practiceId, Integer studentId); -->
     <delete id="deleteAllExercise">
         UPDATE `practice_question_exercise` pqe
@@ -201,6 +207,16 @@
         ON pqe.`practice_content_id` = pc.`id`
         WHERE pqe.`student_id` = #{studentId}
         AND pc.`id` = #{practiceContentId}
+        AND pqe.`Enabled` = 1
+    </select>
+
+    <select id="findByPracticeContentId" resultType="com.anyview.entity.PracticeQuestionExercise">
+        SELECT
+        <include refid="exercise_basic_column"/>, pqe.`score`, pc.`id`, pc.`practice_id`, pc.`practice_question_id`, pc.point
+        FROM `practice_question_exercise` pqe
+        LEFT JOIN `practice_content` pc
+        ON pqe.`practice_content_id` = pc.`id`
+        WHERE pc.`id` = #{practiceContentId}
         AND pqe.`Enabled` = 1
     </select>
 

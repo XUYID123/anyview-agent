@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * @author nbzw
+ * @author fzw
  */
 public interface CourseAndSystemCourseDao extends BaseDao<Long, CourseAndSystemCourse> {
 

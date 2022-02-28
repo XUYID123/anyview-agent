@@ -1,6 +1,7 @@
 package com.anyview.dao;
 
 import com.anyview.entity.PracticeQuestionSolution;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 练习题解析dao
@@ -14,5 +15,5 @@ public interface PracticeQuestionSolutionDao extends BaseDao<Long, PracticeQuest
      * @param practiceQuestionId 练习题id
      * @return 解析id
      */
-    Long findIdByPracticeQuestionId(Long practiceQuestionId);
+    Long findIdByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 }

@@ -88,9 +88,6 @@
         <if test="kind != null">
             kind = #{kind}
         </if>
-        <if test="kind != null">
-            kind = #{kind}
-        </if>
     </sql>
 
     <insert id="insert" parameterType="com.anyview.entity.QuestionBank" useGeneratedKeys="true" keyProperty="id">

@@ -1,6 +1,7 @@
 package com.anyview.dao;
 
 import com.anyview.entity.QuestionAndKnowledgePoint;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 题目-知识点关系表dao
@@ -15,7 +16,7 @@ public interface QuestionAndKnowledgePointDao extends BaseDao<Long,QuestionAndKn
      * @param knowledgePointId knowledgePoint
      * @return 该知识点所关联的题目数目
      */
-    Integer countRelationNum(Long knowledgePointId);
+    Integer countRelationNum(@Param("knowledgePointId") Long knowledgePointId);
 
 	/**
 	 * 删除掉题目pid关联的所有知识点

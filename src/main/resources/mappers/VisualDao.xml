@@ -15,13 +15,13 @@
     </resultMap>
 
     <select id="find" parameterType="int" resultMap="VisualMapper">
-        SELECT * FROM viusal_datastructure WHERE ID=#{id}
+        SELECT * FROM visual_datastructure WHERE ID=#{id}
     </select>
 
 
 
     <select id="findByParams" parameterType="map" resultMap="VisualMapper">
-        SELECT * FROM viusal_datastructure WHERE 1=1
+        SELECT * FROM visual_datastructure WHERE 1=1
         <if test="id!=null">
             AND ID=#{id}
         </if>
@@ -49,7 +49,7 @@
     </select>
 
     <select id="findByPage" resultMap="VisualMapper" parameterType="map">
-       SELECT * FROM viusal_datastructure WHERE 1=1
+       SELECT * FROM visual_datastructure WHERE 1=1
         <if test="languageId!=null">
             AND language_id=#{languageId}
         </if>
@@ -67,21 +67,21 @@
 
 
     <insert id="insert">
-        INSERT INTO viusal_datastructure  VALUES (null,#{visual.type},#{visual.data},#{visual.pointer},#{visual.languageId},#{visual.sizeName},#{visual.typeName},#{visual.comment});
+        INSERT INTO visual_datastructure  VALUES (null,#{visual.type},#{visual.data},#{visual.pointer},#{visual.languageId},#{visual.sizeName},#{visual.typeName},#{visual.comment});
     </insert>
 
     <update id="update">
-        UPDATE viusal_datastructure SET type=#{visual.type},data=#{visual.data},pointer=#{visual.pointer},size_name=#{visual.sizeName},type_name=#{visual.typeName},comment=#{visual.comment} WHERE ID=#{visual.id}
+        UPDATE visual_datastructure SET type=#{visual.type},data=#{visual.data},pointer=#{visual.pointer},size_name=#{visual.sizeName},type_name=#{visual.typeName},comment=#{visual.comment} WHERE ID=#{visual.id}
     </update>
 
 
     <delete id="delete" parameterType="int">
-       DELETE FROM viusal_datastructure WHERE ID=#{id}
+       DELETE FROM visual_datastructure WHERE ID=#{id}
     </delete>
 
 
     <insert id="insertAll" parameterType="list">
-        INSERT INTO viusal_datastructure(ID,type,data,pointer,language_id,size_name,type_name,comment) VALUES
+        INSERT INTO visual_datastructure(ID,type,data,pointer,language_id,size_name,type_name,comment) VALUES
         <foreach collection="list" item="visual"  separator=",">
             (
             null,#{visual.type},#{visual.data},#{visual.pointer},#{visual.languageId},#{visual.sizeName},#{visual.typeName},#{visual.comment}
@@ -91,7 +91,7 @@
 
 
     <select id="getAll" resultMap="VisualMapper">
-        SELECT  * FROM viusal_datastructure;
+        SELECT  * FROM visual_datastructure;
     </select>
 
 

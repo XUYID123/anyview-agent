@@ -67,7 +67,7 @@ public interface QuestionDao extends BaseDao<Long, Question>{
      * @param knowledgePointId :知识点id
      * @return :
      */
-	List<Question> listByKnowledgePointId(UserInfo user, Long knowledgePointId);
+	List<Question> listByKnowledgePointId(@Param("user") UserInfo user,@Param("knowledgePointId") Long knowledgePointId);
 
 	List<Question> findByPageAnother(Map<String, Object> params);
 

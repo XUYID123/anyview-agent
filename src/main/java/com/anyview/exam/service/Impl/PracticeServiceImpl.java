@@ -5,15 +5,14 @@ import com.anyview.constants.OperateMessage;
 import com.anyview.constants.PracticeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
-import com.anyview.entity.Practice;
-import com.anyview.entity.PracticeExerciseScore;
-import com.anyview.entity.PracticeQuestionExercise;
-import com.anyview.entity.Student;
+import com.anyview.entity.*;
 import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.RedisUtil;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,6 +30,12 @@ import java.util.*;
 @Service
 @Slf4j
 public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> implements PracticeService {
+
+    @Resource
+    private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
+
+    @Resource
+    private MqMessageService mqMessageService;
 
     @Resource
     private PracticeDao practiceDao;
@@ -94,6 +99,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setCreatedDate(currentTime);
         practice.setIdOfCreatedBy(user.getId());
         practice.setRoleIdOfCreatedBy(user.getRoleId());
+        practice.setModifyTime(new Date());
 
         if (checkNameIsSimilar(practice)) {
             return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
@@ -155,6 +161,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setStatus(PracticeEnum.PracticeStatusEnum.notStarted.getValue());
         practice.setBeginTime(null);
         practice.setFinishTime(null);
+
+        // 更新修改时间
+        practice.setModifyTime(new Date());
         // 删除原有班级关系
         practiceDao.deleteAllPracticeClass(practice.getId());
         // 重新插入班级关系
@@ -266,8 +275,12 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         oldPractice.setIdOfUpdatedBy(user.getId());
         oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
         oldPractice.setUpdatedDate(currentTime);
-        redisService.setIfAbsent(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(),
-                         RedisConstants.LOCK_KEY_VALUE, between.toMillis() / 1000);
+        // 记录一下结束通知事件
+        redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
+        // 发送延迟通知
+        mqMessageService.sendMessageToDelayExchangeForPractice(new Long(between.toMillis()).intValue(), practice.getId().toString());
+//        redisService.setIfAbsent(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(),
+//                         RedisConstants.LOCK_KEY_VALUE, between.toMillis() / 1000);
         log.info("练习:'{}'被发布, 操作人:'{}'", practice.getId(), user.getId());
         // 初始化分数表
         createScoreTable(practice.getId());
@@ -305,7 +318,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setIdOfUpdatedBy(user.getId());
         practice.setRoleIdOfUpdatedBy(user.getRoleId());
         practice.setUpdatedDate(currentTime);
-        redisService.delete(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practiceId);
+        // 手动结束的话就不用再记录了，直接删除
+        redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practiceId);
+//        redisService.delete(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practiceId);
         log.info("练习:'{}'被手动结束, 操作人:'{}'", practice.getId(), user.getId());
 
         return update(practice) > 0 ? ResultDto.buildSimpleErrorMessage("结束练习:'" + practice.getName() + "'成功!")
@@ -338,15 +353,22 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             Duration between = Duration.between(oldPractice.getBeginTime().toInstant(), practice.getFinishTime().toInstant());
             time = ((int)between.toMinutes() - (int)oldBetween.toMinutes());
             oldPractice.setDuration(oldPractice.getDuration() + time);
-            redisService.expire(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(), nowBetween.toMillis() / 1000);
+//            redisService.expire(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(), nowBetween.toMillis() / 1000);
+
         }else if(PracticeEnum.PracticeStatusEnum.end.getValue().equals(oldPractice.getStatus())){
             // 重新修改为进行中
             oldPractice.setStatus(PracticeEnum.PracticeStatusEnum.starting.getValue());
             time = ((int)nowBetween.toMinutes());
             oldPractice.setDuration(oldPractice.getDuration() + time);
-
-            redisUtil.set(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(), RedisConstants.LOCK_KEY_VALUE, nowBetween.toMillis() / 1000);
+//            redisUtil.set(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(), RedisConstants.LOCK_KEY_VALUE, nowBetween.toMillis() / 1000);
         }
+        // 先删除
+        redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId());
+        // 再插入
+        redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
+        // 发送延迟通知
+        mqMessageService.sendMessageToDelayExchangeForPractice(new Long(nowBetween.toMillis()).intValue(), practice.getId().toString());
+
         if(time < 0){
             time = 0;
         }
@@ -424,6 +446,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Override
     public ResultDto<?> getCorrectList(Long practiceId) {
 
+        ObjectMapper objectMapper = new ObjectMapper();
         Map<String, Object> result = new HashMap<>(2);
         Practice practice = getOnePractice(practiceId);
         if(practice == null){
@@ -446,6 +469,25 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             aClass.setStudentList(studentDataList);
         }
         List<PracticeQuestionListDto> practiceQuestionList = practiceQuestionService.getById(practiceId);
+        // add solution
+        for (PracticeQuestionListDto practiceQuestionListDto : practiceQuestionList) {
+            Map<String, Object> params = Collections.singletonMap("practiceQuestionId", practiceQuestionListDto.getPracticeQuestion().getId());
+            List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
+            if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
+                PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
+                practiceQuestionListDto.setSolutionContent(practiceQuestionSolution.getSolutionContent());
+                List<Boolean> studentSolutions = null;
+                try {
+                    // 将json string转为object
+                    studentSolutions = objectMapper.readValue(practiceQuestionSolution.getOptionSolutionJson(), List.class);
+                    practiceQuestionListDto.setOptionSolution(studentSolutions);
+                } catch (JsonProcessingException ex) {
+                    log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionSolutionJson:{}"
+                            , practiceQuestionListDto.getPracticeQuestion().getId()
+                            , practiceQuestionSolution.getOptionSolutionJson());
+                }
+            }
+        }
         result.put("questionList", practiceQuestionList);
         return ResultDto.buildSuccessResult(OperateMessage.OPERATE_SUCCESS, result);
     }

@@ -33,8 +33,9 @@ public class PracticeController {
      * @return 分页查询的练习列表
      */
     @GetMapping("/list")
-    public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable, @RequestParam(value = "selectName", required = false) String selectName,
-                                                     @RequestParam(value = "showThisTerm", required = false, defaultValue = "false") Boolean showThisTerm,
+    public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable,
+                                                     @RequestParam(value = "selectName", required = false) String selectName,
+                                                     @RequestParam(value = "term", required = false, defaultValue = "false") String term,
                                                      @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
                                                      @RequestParam(value = "sortRule", required = false) String sortRule,
                                                      @RequestParam(value = "showCourse", required = false) Long courseId,
@@ -47,9 +48,12 @@ public class PracticeController {
         map.put("showCourse", courseId);
         map.put("showClass", classId);
         map.put("showStatus", status);
+        map.put("selectName", selectName);
         // 查看当前学期
-        if(showThisTerm){
+        if(term == null || "".equals(term)){
             map.put("term", AnyviewSystemUtil.getThisTerm());
+        } else {
+            map.put("term", term);
         }
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
 

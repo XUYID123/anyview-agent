@@ -93,7 +93,7 @@ public class ExamTask {
                 //推送消息到redis
                 examSocketMsg.setContent(Collections.singletonList(examByEpId));
                 examSocketMsg.setCurrentTime(new Date());
-                websocketController.sendExamMeaasgeToRedis(examSocketMsg);
+                websocketController.sendExamMessageToRedis(examSocketMsg);
                 sendFlag = false;
             }
 

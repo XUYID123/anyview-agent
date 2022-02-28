@@ -85,6 +85,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         PageInfo<Practice> pageInfo = super.findByPage(pageable);
         Long id = ExamApplicationHelper.getCurrentUserInfo().getId();
         for (Practice practice : pageInfo.getList()) {
+            practice.setPointSum(0);
             List<PracticeContent> practiceContents = practiceContentDao.selectByPracticeId(practice.getId());
             // 获取练习总分
             practiceContents.forEach(e -> practice.setPointSum(e.getPoint() + practice.getPointSum()));

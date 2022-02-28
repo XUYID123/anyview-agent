@@ -91,7 +91,8 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             practiceContents.forEach(e -> practice.setPointSum(e.getPoint() + practice.getPointSum()));
             // 获取学生总分
             PracticeExerciseScore score = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), id);
-            practice.setStudentPoint(score.getScore());
+            Integer stuScore = score != null ? score.getScore() : 0;
+            practice.setStudentPoint(stuScore);
         }
         return pageInfo;
     }

@@ -66,4 +66,10 @@ public class Practice extends MultiRoleControllable {
     /** 练习内容，即选择的题目 其中包括改题目的分值 */
     private List<PracticeContent> practiceContents;
 
+    /** 总分 **/
+    private Integer pointSum;
+
+    /** 学生总分 **/
+    private Integer studentPoint;
+
 }

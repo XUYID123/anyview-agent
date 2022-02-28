@@ -150,6 +150,13 @@
         WHERE pc.`practice_id` = #{practiceId}
     </delete>
 
+    <!-- void deletePracticeClass(Long practiceId, Long classId); -->
+    <delete id="deletePracticeClass">
+        DELETE FROM `practice_classtable` pc
+        WHERE pc.`practice_id` = #{practiceId}
+        AND pc.`class_id` = #{classId}
+    </delete>
+
     <select id="find" resultMap="practiceMap">
         SELECT
         <include refid="basic_column"/>
@@ -268,7 +275,7 @@
         <if test="duration != null">
             p.`duration` = #{duration},
         </if>
-        <if test="status != null">
+        <if test="status != -1">
             p.`status` = #{status},
         </if>
         <if test="finishTime != null">

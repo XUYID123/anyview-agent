@@ -27,6 +27,13 @@ public interface PracticeDao extends BaseDao<Long, Practice> {
     void deleteAllPracticeClass(@Param("practiceId") Long practiceId);
 
     /**
+     * 删除指定的练习联系
+     * @param practiceId 练习id
+     * @param classId    班级id
+     */
+    void deletePracticeClass(@Param("practiceId") Long practiceId, @Param("classId") Long classId);
+
+    /**
      * 自增交卷人数
      * @param practiceId 练习id
      */

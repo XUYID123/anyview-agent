@@ -54,6 +54,19 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
                                                                  @Param("practiceContentId") Long practiceContentId);
 
     /**
+     * 删除某个题目联系的所有答案
+     * @param practiceContentId 作业内容id
+     */
+    void deleteByPracticeContentId(@Param("practiceContentId") Long practiceContentId);
+
+    /**
+     * 删除某个班级联系的所有答案
+     * @param practiceContentId 练习内容id
+     * @param classId    班级id
+     */
+    void deleteByPracticeClassId(@Param("practiceContentId") Long practiceContentId, @Param("classId") Long classId);
+
+    /**
      * 根据练习内容id获取所有学生该练习的答案
      * @param practiceContentId 练习内容id
      * @return 学生答案

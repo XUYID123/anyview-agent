@@ -57,7 +57,4 @@ public class SimplePracticeQuestionDto extends MultiRoleControllable {
     /** 练习题 id*/
     private Long practiceId;
 
-
-    /** 练习题所关联的知识点 */
-    private List<KnowledgePoint> knowledgePoints;
 }

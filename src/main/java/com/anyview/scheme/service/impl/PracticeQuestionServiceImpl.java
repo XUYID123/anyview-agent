@@ -109,9 +109,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     }
 
     @Override
-    public Long instantlyAdd(SimplePracticeQuestionDto simplePracticeQuestionDto) throws JsonProcessingException {
+    public Long instantlyAdd(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
         DozerBeanMapper mapper = new DozerBeanMapper();
-        PracticeQuestionDto practiceQuestionDto = mapper.map(simplePracticeQuestionDto,PracticeQuestionDto.class);
         //进行转换
         practiceQuestionConversion(practiceQuestionDto);
         //添加用户信息
@@ -213,37 +212,35 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     }
 
     @Override
-    public Long updateInPractice(SimplePracticeQuestionDto simplePracticeQuestionDto) throws JsonProcessingException {
+    public Long updateInPractice(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
         Long id = null;
         //判断是否是题库里面的题目
-        Long bankId = practiceQuestionDao.findBankId(simplePracticeQuestionDto.getId());
+        Long bankId = practiceQuestionDao.findBankId(practiceQuestionDto.getId());
         //用于判断是否需要新添加一道题
         boolean flag = true;
-        List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(simplePracticeQuestionDto.getId());
+        List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(practiceQuestionDto.getId());
         if (Objects.isNull(bankId)) {
             //如果不是题库里面的题,且没有关联其他练习，则不需要新添加一道题目
             flag = false;
             for (PracticeContent practiceContent : practiceContents) {
-                if (!practiceContent.getPracticeId().equals(simplePracticeQuestionDto.getPracticeId())) {
+                if (!practiceContent.getPracticeId().equals(practiceQuestionDto.getPracticeId())) {
                     flag = true;
                     break;
                 }
             }
         }
         //获取旧题目的类型
-        Integer oldType = practiceQuestionDao.findType(simplePracticeQuestionDto.getId());
+        Integer oldType = practiceQuestionDao.findType(practiceQuestionDto.getId());
         if (flag) {
             //添加一道新题目
-            simplePracticeQuestionDto.setId(null);
-            id = instantlyAdd(simplePracticeQuestionDto);
+            practiceQuestionDto.setId(null);
+            id = instantlyAdd(practiceQuestionDto);
         } else {
             //更新题目
-            DozerBeanMapper mapper = new DozerBeanMapper();
-            PracticeQuestionDto practiceQuestionDto = mapper.map(simplePracticeQuestionDto, PracticeQuestionDto.class);
             updateOrInsert(practiceQuestionDto);
         }
         //更新练习内容和学生答案
-        updatePracticeContentAndExercise(simplePracticeQuestionDto, practiceContents, oldType);
+        updatePracticeContentAndExercise(practiceQuestionDto, practiceContents, oldType);
 
         return id;
     }
@@ -251,7 +248,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     /**
      * 更新练习内容和学生答案
      */
-    void updatePracticeContentAndExercise(SimplePracticeQuestionDto practiceQuestion, List<PracticeContent> practiceContents,Integer oldType) {
+    void updatePracticeContentAndExercise(PracticeQuestionDto practiceQuestion, List<PracticeContent> practiceContents,Integer oldType) {
         for (PracticeContent practiceContent : practiceContents) {
             if (practiceContent.getPracticeId().equals(practiceQuestion.getPracticeId())
                     && practiceContent.getPracticeQuestionId().equals(practiceQuestion.getId())){

@@ -273,6 +273,13 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 practiceExerciseDao.deleteByPracticeClassId(practiceContent.getId(), aClassId);
             }
         }
+        // 删除分数表
+        for (Long aClassId : needDeleteClassIdsList) {
+            List<Long> studentIds = studentDao.selectAllStudentIdByClassId(aClassId);
+            studentIds.forEach(e -> {
+                practiceExerciseScoreDao.deleteByStudentIdAndPracticeId(practice.getId(), e);
+            });
+        }
 
         Integer questionNumber = getQuestionNumber(practice.getId());
         // 重置题目数

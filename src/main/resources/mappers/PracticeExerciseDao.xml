@@ -130,7 +130,7 @@
     <update id="updateExerciseByPracticeContentId">
         UPDATE `practice_question_exercise`
         SET `exercise_content` = #{exerciseContent}
-        WHERE exercise_content_id = #{practiceContentId}
+        WHERE `practice_content_id` = #{practiceContentId}
     </update>
 
     <!-- Long deleteAllExercise(Integer practiceId, Integer studentId); -->
@@ -145,21 +145,21 @@
     </delete>
 
     <!-- void deleteByPracticeContentId(Long practiceContentId); -->
-    <delete id="deleteByPracticeContentId">
+    <update id="deleteByPracticeContentId">
         UPDATE `practice_question_exercise` pqe
         SET pqe.Enabled = 0
         WHERE practice_content_id = #{practiceContentId}
-    </delete>
+    </update>
 
     <!-- void deleteByPracticeClassId(Long practiceContentId, Long classId); -->
-    <delete id="deleteByPracticeClassId">
+    <update id="deleteByPracticeClassId">
         UPDATE `practice_question_exercise` pqe
         LEFT JOIN class_studenttable cs
         ON cs.SID = pqe.student_id
         SET pqe.Enabled = 0
         WHERE cs.CID = #{classId}
         AND pqe.practice_content_id = #{practiceContentId}
-    </delete>
+    </update>
 
     <select id="findByPage" resultMap="practiceMap">
         SELECT <include refid="practice_basic_column"/>

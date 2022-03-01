@@ -88,6 +88,14 @@
         AND pes.`enabled` = 1
     </update>
 
+    <!-- void deleteByStudentIdAndPracticeId(Long practiceId, Long studentId); -->
+    <update id="deleteByStudentIdAndPracticeId">
+        UPDATE `practice_exercise_score` pes
+        SET pes.`enabled` = 0
+        WHERE `practice_id` = #{practiceId}
+        AND `student_id` = #{studentId}
+    </update>
+
     <select id="find" resultMap="scoreMap">
         SELECT *
         FROM practice_exercise_score

@@ -41,4 +41,12 @@ public interface PracticeExerciseScoreDao extends BaseDao<Long, PracticeExercise
      */
     PracticeExerciseScore findByPracticeIdAndStudentId(@Param("practiceId") Long practiceId,
                                                        @Param("studentId") Long studentId);
+
+    /**
+     * 根据练习id和学生id删除分数表
+     * @param practiceId 练习作业id
+     * @param studentId  学生id
+     */
+    void deleteByStudentIdAndPracticeId(@Param("practiceId") Long practiceId, @Param("studentId") Long studentId);
+
 }

@@ -110,7 +110,6 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
 
     @Override
     public Long instantlyAdd(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
-        DozerBeanMapper mapper = new DozerBeanMapper();
         //进行转换
         practiceQuestionConversion(practiceQuestionDto);
         //添加用户信息
@@ -230,17 +229,20 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             }
         }
         //获取旧题目的类型
+        Long oldPracticeQuestionId = practiceQuestionDto.getId();
         Integer oldType = practiceQuestionDao.findType(practiceQuestionDto.getId());
         if (flag) {
             //添加一道新题目
             practiceQuestionDto.setId(null);
             id = instantlyAdd(practiceQuestionDto);
         } else {
-            //更新题目
+            //更新题目，由于practiceQuestionId是一定会有的
+            practiceQuestionDto.setPublicLevel(EnumConstants.publiclevelEnum.secrecy.getValue());
             updateOrInsert(practiceQuestionDto);
+            id = practiceQuestionDto.getId();
         }
         //更新练习内容和学生答案
-        updatePracticeContentAndExercise(practiceQuestionDto, practiceContents, oldType);
+        updatePracticeContentAndExercise(practiceQuestionDto, practiceContents, oldPracticeQuestionId, oldType);
 
         return id;
     }
@@ -248,10 +250,10 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     /**
      * 更新练习内容和学生答案
      */
-    void updatePracticeContentAndExercise(PracticeQuestionDto practiceQuestion, List<PracticeContent> practiceContents,Integer oldType) {
+    void updatePracticeContentAndExercise(PracticeQuestionDto practiceQuestion, List<PracticeContent> practiceContents,Long oldPracticeQuestionId, Integer oldType) {
         for (PracticeContent practiceContent : practiceContents) {
             if (practiceContent.getPracticeId().equals(practiceQuestion.getPracticeId())
-                    && practiceContent.getPracticeQuestionId().equals(practiceQuestion.getId())){
+                    && practiceContent.getPracticeQuestionId().equals(oldPracticeQuestionId)){
                 //更新练习内容id
                 practiceContent.setPracticeQuestionId(practiceQuestion.getId());
                 practiceContentDao.update(practiceContent);

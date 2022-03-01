@@ -41,4 +41,6 @@ public class PracticeQuestionDto extends PracticeQuestion {
     /** 知识点集合名称 */
     private List<String> knowledgePointNames;
 
+    private Long practiceId;
+
 }

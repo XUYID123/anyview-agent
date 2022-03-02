@@ -40,4 +40,14 @@ public class CourseController {
         return ResultDto.buildSuccessData(courseService.getSelect(term));
     }
 
+    /**
+     * 获取某个同学含有的练习的课程
+     * @param term 学期
+     * @return 课程id与课程名
+     */
+    @GetMapping("/get/filter/select")
+    public ResultDto<?> getListWithHasPractice(@RequestParam(value = "term", required = false) String term){
+        return ResultDto.buildSuccessData(courseService.getWithHasPractice(term));
+    }
+
 }

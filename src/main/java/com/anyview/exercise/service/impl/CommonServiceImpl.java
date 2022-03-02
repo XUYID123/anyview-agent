@@ -30,7 +30,7 @@ public class CommonServiceImpl implements CommonService {
             if (exercise.getComment() == null) {
                 exercise.setComment(xmlUtil.convertToXmlText("ecomment",""));
             }
-            exercise.setComment("\n" + DocumentHelper.parseText(exercise.getComment()).selectSingleNode("//ecomment").getText());
+            exercise.setComment(DocumentHelper.parseText(exercise.getComment()).selectSingleNode("//ecomment").getText());
         } catch (DocumentException e) {
             log.error(e.getMessage());
         }

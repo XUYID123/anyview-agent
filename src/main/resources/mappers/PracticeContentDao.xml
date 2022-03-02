@@ -49,7 +49,7 @@
         WHERE practice_id = #{practiceId}
     </select>
 
-    <select id="findByPracticeQuestionId" resultType="com.anyview.entity.PracticeContent">
+    <select id="findByPracticeQuestionId" resultMap="contentMap">
         SELECT `id`, `practice_id`, `practice_question_id`, `point`
         FROM practice_content
         WHERE `practice_question_id` = #{practiceQuestionId}

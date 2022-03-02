@@ -48,4 +48,18 @@ public class CourseServiceImpl extends BaseServiceImpl<Long, Course> implements 
         return courseDao.findCourseIdNameByTeacherId(user.getId(), term);
     }
 
+    /**
+     * 获取某个同学含有的练习的课程
+     * @param term 学期
+     * @return 课程id集合
+     */
+    @Override
+    public List<Long> getWithHasPractice(String term) {
+        if (term == null || "".equals(term)){
+            term = AnyviewSystemUtil.getThisTerm();
+        }
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        return courseDao.findCourseWithHasPractice(user.getId(), term);
+    }
+
 }

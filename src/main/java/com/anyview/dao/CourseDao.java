@@ -68,4 +68,12 @@ public interface CourseDao extends BaseDao<Long, Course> {
 	 */
 	List<CourseSelectDto> findAllCourseIdName(@Param("schoolId") Integer schoolId, @Param("term") String term);
 
+	/**
+	 * 查询某学生已有课程的课程id
+	 * @param studentId 学生id
+	 * @param term		学期
+	 * @return 包含课程id和课程名的集合
+	 */
+	List<Long> findCourseWithHasPractice(@Param("studentId") Long studentId, @Param("term") String term);
+
 }

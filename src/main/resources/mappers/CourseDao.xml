@@ -261,4 +261,22 @@
 		AND ca.term = #{term}
 		GROUP BY c.`CourseID`
 	</select>
+
+	<!-- List<Long> findCourseWithHasPractice(Long studentId, String term); -->
+    <select id="findCourseWithHasPractice" resultType="java.lang.Long">
+		SELECT DISTINCT p.`course_id`
+		FROM `practice` p
+		LEFT JOIN `practice_classtable` pc
+		ON p.`id` = pc.`practice_id`
+		LEFT JOIN `class_studenttable` cs
+		ON pc.`class_id` = cs.`CID`
+		LEFT JOIN `course_arrange` ca
+		ON cs.`CID` = ca.`CID`
+		WHERE p.`Enabled` = 1
+		AND ca.`CourseID` = p.`course_id`
+		<if test="term != null">
+			AND ca.`Term` LIKE #{term}
+		</if>
+		AND cs.`SID` = #{studentId}
+	</select>
 </mapper>

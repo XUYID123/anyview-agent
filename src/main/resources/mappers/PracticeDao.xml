@@ -16,6 +16,7 @@
         <result property="finishTime" column="finish_time" jdbcType="DATETIMEOFFSET"/>
         <result property="status" column="status" jdbcType="INTEGER"/>
         <result property="enabled" column="Enabled" jdbcType="INTEGER"/>
+        <result property="canModify" column="can_modify" jdbcType="INTEGER"/>
         <result property="modifyTime" column="modify_time" jdbcType="DATETIMEOFFSET"/>
         <result property="createdDate" column="CreateTime" jdbcType="DATETIMEOFFSET"/>
         <result property="idOfCreatedBy" column="CreatePersonId" jdbcType="BIGINT"/>
@@ -64,6 +65,7 @@
         p.`finish_time`,
         p.`status`,
         p.`Enabled`,
+        p.`can_modify`,
         p.`modify_time`,
         p.`CreateTime`,
         p.`CreatePersonId`,
@@ -181,10 +183,10 @@
         FROM `practice` p
         WHERE p.`Enabled` = 1
         <if test="id != null">
-            AND id = #{id}
+            AND p.`id` = #{id}
         </if>
         <if test="name != null and name != ''">
-            AND name = #{name}
+            AND p.`name` = #{name}
         </if>
         <if test="createPersonRoleId != null">
             AND p.`CreatePersonRoleId` = #{createPersonRoleId}
@@ -281,6 +283,9 @@
         </if>
         <if test="finishTime != null">
             p.`finish_time` = #{finishTime},
+        </if>
+        <if test="canModify != null">
+            p.`can_modify` = #{canModify},
         </if>
             p.`UpdateTime` = #{updatedDate},
             p.`UpdatePersonId` = #{idOfUpdatedBy},

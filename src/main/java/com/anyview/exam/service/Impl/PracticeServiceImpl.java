@@ -101,7 +101,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setRoleIdOfCreatedBy(user.getRoleId());
         practice.setModifyTime(new Date());
 
-        if (checkNameIsSimilar(practice)) {
+        if (checkNameIsSimilar(practice, 0)) {
             return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
         }
         // 防止恶意数据
@@ -145,7 +145,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         // 练习名查重
         if(!practice.getName().equals(oldPractice.getName())){
             oldPractice.setName(practice.getName());
-            if (checkNameIsSimilar(oldPractice)) {
+            if (checkNameIsSimilar(oldPractice, 1)) {
                 return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
             }
         }
@@ -332,14 +332,14 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     }
 
     @Override
-    public boolean checkNameIsSimilar(Practice practice) {
+    public boolean checkNameIsSimilar(Practice practice, Integer num) {
         Map<String, Object> param = new HashMap<>(3);
         param.put("name", practice.getName());
         param.put("createPersonId", practice.getIdOfCreatedBy());
         param.put("createPersonRoleId", practice.getRoleIdOfCreatedBy());
 
         List<Practice> byParams = practiceDao.findByParams(param);
-        return byParams.size() > 0;
+        return byParams.size() > num;
     }
 
     @Override

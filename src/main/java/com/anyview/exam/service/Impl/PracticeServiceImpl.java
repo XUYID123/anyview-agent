@@ -339,7 +339,15 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         param.put("createPersonRoleId", practice.getRoleIdOfCreatedBy());
 
         List<Practice> byParams = practiceDao.findByParams(param);
-        return byParams.size() > num;
+        // 添加练习的练习名查重不允许有相同名的练习存在
+        if(num == 0){
+            return byParams.size() > num;
+        }
+        // modify
+        if(byParams.size() == 1){
+            return byParams.get(0).getId().equals(practice.getId());
+        }
+        return false;
     }
 
     @Override

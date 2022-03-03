@@ -153,6 +153,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         if(PracticeEnum.PracticeStatusEnum.end.getValue().equals(oldPractice.getStatus())){
             return ResultDto.buildSimpleErrorMessage("已结束的练习无法被更改！");
         }
+        if(oldPractice.getCanModify() == 0){
+            return ResultDto.buildSimpleErrorMessage("已结束过的练习无法被更改！");
+        }
 
         if(PracticeEnum.PracticeStatusEnum.starting.getValue().equals(oldPractice.getStatus())){
             log.info("已进行的练习:'{}'将被修改", practice.getId());
@@ -256,7 +259,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             // 删除学生答案
             practiceExerciseDao.deleteByPracticeContentId(practiceContent.getId());
             // 练习还未结束，暂时没有出分，因此不需要去修改分数
-            // TODO: 此处并没考虑练习结束，然后被延时修改 为进行中，再修改练习（或许可以标记，已结束过的练习即使是被延时还是怎样的，都不允许再次修改练习）
+            // DONE: 此处并没考虑练习结束，然后被延时修改 为进行中，再修改练习（或许可以标记，已结束过的练习即使是被延时还是怎样的，都不允许再次修改练习）
             log.info("修改练习:'{}'删除题目:'{}'", practice.getId(), e);
         });
         // 插入新的题目联系(新增)
@@ -339,7 +342,15 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         param.put("createPersonRoleId", practice.getRoleIdOfCreatedBy());
 
         List<Practice> byParams = practiceDao.findByParams(param);
-        return byParams.size() > num;
+        // 添加练习的练习名查重不允许有相同名的练习存在
+        if(num == 0){
+            return byParams.size() > num;
+        }
+        // modify
+        if(byParams.size() == 1){
+            return byParams.get(0).getId().equals(practice.getId());
+        }
+        return false;
     }
 
     @Override
@@ -437,6 +448,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         }
 
         Date currentTime = new Date();
+        practice.setCanModify(0);
         // 练习结束时间
         practice.setFinishTime(currentTime);
         // 计算练习时长
@@ -515,6 +527,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             // change practice status
             practice.setStatus(PracticeEnum.PracticeStatusEnum.end.getValue());
             practice.setUpdatedDate(new Date());
+            practice.setCanModify(0);
             update(practice);
             log.info("练习:'{}'已结束, 最后操作人:'{}'", practice.getId(), practice.getIdOfUpdatedBy());
         }
@@ -629,9 +642,8 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     private Practice getOnePractice(Long practiceId){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Practice practice = getPracticeWithoutCheck(practiceId);
-
         if(user.getRoleId().equals(EnumConstants.authorityEnum.teacher.getValue())){
-            if(!user.getId().equals(practice.getIdOfCreatedBy())){
+            if(practice != null && !user.getId().equals(practice.getIdOfCreatedBy())){
                 return null;
             }
         }

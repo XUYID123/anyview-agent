@@ -2,6 +2,8 @@ package com.anyview.entity;
 
 import com.anyview.dto.ClassSelectDto;
 import com.anyview.entity.base.MultiRoleControllable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -48,6 +50,10 @@ public class Practice extends MultiRoleControllable {
 
     /** 练习状态 0-已进行，1-未进行, 2-已完成 */
     private int status;
+
+    /** 是否可更改，用于标识已结束的练习,内部使用 不对外暴露 0-否 1-是 **/
+    @JsonIgnore
+    private Integer canModify;
 
     /* ========= 以下为非数据库字段 ======== */
 

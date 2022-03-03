@@ -60,9 +60,10 @@ public interface PracticeService extends BaseService<Long, Practice> {
     /**
      * 删除练习
      * @param id 练习id
+     * @param isDeleteStarting 是否忽视状态删除
      * @return resultDto
      */
-    ResultDto<?> deletePractice(Long id);
+    ResultDto<?> deletePractice(Long id, Boolean isDeleteStarting);
 
     /**
      * 发布练习

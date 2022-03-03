@@ -68,12 +68,21 @@ public class PracticeController {
     }
 
     /**
-     * 删除练习
+     * 不忽视状态删除练习(已进行的练习不可被删除)
      * @param id 需要删除的练习id
      */
     @DeleteMapping("/operate/{id}")
     public ResultDto<?> delete(@PathVariable("id") Long id) {
-        return practiceService.deletePractice(id);
+        return practiceService.deletePractice(id, false);
+    }
+
+    /**
+     * 忽略状态删除练习
+     * @param id 需要删除的练习id
+     */
+    @DeleteMapping("/operate/nocheck/{id}")
+    public ResultDto<?> deleteAndNoCheck(@PathVariable("id") Long id) {
+        return practiceService.deletePractice(id, true);
     }
 
     /**

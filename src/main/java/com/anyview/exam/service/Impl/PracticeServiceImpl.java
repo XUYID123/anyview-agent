@@ -356,7 +356,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
-    public ResultDto<?> deletePractice(Long id) {
+    public ResultDto<?> deletePractice(Long id, Boolean isDeleteStarting) {
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Date currentTime = new Date();
         Practice practice = getOnePractice(id);
@@ -364,7 +364,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         if(practice == null){
             return ResultDto.buildSimpleErrorMessage("找不到该练习！");
         }
-        if(!PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
+        if(!isDeleteStarting && !PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
             return ResultDto.buildSimpleErrorMessage("已进行的练习无法被删除！");
         }
         Map<String, Object> params = new HashMap<>(4);

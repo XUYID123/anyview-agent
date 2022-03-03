@@ -45,9 +45,10 @@ public interface PracticeService extends BaseService<Long, Practice> {
     /**
      * 检查练习名是否重复
      * @param practice 练习实体
+     * @param num      存在数量
      * @return true-是 false-否
      */
-    boolean checkNameIsSimilar(Practice practice);
+    boolean checkNameIsSimilar(Practice practice, Integer num);
 
     /**
      * 等值查询

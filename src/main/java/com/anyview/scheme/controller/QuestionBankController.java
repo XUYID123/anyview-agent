@@ -5,8 +5,12 @@ import com.anyview.constants.SchemeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.QuestionBank;
+import com.anyview.scheme.service.AnalyseResultService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
+import com.anyview.scheme.service.analyse.AnalyseResult;
+import com.anyview.scheme.service.analyse.AnalyseTask;
+import com.anyview.scheme.service.analyse.AnalyseTaskPool;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +32,9 @@ public class QuestionBankController {
 
 	@Autowired
 	private QuestionBankService questionBankService;
+
+	@Autowired
+	private AnalyseResultService analyseResultService;
 
 	/**
 	 * 获取题库
@@ -81,9 +88,14 @@ public class QuestionBankController {
 		if (schoolIds != null) {
 			schoolIdList = Arrays.asList(schoolIds);
 		}
-        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-		String message = questionBankService.insertQuestionBank(zip, questionBank, userInfo, schoolIdList);
-		return ResultDto.buildSuccessData(message);
+		UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+		if(zip == null) {
+			return ResultDto.buildSuccessMessage(questionBankService.insertQuestionBank(null, questionBank, userInfo, schoolIdList));
+		}
+		AnalyseTaskPool.submit(zip, userInfo,
+				schoolIdList, questionBank, AnalyseTask.AnalyseType.INSERT_BANK);
+
+		return ResultDto.buildSuccessData("新增解析题库任务提交完毕");
 	}
 
     /**
@@ -100,8 +112,14 @@ public class QuestionBankController {
 		if (schoolIds != null) {
 			schoolIdList = Arrays.asList(schoolIds);
 		}
-		String message = questionBankService.updateQuestionBank(zip, questionBank, SchemeApplicationHelper.getCurrentUserInfo(), schoolIdList);
-		return ResultDto.buildSuccessData(message);
+		UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+		if(zip == null) {
+			return ResultDto.buildSuccessMessage(questionBankService.updateQuestionBank(null, questionBank, userInfo, schoolIdList));
+		}
+		AnalyseTaskPool.submit(zip, SchemeApplicationHelper.getCurrentUserInfo(),
+				schoolIdList, questionBank, AnalyseTask.AnalyseType.UPDATE_BANK);
+
+		return ResultDto.buildSuccessData("更新题库任务提交完毕");
 	}
 
 	@GetMapping("/get/{id}")
@@ -113,6 +131,11 @@ public class QuestionBankController {
 	@GetMapping("/check")
 	public ResultDto ifQuestionBankContain(@RequestParam("name") String name,Long id) {
 		return ResultDto.buildSuccessData(questionBankService.ifQuestionBankNameContain(name,id));
+	}
+
+	@GetMapping("/results")
+	public ResultDto<List<AnalyseResult>> getAnalyseResults() {
+		return ResultDto.buildSuccessData(analyseResultService.selectResults(SchemeApplicationHelper.getCurrentUserInfo().getId()));
 	}
 
 }

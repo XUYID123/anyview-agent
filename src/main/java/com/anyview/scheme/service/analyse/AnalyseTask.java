@@ -48,14 +48,15 @@ public class AnalyseTask implements Runnable {
         this.userInfo = userInfo;
         this.schoolIdList = schoolIdList;
         this.analyseType = analyseType;
+        this.questionBank = questionBank;
         try {
-            transformMultipartFileToFile(multipartFile, questionBank.getName());
+            transformMultipartFileToFile(multipartFile);
         } catch (IOException e) {
             throw new RuntimeException("暂存文件失败,创建任务失败");
         }
     }
 
-    private void transformMultipartFileToFile(MultipartFile multipartFile, String questionBankName) throws IOException {
+    private void transformMultipartFileToFile(MultipartFile multipartFile) throws IOException {
         originName = questionBank.getName() + "[" + multipartFile.getOriginalFilename() + "]";
         String originalFile = multipartFile.getOriginalFilename();
         //获取无.zip的文件名称

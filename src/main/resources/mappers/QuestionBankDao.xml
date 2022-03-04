@@ -148,7 +148,7 @@
 		,GROUP_CONCAT(DISTINCT u.UnName) AS specific_schools
 		,GROUP_CONCAT(DISTINCT u.UnID) AS schoolIds
 		FROM problemlibtable 	AS lib
-		INNER JOIN system_course 	AS course 	ON lib.system_course_id = course.id
+        LEFT JOIN system_course 	AS course 	ON lib.system_course_id = course.id
 		LEFT JOIN problemtable 	AS p 		ON p.LID = lib.LID
 		LEFT JOIN practice_question AS pq ON (pq.question_lib_id = lib.LID AND pq.Enabled = 1)
 		LEFT JOIN problemlib_university pu on lib.LID = pu.lid

@@ -72,9 +72,11 @@ public class NotifyTask {
         // 拉取最新消息（已过时的）
         Object object = pull(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK);
 
+        // 释放锁
+        redisUtil.del(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY);
+
         if(object == null){
             log.info("任务'notifyOnlineTokenCheck'执行完成，未处理任何事件");
-            redisUtil.del(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY);
             return ;
         }
         String key = (String)object;
@@ -88,8 +90,6 @@ public class NotifyTask {
             }
         }
         log.info("任务'notifyOnlineTokenCheck'执行完成");
-        redisUtil.del(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY);
-
     }
 
     /**
@@ -110,9 +110,12 @@ public class NotifyTask {
         log.info("任务'notifyPracticeStatusFinish'开始执行");
         // 拉取最新消息
         Object object = pull(RedisConstants.Z_SET_KEY_FOR_PRACTICE);
+
+        // 释放锁
+        redisUtil.del(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY);
+
         if(object == null){
             log.info("任务'notifyPracticeStatusFinish'执行完成，未处理任何事件");
-            redisUtil.del(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY);
             return ;
         }
         Long practiceId = Long.valueOf(String.valueOf(object));
@@ -125,7 +128,6 @@ public class NotifyTask {
         }
 
         log.info("任务'notifyPracticeStatusFinish'执行完成");
-        redisUtil.del(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY);
     }
 
     /**

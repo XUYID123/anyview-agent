@@ -16,7 +16,7 @@ import javax.annotation.Resource;
 
 /**
  * redis监听过期key
- * TODO: 暂时使用，未来会更换为mq延时队列
+ * DONE: 暂时使用，未来会更换为mq延时队列
  * @author Makonike
  * @date 2021-11-30 16:16
  **/

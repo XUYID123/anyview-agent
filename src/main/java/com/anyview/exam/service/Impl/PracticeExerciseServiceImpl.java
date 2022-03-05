@@ -120,6 +120,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId) {
+        log.info("学生:'{}'提交练习答案:'{}'", studentId, practiceId);
         Date currentTime = new Date();
         Map<String, Object> map = new HashMap<>(1);
         // TODO: 这里应该限制学生提交能搜索的练习范围
@@ -241,11 +242,12 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                             // 全对给满分, 少选漏选错选通通0分
                             if(i == solutions.size()){
                                 exercise.setScore(exercise.getPracticeContent().getPoint());
-                                exercise.setCorrectTime(new Date());
-                                exercise.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.correct.getValue());
                                 exerciseScore.setScore(exerciseScore.getScore() + exercise.getScore());
-                                practiceExerciseDao.updateEvaluateResult(exercise);
                             }
+                            // 一律设置为批改过
+                            exercise.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.correct.getValue());
+                            exercise.setCorrectTime(new Date());
+                            practiceExerciseDao.updateEvaluateResult(exercise);
                         }
                     });
                 }

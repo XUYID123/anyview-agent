@@ -40,9 +40,6 @@ public class NotifyTask {
     private PracticeService practiceService;
 
     @Resource
-    private PracticeExerciseService practiceExerciseService;
-
-    @Resource
     private TeacherService teacherService;
 
     @Resource
@@ -127,7 +124,7 @@ public class NotifyTask {
         // 修改做题状态为已完成
         practiceService.changeStatusToFinish(practiceId);
         // 自动批改
-        if (!practiceExerciseService.autoEvaluatePractice(practiceId)) {
+        if (!practiceService.autoEvaluatePractice(practiceId)) {
             log.warn("自动批改练习失败:'{}'", practiceId);
         }
 

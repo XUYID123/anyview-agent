@@ -42,13 +42,6 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
     List<PracticeQuestionExercise> getList(Long practiceId, Long studentId);
 
     /**
-     * 自动批改练习
-     * @param practiceId 练习id
-     * @return 是否成功
-     */
-    boolean autoEvaluatePractice(Long practiceId);
-
-    /**
      * 获取自己的分数表
      * @param practiceId 练习id
      * @return 分数表

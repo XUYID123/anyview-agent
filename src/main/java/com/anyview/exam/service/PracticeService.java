@@ -112,4 +112,11 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * @return 练习实体
      */
     Practice getPracticeWithoutCheck(Long practiceId);
+
+    /**
+     * 自动批改练习（选择题）
+     * @param practiceId 练习id
+     * @return 是否成功
+     */
+    boolean autoEvaluatePractice(Long practiceId);
 }

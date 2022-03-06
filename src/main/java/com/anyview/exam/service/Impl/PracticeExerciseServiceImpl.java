@@ -1,18 +1,14 @@
 package com.anyview.exam.service.Impl;
 
 import com.anyview.constants.PracticeEnum;
-import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.service.PracticeQuestionService;
-import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,10 +32,10 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     private PracticeExerciseDao practiceExerciseDao;
 
     @Resource
-    private PracticeService practiceService;
+    private ClassService classService;
 
     @Resource
-    private ClassService classService;
+    private PracticeDao practiceDao;
 
     @Resource
     private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
@@ -125,7 +121,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         Map<String, Object> map = new HashMap<>(1);
         // TODO: 这里应该限制学生提交能搜索的练习范围
         map.put("id", practiceId);
-        List<Practice> practices = practiceService.findByParams(map);
+        List<Practice> practices = findPracticeListByParams(map);
         if(practices.size() == 0){
             return ResultDto.buildSimpleErrorMessage("找不到该练习！");
         }
@@ -142,7 +138,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, studentId);
         // 删除上一次的学生答案, 如果是第一次提交就自增提交人数
         if(practiceExerciseDao.deleteAllExercise(practiceId, studentId) <= 0){
-            practiceService.incrSubmitNumber(practiceId);
+            practiceDao.increSubmitNumber(practiceId);
             // 自增提交次数以及修改最后提交时间
             exerciseScore.setSubmitTime(new Date());
             exerciseScore.setUpdatedDate(new Date());
@@ -164,99 +160,15 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         return practiceExerciseDao.selectList(practiceId, studentId);
     }
 
-    /**
-     * 自动批改练习（选择题）
-     * @param practiceId 练习id
-     */
-    @Override
-    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
-    public boolean autoEvaluatePractice(Long practiceId) {
-        // TODO: 使用线程池优化？？
-        ObjectMapper objectMapper = new ObjectMapper();
-        // 存储正确答案
-        Map<Long, List<Boolean>> solutionsMap = new HashMap<>(5);
-        // 获取练习
-        Practice practice = practiceService.getPracticeWithoutCheck(practiceId);
-        if(practice == null || !PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
-            return false;
+    private List<Practice> findPracticeListByParams(Map<String, Object> params){
+        List<Practice> practices = practiceDao.findByParams(params);
+        if(practices.size() == 0){
+            return practices;
         }
-        // 获取练习的问题
-        List<PracticeQuestionListDto> questionList = practiceQuestionService.getById(practiceId);
-        // 获取正确答案
-        questionList.forEach(e -> {
-            PracticeQuestion practiceQuestion = e.getPracticeQuestion();
-            // 过滤掉选择题以外的题目
-            if(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue() != practiceQuestion.getType()){
-                Map<String, Object> params = Collections.singletonMap("practiceQuestionId", practiceQuestion.getId());
-                List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
-                if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
-                    PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
-                    if (practiceQuestionSolution.getOptionSolutionJson() != null) {
-                        try {
-                            solutionsMap.put(practiceQuestion.getId(),objectMapper.readValue(practiceQuestionSolution.getOptionSolutionJson(), List.class));
-                        } catch (JsonProcessingException ex) {
-                            log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionSolutionJson:{}"
-                                    , practiceQuestion.getId()
-                                    , practiceQuestionSolution.getOptionSolutionJson());
-                        }
-                    }
-                }
-            }
+        practices.forEach(e -> {
+            e.setClassEntities(classService.getByPracticeId(e.getId()));
         });
-        // 是选择题的练习题id
-        Set<Long> keySet = solutionsMap.keySet();
-        // 获取参与练习的班级id集合
-        List<ClassSelectDto> classes = classService.getByPracticeId(practice.getId());
-        for (ClassSelectDto aClass : classes) {
-            // 获取所有学生id
-            List<Long> studentIds = studentDao.selectAllStudentIdByClassId(aClass.getClassId());
-            studentIds.forEach(id -> {
-                List<PracticeQuestionExercise> exercises = getList(practiceId, id);
-                PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, id);
-                // TODO: 防止缺考者
-                if(exercises != null && exercises.size() > 0){
-                    exercises.forEach(exercise -> {
-                        // 遍历检查答案的循环变量
-                        int i = 0;
-                        // 如果是选择题, 遍历查看是否正确并给分
-                        if(exercise != null && keySet.contains(exercise.getPracticeContent().getPracticeQuestionId())){
-                            // 学生答案的json形式
-                            String exerciseContent = exercise.getExerciseContent();
-                            List<Boolean> studentSolutions = null;
-                            try {
-                                // 将json string转为object
-                                studentSolutions = objectMapper.readValue(exerciseContent, List.class);
-                            } catch (JsonProcessingException ex) {
-                                log.warn(">> json格式转换obj失败！ > exerciseId:{} > optionSolutionJson:{}"
-                                        , exercise.getId()
-                                        , exerciseContent);
-                            }
-                            List<Boolean> solutions = solutionsMap.get(exercise.getPracticeContent().getPracticeQuestionId());
-                            if(studentSolutions != null){
-                                for (i = 0; i < solutions.size(); i++) {
-                                    if(!solutions.get(i).equals(studentSolutions.get(i))){
-                                        break;
-                                    }
-                                }
-                            }
-                            // 全对给满分, 少选漏选错选通通0分
-                            if(i == solutions.size()){
-                                exercise.setScore(exercise.getPracticeContent().getPoint());
-                                exerciseScore.setScore(exerciseScore.getScore() + exercise.getScore());
-                            }
-                            // 一律设置为批改过
-                            exercise.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.correct.getValue());
-                            exercise.setCorrectTime(new Date());
-                            practiceExerciseDao.updateEvaluateResult(exercise);
-                        }
-                    });
-                }
-                // 修改总分数表
-                exerciseScore.setUpdatedDate(new Date());
-                practiceExerciseScoreDao.updateScore(exerciseScore);
-            });
-        }
-        return true;
+        return practices;
     }
 
     /**

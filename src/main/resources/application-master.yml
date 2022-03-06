@@ -27,3 +27,16 @@ spring:
     nacos:
       discovery:
         server-addr: anyview.gdut.edu.cn:9527
+
+xxl:
+  job:
+    admin:
+      addresses: http://anyview.gdut.edu.cn:10003/xxl-job-admin
+    accessToken: anyview*.*
+    executor:
+      appname: examTask-executor
+      address: anyview.gdut.edu.cn:8892
+      ip: anyview.gdut.edu.cn
+      port: 8892
+      logpath: /var/anyview/xxl-job/jobhandler/logs
+      logretentiondays: 15

@@ -3,10 +3,7 @@ package com.anyview.exam.service.Impl;
 import com.anyview.constants.PracticeEnum;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
-import com.anyview.dto.AnyviewPageable;
-import com.anyview.dto.ClassSelectDto;
-import com.anyview.dto.PracticeQuestionListDto;
-import com.anyview.dto.ResultDto;
+import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeExerciseService;
@@ -56,6 +53,9 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Resource
     private PracticeQuestionService practiceQuestionService;
 
+    @Resource
+    private PracticeContentDao practiceContentDao;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -83,6 +83,35 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     }
 
     /**
+     * 封装分页查询结果列表
+     * @param pageable 分页数据
+     * @return 分页查询结果
+     */
+    @Override
+    public PageInfo<?> findStudentPracticeList(AnyviewPageable pageable){
+        PageInfo<Practice> pageInfo = findByPage(pageable);
+        List<StudentPracticeListDto> practiceListDtoList = new ArrayList<>(pageInfo.getList().size());
+        Long id = ExamApplicationHelper.getCurrentUserInfo().getId();
+        for (Practice practice : pageInfo.getList()) {
+            StudentPracticeListDto practiceListDto = new StudentPracticeListDto();
+            // set practice
+            practiceListDto.setPractice(practice);
+            // 学生题目总分
+            practiceListDto.setPointSum(0);
+            List<PracticeContent> practiceContents = practiceContentDao.selectByPracticeId(practice.getId());
+            // 获取练习总分
+            practiceContents.forEach(e -> practiceListDto.setPointSum(e.getPoint() + practiceListDto.getPointSum()));
+            // 获取学生总分
+            PracticeExerciseScore score = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), id);
+            Integer stuScore = score != null ? score.getScore() : 0;
+            practiceListDto.setStudentPoint(stuScore);
+            practiceListDto.setIsSubmit(score != null ? score.getIsSubmit() : 0);
+            practiceListDtoList.add(practiceListDto);
+        }
+        return new AnyviewPageInfo<>(practiceListDtoList);
+    }
+
+    /**
      * 提交练习 提交的时候直接覆盖上一次的提交
      * @param practiceId 练习id
      * @param practiceQuestionExercises 学生答案
@@ -91,6 +120,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId) {
+        log.info("学生:'{}'提交练习答案:'{}'", studentId, practiceId);
         Date currentTime = new Date();
         Map<String, Object> map = new HashMap<>(1);
         // TODO: 这里应该限制学生提交能搜索的练习范围
@@ -212,11 +242,12 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                             // 全对给满分, 少选漏选错选通通0分
                             if(i == solutions.size()){
                                 exercise.setScore(exercise.getPracticeContent().getPoint());
-                                exercise.setCorrectTime(new Date());
-                                exercise.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.correct.getValue());
                                 exerciseScore.setScore(exerciseScore.getScore() + exercise.getScore());
-                                practiceExerciseDao.updateEvaluateResult(exercise);
                             }
+                            // 一律设置为批改过
+                            exercise.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.correct.getValue());
+                            exercise.setCorrectTime(new Date());
+                            practiceExerciseDao.updateEvaluateResult(exercise);
                         }
                     });
                 }

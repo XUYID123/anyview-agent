@@ -130,6 +130,7 @@ public class MqMessageServiceImpl implements MqMessageService {
             }
         } catch (Exception e){
             log.error("消息处理'{}':'{}'失败！", deliveryTag, new String(message.getBody()));
+            e.printStackTrace();
         }
     }
 
@@ -159,6 +160,7 @@ public class MqMessageServiceImpl implements MqMessageService {
             }
         } catch (Exception e){
             log.error("消息处理'{}':'{}'失败！", deliveryTag, new String(message.getBody()));
+            e.printStackTrace();
         }
 
     }

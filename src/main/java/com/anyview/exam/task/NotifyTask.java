@@ -62,7 +62,9 @@ public class NotifyTask {
             // 锁已经存在， 返回
             try {
                 Thread thread = Thread.currentThread();
-                thread.wait(100);
+                synchronized (this){
+                    thread.wait(100);
+                }
             } catch (InterruptedException e) {
                 log.warn("线程被中断！");
             }
@@ -72,9 +74,11 @@ public class NotifyTask {
         // 拉取最新消息（已过时的）
         Object object = pull(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK);
 
+        // 释放锁
+        redisUtil.del(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY);
+
         if(object == null){
             log.info("任务'notifyOnlineTokenCheck'执行完成，未处理任何事件");
-            redisUtil.del(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY);
             return ;
         }
         String key = (String)object;
@@ -88,8 +92,6 @@ public class NotifyTask {
             }
         }
         log.info("任务'notifyOnlineTokenCheck'执行完成");
-        redisUtil.del(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY);
-
     }
 
     /**
@@ -102,7 +104,9 @@ public class NotifyTask {
             // 锁已经存在
             Thread thread = Thread.currentThread();
             try {
-                thread.wait(100);
+                synchronized (this){
+                    thread.wait(100);
+                }
             } catch (InterruptedException e) {
                 log.warn("线程被中断");
             }
@@ -110,12 +114,15 @@ public class NotifyTask {
         log.info("任务'notifyPracticeStatusFinish'开始执行");
         // 拉取最新消息
         Object object = pull(RedisConstants.Z_SET_KEY_FOR_PRACTICE);
+
+        // 释放锁
+        redisUtil.del(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY);
+
         if(object == null){
             log.info("任务'notifyPracticeStatusFinish'执行完成，未处理任何事件");
-            redisUtil.del(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY);
             return ;
         }
-        Long practiceId = (Long)object;
+        Long practiceId = Long.valueOf(String.valueOf(object));
         log.info("msg:'{}'", practiceId);
         // 修改做题状态为已完成
         practiceService.changeStatusToFinish(practiceId);
@@ -125,7 +132,6 @@ public class NotifyTask {
         }
 
         log.info("任务'notifyPracticeStatusFinish'执行完成");
-        redisUtil.del(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY);
     }
 
     /**

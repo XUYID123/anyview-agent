@@ -38,7 +38,7 @@ public class PracticeExerciseController {
      * @return 学生自己的练习
      */
     @GetMapping("/list")
-    public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable,
+    public ResultDto<AnyviewPageInfo<?>> list(AnyviewPageable pageable,
                                                      @RequestParam(value = "term", required = false) String term,
                                                      @RequestParam(value = "showCourse", required = false) Long courseId,
                                                      @RequestParam(value = "showClass", required = false) Long classId,
@@ -60,7 +60,7 @@ public class PracticeExerciseController {
             map.put("term", term);
         }
         pageable.setParams(map);
-        return ResultDto.buildSuccessData(new AnyviewPageInfo<>(practiceExerciseService.findByPage(pageable).getList()));
+        return ResultDto.buildSuccessData(new AnyviewPageInfo<>(practiceExerciseService.findStudentPracticeList(pageable).getList()));
     }
 
     /**

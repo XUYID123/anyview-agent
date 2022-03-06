@@ -1,11 +1,13 @@
 package com.anyview.exam.service;
 
+import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Practice;
 import com.anyview.entity.PracticeExerciseScore;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.service.BaseService;
+import com.github.pagehelper.PageInfo;
 
 import java.util.List;
 
@@ -23,6 +25,13 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
      * @return resultDto
      */
     ResultDto<?> submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId);
+
+    /**
+     * 封装分页查询结果列表
+     * @param pageable 分页数据
+     * @return 查询结果列表
+     */
+    PageInfo<?> findStudentPracticeList(AnyviewPageable pageable);
 
     /**
      * 获取学生练习的答案

@@ -45,9 +45,10 @@ public interface PracticeService extends BaseService<Long, Practice> {
     /**
      * 检查练习名是否重复
      * @param practice 练习实体
+     * @param num      存在数量
      * @return true-是 false-否
      */
-    boolean checkNameIsSimilar(Practice practice);
+    boolean checkNameIsSimilar(Practice practice, Integer num);
 
     /**
      * 等值查询
@@ -59,9 +60,10 @@ public interface PracticeService extends BaseService<Long, Practice> {
     /**
      * 删除练习
      * @param id 练习id
+     * @param isDeleteStarting 是否忽视状态删除
      * @return resultDto
      */
-    ResultDto<?> deletePractice(Long id);
+    ResultDto<?> deletePractice(Long id, Boolean isDeleteStarting);
 
     /**
      * 发布练习

@@ -67,9 +67,9 @@ public class DebugServiceImpl implements DebugService {
 
     @Override
     public ResultDto<?> executeInitDebugger(Integer languageId) {
-        String gdbId = createCodeHandlerIdOfCurrentUser();
-        cleanCodeHandler(gdbId);
-        createAndPutCodeHandler(languageId, gdbId);
+        String codeHandlerId = createCodeHandlerIdOfCurrentUser();
+        cleanCodeHandler(codeHandlerId);
+        createAndPutCodeHandler(languageId, codeHandlerId);
         return ResultDto.buildSuccessResult();
     }
 
@@ -120,8 +120,9 @@ public class DebugServiceImpl implements DebugService {
         Date randomUpdateTime = exercise.getRandomUpdateTime();
         Question question = questionService.getById(exercise.getPid());
         Date questionUpdateTime = question.getUpdatedDate();
+        runFormat.setContent(question.getContent());
         Map<?, ?> errorOrder = new HashMap<>();
-
+        CodeHandler codeHandler=getHandlerById(createCodeHandlerIdOfCurrentUser());
         // 未运行过 重置做题的响应数据
         if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
             resetRunExercise(exercise);
@@ -129,26 +130,38 @@ public class DebugServiceImpl implements DebugService {
         } else if (exercise.getErrorOrder() != null) {
             // 获取错误测试集合
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+            //把当前题目的随机值种子和随机值给到codeHandler
+            codeHandler.setRandom(exercise.getRandom(),JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
         }
-        Data data = getHandlerById(createCodeHandlerIdOfCurrentUser()).runGroup(runFormat);
+        Data data = codeHandler.runGroup(runFormat);
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
-        if (passed) {
-            // redis channel publish msg of question pass
-            if(exercise.getExerciseStatus() != 2){
-                // if passed not publish msg
-                ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
-                        exercise.getCid(), exercise.getEid());
-                ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
-                        EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
-                redisTemplate.convertAndSend(ExamplanEnum.QUESTION_PASS_CHANNEL, examRedisMsg);
+        if(!data.isNeedInput()) {
+            if (passed) {
+                // redis channel publish msg of question pass
+                if (exercise.getExerciseStatus() != 2) {
+                    // if passed not publish msg
+                    ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
+                            exercise.getCid(), exercise.getEid());
+                    ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
+                            EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
+                    redisTemplate.convertAndSend(ExamplanEnum.QUESTION_PASS_CHANNEL, examRedisMsg);
+                }
+                exercise.setExerciseStatus(2);
             }
-            exercise.setExerciseStatus(2);
+            if (!passed && exercise.getExerciseStatus() != 2) {
+                exercise.setExerciseStatus(1);
+            }
+            XMLUtil xmlUtil = new XMLUtil();
+            String xml = null;
+            try {
+                xml = xmlUtil.stringToXML_String(runFormat.getStuCode());
+            } catch (TransformerConfigurationException e) {
+                e.printStackTrace();
+            }
+            exercise.setContent(xml);
+            saveRunResult(data, runFormat.getIsTeacher(), exercise, errorOrder, isEndedExam(exercise));
         }
-        if(!passed&&exercise.getExerciseStatus()!=2) {
-            exercise.setExerciseStatus(1);
-        }
-        saveRunResult(data, runFormat.getIsTeacher(), exercise, errorOrder, isEndedExam(exercise));
         dtoMap.put(PASS, passed);
         return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
     }
@@ -160,9 +173,24 @@ public class DebugServiceImpl implements DebugService {
         // 获取作业答案中的观测点
         List<String> watchPointList = exerciseService.getExerciseWatchPoints(exercise);
         // 根据问题更新时间决定是否重置做题数据
-        exerciseService.resetExerciseWorkDataAccordingToQuestionUpdateTime(exercise);
-        Data data = getHandlerById(createCodeHandlerIdOfCurrentUser()).startDebug(debugFormat, visualData, watchPointList);
-        if (!debugFormat.getIsTeacher()) {
+        Date randomUpdateTime = exercise.getRandomUpdateTime();
+        Question question = questionService.getById(exercise.getPid());
+        debugFormat.setContent(question.getContent());
+        Date questionUpdateTime = question.getUpdatedDate();
+        Map<?, ?> errorOrder = new HashMap<>();
+        CodeHandler codeHandler=getHandlerById(createCodeHandlerIdOfCurrentUser());
+        if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
+            resetRunExercise(exercise);
+            exerciseService.saveRandom(exercise);
+        }else if (exercise.getErrorOrder() != null) {
+            // 获取错误测试集合
+            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+            //把当前题目的随机值种子和随机值给到codeHandler
+            codeHandler.setRandom(exercise.getRandom(),JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
+        }
+
+        Data data = codeHandler.startDebug(debugFormat, visualData, watchPointList);
+        if (!debugFormat.getIsTeacher()&&data.getException().isEmpty()) {
             if (data.isEnd()) {
                 setRandom(data, exercise);
                 saveRecord(data, exercise);
@@ -178,10 +206,12 @@ public class DebugServiceImpl implements DebugService {
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
         Data data = getHandlerById(createCodeHandlerIdOfCurrentUser()).nextStep(cmd);
-        if (data.isEnd() && !isTeacher) {
-            Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
-            setRandom(data, exercise);
-            saveRecord(data, exercise);
+        if(!data.isNeedInput()) {
+            if (data.isEnd() && !isTeacher) {
+                Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
+                setRandom(data, exercise);
+                saveRecord(data, exercise);
+            }
         }
         Map<String, Object> dtoMap = new HashMap<>();
         return ResultDto.buildSuccessData(wrapData(true, dtoMap, data));
@@ -252,7 +282,7 @@ public class DebugServiceImpl implements DebugService {
             saveRecord(data, exercise);
         }
         Map<String, Object> dtoMap;
-        if (data.getStatus().contains(RUN)) {
+        if (data.getStatus().contains(RUN)||data.getStatus().contains("run")||data.getStatus().contains("RepeatStart")) {
             boolean endedExam = isEndedExam(exercise);
             saveRunResult(data, isTeacher, exercise, JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class), endedExam);
             dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
@@ -439,12 +469,12 @@ public class DebugServiceImpl implements DebugService {
         dtoMap.put("errorOrder", data.getErrorOrder());
         dtoMap.put("needInput", data.isNeedInput());
         dtoMap.put("order", data.getOrder());
-        if (debug) {
-            dtoMap.put("backtrace", data.getBackTrace());
-            dtoMap.put("lineNum", data.getLineNum());
-            dtoMap.put("variables", data.getVariables());
-            dtoMap.put("watchPoint", data.getWatchPoint());
-        }
+
+        dtoMap.put("backtrace", data.getBackTrace());
+        dtoMap.put("lineNum", data.getLineNum());
+        dtoMap.put("variables", data.getVariables());
+        dtoMap.put("watchPoint", data.getWatchPoint());
+
         return dtoMap;
     }
 

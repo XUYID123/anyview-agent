@@ -5,11 +5,13 @@ import com.anyview.constants.DetectionEnum;
 import com.anyview.constants.EnumConstants;
 import com.anyview.dao.*;
 import com.anyview.entity.*;
+import com.anyview.exercise.controller.CodeBaseController;
 import com.anyview.exercise.dto.DetectionBatchDetailDto;
 import com.anyview.exercise.dto.DetectionBatchDto;
 import com.anyview.exercise.dto.DetectionBatchRecordDto;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.service.*;
+import com.anyview.exercise.service.constant.CodeBaseStatusConstant;
 import com.anyview.exercise.util.*;
 import com.anyview.utils.similarCalculations.*;
 import lombok.extern.slf4j.Slf4j;
@@ -88,6 +90,11 @@ public class DetectionServiceImpl implements DetectionService {
     DetectionBatchRecordDao detectionBatchRecordDao;
     @Autowired
     JavaMailSender mailSender;
+    @Autowired
+    CodeBaseDao codeBaseDao;
+    @Autowired
+    ExerciseDao exerciseDao;
+
 
     @Value("${detection.path}")
     private String SERVER_PATH;
@@ -108,7 +115,11 @@ public class DetectionServiceImpl implements DetectionService {
             double similaritySum=0.0, countSum=0.0, avgSum=0.0, clusterSum=0.0;
             String singleId = UUID.randomUUID().toString().replace("-", "").toLowerCase();
             String pName = questionService.getById(pId).getName();
-            List<Exercise> exList = exerciseService.getExListByPId(pId);
+            HashMap<String, Object> map = new HashMap<>();
+            map.put("pid",pId);
+            map.put("enable", CodeBaseStatusConstant.ENABLE);
+            List<CodeBase> codeBaseList = codeBaseDao.findByParams(map);
+            //List<Exercise> exList = exerciseService.getExListByPId(pId);
             String answer1 = DocumentHelper.parseText(fpc1).getRootElement().getText();
             Student stu1 = studentService.simpleFind(sId);
             String file1name = stu1.getUsername()+"_"+stu1.getName();
@@ -129,11 +140,12 @@ public class DetectionServiceImpl implements DetectionService {
             single.setCluster(0.0);
             detectionSingleDao.insert(single);
 
-            for (int i=0; i<exList.size(); i++) {
-                String fpc2 = exList.get(i).getFirstPastCode();
-                if (fpc2!=null && !fpc2.isEmpty() && !(exList.get(i).getSid().equals(sId))){
+            for (int i=0; i<codeBaseList.size(); i++) {
+                String fpc2 = codeBaseList.get(i).getCode();
+                Exercise exercise = exerciseDao.find(codeBaseList.get(i).getVersion());
+                if (fpc2!=null && !fpc2.isEmpty() && !(exercise.getSid().equals(sId))){
                     String answer2 = DocumentHelper.parseText(fpc2).getRootElement().getText();
-                    Student stu2 = studentService.simpleFind(exList.get(i).getSid());
+                    Student stu2 = studentService.simpleFind(exercise.getSid());
                     String file2name = stu2.getUsername()+"_"+stu2.getName();
                     //调用AnyviewC编译器进行文法编译
                     DetectionResult dr;
@@ -180,10 +192,10 @@ public class DetectionServiceImpl implements DetectionService {
             }
 
             //更新检测数据
-            single.setSimilarity(similaritySum/exList.size());
-            single.setCount(countSum/exList.size());
-            single.setAvg(avgSum/exList.size());
-            single.setCluster(clusterSum/exList.size());
+            single.setSimilarity(similaritySum/codeBaseList.size());
+            single.setCount(countSum/codeBaseList.size());
+            single.setAvg(avgSum/codeBaseList.size());
+            single.setCluster(clusterSum/codeBaseList.size());
             detectionSingleDao.updateData(single);
             //检测完毕
             detectionSingleDao.isDetecting(singleId);
@@ -911,7 +923,7 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     /**
-     * 每份作业表中所有答案两两进行检测 (batchDetectionOnline用)
+     * 每份作业表中所有答案两两进行检测 (batchDetectionOnline用),基于代码库实现
      */
     private List<DetectionResultDto> batchCheck(DetectionBatch batch, Long cId, Long courseId, Long vId, Long createId, Date date) throws DocumentException {
         int counter = 0;
@@ -935,18 +947,24 @@ public class DetectionServiceImpl implements DetectionService {
 
             for (SchemeContentTable sct : sctList) {
                 Long pId = sct.getPid();
-                List<Exercise> exList = exerciseService.getExListByCVP(cId, vId, pId);
+                List<CodeBase> exList = codeBaseDao.getAllByPid(pId.intValue());
+                // List<Exercise> exList = exerciseService.getExListByCVP(cId, vId, pId);
                 for (int i=0; i<exList.size()-1; i++) {
-                    String fpc1 = exerciseService.getExercise(pId, vId, exList.get(i).getSid()).getFirstPastCode();
+                    String fpc1=exList.get(i).getCode();
+                   // String fpc1 = exerciseService.getExercise(pId, vId, exList.get(i).getSid()).getFirstPastCode();
                     if (fpc1!=null && !fpc1.isEmpty()){
                         String answer1 = DocumentHelper.parseText(fpc1).getRootElement().getText();
-                        Student stu1 = studentService.simpleFind(exList.get(i).getSid());
+                        Exercise exercise = exerciseDao.getExerciseContent(exList.get(i).getVersion());
+                        Student stu1 = studentService.simpleFind(exercise.getSid());
                         String file1name = stu1.getUsername()+"_"+stu1.getName();
                         for (int j=i+1; j<(exList.size()-1-i); j++){
-                            String fpc2 = exerciseService.getExercise(pId, vId, exList.get(j).getSid()).getFirstPastCode();
+
+                            String fpc2=exList.get(j).getCode();
+                           // String fpc2 = exerciseService.getExercise(pId, vId, exList.get(j).getSid()).getFirstPastCode();
                             if (fpc2!=null && !fpc2.isEmpty()){
                                 String answer2 = DocumentHelper.parseText(fpc2).getRootElement().getText();
-                                Student stu2 = studentService.simpleFind(exList.get(j).getSid());
+                                Exercise exercise2 = exerciseDao.getExerciseContent(exList.get(j).getVersion());
+                                Student stu2 = studentService.simpleFind(exercise2.getSid());
                                 String file2name = stu2.getUsername()+"_"+stu2.getName();
                                 //调用AnyviewC编译器进行文法编译
                                 AnyviewC anyc = new AnyviewC();

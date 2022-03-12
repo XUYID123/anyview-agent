@@ -38,5 +38,11 @@ public interface FileService {
      */
     String deleteFile(String time, String fileName);
 
+    /**
+     * 根据url获取文件名称
+     * @param url url
+     * @return 文件名称
+     */
+    String getNameByUrl(String url);
 
 }

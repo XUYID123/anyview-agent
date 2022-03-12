@@ -41,15 +41,11 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     @Autowired
     private QuestionDao questionDao;
     @Autowired
-    private SchoolDao schoolDao;
-    @Autowired
     private QuestionBankAndSchoolDao questionBankAndSchoolDao;
     @Autowired
     private SchemeContentTableDao schemeContentTableDao;
     @Autowired
     private ExerciseDao exerciseDao;
-    @Autowired
-    private PracticeDao practiceDao;
     @Autowired
     private PracticeQuestionService practiceQuestionService;
     @Autowired
@@ -60,10 +56,6 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     private PublicUtil publicUtil;
     @Autowired
     private CourseAndSystemCourseDao courseAndSystemCourseDao;
-    @Autowired
-    private TeacherDao teacherDao;
-    @Autowired
-    private ManagerDao managerDao;
 
     @Override
     @PostConstruct

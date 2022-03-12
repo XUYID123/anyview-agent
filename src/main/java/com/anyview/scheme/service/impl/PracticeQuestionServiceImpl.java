@@ -9,7 +9,6 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.PracticeQuestionDto;
-import com.anyview.scheme.model.SimplePracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -17,7 +16,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageHelper;
 import org.dozer.DozerBeanMapper;
-import org.dozer.Mapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,17 +40,15 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     @Autowired
     private PracticeQuestionAndKnowledgePointDao practiceQuestionAndKnowledgePointDao;
     @Autowired
-    private ChapterDao chapterDao;
-    @Autowired
     private KnowledgePointDao knowledgePointDao;
     @Autowired
     private PracticeQuestionAndSchoolDao practiceQuestionAndSchoolDao;
     @Autowired
-    private QuestionBankDao questionBankDao;
-    @Autowired
     private PracticeContentDao practiceContentDao;
     @Autowired
     private PracticeExerciseDao practiceExerciseDao;
+    @Autowired
+    private FileServiceImpl fileService;
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -299,11 +295,22 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         boolean flag = practiceQuestionDto.getType().equals(SchemeEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())
                 || practiceQuestionDto.getType().equals(SchemeEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue());
         if (flag ) {
+            //设置选择题
             if (Objects.isNull(practiceQuestionDto.getOptions()) || practiceQuestionDto.getOptions().size() <= 1) {
                 throw new RuntimeException("选择题选项数量不足");
             } else {
+                //添加文件名称，前端不一定要传递过来
+                for (List<ContentPart> contentParts :practiceQuestionDto.getOptions() ){
+                    contentParts.forEach(p-> {
+                        if(isFile(p.getType())){
+                            String name = fileService.getNameByUrl(p.getValue());
+                            p.setName(name);
+                        }
+                    });
+                }
                 practiceQuestionDto.setOptionsJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptions()));
             }
+            //设置选择题答案
             if (Objects.isNull(practiceQuestionDto.getOptionSolution()) || practiceQuestionDto.getOptionSolution().size() == 0){
                 throw new RuntimeException("未设置选择题答案");
             } else if (practiceQuestionDto.getOptionSolution().size() != practiceQuestionDto.getOptions().size()) {
@@ -312,6 +319,12 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
                 practiceQuestionDto.setOptionSolutionJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptionSolution()));
             }
         }
+    }
+
+    /**判断一个类型是否是文件类型 */
+    private boolean isFile(Integer type) {
+        return type.equals(SchemeEnum.contentKind.PICTURE.getValue())
+                || type.equals(SchemeEnum.contentKind.VOICE.getValue())||type.equals(SchemeEnum.contentKind.VIDEO.getValue());
     }
 
     /** 把practiceQuestion中的json转化为object*/

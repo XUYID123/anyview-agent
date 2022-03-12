@@ -127,6 +127,12 @@ public class FileServiceImpl implements FileService {
         }
     }
 
+    @Override
+    public String getNameByUrl(String url) {
+        String realityName = url.substring(url.lastIndexOf("/")+1);
+        return fileInformationDao.findNameByRealityName(realityName);
+    }
+
     /** 判断是否是图片 */
     private boolean isPicture(String filename) {
         String pictureType = "(.*\\.?(bmp|jpg|png|tif|gif|pcx|tga|exif" +

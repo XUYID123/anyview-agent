@@ -6,7 +6,6 @@ import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeExerciseService;
-import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageInfo;
@@ -38,16 +37,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     private PracticeDao practiceDao;
 
     @Resource
-    private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
-
-    @Resource
-    private StudentDao studentDao;
-
-    @Resource
     private PracticeExerciseScoreDao practiceExerciseScoreDao;
-
-    @Resource
-    private PracticeQuestionService practiceQuestionService;
 
     @Resource
     private PracticeContentDao practiceContentDao;
@@ -157,7 +147,13 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
     @Override
     public List<PracticeQuestionExercise> getList(Long practiceId, Long studentId) {
-        return practiceExerciseDao.selectList(practiceId, studentId);
+        List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(practiceId, studentId);
+        for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
+            if(pqe != null){
+                pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+            }
+        }
+        return practiceQuestionExercises;
     }
 
     private List<Practice> findPracticeListByParams(Map<String, Object> params){

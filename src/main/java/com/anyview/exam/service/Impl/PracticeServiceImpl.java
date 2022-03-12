@@ -542,7 +542,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> updatePracticeScore(PracticeScoreDto practiceScoreDto) {
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        PracticeQuestionExercise practiceExercise = practiceExerciseDao.findByStudentIdAndPracticeContentId(practiceScoreDto.getStudentId()
+        PracticeQuestionExercise practiceExercise = getPracticeQuestionExerciseForExerciseId(practiceScoreDto.getStudentId()
                 , practiceScoreDto.getPracticeContentId());
         // 缺交练习，这种情况和测验缺考差不多
         if(practiceExercise == null){
@@ -604,7 +604,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             students.forEach(e -> {
                 // student data (contain score and exercise)
                 PracticeExerciseScore practiceExerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), e.getId());
-                List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(practice.getId(), e.getId());
+                List<PracticeQuestionExercise> practiceQuestionExercises = getPracticeQuestionExerciseList(practice.getId(), e.getId());
                 studentDataList.add(new PracticeStudentCorrect(e.getId(), e.getUsername(), e.getName(),
                         e.getSex(), practiceExerciseScore, practiceQuestionExercises));
             });
@@ -635,6 +635,24 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         }
         result.put("questionList", practiceQuestionList);
         return ResultDto.buildSuccessResult(OperateMessage.OPERATE_SUCCESS, result);
+    }
+
+    private List<PracticeQuestionExercise> getPracticeQuestionExerciseList(Long practiceId, Long studentId){
+        List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(practiceId, studentId);
+        for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
+            if(pqe != null){
+                pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+            }
+        }
+        return practiceQuestionExercises;
+    }
+
+    private PracticeQuestionExercise getPracticeQuestionExerciseForExerciseId(Long studentId, Long practiceContentId){
+        PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeContentId(studentId, practiceContentId);
+        if(pqe != null){
+            pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+        }
+        return pqe;
     }
 
     /**
@@ -769,7 +787,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             // 获取所有学生id
             List<Long> studentIds = studentDao.selectAllStudentIdByClassId(aClass.getClassId());
             studentIds.forEach(id -> {
-                List<PracticeQuestionExercise> exercises = practiceExerciseDao.selectList(practiceId, id);
+                List<PracticeQuestionExercise> exercises = getPracticeQuestionExerciseList(practiceId, id);
                 PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, id);
                 // TODO: 防止缺考者
                 if(exercises != null && exercises.size() > 0){

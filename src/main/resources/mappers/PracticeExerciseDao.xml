@@ -29,12 +29,7 @@
         <result property="submitTime" column="submit_time" jdbcType="DATETIMEOFFSET"/>
         <result property="correctTime" column="correct_time" jdbcType="DATETIMEOFFSET"/>
         <result property="enabled" column="Enabled" jdbcType="INTEGER"/>
-        <collection property="practiceContent" ofType="com.anyview.entity.PracticeContent">
-            <id property="id" column="id" jdbcType="BIGINT"/>
-            <result property="practiceId" column="practice_id" jdbcType="BIGINT"/>
-            <result property="practiceQuestionId" column="practice_question_id" jdbcType="BIGINT"/>
-            <result property="point" column="point" jdbcType="INTEGER"/>
-        </collection>
+        <result property="practiceContentId" column="practice_content_id" jdbcType="BIGINT"/>
     </resultMap>
 
     <sql id="order_rule" >
@@ -188,9 +183,9 @@
         ORDER BY <include refid="stu_order_column"/> <include refid="order_rule"/>
     </select>
 
-    <!-- List<PracticeQuestionExercise> selectList(Integer practiceId, Integer studentId); -->
+    <!-- List<PracticeQuestionExercise> selectList(Long practiceId, Long studentId); -->
     <select id="selectList" resultMap="exerciseMap">
-        SELECT <include refid="exercise_basic_column"/>, pqe.`score`, pc.`id`, pc.`practice_question_id`, pc.point
+        SELECT <include refid="exercise_basic_column"/>, pqe.`score`, pqe.`practice_content_id`
         FROM `practice_question_exercise` pqe
         LEFT JOIN `practice_content` pc
         ON pqe.`practice_content_id` = pc.`id`
@@ -201,7 +196,7 @@
 
     <!-- practiceQuestionExercise findByStudentIdAndPracticeContentId(Long studentId, Long practiceExerciseId); -->
     <select id="findByStudentIdAndPracticeContentId" resultMap="exerciseMap">
-        SELECT <include refid="exercise_basic_column"/>, pqe.`score`, pc.`id`, pc.`practice_id`, pc.`practice_question_id`, pc.point
+        SELECT <include refid="exercise_basic_column"/>, pqe.`score`, pqe.`practice_content_id`
         FROM `practice_question_exercise` pqe
         LEFT JOIN `practice_content` pc
         ON pqe.`practice_content_id` = pc.`id`

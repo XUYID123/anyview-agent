@@ -42,8 +42,7 @@ public class RedisConstants {
     public static final long LOCK_KEY_TIME = 5L;
 
     /** 滞留时间 有效时长 30分钟 */
-//    public static final Integer TOKEN_LIVE_TIME = 30 * 60 * 1000;
-    public static final Integer TOKEN_LIVE_TIME = 2 * 1000;
+    public static final Integer TOKEN_LIVE_TIME = 30 * 60 * 1000;
 
     /** 无特殊意义 */
     public static final String LOCK_KEY_VALUE = "1";

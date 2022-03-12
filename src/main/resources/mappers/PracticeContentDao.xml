@@ -56,7 +56,7 @@
     </select>
 
     <!-- PracticeContent findByPracticeContentId(Long practiceContentId); -->
-    <select id="findByPracticeContentId" resultType="com.anyview.entity.PracticeContent">
+    <select id="findByPracticeContentId" resultMap="contentMap">
         SELECT `id`, `practice_id`, `practice_question_id`, `point`
         FROM practice_content
         WHERE `id` = #{practiceContentId}

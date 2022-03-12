@@ -55,6 +55,13 @@
         WHERE `practice_question_id` = #{practiceQuestionId}
     </select>
 
+    <!-- PracticeContent findByPracticeContentId(Long practiceContentId); -->
+    <select id="findByPracticeContentId" resultType="com.anyview.entity.PracticeContent">
+        SELECT `id`, `practice_id`, `practice_question_id`, `point`
+        FROM practice_content
+        WHERE `id` = #{practiceContentId}
+    </select>
+
     <!-- void insert(List<PracticeContent> practiceContents); -->
     <insert id="insert" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
         INSERT INTO `practice_content`

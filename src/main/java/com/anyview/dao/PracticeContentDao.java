@@ -2,7 +2,6 @@ package com.anyview.dao;
 
 import com.anyview.entity.PracticeContent;
 import org.apache.ibatis.annotations.Param;
-import org.checkerframework.framework.qual.PreconditionAnnotation;
 
 import java.util.List;
 
@@ -50,4 +49,11 @@ public interface PracticeContentDao{
      * @return 练习内容
      */
     List<PracticeContent> findByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
+
+    /**
+     * 根据主键查找
+     * @param practiceContentId 练习内容主键
+     * @return 练习内容
+     */
+    PracticeContent findByPracticeContentId(Long practiceContentId);
 }

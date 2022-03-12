@@ -35,6 +35,29 @@ public class RowSelected {
     }
 
     /**
+     * 获取两篇文章的对比相似度
+     * @param fileTextA
+     * @param fileTextB
+     * @param fa
+     * @param fb
+     * @param a
+     * @return
+     */
+    public  double rowSelectdTwo(String fileTextA,String fileTextB, FileGrammar fa,
+                                 FileGrammar fb,double a){
+        Map<Integer, int[][]> commontLine = selected(fa, fb, a);
+        Map<Integer, int[]> commontAnalysis = new TreeMap<Integer, int[]>();
+        MatchedTileSet matches = generateMatchedTileSet(commontLine, commontAnalysis);
+        double[] cluster = clusterAnalysis(commontAnalysis);
+        double similarity = (fa.getTypeCount() > fb.getTypeCount()) ?
+                ((double)Count / (double)fa.getTypeCount()) :
+                ((double)Count / (double)fb.getTypeCount());
+        return similarity;
+    }
+
+
+
+    /**
      * 生成两篇文章的对比结果
      * @param fileTextA
      * @param fileTextB

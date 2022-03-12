@@ -33,6 +33,25 @@ public class GSTGeneral {
         return gstGeneral;
     }
 
+
+    /**
+     * 只获取两篇文章的对比相似度
+     * @param fileTextA
+     * @param fileTextB
+     * @param minimumMatchLength
+     * @return
+     */
+    public  double gstCompareTwo(String fileTextA,String  fileTextB,int minimumMatchLength){
+        List<GSTMatch> tilesFound = new ArrayList<>();
+        GST gst = new GST(tilesFound, minimumMatchLength);
+        int Count = gst.compare(fileTextA, fileTextB);
+        double similarity = (fileTextA.length() > fileTextB
+                .length()) ?
+                ((double) Count / (double) fileTextA.length()) :
+                ((double) Count / (double) fileTextB.length());
+        return  similarity;
+    }
+
     /**
      * 生成两篇文章的对比结果
      * @param fileTextA

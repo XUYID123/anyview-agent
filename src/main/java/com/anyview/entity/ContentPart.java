@@ -12,4 +12,6 @@ import lombok.Data;
 public class ContentPart{
     private int type;
     private String value;
+    //文件名称
+    private String name;
 }

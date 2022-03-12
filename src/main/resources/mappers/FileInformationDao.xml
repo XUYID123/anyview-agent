@@ -34,16 +34,19 @@
         UPDATE file_information
         SET
         name = #{name},
-        reality_name = #{realityName},
         read_frequency = #{readFrequency},
         recent_read_time = #{recentReadTime}
-        WHERE name = #{name}
+        WHERE reality_name = #{realityName}
     </update>
 
     <select id="findByRealityName" resultMap="fileInformationMap">
         SELECT id, name, reality_name, read_frequency, recent_read_time
         FROM file_information
         WHERE reality_name = #{realityName}
+    </select>
+
+    <select id="findNameByRealityName" resultType="java.lang.String">
+        SELECT name FROM file_information WHERE reality_name = #{realityName}
     </select>
 
     <delete id="deleteByRealityName">

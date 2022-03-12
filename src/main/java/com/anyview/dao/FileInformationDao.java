@@ -17,6 +17,13 @@ public interface FileInformationDao extends BaseDao<Long, FileInformation>{
     FileInformation findByRealityName(String realityName);
 
     /**
+     * 根据文件存储的名称，获取文件名称
+     * @param realityName ：
+     * @return 文件名称
+     */
+    String findNameByRealityName(String realityName);
+
+    /**
      * 根据存储在服务器中的名称删除文件信息
      * @param realityName 文件存储在服务器上的名称
      */

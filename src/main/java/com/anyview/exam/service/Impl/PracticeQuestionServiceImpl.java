@@ -1,11 +1,17 @@
 package com.anyview.exam.service.Impl;
 
+import com.anyview.constants.EnumConstants;
+import com.anyview.constants.PracticeEnum;
 import com.anyview.dao.PracticeContentDao;
+import com.anyview.dao.PracticeDao;
 import com.anyview.dao.PracticeQuestionDao;
 import com.anyview.dto.PracticeQuestionListDto;
+import com.anyview.dto.UserInfo;
+import com.anyview.entity.Practice;
 import com.anyview.entity.PracticeContent;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.exam.service.PracticeQuestionService;
+import com.anyview.exam.util.ExamApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +35,9 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
     @Resource
     private PracticeQuestionDao practiceQuestionDao;
 
+    @Resource
+    private PracticeDao practiceDao;
+
     /**
      * 获取某个练习下的所有练习题
      * @param practiceId 练习id
@@ -38,6 +47,15 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
     public List<PracticeQuestionListDto> getById(Long practiceId){
 
         List<PracticeQuestionListDto> practiceQuestionList = new ArrayList<>();
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        // 是学生就要判断练习是不是没发布，如果没发布就不允许获取
+        if(EnumConstants.authorityEnum.student.getValue().equals(user.getRoleId())){
+            Practice practice = practiceDao.find(practiceId);
+            if (practice == null || PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
+                return practiceQuestionList;
+            }
+        }
+
         List<PracticeContent> practiceContents = practiceContentDao.selectByPracticeId(practiceId);
         ObjectMapper objectMapper = new ObjectMapper();
         if(practiceContents != null && practiceContents.size() > 0){

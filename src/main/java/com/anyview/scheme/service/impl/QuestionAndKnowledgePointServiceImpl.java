@@ -7,10 +7,12 @@ import com.anyview.scheme.service.QuestionAndKnowledgePointService;
 import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import java.util.List;
 
+@Transactional
 @Service
 public class QuestionAndKnowledgePointServiceImpl extends BaseServiceImpl<Long,QuestionAndKnowledgePoint> implements QuestionAndKnowledgePointService {
 
@@ -27,12 +29,5 @@ public class QuestionAndKnowledgePointServiceImpl extends BaseServiceImpl<Long,Q
 	public void deleteByPid(long pid) {
 		questionAndKnowledgePointDao.deleteByPid(pid);
 	}
-
-
-
-//	@Override
-//	public List<QuestionAndKnowledgePoint> findListByKid(Long kid) {
-//		return questionAndKnowledgePointDao.findListByKid(kid);
-//	}
 
 }

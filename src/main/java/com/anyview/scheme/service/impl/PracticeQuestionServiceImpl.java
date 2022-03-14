@@ -67,6 +67,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             //更新练习
             practiceQuestionDto.setUpdatedUserData(userInfo);
             practiceQuestionDao.update(practiceQuestionDto);
+            checkKnowledgePoint(practiceQuestionDto.getKnowledgePoints());
             //删除知识点关系并添加新关系
             practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
             //删除公开学校关系
@@ -82,11 +83,13 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             resultDto = ResultDto.buildSuccessData("添加成功");
         }
         PracticeQuestionSolution solution = getSolution(practiceQuestionDto);
-        //判断是否有解析，有则更新没有则添加
-        if (Objects.isNull(solution.getId())){
-            practiceQuestionSolutionDao.insert(solution);
-        } else {
-            practiceQuestionSolutionDao.update(solution);
+        if (solution != null) {
+            //判断是否有解析，有则更新没有则添加
+            if (Objects.isNull(solution.getId())){
+                practiceQuestionSolutionDao.insert(solution);
+            } else {
+                practiceQuestionSolutionDao.update(solution);
+            }
         }
         //添加练习题-知识点关系
         if (Objects.nonNull(practiceQuestionDto.getKnowledgePoints())&& practiceQuestionDto.getKnowledgePoints().size() > 0){
@@ -120,6 +123,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         practiceQuestionDao.updateName(practiceQuestionDto.getId().toString(),practiceQuestionDto.getId());
         //添加练习题-知识点关系
         if (practiceQuestionDto.getKnowledgePoints() != null && practiceQuestionDto.getKnowledgePoints().size() > 0){
+            checkKnowledgePoint(practiceQuestionDto.getKnowledgePoints());
             practiceQuestionAndKnowledgePointDao.insertList(practiceQuestionDto.getId(), practiceQuestionDto.getKnowledgePoints());
         }
         //添加解析器
@@ -283,8 +287,9 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             solution.setOptionSolutionJson(practiceQuestionDto.getOptionSolutionJson());
             //设置解析内容
             solution.setSolutionContent(practiceQuestionDto.getSolutionContent());
+            return solution;
         }
-        return solution;
+        return null;
     }
 
     /** 转换练习题的格式，使之可以存储到数据库 */
@@ -355,5 +360,16 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             number = practiceQuestion.getBankId().toString() + practiceQuestion.getChapter() + String.format("%04d",intNumber);
         }
         practiceQuestion.setName(number);
+    }
+
+    private void checkKnowledgePoint(List<KnowledgePoint> knowledgePoints) {
+
+        Double d = 0d;
+        for(KnowledgePoint knowledgePoint : knowledgePoints){
+            d += knowledgePoint.getWeight();
+        }
+        if (!d.equals(1d)) {
+            throw new RuntimeException("知识点权值不为1");
+        }
     }
 }

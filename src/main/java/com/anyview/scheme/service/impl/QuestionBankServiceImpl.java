@@ -87,10 +87,6 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     @Override
     public String insertQuestionBank(File zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds) {
         questionBank.setSchoolId(userInfo.getSchoolId());
-        //进行判断，如果是教师，那么questionBank中存储的是courseId需要转换到systemCourseId
-        if (userInfo.isTeacher()){
-            questionBank.setSystemCourseId(courseAndSystemCourseDao.findScIdsByCourseId(questionBank.getCourseId()));
-        }
         try {
             //判断是否允许保存题目 判断重名现象
             judgeIfRepeatQuestionBankName(questionBank.getName(),questionBank.getId());

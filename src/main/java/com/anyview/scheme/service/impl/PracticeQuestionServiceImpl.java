@@ -92,6 +92,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             }
         }
         //添加练习题-知识点关系
+        checkKnowledgePoint(practiceQuestionDto.getKnowledgePoints());
         if (Objects.nonNull(practiceQuestionDto.getKnowledgePoints())&& practiceQuestionDto.getKnowledgePoints().size() > 0){
             practiceQuestionAndKnowledgePointDao.insertList(practiceQuestionDto.getId(), practiceQuestionDto.getKnowledgePoints());
         }

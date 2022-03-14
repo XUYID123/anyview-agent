@@ -54,8 +54,16 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
 
         //放行无需鉴权的路径（注意仅仅限于结尾的equal，可做后续拓展）
         List<String> endWith = releasePathConfig.getEndWith();
+        //放行以XXX开头的路径
+        List<String> startWith = releasePathConfig.getStartWith();
         for (String endPath : endWith) {
             if (path.endsWith(endPath)) {
+                //放行
+                return chain.filter(exchange);
+            }
+        }
+        for (String startPath : startWith) {
+            if (path.startsWith(startPath)) {
                 //放行
                 return chain.filter(exchange);
             }
@@ -88,15 +96,15 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
                 throw new InvalidException(ResultCodeEnum.IDENTITY_INVALID.getMessage());
             }
             // 刷新一下可滞留时间(重新存储延迟事件、并向延迟队列发送定时提醒消息)
-            if(user.isStudent()){
-                if(!redisUtil.zSetRemove(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId()+";"+user.getRoleId())){
-                    redisUtil.zSet(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId()+";"+user.getRoleId(), System.currentTimeMillis() + StringConstant.TOKEN_LIVE_TIME);
-                    mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(StringConstant.TOKEN_LIVE_TIME, user.getRoleId()+"_"+user.getId());
+            if (user.isStudent()) {
+                if (!redisUtil.zSetRemove(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId())) {
+                    redisUtil.zSet(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId(), System.currentTimeMillis() + StringConstant.TOKEN_LIVE_TIME);
+                    mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(StringConstant.TOKEN_LIVE_TIME, user.getRoleId() + "_" + user.getId());
                 }
             }
             //进行具体到接口的鉴权
             if (accessControlService.hadApiAccess(user.getRoleId(), getAccessPath(elements))
-                    ||accessControlService.hadAccess(user.getRoleId(),getAccessPath(elements))) {
+                    || accessControlService.hadAccess(user.getRoleId(), getAccessPath(elements))) {
                 //放行
                 return chain.filter(exchange);
             } else {

@@ -98,3 +98,5 @@ release-path:
     - /exercise/reload
     - /student/updateOnlineTime
     - /exercise/operate
+  startWith:
+    - /scheme-service/practiceFile/read

@@ -179,6 +179,7 @@
         <if test="showStatus != null">
             AND p.`status` = #{showStatus}
         </if>
+        AND p.`status` != 1
         GROUP BY p.`id`
         ORDER BY <include refid="stu_order_column"/> <include refid="order_rule"/>
     </select>

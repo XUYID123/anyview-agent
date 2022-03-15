@@ -588,7 +588,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Override
     public ResultDto<?> getCorrectList(Long practiceId) {
 
-        ObjectMapper objectMapper = new ObjectMapper();
         Map<String, Object> result = new HashMap<>(2);
         Practice practice = getOnePractice(practiceId);
         if(practice == null){
@@ -613,25 +612,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         List<PracticeQuestionListDto> practiceQuestionList = practiceQuestionService.getById(practiceId);
         // add solution
         for (PracticeQuestionListDto practiceQuestionListDto : practiceQuestionList) {
-            Map<String, Object> params = Collections.singletonMap("practiceQuestionId", practiceQuestionListDto.getPracticeQuestion().getId());
-            List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
-            if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
-                PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
-                practiceQuestionListDto.setSolutionContent(practiceQuestionSolution.getSolutionContent());
-                List<Boolean> studentSolutions = null;
-                try {
-                    // 将json string转为object
-                    // 选择题才转
-                    if(practiceQuestionSolution.getOptionSolutionJson() != null){
-                        studentSolutions = objectMapper.readValue(practiceQuestionSolution.getOptionSolutionJson(), List.class);
-                    }
-                    practiceQuestionListDto.setOptionSolution(studentSolutions);
-                } catch (JsonProcessingException ex) {
-                    log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionSolutionJson:{}"
-                            , practiceQuestionListDto.getPracticeQuestion().getId()
-                            , practiceQuestionSolution.getOptionSolutionJson());
-                }
-            }
+            practiceQuestionService.addSolution(practiceQuestionListDto, practiceQuestionListDto.getPracticeQuestion().getId());
         }
         result.put("questionList", practiceQuestionList);
         return ResultDto.buildSuccessResult(OperateMessage.OPERATE_SUCCESS, result);

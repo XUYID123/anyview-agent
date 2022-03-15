@@ -638,7 +638,7 @@
         FROM problemtable
     </select>
 
-    <select id="getLidByPid" resultMap="QuestionResultMap" parameterType="long">
+    <select id="getLidByPid" resultType="int" parameterType="long">
         SELECT LID
         FROM problemtable
         WHERE PID=#{pid}

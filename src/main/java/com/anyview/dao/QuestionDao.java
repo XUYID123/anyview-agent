@@ -94,5 +94,5 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	 * @param pid
 	 * @return
 	 */
-	Long getLidByPid(Long pid);
+	Integer getLidByPid(Integer pid);
 }

@@ -152,4 +152,9 @@ public class PracticeController {
         return practiceService.getCorrectList(practiceId);
     }
 
+    @GetMapping("/get/status/{practiceId}")
+    public ResultDto<?> getPracticeStatus(@PathVariable("practiceId") Long practiceId){
+        return practiceService.getPracticeStatus(practiceId);
+    }
+
 }

@@ -16,4 +16,11 @@ public interface PracticeQuestionService {
      * @return 某一练习下的所有题目
      */
     List<PracticeQuestionListDto> getById(Long practiceId);
+
+    /**
+     * 添加题目解析
+     * @param practiceQuestionListDto 传输数据dto
+     * @param pqId 练习题id
+     */
+    void addSolution(PracticeQuestionListDto practiceQuestionListDto, Long pqId);
 }

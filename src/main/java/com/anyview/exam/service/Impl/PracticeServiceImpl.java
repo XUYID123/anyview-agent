@@ -463,7 +463,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         log.info("练习:'{}'被手动结束, 操作人:'{}'", practice.getId(), user.getId());
         if(update(practice) > 0){
             autoEvaluatePractice(practiceId);
-            return ResultDto.buildSimpleErrorMessage("结束练习:'" + practice.getName() + "'成功!");
+            return ResultDto.buildSuccessMessage("结束练习:'" + practice.getName() + "'成功!");
         }
         return ResultDto.buildSimpleErrorMessage("结束练习:'" + practice.getName() + "'失败，请联系相关管理员！");
     }

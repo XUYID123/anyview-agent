@@ -101,4 +101,14 @@ public class PracticeExerciseController {
         return practiceExerciseService.getScoreInfo(practiceId);
     }
 
+    /**
+     * 获取练习状态
+     * @param practiceId 练习id
+     * @return 状态码
+     */
+    @GetMapping("/get/status/{practiceId}")
+    public ResultDto<?> getPracticeStatus(@PathVariable("practiceId") Long practiceId){
+        return practiceExerciseService.getPracticeStatus(practiceId);
+    }
+
 }

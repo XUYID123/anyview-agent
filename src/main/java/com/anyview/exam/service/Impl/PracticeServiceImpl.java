@@ -669,11 +669,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     }
 
     @Override
-    public ResultDto<?> getPracticeStatus(Long practiceId) {
-        return ResultDto.buildSuccessData(practiceDao.findPracticeStatus(practiceId));
-    }
-
-    @Override
     public Practice find(Long aLong) {
         Practice practice = super.find(aLong);
         practice.setClassEntities(classService.getByPracticeId(practice.getId()));

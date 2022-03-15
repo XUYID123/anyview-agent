@@ -11,8 +11,12 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.io.IOException;
 import java.util.Map;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * @author dyr
@@ -26,24 +30,35 @@ public class RabbitMqMessageServiceImpl implements RabbitMqMessageService {
     @Autowired
     private CodeBaseService codeBaseService;
 
+    @Resource(name = "codeBaseExecutor")
+    private ThreadPoolExecutor codeBaseExecutor;
+
+    private Lock lock= new ReentrantLock();
 
     @Override
-    @RabbitListener(queues = MqConstant.SIMPLE_QUEUE_NAME,containerFactory ="rabbitListenerContainerFactory")
+    @RabbitListener(queues = MqConstant.SIMPLE_QUEUE_NAME)
     @RabbitHandler
     public void incrementalDetectionConsumer(Map map, Channel channel, Message message) {
-        try {
-
-            Object eid = map.get("eid");
-            Long eId = Long.valueOf(String.valueOf(eid));
-            codeBaseService.incrementalDetection(eId);
-            channel.basicAck(message.getMessageProperties().getDeliveryTag(),false);
-        } catch (IOException e) {
-            log.info("消息{}接收失败",message.getMessageProperties().getDeliveryTag());
-            try {
-                channel.basicReject(message.getMessageProperties().getDeliveryTag(),true);
-            } catch (IOException ex) {
-                log.info("消息{}拒绝失败",message.getMessageProperties().getDeliveryTag());
+        codeBaseExecutor.execute(new Runnable() {
+            @Override
+            public void run() {
+                Object eid = map.get("eid");
+                Long eId = Long.valueOf(String.valueOf(eid));
+                lock.lock();
+                try {
+                    codeBaseService.incrementalDetection(eId);
+                    channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
+                } catch (IOException e) {
+                    log.info("消息{}接收失败", message.getMessageProperties().getDeliveryTag());
+                    try {
+                        channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+                    } catch (IOException ex) {
+                        log.info("消息{}拒绝失败", message.getMessageProperties().getDeliveryTag());
+                    }
+                }finally {
+                    lock.unlock();
+                }
             }
-        }
+        });
     }
 }

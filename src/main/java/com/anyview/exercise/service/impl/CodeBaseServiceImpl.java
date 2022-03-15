@@ -56,22 +56,17 @@ private  StringRedisTemplate stringRedisTemplate;
 
     @Override
     public ResultDto batchInspection() {
-
         try {
             List<Question> questions = questionDao.getAll();
             HashMap<String, Object> map = null;
             for (Question question : questions) {
                 List<CodeBase> list = null;
                 boolean result = false;
-                // map = new HashMap<>();
-                // map.put("id", question.getId());
                 //获取对应题库
-                Long lid = questionDao.getLidByPid(question.getId());
-                // List<Question> lList = questionDao.findByParams(map);
+                Integer lid = questionDao.getLidByPid(question.getId().intValue());
                 if (lid == null) {
                     return ResultDto.buildErrorMessage("无对应题库!", false);
                 } else {
-                    //Long lid = lList.get(0).getBankId();
                     map = new HashMap<>();
                     map.put("pid",question.getId());
                     //获取一道题目对应的所有答案并添加到代码库中
@@ -79,7 +74,7 @@ private  StringRedisTemplate stringRedisTemplate;
                     list = new ArrayList<>();
                     CodeBase codeBase = null;
                     for (Exercise exercise : exList) {
-                        codeBase = new CodeBase(null, lid,question.getId().intValue(), exercise.getEid(), exercise.getFirstPastCode(), 0L,0L,0L,exercise.getEid(),CodeBaseStatusConstant.ENABLE);
+                        codeBase = new CodeBase(null, lid.longValue(),question.getId().intValue(), exercise.getEid(), exercise.getFirstPastCode(), 0L,0L,0L,exercise.getEid(),CodeBaseStatusConstant.ENABLE);
                         list.add(codeBase);
                     }
                     //两两进行比较

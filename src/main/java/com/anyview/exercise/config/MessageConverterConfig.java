@@ -25,7 +25,7 @@ public class MessageConverterConfig {
         return new Jackson2JsonMessageConverter(objectMapper);
     }
 
-    @Bean("rabbitListenerContainerFactory")
+    @Bean
     public SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(CachingConnectionFactory cachingConnectionFactory
                                                                                ) {
 
@@ -37,7 +37,8 @@ public class MessageConverterConfig {
         // 消费者消息确认模式
         factory.setAcknowledgeMode(AcknowledgeMode.MANUAL);
         // 并发数
-        factory.setConcurrentConsumers(1);
+        factory.setConcurrentConsumers(5);
+        factory.setMaxConcurrentConsumers(10);
         // 预取数
         factory.setPrefetchCount(100);
         factory.setChannelTransacted(false);

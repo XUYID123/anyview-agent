@@ -302,6 +302,9 @@
         <if test="canModify != null">
             p.`can_modify` = #{canModify},
         </if>
+        <if test="questionNumber != null">
+            p.`question_number` = #{questionNumber},
+        </if>
             p.`UpdateTime` = #{updatedDate},
             p.`UpdatePersonId` = #{idOfUpdatedBy},
             p.`UpdatePersonRoleId` = #{roleIdOfUpdatedBy}

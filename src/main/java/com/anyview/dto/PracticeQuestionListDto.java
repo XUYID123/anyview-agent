@@ -28,4 +28,7 @@ public class PracticeQuestionListDto {
 
     /** 解析内容 */
     private String solutionContent;
+
+    /** 对应班级名，冗余 **/
+    private String courseName;
 }

@@ -166,6 +166,14 @@
         WHERE p.`id` = #{id} AND p.`Enabled` = 1
     </select>
 
+    <select id="findWithCourseName" resultMap="practiceMap">
+        SELECT
+        <include refid="basic_column"/>, cot.`courseName` AS CourseName
+        FROM `practice` p
+        INNER JOIN `coursetable` cot ON p.`course_id` = cot.`CourseID`
+        WHERE p.`id` = #{practiceId} AND p.`Enabled` = 1
+    </select>
+
     <!-- Long deletePractice(Map<String, ?>params); -->
     <update id="deletePractice">
         UPDATE `practice` p
@@ -261,6 +269,13 @@
         SELECT pc.`class_id`
         FROM `practice_classtable` pc
         WHERE pc.`practice_id` = #{practiceId}
+    </select>
+
+    <!-- Integer findPracticeStatus(@Param("practiceId") Long practiceId); -->
+    <select id="findPracticeStatus" resultType="java.lang.Integer">
+        SELECT p.`status`
+        FROM `practice` p
+        WHERE p.`id` = #{practiceId}
     </select>
 
     <update id="update">

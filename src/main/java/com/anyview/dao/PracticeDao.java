@@ -55,9 +55,24 @@ public interface PracticeDao extends BaseDao<Long, Practice> {
     Long deletePractice(Map<String, ?>params);
 
     /**
+     * 查找练习顺带查找出课程名
+     * @param practiceId 练习id
+     * @return 练习
+     */
+    Practice findWithCourseName(Long practiceId);
+
+    /**
      * 查看练习关联的班级
      * @param practiceId 练习id
      * @return 练习关联的班级的id集合
      */
     List<Long> selectPracticeClasses(@Param("practiceId") Long practiceId);
+
+    /**
+     * 获取练习状态
+     * @param practiceId 练习id
+     * @return 练习状态
+     */
+    Integer findPracticeStatus(@Param("practiceId") Long practiceId);
+
 }

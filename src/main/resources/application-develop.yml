@@ -18,6 +18,13 @@ spring:
     username: admin
     password: 140214rabbitmq
     port: 5672
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        max-concurrency: 10
+        concurrency: 5
+        acknowledge-mode: manual
 #配置常量
 detection:
   path: /var/my_anyview1/detection-file/

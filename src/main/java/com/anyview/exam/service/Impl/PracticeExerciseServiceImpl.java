@@ -177,4 +177,14 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         return ResultDto.buildSuccessData(practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, ExamApplicationHelper.getCurrentUserInfo().getId()));
     }
 
+    /**
+     * 获取练习状态
+     * @param practiceId 练习id
+     * @return 状态码
+     */
+    @Override
+    public ResultDto<?> getPracticeStatus(Long practiceId) {
+        return ResultDto.buildSuccessData(practiceDao.findPracticeStatus(practiceId));
+    }
+
 }

@@ -47,4 +47,11 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
      * @return 分数表
      */
     ResultDto<PracticeExerciseScore> getScoreInfo(Long practiceId);
+
+    /**
+     * 获取练习状态
+     * @param practiceId 练习id
+     * @return 状态码
+     */
+    ResultDto<?> getPracticeStatus(Long practiceId);
 }

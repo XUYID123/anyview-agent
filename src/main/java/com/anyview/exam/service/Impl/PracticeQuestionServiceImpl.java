@@ -6,6 +6,7 @@ import com.anyview.dao.PracticeContentDao;
 import com.anyview.dao.PracticeDao;
 import com.anyview.dao.PracticeQuestionDao;
 import com.anyview.dao.PracticeQuestionSolutionDao;
+import com.anyview.dto.PracticeQuestionInfo;
 import com.anyview.dto.PracticeQuestionListDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Practice;
@@ -51,15 +52,16 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
      * @return 某个练习下的所有练习题
      */
     @Override
-    public List<PracticeQuestionListDto> getById(Long practiceId){
+    public PracticeQuestionInfo getById(Long practiceId){
 
         List<PracticeQuestionListDto> practiceQuestionList = new ArrayList<>();
+        PracticeQuestionInfo practiceQuestionInfo = new PracticeQuestionInfo();
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         // 是学生就要判断练习是不是没发布，如果没发布就不允许获取
         if(EnumConstants.authorityEnum.student.getValue().equals(user.getId())){
             Practice practice = practiceDao.find(practiceId);
             if (practice == null || PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
-                return practiceQuestionList;
+                return new PracticeQuestionInfo();
             }
         }
 
@@ -73,7 +75,9 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
 
                 Practice practice = practiceDao.findWithCourseName(practiceId);
                 if (practice != null){
-//                     如果是非学生可以直接获取题目答案，是学生的话要判断一下练习是不是结束状态
+                    practiceQuestionInfo.setPracticeName(practice.getName());
+                    practiceQuestionInfo.setCourseName(practice.getCourseName());
+                    // 如果是非学生可以直接获取题目答案，是学生的话要判断一下练习是不是结束状态
                     if (!(EnumConstants.authorityEnum.student.getValue().equals(user.getId())) || PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
                         addSolution(practiceQuestionListDto, e.getPracticeQuestionId());
                     }
@@ -93,7 +97,8 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
                 }
             });
         }
-        return practiceQuestionList;
+        practiceQuestionInfo.setPracticeQuestionList(practiceQuestionList);
+        return practiceQuestionInfo;
     }
 
     /**

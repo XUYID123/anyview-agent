@@ -73,8 +73,6 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
 
                 Practice practice = practiceDao.findWithCourseName(practiceId);
                 if (practice != null){
-                    // 设置课程名
-                    practiceQuestionListDto.setCourseName(practice.getCourseName());
                     // 如果是非学生可以直接获取题目答案，是学生的话要判断一下练习是不是结束状态
                     if (!(EnumConstants.authorityEnum.student.getValue().equals(user.getId())) || PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
                         addSolution(practiceQuestionListDto, e.getPracticeQuestionId());

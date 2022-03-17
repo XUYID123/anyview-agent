@@ -157,8 +157,10 @@
     </update>
 
     <select id="findByPage" resultMap="practiceMap">
-        SELECT <include refid="practice_basic_column"/>
+        SELECT <include refid="practice_basic_column"/>, cot.`courseName` AS CourseName
         FROM `practice` p
+        INNER JOIN `coursetable` cot
+        ON p.`course_id` = cot.`CourseID`
         LEFT JOIN `course_arrange` ca
         ON p.`course_id` = ca.`CourseID`
         LEFT JOIN `practice_classtable` pc

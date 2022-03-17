@@ -57,7 +57,7 @@
 
     <!-- Long insertBatchExerciseScore(List<PracticeExerciseScore> practiceExerciseScores); -->
     <insert id="insertBatchExerciseScore" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO `practice_exercise_score`
+        INSERT IGNORE INTO `practice_exercise_score`
         (<include refid="insert_score_basic_column"/>)VALUES
         <foreach collection="practiceExerciseScores"  separator="," item="item">
         (<include refid="score_basic_value"/>)
@@ -110,6 +110,7 @@
         WHERE enabled = 1
         AND practice_id = #{practiceId}
         AND student_id = #{studentId}
+        LIMIT 1
     </select>
 
 

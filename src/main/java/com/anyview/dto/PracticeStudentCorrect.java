@@ -20,6 +20,12 @@ public class PracticeStudentCorrect {
     /** 学生id **/
     private Long studentId;
 
+    /** 班级号 **/
+    private Long classId;
+
+    /** 班级姓名 **/
+    private String className;
+
     /** 学号 **/
     private String studentNo;
 

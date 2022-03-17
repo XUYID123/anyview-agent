@@ -22,7 +22,4 @@ public class ClassSelectDto {
 
     /** 班级名 */
     private String className;
-
-    /** 学生批改数据集合 **/
-    private List<PracticeStudentCorrect> studentList;
 }

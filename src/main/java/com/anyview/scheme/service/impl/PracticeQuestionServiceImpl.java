@@ -137,21 +137,12 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     public String deletes(List<Long> ids){
         //删除相关的练习题
         int num = 0;
-        //判断是否有练习使用了该题目，如果使用了，那么则改为教师立即添加的题目，如果没有使用，那么直接删除
         for (Long id : ids){
-            //判断是否有练习使用了该题目
-            List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(id);
-            if (practiceContents.size() != 0) {
-                //设置为不属于该题库的题目
-                num += practiceQuestionDao.setBankIdNull(id);
-            } else {
-                num += practiceQuestionDao.delete(id);
-                //删除和知识点的关系
-                practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(id);
-                //删除答案
-                practiceQuestionSolutionDao.delete(id);
-            }
-
+            num += practiceQuestionDao.delete(id);
+            //删除和知识点的关系
+            practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(id);
+            //删除答案
+            practiceQuestionSolutionDao.delete(id);
         }
         return "共删除了" + num + "个练习题";
     }

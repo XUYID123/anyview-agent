@@ -3,6 +3,7 @@ package com.anyview.dao;
 import com.anyview.entity.PracticeQuestion;
 import io.jsonwebtoken.impl.crypto.MacProvider;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 import java.util.Map;
@@ -58,4 +59,10 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @return 练习题类型
      */
     Integer findType(@Param("practiceQuestionId") Long practiceQuestionId);
+
+    /**
+     * 设置练习题为一道不属于该题库的空练习题
+     * @param practiceQuestionId 练习题id
+     */
+    Integer setBankIdNull(@Param("practiceQuestionId") Long practiceQuestionId);
 }

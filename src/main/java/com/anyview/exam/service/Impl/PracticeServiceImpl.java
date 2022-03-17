@@ -16,13 +16,16 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
+import org.bouncycastle.util.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.time.Duration;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author zxd
@@ -582,7 +585,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
      * practice || class
      * -> student
      * -> score || exercise
-     * @param practiceId 练习id
+     * @param practiceId        练习id
+     * @param sortPropertyName  排序字段
+     * @param sortRule          asc/desc
      * @return resultDto
      */
     @Override
@@ -594,20 +599,23 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             return ResultDto.buildSimpleErrorMessage("找不到该练习!");
         }
         practice.setCourseName(courseDao.find(practice.getCourseId()).getName());
-        result.put("practice", practice);
+        List<PracticeStudentCorrect> studentDataList = new ArrayList<>();
         // practice data (contains class data)
         for (ClassSelectDto aClass : practice.getClassEntities()) {
             // class data (contain student data)
             List<Student> students = studentDao.findByClassId(aClass.getClassId());
-            List<PracticeStudentCorrect> studentDataList = new ArrayList<>();
             students.forEach(e -> {
                 // student data (contain score and exercise)
                 PracticeExerciseScore practiceExerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), e.getId());
                 List<PracticeQuestionExercise> practiceQuestionExercises = getPracticeQuestionExerciseList(practice.getId(), e.getId());
-                studentDataList.add(new PracticeStudentCorrect(e.getId(), e.getUsername(), e.getName(),
-                        e.getSex(), practiceExerciseScore, practiceQuestionExercises));
+                // 封装成要展示的table
+                PracticeStudentCorrect practiceStudentCorrect = new PracticeStudentCorrect(e.getId(), aClass.getClassId(), aClass.getClassName(), e.getUsername(), e.getName(),
+                        e.getSex(), practiceExerciseScore, practiceQuestionExercises);
+
+                if (!studentDataList.contains(practiceStudentCorrect)){
+                    studentDataList.add(practiceStudentCorrect);
+                }
             });
-            aClass.setStudentList(studentDataList);
         }
         List<PracticeQuestionListDto> practiceQuestionList = practiceQuestionService.getById(practiceId);
         // add solution
@@ -615,6 +623,111 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             practiceQuestionService.addSolution(practiceQuestionListDto, practiceQuestionListDto.getPracticeQuestion().getId());
         }
         result.put("questionList", practiceQuestionList);
+        result.put("studentDataList", studentDataList);
+        // 排序
+        if (sortPropertyName != null){
+            // 顺序为true。逆序为false
+            boolean flag = !"DESC".equals(Strings.toUpperCase(sortRule));
+
+            // 指定字段排序
+            switch (sortPropertyName){
+                // 根据班级名排序 ？这有什么好排序的
+                case "className":{
+                    result.put("studentDataList", studentDataList.stream()
+                            .sorted((o1, o2) -> flag ?
+                                    o1.getClassName().compareTo(o2.getClassName())
+                                  : o2.getClassName().compareTo(o1.getClassName()))
+                            .collect(Collectors.toList()));
+                    break;
+                }
+                // 根据学号排序
+                case "studentNo":{
+                    result.put("studentDataList", studentDataList.stream()
+                            .sorted((o1, o2) -> flag ?
+                                    o1.getStudentNo().compareTo(o2.getStudentNo())
+                                    : o2.getStudentNo().compareTo(o1.getStudentNo()))
+                            .collect(Collectors.toList()));
+                    break;
+
+                }
+                // 根据学生姓名排序
+                case "studentName":{
+                    result.put("studentDataList", studentDataList.stream()
+                            .sorted((o1, o2) -> flag ?
+                                    o1.getStudentName().compareTo(o2.getStudentName())
+                                    : o2.getStudentName().compareTo(o1.getStudentName()))
+                            .collect(Collectors.toList()));
+                    break;
+                }
+                // 根据完成题目数排序
+                case "completeNumber":{
+                    result.put("studentDataList", studentDataList.stream()
+                            .sorted(new Comparator<PracticeStudentCorrect>() {
+                                @Override
+                                public int compare(PracticeStudentCorrect o1, PracticeStudentCorrect o2) {
+                                    if (flag){
+                                        return o1.getPracticeQuestionExercises().size() - o2.getPracticeQuestionExercises().size();
+                                    }
+                                    return o2.getPracticeQuestionExercises().size() - o1.getPracticeQuestionExercises().size();
+                                }
+                            })
+                            .collect(Collectors.toList()));
+                    break;
+
+                }
+                // 根据总分排序
+                case "score":{
+                    result.put("studentDataList", studentDataList.stream()
+                            .sorted(new Comparator<PracticeStudentCorrect>() {
+                                @Override
+                                public int compare(PracticeStudentCorrect o1, PracticeStudentCorrect o2) {
+                                    if (o1.getPracticeExerciseScore() == null){
+                                        return flag ? -1 : 1;
+                                    } else if(o2.getPracticeExerciseScore() == null){
+                                        return flag ? 1 : -1;
+                                    }
+
+                                    if (flag){
+                                        return o1.getPracticeExerciseScore().getScore() - o2.getPracticeExerciseScore().getScore();
+                                    }
+                                    return o2.getPracticeExerciseScore().getScore() - o1.getPracticeExerciseScore().getScore();
+                                }
+                            })
+                            .collect(Collectors.toList()));
+                    break;
+                }
+                // 默认就不处理呗
+                default:{
+                    break;
+                }
+            }
+            // 如果是要排序某个题的分值不能直接switch, 得单独抽出来比较整个长度
+            if(StringUtils.startsWithIgnoreCase(sortPropertyName, "question:")){
+                // 截取question: 共九个字符
+                int questionIndex = Integer.parseInt(sortPropertyName.substring(9));
+                questionIndex++;
+                // 第一个题就是1，第二个就是2 以此类推
+                int finalQuestionIndex = questionIndex;
+                result.put("studentDataList", studentDataList.stream()
+                        .sorted(new Comparator<PracticeStudentCorrect>() {
+                            @Override
+                            public int compare(PracticeStudentCorrect o1, PracticeStudentCorrect o2) {
+                                // 需要注意有一些是没有Exercises的
+                                if (o1.getPracticeQuestionExercises() == null || o1.getPracticeQuestionExercises().size() == 0){
+                                    return flag ? -1 : 1;
+                                } else if (o2.getPracticeQuestionExercises() == null || o2.getPracticeQuestionExercises().size() == 0){
+                                    return flag ? 1 : -1;
+                                }
+                                if (flag){
+                                    return o1.getPracticeQuestionExercises().get(finalQuestionIndex).getScore() - o2.getPracticeQuestionExercises().get(finalQuestionIndex).getScore();
+                                }
+                                return o2.getPracticeQuestionExercises().get(finalQuestionIndex).getScore() - o1.getPracticeQuestionExercises().get(finalQuestionIndex).getScore();
+                            }
+                        })
+                        .collect(Collectors.toList()));
+            }
+        }
+        result.put("practice", practice);
         return ResultDto.buildSuccessResult(OperateMessage.OPERATE_SUCCESS, result);
     }
 
@@ -702,7 +815,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
      * @return 分数表的列表
      */
     private List<PracticeExerciseScore> initScoreTable(Long practiceId, Long classId){
-        // TODO: 多个班级存在同一个人时，一个人会有多个分数表
+        // DONE: 多个班级存在同一个人时，一个人会有多个分数表
         List<PracticeExerciseScore> practiceExerciseScores = new ArrayList<>();
         List<Long> studentIds = studentDao.selectAllStudentIdByClassId(classId);
         studentIds.forEach(e -> {

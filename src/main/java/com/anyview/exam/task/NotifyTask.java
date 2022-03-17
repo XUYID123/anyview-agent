@@ -72,6 +72,7 @@ public class NotifyTask {
         Object object = pull(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK);
 
         // 释放锁
+        this.notifyAll();
         redisUtil.del(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY);
 
         if(object == null){
@@ -113,6 +114,7 @@ public class NotifyTask {
         Object object = pull(RedisConstants.Z_SET_KEY_FOR_PRACTICE);
 
         // 释放锁
+        this.notifyAll();
         redisUtil.del(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY);
 
         if(object == null){

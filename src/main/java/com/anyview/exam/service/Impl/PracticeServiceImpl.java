@@ -607,6 +607,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             students.forEach(e -> {
                 // student data (contain score and exercise)
                 PracticeExerciseScore practiceExerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), e.getId());
+                if (practiceExerciseScore == null){
+                    practiceExerciseScore = new PracticeExerciseScore();
+                }
                 List<PracticeQuestionExercise> practiceQuestionExercises = getPracticeQuestionExerciseList(practice.getId(), e.getId());
                 // 封装成要展示的table
                 PracticeStudentCorrect practiceStudentCorrect = new PracticeStudentCorrect(e.getId(), aClass.getClassId(), aClass.getClassName(), e.getUsername(), e.getName(),
@@ -681,9 +684,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                             .sorted(new Comparator<PracticeStudentCorrect>() {
                                 @Override
                                 public int compare(PracticeStudentCorrect o1, PracticeStudentCorrect o2) {
-                                    if (o1.getPracticeExerciseScore() == null){
+                                    if (o1.getPracticeExerciseScore().getScore() == null){
                                         return flag ? -1 : 1;
-                                    } else if(o2.getPracticeExerciseScore() == null){
+                                    } else if(o2.getPracticeExerciseScore().getScore() == null){
                                         return flag ? 1 : -1;
                                     }
 
@@ -705,7 +708,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             if(StringUtils.startsWithIgnoreCase(sortPropertyName, "question:")){
                 // 截取question: 共九个字符
                 int questionIndex = Integer.parseInt(sortPropertyName.substring(9));
-                questionIndex++;
+                questionIndex--;
                 // 第一个题就是1，第二个就是2 以此类推
                 int finalQuestionIndex = questionIndex;
                 result.put("studentDataList", studentDataList.stream()

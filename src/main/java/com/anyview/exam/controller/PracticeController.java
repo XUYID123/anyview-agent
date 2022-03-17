@@ -148,8 +148,10 @@ public class PracticeController {
      * @return resultDto
      */
     @GetMapping("/get/correct/{practiceId}")
-    public ResultDto<?> practiceCorrect(@PathVariable("practiceId") Long practiceId){
-        return practiceService.getCorrectList(practiceId);
+    public ResultDto<?> practiceCorrect(@PathVariable("practiceId") Long practiceId,
+                                        @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
+                                        @RequestParam(value = "sortRule", required = false) String sortRule){
+        return practiceService.getCorrectList(practiceId, sortPropertyName, sortRule);
     }
 
 }

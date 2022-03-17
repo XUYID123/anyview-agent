@@ -586,7 +586,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
      * @return resultDto
      */
     @Override
-    public ResultDto<?> getCorrectList(Long practiceId) {
+    public ResultDto<?> getCorrectList(Long practiceId, String sortPropertyName, String sortRule) {
 
         Map<String, Object> result = new HashMap<>(2);
         Practice practice = getOnePractice(practiceId);

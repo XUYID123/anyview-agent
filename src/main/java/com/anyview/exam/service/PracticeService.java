@@ -104,7 +104,7 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * @param practiceId 练习id
      * @return 批改数据列表
      */
-    ResultDto<?> getCorrectList(Long practiceId);
+    ResultDto<?> getCorrectList(Long practiceId, String sortPropertyName, String sortRule);
 
     /**
      * 获取单个练习

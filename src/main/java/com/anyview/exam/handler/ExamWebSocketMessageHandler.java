@@ -382,7 +382,7 @@ public class ExamWebSocketMessageHandler {
             log.info("用户:'{}',做题:'{}',开始计时:'{}'", websocketServer.getUserId(), exerciseId, System.currentTimeMillis());
             Exercise exercise = exerciseService.find(exerciseId);
             // 已通过题目不再计时
-            if(!ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())) {
+            if(exercise != null && !ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())) {
                 redisUtil.hset(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId(), System.currentTimeMillis() + ";" + examSocketMsg.getContent());
                 // 将题目未开始变成进行中
                 if(exercise.getExerciseStatus() == 0){

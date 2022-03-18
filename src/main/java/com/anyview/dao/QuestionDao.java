@@ -82,12 +82,6 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	List<Question> findByVIDAndPname(Map<String, Object> params);
 
 
-	/**
-	 * 获取所有的题目
-	 * @return
-	 */
-	List<Question> getAll();
-
 
 	/**
 	 * 获取题目所属的题库
@@ -95,4 +89,11 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	 * @return
 	 */
 	Integer getLidByPid(Integer pid);
+
+
+	/**
+	 * 获取所有的题目
+	 * @return
+	 */
+	List<Integer> getAllPid();
 }

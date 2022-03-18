@@ -638,10 +638,16 @@
         FROM problemtable
     </select>
 
-    <select id="getLidByPid" resultType="int" parameterType="long">
+    <select id="getLidByPid" resultType="int" parameterType="int">
         SELECT LID
         FROM problemtable
         WHERE PID=#{pid}
+    </select>
+
+
+    <select id="getAllPid" resultType="integer">
+        SELECT PID
+        FROM  problemtable
     </select>
 
 </mapper>

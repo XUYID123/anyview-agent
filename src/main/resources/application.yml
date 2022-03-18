@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: gateway-service
+    name: gateway-service-fzw
   profiles:
     active: develop
   datasource:

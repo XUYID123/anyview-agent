@@ -305,7 +305,7 @@
     </select>
 
     <select id="findCreateDataById" resultMap="practiceQuestionMap">
-        SELECT CreateTime CreatePersonId CreatePersonRoleId FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
+        SELECT CreateTime, CreatePersonId, CreatePersonRoleId FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
     </select>
 
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">

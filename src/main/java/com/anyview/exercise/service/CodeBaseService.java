@@ -13,8 +13,6 @@ public interface CodeBaseService extends BaseService<Long, CodeBase> {
 
     /**
      * 批量检测存量数据
-     * @param lid 题库id
-     * @param pid 对应题目id
      * @return
      */
     ResultDto batchInspection();

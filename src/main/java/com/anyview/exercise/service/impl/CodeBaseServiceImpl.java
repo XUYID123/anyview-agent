@@ -57,24 +57,24 @@ private  StringRedisTemplate stringRedisTemplate;
     @Override
     public ResultDto batchInspection() {
         try {
-            List<Question> questions = questionDao.getAll();
+            List<Integer> allPid = questionDao.getAllPid();
             HashMap<String, Object> map = null;
-            for (Question question : questions) {
+            for (Integer pid : allPid) {
                 List<CodeBase> list = null;
                 boolean result = false;
                 //获取对应题库
-                Integer lid = questionDao.getLidByPid(question.getId().intValue());
+                Integer lid = questionDao.getLidByPid(pid);
                 if (lid == null) {
                     return ResultDto.buildErrorMessage("无对应题库!", false);
                 } else {
                     map = new HashMap<>();
-                    map.put("pid",question.getId());
+                    map.put("pid",pid);
                     //获取一道题目对应的所有答案并添加到代码库中
                     List<Exercise> exList = exerciseDao.findByParams(map);
                     list = new ArrayList<>();
                     CodeBase codeBase = null;
                     for (Exercise exercise : exList) {
-                        codeBase = new CodeBase(null, lid.longValue(),question.getId().intValue(), exercise.getEid(), exercise.getFirstPastCode(), 0L,0L,0L,exercise.getEid(),CodeBaseStatusConstant.ENABLE);
+                        codeBase = new CodeBase(null, lid.longValue(),pid, exercise.getEid(), exercise.getFirstPastCode(), 0L,0L,0L,0L,CodeBaseStatusConstant.ENABLE);
                         list.add(codeBase);
                     }
                     //两两进行比较
@@ -84,17 +84,14 @@ private  StringRedisTemplate stringRedisTemplate;
                         Double mostSimilarity=0d;
                         Long mostSimilarityVersion=0L;
                         CodeBase codeBaseOne = list.get(i);
-                        if(codeBaseDao.getByVersion(list.get(i).getVersion())!=null){
-                            continue;
-                        }
-                        //version和similarityVersion不同时则不进行检测
-                        if(!codeBaseOne.getSameSimilarityVersion().equals(codeBaseOne.getVersion())){
-                            continue;
+                        //都得从数据库里面取值判断好吧
+                        if( codeBaseDao.getByVersion(codeBaseOne.getVersion())!=null){
+                           continue;
                         }
                         Long eid=null;
                         result=false;
                         ArrayList<CodeBase> listOne = new ArrayList<>();
-                        String fpc1 =list.get(i).getCode();
+                        String fpc1 =codeBaseOne.getCode();
                         String answer1 = null;
                         weight = 0L;
                         if (fpc1 == null) {
@@ -125,10 +122,12 @@ private  StringRedisTemplate stringRedisTemplate;
                                     GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
                                     double similarity = gstGeneral.gstCompareTwo(answer1, answer2, 10);
                                     //相似度为100
-                                    if (Math.abs(1.000000d-similarity)< CodeSimilarityErrorConstant.SIMILARITY_ERROR) {
-                                        codeBaseTwo.setSameSimilarityVersion(codeBaseOne.getVersion());
-                                        listOne.add(codeBaseTwo);
-                                        result=true;
+                                    if (Math.abs(1.000000d-similarity) <= CodeSimilarityErrorConstant.SIMILARITY_ERROR) {
+                                        if(codeBaseDao.getByVersion(codeBaseTwo.getVersion())==null){
+                                            codeBaseTwo.setSameSimilarityVersion(codeBaseOne.getVersion());
+                                            listOne.add(codeBaseTwo);
+                                            result=true;
+                                        }
                                     }else {
                                         if(similarity>mostSimilarity){
                                             mostSimilarity=similarity;
@@ -142,10 +141,12 @@ private  StringRedisTemplate stringRedisTemplate;
                                     RowSelected rs = RowSelected.getRowSelected();
                                     double similarity = rs.rowSelectdTwo(answer1, answer2, fg1, fg2, 0.75);
                                     //相似度为100
-                                    if (Math.abs(1.000000d-similarity)<CodeSimilarityErrorConstant.SIMILARITY_ERROR) {
-                                        codeBaseTwo.setSameSimilarityVersion(codeBaseOne.getVersion());
-                                        listOne.add(codeBaseTwo);
-                                        result=true;
+                                    if (Math.abs(1.000000d-similarity)<=CodeSimilarityErrorConstant.SIMILARITY_ERROR) {
+                                        if(codeBaseDao.getByVersion(codeBaseTwo.getVersion())==null){
+                                            codeBaseTwo.setSameSimilarityVersion(codeBaseOne.getVersion());
+                                            listOne.add(codeBaseTwo);
+                                            result=true;
+                                        }
                                     }
                                     //相似度不为100时找出最大相似度以及对应的版本
                                     else {
@@ -187,11 +188,12 @@ private  StringRedisTemplate stringRedisTemplate;
                             listOne.get(0).setWeight(weight);
                             listOne.get(0).setMostSimilarity(new Double(mostSimilarity*100).longValue());
                             listOne.get(0).setMostSimilarityVersion(mostSimilarityVersion);
+                            listOne.get(0).setSameSimilarityVersion(list.get(i).getVersion());
                         }
                         codeBaseDao.insertAll(listOne);
                     }
                 }
-                log.info("题目 {} 已经建立代码完成!",question.getId());
+                log.info("题目 {} 已经建立代码完成!",pid);
             }
         }
         catch (Exception e){

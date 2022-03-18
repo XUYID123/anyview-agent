@@ -64,15 +64,31 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         //进行转换
         practiceQuestionConversion(practiceQuestionDto);
         if (practiceQuestionDto.getId() != null) {
-            //更新练习
-            practiceQuestionDto.setUpdatedUserData(userInfo);
-            practiceQuestionDao.update(practiceQuestionDto);
-            checkKnowledgePoint(practiceQuestionDto.getKnowledgePoints());
-            //删除知识点关系并添加新关系
-            practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
-            //删除公开学校关系
-            practiceQuestionAndSchoolDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
+            //更新练习，需要判断练习题中是否有练习关联着这个题目
+            List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(practiceQuestionDto.getId());
+            if (practiceContents.size() == 0) {
+                //如果没有练习题，进行更新操作
+                practiceQuestionDto.setUpdatedUserData(userInfo);
+                practiceQuestionDao.update(practiceQuestionDto);
+                //删除知识点关系并添加新关系
+                practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
+                //删除公开学校关系
+                practiceQuestionAndSchoolDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
+            } else {
+                //把练习题库id设置为空，进行添加操作
+                practiceQuestionDao.setBankIdNull(practiceQuestionDto.getId());
+                //获取number
+                practiceQuestionDto.setName(practiceQuestionDao.findNameById(practiceQuestionDto.getId()));
+                //设置创建者和更新者信息
+                PracticeQuestion practiceQuestion = practiceQuestionDao.findCreateDataById(practiceQuestionDto.getId());
+                setCreateUserInfo(practiceQuestionDto, practiceQuestion);
+                practiceQuestionDto.setUpdatedUserData(userInfo);
+                //添加
+                practiceQuestionDto.setId(null);
+                practiceQuestionDao.insert(practiceQuestionDto);
+            }
             resultDto = ResultDto.buildSuccessData("更新成功");
+
         } else {
             practiceQuestionDto.setCreatedUserData(userInfo);
             practiceQuestionDto.setUpdatedUserData(userInfo);
@@ -82,6 +98,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             practiceQuestionDao.insert(practiceQuestionDto);
             resultDto = ResultDto.buildSuccessData("添加成功");
         }
+
         PracticeQuestionSolution solution = getSolution(practiceQuestionDto);
         if (solution != null) {
             //判断是否有解析，有则更新没有则添加
@@ -92,8 +109,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             }
         }
         //添加练习题-知识点关系
-        checkKnowledgePoint(practiceQuestionDto.getKnowledgePoints());
         if (Objects.nonNull(practiceQuestionDto.getKnowledgePoints())&& practiceQuestionDto.getKnowledgePoints().size() > 0){
+            checkKnowledgePoint(practiceQuestionDto.getKnowledgePoints());
             practiceQuestionAndKnowledgePointDao.insertList(practiceQuestionDto.getId(), practiceQuestionDto.getKnowledgePoints());
         }
         //添加的题-学校关系
@@ -106,6 +123,13 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             practiceQuestionAndSchoolDao.insert(practiceQuestionDto.getId(), userInfo.getSchoolId());
         }
         return resultDto;
+    }
+
+    private void setCreateUserInfo(PracticeQuestionDto practiceQuestionDto, PracticeQuestion practiceQuestion) {
+        practiceQuestionDto.setCreatedDate(practiceQuestion.getCreatedDate());
+        practiceQuestionDto.setCreatedBy(practiceQuestion.getCreatedBy());
+        practiceQuestionDto.setIdOfCreatedBy(practiceQuestion.getIdOfCreatedBy());
+        practiceQuestionDto.setRoleIdOfCreatedBy(practiceQuestion.getRoleIdOfCreatedBy());
     }
 
     @Override

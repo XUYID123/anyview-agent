@@ -1,10 +1,12 @@
 package com.anyview.dao;
 
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.PracticeQuestion;
 import io.jsonwebtoken.impl.crypto.MacProvider;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import javax.xml.crypto.Data;
 import java.util.List;
 import java.util.Map;
 
@@ -65,4 +67,19 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @param practiceQuestionId 练习题id
      */
     Integer setBankIdNull(@Param("practiceQuestionId") Long practiceQuestionId);
+
+    /**
+     * 获取通过练习题id获取练习题名称
+     * @param practiceQuestionId practiceQuestionId
+     * @return 练习题名称
+     */
+    String findNameById(@Param("practiceQuestionId") Long practiceQuestionId);
+
+    /**
+     * 获取创建者信息，通过练习题id
+     * @param practiceQuestionId :
+     * @return :
+     */
+    PracticeQuestion findCreateDataById(@Param("practiceQuestionId") Long practiceQuestionId);
+
 }

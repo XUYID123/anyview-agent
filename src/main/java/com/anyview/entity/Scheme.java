@@ -103,6 +103,9 @@ public class Scheme implements AnyviewEntity {
 	/**该作业表是否有新评语，*/
 	private Integer newCommentNum;
 
+	/** 练习题id */
+	private Integer practiceId;
+
 	public boolean isSuperManagerTable() {
 		return Objects.equals(createPersonRoleId, EnumConstants.authorityEnum.superManager.getValue());
 	}

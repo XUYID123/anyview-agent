@@ -300,6 +300,14 @@
         SELECT `type` FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
     </select>
 
+    <select id="findNameById" resultType="java.lang.String">
+        SELECT `name` FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
+    </select>
+
+    <select id="findCreateDataById" resultMap="practiceQuestionMap">
+        SELECT createdDate idOfCreatedBy roleIdOfCreatedBy FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
+    </select>
+
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
         INSERT INTO practice_question
         (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)
@@ -384,7 +392,7 @@
     </update>
 
     <update id="setBankIdNull">
-        UPDATE practice_question SET question_lib_id = NULL WHERE id = #{practiceQuestionId}
+        UPDATE practice_question SET question_lib_id = NULL WHERE id = #{practiceQuestionId} AND Enabled = 1
     </update>
 
 

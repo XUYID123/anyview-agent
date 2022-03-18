@@ -619,7 +619,7 @@ public class Gdb {
             writer.flush();
             gdbReader.flush(data);
 
-            if (cmd.equals("start\n") || cmd.equals("continue\n")) {
+            if (cmd.equals("start\n") || cmd.equals("continue\r\n")) {
                 writer.write("continue\n");
                 writer.flush();
                 gdbReader.flush(data);

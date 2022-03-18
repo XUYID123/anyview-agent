@@ -135,18 +135,18 @@ public class FileServiceImpl implements FileService {
 
     /** 判断是否是图片 */
     private boolean isPicture(String filename) {
-        String pictureType = "(.*\\.?(bmp|jpg|png|tif|gif|pcx|tga|exif" +
+        String pictureType = "(.*\\.?(?i)(bmp|jpg|png|tif|gif|pcx|tga|exif" +
                 "|fpx|svg|psd|cdr|pcd|dxf|ufo|eps|ai|raw|WMF))$";
         return filename.matches(pictureType);
     }
 
     private boolean isVoice(String filename) {
-        String voiceType = "(.*\\.?(cda|mav|mp3|wma|ra|midi|ogg|ape|flac|acc))$";
+        String voiceType = "(.*\\.?(?i)(cda|mav|mp3|wma|ra|midi|ogg|ape|flac|acc))$";
         return filename.matches(voiceType);
     }
 
     private boolean isVideo(String filename) {
-        String videoType = "(.*\\.?(mpg|mpeg|avi|rm|rmvb|mov|wmv|mkv|asf|mp4))$";
+        String videoType = "(.*\\.?(?i)(mpg|mpeg|avi|rm|rmvb|mov|wmv|mkv|asf|mp4))$";
         return filename.matches(videoType);
     }
 

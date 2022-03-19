@@ -157,7 +157,7 @@
     </update>
 
     <select id="findByPage" resultMap="practiceMap">
-        SELECT <include refid="practice_basic_column"/>, cot.`courseName` AS CourseName
+        SELECT <include refid="practice_basic_column"/>
         FROM `practice` p
         LEFT JOIN `course_arrange` ca
         ON p.`course_id` = ca.`CourseID`

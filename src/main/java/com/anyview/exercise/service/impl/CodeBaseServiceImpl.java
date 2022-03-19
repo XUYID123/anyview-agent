@@ -30,7 +30,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * @data 2022/1/20
  * @apiNote
  */
-@Transactional
+
 @Service
 @Slf4j
 public class CodeBaseServiceImpl extends BaseServiceImpl<Long,CodeBase> implements CodeBaseService {

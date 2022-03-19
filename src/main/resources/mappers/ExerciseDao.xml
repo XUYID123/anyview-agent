@@ -240,21 +240,21 @@
     <!-- 一行exercise表示一个学生在某个班级做某道作业表的某道题目的做题数据 -->
     <insert id="insert" parameterType="com.anyview.entity.Exercise">
         INSERT
-            IGNORE INTO exercisetable
-        (SID	,CID	,VID	,PID	,EContent	,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus, CreateTime)
-        VALUES
-            (
-                #{sid} ,
-                #{cid} ,
-                #{vid} ,
-                #{pid} ,
-                #{content} ,
-                1,
-                0,
-                0,
-                0,
-                #{createTime}
-            )
+        IGNORE INTO exercisetable
+		(SID	,CID	,VID	,PID	,EContent	,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus, CreateTime)
+		VALUES
+		(
+        #{sid} ,
+        #{cid} ,
+        #{vid} ,
+        #{pid} ,
+        #{content} ,
+        1,
+        0,
+        0,
+        0,
+        #{createTime}
+        )
     </insert>
 
     <!-- 一行exercise表示一个学生在某个班级做某道作业表的某道题目的做题数据 -->
@@ -657,15 +657,13 @@
         SELECT EID, accumTime
         FROM exercisetable
         WHERE Enabled = 1
-          AND EID = #{eid}
+        AND EID = #{eid}
     </select>
 
-    <!-- void updateExerciseTime(Exercise exercise); -->
     <update id="updateExerciseTime">
         update exercisetable
         set AccumTime = #{accumTime}
         WHERE EID = #{eid}
     </update>
-
 
 </mapper>

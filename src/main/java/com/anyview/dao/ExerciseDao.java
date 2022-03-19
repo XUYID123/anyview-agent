@@ -97,6 +97,7 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
     Integer getStuExerciseCount(@Param("sid") Integer sid);
 
 
+    /* add  */
     Exercise getExerciseByEid(Integer Eid);
 
     int saveExercise1(Exercise exercise);

@@ -2,7 +2,7 @@ package com.anyview.dao;
 
 
 import com.anyview.entity.KnowledgePoint;
-
+import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
@@ -20,7 +20,7 @@ public interface PracticeQuestionAndKnowledgePointDao {
      * @param knowledgePointId   :
      * @return :
      */
-    int delete(Long practiceQuestionId, Long knowledgePointId, Float weight);
+    int delete(@Param("practiceQuestionId") Long practiceQuestionId,@Param("knowledgePointId") Long knowledgePointId,@Param("weight") Float weight);
 
     /**
      * 根据练习题id来删除关系
@@ -28,7 +28,7 @@ public interface PracticeQuestionAndKnowledgePointDao {
      * @param practiceQuestionId:
      * @return :
      */
-    int deleteByPracticeQuestionId(Long practiceQuestionId);
+    int deleteByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
      * 添加一个练习题-知识点关系
@@ -37,7 +37,7 @@ public interface PracticeQuestionAndKnowledgePointDao {
      * @param knowledgePointId:
      * @return :
      */
-    int insert(Long practiceQuestionId, Long knowledgePointId);
+    int insert(@Param("practiceQuestionId") Long practiceQuestionId,@Param("knowledgePointId") Long knowledgePointId);
 
     /**
      * 添加多个关系
@@ -46,7 +46,7 @@ public interface PracticeQuestionAndKnowledgePointDao {
      * @param knowledgePoints:
      * @return :
      */
-    int insertList(Long practiceQuestionId, List<KnowledgePoint> knowledgePoints);
+    int insertList(@Param("practiceQuestionId") Long practiceQuestionId,@Param("knowledgePoints") List<KnowledgePoint> knowledgePoints);
 
     /**
      * 通过练习题名称来获取该练习题关联的知识点集合名称
@@ -54,12 +54,12 @@ public interface PracticeQuestionAndKnowledgePointDao {
      * @param practiceQuestionId 练习题id
      * @return 知识点集合名称
      */
-    List<String> getKnowledgePointNameByPracticeQuestionId(Long practiceQuestionId);
+    List<String> getKnowledgePointNameByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
      * 通过练习题id来获取知该练习题关联知识点集合id
      * @param practiceQuestionId 练习题id
      * @return 知识点集合id
      */
-    List<Long> getKnowledgePointIdByPracticeQuestionId(Long practiceQuestionId);
+    List<Long> getKnowledgePointIdByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 }

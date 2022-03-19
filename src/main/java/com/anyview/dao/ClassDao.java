@@ -1,5 +1,6 @@
 package com.anyview.dao;
 
+import com.anyview.dto.ClassSelectDto;
 import com.anyview.entity.ClassEntity;
 import org.apache.ibatis.annotations.Param;
 
@@ -54,6 +55,13 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 	List<ClassEntity> findByExamPlanId(Long epId);
 
 	/**
+	 * 根据练习id查出相关班级
+	 * @param eId 练习id
+	 * @return
+	 */
+	ClassEntity findByExerciseId(Long eId);
+
+	/**
 	 * 根据作业表id从scheme_course_arrange表中查询班级id
 	 * @param schemeId
 	 * @return
@@ -85,4 +93,35 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 	 * @return 班级的数目
 	 */
     int getCountByCollegeId(@Param("collegeId") Long collegeId);
+
+
+	/**
+	 * 通过教师id和课程id查找班级列表
+	 * @param teacherId 教师id
+	 * @param courseId 课程id
+	 * @param term 当前学期
+	 * @return 班级列表
+	 */
+	List<ClassSelectDto> findByTeacherIdAndCourseId(@Param("teacherId") Long teacherId,
+													@Param("courseId") Long courseId,
+													@Param("term") String term);
+
+	/**
+	 * 通过学校id和课程id查找当前学期可选班级
+	 * @param schoolId 学校id
+	 * @param courseId 课程id
+	 * @param term 当前学期
+	 * @return 可选班级列表
+	 */
+	List<ClassSelectDto> findBySchoolIdAndCourseId(@Param("schoolId") Integer schoolId,
+												   @Param("courseId") Long courseId,
+												   @Param("term") String term);
+
+	/**
+	 * 根据练习id获取关联班级
+	 * @param practiceId 练习id
+	 * @return 班级集合
+	 */
+	List<ClassSelectDto> findByPracticeId(@Param("practiceId") Long practiceId);
+
 }

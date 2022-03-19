@@ -633,4 +633,21 @@
         ORDER BY kp.weight DESC
     </select>
 
+    <select id="getAll" resultMap="QuestionResultMap">
+        SELECT <include refid="base_column"/>
+        FROM problemtable
+    </select>
+
+    <select id="getLidByPid" resultType="int" parameterType="int">
+        SELECT LID
+        FROM problemtable
+        WHERE PID=#{pid}
+    </select>
+
+
+    <select id="getAllPid" resultType="integer">
+        SELECT PID
+        FROM  problemtable
+    </select>
+
 </mapper>

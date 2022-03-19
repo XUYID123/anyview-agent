@@ -146,7 +146,7 @@
 
     <select id="find" resultMap="practiceQuestionMap">
         <include refid="complex_select"/>
-        WHERE p.id = #{id}
+        WHERE p.id = #{id} AND p.Enabled = 1
     </select>
 
     <!--等值查询-->
@@ -223,7 +223,7 @@
     </select>
 
     <select id="findIdByQuestionBankId" resultType="java.lang.Long">
-        SELECT id FROM practice_question WHERE question_lib_id = #{bankId}
+        SELECT id FROM practice_question WHERE question_lib_id = #{bankId} AND Enabled = 1
     </select>
 
     <!--不含有题干等信息-->
@@ -289,10 +289,23 @@
     </select>
 
     <select id="findNameByChapterAndQuestionBankId" resultType="java.lang.String">
-        SELECT name FROM practice_question WHERE chapter = #{chapter} AND question_lib_id = #{bankId}
+        SELECT name FROM practice_question WHERE chapter = #{chapter} AND question_lib_id = #{bankId} AND Enabled = 1
     </select>
-    <select id="findSolutionId" resultType="java.lang.Long">
-        SELECT
+
+    <select id="findBankId" resultType="java.lang.Long">
+        SELECT question_lib_id FROM practice_question WHERE id = #{id} AND Enabled = 1
+    </select>
+
+    <select id="findType" resultType="java.lang.Integer">
+        SELECT `type` FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
+    </select>
+
+    <select id="findNameById" resultType="java.lang.String">
+        SELECT `name` FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
+    </select>
+
+    <select id="findCreateDataById" resultMap="practiceQuestionMap">
+        SELECT CreateTime, CreatePersonId, CreatePersonRoleId FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
     </select>
 
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
@@ -326,47 +339,48 @@
 
     <update id="update">
         UPDATE practice_question
-        SET
-        <if test="difficulty != null">
-            difficulty = #{difficulty},
-        </if>
-        <if test="remark != null">
-            remark = #{remark},
-        </if>
-        <if test="chapter != null">
-            chapter = #{chapter},
-        </if>
-        <if test="questionStem != null">
-            question_stem = #{questionStem},
-        </if>
-        <if test="optionsJson != null">
-            options = #{optionsJson},
-        </if>
-        <if test="type != null">
-            type = #{type},
-        </if>
-        <if test="publicLevel != null">
-            public_level = #{publicLevel},
-        </if>
-        <if test="bankId != null">
-            question_lib_id = #{bankId},
-        </if>
-        <if test="name != null and name != ''">
-            name = #{name},
-        </if>
-        <if test="enabled != null">
-            Enabled = #{enabled},
-        </if>
-        <if test="updatedDate != null">
-            CreateTime = #{updatedDate},
-        </if>
-        <if test="idOfUpdatedBy != null">
-            UpdatePersonId = #{idOfUpdatedBy},
-        </if>
-        <if test="roleIdOfUpdatedBy != null">
-            UpdatePersonRoleId = #{roleIdOfUpdatedBy}
-        </if>
-        WHERE id = #{id}
+        <set>
+            <if test="difficulty != null">
+                difficulty = #{difficulty},
+            </if>
+            <if test="remark != null">
+                remark = #{remark},
+            </if>
+            <if test="chapter != null">
+                chapter = #{chapter},
+            </if>
+            <if test="questionStem != null">
+                question_stem = #{questionStem},
+            </if>
+            <if test="optionsJson != null">
+                options = #{optionsJson},
+            </if>
+            <if test="type != null">
+                type = #{type},
+            </if>
+            <if test="publicLevel != null">
+                public_level = #{publicLevel},
+            </if>
+            <if test="bankId != null">
+                question_lib_id = #{bankId},
+            </if>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="enabled != null">
+                Enabled = #{enabled},
+            </if>
+            <if test="updatedDate != null">
+                CreateTime = #{updatedDate},
+            </if>
+            <if test="idOfUpdatedBy != null">
+                UpdatePersonId = #{idOfUpdatedBy},
+            </if>
+            <if test="roleIdOfUpdatedBy != null">
+                UpdatePersonRoleId = #{roleIdOfUpdatedBy}
+            </if>
+        </set>
+        WHERE id = #{id} AND Enabled = 1
     </update>
 
     <update id="delete">
@@ -374,7 +388,11 @@
     </update>
 
     <update id="updateName">
-        UPDATE practice_question SET name = #{name} WHERE id = #{id}
+        UPDATE practice_question SET name = #{name} WHERE id = #{id} AND Enabled = 1
+    </update>
+
+    <update id="setBankIdNull">
+        UPDATE practice_question SET question_lib_id = NULL WHERE id = #{practiceQuestionId} AND Enabled = 1
     </update>
 
 

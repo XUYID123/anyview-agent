@@ -22,7 +22,7 @@
         INSERT INTO practice_question_university
         (practice_question_id,university_id)
         VALUE
-        (practiceQuestionId, SchooleId)
+        (#{practiceQuestionId}, #{schoolId})
     </insert>
 
     <insert id="inserts">

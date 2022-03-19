@@ -1,6 +1,7 @@
 package com.anyview.dao;
 
 import com.anyview.entity.KnowledgePointRelation;
+import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
@@ -68,7 +69,7 @@ public interface KnowledgePointRelationDao {
      * @param newBeforeLearnId : 新的先修知识点id
      * @return :更新行数
      */
-    int updateBeforeLearn(Long id, Long oldBeforeLearnId, Long newBeforeLearnId);
+    int updateBeforeLearn(@Param("id")Long id, @Param("oldBeforeLearnId")Long oldBeforeLearnId, @Param("newBeforeLearnId") Long newBeforeLearnId);
 
     /**
      * 修改知识点的后修关系
@@ -77,7 +78,7 @@ public interface KnowledgePointRelationDao {
      * @param newAfterLearnId :
      * @return :
      */
-    int updateAfterLearn(Long id, Long oldAfterLearnId, Long newAfterLearnId);
+    int updateAfterLearn(@Param("id") Long id, @Param("oldAfterLearnId") Long oldAfterLearnId, @Param("newAfterLearnId") Long newAfterLearnId);
 
     /**
      * 添加知识点先修关系
@@ -85,7 +86,7 @@ public interface KnowledgePointRelationDao {
      * @param beforeLearnIds :
      * @return :
      */
-    int insertBeforeLearns(Long id, List<Long> beforeLearnIds);
+    int insertBeforeLearns(@Param("id")Long id, @Param("beforeLearnIds")List<Long> beforeLearnIds);
 
     /**
      * 添加知识点的后修关系
@@ -93,7 +94,7 @@ public interface KnowledgePointRelationDao {
      * @param afterLearnIds :
      * @return :
      */
-    int insertAfterLearns(Long id, List<Long> afterLearnIds);
+    int insertAfterLearns(@Param("id")Long id, @Param("afterLearnIds") List<Long> afterLearnIds);
 
     /**
      * 判断计算afterLearnId存在于数据库中的数量
@@ -101,7 +102,7 @@ public interface KnowledgePointRelationDao {
      * @param afterLearnIds ：
      * @return ：
      */
-    int countAfterLearns(Long id, List<Long> afterLearnIds);
+    int countAfterLearns(@Param("id")Long id,@Param("afterLearnIds") List<Long> afterLearnIds);
 
     /**
      * 断计算beforeLearnId存在于数据库中的数量
@@ -109,5 +110,5 @@ public interface KnowledgePointRelationDao {
      * @param beforeLearnIds :
      * @return ：
      */
-    int countBeforeLearns(Long id, List<Long> beforeLearnIds);
+    int countBeforeLearns(@Param("id") Long id,@Param("beforeLearnIds") List<Long> beforeLearnIds);
 }

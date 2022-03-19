@@ -45,4 +45,12 @@ public interface TeacherDao extends BaseDao<Long, Teacher> {
 	 * @return 教师id集合
 	 */
 	List<Long> findByClassId(@Param("classId") Long classId, @Param("term") String term);
+
+
+    /**
+     * 根据教师id来获取该教师的学校id
+     * @param teacherId 教师id
+     * @return 该教师关联的学校id
+     */
+	Long findSchoolIdByTeacherId(Long teacherId);
 }

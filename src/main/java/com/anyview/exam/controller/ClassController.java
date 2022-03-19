@@ -1,7 +1,6 @@
 package com.anyview.exam.controller;
 
 import com.anyview.constants.EnumConstants;
-import com.anyview.dto.ClassSelectDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.ClassEntity;
@@ -10,7 +9,6 @@ import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Calendar;
 import java.util.List;
 import java.util.stream.Collectors;
 

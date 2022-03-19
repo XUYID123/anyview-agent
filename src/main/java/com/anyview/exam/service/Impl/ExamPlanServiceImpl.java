@@ -3,8 +3,6 @@ package com.anyview.exam.service.Impl;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dao.ExamPlanDao;
-import com.anyview.dao.ManagerDao;
-import com.anyview.dao.TeacherDao;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ExamRedisMsg;
 import com.anyview.entity.ClassEntity;
@@ -16,7 +14,6 @@ import com.anyview.exam.service.*;
 import com.anyview.exam.util.TimeUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageInfo;
-import com.mysql.cj.log.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,8 +24,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * @Author CZM
- * @create 2020/11/6
+ * @author CZM
+ * @date 2020/11/6
  */
 @Service
 public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> implements ExamPlanService {
@@ -206,6 +203,9 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
             case 0 : return  ExamplanEnum.ExamSocketMsgType.startExam.getType();
             //已结束
             case 3 : return ExamplanEnum.ExamSocketMsgType.endExam.getType();
+            default:{
+                break;
+            }
         }
         return null;
     }

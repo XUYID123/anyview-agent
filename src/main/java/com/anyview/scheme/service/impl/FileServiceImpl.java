@@ -44,6 +44,9 @@ public class FileServiceImpl implements FileService {
     @Override
     public JSONObject saveFile(MultipartFile multipartFile) throws IOException {
         String  filename = multipartFile.getOriginalFilename();
+        if (filename != null && filename.length() > 200 ){
+            filename = filename.substring(filename.length()-200);
+        }
         //获取文件后缀名
         String extension = FilenameUtils.getExtension(filename);
         String realityName = SchemeFileUtil.getFileName("." + extension);

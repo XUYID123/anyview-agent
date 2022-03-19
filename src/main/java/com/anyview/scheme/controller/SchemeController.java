@@ -203,7 +203,7 @@ public class SchemeController {
 	}
 
 	/**
-	 * 单个作业表获取
+	 * 单个作业表答案获取
 	 * @param exerciseId 作业表id
 	 */
 	@GetMapping("/list/student/{exerciseId}")

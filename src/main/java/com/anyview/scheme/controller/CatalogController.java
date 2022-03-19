@@ -26,6 +26,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/catalog")
 public class CatalogController {
+
     @Resource
     private CatalogService catalogService;
 
@@ -34,7 +35,7 @@ public class CatalogController {
 
     @GetMapping("/list")
     public ResultDto<?> getCatalogInfo(@RequestParam("schemeId") Long schemeId,
-                                    @RequestParam("classId") Long classId) {
+                                       @RequestParam("classId") Long classId) {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
 
         // 判断用户权限
@@ -48,7 +49,6 @@ public class CatalogController {
         for (CatalogInfo catalogInfo : catalogInfoList) {
             Map<String, Object> smallerCatalogInfo = new HashMap<>(7);
             Exercise exercise = exerciseDao.getExerciseByEid(Integer.valueOf(catalogInfo.getEid().toString()));
-
             smallerCatalogInfo.put("eid", catalogInfo.getEid());
             smallerCatalogInfo.put("chapName", catalogInfo.getChapName());
             smallerCatalogInfo.put("pass", catalogInfo.getFirstPastTime() != null);
@@ -58,7 +58,6 @@ public class CatalogController {
             smallerCatalogInfo.put("accumTime", catalogInfo.getAccumTime());
             smallerCatalogInfo.put("commentStatus", exercise.getCommentStatus());
             smallerCatalogInfo.put("comment", XmlUtil.getContent(exercise.getComment(), "ecomment"));
-
             smallerCatalogInfoList.add(smallerCatalogInfo);
         }
         return ResultDto.buildSuccessData(smallerCatalogInfoList);

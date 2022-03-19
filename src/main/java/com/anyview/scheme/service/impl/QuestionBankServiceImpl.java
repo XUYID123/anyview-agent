@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import com.anyview.scheme.service.excel.questionBank.QuestionBankUtil;
 import javax.annotation.PostConstruct;
+import java.io.File;
 import java.io.IOException;
 import java.util.*;
 
@@ -40,8 +41,6 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     @Autowired
     private QuestionDao questionDao;
     @Autowired
-    private SchoolDao schoolDao;
-    @Autowired
     private QuestionBankAndSchoolDao questionBankAndSchoolDao;
     @Autowired
     private SchemeContentTableDao schemeContentTableDao;
@@ -57,10 +56,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     private PublicUtil publicUtil;
     @Autowired
     private CourseAndSystemCourseDao courseAndSystemCourseDao;
-    @Autowired
-    private TeacherDao teacherDao;
-    @Autowired
-    private ManagerDao managerDao;
+
 
     @Override
     @PostConstruct
@@ -90,12 +86,8 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     }
 
     @Override
-    public String insertQuestionBank(MultipartFile zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds) {
+    public String insertQuestionBank(File zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds) {
         questionBank.setSchoolId(userInfo.getSchoolId());
-        //进行判断，如果是教师，那么questionBank中存储的是courseId需要转换到systemCourseId
-        if (userInfo.isTeacher()){
-            questionBank.setSystemCourseId(courseAndSystemCourseDao.findScIdsByCourseId(questionBank.getCourseId()));
-        }
         try {
             //判断是否允许保存题目 判断重名现象
             judgeIfRepeatQuestionBankName(questionBank.getName(),questionBank.getId());
@@ -168,7 +160,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     }
 
     @Override
-    public String updateQuestionBank(MultipartFile zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds) {
+    public String updateQuestionBank(File zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds) {
         try {
             questionBank.setSchoolId(userInfo.getSchoolId());
             Long questionBankId = questionBank.getId();

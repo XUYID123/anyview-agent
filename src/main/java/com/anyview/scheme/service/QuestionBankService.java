@@ -7,6 +7,7 @@ import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +25,7 @@ public interface QuestionBankService extends BaseService<Long, QuestionBank> {
          * @param userInfo 用户信息
          * @return 增加和更新的数目
          */
-    String insertQuestionBank(MultipartFile zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds);
+    String insertQuestionBank(File zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds);
 
     /**
      * 更新题目
@@ -34,7 +35,7 @@ public interface QuestionBankService extends BaseService<Long, QuestionBank> {
      * @param userInfo 用户信息
      * @return 增加和更新的数目
      */
-    String updateQuestionBank(MultipartFile zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds);
+    String updateQuestionBank(File zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds);
 
 
     /**
@@ -51,6 +52,6 @@ public interface QuestionBankService extends BaseService<Long, QuestionBank> {
      * @param id 题库id
      * @return :
      */
-    QuestionBank findDetailQuestionBank(Long id);
+    QuestionBank findDetailQuestionBank (Long id);
 
 }

@@ -24,4 +24,5 @@ public interface AnalysisUtil<T> {
      * 判断获取过的所有章节是否是合理的
      */
     boolean isLegitimate();
+
 }

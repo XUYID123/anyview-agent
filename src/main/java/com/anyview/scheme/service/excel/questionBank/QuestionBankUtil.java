@@ -24,9 +24,9 @@ import java.util.zip.ZipFile;
  */
 @Slf4j
 public class QuestionBankUtil {
-    private final static String ZIP_TYPE = "zip";
+
     private final QuestionBank questionBank;
-    private final MultipartFile zip;
+    private final File zip;
     private ZipFile zipFile;
     private String questionFolderName;
     private File tempFile;
@@ -37,11 +37,11 @@ public class QuestionBankUtil {
      * @param questionBank 题库对象 用于获取内容
      * @return 该题库下的解析完的所有题目对象
      */
-    public static List<Question> getQuestionsFromMultipartFile(MultipartFile zip, QuestionBank questionBank) throws IOException {
+    public static List<Question> getQuestionsFromMultipartFile(File zip, QuestionBank questionBank) throws IOException {
         return new QuestionBankUtil(zip,questionBank).getQuestionsFromMultipartFile();
     }
 
-    private QuestionBankUtil(MultipartFile zip, QuestionBank questionBank) {
+    private QuestionBankUtil(File zip, QuestionBank questionBank) {
         this.questionBank = questionBank;
         this.zip = zip;
     }
@@ -51,45 +51,22 @@ public class QuestionBankUtil {
      * 中multipartFile文件中获取question
      */
     private List<Question> getQuestionsFromMultipartFile() throws IOException {
-        log.info("开始解析{}文件", zip.getOriginalFilename());
-
         try {
-            judgeIfValidZip();
-            transformMultipartFileToZipFile();
+            transformFileToZipFile();
             return getQuestionsFromZipFile();
         } finally {
             if (zipFile != null) {
                 zipFile.close();
-                FileUtils.deleteQuietly(tempFile);
             }
-        }
-    }
-
-    /**
-     * 用于判断文件是否是一个合理的文件
-     */
-    private void judgeIfValidZip() {
-        //判断文件是否为空
-        if (zip.getSize() <= 0) {
-            throw new RuntimeException("导入题库文件大小为0，导入失败");
-        }
-
-        //判断上传文件类型合理性
-        if (!ZipFileUtil.isType(Objects.requireNonNull(zip.getOriginalFilename()),ZIP_TYPE)) {
-            throw new RuntimeException("上传的文件类型需为zip文件");
         }
     }
 
     /**
      * 把zip文件装换成zipFile对象
      */
-    private void transformMultipartFileToZipFile() throws IOException {
-        String originalFile = zip.getOriginalFilename();
-        //获取无.zip的文件名称
-        String[] filename = Objects.requireNonNull(originalFile).split("\\.");
-        tempFile = File.createTempFile("temp", SchemeFileUtil.getFileName(filename[1]));
-        zip.transferTo(tempFile);
-        zipFile = new ZipFile(Objects.requireNonNull(tempFile), Charset.forName("gbk"));
+
+    private void transformFileToZipFile() throws IOException {
+        zipFile = new ZipFile(Objects.requireNonNull(zip), Charset.forName("gbk"));
     }
 
     /**
@@ -97,7 +74,6 @@ public class QuestionBankUtil {
      * 把zipFile对象转换成question对象
      */
     private List<Question> getQuestionsFromZipFile() throws IOException {
-        log.info("开始解析{}文件", zip.getOriginalFilename());
 
         List<Question> questions = new LinkedList<>();
 

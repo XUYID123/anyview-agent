@@ -122,6 +122,7 @@ public class  NewVisualController {
             case "C":map.put("languageId",VisualTypeEnum.languageEnum.C.getVaule());break;
             case "Java":map.put("languageId",VisualTypeEnum.languageEnum.Java.getVaule());break;
             case "Python":map.put("languageId",VisualTypeEnum.languageEnum.Python.getVaule());break;
+            case "JavaScript":map.put("languageId",VisualTypeEnum.languageEnum.JavaScript.getVaule());break;
             case "C++" :map.put("languageId",VisualTypeEnum.languageEnum.CTwo.getVaule());break;
             case "C#":map.put("languageId",VisualTypeEnum.languageEnum.CThree.getVaule());break;
             default: return ResultDto.buildErrorMessage("暂时不支持此语言类型!",false);

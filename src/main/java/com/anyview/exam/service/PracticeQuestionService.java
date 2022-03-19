@@ -1,5 +1,6 @@
 package com.anyview.exam.service;
 
+import com.anyview.dto.PracticeQuestionInfo;
 import com.anyview.dto.PracticeQuestionListDto;
 
 import java.util.List;
@@ -15,7 +16,7 @@ public interface PracticeQuestionService {
      * @param practiceId 练习id
      * @return 某一练习下的所有题目
      */
-    List<PracticeQuestionListDto> getById(Long practiceId);
+    PracticeQuestionInfo getById(Long practiceId);
 
     /**
      * 添加题目解析

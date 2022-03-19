@@ -1,6 +1,5 @@
 package com.anyview.exam.service;
 
-import com.anyview.dto.PracticeQuestionListDto;
 import com.anyview.dto.PracticeScoreDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Practice;
@@ -101,10 +100,12 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 获取批改数据列表
-     * @param practiceId 练习id
+     * @param practiceId        练习id
+     * @param sortPropertyName  排序字段
+     * @param sortRule          asc/desc
      * @return 批改数据列表
      */
-    ResultDto<?> getCorrectList(Long practiceId);
+    ResultDto<?> getCorrectList(Long practiceId, String sortPropertyName, String sortRule);
 
     /**
      * 获取单个练习

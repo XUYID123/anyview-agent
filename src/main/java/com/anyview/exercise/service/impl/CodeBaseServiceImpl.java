@@ -197,7 +197,7 @@ private  StringRedisTemplate stringRedisTemplate;
             }
         }
         catch (Exception e){
-            e.printStackTrace();
+            return ResultDto.buildSimpleErrorMessage("代码库建立出错!");
         }
         return ResultDto.buildSuccessMessage("全部题目的代码库已经建立完毕!");
     }

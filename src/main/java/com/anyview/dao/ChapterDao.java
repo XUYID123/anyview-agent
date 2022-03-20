@@ -32,4 +32,12 @@ public interface ChapterDao extends BaseDao<Long, Chapter> {
     List<Chapter> findBySystemCourseId(Long systemCourseId);
 
 
+    /**
+     * 通过id来获取章的number
+     * @param id id
+     * @return :
+     */
+    String findNumberById(Long id);
+
+
 }

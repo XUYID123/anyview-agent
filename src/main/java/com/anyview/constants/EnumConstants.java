@@ -22,10 +22,9 @@ public class EnumConstants {
 
 	}
 
-	// 公开级别
 	public enum publiclevelEnum {
-
-		secrecy("完全保密", 0),
+        /**公开级别*/
+        secrecy("完全保密", 0),
 		schoolOpen("公开给特定学校", 1),
 		openAll("完全公开", 2),
 		ownSchoolOpen("本校公开", 3);

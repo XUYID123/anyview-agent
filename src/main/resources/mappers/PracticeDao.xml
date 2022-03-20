@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.anyview.dao.PracticeDao">
+
+    <resultMap id="practiceMap" type="com.anyview.entity.Practice">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="courseId" column="course_id" jdbcType="BIGINT"/>
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="submitNumber" column="submit_number" jdbcType="INTEGER"/>
+        <result property="questionNumber" column="question_number" jdbcType="INTEGER"/>
+        <result property="beginTime" column="begin_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="duration" column="duration" jdbcType="INTEGER"/>
+        <result property="finishTime" column="finish_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="enabled" column="Enabled" jdbcType="INTEGER"/>
+        <result property="canModify" column="can_modify" jdbcType="INTEGER"/>
+        <result property="modifyTime" column="modify_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="createdDate" column="CreateTime" jdbcType="DATETIMEOFFSET"/>
+        <result property="idOfCreatedBy" column="CreatePersonId" jdbcType="BIGINT"/>
+        <result property="roleIdOfCreatedBy" column="CreatePersonRoleId" jdbcType="INTEGER"/>
+        <result property="updatedDate" column="UpdateTime" jdbcType="DATETIMEOFFSET"/>
+        <result property="idOfUpdatedBy" column="UpdatePersonId" jdbcType="BIGINT"/>
+        <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId" jdbcType="INTEGER"/>
+        <result property="courseName" column="CourseName" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="order_rule" >
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+        <if test="sortPropertyName == null or sortPropertyName == 'status'" >
+            , p.`begin_time` DESC
+        </if>
+    </sql>
+
+    <sql id="order_column" >
+        <choose>
+            <when test="sortPropertyName == 'name'">p.`name`</when>
+            <when test="sortPropertyName == 'courseName'">cot.`CourseName`</when>
+            <when test="sortPropertyName == 'questionNumber'">p.`question_number`</when>
+            <when test="sortPropertyName == 'submitNumber'">p.`submit_number`</when>
+            <when test="sortPropertyName == 'beginTime'">p.`begin_time`</when>
+            <when test="sortPropertyName == 'duration'">p.`duration`</when>
+            <when test="sortPropertyName == 'finishTime'">p.`finish_time`</when>
+            <when test="sortPropertyName == 'modifyTime'">p.`modify_time`</when>
+            <when test="sortPropertyName == 'status'">p.`status`</when>
+            <when test="sortPropertyName == 'updateDate'">p.`UpdateTime`</when>
+            <otherwise>p.`status`</otherwise>
+        </choose>
+    </sql>
+
+    <sql id="basic_column">
+        p.`id`,
+        p.`course_id`,
+        p.`name`,
+        p.`submit_number`,
+        p.`question_number`,
+        p.`begin_time`,
+        p.`duration`,
+        p.`finish_time`,
+        p.`status`,
+        p.`Enabled`,
+        p.`can_modify`,
+        p.`modify_time`,
+        p.`CreateTime`,
+        p.`CreatePersonId`,
+        p.`CreatePersonRoleId`,
+        p.`UpdateTime`,
+        p.`UpdatePersonId`,
+        p.`UpdatePersonRoleId`
+    </sql>
+
+    <sql id="basic_value">
+        #{id},
+        #{courseId},
+        #{name},
+        #{submitNumber},
+        #{questionNumber},
+        #{beginTime},
+        #{duration},
+        #{finishTime},
+        #{status},
+        #{enabled},
+        #{modifyTime},
+        #{createdDate},
+        #{idOfCreatedBy},
+        #{roleIdOfCreatedBy},
+        #{updatedDate},
+        #{idOfUpdatedBy},
+        #{roleIdOfUpdatedBy}
+    </sql>
+
+    <sql id="insert_basic_column">
+        `id`,
+        `course_id`,
+        `name`,
+        `question_number`,
+        `modify_time`,
+        `CreateTime`,
+        `CreatePersonId`,
+        `CreatePersonRoleId`,
+        `UpdateTime`,
+        `UpdatePersonId`,
+        `UpdatePersonRoleId`
+    </sql>
+
+    <sql id="insert_basic_value">
+        #{id},
+        #{courseId},
+        #{name},
+        #{questionNumber},
+        #{modifyTime},
+        #{createdDate},
+        #{idOfCreatedBy},
+        #{roleIdOfCreatedBy},
+        #{updatedDate},
+        #{idOfUpdatedBy},
+        #{roleIdOfUpdatedBy}
+    </sql>
+
+    <!-- void insertPracticeClass(Integer practiceId, List<Long> classIds); -->
+    <insert id="insertPracticeClass">
+        INSERT INTO `practice_classtable` (`practice_id`, `class_id`) VALUES
+        <foreach collection="classIds" separator="," item="classId">
+            (#{practiceId},#{classId})
+        </foreach>
+    </insert>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id"
+            parameterType="com.anyview.entity.Practice">
+        INSERT INTO `practice`
+        (<include refid="insert_basic_column"/>)
+        VALUES (<include refid="insert_basic_value"/>)
+    </insert>
+
+    <!-- void increSubmitNumber(Integer practiceId); -->
+    <update id="increSubmitNumber">
+        UPDATE `practice` p
+        SET p.`submit_number` = p.`submit_number` + 1
+        WHERE p.`Enabled` = 1
+        AND p.`id` = #{practiceId}
+    </update>
+
+    <!-- void deleteAllPracticeClass(Integer practiceId); -->
+    <delete id="deleteAllPracticeClass">
+        DELETE FROM `practice_classtable` pc
+        WHERE pc.`practice_id` = #{practiceId}
+    </delete>
+
+    <!-- void deletePracticeClass(Long practiceId, Long classId); -->
+    <delete id="deletePracticeClass">
+        DELETE FROM `practice_classtable` pc
+        WHERE pc.`practice_id` = #{practiceId}
+        AND pc.`class_id` = #{classId}
+    </delete>
+
+    <select id="find" resultMap="practiceMap">
+        SELECT
+        <include refid="basic_column"/>
+        FROM `practice` p
+        WHERE p.`id` = #{id} AND p.`Enabled` = 1
+    </select>
+
+    <select id="findWithCourseName" resultMap="practiceMap">
+        SELECT
+        <include refid="basic_column"/>, cot.`courseName` AS CourseName
+        FROM `practice` p
+        INNER JOIN `coursetable` cot ON p.`course_id` = cot.`CourseID`
+        WHERE p.`id` = #{practiceId} AND p.`Enabled` = 1
+    </select>
+
+    <!-- Long deletePractice(Map<String, ?>params); -->
+    <update id="deletePractice">
+        UPDATE `practice` p
+        SET p.`Enabled` = 0,
+            p.`UpdateTime` = #{updatedDate},
+            p.`UpdatePersonId` = #{idOfUpdatedBy},
+            p.`UpdatePersonRoleId` = #{roleIdOfUpdatedBy}
+        WHERE p.`id` = #{id}
+        AND p.`Enabled` = 1
+    </update>
+
+    <select id="findByParams" resultMap="practiceMap">
+        SELECT
+        <include refid="basic_column"/>
+        FROM `practice` p
+        WHERE p.`Enabled` = 1
+        <if test="id != null">
+            AND p.`id` = #{id}
+        </if>
+        <if test="name != null and name != ''">
+            AND p.`name` = #{name}
+        </if>
+        <if test="createPersonRoleId != null">
+            AND p.`CreatePersonRoleId` = #{createPersonRoleId}
+        </if>
+        <if test="createPersonId != null">
+            AND p.`CreatePersonId` = #{createPersonId}
+        </if>
+        <if test="courseId != null">
+            AND p.`course_id` = #{courseId}
+        </if>
+        <if test="status != null">
+            AND p.`status` = #{status}
+        </if>
+    </select>
+
+    <select id="findByPage" resultMap="practiceMap">
+        SELECT <include refid="basic_column"/>
+                , cot.`courseName` AS CourseName
+        FROM `practice` p
+        INNER JOIN `coursetable` cot ON p.`course_id` = cot.`CourseID`
+        INNER JOIN `course_arrange` ca ON p.`course_id` = ca.`CourseID`
+        INNER JOIN `practice_classtable` pc ON p.`id` = pc.`practice_id`
+        INNER JOIN `classtable` clt ON pc.`class_id` = clt.`CID`
+        <if test="schoolId != null">
+            LEFT JOIN `teachertable` t ON ca.`TID` = t.`TID`
+            WHERE  t.`UnID` = #{schoolId} AND
+        </if>
+        <if test="schoolId == null">
+            WHERE
+        </if>
+        p.`Enabled` = 1
+        <if test="createPersonRoleId != null">
+            AND p.`CreatePersonRoleId` = #{createPersonRoleId}
+        </if>
+        <if test="term != null">
+            AND ca.`CID` = pc.`class_id`
+            AND ca.`term` = #{term}
+        </if>
+        <if test="showCourse != null">
+            AND p.`course_id` = #{showCourse}
+        </if>
+        <if test="showClass != null">
+            AND pc.`class_id` in (
+            <foreach collection="showClass" separator="," item="item">
+                #{item}
+            </foreach>)
+        </if>
+        <if test="showStatus != null">
+            AND p.`status` = #{showStatus}
+        </if>
+        <if test="createPersonId != null">
+            AND p.`CreatePersonId` = #{createPersonId}
+        </if>
+        <if test="selectName != null and selectName != ''">
+            AND   ((p.`name` LIKE CONCAT('%', #{selectName}, '%'))
+                OR (cot.`CourseName` LIKE CONCAT('%', #{selectName}, '%'))
+                OR (clt.`Cname` LIKE CONCAT('%', #{selectName}, '%')))
+        </if>
+        GROUP BY p.`id`
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
+
+    <!-- Integer selectQuestionNumber(Integer practiceId); -->
+    <select id="selectQuestionNumber" resultType="java.lang.Integer">
+        SELECT COUNT(pc.`id`)
+        FROM `practice_content` pc
+        WHERE pc.`practice_id` = #{practiceId}
+    </select>
+
+    <!-- List<Long> selectPracticeClasses(Long practiceId); -->
+    <select id="selectPracticeClasses" resultType="java.lang.Long">
+        SELECT pc.`class_id`
+        FROM `practice_classtable` pc
+        WHERE pc.`practice_id` = #{practiceId}
+    </select>
+
+    <!-- Integer findPracticeStatus(@Param("practiceId") Long practiceId); -->
+    <select id="findPracticeStatus" resultType="java.lang.Integer">
+        SELECT p.`status`
+        FROM `practice` p
+        WHERE p.`id` = #{practiceId}
+    </select>
+
+    <update id="update">
+        UPDATE `practice` p
+        SET
+        <if test="courseId != null">
+            p.`course_id` = #{courseId},
+        </if>
+        <if test="name != null">
+            p.`name` = #{name},
+        </if>
+        <if test="beginTime != null">
+            p.`begin_time` = #{beginTime},
+        </if>
+        <if test="duration != null">
+            p.`duration` = #{duration},
+        </if>
+        <if test="status != -1">
+            p.`status` = #{status},
+        </if>
+        <if test="finishTime != null">
+            p.`finish_time` = #{finishTime},
+        </if>
+        <if test="canModify != null">
+            p.`can_modify` = #{canModify},
+        </if>
+        <if test="questionNumber != null">
+            p.`question_number` = #{questionNumber},
+        </if>
+            p.`UpdateTime` = #{updatedDate},
+            p.`UpdatePersonId` = #{idOfUpdatedBy},
+            p.`UpdatePersonRoleId` = #{roleIdOfUpdatedBy}
+        WHERE p.`id` = #{id}
+        AND p.`Enabled` = 1
+    </update>
+
+
+</mapper>

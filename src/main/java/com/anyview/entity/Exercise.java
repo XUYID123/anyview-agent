@@ -12,7 +12,6 @@ import java.util.Date;
  * @author wjh
  */
 @Data
-@NoArgsConstructor
 @AllArgsConstructor
 @JsonIgnoreProperties(value = {
         "enalbed",
@@ -173,11 +172,16 @@ public class Exercise implements AnyviewEntity {
     private int exceptionCount;
 
 
+    public Exercise() {
+        createTime = new Date();
+    }
+
     public Exercise(Long vid,
                     Long pid,
                     String econtent,
                     Long sid,
                     Long cid) {
+        this();
         this.vid = vid;
         this.pid = pid;
         this.content = econtent;

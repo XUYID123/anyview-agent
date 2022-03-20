@@ -1,5 +1,6 @@
 package com.anyview.dao;
 
+import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
@@ -17,7 +18,7 @@ public interface PracticeQuestionAndSchoolDao {
      * @param schoolId:
      * @return :
      */
-    int delete(Long practiceQuestionId, Long schoolId);
+    int delete(@Param("practiceQuestionId") Long practiceQuestionId,@Param("schoolId") Long schoolId);
 
 
     /**
@@ -25,7 +26,7 @@ public interface PracticeQuestionAndSchoolDao {
      * @param practiceQuestionId:
      * @return :
      */
-    int deleteByPracticeQuestionId(Long practiceQuestionId);
+    int deleteByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
      * 添加一个练习题-学校关系
@@ -33,7 +34,7 @@ public interface PracticeQuestionAndSchoolDao {
      * @param schoolId:
      * @return :
      */
-    int insert(Long practiceQuestionId, Long schoolId);
+    int insert(@Param("practiceQuestionId") Long practiceQuestionId,@Param("schoolId") Long schoolId);
 
     /**
      * 添加多个练习题-学校关系
@@ -41,19 +42,19 @@ public interface PracticeQuestionAndSchoolDao {
      * @param schoolIds :
      * @return :
      */
-    int inserts(Long practiceQuestionId, List<Long> schoolIds);
+    int inserts(@Param("practiceQuestionId") Long practiceQuestionId,@Param("schoolIds") List<Long> schoolIds);
 
     /**
      * 根据练习题id来获取对该练习题公开的学校名称
      * @param practiceQuestionId :
      * @return :
      */
-    List<String> getNameByPracticeQuestionId(Long practiceQuestionId);
+    List<String> getNameByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
      * 根据练习题id来获取该练习题公开的学校id
      * @param practiceQuestionId 练习题id
      * @return 公开学校id
      */
-    List<Long> getIdByPracticeQuestionId(Long practiceQuestionId);
+    List<Long> getIdByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 }

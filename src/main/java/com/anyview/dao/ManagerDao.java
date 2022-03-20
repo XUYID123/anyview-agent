@@ -21,4 +21,11 @@ public interface ManagerDao extends BaseDao<Long, Manager> {
      * @return 超管id集合
      */
     List<Long> findSuperAdminIds();
+
+    /**
+     * 根据校级管理员id来获取它所关联的学校
+     * @param managerId :
+     * @return ：
+     */
+    Long findSchoolIdByManagerId(Long managerId);
 }

@@ -51,7 +51,7 @@ public class ScoreTable implements AnyviewEntity {
 	/** 批改标志 0未批改1已批改 */
 	private Integer correctFlag;
 
-	/** 是否提交 0-未提交 1-已提交 */
+	/** 是否提交 0-未提交 1-手动提交(提前交卷) 2-自动提交 */
 	private Integer isCommitted = 0;
 
 	/** 更新者 */

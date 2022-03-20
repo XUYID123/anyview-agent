@@ -231,4 +231,11 @@
 		AND m.`MIden` = -1
 	</select>
 
+
+    <select id="findSchoolIdByManagerId" resultType="java.lang.Long">
+        SELECT UnID
+        FROM managertable
+        WHERE MID = #{id}
+    </select>
+
 </mapper>

@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.PracticeExerciseDao">
+
+    <resultMap id="practiceMap" type="com.anyview.entity.Practice">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="courseId" column="course_id" jdbcType="BIGINT"/>
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="submitNumber" column="submit_number" jdbcType="INTEGER"/>
+        <result property="questionNumber" column="question_number" jdbcType="INTEGER"/>
+        <result property="beginTime" column="begin_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="duration" column="duration" jdbcType="INTEGER"/>
+        <result property="finishTime" column="finish_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="modifyTime" column="modify_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="status" column="status" jdbcType="INTEGER"/>
+        <result property="enabled" column="Enabled" jdbcType="INTEGER"/>
+        <result property="createdDate" column="CreateTime" jdbcType="DATETIMEOFFSET"/>
+        <result property="updatedDate" column="UpdateTime" jdbcType="DATETIMEOFFSET"/>
+    </resultMap>
+
+    <resultMap id="exerciseMap" type="com.anyview.entity.PracticeQuestionExercise">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="studentId" column="student_id" jdbcType="BIGINT"/>
+        <result property="exerciseContent" column="exercise_content" jdbcType="VARCHAR"/>
+        <result property="score" column="score" jdbcType="INTEGER"/>
+        <result property="isCorrect" column="is_correct" jdbcType="INTEGER"/>
+        <result property="submitTime" column="submit_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="correctTime" column="correct_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="enabled" column="Enabled" jdbcType="INTEGER"/>
+        <result property="practiceContentId" column="practice_content_id" jdbcType="BIGINT"/>
+    </resultMap>
+
+    <sql id="order_rule" >
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+        <if test="sortPropertyName == null or sortPropertyName == 'status'" >
+            , p.`begin_time` DESC
+        </if>
+    </sql>
+
+    <sql id="stu_order_column" >
+        <choose>
+            <when test="sortPropertyName == 'name'">p.`name`</when>
+            <when test="sortPropertyName == 'questionNumber'">p.`question_number`</when>
+            <when test="sortPropertyName == 'submitNumber'">p.`submit_number`</when>
+            <when test="sortPropertyName == 'modifyTime'">p.`modify_time`</when>
+            <when test="sortPropertyName == 'beginTime'">p.`begin_time`</when>
+            <when test="sortPropertyName == 'finishTime'">p.`finish_time`</when>
+            <when test="sortPropertyName == 'status'">p.`status`</when>
+            <otherwise>p.`status`</otherwise>
+        </choose>
+    </sql>
+
+    <sql id="exercise_basic_column">
+        pqe.`id`,
+        pqe.`student_id`,
+        pqe.`exercise_content`,
+        pqe.`is_correct`,
+        pqe.`submit_time`,
+        pqe.`correct_time`,
+        pqe.`Enabled`
+    </sql>
+
+    <sql id="insert_exercise_basic_column">
+        `id`,
+        `student_id`,
+        `exercise_content`,
+        `is_correct`,
+        `submit_time`,
+        `Enabled`
+    </sql>
+
+    <sql id="exercise_basic_value">
+        #{item.id},
+        #{item.studentId},
+        #{item.exerciseContent},
+        #{item.isCorrect},
+        #{item.submitTime},
+        #{item.enabled}
+    </sql>
+
+    <sql id="practice_basic_column">
+        p.`id`,
+        p.`course_id`,
+        p.`name`,
+        p.`submit_number`,
+        p.`question_number`,
+        p.`begin_time`,
+        p.`duration`,
+        p.`finish_time`,
+        p.`status`,
+        p.`Enabled`,
+        p.`modify_time`,
+        p.`CreateTime`,
+        p.`CreatePersonId`,
+        p.`CreatePersonRoleId`,
+        p.`UpdateTime`,
+        p.`UpdatePersonId`,
+        p.`UpdatePersonRoleId`
+    </sql>
+
+    <!-- Long insertExercise(List<PracticeQuestionExercise> practiceQuestionExercises); -->
+    <insert id="insertExercise" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `practice_question_exercise`
+        (<include refid="insert_exercise_basic_column"/>,`practice_content_id`) VALUES
+        <foreach collection="practiceQuestionExercises" separator="," item="item">
+            (<include refid="exercise_basic_value"/>, #{item.practiceContentId})
+        </foreach>
+    </insert>
+
+    <!-- boolean updateEvaluateResult(PracticeQuestionExercise practiceQuestionExercise); -->
+    <update id="updateEvaluateResult">
+        UPDATE `practice_question_exercise` pqe
+        SET pqe.`score` = #{score}, pqe.`correct_time` = #{correctTime},
+            pqe.`is_correct` = 1
+        WHERE pqe.`Enabled` = 1
+        AND pqe.`id` = #{id}
+    </update>
+
+    <update id="updateExerciseByPracticeContentId">
+        UPDATE `practice_question_exercise`
+        SET `exercise_content` = #{exerciseContent}
+        WHERE `practice_content_id` = #{practiceContentId}
+    </update>
+
+    <!-- Long deleteAllExercise(Integer practiceId, Integer studentId); -->
+    <delete id="deleteAllExercise">
+        UPDATE `practice_question_exercise` pqe
+        LEFT JOIN `practice_content` pc
+        ON pqe.`practice_content_id` = pc.`id`
+        SET pqe.`Enabled` = 0
+        WHERE pqe.`Enabled` = 1
+        AND pqe.`student_id` = #{studentId}
+        AND pc.`practice_id` = #{practiceId}
+    </delete>
+
+    <!-- void deleteByPracticeContentId(Long practiceContentId); -->
+    <update id="deleteByPracticeContentId">
+        UPDATE `practice_question_exercise` pqe
+        SET pqe.Enabled = 0
+        WHERE practice_content_id = #{practiceContentId}
+    </update>
+
+    <!-- void deleteByPracticeClassId(Long practiceContentId, Long classId); -->
+    <update id="deleteByPracticeClassId">
+        UPDATE `practice_question_exercise` pqe
+        LEFT JOIN class_studenttable cs
+        ON cs.SID = pqe.student_id
+        SET pqe.Enabled = 0
+        WHERE cs.CID = #{classId}
+        AND pqe.practice_content_id = #{practiceContentId}
+    </update>
+
+    <select id="findByPage" resultMap="practiceMap">
+        SELECT <include refid="practice_basic_column"/>
+        FROM `practice` p
+        LEFT JOIN `course_arrange` ca
+        ON p.`course_id` = ca.`CourseID`
+        LEFT JOIN `practice_classtable` pc
+        ON p.`id` = pc.`practice_id`
+        LEFT JOIN `class_studenttable` cs
+        ON pc.`class_id` = cs.`CID`
+        WHERE cs.`SID` = #{studentId}
+        AND p.`Enabled` = 1
+        <if test="term != null">
+            AND  ca.`term` = #{term}
+        </if>
+        <if test="showCourse != null">
+            AND p.`course_id` = #{showCourse}
+        </if>
+        <if test="showClass != null">
+            AND pc.`class_id` = #{showClass}
+        </if>
+        <if test="showStatus != null">
+            AND p.`status` = #{showStatus}
+        </if>
+        AND p.`status` != 1
+        GROUP BY p.`id`
+        ORDER BY <include refid="stu_order_column"/> <include refid="order_rule"/>
+    </select>
+
+    <!-- List<PracticeQuestionExercise> selectList(Long practiceId, Long studentId); -->
+    <select id="selectList" resultMap="exerciseMap">
+        SELECT <include refid="exercise_basic_column"/>, pqe.`score`, pqe.`practice_content_id`
+        FROM `practice_question_exercise` pqe
+        LEFT JOIN `practice_content` pc
+        ON pqe.`practice_content_id` = pc.`id`
+        WHERE pqe.`Enabled` = 1
+        AND pc.`practice_id` = #{practiceId}
+        AND pqe.`student_id` = #{studentId}
+    </select>
+
+    <!-- practiceQuestionExercise findByStudentIdAndPracticeContentId(Long studentId, Long practiceExerciseId); -->
+    <select id="findByStudentIdAndPracticeContentId" resultMap="exerciseMap">
+        SELECT <include refid="exercise_basic_column"/>, pqe.`score`, pqe.`practice_content_id`
+        FROM `practice_question_exercise` pqe
+        LEFT JOIN `practice_content` pc
+        ON pqe.`practice_content_id` = pc.`id`
+        WHERE pqe.`student_id` = #{studentId}
+        AND pc.`id` = #{practiceContentId}
+        AND pqe.`Enabled` = 1
+    </select>
+
+    <select id="findByPracticeContentId" resultType="com.anyview.entity.PracticeQuestionExercise">
+        SELECT
+        <include refid="exercise_basic_column"/>, pqe.`score`, pc.`id`, pc.`practice_id`, pc.`practice_question_id`, pc.point
+        FROM `practice_question_exercise` pqe
+        LEFT JOIN `practice_content` pc
+        ON pqe.`practice_content_id` = pc.`id`
+        WHERE pc.`id` = #{practiceContentId}
+        AND pqe.`Enabled` = 1
+    </select>
+
+</mapper>

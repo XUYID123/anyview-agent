@@ -112,5 +112,9 @@
 		WHERE id = #{id}
 	</select>
 
+    <select id="findNumberById" resultType="java.lang.String">
+        SELECT number FROM chapter WHERE id = #{id}
+    </select>
+
 </mapper>
   

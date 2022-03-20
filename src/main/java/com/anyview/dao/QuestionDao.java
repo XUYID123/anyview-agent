@@ -67,7 +67,7 @@ public interface QuestionDao extends BaseDao<Long, Question>{
      * @param knowledgePointId :知识点id
      * @return :
      */
-	List<Question> listByKnowledgePointId(UserInfo user, Long knowledgePointId);
+	List<Question> listByKnowledgePointId(@Param("user") UserInfo user,@Param("knowledgePointId") Long knowledgePointId);
 
 	List<Question> findByPageAnother(Map<String, Object> params);
 
@@ -80,4 +80,20 @@ public interface QuestionDao extends BaseDao<Long, Question>{
     List<Question> simpleFindByIds(List<Long> ids);
 
 	List<Question> findByVIDAndPname(Map<String, Object> params);
+
+
+
+	/**
+	 * 获取题目所属的题库
+	 * @param pid
+	 * @return
+	 */
+	Integer getLidByPid(Integer pid);
+
+
+	/**
+	 * 获取所有的题目
+	 * @return
+	 */
+	List<Integer> getAllPid();
 }

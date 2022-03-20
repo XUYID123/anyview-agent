@@ -1,8 +1,12 @@
 package com.anyview.exam.service.Impl;
 
+import com.anyview.constants.EnumConstants;
 import com.anyview.dao.ClassDao;
+import com.anyview.dto.ClassSelectDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.ClassEntity;
 import com.anyview.exam.service.ClassService;
+import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,4 +50,27 @@ public class ClassServiceImpl extends BaseServiceImpl<Long, ClassEntity> impleme
     public List<ClassEntity> findByStudentId(Long studentId) {
         return classDao.findByStudentId(studentId);
     }
+
+    /**
+     * 根据课程id和教师id查询可选班级
+     * @param courseId 课程id
+     * @return 可选班级
+     */
+    @Override
+    public List<ClassSelectDto> getSelect(Long courseId, String term) {
+        if(term == null || "".equals(term)){
+            term = AnyviewSystemUtil.getThisTerm();
+        }
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        if (EnumConstants.authorityEnum.schoolManager.getValue().equals(user.getRoleId())) {
+            return classDao.findBySchoolIdAndCourseId(user.getSchoolId().intValue(), courseId, term);
+        }
+        return classDao.findByTeacherIdAndCourseId(user.getId(), courseId, term);
+    }
+
+    @Override
+    public List<ClassSelectDto> getByPracticeId(Long practiceId) {
+        return classDao.findByPracticeId(practiceId);
+    }
+
 }

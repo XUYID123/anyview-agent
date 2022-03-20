@@ -5,8 +5,10 @@ import cn.afterturn.easypoi.excel.entity.ExportParams;
 import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
 import cn.afterturn.easypoi.excel.export.ExcelExportService;
+import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamCorrectDto;
 import com.anyview.dto.WorktableQuestion;
+import com.anyview.entity.ExamPlan;
 import com.anyview.exam.config.ExcelTitleStyleConfig;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -62,7 +64,7 @@ public class ExcelUtils {
      */
     private static ExcelExportEntity getExcelExportEntity(String name, String key) {
         ExcelExportEntity excelExportEntity = new ExcelExportEntity(name, key);
-        excelExportEntity.setWidth(12);
+        excelExportEntity.setWidth(16);
         excelExportEntity.setWrap(true);
         return excelExportEntity;
     }
@@ -74,12 +76,11 @@ public class ExcelUtils {
      */
     public static Map<String, Object> transformToExcelMap(Map<String, Object> params) {
         List<ExcelExportEntity> colList = new ArrayList<>();
-        colList.add(new ExcelExportEntity("班级", "className"));
-        colList.add(new ExcelExportEntity("学号", "username"));
-        colList.add(new ExcelExportEntity("姓名", "name"));
-        colList.add(new ExcelExportEntity("性别", "sex"));
-        colList.add(new ExcelExportEntity("完成题数", "completedNum"));
-        colList.add(new ExcelExportEntity("得分", "score"));
+        colList.add(new ExcelExportEntity("班级", "className", 22));
+        colList.add(new ExcelExportEntity("学号", "username", 14));
+        colList.add(new ExcelExportEntity("姓名", "name", 18));
+        colList.add(new ExcelExportEntity("得分", "score", 10));
+        colList.add(new ExcelExportEntity("完成题数 (总题数：" + params.get("questionNum") + ")", "completedNum", 22));
 
         List<WorktableQuestion> questionList = (List<WorktableQuestion>) params.get("questionList");
         questionList.forEach(question -> {
@@ -91,23 +92,21 @@ public class ExcelUtils {
             colList.add(excelExportEntity);
         });
 
-        colList.add(getExcelExportEntity("编译正确次数(平均：" + params.get("cmpRightavg") + ")", "cmpRightCount"));
-        colList.add(getExcelExportEntity("编译错误次数(平均：" + params.get("cmpErroravg") + ")", "cmpErrorCount"));
-        colList.add(getExcelExportEntity("运行正确次数(平均：" + params.get("runRightavg") + ")", "runRightCount"));
-        colList.add(getExcelExportEntity("运行错误次数(平均：" + params.get("runErroravg") + ")", "runErrorCount"));
-
+        colList.add(getExcelExportEntity("总编译正确次数", "cmpRightCount"));
+        colList.add(getExcelExportEntity("总编译错误次数", "cmpErrorCount"));
+        colList.add(getExcelExportEntity("总运行正确次数", "runRightCount"));
+        colList.add(getExcelExportEntity("总运行错误次数", "runErrorCount"));
 
         List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
         List<ExamCorrectDto> examCorrectDtos = (List<ExamCorrectDto>) params.get("data");
         examCorrectDtos.forEach(examCorrectDto -> {
-            Map<String, Object> valMap = new HashMap<>();
+            Map<String, Object> valMap = new HashMap<>(9);
             valMap.put("className", examCorrectDto.getClassName());
             valMap.put("username", examCorrectDto.getUsername());
             valMap.put("name", examCorrectDto.getName());
-            valMap.put("sex", examCorrectDto.getSex());
-            valMap.put("completedNum", examCorrectDto.getCompletedNum());
             valMap.put("score", examCorrectDto.getScore());
-            //题目情况
+            valMap.put("completedNum", examCorrectDto.getCompletedNum());
+            /// 题目情况，呃，这个如果是缺交的话会显示空白
             Arrays.stream(examCorrectDto.getAnswerStatuses()).forEach(answerStatus -> {
                 valMap.put(QUESTION_PRE + answerStatus.getQuestionId(), statusDescribe(answerStatus));
             });
@@ -125,11 +124,12 @@ public class ExcelUtils {
                 ";      时长：" + params.get("durationTime") +
                 ";      总题数：" + params.get("questionNum") +
                 ";      总分：" + params.get("totalScore");
-        ExportParams exportParams = new ExportParams(title, params.get("examName").toString(), ExcelType.XSSF);
+        // 工作表名
+        String sheetName = params.get("examName").toString() + "-" + examCorrectDtos.get(0).getClassName();
+        ExportParams exportParams = new ExportParams(title, sheetName, ExcelType.XSSF);
         exportParams.setTitleHeight((short) 15);
         exportParams.setStyle(ExcelTitleStyleConfig.class);
-
-        Map<String, Object> res = new HashMap<>();
+        Map<String, Object> res = new HashMap<>(4);
         res.put(NormalExcelConstants.CLASS, ExcelExportEntity.class);
         res.put(NormalExcelConstants.DATA_LIST, list);
         res.put(NormalExcelConstants.PARAMS, exportParams);
@@ -145,12 +145,16 @@ public class ExcelUtils {
      */
     private static String statusDescribe(ExamCorrectDto.AnswerStatus answerStatus) {
         StringBuilder res = new StringBuilder();
-        if (answerStatus.getExerciseStatus().equals(2)) {
-            res.append("已完成");
+        if(answerStatus.getEid() != null){
+            if (answerStatus.getExerciseStatus().equals(ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue())) {
+                res.append("已完成");
+            } else {
+                res.append("未完成");
+            }
+            res.append("(").append(reservedTwoDigits(answerStatus.getAccumTime())).append("分钟)");
         } else {
-            res.append("未完成");
+            res.append("缺考");
         }
-        res.append("(" + reservedTwoDigits(answerStatus.getAccumTime()) + "分钟)");
         return res.toString();
     }
 
@@ -160,16 +164,16 @@ public class ExcelUtils {
     public static Workbook exportToExcel(List<Map<String, Object>> paramList) {
         Workbook workbook = new XSSFWorkbook();
         ExcelExportService server = new ExcelExportService();
-        List<Map<String, Object>> sheetList = new ArrayList(paramList.size());
+        List<Map<String, Object>> sheetList = new ArrayList<>(paramList.size());
         //将测验信息组装成相应信息，一个map就是一个sheet
         paramList.forEach(param -> sheetList.add(transformToExcelMap(param)));
-        sheetList.forEach(sheet -> {
+        for (Map<String, Object> sheet : sheetList) {
             server.createSheetForMap(
                     workbook,
                     (ExportParams) sheet.get(NormalExcelConstants.PARAMS),
                     (List<ExcelExportEntity>) sheet.get(NormalExcelConstants.MAP_LIST),
                     (List<Map<String, Object>>) sheet.get(NormalExcelConstants.DATA_LIST));
-        });
+        }
         return workbook;
     }
 

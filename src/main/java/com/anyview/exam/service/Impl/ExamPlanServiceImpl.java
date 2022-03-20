@@ -24,8 +24,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * @Author CZM
- * @create 2020/11/6
+ * @author CZM
+ * @date 2020/11/6
  */
 @Service
 public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> implements ExamPlanService {
@@ -183,7 +183,7 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
     }
 
     @Override
-    public List<ExamPlan> findHistroryByClassIdAndCourseId(Long classId, Long courseId) {
+    public List<ExamPlan> findHistoryByClassIdAndCourseId(Long classId, Long courseId) {
         Map<String, Object> params = new HashMap<>(2);
         params.put("courseId", courseId);
         params.put("classId", classId);
@@ -203,6 +203,9 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
             case 0 : return  ExamplanEnum.ExamSocketMsgType.startExam.getType();
             //已结束
             case 3 : return ExamplanEnum.ExamSocketMsgType.endExam.getType();
+            default:{
+                break;
+            }
         }
         return null;
     }

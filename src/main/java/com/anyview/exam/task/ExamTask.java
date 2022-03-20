@@ -53,7 +53,7 @@ public class ExamTask {
         List<ExamPlan> examPlanList1 = examPlanService.taskFind();
         long systemTime = System.currentTimeMillis();
         boolean sendFlag = false;
-        ExamSocketMsg<List<ExamPlan>> examSocketMsg = new ExamSocketMsg();
+        ExamSocketMsg<List<ExamPlan>> examSocketMsg = new ExamSocketMsg<>();
         for (ExamPlan examPlan : examPlanList1) {
             if (examPlan.isAutoStart() && examPlan.isNoStartStatus()
                     && systemTime >= examPlan.getPreparedStartTime().getTime()) {
@@ -73,6 +73,7 @@ public class ExamTask {
                     && systemTime >= (examPlan.getStartTime().getTime() + (examPlan.getDuration() * 60 * 1000))) {
                 // 测验结束
                 examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.end.getValue());
+                examPlan.setUpdateDate(new Date());
                 sendFlag = true;
                 examPlanService.update(examPlan);
                 ExamPlan updateScoreExamPlan = examPlanService.find(examPlan.getEpId());
@@ -92,7 +93,7 @@ public class ExamTask {
                 //推送消息到redis
                 examSocketMsg.setContent(Collections.singletonList(examByEpId));
                 examSocketMsg.setCurrentTime(new Date());
-                websocketController.sendExamMeaasgeToRedis(examSocketMsg);
+                websocketController.sendExamMessageToRedis(examSocketMsg);
                 sendFlag = false;
             }
 

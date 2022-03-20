@@ -1,0 +1,190 @@
+package com.anyview.exam.service.Impl;
+
+import com.anyview.constants.PracticeEnum;
+import com.anyview.dao.*;
+import com.anyview.dto.*;
+import com.anyview.entity.*;
+import com.anyview.exam.service.ClassService;
+import com.anyview.exam.service.PracticeExerciseService;
+import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.service.impl.BaseServiceImpl;
+import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
+import java.util.*;
+
+/**
+ * 练习-service
+ * 主要用来写学生端的操作
+ * @author Makonike
+ * @date 2021-11-21 11:19
+ **/
+@Service
+@Slf4j
+public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice> implements PracticeExerciseService {
+
+    @Resource
+    private PracticeExerciseDao practiceExerciseDao;
+
+    @Resource
+    private ClassService classService;
+
+    @Resource
+    private PracticeDao practiceDao;
+
+    @Resource
+    private PracticeExerciseScoreDao practiceExerciseScoreDao;
+
+    @Resource
+    private PracticeContentDao practiceContentDao;
+
+    @Override
+    @PostConstruct
+    protected void setBaseDao() {
+        this.baseDao = practiceExerciseDao;
+    }
+
+    /**
+     * 学生查找自己的所有练习，可筛选课程和各种字段排序
+     *  <br/> ==========关于参数 <br/>
+     * studentId 学生id 必选  <br/>
+     * courseArrangeId 课程编排id 可选  <br/>
+     * @param pageable 分页数据  <br/>
+     * ==========以下为可排序字段 <br/>
+     * name 练习名  <br/>
+     * questionNumber 所含问题  <br/>
+     * submitNumber 提交人数  <br/>
+     * beginTime 开始时间  <br/>
+     * finishTime 截至时间  <br/>
+     * status 状态 0-进行中 1-未进行 2-已结束  <br/>
+     * @return 学生自己的所有练习
+     */
+    @Override
+    public PageInfo<Practice> findByPage(AnyviewPageable pageable) {
+        return super.findByPage(pageable);
+    }
+
+    /**
+     * 封装分页查询结果列表
+     * @param pageable 分页数据
+     * @return 分页查询结果
+     */
+    @Override
+    public PageInfo<?> findStudentPracticeList(AnyviewPageable pageable){
+        PageInfo<Practice> pageInfo = findByPage(pageable);
+        List<StudentPracticeListDto> practiceListDtoList = new ArrayList<>(pageInfo.getList().size());
+        Long id = ExamApplicationHelper.getCurrentUserInfo().getId();
+        for (Practice practice : pageInfo.getList()) {
+            StudentPracticeListDto practiceListDto = new StudentPracticeListDto();
+            // set practice
+            practiceListDto.setPractice(practice);
+            // 学生题目总分
+            practiceListDto.setPointSum(0);
+            List<PracticeContent> practiceContents = practiceContentDao.selectByPracticeId(practice.getId());
+            // 获取练习总分
+            practiceContents.forEach(e -> practiceListDto.setPointSum(e.getPoint() + practiceListDto.getPointSum()));
+            // 获取学生总分
+            PracticeExerciseScore score = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), id);
+            Integer stuScore = score != null ? score.getScore() : 0;
+            practiceListDto.setStudentPoint(stuScore);
+            practiceListDto.setIsSubmit(score != null ? score.getIsSubmit() : 0);
+            practiceListDtoList.add(practiceListDto);
+        }
+        return new AnyviewPageInfo<>(practiceListDtoList);
+    }
+
+    /**
+     * 提交练习 提交的时候直接覆盖上一次的提交
+     * @param practiceId 练习id
+     * @param practiceQuestionExercises 学生答案
+     * @param studentId 学生id
+     */
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public ResultDto<?> submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId) {
+        log.info("学生:'{}'提交练习答案:'{}'", studentId, practiceId);
+        Date currentTime = new Date();
+        Map<String, Object> map = new HashMap<>(1);
+        // TODO: 这里应该限制学生提交能搜索的练习范围
+        map.put("id", practiceId);
+        List<Practice> practices = findPracticeListByParams(map);
+        if(practices.size() == 0){
+            return ResultDto.buildSimpleErrorMessage("找不到该练习！");
+        }
+        Practice practice = practices.get(0);
+        // 未开始
+        if(PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
+            return ResultDto.buildSimpleErrorMessage("练习未开始!");
+        }
+        // 已结束
+        if(practice.getFinishTime().before(currentTime) || PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
+            return ResultDto.buildSimpleErrorMessage("练习已结束!");
+        }
+
+        PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, studentId);
+        // 删除上一次的学生答案, 如果是第一次提交就自增提交人数
+        if(practiceExerciseDao.deleteAllExercise(practiceId, studentId) <= 0){
+            practiceDao.increSubmitNumber(practiceId);
+            // 自增提交次数以及修改最后提交时间
+            exerciseScore.setSubmitTime(new Date());
+            exerciseScore.setUpdatedDate(new Date());
+            practiceExerciseScoreDao.increSubmitNumber(exerciseScore);
+        }
+        // 设置
+        practiceQuestionExercises.forEach(e -> {
+            e.setStudentId(studentId);
+            e.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
+            e.setScore(0);
+            e.setSubmitTime(currentTime);
+        });
+        return practiceExerciseDao.insertExercise(practiceQuestionExercises) > 0
+                ? ResultDto.buildSuccessMessage("提交成功！") : ResultDto.buildSimpleErrorMessage("提交失败，请联系教师或管理员！");
+    }
+
+    @Override
+    public List<PracticeQuestionExercise> getList(Long practiceId, Long studentId) {
+        List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(practiceId, studentId);
+        for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
+            if(pqe != null){
+                pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+            }
+        }
+        return practiceQuestionExercises;
+    }
+
+    private List<Practice> findPracticeListByParams(Map<String, Object> params){
+        List<Practice> practices = practiceDao.findByParams(params);
+        if(practices.size() == 0){
+            return practices;
+        }
+        practices.forEach(e -> {
+            e.setClassEntities(classService.getByPracticeId(e.getId()));
+        });
+        return practices;
+    }
+
+    /**
+     * 获取自己的分数表
+     * @param practiceId 练习id
+     * @return 分数表
+     */
+    @Override
+    public ResultDto<PracticeExerciseScore> getScoreInfo(Long practiceId) {
+        return ResultDto.buildSuccessData(practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, ExamApplicationHelper.getCurrentUserInfo().getId()));
+    }
+
+    /**
+     * 获取练习状态
+     * @param practiceId 练习id
+     * @return 状态码
+     */
+    @Override
+    public ResultDto<?> getPracticeStatus(Long practiceId) {
+        return ResultDto.buildSuccessData(practiceDao.findPracticeStatus(practiceId));
+    }
+
+}

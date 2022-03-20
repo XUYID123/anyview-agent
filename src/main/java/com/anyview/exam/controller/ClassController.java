@@ -9,7 +9,6 @@ import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Calendar;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -37,10 +36,17 @@ public class ClassController {
         } else if (EnumConstants.authorityEnum.schoolManager.getValue().equals(currentUser.getRoleId())){
             classEntityList = classService.findClassByManagerId(currentUser.getId());
         }
+        assert classEntityList != null;
         classEntityList=classEntityList.stream()
                 .sorted((classEntity1,classEntity2)-> classEntity2.getYear()-classEntity1.getYear())
                 .collect(Collectors.toList());
         return ResultDto.buildSuccessData(classEntityList);
+    }
+
+    @GetMapping("/get/select")
+    public ResultDto<?> getClassSelectByCourseIdAndTerm(@RequestParam(value = "courseId") Long courseId,
+                                                        @RequestParam(value = "term", required = false) String term){
+        return ResultDto.buildSuccessData(classService.getSelect(courseId, term));
     }
 
 }

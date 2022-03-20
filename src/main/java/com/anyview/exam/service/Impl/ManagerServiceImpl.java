@@ -37,4 +37,5 @@ public class ManagerServiceImpl extends BaseServiceImpl<Long, Manager> implement
         return managerDao.findSuperAdminIds();
     }
 
+
 }

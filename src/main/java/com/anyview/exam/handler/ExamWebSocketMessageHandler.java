@@ -17,18 +17,24 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
 /**
  * @author junfu
- * @description
  * @date 2021/10/29 19:17
  */
 @Transactional
 @Component
 @Slf4j
 public class ExamWebSocketMessageHandler {
+
+    @Resource
+    private CatalogService catalogService;
+
+    @Resource
+    private MqMessageService mqMessageService;
 
     @Autowired
     private RedisService redisService;
@@ -63,7 +69,7 @@ public class ExamWebSocketMessageHandler {
     @ExamType(type = 117)
     public void heartBeat(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
         websocketServer.
-                sendObjectMessgae(ExamSocketMsg.
+                sendObjectMessage(ExamSocketMsg.
                         getInstance(ExamplanEnum.ExamSocketMsgType.heartBeatReq.getType(),
                                 examSocketMsg.getTimestamp()));
     }
@@ -71,7 +77,7 @@ public class ExamWebSocketMessageHandler {
     @ExamType(type = 215)
     public void getHistoryExam(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
         List<ExamPlan> examPlanList = examPlanService.getHistoryExamPlanBySid(websocketServer.getUserId());
-        websocketServer.sendObjectMessgae(ExamSocketMsg.
+        websocketServer.sendObjectMessage(ExamSocketMsg.
                 getInstance(ExamplanEnum.ExamSocketMsgType.getHistoryExamRes.getType(),
                         examPlanList, examSocketMsg.getTimestamp()));
     }
@@ -89,7 +95,7 @@ public class ExamWebSocketMessageHandler {
             }
         });
         if (currentExamPlans.size() == 0) {
-            websocketServer.sendObjectMessgae(ExamSocketMsg.
+            websocketServer.sendObjectMessage(ExamSocketMsg.
                     getInstance(ExamplanEnum.ExamSocketMsgType.noUsedableExamRes.getType(), examSocketMsg.getTimestamp()));
         } else {
             Integer type = null;
@@ -103,7 +109,7 @@ public class ExamWebSocketMessageHandler {
                 //已结束
                 case 3 : type = ExamplanEnum.ExamSocketMsgType.endExam.getType();
             }
-            websocketServer.sendObjectMessgae(ExamSocketMsg.getInstance(type, currentExamPlans, examSocketMsg.getTimestamp()));
+            websocketServer.sendObjectMessage(ExamSocketMsg.getInstance(type, currentExamPlans, examSocketMsg.getTimestamp()));
 
         }
     }
@@ -129,22 +135,9 @@ public class ExamWebSocketMessageHandler {
         if(scoreTable.getIsCommitted() == null){
             scoreTable.setIsCommitted(0);
         }
-        websocketServer.sendObjectMessgae(ExamSocketMsg.
+        websocketServer.sendObjectMessage(ExamSocketMsg.
                 getInstance(ExamplanEnum.ExamSocketMsgType.getOneSchemeRes.getType(),scheme, examSocketMsg.getTimestamp()));
         log.info("总共花了{}毫秒初始化一个学生的信息",System.currentTimeMillis()-startTime);
-    }
-
-    /** TODO: 可废弃 */
-    @ExamType(type = 213)
-    public void changeExercise(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
-        ExamReInfo examReInfo = JSONObject.parseObject(examSocketMsg.getContent().toString(), ExamReInfo.class);
-        Exercise exercise = exerciseService.find(examReInfo.getNextExerciseId());
-        // 更改状态为进行中
-        exercise.setExerciseStatus(ExamplanEnum.StudentExamExerciseStatusEnum.starting.getValue());
-        exerciseService.update(exercise);
-        websocketServer.sendObjectMessgae(ExamSocketMsg.
-                getInstance(ExamplanEnum.ExamSocketMsgType.changeExerciseRes.getType(),
-                        "请求切换题目成功", examSocketMsg.getTimestamp()));
     }
 
     @ExamType(type = 208)
@@ -153,19 +146,25 @@ public class ExamWebSocketMessageHandler {
         //判断当前测验状态是否可交卷
         ExamPlan examPlan = examPlanService.findByClassIdAndVID(examReInfo.getVId(), examReInfo.getClassId());
         if(examPlan.isNoStartStatus() || examPlan.isPrepareStatus()) {
-            websocketServer.sendObjectMessgae(ExamSocketMsg.
+            websocketServer.sendObjectMessage(ExamSocketMsg.
                     getInstance(ExamplanEnum.ExamSocketMsgType.submitFailRes.getType(), examSocketMsg.getTimestamp()));
             return ;
         }
         // 没初始化分数表, 用于判断缺考状态不能直接>>提交
         ScoreTable scoreTable = scoreTableService.findBySVC(websocketServer.getUserId(), examReInfo.getVId(), examReInfo.getClassId());
         if (scoreTable == null){
-            websocketServer.sendObjectMessgae(ExamSocketMsg.
+            websocketServer.sendObjectMessage(ExamSocketMsg.
                     getInstance(ExamplanEnum.ExamSocketMsgType.submitFailRes.getType(), examSocketMsg.getTimestamp()));
             return ;
         }
         // 将学生状态改为已交卷状态
-        scoreTable.setIsCommitted(1);
+        List<CatalogInfo> catalogInfos = catalogService.getCatalogs(examReInfo.getVId(), websocketServer.getUserId(), examReInfo.getClassId());
+        if (catalogInfos.stream().noneMatch(catalogInfo -> ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(catalogInfo.getExerciseStatus()))) {
+            // 全部完成，说明算是提前交卷
+            scoreTable.setIsCommitted(1);
+        } else {
+            scoreTable.setIsCommitted(2);
+        }
         if(scoreTableService.update(scoreTable) > 0) {
             // 发送给教师/管理员前端 学生状态-进行中>>已提交
             StudentExamStatus studentExamStatus = new StudentExamStatus(scoreTable.getSid(),
@@ -173,7 +172,7 @@ public class ExamWebSocketMessageHandler {
                     ExamplanEnum.ExamSocketMsgType.examStatusChange.getType(),
                     ExamplanEnum.StudentExamStatusEnum.submit.getValue());
             examPlanService.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(), studentExamStatus, null);
-            websocketServer.sendObjectMessgae(ExamSocketMsg.
+            websocketServer.sendObjectMessage(ExamSocketMsg.
                     getInstance(ExamplanEnum.ExamSocketMsgType.submitSuccessRes.getType(), examSocketMsg.getTimestamp()));
         }
     }
@@ -184,17 +183,17 @@ public class ExamWebSocketMessageHandler {
         ScoreTable scoreTable = scoreTableService.findBySVC(websocketServer.getUserId(), examReInfo.getVId(), examReInfo.getClassId());
         // 直接缺考状态
         if(scoreTable == null){
-            websocketServer.sendObjectMessgae(ExamSocketMsg.
+            websocketServer.sendObjectMessage(ExamSocketMsg.
                     getInstance(ExamplanEnum.ExamSocketMsgType.unSubmitRes.getType(), examSocketMsg.getTimestamp()));
             return;
         }
         // 未交卷
         if (scoreTable.getIsCommitted() == 0) {
-            websocketServer.sendObjectMessgae(ExamSocketMsg.
+            websocketServer.sendObjectMessage(ExamSocketMsg.
                     getInstance(ExamplanEnum.ExamSocketMsgType.unSubmitRes.getType(), examSocketMsg.getTimestamp()));
             return;
         }
-        websocketServer.sendObjectMessgae(ExamSocketMsg.
+        websocketServer.sendObjectMessage(ExamSocketMsg.
                 getInstance(ExamplanEnum.ExamSocketMsgType.submitedRes.getType(), examSocketMsg.getTimestamp()));
     }
 
@@ -209,7 +208,7 @@ public class ExamWebSocketMessageHandler {
         Set<Long> teacherIds = new HashSet<>();
         Set<Long> adminIds = new HashSet<>();
         StudentStatus studentStatus = new StudentStatus(websocketServer.getUserId(),
-                websocketServer.getRoleId(), examSocketMsg.getType());
+                                websocketServer.getRoleId(), examSocketMsg.getType());
         examRedisMsg.setContent(studentStatus);
 
         checkOnLineTime(examSocketMsg, websocketServer);
@@ -312,7 +311,9 @@ public class ExamWebSocketMessageHandler {
         if(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType().equals(examSocketMsg.getType())){
             student.setLastLoginDate(new Date());
             redisUtil.hset(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId()+"_"+websocketServer.getUserId(), System.currentTimeMillis());
-            redisService.setIfAbsent(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis(), RedisConstants.TOKEN_LIVE_TIME);
+            redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis() + RedisConstants.TOKEN_LIVE_TIME);
+            mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(RedisConstants.TOKEN_LIVE_TIME, websocketServer.getRoleId()+"_"+websocketServer.getUserId());
+//            redisService.setIfAbsent(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis(), RedisConstants.TOKEN_LIVE_TIME);
         } else if(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType().equals(examSocketMsg.getType())){
             // 开始时间
             Object startTimeObj = redisUtil.hget(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId());
@@ -324,7 +325,8 @@ public class ExamWebSocketMessageHandler {
                 Long accuTime = (currentTime - startTime) / 1000;
                 student.setOnlineTime(student.getOnlineTime() + accuTime.intValue());
                 redisUtil.hdel(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId());
-                redisService.delete(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId());
+//                redisService.delete(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId());
+                redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId());
                 log.info("学生:{}下线，本次在线时长共计:{}s", websocketServer.getUserId(), accuTime);
             }
         }
@@ -344,7 +346,7 @@ public class ExamWebSocketMessageHandler {
 
         // 防止请求发送过快
         if(!redisService.setIfAbsent(RedisConstants.QUESTION_TIME_CHECK_LOCK_KEY + websocketServer.getUserId(),
-                RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
+                                         RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
             return ;
         }
         // 结束当前计时并累加
@@ -380,13 +382,13 @@ public class ExamWebSocketMessageHandler {
             log.info("用户:'{}',做题:'{}',开始计时:'{}'", websocketServer.getUserId(), exerciseId, System.currentTimeMillis());
             Exercise exercise = exerciseService.find(exerciseId);
             // 已通过题目不再计时
-            if(!ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())) {
+            if(exercise != null && !ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())) {
                 redisUtil.hset(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId(), System.currentTimeMillis() + ";" + examSocketMsg.getContent());
                 // 将题目未开始变成进行中
-                if(ExamplanEnum.StudentExamExerciseStatusEnum.notStarted.getValue().equals(exercise.getExerciseStatus())){
+                if(exercise.getExerciseStatus() == 0){
+                    log.info("用户:'{}',开始做题:'{}',做题状态改变0 to 1", websocketServer.getUserId(), exerciseId);
                     exercise.setExerciseStatus(ExamplanEnum.StudentExamExerciseStatusEnum.starting.getValue());
                     exerciseService.update(exercise);
-                    log.info("用户:'{}',开始做题:'{}',做题状态改变0 to 1", websocketServer.getUserId(), exerciseId);
                     // 测验题目状态-未开始>>进行中
                     // 先判断是否是测验中
                     Long isExamPlanOrTeacherId = teacherService.findTeacherIdByvId(exercise.getVid(), exercise.getCid());
@@ -408,9 +410,13 @@ public class ExamWebSocketMessageHandler {
 
     @ExamType(type = 402)
     public void flushTokenLive(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
-        if(!redisService.setIfAbsent(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis(), RedisConstants.TOKEN_LIVE_TIME)){
-            redisService.expire(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), RedisConstants.TOKEN_LIVE_TIME);
+        if(!redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId())){
+            redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis() + RedisConstants.TOKEN_LIVE_TIME);
+            mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(RedisConstants.TOKEN_LIVE_TIME, websocketServer.getRoleId()+"_"+websocketServer.getUserId());
         }
+//        if(!redisService.setIfAbsent(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis(), RedisConstants.TOKEN_LIVE_TIME)){
+//            redisService.expire(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), RedisConstants.TOKEN_LIVE_TIME);
+//        }
     }
 
     @ExamType(type = 403)

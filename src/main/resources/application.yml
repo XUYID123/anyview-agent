@@ -6,11 +6,11 @@ spring:
     name: exam-service
   profiles:
     active: develop
-
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
     type: com.alibaba.druid.pool.DruidDataSource
+
 
   #出现错误时, 直接抛出异常
   mvc:

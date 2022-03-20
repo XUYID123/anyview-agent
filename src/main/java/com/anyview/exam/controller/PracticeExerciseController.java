@@ -1,0 +1,114 @@
+package com.anyview.exam.controller;
+
+import com.anyview.dto.*;
+import com.anyview.entity.Practice;
+import com.anyview.entity.PracticeQuestionExercise;
+import com.anyview.exam.service.PracticeExerciseService;
+import com.anyview.exam.service.PracticeQuestionService;
+import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.utils.AnyviewSystemUtil;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 学生练习相关的controller
+ * @author Makonike
+ * @date 2021-11-21 12:19
+ **/
+@RestController
+@RequestMapping("/practice/exercise")
+public class PracticeExerciseController {
+
+    @Resource
+    private PracticeExerciseService practiceExerciseService;
+
+    @Resource
+    private PracticeQuestionService practiceQuestionService;
+
+    /**
+     * 学生查询自己的练习（可根据课程筛选）
+     * @param pageable 分页包装数据
+     * @param courseId 课程id
+     * @param sortPropertyName 排序字段
+     * @param sortRule 排序规则
+     * @return 学生自己的练习
+     */
+    @GetMapping("/list")
+    public ResultDto<AnyviewPageInfo<?>> list(AnyviewPageable pageable,
+                                                     @RequestParam(value = "term", required = false) String term,
+                                                     @RequestParam(value = "showCourse", required = false) Long courseId,
+                                                     @RequestParam(value = "showClass", required = false) Long classId,
+                                                     @RequestParam(value = "showStatus", required = false) Integer status,
+                                                     @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
+                                                     @RequestParam(value = "sortRule", required = false) String sortRule){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Map<String, Object> map = new HashMap<>(4);
+
+        map.put("sortPropertyName", sortPropertyName);
+        map.put("sortRule", sortRule);
+        map.put("showCourse", courseId);
+        map.put("showClass", classId);
+        map.put("showStatus", status);
+        map.put("studentId", user.getId());
+        if(term == null){
+            map.put("term", AnyviewSystemUtil.getThisTerm());
+        } else {
+            map.put("term", term);
+        }
+        pageable.setParams(map);
+        return ResultDto.buildSuccessData(new AnyviewPageInfo<>(practiceExerciseService.findStudentPracticeList(pageable).getList()));
+    }
+
+    /**
+     * 学生提交练习
+     * @param practiceQuestionExerciseDto 练习答案dto
+     */
+    @PostMapping("/submit")
+    public ResultDto<?> submit(@RequestBody PracticeQuestionExerciseDto practiceQuestionExerciseDto){
+        Long studentId = ExamApplicationHelper.getCurrentUserInfo().getId();
+        return practiceExerciseService.submit(practiceQuestionExerciseDto.getPracticeId(),
+                practiceQuestionExerciseDto.getPracticeQuestionExercises(),
+                studentId);
+    }
+
+    /**
+     * 获取某个学生某个练习的答案
+     * @param practiceId 练习id
+     * @return 某个学生某个练习的答案 > 包括练习题关系
+     */
+    @GetMapping("/get/exercise/{practiceId}")
+    public ResultDto<List<PracticeQuestionExercise>> getExerciseList(@PathVariable("practiceId") Long practiceId, @RequestHeader("token") String token){
+        Long studentId = ExamApplicationHelper.getCurrentUserInfo().getId();
+        return ResultDto.buildSuccessData(practiceExerciseService.getList(practiceId, studentId));
+    }
+
+    /**
+     * 根据练习id获取练习题列表
+     * @param practiceId 练习id
+     * @return 练习题列表
+     */
+    @GetMapping("/get/question/{practiceId}")
+    public ResultDto<PracticeQuestionInfo> getPracticeQuestionList(@PathVariable("practiceId") Long practiceId){
+        return ResultDto.buildSuccessData(practiceQuestionService.getById(practiceId));
+    }
+
+    @GetMapping("/get/score/{practiceId}")
+    public ResultDto<?> getScore(@PathVariable("practiceId") Long practiceId){
+        return practiceExerciseService.getScoreInfo(practiceId);
+    }
+
+    /**
+     * 获取练习状态
+     * @param practiceId 练习id
+     * @return 状态码
+     */
+    @GetMapping("/get/status/{practiceId}")
+    public ResultDto<?> getPracticeStatus(@PathVariable("practiceId") Long practiceId){
+        return practiceExerciseService.getPracticeStatus(practiceId);
+    }
+
+}

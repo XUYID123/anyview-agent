@@ -1,0 +1,123 @@
+package com.anyview.exam.service;
+
+import com.anyview.dto.PracticeScoreDto;
+import com.anyview.dto.ResultDto;
+import com.anyview.entity.Practice;
+import com.anyview.service.BaseService;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @author Makonike
+ * @date 2021-11-13 16:35
+ **/
+public interface PracticeService extends BaseService<Long, Practice> {
+
+    /**
+     * 添加练习
+     * @param practice 练习实体
+     * @return resultDto
+     */
+    ResultDto<?> addPractice(Practice practice);
+
+    /**
+     * 修改练习
+     * @param practice 练习实体
+     * @return resultDto
+     */
+    ResultDto<?> updatePractice(Practice practice);
+
+    /**
+     * 练习提交人数自增
+     * @param practiceId 练习id
+     */
+    void incrSubmitNumber(Long practiceId);
+
+    /**
+     * 查询练习的题目数
+     * @param practiceId 练习id
+     * @return 练习的题目数
+     */
+    Integer getQuestionNumber(Long practiceId);
+
+    /**
+     * 检查练习名是否重复
+     * @param practice 练习实体
+     * @param num      存在数量
+     * @return true-是 false-否
+     */
+    boolean checkNameIsSimilar(Practice practice, Integer num);
+
+    /**
+     * 等值查询
+     * @param params 参数
+     * @return 练习列表
+     */
+    List<Practice> findByParams(Map<String, ?> params);
+
+    /**
+     * 删除练习
+     * @param id 练习id
+     * @param isDeleteStarting 是否忽视状态删除
+     * @return resultDto
+     */
+    ResultDto<?> deletePractice(Long id, Boolean isDeleteStarting);
+
+    /**
+     * 发布练习
+     * @param practice 练习
+     * @return resultDto
+     */
+    ResultDto<?> publishPractice(Practice practice);
+
+    /**
+     * 手动结束练习
+     * @param practiceId 练习id
+     * @return resultDto
+     */
+    ResultDto<?> finishPractice(Long practiceId);
+
+    /**
+     * 延时练习
+     * @param practice 练习
+     * @return resultDto
+     */
+    ResultDto<?> delayPractice(Practice practice);
+
+    /**
+     * 更改练习状态为已截至
+     * @param practiceId 练习id
+     */
+    void changeStatusToFinish(Long practiceId);
+
+    /**
+     * 更新某学生练习答案的分数
+     * @param practiceScoreDto 包含批改数据的传输对象
+     * @return resultDto
+     */
+    ResultDto<?> updatePracticeScore(PracticeScoreDto practiceScoreDto);
+
+    /**
+     * 获取批改数据列表
+     * @param practiceId        练习id
+     * @param sortPropertyName  排序字段
+     * @param sortRule          asc/desc
+     * @return 批改数据列表
+     */
+    ResultDto<?> getCorrectList(Long practiceId, String sortPropertyName, String sortRule);
+
+    /**
+     * 获取单个练习
+     * @param practiceId 练习id
+     * @return 练习实体
+     */
+    Practice getPracticeWithoutCheck(Long practiceId);
+
+    /**
+     * 自动批改练习（选择题）
+     * @param practiceId 练习id
+     * @return 是否成功
+     */
+    boolean autoEvaluatePractice(Long practiceId);
+}

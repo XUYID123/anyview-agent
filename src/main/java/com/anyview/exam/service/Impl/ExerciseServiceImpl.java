@@ -53,16 +53,6 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     }
 
-    @Override
-    public Exercise findForChangeTime(Long eid) {
-        return exerciseDao.findForChangeTime(eid);
-    }
-
-    @Override
-    public void updateExerciseTime(Exercise exercise) {
-        exerciseDao.updateExerciseTime(exercise);
-    }
-
     /**
      * 解析xml学生答案
      * @param answer
@@ -80,6 +70,15 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         } catch (DocumentException e) {
             return defaultContent;
         }
+    }
+
+    @Override
+    public Exercise findForChangeTime(Long eid) {
+        return exerciseDao.findForChangeTime(eid);
+    }
+    @Override
+    public void updateExerciseTime(Exercise exercise) {
+        exerciseDao.updateExerciseTime(exercise);
     }
 
 }

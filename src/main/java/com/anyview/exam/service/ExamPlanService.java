@@ -58,7 +58,7 @@ public interface ExamPlanService extends BaseService<Long, ExamPlan> {
      * @param courseId
      * @return
      */
-    List<ExamPlan> findHistroryByClassIdAndCourseId(Long classId, Long courseId);
+    List<ExamPlan> findHistoryByClassIdAndCourseId(Long classId, Long courseId);
 
 
     Integer getCurrentExamStatus(Integer status);

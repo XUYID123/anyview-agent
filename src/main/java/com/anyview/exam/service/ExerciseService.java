@@ -2,7 +2,6 @@ package com.anyview.exam.service;
 
 import com.anyview.entity.Exercise;
 import com.anyview.service.BaseService;
-import org.apache.ibatis.annotations.Param;
 
 import java.util.Map;
 

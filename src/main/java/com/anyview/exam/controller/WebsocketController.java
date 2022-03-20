@@ -3,18 +3,16 @@ package com.anyview.exam.controller;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.anyview.constants.EnumConstants;
-import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamRedisMsg;
 import com.anyview.dto.ExamSocketMsg;
 import com.anyview.entity.ExamPlan;
 import com.anyview.exam.service.*;
-import com.anyview.exam.cache.RedisPublisher;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
+import javax.annotation.Resource;
 import java.util.*;
-
 
 /**
  * @Author CZM
@@ -24,6 +22,9 @@ import java.util.*;
 @Slf4j
 public class WebsocketController {
 
+    @Resource
+    private MqMessageService mqMessageService;
+
     @Autowired
     private StudentService studentService;
 
@@ -31,11 +32,7 @@ public class WebsocketController {
     private ExamPlanService examPlanService;
 
     @Autowired
-    private RedisPublisher redisPublisher;
-
-    @Autowired
     private TeacherService teacherService;
-
 
     @Autowired
     private ManagerService managerService;
@@ -45,7 +42,7 @@ public class WebsocketController {
      *
      * @param examSocketMsg
      */
-    public void sendExamMeaasgeToRedis(ExamSocketMsg<List<ExamPlan>> examSocketMsg) {
+    public void sendExamMessageToRedis(ExamSocketMsg<List<ExamPlan>> examSocketMsg) {
         if (examSocketMsg == null) {
             return;
         }
@@ -58,6 +55,7 @@ public class WebsocketController {
             sendExamRedisMsgToStudent(examSocketMsg);
 
         });
+
     }
 
     public void sendExamRedisMsgToStudent(ExamSocketMsg<List<ExamPlan>> examSocketMsg) {
@@ -65,14 +63,16 @@ public class WebsocketController {
         examPlanService.findClassIdsByEpId(examSocketMsg.getContent().get(0).getEpId()).forEach(classId ->
                 studentService.findByClassId(classId).forEach(student -> {
                     examSocketMsg.getContent().get(0).setClassId(classId);
-                    redisPublisher.publish(ExamplanEnum.EXAM_CHANNEL,
-                            JSON.toJSONString(new ExamRedisMsg<>(examSocketMsg, student.getRoleId(), student.getId()), SerializerFeature.WriteMapNullValue));
+                    mqMessageService.sendFanoutMessage(
+                            JSON.toJSONString(new ExamRedisMsg<>(
+                                        examSocketMsg, student.getRoleId(), student.getId()),
+                                        SerializerFeature.WriteMapNullValue));
                 })
         );
     }
 
     public void sendExamRedisMsgToManagerOrTeacher(ExamRedisMsg<?> examRedisMsg){
-        redisPublisher.publish(ExamplanEnum.EXAM_CHANNEL,JSON.toJSONString(examRedisMsg, SerializerFeature.WriteMapNullValue));
+        mqMessageService.sendFanoutMessage(JSON.toJSONString(examRedisMsg, SerializerFeature.WriteMapNullValue));
     }
 
 

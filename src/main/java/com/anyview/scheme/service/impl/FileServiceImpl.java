@@ -60,7 +60,7 @@ public class FileServiceImpl implements FileService {
         //根据不同类型返回不同result
         if (isPicture(realityName)) {
             JSONObject object = new JSONObject();
-            object.put("url","http://61.174.243.15:9000/scheme-service/practiceFile/read/" + time + "/" + realityName);
+            object.put("url","https://anyview.gdut.edu.cn/api/scheme-service/practiceFile/read/" + time + "/" + realityName);
             object.put("alt", "");
             object.put("href", "");
             List<JSONObject> list = new LinkedList<>();
@@ -72,7 +72,7 @@ public class FileServiceImpl implements FileService {
 
         }else if (isVideo(realityName) || isVoice(realityName)) {
             JSONObject object = new JSONObject();
-            object.put("url", "http://61.174.243.15:9000/scheme-service/practiceFile/read/" + time + "/" + realityName);
+            object.put("url", "https://anyview.gdut.edu.cn/api/scheme-service/practiceFile/read/" + time + "/" + realityName);
             JSONObject jsonObject = new JSONObject();
             jsonObject.put("errno",0);
             jsonObject.put("data",object);

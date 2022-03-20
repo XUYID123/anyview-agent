@@ -58,8 +58,9 @@ public class NotifyTask {
                 RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
             // 锁已经存在， 返回
             try {
-                Thread thread = Thread.currentThread();
-                thread.wait(1);
+                synchronized (this){
+                    this.wait(1L);
+                }
             } catch (InterruptedException e) {
                 log.warn("线程被中断！");
             }
@@ -97,9 +98,10 @@ public class NotifyTask {
         while (!redisUtil.setIfAbsent(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY,
                 RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
             // 锁已经存在
-            Thread thread = Thread.currentThread();
             try {
-                thread.wait(100);
+                synchronized (this){
+                    this.wait(1L);
+                }
             } catch (InterruptedException e) {
                 log.warn("线程被中断");
             }

@@ -59,7 +59,7 @@ public class NotifyTask {
             // 锁已经存在， 返回
             try {
                 Thread thread = Thread.currentThread();
-                thread.wait(100);
+                thread.wait(1);
             } catch (InterruptedException e) {
                 log.warn("线程被中断！");
             }

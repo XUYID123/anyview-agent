@@ -47,7 +47,16 @@ public class PracticeQuestionController {
      */
     @PostMapping("/instantlyAdd")
     public ResultDto instantlyAddPracticeQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
-        return practiceQuestionService.instantlyAdd(practiceQuestionDto);
+        return ResultDto.buildSuccessData(practiceQuestionService.instantlyAdd(practiceQuestionDto));
+    }
+
+    /**
+     * 在练习中修改练习题
+     * 注：练习中修改练习题相当于添加一个新的练习题
+     */
+    @PostMapping("/updateInPractice")
+    public ResultDto<Long> updatePracticeQuestionInPractice(@RequestBody PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+        return ResultDto.buildSuccessData(practiceQuestionService.updateInPractice(practiceQuestionDto));
     }
 
     /**

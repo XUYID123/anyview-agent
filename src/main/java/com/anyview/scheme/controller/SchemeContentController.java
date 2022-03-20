@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * @author fzw
+ */
 @RestController
 @RequestMapping("/schemeContent")
 public class SchemeContentController {
@@ -44,10 +47,11 @@ public class SchemeContentController {
         if(classIdList!=null && classIdList.size()>0) {
             classIdList.forEach(userFeignService::reloadClassExercise);
         }
-        Scheme scheme = new Scheme(schemeId,null,null,null,null,null,null,
-                null,null,new Date(),null,null,null,null,
-                null,null,null,null, SchemeApplicationHelper.getCurrentUserInfo().getRoleId(),
-                SchemeApplicationHelper.getCurrentUserInfo().getId(),null,null,null,null,null,null,null);
+        Scheme scheme = new Scheme();
+        scheme.setId(schemeId);
+        scheme.setUpdatedDate(new Date());
+        scheme.setUpdatePersonRoleId(SchemeApplicationHelper.getCurrentUserInfo().getRoleId());
+        scheme.setUpdatePersonRoleId(SchemeApplicationHelper.getCurrentUserInfo().getId());
         schemeService.update(scheme);
         return ResultDto.buildSuccessMessage("添加成功");
     }
@@ -61,10 +65,11 @@ public class SchemeContentController {
             @RequestParam(value = "questionIds")List<Long> questionIds
     ) {
         schemeContentService.deleteAll(schemeId, questionIds);
-        Scheme scheme = new Scheme(schemeId,null,null,null,null,null,null,
-                null,null,new Date(),null,null,null,null,
-                null,null,null,null, SchemeApplicationHelper.getCurrentUserInfo().getRoleId(),
-                SchemeApplicationHelper.getCurrentUserInfo().getId(),null,null,null,null,null,null,null);
+        Scheme scheme = new Scheme();
+        scheme.setId(schemeId);
+        scheme.setUpdatedDate(new Date());
+        scheme.setUpdatePersonRoleId(SchemeApplicationHelper.getCurrentUserInfo().getRoleId());
+        scheme.setUpdatePersonRoleId(SchemeApplicationHelper.getCurrentUserInfo().getId());
         schemeService.update(scheme);
         return ResultDto.buildSuccessMessage("删除成功");
     }

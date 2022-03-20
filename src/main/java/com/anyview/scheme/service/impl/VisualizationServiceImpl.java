@@ -1,9 +1,7 @@
 package com.anyview.scheme.service.impl;
-import com.anyview.constants.DetectionEnum;
 import com.anyview.constants.VisualTypeEnum;
 import com.anyview.dao.VisualizationDao;
 import com.anyview.dto.ResultDto;
-
 import com.anyview.entity.Visualization;
 import com.anyview.scheme.config.ExcelListener;
 import com.anyview.scheme.service.ExcelService;
@@ -79,55 +77,54 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
                 baos.write(buffer, 0, len);
             }
             baos.flush();
-            excelListener = new ExcelListener();
-                excelService.getSheetNumber(new ByteArrayInputStream(baos.toByteArray()), excelListener);
-                if(excelListener.getDatas().size()<=0){
-                    return  ResultDto.buildErrorMessage("导入的文件不能为空!",false);
-                }else {
-                    sheetsNumber = excelListener.getNumber();
-                    sign = sheetsNumber;
-                    while (sign != 0) {
-                        excelListener = new ExcelListener();
-                        excelService.excelImport(new ByteArrayInputStream(baos.toByteArray()), excelListener, sign - 1);
-                        List<Visualization> datas = excelListener.getDatas();
-                        sign--;
-                        if (datas.size() == 0) {
-                            continue;
-                        }
-                        int languageId = datas.get(0).getLanguageId();
-                        List<Visualization> list = datas.stream().filter(i -> languageId != i.getLanguageId()).collect(Collectors.toList());
-                        if (list.size() > 0) {
-                            return ResultDto.buildImportantErrorMessage("当前文件同一个sheet中存在不同的语言！无法导入！");
-                        }
+            excelService.getSheetNumber(new ByteArrayInputStream(baos.toByteArray()), excelListener);
+            if(excelListener.getDatas().size()<=0){
+                return  ResultDto.buildErrorMessage("导入的文件不能为空!",false);
+            }else {
+                sheetsNumber = excelListener.getNumber();
+                sign = sheetsNumber;
+                while (sign != 0) {
+                    excelListener = new ExcelListener();
+                    excelService.excelImport(new ByteArrayInputStream(baos.toByteArray()), excelListener, sign - 1);
+                    List<Visualization> datas = excelListener.getDatas();
+                    sign--;
+                    if (datas.size() == 0) {
+                        continue;
                     }
-                    sign = sheetsNumber;
-                    while (sign != 0) {
-                        excelListener = new ExcelListener();
-                        excelService.excelImport(new ByteArrayInputStream(baos.toByteArray()), excelListener, sign - 1);
-                        sign--;
-                        List<Visualization> datas = excelListener.getDatas();
-                        if (datas.size() == 0) {
-                            continue;
-                        }
-                        int languageId = datas.get(0).getLanguageId();
-                        map = new HashMap<>();
-                        for (Visualization data : datas) {
-                            map.put("languageId", languageId);
-                            map.put("type", data.getType());
-                            List<Visualization> list = visualizationDao.findByParams(map);
-                            if (list.size() > 0) {
-                                data.setId(list.get(0).getId());
-                                Visualization visualization = changeFormat(data);
-                                visualizationDao.update(visualization);
-                            } else {
-                                Visualization visualization = changeFormat(data);
-                                visualizationDao.insert(visualization);
-                            }
+                    int languageId = datas.get(0).getLanguageId();
+                    List<Visualization> list = datas.stream().filter(i -> languageId != i.getLanguageId()).collect(Collectors.toList());
+                    if (list.size() > 0) {
+                        return ResultDto.buildImportantErrorMessage("当前文件同一个sheet中存在不同的语言！无法导入！");
+                    }
+                }
+                sign = sheetsNumber;
+                while (sign != 0) {
+                    excelListener = new ExcelListener();
+                    excelService.excelImport(new ByteArrayInputStream(baos.toByteArray()), excelListener, sign - 1);
+                    sign--;
+                    List<Visualization> datas = excelListener.getDatas();
+                    if (datas.size() == 0) {
+                        continue;
+                    }
+                    int languageId = datas.get(0).getLanguageId();
+                    map = new HashMap<>();
+                    for (Visualization data : datas) {
+                        map.put("languageId", languageId);
+                        map.put("type", data.getType());
+                        List<Visualization> list = visualizationDao.findByParams(map);
+                        if (list.size() > 0) {
+                            data.setId(list.get(0).getId());
+                            Visualization visualization = changeFormat(data);
+                            visualizationDao.update(visualization);
+                        } else {
+                            Visualization visualization = changeFormat(data);
+                            visualizationDao.insert(visualization);
                         }
                     }
                 }
-                return ResultDto.buildSuccessMessage("导入成功!");
             }
+            return ResultDto.buildSuccessMessage("导入成功!");
+        }
 
     }
 

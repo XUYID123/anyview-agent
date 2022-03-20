@@ -33,11 +33,15 @@ public class BeanProvider implements ApplicationContextAware {
 
 	public static QuestionService questionService;
 
+	public static QuestionBankService questionBankService;
+
 	public static ExerciseService exerciseService;
 
 	public static CourseArrangeService courseArrangeService;
 
 	public static CourseArrangeAndSchemeService courseArrangeAndSchemeService;
+
+	public static AnalyseResultService analyseResultService;
 
 	public static RestTemplate restTemplate;
 
@@ -52,10 +56,12 @@ public class BeanProvider implements ApplicationContextAware {
 		collegeService = applicationContext.getBean(CollegeService.class);
 		majorService = applicationContext.getBean(MajorService.class);
 		classService = applicationContext.getBean(ClassService.class);
+		questionBankService = applicationContext.getBean(QuestionBankService.class);
 		questionService = applicationContext.getBean(QuestionService.class);
 		exerciseService = applicationContext.getBean(ExerciseService.class);
 		courseArrangeService = applicationContext.getBean(CourseArrangeService.class);
 		courseArrangeAndSchemeService = applicationContext.getBean(CourseArrangeAndSchemeService.class);
+		analyseResultService = applicationContext.getBean(AnalyseResultService.class);
 		restTemplate = applicationContext.getBean(RestTemplate.class);
 		stringRedisTemplate = applicationContext.getBean(StringRedisTemplate.class);
 	}

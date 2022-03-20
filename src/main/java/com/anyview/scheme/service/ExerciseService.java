@@ -5,6 +5,9 @@ import com.anyview.service.BaseService;
 
 import java.util.List;
 
+/**
+ * @author wjh
+ */
 public interface ExerciseService extends BaseService<Long, Exercise> {
 
 	Exercise getExercise(

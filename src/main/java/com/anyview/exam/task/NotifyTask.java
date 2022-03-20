@@ -59,9 +59,7 @@ public class NotifyTask {
             // 锁已经存在， 返回
             try {
                 Thread thread = Thread.currentThread();
-                synchronized (this){
-                    thread.wait(100);
-                }
+                thread.wait(100);
             } catch (InterruptedException e) {
                 log.warn("线程被中断！");
             }
@@ -72,7 +70,6 @@ public class NotifyTask {
         Object object = pull(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK);
 
         // 释放锁
-        this.notifyAll();
         redisUtil.del(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY);
 
         if(object == null){
@@ -102,9 +99,7 @@ public class NotifyTask {
             // 锁已经存在
             Thread thread = Thread.currentThread();
             try {
-                synchronized (this){
-                    thread.wait(100);
-                }
+                thread.wait(100);
             } catch (InterruptedException e) {
                 log.warn("线程被中断");
             }
@@ -114,7 +109,6 @@ public class NotifyTask {
         Object object = pull(RedisConstants.Z_SET_KEY_FOR_PRACTICE);
 
         // 释放锁
-        this.notifyAll();
         redisUtil.del(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY);
 
         if(object == null){

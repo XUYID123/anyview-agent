@@ -20,8 +20,5 @@ public class NumberConstant {
      * int：4
      */
     public static final int INT_FOUR = 4;
-    /**
-     * 滞留时间 有效时长 30mins
-     */
-    public static final long TOKEN_LIVE_TIME = 30 * 60L;
+
 }

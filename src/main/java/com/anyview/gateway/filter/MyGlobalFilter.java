@@ -8,7 +8,8 @@ import com.anyview.gateway.constant.StringConstant;
 import com.anyview.gateway.exception.InvalidException;
 import com.anyview.gateway.exception.ValidatorException;
 import com.anyview.gateway.service.AccessControlService;
-import com.anyview.gateway.service.RedisService;
+import com.anyview.gateway.service.MqMessageService;
+import com.anyview.gateway.util.RedisUtil;
 import com.anyview.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +34,7 @@ import java.util.Objects;
 @Slf4j
 @Component
 public class MyGlobalFilter implements GlobalFilter, Ordered {
+
     @Resource
     AccessControlService accessControlService;
 
@@ -40,7 +42,10 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
     ReleasePathConfig releasePathConfig;
 
     @Resource
-    RedisService redisService;
+    private RedisUtil redisUtil;
+
+    @Resource
+    private MqMessageService mqMessageService;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -49,8 +54,16 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
 
         //放行无需鉴权的路径（注意仅仅限于结尾的equal，可做后续拓展）
         List<String> endWith = releasePathConfig.getEndWith();
+        //放行以XXX开头的路径
+        List<String> startWith = releasePathConfig.getStartWith();
         for (String endPath : endWith) {
             if (path.endsWith(endPath)) {
+                //放行
+                return chain.filter(exchange);
+            }
+        }
+        for (String startPath : startWith) {
+            if (path.startsWith(startPath)) {
                 //放行
                 return chain.filter(exchange);
             }
@@ -83,10 +96,11 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
                 //当前旧token的用户已经再次登陆，此token失效
                 throw new InvalidException(ResultCodeEnum.IDENTITY_INVALID.getMessage());
             }
-            // 刷新一下可滞留时间
+            // 刷新一下可滞留时间(重新存储延迟事件、并向延迟队列发送定时提醒消息)
             if (user.isStudent()) {
-                if (!redisService.setIfAbsent(StringConstant.ONLINE_TOKEN_CHECK + user.getId() + StringConstant.STRING_COMMA + user.getRoleId(), System.currentTimeMillis(), NumberConstant.TOKEN_LIVE_TIME)) {
-                    redisService.expire(StringConstant.ONLINE_TOKEN_CHECK + user.getId() + StringConstant.STRING_COMMA + user.getRoleId(), NumberConstant.TOKEN_LIVE_TIME);
+                if (!redisUtil.zSetRemove(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId())) {
+                    redisUtil.zSet(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId(), System.currentTimeMillis() + StringConstant.TOKEN_LIVE_TIME);
+                    mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(StringConstant.TOKEN_LIVE_TIME, user.getRoleId() + "_" + user.getId());
                 }
             }
             //进行具体到接口的鉴权

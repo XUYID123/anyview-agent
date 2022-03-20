@@ -108,13 +108,6 @@ public class SentinelConfiguration {
             );
         }
 
-        //针对在 Sentinel 中定义的 API 分组（RESOURCE_MODE_CUSTOM_API_NAME）---- 整体限流在统计每天的qps后再进行
-//        rules.add(new GatewayFlowRule("total")
-//                .setResourceMode(SentinelGatewayConstants.RESOURCE_MODE_CUSTOM_API_NAME)
-//                //anyview系统在1s内只允许接收
-//                .setCount(1)
-//                .setIntervalSec(1)
-//        );
 
         //针对在 Sentinel 中定义的 API 分组（RESOURCE_MODE_CUSTOM_API_NAME）
         rules.add(new GatewayFlowRule("user_api_one")
@@ -134,23 +127,15 @@ public class SentinelConfiguration {
      */
     private void initCustomizedApis() {
         Set<ApiDefinition> definitions = new HashSet<>();
-
-        //整体限流
-        ApiDefinition api0 = new ApiDefinition("total")
-                .setPredicateItems(new HashSet<ApiPredicateItem>() {{
-                    add(new ApiPathPredicateItem().setPattern("/**")
-                            .setMatchStrategy(SentinelGatewayConstants.URL_MATCH_STRATEGY_PREFIX));
-                }});
-
         //user-service限流小组1
         ApiDefinition api1 = new ApiDefinition("user_api_one")
                 .setPredicateItems(new HashSet<ApiPredicateItem>() {{
+                    add(new ApiPathPredicateItem().setPattern("/user-service-wjh/test"));
                     add(new ApiPathPredicateItem().setPattern("/user-service/sendAuthCode")
                             .setMatchStrategy(SentinelGatewayConstants.URL_MATCH_STRATEGY_PREFIX));
                 }});
 
-        //整体限流服务通知sentinel
-        definitions.add(api0);
+
         //将小组通知给sentinel
         definitions.add(api1);
 

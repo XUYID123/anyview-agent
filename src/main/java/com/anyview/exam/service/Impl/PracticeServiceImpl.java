@@ -716,9 +716,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                             @Override
                             public int compare(PracticeStudentCorrect o1, PracticeStudentCorrect o2) {
                                 // 需要注意有一些是没有Exercises的
-                                if (o1.getPracticeQuestionExercises() == null || o1.getPracticeQuestionExercises().size() == 0){
+                                if (o1.getPracticeQuestionExercises() == null || o1.getPracticeQuestionExercises().size() == 0 || o1.getPracticeQuestionExercises().size() < finalQuestionIndex){
                                     return flag ? -1 : 1;
-                                } else if (o2.getPracticeQuestionExercises() == null || o2.getPracticeQuestionExercises().size() == 0){
+                                } else if (o2.getPracticeQuestionExercises() == null || o2.getPracticeQuestionExercises().size() == 0|| o2.getPracticeQuestionExercises().size() < finalQuestionIndex){
                                     return flag ? 1 : -1;
                                 }
                                 if (flag){

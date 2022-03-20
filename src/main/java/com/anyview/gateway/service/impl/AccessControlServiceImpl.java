@@ -25,9 +25,6 @@ public class AccessControlServiceImpl extends BaseServiceImpl<Long, AccessContro
     private AccessControlDao accessControlDao;
 
     @Resource
-    private AccessControlDao accessControlDao;
-
-    @Resource
     private RedisTemplate<String, Object> redisTemplate;
 
 

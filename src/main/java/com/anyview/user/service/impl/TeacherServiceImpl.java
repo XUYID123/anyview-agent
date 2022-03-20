@@ -4,6 +4,7 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.dao.TeacherDao;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
+import com.anyview.dto.User;
 import com.anyview.entity.College;
 import com.anyview.entity.Manager;
 import com.anyview.entity.School;
@@ -26,6 +27,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+
+import static com.anyview.user.utils.ApplicationHelper.getCurrentUserEntity;
 
 @Service
 @Transactional
@@ -94,6 +97,23 @@ public class TeacherServiceImpl extends BaseServiceImpl<Long, Teacher> implement
 	@Override
 	public List<Teacher> findByCollegeId(Long collegeId) {
 		return findList(TeacherDao.PARAM_COLLEGE_ID, collegeId);
+	}
+
+	@Override
+	public ResultDto<?> getCurrentTeacherDetailInfo() {
+		User currentUser = getCurrentUserEntity();
+		if(!currentUser.isTeacher()) {
+			return ResultDto.buildSimpleErrorMessage("当前用户身份不为教师");
+		}
+		Map<String, Long> params = new HashMap<>();
+		params.put("id",currentUser.getId());
+		Teacher teacher = teacherDao.findByParams(params).get(0);
+		Teacher teacher1 = new Teacher();
+		teacher1.setName(teacher.getName());
+		teacher1.setUsername(teacher.getUsername());
+		teacher1.setSchoolName(teacher.getSchoolName());
+		teacher1.setCollegeName(teacher.getCollegeName());
+		return ResultDto.buildSuccessData(teacher1);
 	}
 
 	@Override

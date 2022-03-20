@@ -1,6 +1,7 @@
 package com.anyview.user.service.impl;
 
 import com.anyview.constants.EnumConstants;
+import com.anyview.dao.ClassDao;
 import com.anyview.dao.StudentDao;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -32,6 +34,9 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 
 	@Autowired
 	private StudentDao studentDao;
+
+	@Resource
+	private ClassDao classDao;
 
 	@Autowired
 	private CourseArrangeService courseArrangeService;
@@ -162,6 +167,19 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 	@Override
 	public List<Student> findByClassId(Long classId) {
 		return studentDao.findByClassId(classId);
+	}
+
+	@Override
+	@Transactional
+	public Student findByExerciseId(Long exerciseId) {
+		Student student = studentDao.findByExerciseId(exerciseId);
+		Student student1 = new Student();
+		student1.setClassName(classDao.findByExerciseId(exerciseId).getName());
+		student1.setMajorName(student.getMajorName());
+		student1.setSchoolName(student.getSchoolName());
+		student1.setName(student.getName());
+		student1.setUsername(student.getUsername());
+		return student1;
 	}
 
 	@Override

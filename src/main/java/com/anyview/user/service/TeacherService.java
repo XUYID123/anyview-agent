@@ -36,5 +36,11 @@ public interface TeacherService extends BaseService<Long, Teacher> {
 	 */
 	List<Teacher> findByCollegeId(Long collegeId);
 
+	/**
+	 * 获取当前教师的详细信息
+	 * @return
+	 */
+	ResultDto<?> getCurrentTeacherDetailInfo();
+
 	Object getDataById(Long id);
 }

@@ -42,7 +42,7 @@ public class ClassController {
 	 * @param showThisTerm
 	 * @return
 	 */
-	@GetMapping(CommonOperation.LIST)
+	@PostMapping(CommonOperation.LIST)
 	public ResultDto<?> list(
 			Integer pageNumber,
 			Integer pageSize,
@@ -53,7 +53,7 @@ public class ClassController {
 			String majorName,
 			@RequestParam(value = "className", required = false) String name,
 			Integer year,
-			@RequestParam(required = false) List<Long> majorIds,
+			@RequestParam(value = "majorIds[]", required = false) List<Long> majorIds,
 			Boolean showThisTerm
 	) {
 		Map<String, Object> params = new HashMap<>();

@@ -101,6 +101,11 @@ public class StudentController {
 		return ResultDto.buildSuccessData(studentService.findByPage(pageNumber, pageSize, params));
 	}
 
+	@GetMapping("/geExerciseStudentInfo")
+	public ResultDto<?> geExerciseStudentInfo(@RequestParam Long eId){
+		return ResultDto.buildSuccessData(studentService.findByExerciseId(eId));
+	}
+
 	/**
 	 * 检查这个学校是否已存在相同用户名的学生
 	 * @param id

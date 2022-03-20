@@ -766,7 +766,7 @@ public class Gdb {
                                         //这里就是要对错误数据重新添加断点，之前在judgelResult那里全面清空断点，这里加回去
                                         changeBp("add");
                                         //给学生函数打断点，重新回到学生函数再次调试，因为order==errorOrder=1
-                                        if (cmd.equals("step\n") || cmd.equals("next\n")) {
+                                        if (cmd.equals("step\r\n") || cmd.equals("next\r\n")) {
                                             //给学生入口函数打断点
                                             writer.write("tb " + funcName + "\n");
                                             writer.flush();

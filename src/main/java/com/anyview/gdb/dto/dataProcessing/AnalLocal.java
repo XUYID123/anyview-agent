@@ -216,6 +216,7 @@ public class AnalLocal {
     private void storeSizeName(List<Visualization> visualizations) {
         for (Visualization visualization : visualizations) {
             if (visualization.getSizeName() != null) {
+                log.info("storeSizeName:{}, sizeName:{}", visualization.getType(), visualization.getSizeName());
                 sizeNameMap.put(visualization.getType(),
                         JSON.toJavaObject(JSON.parseObject(visualization.getSizeName()), Map.class));
             }
@@ -633,9 +634,17 @@ public class AnalLocal {
             writer.flush();
             value = gdbReader.read(data).trim();
 
+            log.info("shape:{}", shape);
+            log.info("name:{}", Arrays.asList(name));
+            log.info("value:{}", value);
             start = value.indexOf("=");
-            value = value.substring(start + 2);
+            log.info("start:{}", start);
+            int subLength = start + 2;
+            if(value.length() - 1 >= subLength){
+                value = value.substring(subLength);
+            }
             array.setValue(value);
+            log.info("value success:{}", value);
 
             array = classify(array);//对数组元素进行再分类
         }
@@ -761,19 +770,28 @@ public class AnalLocal {
     }
 
     private Variate dealChainHashTable(Variate struct) throws IOException {
-        String size = "";
+        int size = -1;
+        String sizeStr = "";
+        String rcdAddress = "";
+        //遍历该数据结构的内部成员
         for(Variate v :(ArrayList<Variate>)struct.getInnerObj()) {
             if(v.getName().contains("size")) {
-                //size = Integer.parseInt(v.getValue());
-                size = v.getValue();
-                break;
+                sizeStr = v.getValue();
+                if(!sizeStr.isEmpty()) {
+                    size = Integer.parseInt(sizeStr) - 1;
+                }
+            }
+            if(v.getName().contains("rcd")) {
+                rcdAddress = v.getValue();
             }
         }
-        if(!size.isEmpty()) {
+        //当该数据结构未初始化时，会因为数组的内存地址或者size的大小问题（如3698489）导致程序运行出错或超时，因此添加限制
+        if(!"0x0".equals(rcdAddress) && !sizeStr.isEmpty() && 0 < size && size < 100) {
             for(Variate v :(ArrayList<Variate>)struct.getInnerObj()) {
                 if(v.getType().contains("HLink")) {
                     Variate HLinkArray = new Variate();
-                    HLinkArray.setType("HLink[" + size +"]");
+                    //这里的HLink[*]是二维数组的指针，内部处理交由dealArray()操作
+                    HLinkArray.setType("HLink[" + sizeStr +"]");
                     HLinkArray.setValue(v.getValue());
                     HLinkArray.setIsCite(v.getIsCite());
                     HLinkArray.setName(v.getName());
@@ -820,26 +838,6 @@ public class AnalLocal {
             log.warn("exeInput Exception: {}", errors);
         }
         return cloneObj;
-    }
-
-    /**
-     * 删除gdb运行命令后得到的字符串其等于号之前的字符
-     * 当hasQuote为true时，同时删除括号及内部的内容
-     * 示例：$16 = (HLink *) 0x606030  --> 0x606030
-     * @param output gdb运行命令后得到的原始字符串
-     * @param hasQuote 是否有括号
-     * @return 清除干净的字符串
-     */
-    private String getCleanGdbOutput(String output, boolean hasQuote) {
-        if(output.indexOf("=") != -1)
-            output = output.substring(output.indexOf("=") + 2).trim();
-        if(hasQuote) {
-            int indexOfEqual = output.indexOf("=");
-            int indexOfQuote = output.indexOf(")");
-            if(indexOfQuote != -1 && (indexOfEqual == -1) || (indexOfQuote < indexOfEqual))
-                output = output.substring(output.indexOf(")") + 2).trim();
-        }
-        return output;
     }
 
 }

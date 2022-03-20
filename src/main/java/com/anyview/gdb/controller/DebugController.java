@@ -17,11 +17,13 @@ import com.anyview.gdb.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.dom4j.DocumentException;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
 import java.io.File;
 import java.io.UnsupportedEncodingException;
@@ -40,6 +42,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @RestController
 @RequestMapping("/debug")
 public class DebugController {
+
+    @Resource
+    private RabbitTemplate rabbitTemplate;
 
     @Autowired
     private StudentService studentService;
@@ -140,7 +145,7 @@ public class DebugController {
             exercise.setRandomUpdateTime(debugService.getDate());
             exerciseService.saveRandom(exercise);
         }
-
+        log.info("exercise:{}", exercise);
         debugService.getRandom(exercise);
 
         Data data = getCodeServiceFromCache(sId).startDebug(debugFormat, visualizations, wp_list);
@@ -310,14 +315,14 @@ public class DebugController {
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
         dtoMap.put("passed", passed);
         if (passed) {
-            // redis channel publish msg of question pass
-            if(exercise.getExerciseStatus() != 2){
-                // if passed not publish msg
+            // publish msg of question pass
+            if(!ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())){
+                // publish if not passed
                 ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
                         exercise.getCid(), exercise.getEid());
                 ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
                         EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
-                redisTemplate.convertAndSend(ExamplanEnum.QUESTION_PASS_CHANNEL, examRedisMsg);
+                rabbitTemplate.convertAndSend("direct.exchange", "direct.routing-key", examRedisMsg);
             }
             exercise.setExerciseStatus(2);
         }

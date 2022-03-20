@@ -619,7 +619,7 @@ public class Gdb {
             writer.flush();
             gdbReader.flush(data);
 
-            if (cmd.equals("start\n") || cmd.equals("continue\n")) {
+            if (cmd.equals("start\n") || cmd.equals("continue\r\n")) {
                 writer.write("continue\n");
                 writer.flush();
                 gdbReader.flush(data);
@@ -965,6 +965,9 @@ public class Gdb {
             System.out.println(freedAddresses);
 
             //解析局部遍历
+            for (Visualization visualization : visualizations) {
+                log.info("vis:{}", visualization);
+            }
             analLocal.getLocal(visualizations);
 
             List<String> bts = getBackTrace(true);

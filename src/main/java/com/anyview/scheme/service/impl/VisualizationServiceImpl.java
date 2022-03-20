@@ -77,6 +77,7 @@ public class VisualizationServiceImpl  extends BaseServiceImpl<Integer, Visualiz
                 baos.write(buffer, 0, len);
             }
             baos.flush();
+            excelListener = new ExcelListener();
             excelService.getSheetNumber(new ByteArrayInputStream(baos.toByteArray()), excelListener);
             if(excelListener.getDatas().size()<=0){
                 return  ResultDto.buildErrorMessage("导入的文件不能为空!",false);

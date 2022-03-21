@@ -40,6 +40,15 @@ public interface CodeBaseDao extends BaseDao<Long, CodeBase> {
     List<CodeBase>  getAllByPid (@Param("pid") Integer pid);
 
 
+    /**
+     * 根据题库id和题目id获取对应的版本库
+     * @param pid
+     * @param lid
+     * @return
+     */
+    List<CodeBase>  getAllByLidAndPid(@Param("pid") Integer pid,@Param("lid") Integer lid);
+
+
 
     void delete();
 

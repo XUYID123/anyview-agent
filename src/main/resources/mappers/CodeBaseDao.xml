@@ -205,4 +205,12 @@
         WHERE pid=#{pid}
     </select>
 
+
+    <select id="getAllByLidAndPid" resultMap="CodeBaseResultMap" >
+        SELECT <include refid="basic_column"/>
+        FROM code_base
+        WHERE pid=#{pid}
+        AND lid=#{lid}
+    </select>
+
 </mapper>

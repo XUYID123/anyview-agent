@@ -313,13 +313,10 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	public PageInfo<Question> findPageAnother(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
 		AnyviewPageable pageable=new AnyviewPageable(pageNumber,pageSize,params);
 		if (pageable.isPageable()) {
-			/**
-			 * 什么时候会导致不安全的分页？
-			 * 官方文档: https://github.com/pagehelper/Mybatis-PageHelper/blob/master/wikis/en/HowToUse.md#4-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E4%BC%9A%E5%AF%BC%E8%87%B4%E4%B8%8D%E5%AE%89%E5%85%A8%E7%9A%84%E5%88%86%E9%A1%B5
-			 */
 			PageHelper.startPage(pageable.getPageNumber(), pageable.getPageSize());
 		}
-		List<Question> questionList=questionDao.findByPageAnother(pageable.getParams());
+
+		List<Question> questionList = questionDao.findByPageAnother(pageable.getParams());
 		if(params.get("questionBankName")!=null && !Objects.equals(params.get("questionBankName"),"") && params.get("schemeId")!=null){
 			List<Question> questionsInScheme=questionDao.findBySchemeId((Long)params.get("schemeId"));
 			questionList.forEach(question -> {questionsInScheme.forEach(questionInScheme ->{

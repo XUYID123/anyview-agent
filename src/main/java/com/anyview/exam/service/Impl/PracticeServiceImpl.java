@@ -623,6 +623,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         List<PracticeQuestionListDto> practiceQuestionList = practiceQuestionService.getById(practiceId).getPracticeQuestionList();
         // add solution
         for (PracticeQuestionListDto practiceQuestionListDto : practiceQuestionList) {
+            practiceQuestionListDto.setType(practiceQuestionListDto.getPracticeQuestion().getType());
             practiceQuestionService.addSolution(practiceQuestionListDto, practiceQuestionListDto.getPracticeQuestion().getId());
         }
         result.put("questionList", practiceQuestionList);

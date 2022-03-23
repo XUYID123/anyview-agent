@@ -2,6 +2,7 @@ package com.anyview.gdb.service;
 
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.List;
@@ -60,9 +61,19 @@ public interface ExerciseService {
      */
     ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode) throws TransformerConfigurationException;
 
+    /**
+     * 获取做题数据
+     * @param eid 做题数据id
+     * @return 做题数据
+     */
     Exercise getExercise(int eid);
 
-    int updateExercise(Exercise exercise1);
+    /**
+     * 更新做题数据
+     * @param exercise eid 做题数据id
+     * @return 更新行数
+     */
+    int updateExercise(Exercise exercise);
 
     void saveRandom(Exercise exercise);
 
@@ -82,6 +93,44 @@ public interface ExerciseService {
      * @param exercise 做题数据
      */
     void resetExerciseWorkDataAccordingToQuestionUpdateTime(Exercise exercise);
+
+    /**
+     * 重置运行做题数据
+     * @param exercise 做题数据
+     */
+    void resetRunExercise(Exercise exercise);
+
+    /**
+     * 判断此做题数据是否为测验中的做题数据
+     * @param exercise 做题数据
+     * @return 判断此做题数据是否为测验中的做题数据
+     */
+    Boolean isEndedExam(Exercise exercise);
+
+    /**
+     * 保存成绩
+     * @param data 运行或调试的结果
+     * @param exercise 做题数据
+     */
+    void saveRecord(Data data, Exercise exercise);
+
+    /**
+     * 保存运行结果
+     * @param data 运行或调试的结果
+     * @param isTeacher 教师身份标志位
+     * @param exercise 做题数据
+     * @param errorOrder 错误数据
+     * @param endedExam 测验是否已结束标志位
+     */
+    void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam);
+
+    /**
+     * 设置随机数
+     * @param data 运行或调试的结果
+     * @param exercise 做题数据
+     */
+    void setRandom(Data data, Exercise exercise);
+
 //    void updateStatus(int sid);
 //
 //    void saveExam(int eid);

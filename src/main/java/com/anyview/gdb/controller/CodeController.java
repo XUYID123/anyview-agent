@@ -1,5 +1,6 @@
 package com.anyview.gdb.controller;
 
+import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
 import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
@@ -38,6 +39,9 @@ public class CodeController {
     private DebugService debugService;
 
     @Resource
+    private CodeService codeService;
+
+    @Resource
     private ExerciseService exerciseService;
 
     @PostConstruct
@@ -54,7 +58,7 @@ public class CodeController {
     public ResultDto<?> init(@RequestParam("languageId") Integer languageId){
         UserInfo currentUser = CurrentUserInfo.get();
         log.info("用户({})","姓名:" + currentUser.getName() + ",ID:" + currentUser.getId());
-        return debugService.executeInitDebugger(languageId);
+        return codeService.executeInitDebugger(languageId);
     }
 
     /**
@@ -88,7 +92,7 @@ public class CodeController {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("START,用户({})",userInfoLogString);
-        ResultDto<?> resultDto = debugService.executeCompile(compileFormat);
+        ResultDto<?> resultDto = codeService.executeCompile(compileFormat);
         log.info("END,用户({})",userInfoLogString);
         return resultDto;
     }
@@ -103,7 +107,7 @@ public class CodeController {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("START,用户({})",userInfoLogString);
-        ResultDto<?> resultDto = debugService.executeRunGroup(runFormat);
+        ResultDto<?> resultDto = codeService.executeRunGroup(runFormat);
         log.info("END,用户({})",userInfoLogString);
         return resultDto;
     }
@@ -173,7 +177,7 @@ public class CodeController {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("START,用户({})",userInfoLogString);
-        return debugService.executeExeInput(exeInputFormat);
+        return codeService.executeExeInput(exeInputFormat);
     }
 
     /**
@@ -185,7 +189,7 @@ public class CodeController {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("START,用户({})",userInfoLogString);
-        return debugService.executeInterruptInput();
+        return codeService.executeInterruptInput();
     }
 
 }

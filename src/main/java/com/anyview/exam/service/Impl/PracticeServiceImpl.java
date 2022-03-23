@@ -111,16 +111,16 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setFinishTime(null);
         practice.setDuration(null);
         practice.setSubmitNumber(0);
-        if(practice.getPracticeContents() == null){
-            practice.setQuestionNumber(0);
-        } else {
+        if(practice.getPracticeContents() != null && practice.getPracticeContents().size() != 0){
             practice.setQuestionNumber(practice.getPracticeContents().size());
+        } else {
+            practice.setQuestionNumber(0);
         }
         Long insert = practiceDao.insert(practice);
         if(insert > 0){
             // 插入班级联系
             practiceDao.insertPracticeClass(practice.getId(), practice.getClassIds());
-            if (practice.getPracticeContents() != null){
+            if (practice.getPracticeContents() != null && practice.getPracticeContents().size() != 0){
                 practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
                 // 插入题目联系
                 practiceContentDao.insert(practice.getPracticeContents());

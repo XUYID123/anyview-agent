@@ -85,7 +85,7 @@ public class PracticeQuestionController {
         Map<String, Object> params = listPracticeQuestionDto.toMap();
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         params.put("user", userInfo);
-        return ResultDto.buildSuccessData(practiceQuestionService.findSimplePracticeQuestionByPage(pageNumber,pageSize,listPracticeQuestionDto.toMap()));
+        return ResultDto.buildSuccessData(practiceQuestionService.findSimplePracticeQuestionByPage(pageNumber,pageSize,params));
     }
 
     @GetMapping("listByUser")

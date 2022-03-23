@@ -2,9 +2,7 @@ package com.anyview.scheme.service;
 
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.PracticeQuestion;
-import com.anyview.scheme.model.InsertAndUpdatePracticeQuestionDto;
 import com.anyview.scheme.model.PracticeQuestionDto;
-import com.anyview.scheme.model.SimplePracticeQuestionDto;
 import com.anyview.service.BaseService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;

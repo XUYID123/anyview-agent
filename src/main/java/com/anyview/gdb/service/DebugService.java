@@ -1,6 +1,6 @@
 package com.anyview.gdb.service;
 
-import com.anyview.debugger.core.dto.*;
+import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.dto.ResultDto;
 
 import javax.xml.transform.TransformerConfigurationException;

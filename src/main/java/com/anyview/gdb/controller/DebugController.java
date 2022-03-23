@@ -1,9 +1,9 @@
 package com.anyview.gdb.controller;
 
-import com.anyview.debugger.core.dto.BreakPointOrWatchpointFormat;
-import com.anyview.debugger.core.dto.DebugFormat;
-import com.anyview.debugger.core.dto.NextStepFormat;
-import com.anyview.debugger.core.dto.QuitDebugFormat;
+import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
+import com.anyview.gdb.utils.debugger.core.dto.DebugFormat;
+import com.anyview.gdb.utils.debugger.core.dto.NextStepFormat;
+import com.anyview.gdb.utils.debugger.core.dto.QuitDebugFormat;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
@@ -40,7 +40,7 @@ public class DebugController {
         debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("用户({})",userInfoLogString);
+        log.info("startDebugger|用户({})",userInfoLogString);
         log.info("exercise:{}", debugFormat.getEID());
         return debugService.executeStartDebug(debugFormat);
     }
@@ -55,7 +55,7 @@ public class DebugController {
         nextStepFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("用户({})",userInfoLogString);
+        log.info("nextStep|用户({})",userInfoLogString);
         return debugService.executeNextStep(nextStepFormat);
     }
 
@@ -69,7 +69,7 @@ public class DebugController {
         quitDebugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("用户({})",userInfoLogString);
+        log.info("quitDebug|用户({})",userInfoLogString);
         return debugService.executeQuitDebug(quitDebugFormat);
     }
 
@@ -82,7 +82,7 @@ public class DebugController {
     public ResultDto<?> getFollowVariate(String name){
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
+        log.info("getFollowVariate|START,用户({})",userInfoLogString);
         return debugService.executeGetFollowVariate(name);
     }
 
@@ -95,7 +95,7 @@ public class DebugController {
     public ResultDto<?> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat){
         breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         String id = DigestUtils.md5Hex(GdbApplicationHelper.getCurrentUserInfo().getId().toString());
-        log.info("http-gdb-[{}]：设置观察点",id);
+        log.info("setWatchPoint|exerciseId:{},设置观察点",id);
         return debugService.executeSetWatchPoint(breakPointOrWatchpointFormat);
     }
 
@@ -119,7 +119,7 @@ public class DebugController {
         breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
+        log.info("changeBreakPoint|START,用户({})",userInfoLogString);
         return debugService.executeChangeBreakPoint(breakPointOrWatchpointFormat);
     }
 

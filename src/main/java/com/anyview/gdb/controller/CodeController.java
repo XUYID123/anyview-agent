@@ -1,9 +1,10 @@
 package com.anyview.gdb.controller;
 
-import com.anyview.debugger.core.CodeHandler;
-import com.anyview.debugger.core.dto.CompileFormat;
-import com.anyview.debugger.core.dto.ExeInputFormat;
-import com.anyview.debugger.core.dto.RunFormat;
+import com.anyview.gdb.service.CodeService;
+import com.anyview.gdb.utils.debugger.core.CodeHandler;
+import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
+import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
+import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
@@ -38,6 +39,9 @@ public class CodeController {
     private DebugService debugService;
 
     @Resource
+    private CodeService codeService;
+
+    @Resource
     private ExerciseService exerciseService;
 
     @PostConstruct
@@ -53,8 +57,8 @@ public class CodeController {
     @PutMapping("/init")
     public ResultDto<?> init(@RequestParam("languageId") Integer languageId){
         UserInfo currentUser = CurrentUserInfo.get();
-        log.info("用户({})","姓名:" + currentUser.getName() + ",ID:" + currentUser.getId());
-        return debugService.executeInitDebugger(languageId);
+        log.info("init|用户({})","姓名:" + currentUser.getName() + ",ID:" + currentUser.getId());
+        return codeService.executeInitDebugger(languageId);
     }
 
     /**
@@ -66,7 +70,7 @@ public class CodeController {
     public ResultDto<?> release(@RequestHeader("token")String token){
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("用户({})",userInfoLogString);
+        log.info("release|用户({})",userInfoLogString);
         CodeHandler codeHandler = getHandlerById(token);
         if (codeHandler != null) {
             codeHandler.cleanFiles();
@@ -87,9 +91,9 @@ public class CodeController {
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
-        ResultDto<?> resultDto = debugService.executeCompile(compileFormat);
-        log.info("END,用户({})",userInfoLogString);
+        log.info("compile|START,用户({})",userInfoLogString);
+        ResultDto<?> resultDto = codeService.executeCompile(compileFormat);
+        log.info("compile|END,用户({})",userInfoLogString);
         return resultDto;
     }
 
@@ -102,9 +106,9 @@ public class CodeController {
     public ResultDto<?> runGroup(RunFormat runFormat){
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
-        ResultDto<?> resultDto = debugService.executeRunGroup(runFormat);
-        log.info("END,用户({})",userInfoLogString);
+        log.info("runGroup|START,用户({})",userInfoLogString);
+        ResultDto<?> resultDto = codeService.executeRunGroup(runFormat);
+        log.info("runGroup|END,用户({})",userInfoLogString);
         return resultDto;
     }
 
@@ -117,7 +121,7 @@ public class CodeController {
     public ResultDto<?> getErrorOrder(Integer eID) {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
+        log.info("getErrorOrder|START,用户({})",userInfoLogString);
         return exerciseService.getErrorOrder(eID);
     }
 
@@ -132,7 +136,7 @@ public class CodeController {
     public ResultDto<?> handleErrorOrder(String order, String action, Integer eID) {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
+        log.info("handleErrorOrder|START,用户({})",userInfoLogString);
         return exerciseService.handleErrorOrder(order, action, eID);
     }
 
@@ -172,8 +176,8 @@ public class CodeController {
         exeInputFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
-        return debugService.executeExeInput(exeInputFormat);
+        log.info("exeInput|START,用户({})",userInfoLogString);
+        return codeService.executeExeInput(exeInputFormat);
     }
 
     /**
@@ -184,8 +188,8 @@ public class CodeController {
     public ResultDto<?> interruptInput() {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
-        return debugService.executeInterruptInput();
+        log.info("interruptInput|START,用户({})",userInfoLogString);
+        return codeService.executeInterruptInput();
     }
 
 }

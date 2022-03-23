@@ -1,0 +1,219 @@
+package com.anyview.gdb.service.impl;
+
+import com.alibaba.fastjson.JSON;
+import com.anyview.constants.EnumConstants;
+import com.anyview.constants.ExamplanEnum;
+import com.anyview.dto.ExamReInfo;
+import com.anyview.dto.ExamRedisMsg;
+import com.anyview.dto.ResultDto;
+import com.anyview.dto.UserInfo;
+import com.anyview.entity.Exercise;
+import com.anyview.entity.Question;
+import com.anyview.gdb.service.CodeService;
+import com.anyview.gdb.service.ExerciseService;
+import com.anyview.gdb.service.QuestionService;
+import com.anyview.gdb.utils.GdbApplicationHelper;
+import com.anyview.gdb.utils.MapUtil;
+import com.anyview.gdb.utils.XMLUtil;
+import com.anyview.gdb.utils.debugger.core.CodeHandler;
+import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
+import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
+import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import javax.xml.transform.TransformerConfigurationException;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
+import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
+import static com.anyview.gdb.constant.DebugConstants.ExeInputConstants.RUN;
+import static com.anyview.gdb.constant.DebugConstants.RESULT;
+import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
+
+/**
+ * @author 欧家骏
+ * @date 2022/3/23
+ */
+@Service
+@Slf4j
+public class CodeServiceImpl implements CodeService {
+
+    @Resource
+    private ExerciseService exerciseService;
+
+    @Resource
+    private QuestionService questionService;
+
+    @Resource
+    private RabbitTemplate rabbitTemplate;
+
+    @Override
+    public ResultDto<?> executeInitDebugger(Integer languageId) {
+        String codeHandlerId = createCodeHandlerIdOfCurrentUser();
+        cleanCodeHandler(codeHandlerId);
+        createAndPutCodeHandler(languageId, codeHandlerId);
+        return ResultDto.buildSuccessResult();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ResultDto<?> executeCompile(CompileFormat compileFormat) throws TransformerConfigurationException {
+        UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
+        Integer eId = compileFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(eId);
+        if (exercise == null) {
+            return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eId);
+        }
+        Question question = questionService.getById(exercise.getPid());
+        setCompileFormat(compileFormat, question);
+        String cmpResult = getHandlerById(createCodeHandlerIdOfCurrentUser()).compile(compileFormat);
+        // TODO 暴力反射
+        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
+        exercise.setExerciseStatus(1);
+        // 编译中断
+        if (cmpResult.contains(COMPILE_INTERRUPT)) {
+            dtoMap.put(RESULT, COMPILE_INTERRUPT_BR);
+            return ResultDto.buildSuccessData(dtoMap);
+        }
+        // 非教师执行则进行数据更新
+        if (!currentUser.isTeacher()) {
+            if (!exerciseService.isEndedExam(exercise)) {
+                if (cmpResult.contains(COMPILE_SUCCESS)) {
+                    exercise.setCmpRightCount(exercise.getCmpRightCount() + 1);
+                } else {
+                    exercise.setCmpErrorCount(exercise.getCmpErrorCount() + 1);
+                }
+            }
+            String xml = new XMLUtil().stringToXML_String(compileFormat.getStuCode());
+            exercise.setContent(xml);
+            exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
+            exerciseService.updateExercise(exercise);
+            log.info("----------------------------------------------------");
+        }
+        dtoMap.put(RESULT, cmpResult);
+        return ResultDto.buildSuccessData(dtoMap);
+    }
+
+    @Override
+    @Transactional
+    public ResultDto<?> executeRunGroup(RunFormat runFormat) {
+        Exercise exercise = exerciseService.getExercise(runFormat.getEID());
+        Date randomUpdateTime = exercise.getRandomUpdateTime();
+        Question question = questionService.getById(exercise.getPid());
+        Date questionUpdateTime = question.getUpdatedDate();
+        runFormat.setContent(question.getContent());
+        Map<?, ?> errorOrder = new HashMap<>();
+        CodeHandler codeHandler=getHandlerById(createCodeHandlerIdOfCurrentUser());
+        // 未运行过 重置做题的响应数据
+        if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
+            exerciseService.resetRunExercise(exercise);
+            exerciseService.saveRandom(exercise);
+        } else if (exercise.getErrorOrder() != null) {
+            // 获取错误测试集合
+            errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
+            //把当前题目的随机值种子和随机值给到codeHandler
+            codeHandler.setRandom(exercise.getRandom(),JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
+        }
+        Data data = codeHandler.runGroup(runFormat);
+        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
+        boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
+        if(!data.isNeedInput()) {
+            if (passed) {
+                // publish msg of question pass
+                if(!ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())){
+                    // publish if not passed
+                    ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
+                            exercise.getCid(), exercise.getEid());
+                    ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
+                            EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
+                    rabbitTemplate.convertAndSend("direct.exchange", "direct.routing-key", examRedisMsg);
+                }
+                exercise.setExerciseStatus(2);
+            }
+            if (!passed && exercise.getExerciseStatus() != 2) {
+                exercise.setExerciseStatus(1);
+            }
+            XMLUtil xmlUtil = new XMLUtil();
+            String xml = null;
+            try {
+                xml = xmlUtil.stringToXML_String(runFormat.getStuCode());
+            } catch (TransformerConfigurationException e) {
+                e.printStackTrace();
+            }
+            exercise.setContent(xml);
+            exerciseService.saveRunResult(data, runFormat.getIsTeacher(), exercise, errorOrder, exerciseService.isEndedExam(exercise));
+        }
+        dtoMap.put(PASS, passed);
+        return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
+    }
+
+    @Override
+    public ResultDto<?> executeExeInput(ExeInputFormat exeInputFormat) {
+        Integer exerciseId = exeInputFormat.getEID();
+        Exercise exercise = exerciseService.getExercise(exerciseId);
+        String inputStr = exeInputFormat.getInputStr();
+        boolean isTeacher = exeInputFormat.getIsTeacher();
+
+        Data data = getHandlerById(createCodeHandlerIdOfCurrentUser()).exeInput(inputStr);
+        if (data.isEnd() && !isTeacher) {
+            exerciseService.setRandom(data, exercise);
+            exerciseService.saveRecord(data, exercise);
+        }
+        Map<String, Object> dtoMap;
+        if (data.getStatus().contains(RUN)||data.getStatus().contains("run")||data.getStatus().contains("RepeatStart")) {
+            boolean endedExam = exerciseService.isEndedExam(exercise);
+            exerciseService.saveRunResult(data, isTeacher, exercise, JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class), endedExam);
+            dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
+            boolean passed = exercise.getFirstPastCode() != null;
+            dtoMap.put(PASS, passed);
+            return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
+        }
+        if (data.isEnd() && !isTeacher) {
+            exerciseService.setRandom(data, exercise);
+            exerciseService.saveRecord(data, exercise);
+        }
+        dtoMap = new HashMap<>();
+        return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
+    }
+
+    @Override
+    public ResultDto<?> executeInterruptInput() {
+        getHandlerById(createCodeHandlerIdOfCurrentUser()).interruptInput();
+        return ResultDto.buildSuccessMessage("终止程序输入成功！");
+    }
+
+    /**
+     * 设置compileFormat
+     * @param compileFormat compileFormat
+     * @param question question
+     */
+    private void setCompileFormat(CompileFormat compileFormat,Question question){
+        compileFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        compileFormat.setQuestionLastUpdated(question.getUpdatedDate());
+        compileFormat.setContent(question.getContent());
+    }
+
+    public Map<String, Object> wrapData(boolean debug, Map<String, Object> dtoMap, Data data) {
+        dtoMap.put("end", data.isEnd());
+        dtoMap.put("output", data.getOutput());
+        dtoMap.put("exception", data.getException());
+        dtoMap.put("errorOrder", data.getErrorOrder());
+        dtoMap.put("needInput", data.isNeedInput());
+        dtoMap.put("order", data.getOrder());
+
+        dtoMap.put("backtrace", data.getBackTrace());
+        dtoMap.put("lineNum", data.getLineNum());
+        dtoMap.put("variables", data.getVariables());
+        dtoMap.put("watchPoint", data.getWatchPoint());
+
+        return dtoMap;
+    }
+
+}

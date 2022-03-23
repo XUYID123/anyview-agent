@@ -1,33 +1,12 @@
 package com.anyview.gdb.service;
 
-import com.anyview.debugger.core.dto.*;
+import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.dto.ResultDto;
 
 import javax.xml.transform.TransformerConfigurationException;
 
 
 public interface DebugService {
-
-    /**
-     * 执行调试初始化
-     * @param languageId 调试题目的语言id
-     * @return 统一返回
-     */
-    ResultDto<?> executeInitDebugger(Integer languageId);
-
-    /**
-     * 执行练习(回答)编译
-     * @param compileFormat 编译信息
-     * @return 统一返回
-     */
-    ResultDto<?> executeCompile(CompileFormat compileFormat) throws TransformerConfigurationException;
-
-    /**
-     * 执行运行
-     * @param runFormat 运行信息
-     * @return 统一返回
-     */
-    ResultDto<?> executeRunGroup(RunFormat runFormat);
 
     /**
      * 执行开始调试
@@ -71,16 +50,4 @@ public interface DebugService {
      */
     ResultDto<?> executeSetWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
 
-    /**
-     * ?
-     * @param exeInputFormat 程序输入
-     * @return 统一返回
-     */
-    ResultDto<?> executeExeInput(ExeInputFormat exeInputFormat);
-
-    /**
-     * 执行终止程序输入
-     * @return 统一返回
-     */
-    ResultDto<?> executeInterruptInput();
 }

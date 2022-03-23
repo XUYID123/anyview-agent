@@ -41,6 +41,7 @@ public class DebugController {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("用户({})",userInfoLogString);
+        log.info("exercise:{}", debugFormat.getEID());
         return debugService.executeStartDebug(debugFormat);
     }
 

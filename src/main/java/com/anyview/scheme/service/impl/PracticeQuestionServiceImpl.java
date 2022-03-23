@@ -3,7 +3,6 @@ package com.anyview.scheme.service.impl;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
-import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
@@ -15,6 +14,7 @@ import com.anyview.service.impl.BaseServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import org.dozer.DozerBeanMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -211,7 +211,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     }
 
     @Override
-    public AnyviewPageInfo<PracticeQuestionDto> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+    public PageInfo<PracticeQuestionDto> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
         //添加user来进行过滤
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         params.put("user", userInfo);
@@ -232,7 +232,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             practiceQuestionDto.setKnowledgePointNames(knowledgePointNames);
             practiceQuestionDtos.add(practiceQuestionDto);
         }
-        return new AnyviewPageInfo<>(practiceQuestionDtos);
+        return new PageInfo<>(practiceQuestionDtos);
     }
 
     @Override

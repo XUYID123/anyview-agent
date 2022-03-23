@@ -1,9 +1,9 @@
 package com.anyview.gdb.controller;
 
-import com.anyview.debugger.core.dto.BreakPointOrWatchpointFormat;
-import com.anyview.debugger.core.dto.DebugFormat;
-import com.anyview.debugger.core.dto.NextStepFormat;
-import com.anyview.debugger.core.dto.QuitDebugFormat;
+import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
+import com.anyview.gdb.utils.debugger.core.dto.DebugFormat;
+import com.anyview.gdb.utils.debugger.core.dto.NextStepFormat;
+import com.anyview.gdb.utils.debugger.core.dto.QuitDebugFormat;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;

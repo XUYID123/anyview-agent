@@ -48,17 +48,18 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
 
     /**
      * 获取某个练习下的所有练习题
-     * @param practiceId 练习id
+     * @param practiceId     练习id
+     * @param isAutoEvaluate 是否是自动批改
      * @return 某个练习下的所有练习题
      */
     @Override
-    public PracticeQuestionInfo getById(Long practiceId){
+    public PracticeQuestionInfo getById(Long practiceId, Boolean isAutoEvaluate){
 
         List<PracticeQuestionListDto> practiceQuestionList = new ArrayList<>();
         PracticeQuestionInfo practiceQuestionInfo = new PracticeQuestionInfo();
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         // 是学生就要判断练习是不是没发布，如果没发布就不允许获取
-        if(EnumConstants.authorityEnum.student.getValue().equals(user.getId())){
+        if(!isAutoEvaluate && EnumConstants.authorityEnum.student.getValue().equals(user.getId())){
             Practice practice = practiceDao.find(practiceId);
             if (practice == null || PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
                 return new PracticeQuestionInfo();

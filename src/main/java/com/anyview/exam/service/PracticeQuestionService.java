@@ -13,10 +13,11 @@ public interface PracticeQuestionService {
 
     /**
      * 获取某一练习下的所有题目
-     * @param practiceId 练习id
+     * @param practiceId     练习id
+     * @param isAutoEvaluate 是否是自动批改
      * @return 某一练习下的所有题目
      */
-    PracticeQuestionInfo getById(Long practiceId);
+    PracticeQuestionInfo getById(Long practiceId, Boolean isAutoEvaluate);
 
     /**
      * 添加题目解析

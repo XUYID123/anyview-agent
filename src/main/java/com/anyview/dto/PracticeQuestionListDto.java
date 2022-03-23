@@ -28,4 +28,7 @@ public class PracticeQuestionListDto {
 
     /** 解析内容 */
     private String solutionContent;
+
+    /** 冗余的题目类型 1单选 2表示多选 3表示填空 **/
+    private Integer type;
 }

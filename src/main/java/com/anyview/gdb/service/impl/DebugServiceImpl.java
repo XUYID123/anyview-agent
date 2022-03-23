@@ -22,8 +22,8 @@ import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,7 +53,7 @@ public class DebugServiceImpl implements DebugService {
     private List<VisualData> visualData;
 
     @Autowired
-    private RedisTemplate<String,Object> redisTemplate;
+    private RabbitTemplate rabbitTemplate;
 
     @PostConstruct
     public void init(){
@@ -138,14 +138,14 @@ public class DebugServiceImpl implements DebugService {
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
         if(!data.isNeedInput()) {
             if (passed) {
-                // redis channel publish msg of question pass
-                if (exercise.getExerciseStatus() != 2) {
-                    // if passed not publish msg
+                // publish msg of question pass
+                if(!ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())){
+                    // publish if not passed
                     ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
                             exercise.getCid(), exercise.getEid());
                     ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
                             EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
-                    redisTemplate.convertAndSend(ExamplanEnum.QUESTION_PASS_CHANNEL, examRedisMsg);
+                    rabbitTemplate.convertAndSend("direct.exchange", "direct.routing-key", examRedisMsg);
                 }
                 exercise.setExerciseStatus(2);
             }

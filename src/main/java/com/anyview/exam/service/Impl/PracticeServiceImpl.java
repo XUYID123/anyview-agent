@@ -105,26 +105,24 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         if (checkNameIsSimilar(practice, 0)) {
             return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
         }
+        if(practice.getPracticeContents() == null || practice.getPracticeContents().size() == 0) {
+            return ResultDto.buildSimpleErrorMessage("请至少添加一道题目！");
+        }
         // 防止恶意数据
         practice.setStatus(PracticeEnum.PracticeStatusEnum.notStarted.getValue());
         practice.setBeginTime(null);
         practice.setFinishTime(null);
         practice.setDuration(null);
         practice.setSubmitNumber(0);
-        if(practice.getPracticeContents() != null && practice.getPracticeContents().size() != 0){
-            practice.setQuestionNumber(practice.getPracticeContents().size());
-        } else {
-            practice.setQuestionNumber(0);
-        }
+        practice.setQuestionNumber(practice.getPracticeContents().size());
+
         Long insert = practiceDao.insert(practice);
         if(insert > 0){
             // 插入班级联系
             practiceDao.insertPracticeClass(practice.getId(), practice.getClassIds());
-            if (practice.getPracticeContents() != null && practice.getPracticeContents().size() != 0){
-                practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
-                // 插入题目联系
-                practiceContentDao.insert(practice.getPracticeContents());
-            }
+            practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
+            // 插入题目联系
+            practiceContentDao.insert(practice.getPracticeContents());
             return ResultDto.buildSuccessMessage("添加练习:'" + practice.getName() + "'成功！");
         }
         return ResultDto.buildSimpleErrorMessage("添加练习:'" + practice.getName() + "'失败！");

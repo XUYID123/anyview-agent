@@ -57,7 +57,7 @@ public class CodeController {
     @PutMapping("/init")
     public ResultDto<?> init(@RequestParam("languageId") Integer languageId){
         UserInfo currentUser = CurrentUserInfo.get();
-        log.info("用户({})","姓名:" + currentUser.getName() + ",ID:" + currentUser.getId());
+        log.info("init|用户({})","姓名:" + currentUser.getName() + ",ID:" + currentUser.getId());
         return codeService.executeInitDebugger(languageId);
     }
 
@@ -70,7 +70,7 @@ public class CodeController {
     public ResultDto<?> release(@RequestHeader("token")String token){
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("用户({})",userInfoLogString);
+        log.info("release|用户({})",userInfoLogString);
         CodeHandler codeHandler = getHandlerById(token);
         if (codeHandler != null) {
             codeHandler.cleanFiles();
@@ -91,9 +91,9 @@ public class CodeController {
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
+        log.info("compile|START,用户({})",userInfoLogString);
         ResultDto<?> resultDto = codeService.executeCompile(compileFormat);
-        log.info("END,用户({})",userInfoLogString);
+        log.info("compile|END,用户({})",userInfoLogString);
         return resultDto;
     }
 
@@ -106,9 +106,9 @@ public class CodeController {
     public ResultDto<?> runGroup(RunFormat runFormat){
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
+        log.info("runGroup|START,用户({})",userInfoLogString);
         ResultDto<?> resultDto = codeService.executeRunGroup(runFormat);
-        log.info("END,用户({})",userInfoLogString);
+        log.info("runGroup|END,用户({})",userInfoLogString);
         return resultDto;
     }
 
@@ -121,7 +121,7 @@ public class CodeController {
     public ResultDto<?> getErrorOrder(Integer eID) {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
+        log.info("getErrorOrder|START,用户({})",userInfoLogString);
         return exerciseService.getErrorOrder(eID);
     }
 
@@ -136,7 +136,7 @@ public class CodeController {
     public ResultDto<?> handleErrorOrder(String order, String action, Integer eID) {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
+        log.info("handleErrorOrder|START,用户({})",userInfoLogString);
         return exerciseService.handleErrorOrder(order, action, eID);
     }
 
@@ -176,7 +176,7 @@ public class CodeController {
         exeInputFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
+        log.info("exeInput|START,用户({})",userInfoLogString);
         return codeService.executeExeInput(exeInputFormat);
     }
 
@@ -188,7 +188,7 @@ public class CodeController {
     public ResultDto<?> interruptInput() {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("START,用户({})",userInfoLogString);
+        log.info("interruptInput|START,用户({})",userInfoLogString);
         return codeService.executeInterruptInput();
     }
 

@@ -2,15 +2,18 @@ package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.scheme.model.ListPracticeQuestionDto;
 import com.anyview.scheme.model.PracticeQuestionDto;
 import com.anyview.scheme.model.SimplePracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionService;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.Arrays;
+import java.util.Map;
 
 /**
  * 练习题管理
@@ -79,6 +82,9 @@ public class PracticeQuestionController {
             Integer pageNumber,
             ListPracticeQuestionDto listPracticeQuestionDto
             ){
+        Map<String, Object> params = listPracticeQuestionDto.toMap();
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        params.put("user", userInfo);
         return ResultDto.buildSuccessData(practiceQuestionService.findSimplePracticeQuestionByPage(pageNumber,pageSize,listPracticeQuestionDto.toMap()));
     }
 

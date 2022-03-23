@@ -213,8 +213,6 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     @Override
     public PageInfo<PracticeQuestionDto> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
         //添加user来进行过滤
-        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-        params.put("user", userInfo);
         AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
         if (anyviewPageable.isPageable()) {
             PageHelper.startPage(anyviewPageable.getPageNumber(), anyviewPageable.getPageSize());

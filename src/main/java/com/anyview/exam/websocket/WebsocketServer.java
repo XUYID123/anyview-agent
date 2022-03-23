@@ -241,7 +241,9 @@ public class WebsocketServer {
             if(message == null){
                 return ;
             }
-            userSessions.get(roleId).get(userId).getBasicRemote().sendText(message);
+            if (userSessions.get(roleId).get(userId) != null){
+                userSessions.get(roleId).get(userId).getBasicRemote().sendText(message);
+            }
         } catch (IOException e) {
             log.error("websocket发送消息:{} 失败,{}",message, e.getMessage());
         }

@@ -39,7 +39,7 @@ public class RedisConstants {
      * 做题计时的锁存活时长
      * 防止死锁
      */
-    public static final long LOCK_KEY_TIME = 5L;
+    public static final long LOCK_KEY_TIME = 2L;
 
     /** 滞留时间 有效时长 30分钟 */
     public static final Integer TOKEN_LIVE_TIME = 30 * 60 * 1000;

@@ -218,6 +218,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             PageHelper.startPage(anyviewPageable.getPageNumber(), anyviewPageable.getPageSize());
         }
         List<PracticeQuestion> practiceQuestions = practiceQuestionDao.findSimplePracticeQuestionByPage(params);
+        PageInfo<PracticeQuestion> pageInfo = new PageInfo<>(practiceQuestions);
         List<PracticeQuestionDto> practiceQuestionDtos = new LinkedList<>();
         for (PracticeQuestion practiceQuestion : practiceQuestions) {
             //添加学校
@@ -230,7 +231,9 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             practiceQuestionDto.setKnowledgePointNames(knowledgePointNames);
             practiceQuestionDtos.add(practiceQuestionDto);
         }
-        return new PageInfo<>(practiceQuestionDtos);
+        PageInfo<PracticeQuestionDto> questionPageInfo = new PageInfo(practiceQuestionDtos);
+        questionPageInfo.setTotal(pageInfo.getTotal());
+        return questionPageInfo;
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.anyview.gdb.utils;
 
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.UserInfo;
+import com.anyview.gdb.exception.XdbHandlerUnExitException;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -64,6 +65,9 @@ public abstract class GdbApplicationHelper {
 					.filter(entry -> entry.getKey().equals(id))
 					.findAny()
 					.ifPresent(entry -> codeHandler.set(entry.getValue()));
+			if (Objects.isNull(codeHandler.get())){
+				throw new XdbHandlerUnExitException(id,"此XdbHandler资源不存在");
+			}
 			return codeHandler.get();
 		}
 

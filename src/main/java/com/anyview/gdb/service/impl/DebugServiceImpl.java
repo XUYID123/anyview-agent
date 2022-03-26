@@ -22,8 +22,7 @@ import javax.annotation.Resource;
 import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.COMMA;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerById;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 @Service
 @Slf4j
@@ -57,7 +56,7 @@ public class DebugServiceImpl implements DebugService {
         debugFormat.setContent(question.getContent());
         Date questionUpdateTime = question.getUpdatedDate();
         //Map<?, ?> errorOrder = new HashMap<>();
-        CodeHandler codeHandler=getHandlerById(createCodeHandlerIdOfCurrentUser());
+        CodeHandler codeHandler=getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
         if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
             exerciseService.resetRunExercise(exercise);
             exerciseService.saveRandom(exercise);
@@ -84,7 +83,7 @@ public class DebugServiceImpl implements DebugService {
     public ResultDto<?> executeNextStep(NextStepFormat nextStepFormat) {
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
-        Data data = getHandlerById(createCodeHandlerIdOfCurrentUser()).nextStep(cmd);
+        Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).nextStep(cmd);
         if(!data.isNeedInput()) {
             if (data.isEnd() && !isTeacher) {
                 Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
@@ -100,7 +99,7 @@ public class DebugServiceImpl implements DebugService {
     public ResultDto<?> executeQuitDebug(QuitDebugFormat quitDebugFormat) {
         Integer exerciseId = quitDebugFormat.getEID();
         boolean isTeacher = quitDebugFormat.getIsTeacher();
-        CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
+        CodeHandler codeHandler = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
         if (codeHandler == null) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
@@ -122,12 +121,12 @@ public class DebugServiceImpl implements DebugService {
         if (!isTeacher) {
             saveBp(breakPointOrWatchpointFormat);
         }
-        return ResultDto.buildSuccessData(getHandlerById(createCodeHandlerIdOfCurrentUser()).changeBreakPoint(breakPointOrWatchpointFormat).getContent());
+        return ResultDto.buildSuccessData(getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).changeBreakPoint(breakPointOrWatchpointFormat).getContent());
     }
 
     @Override
     public ResultDto<?> executeGetFollowVariate(String name) {
-        return ResultDto.buildSuccessData(getHandlerById(createCodeHandlerIdOfCurrentUser()).getFollowVariate(name).getContent());
+        return ResultDto.buildSuccessData(getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).getFollowVariate(name).getContent());
     }
 
     @Override
@@ -144,7 +143,7 @@ public class DebugServiceImpl implements DebugService {
             exercise.setWatchpoints(JSON.toJSONString(changeWatchPoint(watchPoints,addedWatchPoints,deletedWatchPoints)));
             exerciseService.savePoints(exercise);
         }
-        return ResultDto.buildSuccessData(getHandlerById(createCodeHandlerIdOfCurrentUser()).setWatchPoint(breakPointOrWatchpointFormat).getContent());
+        return ResultDto.buildSuccessData(getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).setWatchPoint(breakPointOrWatchpointFormat).getContent());
     }
 
     /**

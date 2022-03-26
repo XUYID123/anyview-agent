@@ -72,6 +72,19 @@ public abstract class GdbApplicationHelper {
 		}
 
 		/**
+		 * 获取指定id的CodeHandler,若不存在则抛出异常
+		 * @param id id
+		 * @return CodeHandler
+		 */
+		public static CodeHandler getHandlerByIdNotNull(String id){
+			CodeHandler codeHandler = getHandlerById(id);
+			if (Objects.isNull(codeHandler)){
+				throw new XdbHandlerUnExitException(id,"此XdbHandler资源不存在");
+			}
+			return codeHandler;
+		}
+
+		/**
 		 * 初始化生成CodeHandler并放入容器中
 		 * @param id id
 		 */

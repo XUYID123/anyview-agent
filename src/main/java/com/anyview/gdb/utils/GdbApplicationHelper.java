@@ -65,9 +65,6 @@ public abstract class GdbApplicationHelper {
 					.filter(entry -> entry.getKey().equals(id))
 					.findAny()
 					.ifPresent(entry -> codeHandler.set(entry.getValue()));
-			if (Objects.isNull(codeHandler.get())){
-				throw new XdbHandlerUnExitException(id,"此XdbHandler资源不存在");
-			}
 			return codeHandler.get();
 		}
 

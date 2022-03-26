@@ -1,55 +1,50 @@
 package com.anyview.gdb.service;
 
-import com.anyview.gdb.dto.*;
-import com.anyview.gdb.dto.dataProcessing.Data;
-//import com.anyview.entity.VisualRelationship;
-//import com.anyview.entity.VisualType;
-import com.anyview.entity.Visualization;
+import com.anyview.dto.ResultDto;
+import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
+import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
+import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
+import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
 
-import java.util.List;
-import java.util.Map;
+import javax.xml.transform.TransformerConfigurationException;
+
 /**
- * @author jingshanccc
- * @description:
- * @create: 2019-03-19 15:06
- * @Modified By: ShallCanyon
- * @Modified time: 2021-11-4 16:08
+ * @author 欧家骏
+ * @date 2022/3/23
  */
 public interface CodeService {
 
-    String compile(CompileFormat compileFormat, String econtent,String username);
+    /**
+     * 执行调试初始化
+     * @param languageId 调试题目的语言id
+     * @return 统一返回
+     */
+    ResultDto<?> executeInitDebugger(Integer languageId);
 
-    String compile(CompileFormat compileFormat,String username);
+    /**
+     * 执行练习(回答)编译
+     * @param compileFormat 编译信息
+     * @return 统一返回
+     */
+    ResultDto<?> executeCompile(CompileFormat compileFormat) throws TransformerConfigurationException;
 
-    void interruptCompile();
+    /**
+     * 执行运行
+     * @param runFormat 运行信息
+     * @return 统一返回
+     */
+    ResultDto<?> executeRunGroup(RunFormat runFormat);
 
-    Data runGroup(RunFormat runFormat);
+    /**
+     * ?
+     * @param exeInputFormat 程序输入
+     * @return 统一返回
+     */
+    ResultDto<?> executeExeInput(ExeInputFormat exeInputFormat);
 
-    void interruptRun();
-
-    Data startDebug(DebugFormat debugFormat, List<Visualization> visualizations, List<String> watchPoints);
-
-    Data nextStep(String cmd);
-
-    Data quitDebug();
-
-    SocketMsg changeBp(ChangeBpOrWpFormat changeBpOrWpFormat);
-
-    SocketMsg<Map<String, Object>> setWatchPoint(ChangeBpOrWpFormat changeBpOrWpFormat);
-
-    SocketMsg getFollowVariate(String name);
-
-    void setRandom(long randomSeed, Map<String, String> errorOrder);
-
-    void setRandom(Data data);
-
-    Map<String, String> handleErrorOrder(String order, String action, Map<String, String> errorOrder);
-
-    Data exeInput(String inputStr);
-
-    void interruptInput();
-
-
-
-
+    /**
+     * 执行终止程序输入
+     * @return 统一返回
+     */
+    ResultDto<?> executeInterruptInput();
 }

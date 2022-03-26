@@ -137,6 +137,9 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
                         , practiceQuestionListDto.getPracticeQuestion().getId()
                         , practiceQuestionSolution.getOptionSolutionJson());
             }
+        } else {
+            practiceQuestionListDto.setSolutionContent("");
+            practiceQuestionListDto.setOptionSolution(new ArrayList<>());
         }
     }
 

@@ -21,8 +21,7 @@ import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.HandleErrorOrderConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.CURLY_BRACKET;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerById;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 /**
  * @author jingshanccc
@@ -73,7 +72,7 @@ public class ExerciseServiceImpl implements ExerciseService {
         if (REMOVE.equals(action) && exercise.getExerciseStatus() != TWO) {
             return ResultDto.buildSimpleErrorMessage(FAILED);
         }
-        errorOrder = getHandlerById(createCodeHandlerIdOfCurrentUser()).handleErrorOrder(order, action, errorOrder);
+        errorOrder = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).handleErrorOrder(order, action, errorOrder);
         if (errorOrder.isEmpty()) {
             exercise.setRandom(0);
         }

@@ -73,7 +73,7 @@ public class CodeServiceImpl implements CodeService {
         }
         Question question = questionService.getById(exercise.getPid());
         setCompileFormat(compileFormat, question);
-        String cmpResult = getHandlerById(createCodeHandlerIdOfCurrentUser()).compile(compileFormat);
+        String cmpResult = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).compile(compileFormat);
         // TODO 暴力反射
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
         exercise.setExerciseStatus(1);
@@ -110,7 +110,7 @@ public class CodeServiceImpl implements CodeService {
         Date questionUpdateTime = question.getUpdatedDate();
         runFormat.setContent(question.getContent());
         Map<?, ?> errorOrder = new HashMap<>();
-        CodeHandler codeHandler=getHandlerById(createCodeHandlerIdOfCurrentUser());
+        CodeHandler codeHandler=getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
         // 未运行过 重置做题的响应数据
         if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
             exerciseService.resetRunExercise(exercise);
@@ -161,7 +161,7 @@ public class CodeServiceImpl implements CodeService {
         String inputStr = exeInputFormat.getInputStr();
         boolean isTeacher = exeInputFormat.getIsTeacher();
 
-        Data data = getHandlerById(createCodeHandlerIdOfCurrentUser()).exeInput(inputStr);
+        Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).exeInput(inputStr);
         if (data.isEnd() && !isTeacher) {
             exerciseService.setRandom(data, exercise);
             exerciseService.saveRecord(data, exercise);
@@ -185,7 +185,7 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     public ResultDto<?> executeInterruptInput() {
-        getHandlerById(createCodeHandlerIdOfCurrentUser()).interruptInput();
+        getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).interruptInput();
         return ResultDto.buildSuccessMessage("终止程序输入成功！");
     }
 

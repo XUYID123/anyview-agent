@@ -17,7 +17,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
 
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerByIdNotNull;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 /**
  * @author junfu
@@ -66,7 +66,7 @@ public class CodeController {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("release|用户({})",userInfoLogString);
-        CodeHandler codeHandler = getHandlerByIdNotNull(token);
+        CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
         if (codeHandler != null) {
             codeHandler.cleanFiles();
             log.info("成功释放用户({})的codeHandler",userInfoLogString);

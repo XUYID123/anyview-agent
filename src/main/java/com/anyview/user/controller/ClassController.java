@@ -53,7 +53,7 @@ public class ClassController {
 			String majorName,
 			@RequestParam(value = "className", required = false) String name,
 			Integer year,
-			@RequestParam(value = "majorIds[]", required = false) List<Long> majorIds,
+			@RequestParam(value = "majorIds", required = false) List<Long> majorIds,
 			Boolean showThisTerm
 	) {
 		Map<String, Object> params = new HashMap<>();

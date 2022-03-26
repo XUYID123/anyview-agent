@@ -11,7 +11,6 @@ import com.anyview.dto.StudentExamStatus;
 import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.handler.ExamWebSocketMessageHandler;
 import com.anyview.exam.service.ExamPlanService;
-import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.service.TeacherService;
 import com.anyview.exam.util.RedisUtil;
@@ -58,8 +57,7 @@ public class NotifyTask {
                 RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
             // 锁已经存在， 返回
             try {
-                Thread thread = Thread.currentThread();
-                thread.wait(1L);
+                Thread.sleep(50L);
             } catch (InterruptedException e) {
                 log.warn("线程被中断！");
             }
@@ -97,9 +95,8 @@ public class NotifyTask {
         while (!redisUtil.setIfAbsent(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY,
                 RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
             // 锁已经存在
-            Thread thread = Thread.currentThread();
             try {
-                thread.wait(1L);
+                Thread.sleep(50L);
             } catch (InterruptedException e) {
                 log.warn("线程被中断");
             }
@@ -165,7 +162,7 @@ public class NotifyTask {
      * @param key key
      * @return success return value, else return null
      */
-    public Object pull(String key){
+    public synchronized Object pull(String key){
         // 获取序列，目前一次处理一条数据
         Set<ZSetOperations.TypedTuple<Object>> objects = redisUtil.zSetRangeWithScore(key, 0, System.currentTimeMillis(), 0, 1);
         // 判空

@@ -620,7 +620,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 }
             });
         }
-        List<PracticeQuestionListDto> practiceQuestionList = practiceQuestionService.getById(practiceId).getPracticeQuestionList();
+        List<PracticeQuestionListDto> practiceQuestionList = practiceQuestionService.getById(practiceId, false).getPracticeQuestionList();
         // add solution
         for (PracticeQuestionListDto practiceQuestionListDto : practiceQuestionList) {
             practiceQuestionService.addSolution(practiceQuestionListDto, practiceQuestionListDto.getPracticeQuestion().getId());
@@ -854,7 +854,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             return false;
         }
         // 获取练习的问题
-        List<PracticeQuestionListDto> questionList = practiceQuestionService.getById(practiceId).getPracticeQuestionList();
+        List<PracticeQuestionListDto> questionList = practiceQuestionService.getById(practiceId, true).getPracticeQuestionList();
         // 获取正确答案
         questionList.forEach(e -> {
             PracticeQuestion practiceQuestion = e.getPracticeQuestion();

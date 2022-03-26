@@ -1,30 +1,53 @@
 package com.anyview.gdb.service;
 
-import com.anyview.entity.Exercise;
-import com.anyview.gdb.dto.ChangeBpOrWpFormat;
-import com.anyview.gdb.dto.dataProcessing.Data;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.anyview.gdb.utils.debugger.core.dto.*;
+import com.anyview.dto.ResultDto;
 
-import java.util.Date;
-import java.util.Map;
+import javax.xml.transform.TransformerConfigurationException;
 
 
 public interface DebugService {
 
-    void getRandom(Exercise exercise);
+    /**
+     * 执行开始调试
+     * @param debugFormat 调试信息
+     * @return 统一返回
+     */
+    ResultDto<?> executeStartDebug(DebugFormat debugFormat);
 
-    void setRandom(Data data, Exercise exercise);
+    /**
+     * 执行调试下一步
+     * @param nextStepFormat nextStepFormat
+     * @return 统一返回
+     */
+    ResultDto<?> executeNextStep(NextStepFormat nextStepFormat);
 
-    void saveRecord(Data data, Exercise exercise);
+    /**
+     * 执行退出调试
+     * @param quitDebugFormat 退出调试信息
+     * @return 统一返回
+     */
+    ResultDto<?> executeQuitDebug(QuitDebugFormat quitDebugFormat);
 
-    Date getDate();
+    /**
+     * 执行改变断电
+     * @param breakPointOrWatchpointFormat 断电或观察点信息
+     * @return 统一返回
+     */
+    ResultDto<?> executeChangeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
 
-    Map<String, Object> wrapData(boolean debug, Map<String, Object> dtoMap, Data data);
+    /**
+     * 执行获取展开变量信息
+     * @param name 名称
+     * @return 统一返回
+     */
+    ResultDto<?> executeGetFollowVariate(String name);
 
-    Boolean isEndedExam(Exercise exercise);
+    /**
+     * 执行设置观察点
+     * @param breakPointOrWatchpointFormat 断点或观察点信息
+     * @return 统一返回
+     */
+    ResultDto<?> executeSetWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
 
-    void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam);
-
-    void saveBp(ChangeBpOrWpFormat changeBpOrWpFormat);
 }

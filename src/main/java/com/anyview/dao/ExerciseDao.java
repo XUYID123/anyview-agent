@@ -188,4 +188,14 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      * @return
      */
     List<Exercise> getAllByPid( @Param("pid") Integer pid);
+
+
+
+    /**
+     * 获取exercise的所有pid
+     * @return
+     */
+    List<Integer>getAllPid();
+
+
 }

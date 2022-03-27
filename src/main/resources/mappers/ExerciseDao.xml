@@ -675,4 +675,11 @@
         WHERE pid=#{pid}
     </select>
 
+
+    <select id="getAllPid" resultType="integer">
+        SELECT DISTINCT(pid)
+        FROM exercisetable
+        ORDER BY pid;
+    </select>
+
 </mapper> 

@@ -52,7 +52,6 @@ private  StringRedisTemplate stringRedisTemplate;
     private final int core = Runtime.getRuntime().availableProcessors();
 
 
-
 public   ResultDto batchInspectionOfsingle(List<Integer> questions) {
     try {
         HashMap<String, Object> map = null;
@@ -202,8 +201,6 @@ public   ResultDto batchInspectionOfsingle(List<Integer> questions) {
     }
 
 
-
-    //TODO:改为多线程执行，不然速度实在是太慢了，这得跑到什么时候。。。。
     @Override
     public ResultDto batchInspection() {
         List<List<Integer>> res = new ArrayList<>();
@@ -212,13 +209,13 @@ public   ResultDto batchInspectionOfsingle(List<Integer> questions) {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(0,size+1));
+                batchInspectionOfsingle(allPid.subList(0,size-59));
             }
         }).start();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(size+1,2*size+1));
+                batchInspectionOfsingle(allPid.subList(size-59,2*size+1));
             }
         }).start();
         new Thread(new Runnable() {
@@ -242,19 +239,19 @@ public   ResultDto batchInspectionOfsingle(List<Integer> questions) {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(5*size+1,6*size+1));
+                batchInspectionOfsingle(allPid.subList(5*size+1,6*size-39));
             }
         }).start();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(6*size+1,7*size+1));
+                batchInspectionOfsingle(allPid.subList(6*size-39,6*size+1));
             }
         }).start();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(7*size+1,8*size));
+                batchInspectionOfsingle(allPid.subList(6*size+1,8*size));
             }
         }).start();
         return ResultDto.buildSuccessMessage("全部题目的代码库已经建立完毕!");
@@ -329,9 +326,6 @@ public   ResultDto batchInspectionOfsingle(List<Integer> questions) {
         }
 
    }
-
-
-
 
 
 

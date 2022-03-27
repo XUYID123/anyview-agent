@@ -6,6 +6,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.ExamPlan;
 import com.anyview.entity.Scheme;
+import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.ExamPlanService;
 import com.anyview.exam.service.SchemeContentService;
 import com.anyview.exam.service.SchemeService;
@@ -19,8 +20,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * @Author CZM
- * @create 2020/11/9
+ * @author CZM
+ * @date 2020/11/9
  */
 @RestController
 @RequestMapping("/scheme")
@@ -35,10 +36,8 @@ public class SchemeController {
     @Autowired
     private SchemeContentService schemeContentService;
 
-    /**
-     * 通过获取到的课程id得到相应的作业表
-     */
     @GetMapping("/list")
+    @ExamControllerLog(description = "根据课程和班级获取可用的作业表")
     public ResultDto<List<Scheme>> getSchemeFromCourseId(@RequestParam("courseId") Long courseId,
                                                          @RequestParam("classIds") Long[] classIds,
                                                          @RequestHeader("token") String token) {
@@ -81,6 +80,7 @@ public class SchemeController {
     }
 
     @GetMapping("/list/{vId}")
+    @ExamControllerLog(description = "根据id获取作业表")
     public ResultDto<Scheme> get(@PathVariable("vId") Long vId, @RequestHeader("token") String token) {
         Scheme scheme = schemeService.find(vId);
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
@@ -91,14 +91,12 @@ public class SchemeController {
     }
 
     /**
-     * 添加测验题目表
-     *
-     * @param scheme
+     * @param scheme        作业表
      * @param questionIds   题目id
      * @param quesionScores 分数
-     * @return
      */
     @PostMapping("/operate")
+    @ExamControllerLog(description = "添加测验题目表")
     public ResultDto<Scheme> addScheme(Scheme scheme, Long[] questionIds, Float[] quesionScores,
                                        @RequestHeader("token") String token) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
@@ -112,14 +110,13 @@ public class SchemeController {
         scheme.setUpdatedDate(date);
         scheme.setEnabled(true);
         schemeService.insert(scheme);
-        /**
-         * 关联测验题目表题目
-         */
+        // 关联测验题目表题目
         schemeContentService.insert(scheme.getId(), questionIds, quesionScores);
         return ResultDto.buildSuccessData(scheme);
     }
 
     @PutMapping("/operate")
+    @ExamControllerLog(description = "更新测验作业表")
     public ResultDto<Boolean> updateScheme(Scheme scheme, Long[] questionIds, Float[] quesionScores,
                                            @RequestHeader("token") String token) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
@@ -127,24 +124,23 @@ public class SchemeController {
         scheme.setUpdatePersonRoleId(currentUser.getRoleId());
         scheme.setUpdatedDate(new Date());
         Long res = schemeService.update(scheme);
-        /**
-         * 关联测验题目表题目
-         */
+        // 关联测验题目表题目
         schemeContentService.update(scheme.getId(), questionIds, quesionScores);
         return ResultDto.buildSuccessData(res > 0);
     }
 
     @GetMapping("/check")
+    @ExamControllerLog(description = "检查作业表名是否已存在")
     public ResultDto<Boolean> checkName(@RequestParam("name") String name, @RequestParam("courseId") Long courseId,
                                         @RequestHeader("token") String token, Long id) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        Map<String, Object> params = new HashMap<>();
+        Map<String, Object> params = new HashMap<>(5);
         params.put("user", currentUser);
         params.put("name", name);
         params.put("type", SchemeEnum.typeEnum.exam.getValue());
         params.put("courseId", courseId);
         params.put("status", 1);
         Scheme scheme = schemeService.find(params);
-        return ResultDto.buildSuccessData(scheme == null || Objects.equals(scheme.getId(), id) ? false : true);
+        return ResultDto.buildSuccessData(scheme != null && !Objects.equals(scheme.getId(), id));
     }
 }

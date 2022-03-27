@@ -3,6 +3,7 @@ package com.anyview.exam.controller;
 import com.anyview.constants.EnumConstants;
 import com.anyview.dto.*;
 import com.anyview.entity.Practice;
+import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.utils.AnyviewSystemUtil;
@@ -25,7 +26,6 @@ public class PracticeController {
     private PracticeService practiceService;
 
     /**
-     * 分页查询练习列表
      * @param pageable 分页参数
      * @param selectName 模糊查询名称 可能是练习名称/课程名称/班级名称
      * @param sortPropertyName 排序字段名
@@ -33,6 +33,7 @@ public class PracticeController {
      * @return 分页查询的练习列表
      */
     @GetMapping("/list")
+    @ExamControllerLog(description = "分页查询练习列表")
     public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable,
                                                      @RequestParam(value = "selectName", required = false) String selectName,
                                                      @RequestParam(value = "term", required = false, defaultValue = "false") String term,
@@ -68,86 +69,87 @@ public class PracticeController {
     }
 
     /**
-     * 不忽视状态删除练习(已进行的练习不可被删除)
+     * 已进行的练习不可被删除
      * @param id 需要删除的练习id
      */
     @DeleteMapping("/operate/{id}")
+    @ExamControllerLog(description = "不忽视状态删除练习")
     public ResultDto<?> delete(@PathVariable("id") Long id) {
         return practiceService.deletePractice(id, false);
     }
 
     /**
-     * 忽略状态删除练习
      * @param id 需要删除的练习id
      */
     @DeleteMapping("/operate/nocheck/{id}")
+    @ExamControllerLog(description = "忽略状态删除练习")
     public ResultDto<?> deleteAndNoCheck(@PathVariable("id") Long id) {
         return practiceService.deletePractice(id, true);
     }
 
     /**
-     * 添加练习
      * @param practice 练习实体
      */
     @PostMapping("/operate")
+    @ExamControllerLog(description = "添加练习")
     public ResultDto<?> add(@RequestBody Practice practice){
         return practiceService.addPractice(practice);
     }
 
     /**
-     * 更改练习
      * @param practice 练习
      */
     @PutMapping("/operate")
+    @ExamControllerLog(description = "更改练习")
     public ResultDto<?> update(@RequestBody Practice practice){
         return practiceService.updatePractice(practice);
     }
 
     /**
-     * 发布练习, 指定结束时间
      * @param practice 练习
      */
     @PutMapping("/publish")
+    @ExamControllerLog(description = "发布练习, 指定结束时间")
     public ResultDto<?> publishPractice(@RequestBody Practice practice){
         return practiceService.publishPractice(practice);
     }
 
 
     /**
-     * 手动结束练习
      * @param practiceId 练习id
      */
     @PutMapping("/stop/{practiceId}")
+    @ExamControllerLog(description = "手动结束练习")
     public ResultDto<?> stopPractice(@PathVariable("practiceId") Long practiceId){
         return practiceService.finishPractice(practiceId);
     }
 
     /**
-     * 延迟练习时长
      * @param practice 练习实体
      * @return resultDto
      */
     @PutMapping("/delay")
+    @ExamControllerLog(description = "延迟练习时长")
     public ResultDto<?> delayPractice(@RequestBody Practice practice){
         return practiceService.delayPractice(practice);
     }
 
     /**
-     * 教师为单题赋分
      * @param practiceScoreDto 练习题分数dto
      * @return  resultDto
      */
     @PostMapping("/score")
+    @ExamControllerLog(description = "教师为单题赋分")
     public ResultDto<?> updateScore(@RequestBody PracticeScoreDto practiceScoreDto){
         return practiceService.updatePracticeScore(practiceScoreDto);
     }
 
     /**
-     * 返回批改数据列表
      * @param practiceId  练习id
      * @return resultDto
      */
     @GetMapping("/get/correct/{practiceId}")
+    @ExamControllerLog(description = "返回批改数据列表")
     public ResultDto<?> practiceCorrect(@PathVariable("practiceId") Long practiceId,
                                         @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
                                         @RequestParam(value = "sortRule", required = false) String sortRule){

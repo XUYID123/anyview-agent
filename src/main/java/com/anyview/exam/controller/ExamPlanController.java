@@ -7,6 +7,7 @@ import com.anyview.constants.ExamplanEnum;
 import com.anyview.constants.OperateMessage;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.utils.JwtUtil;
@@ -65,12 +66,11 @@ public class ExamPlanController {
     }
 
     /**
-     * 根据测验id查询
-     *
      * @param epId 测验id
      * @return 测验信息
      */
     @GetMapping("/list/{epId}")
+    @ExamControllerLog(description = "根据测验id查询测验信息")
     public ResultDto<?> findById(@PathVariable("epId") Long epId) {
         ExamPlan examPlan = examPlanService.findDetailedExamByEpId(epId);
         Map<String, Object> res = new HashMap<>(4);
@@ -95,12 +95,11 @@ public class ExamPlanController {
     }
 
     /**
-     * 分页查询
-     *
      * @param pageable 分页数据
      * @return 测验信息
      */
     @GetMapping("/list")
+    @ExamControllerLog(description = "分页查询测验信息")
     public ResultDto<AnyviewPageInfo<ExamPlan>> list(AnyviewPageable pageable,
                                                      @RequestParam(value ="epName", required = false) String epName,
                                                      @RequestHeader("token") String token,
@@ -132,35 +131,34 @@ public class ExamPlanController {
 
 
     /**
-     * 测验批改下拉框数据获取
      * @param courseId 课程id
      * @param classId 班级id
      * @return 批改下拉框
      */
     @GetMapping("/selectList")
+    @ExamControllerLog(description = "测验批改下拉框数据获取")
     public ResultDto<List<ExamPlan>> list(@RequestParam Long courseId, @RequestParam Long classId) {
         return ResultDto.buildSuccessData(examPlanService.findHistoryByClassIdAndCourseId(classId, courseId));
     }
 
     /**
-     * 删除
      * @param epIds 测验id数组
      * @return resultDto
      */
     @DeleteMapping("/operate")
+    @ExamControllerLog(description = "根据id批量删除测验")
     public ResultDto<?> delete(@RequestParam("epIds") Long[] epIds) {
         return examPlanService.deleteAll(epIds) > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
     }
 
     /**
-     * 修改测验
-     *
      * @param examPlan 测验
      * @param classIds 班级id数组
      * @param token    token
      * @return resultDto
      */
     @PutMapping("/operate")
+    @ExamControllerLog(description = "修改测验信息")
     public ResultDto<?> update(ExamPlan examPlan, Long[] classIds, @RequestHeader("token") String token, Integer time) {
 
         UserInfo user = JwtUtil.getCurrentUser(token);
@@ -245,12 +243,11 @@ public class ExamPlanController {
 
 
     /**
-     * 添加
-     *
      * @param examPlan 测验
      * @return resultDto
      */
     @PostMapping("/operate")
+    @ExamControllerLog(description = "添加测验编排")
     public ResultDto<?> insert(ExamPlan examPlan, Long[] classIds, @RequestHeader("token") String token) {
         if(examPlan.isAutoStart()
                 && examPlanService.isConficted(null,examPlan.getStartTime().getTime(),
@@ -274,9 +271,13 @@ public class ExamPlanController {
 
 
     /**
-     * 检查考试名称是否存在(同一老师只能的考试名称唯一)
+     * @param epName 测验编排名
+     * @param epId   测验id
+     * @param token  token
+     * @return 是否存在
      */
     @GetMapping(value = "/checkExamName")
+    @ExamControllerLog(description = "检查考试名称是否存在")
     public ResultDto<Boolean> checkExamName(@RequestParam String epName, Long epId, @RequestHeader("token") String token) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         Map<String, Object> params = new HashMap<>();
@@ -289,12 +290,11 @@ public class ExamPlanController {
 
 
     /**
-     * 查看测验状态
-     * TODO: 改为后端ws推送
      * @param epId 测验id
      * @return resultDto
      */
     @GetMapping("/examStatus/{epId}")
+    @ExamControllerLog(description = "查看测验状态")
     public ResultDto<?> examStatus(@PathVariable("epId") Long epId) {
         Map<String,Object> map = new HashMap<>();
         ExamPlan examPlan = examPlanService.find(epId);
@@ -373,12 +373,14 @@ public class ExamPlanController {
     }
 
     @GetMapping("/getHistoryExam")
+    @ExamControllerLog(description = "获取历史测验")
     public ResultDto<?> getHistoryExam(String timestamp){
         List<ExamPlan> examPlanList = examPlanService.getHistoryExamPlanBySid(ExamApplicationHelper.getCurrentUserInfo().getId());
         return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.getHistoryExamRes.getType(),examPlanList,timestamp));
     }
 
     @GetMapping("/getExamPlan")
+    @ExamControllerLog(description = "获取当前测验数据")
     public ResultDto<?> getExamPlan(String timestamp){
         List<ExamPlan> currentExamPlans = new ArrayList<>();
         //解决存在多班级情况
@@ -397,6 +399,7 @@ public class ExamPlanController {
     }
 
     @PostMapping("/getOneScheme")
+    @ExamControllerLog(description = "获取一个测验作业表")
     public ResultDto<?> getOneScheme(String examReInfoJsonStr,String timestamp){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
@@ -421,6 +424,7 @@ public class ExamPlanController {
     }
 
     @PostMapping("/submitExam")
+    @ExamControllerLog(description = "提交测验")
     public ResultDto<?> submitExam(String examReInfoJsonStr,String timestamp){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
@@ -439,6 +443,7 @@ public class ExamPlanController {
     }
 
     @PostMapping("/checkIfSubmited")
+    @ExamControllerLog(description = "检查测验是否已提交")
     public ResultDto<?> checkIfSubmited(String examReInfoJsonStr,String timestamp){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         ExamReInfo examReInfo = JSONObject.parseObject(examReInfoJsonStr, ExamReInfo.class);
@@ -459,13 +464,13 @@ public class ExamPlanController {
     }
 
     /**
-     * 检查学生题目是否都已经完成
      * @param schemeId 题目表id
      * @param classId  班级id
      * @param token    token
      * @return resultDto
      */
     @GetMapping("/isAllPassed")
+    @ExamControllerLog(description = "检查学生题目是否都已经完成")
     public ResultDto<?> isAllPassed(Long schemeId, Long classId, @RequestHeader("token") String token) {
         Long sId = JwtUtil.getCurrentUser(token).getId();
         List<CatalogInfo> catalogInfos = catalogService.getCatalogs(schemeId, sId, classId);
@@ -473,10 +478,10 @@ public class ExamPlanController {
     }
 
     /**
-     * 获取服务器时间
      * @return resultDto
      */
     @GetMapping("/getTime")
+    @ExamControllerLog(description = "获取服务器时间")
     public ResultDto<?> getBackendTime(){
         return ResultDto.buildSuccessData(new Date());
     }

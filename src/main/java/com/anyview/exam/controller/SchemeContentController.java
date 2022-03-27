@@ -2,7 +2,7 @@ package com.anyview.exam.controller;
 
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.WorktableQuestion;
-import com.anyview.entity.Question;
+import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.QuestionService;
 import com.anyview.exam.service.SchemeContentService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * @author CZM
- * @create 2020/12/5
+ * @date 2020/12/5
  */
 @RestController
 @RequestMapping("/schemeContent")
@@ -28,11 +28,11 @@ public class SchemeContentController {
     QuestionService questionService;
 
     /**
-     * 根据作业表id获取题目内容
-     * @param vId
-     * @return
+     * @param vId 题目表id
+     * @return    题目表列表
      */
     @GetMapping("/list/{vId}")
+    @ExamControllerLog(description = "根据作业表id获取题目列表")
     public ResultDto<List<WorktableQuestion>> list(@PathVariable("vId") Long vId) {
         return ResultDto.buildSuccessData(questionService.findByWorkingTableVid(vId));
     }

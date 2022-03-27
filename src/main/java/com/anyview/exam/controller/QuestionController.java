@@ -5,9 +5,9 @@ import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
+import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.QuestionService;
 import com.anyview.utils.JwtUtil;
-import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,8 +15,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * @Author CZM
- * @create 2020/11/17
+ * @author CZM
+ * @date 2020/11/17
  */
 @RestController
 @RequestMapping("/question")
@@ -26,12 +26,13 @@ public class QuestionController {
     private QuestionService questionService;
 
     @GetMapping("/list")
-    public ResultDto<AnyviewPageInfo<Question>> list(@RequestParam("bankId") Long bankId,
+    @ExamControllerLog(description = "根据题库id获取题目列表")
+    public ResultDto<?> list(@RequestParam("bankId") Long bankId,
                                                      AnyviewPageable anyviewPageable, String name,
                                                      String sortPropertyName,
                                                      String sortRule,
                                                      @RequestHeader("token") String token) {
-        Map<String, Object> params = new HashMap(4);
+        Map<String, Object> params = new HashMap<>(4);
         params.put("bankId", bankId);
         params.put("name", name);
         params.put("sortPropertyName", sortPropertyName);
@@ -39,7 +40,7 @@ public class QuestionController {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         params.put("user", currentUser);
         anyviewPageable.setParams(params);
-        return ResultDto.buildSuccessData(new AnyviewPageInfo(questionService.findByPage(anyviewPageable).getList()));
+        return ResultDto.buildSuccessData(new AnyviewPageInfo<>(questionService.findByPage(anyviewPageable).getList()));
     }
 
 }

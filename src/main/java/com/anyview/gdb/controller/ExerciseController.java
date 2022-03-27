@@ -3,6 +3,7 @@ package com.anyview.gdb.controller;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.ExerciseService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,6 +36,7 @@ public class ExerciseController {
      * @throws UnsupportedEncodingException UnsupportedEncodingException
      */
     @PostMapping("/saveStudentCode")
+    @XdbControllerLog(description = "用户请求保存代码操作")
     public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException, UnsupportedEncodingException {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
@@ -48,6 +50,7 @@ public class ExerciseController {
      * @return ResultDto
      */
     @GetMapping("/pastCode")
+    @XdbControllerLog(description = "用户请求获取已通过代码操作")
     public ResultDto<?> getPastCode(Integer eID, Integer type) {
         return exerciseService.getPastCode(eID, type);
     }
@@ -58,6 +61,7 @@ public class ExerciseController {
      * @return ResultDto
      */
     @GetMapping("/errorOrder")
+    @XdbControllerLog(description = "用户请求获取做题信息中未通过的测试数据集操作")
     public ResultDto<?> getErrorOrder(Integer eID) {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
@@ -73,6 +77,7 @@ public class ExerciseController {
      * @return ResultDto
      */
     @PostMapping("/handleErrorOrder")
+    @XdbControllerLog(description = "用户请求启用或禁用练习未通过的测试数据集操作")
     public ResultDto<?> handleErrorOrder(String order, String action, Integer eID) {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();

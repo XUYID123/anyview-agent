@@ -896,8 +896,10 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                             String exerciseContent = exercise.getExerciseContent();
                             List<Boolean> studentSolutions = null;
                             try {
-                                // 将json string转为object
-                                studentSolutions = objectMapper.readValue(exerciseContent, List.class);
+                                if (exerciseContent != null && !"".equals(exerciseContent)){
+                                    // 将json string转为object
+                                    studentSolutions = objectMapper.readValue(exerciseContent, List.class);
+                                }
                             } catch (JsonProcessingException ex) {
                                 log.warn(">> json格式转换obj失败！ > exerciseId:{} > optionSolutionJson:{}"
                                         , exercise.getId()
@@ -910,6 +912,10 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                                         break;
                                     }
                                 }
+                            }
+                            // 已批改的重新批改
+                            if(PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(exercise.getIsCorrect())){
+                                exerciseScore.setScore(exerciseScore.getScore() - exercise.getScore());
                             }
                             // 全对给满分, 少选漏选错选通通0分
                             if(i == solutions.size()){

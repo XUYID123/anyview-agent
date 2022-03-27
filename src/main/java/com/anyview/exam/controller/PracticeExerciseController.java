@@ -3,6 +3,7 @@ package com.anyview.exam.controller;
 import com.anyview.dto.*;
 import com.anyview.entity.Practice;
 import com.anyview.entity.PracticeQuestionExercise;
+import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.util.ExamApplicationHelper;
@@ -30,7 +31,7 @@ public class PracticeExerciseController {
     private PracticeQuestionService practiceQuestionService;
 
     /**
-     * 学生查询自己的练习（可根据课程筛选）
+     * 可根据课程筛选
      * @param pageable 分页包装数据
      * @param courseId 课程id
      * @param sortPropertyName 排序字段
@@ -38,6 +39,7 @@ public class PracticeExerciseController {
      * @return 学生自己的练习
      */
     @GetMapping("/list")
+    @ExamControllerLog(description = "学生查询自己的练习")
     public ResultDto<AnyviewPageInfo<?>> list(AnyviewPageable pageable,
                                                      @RequestParam(value = "term", required = false) String term,
                                                      @RequestParam(value = "showCourse", required = false) Long courseId,
@@ -64,10 +66,10 @@ public class PracticeExerciseController {
     }
 
     /**
-     * 学生提交练习
      * @param practiceQuestionExerciseDto 练习答案dto
      */
     @PostMapping("/submit")
+    @ExamControllerLog(description = "学生提交练习")
     public ResultDto<?> submit(@RequestBody PracticeQuestionExerciseDto practiceQuestionExerciseDto){
         Long studentId = ExamApplicationHelper.getCurrentUserInfo().getId();
         return practiceExerciseService.submit(practiceQuestionExerciseDto.getPracticeId(),
@@ -76,37 +78,38 @@ public class PracticeExerciseController {
     }
 
     /**
-     * 获取某个学生某个练习的答案
      * @param practiceId 练习id
      * @return 某个学生某个练习的答案 > 包括练习题关系
      */
     @GetMapping("/get/exercise/{practiceId}")
+    @ExamControllerLog(description = "获取某个学生某个练习的答案")
     public ResultDto<List<PracticeQuestionExercise>> getExerciseList(@PathVariable("practiceId") Long practiceId, @RequestHeader("token") String token){
         Long studentId = ExamApplicationHelper.getCurrentUserInfo().getId();
         return ResultDto.buildSuccessData(practiceExerciseService.getList(practiceId, studentId));
     }
 
     /**
-     * 根据练习id获取练习题列表
      * @param practiceId 练习id
      * @return 练习题列表
      */
     @GetMapping("/get/question/{practiceId}")
+    @ExamControllerLog(description = "根据练习id获取练习题列表")
     public ResultDto<PracticeQuestionInfo> getPracticeQuestionList(@PathVariable("practiceId") Long practiceId){
         return ResultDto.buildSuccessData(practiceQuestionService.getById(practiceId, false));
     }
 
     @GetMapping("/get/score/{practiceId}")
+    @ExamControllerLog(description = "获取自己的分数表")
     public ResultDto<?> getScore(@PathVariable("practiceId") Long practiceId){
         return practiceExerciseService.getScoreInfo(practiceId);
     }
 
     /**
-     * 获取练习状态
      * @param practiceId 练习id
      * @return 状态码
      */
     @GetMapping("/get/status/{practiceId}")
+    @ExamControllerLog(description = "获取练习状态")
     public ResultDto<?> getPracticeStatus(@PathVariable("practiceId") Long practiceId){
         return practiceExerciseService.getPracticeStatus(practiceId);
     }

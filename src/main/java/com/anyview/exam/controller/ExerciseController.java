@@ -6,6 +6,7 @@ import com.anyview.dto.ExamCorrectExcelDataDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.WorktableQuestion;
 import com.anyview.entity.*;
+import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExcelUtils;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -51,22 +52,21 @@ public class ExerciseController {
 
 
     /***
-     * 获取学生答案
      * @param exerciseId exerciseId
      * @return resultDto
      */
     @GetMapping("/getAnswer/{exerciseId}")
+    @ExamControllerLog(description = "获取学生答案")
     public ResultDto<Map<String, String>> getAnswer(@PathVariable("exerciseId") Long exerciseId) {
         return ResultDto.buildSuccessData(exerciseService.getAnswerByExerciseId(exerciseId));
     }
 
     /**
-     * 测验批改
-     *
      * @param epId 测验id
      * @return resultDto
      */
     @GetMapping("/correct")
+    @ExamControllerLog(description = "测验批改")
     public ResultDto<Map<String, Object>> examCorrect(@RequestParam Long epId, Long classId) {
         List<ClassEntity> classList = null;
         Map<Long, List<Student>> classStudentMap = new HashMap<>(2);
@@ -236,12 +236,12 @@ public class ExerciseController {
 
 
     /***
-     * 导出测验信息
      * @param examCorrectExcelDataDtoList   需要导出表格数据的
      * @param response  当前http响应
      * @throws IOException IOException
      */
     @PostMapping("/download")
+    @ExamControllerLog(description = "导出测验信息")
     public void download(@RequestBody List<ExamCorrectExcelDataDto> examCorrectExcelDataDtoList,
                                       HttpServletResponse response) throws IOException {
         // 校验测验与班级的对应关系

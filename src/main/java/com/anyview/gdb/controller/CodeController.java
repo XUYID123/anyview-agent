@@ -53,8 +53,6 @@ public class CodeController {
     @PutMapping("/init")
     @XdbControllerLog(description = "用户请求初始化CodeHandler")
     public ResultDto<?> init(@RequestParam("languageId") Integer languageId){
-        UserInfo currentUser = CurrentUserInfo.get();
-        log.info("init|用户({})","姓名:" + currentUser.getName() + ",ID:" + currentUser.getId());
         return codeService.executeInitDebugger(languageId);
     }
 
@@ -67,7 +65,6 @@ public class CodeController {
     public ResultDto<?> release(){
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("release|用户({})",userInfoLogString);
         CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
         if (codeHandler != null) {
             codeHandler.cleanFiles();
@@ -87,12 +84,7 @@ public class CodeController {
     @PostMapping("/compile")
     @XdbControllerLog(description = "用户请求执行编译操作")
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
-        UserInfo currentUser = CurrentUserInfo.get();
-        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("compile|START,用户({})",userInfoLogString);
-        ResultDto<?> resultDto = codeService.executeCompile(compileFormat);
-        log.info("compile|END,用户({})",userInfoLogString);
-        return resultDto;
+        return codeService.executeCompile(compileFormat);
     }
 
     /**
@@ -103,12 +95,7 @@ public class CodeController {
     @PostMapping("/runGroup")
     @XdbControllerLog(description = "用户请求执行成组运行操作")
     public ResultDto<?> runGroup(RunFormat runFormat){
-        UserInfo currentUser = CurrentUserInfo.get();
-        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("runGroup|START,用户({})",userInfoLogString);
-        ResultDto<?> resultDto = codeService.executeRunGroup(runFormat);
-        log.info("runGroup|END,用户({})",userInfoLogString);
-        return resultDto;
+        return codeService.executeRunGroup(runFormat);
     }
 
     /**
@@ -120,9 +107,6 @@ public class CodeController {
     @XdbControllerLog(description = "用户请求执行程序输入操作")
     public ResultDto<?> exeInput(ExeInputFormat exeInputFormat) {
         exeInputFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
-        UserInfo currentUser = CurrentUserInfo.get();
-        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("exeInput|START,用户({})",userInfoLogString);
         return codeService.executeExeInput(exeInputFormat);
     }
 
@@ -133,9 +117,6 @@ public class CodeController {
     @PostMapping("/interruptInput")
     @XdbControllerLog(description = "用户请求执行中断程序输入操作")
     public ResultDto<?> interruptInput() {
-        UserInfo currentUser = CurrentUserInfo.get();
-        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("interruptInput|START,用户({})",userInfoLogString);
         return codeService.executeInterruptInput();
     }
 

@@ -4,12 +4,14 @@ import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.UserInfo;
 import com.google.gson.Gson;
 import lombok.extern.slf4j.Slf4j;
+import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
+import java.sql.SQLException;
 import java.util.Objects;
 
 /**
@@ -18,6 +20,21 @@ import java.util.Objects;
  **/
 @Slf4j
 public class ExamControllerLogger {
+
+    public void doExceptionLog(JoinPoint joinPoint, Exception exception) {
+        String className = joinPoint.getTarget().getClass().getName();
+        String methodName = joinPoint.getSignature().getName();
+        Object[] args = joinPoint.getArgs();
+        log.info("========================================== Start ==========================================");
+        log.info("Exception Message :" + exception.getMessage());
+        log.info("Class Name        :" + className);
+        log.info("Method Name       :" + methodName);
+        log.info("Args              :");
+        for (Object arg : args) {
+            log.info(arg.toString());
+        }
+        log.info("=========================================== End ===========================================");
+    }
 
     /**
      * aop日志打印

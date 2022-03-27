@@ -38,8 +38,6 @@ public class ExerciseController {
     @PostMapping("/saveStudentCode")
     @XdbControllerLog(description = "用户请求保存代码操作")
     public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException, UnsupportedEncodingException {
-        UserInfo currentUser = CurrentUserInfo.get();
-        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         return exerciseService.saveStudentCode(eID, studentCode);
     }
 
@@ -63,9 +61,6 @@ public class ExerciseController {
     @GetMapping("/errorOrder")
     @XdbControllerLog(description = "用户请求获取做题信息中未通过的测试数据集操作")
     public ResultDto<?> getErrorOrder(Integer eID) {
-        UserInfo currentUser = CurrentUserInfo.get();
-        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("getErrorOrder|START,用户({})",userInfoLogString);
         return exerciseService.getErrorOrder(eID);
     }
 
@@ -79,9 +74,6 @@ public class ExerciseController {
     @PostMapping("/handleErrorOrder")
     @XdbControllerLog(description = "用户请求启用或禁用练习未通过的测试数据集操作")
     public ResultDto<?> handleErrorOrder(String order, String action, Integer eID) {
-        UserInfo currentUser = CurrentUserInfo.get();
-        String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
-        log.info("handleErrorOrder|START,用户({})",userInfoLogString);
         return exerciseService.handleErrorOrder(order, action, eID);
     }
 }

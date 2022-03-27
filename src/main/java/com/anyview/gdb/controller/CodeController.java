@@ -3,6 +3,7 @@ package com.anyview.gdb.controller;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.DebugService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
@@ -50,6 +51,7 @@ public class CodeController {
      * @return ResultDto
      */
     @PutMapping("/init")
+    @XdbControllerLog(description = "用户请求初始化CodeHandler")
     public ResultDto<?> init(@RequestParam("languageId") Integer languageId){
         UserInfo currentUser = CurrentUserInfo.get();
         log.info("init|用户({})","姓名:" + currentUser.getName() + ",ID:" + currentUser.getId());
@@ -58,11 +60,11 @@ public class CodeController {
 
     /**
      * 释放CodeHandler资源
-     * @param token token
      * @return ResultDto
      */
     @PostMapping("/release")
-    public ResultDto<?> release(@RequestHeader("token")String token){
+    @XdbControllerLog(description = "用户请求释放CodeHandler资源")
+    public ResultDto<?> release(){
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
         log.info("release|用户({})",userInfoLogString);
@@ -83,6 +85,7 @@ public class CodeController {
      * @throws TransformerConfigurationException TransformerConfigurationException
      */
     @PostMapping("/compile")
+    @XdbControllerLog(description = "用户请求执行编译操作")
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
@@ -98,6 +101,7 @@ public class CodeController {
      * @return ResultDto
      */
     @PostMapping("/runGroup")
+    @XdbControllerLog(description = "用户请求执行成组运行操作")
     public ResultDto<?> runGroup(RunFormat runFormat){
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
@@ -113,6 +117,7 @@ public class CodeController {
      * @return ResultDto
      */
     @PostMapping("/exeInput")
+    @XdbControllerLog(description = "用户请求执行程序输入操作")
     public ResultDto<?> exeInput(ExeInputFormat exeInputFormat) {
         exeInputFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         UserInfo currentUser = CurrentUserInfo.get();
@@ -126,6 +131,7 @@ public class CodeController {
      * @return ResultDto
      */
     @PostMapping("/interruptInput")
+    @XdbControllerLog(description = "用户请求执行中断程序输入操作")
     public ResultDto<?> interruptInput() {
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();

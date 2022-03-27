@@ -913,6 +913,10 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                                     }
                                 }
                             }
+                            // 已批改的重新批改
+                            if(PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(exercise.getIsCorrect())){
+                                exerciseScore.setScore(exerciseScore.getScore() - exercise.getScore());
+                            }
                             // 全对给满分, 少选漏选错选通通0分
                             if(i == solutions.size()){
                                 exercise.setScore(exercise.getPracticeContent().getPoint());

@@ -202,56 +202,57 @@ public   ResultDto batchInspectionOfsingle(List<Integer> questions) {
 
 
     @Override
+
     public ResultDto batchInspection() {
         List<List<Integer>> res = new ArrayList<>();
-        List<Integer> allPid = questionDao.getAllPid();
-        int size = allPid.size()/8;
+        //总共540
+        List<Integer> allPid = exerciseDao.getAllPid();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(0,size-59));
+                batchInspectionOfsingle(allPid.subList(0,50));
             }
         }).start();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(size-59,2*size+1));
+                batchInspectionOfsingle(allPid.subList(50,100));
             }
         }).start();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(2*size+1,3*size+1));
+                batchInspectionOfsingle(allPid.subList(100,150));
             }
         }).start();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(3*size+1,4*size+1));
+                batchInspectionOfsingle(allPid.subList(150,200));
             }
         }).start();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(4*size+1,5*size+1));
+                batchInspectionOfsingle(allPid.subList(200,250));
             }
         }).start();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(5*size+1,6*size-39));
+                batchInspectionOfsingle(allPid.subList(250,300));
             }
         }).start();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(6*size-39,6*size+1));
+                batchInspectionOfsingle(allPid.subList(300,350));
             }
         }).start();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                batchInspectionOfsingle(allPid.subList(6*size+1,8*size));
+                batchInspectionOfsingle(allPid.subList(350,540));
             }
         }).start();
         return ResultDto.buildSuccessMessage("全部题目的代码库已经建立完毕!");

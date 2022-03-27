@@ -398,7 +398,10 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         if(!PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(oldPractice.getStatus())){
             return ResultDto.buildSimpleErrorMessage("已进行的练习无法再次发布!");
         }
-
+        oldPractice.setPracticeContents(practiceContentDao.selectByPracticeId(oldPractice.getId()));
+        if(oldPractice.getPracticeContents() == null || oldPractice.getPracticeContents().size() == 0) {
+            return ResultDto.buildSimpleErrorMessage("请至少添加一道题目！");
+        }
         Date currentTime = new Date();
         if(practice.getFinishTime().before(currentTime)){
             return ResultDto.buildSimpleErrorMessage("练习截止时间不得晚于当前时间!");

@@ -896,8 +896,10 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                             String exerciseContent = exercise.getExerciseContent();
                             List<Boolean> studentSolutions = null;
                             try {
-                                // 将json string转为object
-                                studentSolutions = objectMapper.readValue(exerciseContent, List.class);
+                                if (exerciseContent != null && !"".equals(exerciseContent)){
+                                    // 将json string转为object
+                                    studentSolutions = objectMapper.readValue(exerciseContent, List.class);
+                                }
                             } catch (JsonProcessingException ex) {
                                 log.warn(">> json格式转换obj失败！ > exerciseId:{} > optionSolutionJson:{}"
                                         , exercise.getId()

@@ -94,7 +94,7 @@ public class CodeController {
      */
     @PostMapping("/runGroup")
     @XdbControllerLog(description = "用户请求执行成组运行操作")
-    public ResultDto<?> runGroup(RunFormat runFormat){
+    public ResultDto<?> runGroup(RunFormat runFormat) throws TransformerConfigurationException {
         return codeService.executeRunGroup(runFormat);
     }
 

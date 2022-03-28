@@ -33,7 +33,7 @@ public interface CodeService {
      * @param runFormat 运行信息
      * @return 统一返回
      */
-    ResultDto<?> executeRunGroup(RunFormat runFormat);
+    ResultDto<?> executeRunGroup(RunFormat runFormat) throws TransformerConfigurationException;
 
     /**
      * ?

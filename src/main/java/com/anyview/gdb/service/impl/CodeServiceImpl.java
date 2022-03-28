@@ -145,6 +145,7 @@ public class CodeServiceImpl implements CodeService {
             }
             // 更新做题数据中的代码
             // 条件为参数中的代码不为空 或者 该做题数据之前就有代码数据(则直接使用该数据作为update中的content参数以防止更新空数据)
+            // todo 考虑其他解决方式
             if(!StringUtils.isEmpty(runFormat.getStuCode()) || StringUtils.isEmpty(exercise.getContent())){
                 exercise.setContent(new XMLUtil().stringToXML_String(runFormat.getStuCode()));
             }

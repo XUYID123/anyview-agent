@@ -411,7 +411,10 @@
     <!--20190907 add  -->
     <update id="saveExercise1">
         update exercisetable
-        set econtent=#{content},
+        set
+        <if test="content != null and content !=''">
+            econtent =#{content},
+        </if>
             cmpcount=#{cmpCount},
             lastTime=now(),
             runErrCount=#{runErrCount},

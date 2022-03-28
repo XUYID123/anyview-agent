@@ -412,7 +412,7 @@
     <update id="saveExercise1">
         update exercisetable
         set
-        <if test="#{cmpCount} != null and #{cmpCount} !=''">
+        <if test="content != null and content !=''">
             econtent =#{content},
         </if>
             cmpcount=#{cmpCount},

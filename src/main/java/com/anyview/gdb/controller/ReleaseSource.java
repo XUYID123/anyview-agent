@@ -22,10 +22,13 @@ public class ReleaseSource {
 
     public static void releaseDebugService(){
         SCHEDULED_EXECUTOR_SERVICE.scheduleAtFixedRate(()->{
-            StringBuilder errorTip = new StringBuilder();
-            errorTip.append("\n-------------------CODE_HANDLER数据报告-------------------\n");
+
             int removeNum = 0;
             int totalNum = 0;
+            // 记录之前的数值,若无变动则不进行重复次的日志输出
+            int preRemoveNum = removeNum;
+            int preTotalNum = totalNum;
+            // 清楚过期handler
             Map<String, CodeHandler> codeHandlerMap = getCodeHandlerContainer();
             totalNum += codeHandlerMap.size();
             for (Map.Entry<String, CodeHandler> entry : codeHandlerMap.entrySet()) {
@@ -38,9 +41,14 @@ public class ReleaseSource {
                 //调试超时
                 codeHandler.judgeDebugOutDatedAndReleaseDebug();
             }
-            errorTip.append("当前CodeHandler数量:").append(totalNum).append("\n");
-            errorTip.append("过期数量(已清除):").append(removeNum).append("\n");
-            log.info(errorTip.toString());
+            // 若数值无变化,则不进行重复次的日志输出
+            if(preRemoveNum == removeNum && preTotalNum == totalNum){
+                return;
+            }
+            String errorTip = "\n-------------------CODE_HANDLER数据报告-------------------\n" +
+                    "当前CodeHandler数量:" + totalNum + "\n" +
+                    "过期数量(已清除):" + removeNum + "\n";
+            log.info(errorTip);
         },0,2,TimeUnit.MINUTES);
 
     }

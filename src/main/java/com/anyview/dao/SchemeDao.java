@@ -2,6 +2,7 @@ package com.anyview.dao;
 
 import com.anyview.entity.Scheme;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 import java.util.Map;
@@ -51,14 +52,14 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	/**
 	 * 根据学生id获取作业表
 	 * @param studentId 学生id
-	 * @return
+	 * @return :
 	 */
 	List<Scheme> findSchemesOfHomeworkBySchemeIds(@Param("studentId") Long studentId);
 
 	/**
 	 * 根据学校id、学期、课程id、公开方式获取作业表
-	 * @param param
-	 * @return
+	 * @param param :
+	 * @return :
 	 */
 	List<Scheme> findSchemeByUnIdAndCourseIdAndTerm(Map<String,Object> param);
 
@@ -67,7 +68,7 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	 * @param schemeIds 作业表id
 	 * @param schemeName 模糊查询: 作业表名
 	 * @param enabled 是否有效
-	 * @return
+	 * @return :
 	 */
     List<Scheme> findListBySchemeIdsAndSchemeName(@Param("schemeIds") List<Long> schemeIds,
 											@Param("schemeName") String schemeName,
@@ -75,8 +76,8 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 
 	/**
 	 * 获取学院全部的作业表
-	 * @param collegeId
-	 * @return
+	 * @param collegeId :
+	 * @return :
 	 */
 	List<Scheme> findSchemesOfHomeWorkByCollegeId(@Param("collegeId") Long collegeId);
 

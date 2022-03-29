@@ -217,7 +217,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             if (isSuccess) {
                 log.info("===补充初始化班级:'{}'学生练习'{}'分数表完成！===", newClassIds, practice.getId());
             } else {
-                log.warn("===补充初始化班级:'{}'学生练习'{}'分数表完成！===", newClassIds, practice.getId());
+                log.error("===补充初始化班级:'{}'学生练习'{}'分数表失败！===", newClassIds, practice.getId());
             }
         }
 
@@ -242,10 +242,11 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 // 获取旧的, 重新查库
                 PracticeContent practiceContent = maybeNeedModifyMap.get(e.getPracticeQuestionId());
                 // 如果不同则修改
-                if(!practiceContent.getPoint().equals(e.getPoint())){
+                if(!practiceContent.getPoint().equals(e.getPoint()) || practiceContent.getOrder() == null || !practiceContent.getOrder().equals(e.getOrder())){
                     PracticeContent needModify = new PracticeContent();
                     needModify.setId(practiceContent.getId());
                     needModify.setPoint(e.getPoint());
+                    needModify.setOrder(e.getOrder());
                     practiceContentDao.update(needModify);
                     log.info("修改练习:'{}'修改题目:'{}'", practice.getId(), e.getPracticeQuestionId());
                 }
@@ -615,9 +616,21 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                     practiceExerciseScore = new PracticeExerciseScore();
                 }
                 List<PracticeQuestionExercise> practiceQuestionExercises = getPracticeQuestionExerciseList(practice.getId(), e.getId());
+                int completeNum = 0;
+                for (PracticeQuestionExercise practiceQuestionExercise : practiceQuestionExercises) {
+                    if (practiceQuestionExercise.getPracticeContent() != null){
+                        completeNum++;
+                    }
+                }
+                practiceQuestionExercises.sort((o1, o2) -> {
+                    if (o1.getPracticeContent().getOrder() != null && o2.getPracticeContent() != null){
+                        return o1.getPracticeContent().getOrder() - o2.getPracticeContent().getOrder();
+                    }
+                    return 0;
+                });
                 // 封装成要展示的table
                 PracticeStudentCorrect practiceStudentCorrect = new PracticeStudentCorrect(e.getId(), aClass.getClassId(), aClass.getClassName(), e.getUsername(), e.getName(),
-                        e.getSex(), practiceExerciseScore, practiceQuestionExercises);
+                        e.getSex(), practiceExerciseScore, completeNum, practiceQuestionExercises);
 
                 if (!studentDataList.contains(practiceStudentCorrect)){
                     studentDataList.add(practiceStudentCorrect);
@@ -674,14 +687,13 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                                 @Override
                                 public int compare(PracticeStudentCorrect o1, PracticeStudentCorrect o2) {
                                     if (flag){
-                                        return o1.getPracticeQuestionExercises().size() - o2.getPracticeQuestionExercises().size();
+                                        return o1.getCompleteNum() - o2.getCompleteNum();
                                     }
-                                    return o2.getPracticeQuestionExercises().size() - o1.getPracticeQuestionExercises().size();
+                                    return o2.getCompleteNum() - o1.getCompleteNum();
                                 }
                             })
                             .collect(Collectors.toList()));
                     break;
-
                 }
                 // 根据总分排序
                 case "score":{

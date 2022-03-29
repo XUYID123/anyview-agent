@@ -618,7 +618,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 List<PracticeQuestionExercise> practiceQuestionExercises = getPracticeQuestionExerciseList(practice.getId(), e.getId());
                 int completeNum = 0;
                 for (PracticeQuestionExercise practiceQuestionExercise : practiceQuestionExercises) {
-                    if (practiceQuestionExercise.getPracticeContent() != null){
+                    if (practiceQuestionExercise.getExerciseContent() != null){
                         completeNum++;
                     }
                 }

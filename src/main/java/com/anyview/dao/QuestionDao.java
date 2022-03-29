@@ -18,7 +18,7 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	/**
 	 * 根据题库id获取题目的基本信息
 	 * @param bankId 题库id
-	 * @return
+	 * @return :
 	 */
 	List<Question> findSimpleQuestionByBankId(@Param("bankId") Long bankId);
 	/**
@@ -30,25 +30,21 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 
 	/**
 	 * 根据题库id找题目List
-	 *
-	 * @param bankId
-	 *
-	 * @return
+	 * @param bankId :
+	 * @return :
 	 */
 	List<Question> findByBankId(Long bankId);
 
 	/**
 	 * 根据作业表id找题目List
-	 * @param schemeId
-	 * @return
+	 * @param schemeId:
+	 * @return :
 	 */
 	List<Question> findBySchemeId(Long schemeId);
 
 	/**
 	 * 根据主键pk找content字段
-	 *
-	 * @param pk
-	 *
+	 * @param pk:
 	 * @return 返回content字段内容
 	 */
 	String findContentById(Long pk);
@@ -56,8 +52,8 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	/**
 	 * 只查出 题目ID，题目名称 ，简介，分数，
 	 * 目前用于测验状态页面题目
-	 * @param vId
-	 * @return
+	 * @param vId :
+	 * @return :
 	 */
 	List<WorktableQuestion> findByWorkingTableVid(Long vId);
 
@@ -82,18 +78,23 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	List<Question> findByVIDAndPname(Map<String, Object> params);
 
 
-
 	/**
 	 * 获取题目所属的题库
-	 * @param pid
-	 * @return
+	 * @param pid :
+	 * @return :
 	 */
 	Integer getLidByPid(Integer pid);
 
-
 	/**
 	 * 获取所有的题目
-	 * @return
+	 * @return :
 	 */
 	List<Integer> getAllPid();
+
+    /**
+     * 通过学生做题信息id获取该题目的原始模板
+     * @param exerciseId 学生做题信息id
+     * @return :
+     */
+	String getStudentAnswerTemplateByExerciseId(@Param("exerciseId")Long exerciseId);
 }

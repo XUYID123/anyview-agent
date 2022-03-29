@@ -615,9 +615,15 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                     practiceExerciseScore = new PracticeExerciseScore();
                 }
                 List<PracticeQuestionExercise> practiceQuestionExercises = getPracticeQuestionExerciseList(practice.getId(), e.getId());
+                int completeNum = 0;
+                for (PracticeQuestionExercise practiceQuestionExercise : practiceQuestionExercises) {
+                    if (practiceQuestionExercise.getPracticeContent() != null){
+                        completeNum++;
+                    }
+                }
                 // 封装成要展示的table
                 PracticeStudentCorrect practiceStudentCorrect = new PracticeStudentCorrect(e.getId(), aClass.getClassId(), aClass.getClassName(), e.getUsername(), e.getName(),
-                        e.getSex(), practiceExerciseScore, practiceQuestionExercises);
+                        e.getSex(), practiceExerciseScore, completeNum, practiceQuestionExercises);
 
                 if (!studentDataList.contains(practiceStudentCorrect)){
                     studentDataList.add(practiceStudentCorrect);
@@ -674,9 +680,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                                 @Override
                                 public int compare(PracticeStudentCorrect o1, PracticeStudentCorrect o2) {
                                     if (flag){
-                                        return o1.getPracticeQuestionExercises().size() - o2.getPracticeQuestionExercises().size();
+                                        return o1.getCompleteNum() - o2.getCompleteNum();
                                     }
-                                    return o2.getPracticeQuestionExercises().size() - o1.getPracticeQuestionExercises().size();
+                                    return o2.getCompleteNum() - o1.getCompleteNum();
                                 }
                             })
                             .collect(Collectors.toList()));

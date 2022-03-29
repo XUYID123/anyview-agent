@@ -119,7 +119,10 @@ public class DetectionServiceImpl implements DetectionService {
             map.put("pid",pId);
             map.put("enable", CodeBaseStatusConstant.ENABLE);
             List<CodeBase> codeBaseList = codeBaseDao.findByParams(map);
-            //List<Exercise> exList = exerciseService.getExListByPId(pId);
+            if(codeBaseList.size()<=0){
+                //还未有相关代码库的题目此时检测会直接返回空，前端根据是否为空来提示用户
+                return new AsyncResult<>(new ArrayList<>());
+            }
             String answer1 = DocumentHelper.parseText(fpc1).getRootElement().getText();
             Student stu1 = studentService.simpleFind(sId);
             String file1name = stu1.getUsername()+"_"+stu1.getName();
@@ -947,11 +950,16 @@ public class DetectionServiceImpl implements DetectionService {
 
             for (SchemeContentTable sct : sctList) {
                 Long pId = sct.getPid();
-                List<CodeBase> exList = codeBaseDao.getAllByPid(pId.intValue());
-                // List<Exercise> exList = exerciseService.getExListByCVP(cId, vId, pId);
+                HashMap<String, Object> map = new HashMap<>(3);
+                map.put("pid",pId);
+                map.put("enable",CodeBaseStatusConstant.ENABLE);
+                List<CodeBase> exList = codeBaseDao.findByParams(map);
+                //无或者只有自身的时候无法检测
+                if(exList.size()<=1){
+                    return new ArrayList<>();
+                }
                 for (int i=0; i<exList.size()-1; i++) {
                     String fpc1=exList.get(i).getCode();
-                   // String fpc1 = exerciseService.getExercise(pId, vId, exList.get(i).getSid()).getFirstPastCode();
                     if (fpc1!=null && !fpc1.isEmpty()){
                         String answer1 = DocumentHelper.parseText(fpc1).getRootElement().getText();
                         Exercise exercise = exerciseDao.getExerciseContent(exList.get(i).getVersion());
@@ -960,7 +968,6 @@ public class DetectionServiceImpl implements DetectionService {
                         for (int j=i+1; j<(exList.size()-1-i); j++){
 
                             String fpc2=exList.get(j).getCode();
-                           // String fpc2 = exerciseService.getExercise(pId, vId, exList.get(j).getSid()).getFirstPastCode();
                             if (fpc2!=null && !fpc2.isEmpty()){
                                 String answer2 = DocumentHelper.parseText(fpc2).getRootElement().getText();
                                 Exercise exercise2 = exerciseDao.getExerciseContent(exList.get(j).getVersion());

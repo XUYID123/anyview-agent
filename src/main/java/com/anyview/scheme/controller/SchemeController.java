@@ -243,5 +243,14 @@ public class SchemeController {
 		return ResultDto.buildSuccessData(QuestionRes.getCode(), jsonObject);
 	}
 
+
+    /**
+     * 通过eid来获取该题目的初始模板
+     */
+    @GetMapping("/getQuestionTemplate/student/{exerciseId}")
+	public ResultDto<String> getTemplateByEid(@PathVariable("exerciseId") Long exerciseId)  {
+        String studentAnswer = questionService.getTemplateByExerciseId(exerciseId);
+        return ResultDto.buildSuccessData(studentAnswer);
+    }
 }
 

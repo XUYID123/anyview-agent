@@ -40,7 +40,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * @author pyc
+ * @author pyc fzw
  * @date 2020/11/7 14:51
  */
 @Slf4j
@@ -344,6 +344,11 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
         DozerBeanMapper mapper = new DozerBeanMapper();
         List<Question> questions = questionDao.listByKnowledgePointId(user, knowledgePointId);
         return questions.stream().map(x->mapper.map(x,QuestionListDto.class)).collect(Collectors.toList());
+    }
+
+    @Override
+    public String getTemplateByExerciseId(Long exerciseId) {
+        return questionDao.getStudentAnswerTemplateByExerciseId(exerciseId);
     }
 
 

@@ -97,4 +97,12 @@ public interface QuestionService extends BaseService<Long, Question> {
      * @return ：与该知识点有关的题目
      */
 	List<QuestionListDto> listByKnowledgePoint(Long knowledgePointId);
+
+    /**
+     * 通过作业信息的eid来获取
+     * @param exerciseId eid
+     * @return 原始模板
+     */
+    String getTemplateByExerciseId(Long exerciseId);
+
 }

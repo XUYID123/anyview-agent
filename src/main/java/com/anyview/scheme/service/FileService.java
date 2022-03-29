@@ -18,7 +18,7 @@ public interface FileService {
      * @param multipartFile：
      * @return :可以访问的url路径
      */
-    JSONObject saveFile(MultipartFile multipartFile) throws IOException;
+    JSONObject saveFile(MultipartFile multipartFile);
 
 
     /**
@@ -26,7 +26,6 @@ public interface FileService {
      * @param time 文件存储时间
      * @param fileName 文件名称
      * @return ：
-     * @throws FileNotFoundException
      */
     InputStream readFile(String time, String fileName) throws FileNotFoundException;
 

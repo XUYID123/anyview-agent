@@ -21,6 +21,7 @@ import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
 import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -84,6 +85,7 @@ public class CodeServiceImpl implements CodeService {
         }
         // 非教师执行则进行数据更新
         if (!currentUser.isTeacher()) {
+            // todo MQ异步处理更新
             if (!exerciseService.isEndedExam(exercise)) {
                 if (cmpResult.contains(COMPILE_SUCCESS)) {
                     exercise.setCmpRightCount(exercise.getCmpRightCount() + 1);
@@ -95,7 +97,6 @@ public class CodeServiceImpl implements CodeService {
             exercise.setContent(xml);
             exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
             exerciseService.updateExercise(exercise);
-            log.info("----------------------------------------------------");
         }
         dtoMap.put(RESULT, cmpResult);
         return ResultDto.buildSuccessData(dtoMap);
@@ -103,29 +104,31 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     @Transactional
-    public ResultDto<?> executeRunGroup(RunFormat runFormat) {
+    public ResultDto<?> executeRunGroup(RunFormat runFormat) throws TransformerConfigurationException {
         Exercise exercise = exerciseService.getExercise(runFormat.getEID());
         Date randomUpdateTime = exercise.getRandomUpdateTime();
         Question question = questionService.getById(exercise.getPid());
         Date questionUpdateTime = question.getUpdatedDate();
-        runFormat.setContent(question.getContent());
         Map<?, ?> errorOrder = new HashMap<>();
         CodeHandler codeHandler=getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
-        // 未运行过 重置做题的响应数据
+        // 做题数据的时间早于题目更新时间，该做题数据进行重置
         if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
             exerciseService.resetRunExercise(exercise);
             exerciseService.saveRandom(exercise);
-        } else if (exercise.getErrorOrder() != null) {
+        }
+        if (exercise.getErrorOrder() != null) {
             // 获取错误测试集合
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
             //把当前题目的随机值种子和随机值给到codeHandler
             codeHandler.setRandom(exercise.getRandom(),JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
         }
+        runFormat.setContent(question.getContent());
         Data data = codeHandler.runGroup(runFormat);
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
         if(!data.isNeedInput()) {
             if (passed) {
+                // exam pass
                 // publish msg of question pass
                 if(!ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())){
                     // publish if not passed
@@ -140,16 +143,16 @@ public class CodeServiceImpl implements CodeService {
             if (!passed && exercise.getExerciseStatus() != 2) {
                 exercise.setExerciseStatus(1);
             }
-            XMLUtil xmlUtil = new XMLUtil();
-            String xml = null;
-            try {
-                xml = xmlUtil.stringToXML_String(runFormat.getStuCode());
-            } catch (TransformerConfigurationException e) {
-                e.printStackTrace();
+            // 更新做题数据中的代码
+            // 条件为参数中的代码不为空 或者 该做题数据之前就有代码数据(则直接使用该数据作为update中的content参数以防止更新空数据)
+            // todo 考虑其他解决方式
+            if(!StringUtils.isEmpty(runFormat.getStuCode()) || StringUtils.isEmpty(exercise.getContent())){
+                exercise.setContent(new XMLUtil().stringToXML_String(runFormat.getStuCode()));
             }
-            exercise.setContent(xml);
+            // 保存运行结果
             exerciseService.saveRunResult(data, runFormat.getIsTeacher(), exercise, errorOrder, exerciseService.isEndedExam(exercise));
         }
+        // return
         dtoMap.put(PASS, passed);
         return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
     }

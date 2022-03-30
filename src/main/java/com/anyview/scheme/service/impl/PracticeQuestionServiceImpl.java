@@ -3,7 +3,6 @@ package com.anyview.scheme.service.impl;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
-import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
@@ -15,6 +14,8 @@ import com.anyview.service.impl.BaseServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.dozer.DozerBeanMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,7 @@ import static java.util.Collections.max;
  * @author fzw
  * @date 2021-11-05 20:23
  */
+@Slf4j
 @Transactional
 @Service
 public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, PracticeQuestion> implements PracticeQuestionService {
@@ -58,7 +60,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
 
 
     @Override
-    public ResultDto<String> updateOrInsert(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+    public ResultDto<String> updateOrInsert(PracticeQuestionDto practiceQuestionDto)  {
         ResultDto<String> resultDto;
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         //进行转换
@@ -133,7 +135,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     }
 
     @Override
-    public Long instantlyAdd(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+    public Long instantlyAdd(PracticeQuestionDto practiceQuestionDto)  {
         //进行转换
         practiceQuestionConversion(practiceQuestionDto);
         //添加用户信息
@@ -180,7 +182,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     }
 
     @Override
-    public PracticeQuestionDto findPracticeQuestionDto(Long id) throws JsonProcessingException {
+    public PracticeQuestionDto findPracticeQuestionDto(Long id){
         PracticeQuestion question = practiceQuestionDao.find(id);
         if (question == null)  {
             throw new RuntimeException("无该练习题");
@@ -210,15 +212,14 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     }
 
     @Override
-    public AnyviewPageInfo<PracticeQuestionDto> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+    public PageInfo<PracticeQuestionDto> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
         //添加user来进行过滤
-        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-        params.put("user", userInfo);
         AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
         if (anyviewPageable.isPageable()) {
             PageHelper.startPage(anyviewPageable.getPageNumber(), anyviewPageable.getPageSize());
         }
         List<PracticeQuestion> practiceQuestions = practiceQuestionDao.findSimplePracticeQuestionByPage(params);
+        PageInfo<PracticeQuestion> pageInfo = new PageInfo<>(practiceQuestions);
         List<PracticeQuestionDto> practiceQuestionDtos = new LinkedList<>();
         for (PracticeQuestion practiceQuestion : practiceQuestions) {
             //添加学校
@@ -231,7 +232,9 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             practiceQuestionDto.setKnowledgePointNames(knowledgePointNames);
             practiceQuestionDtos.add(practiceQuestionDto);
         }
-        return new AnyviewPageInfo<>(practiceQuestionDtos);
+        PageInfo<PracticeQuestionDto> questionPageInfo = new PageInfo<>(practiceQuestionDtos);
+        questionPageInfo.setTotal(pageInfo.getTotal());
+        return questionPageInfo;
     }
 
     @Override
@@ -245,7 +248,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
 
 
     @Override
-    public Long updateInPractice(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+    public Long updateInPractice(PracticeQuestionDto practiceQuestionDto) {
         Long id = null;
         //判断是否是题库里面的题目
         Long bankId = practiceQuestionDao.findBankId(practiceQuestionDto.getId());
@@ -327,7 +330,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     }
 
     /** 转换练习题的格式，使之可以存储到数据库 */
-    private void practiceQuestionConversion(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+    private void practiceQuestionConversion(PracticeQuestionDto practiceQuestionDto) {
         //把所有提干和选项转为json
         ObjectMapper objectMapper = new ObjectMapper();
         //判断是否是选择题,并转换为json
@@ -347,7 +350,11 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
                         }
                     });
                 }
-                practiceQuestionDto.setOptionsJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptions()));
+                try {
+                    practiceQuestionDto.setOptionsJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptions()));
+                } catch (JsonProcessingException e) {
+                    log.warn(e.getMessage());
+                }
             }
             //设置选择题答案
             if (Objects.isNull(practiceQuestionDto.getOptionSolution()) || practiceQuestionDto.getOptionSolution().size() == 0){
@@ -355,7 +362,11 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             } else if (practiceQuestionDto.getOptionSolution().size() != practiceQuestionDto.getOptions().size()) {
                 throw new RuntimeException("选择题答案设置和选择题数目不匹配");
             } else {
-                practiceQuestionDto.setOptionSolutionJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptionSolution()));
+                try {
+                    practiceQuestionDto.setOptionSolutionJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptionSolution()));
+                } catch (JsonProcessingException e) {
+                    log.warn("jsonwarn",e);
+                }
             }
         }
     }
@@ -367,14 +378,19 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     }
 
     /** 把practiceQuestion中的json转化为object*/
-    private void practiceQuestionDtoConversion(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+    private void practiceQuestionDtoConversion(PracticeQuestionDto practiceQuestionDto) {
         ObjectMapper objectMapper = new ObjectMapper();
-        if (practiceQuestionDto.getOptionsJson() != null) {
-            practiceQuestionDto.setOptions(objectMapper.readValue(practiceQuestionDto.getOptionsJson(), List.class));
+        try{
+            if (practiceQuestionDto.getOptionsJson() != null) {
+                practiceQuestionDto.setOptions(objectMapper.readValue(practiceQuestionDto.getOptionsJson(), List.class));
+            }
+            if (practiceQuestionDto.getOptionSolutionJson() != null) {
+                practiceQuestionDto.setOptionSolution(objectMapper.readValue(practiceQuestionDto.getOptionSolutionJson(), List.class));
+            }
+        } catch (JsonProcessingException e) {
+            log.warn("jsonwarn",e);
         }
-        if (practiceQuestionDto.getOptionSolutionJson() != null) {
-            practiceQuestionDto.setOptionSolution(objectMapper.readValue(practiceQuestionDto.getOptionSolutionJson(), List.class));
-        }
+
     }
 
     private void setNumber(PracticeQuestion practiceQuestion) {

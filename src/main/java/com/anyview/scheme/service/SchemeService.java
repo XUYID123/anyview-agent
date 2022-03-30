@@ -17,29 +17,27 @@ public interface SchemeService extends BaseService<Long, Scheme> {
 	 * @return 首页用于展示的作业表
 	 */
 	List<Scheme> listSchemesOfHomeWorkByStudentId(Long studentId);
+
 	/**
 	 * 根据id列表获取作业表
 	 * @param schemeIds id列表
-	 * @return
+	 * @return :
 	 */
 	List<Scheme> getSchemesByIds(List<Long> schemeIds);
 
 	/**
 	 * 根据班级id找作业表List
-	 * @param classId
-	 * @return
+	 * @param classId :
+	 * @return :
 	 */
     List<Scheme> findByClassId(Long classId);
 
 	/**
 	 * 根据课程编排id找作业表
-	 * @param courseArrangeId
-	 * @return
+	 * @param courseArrangeId :
+	 * @return :
 	 */
 	List<Scheme> findByCourseArrangeId(Long courseArrangeId);
-
-	List<Scheme> findByParams(Map<String,Object> params);
-
 
     /**
      * 获取学生答案
@@ -48,4 +46,8 @@ public interface SchemeService extends BaseService<Long, Scheme> {
      * @throws DocumentException :
      */
 	JSONObject getExercise(Long exerciseId) throws DocumentException;
+
+
+    List<Scheme> findByParams(Map<String,Object> params);
+
 }

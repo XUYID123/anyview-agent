@@ -25,7 +25,7 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * @throws JsonProcessingException :
      * @return :
      */
-    ResultDto updateOrInsert(PracticeQuestionDto practiceQuestion) throws JsonProcessingException;
+    ResultDto updateOrInsert(PracticeQuestionDto practiceQuestion) ;
 
     /**
      * 教师立即添加一个练习题
@@ -33,7 +33,7 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * @param practiceQuestionDto 要添加的练习题
      * @return ：
      */
-    Long instantlyAdd(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException;
+    Long instantlyAdd(PracticeQuestionDto practiceQuestionDto);
 
     /**
      * 删除多个练习题
@@ -48,7 +48,7 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * @param id id
      * @return 详细的练习题信息
      */
-    PracticeQuestionDto findPracticeQuestionDto(Long id) throws JsonProcessingException;
+    PracticeQuestionDto findPracticeQuestionDto(Long id);
 
 
     /**
@@ -74,5 +74,5 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * 注：practiceId如果有，说明是在发布练习以后修改，如果无，则是在添加练习时修改
      * @return 新题目id
      */
-    Long updateInPractice(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException;
+    Long updateInPractice(PracticeQuestionDto practiceQuestionDto);
 }

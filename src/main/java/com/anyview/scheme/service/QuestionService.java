@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @author pyc
+ * @author pyc fzw
  * @date 2020/11/7 14:51
  */
 public interface QuestionService extends BaseService<Long, Question> {
@@ -33,15 +33,17 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 * @param multipartFile 文件
 	 * @param language 语言类型
 	 * @param lastUpdateDate 该文件最近更新时间
-	 * @return
+	 * @return :
 	 */
 	FileDto getFileDtoFromFileAccordingToLanguage(MultipartFile multipartFile, Date lastUpdateDate, Integer language);
+
 	/**
 	 * 解析excel文件获取题目信息
 	 * @param multipartFile excel文件
 	 * @return 解析完成的题目对象
 	 */
 	Question getQuestionFromExcel(MultipartFile multipartFile, Integer language);
+
 	/**
 	 * 保存单个题目
 	 * 注意：题目中公开程度是在传入前赋值好的
@@ -60,7 +62,7 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 * @param schoolIds 部分公开的大学id
 	 * @param userInfo 用户信息
 	 * @param questions 题目列表
-	 * @return
+	 * @return :
 	 */
 	Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, UserInfo userInfo, List<Question> questions);
 
@@ -69,12 +71,19 @@ public interface QuestionService extends BaseService<Long, Question> {
 
 	/**
 	 * 找这个作业表关联的所有的题目(schemecontenttable的Enabled=1,还有problemtable的Enabled=1)
-	 * @param schemeId
-	 * @return
+	 * @param schemeId:
+	 * @return :
 	 */
 	List<Question> findBySchemeId(Long schemeId);
 
 
+    /**
+     * 作业表选题时的查询
+     * @param pageNumber :
+     * @param pageSize :
+     * @param params :
+     * @return :
+     */
 	PageInfo<Question> findPageAnother(Integer pageNumber,
                                        Integer pageSize,
                                        Map<String, Object> params);
@@ -87,4 +96,12 @@ public interface QuestionService extends BaseService<Long, Question> {
      * @return ：与该知识点有关的题目
      */
 	List<QuestionListDto> listByKnowledgePoint(Long knowledgePointId);
+
+    /**
+     * 通过作业信息的eid来获取
+     * @param exerciseId eid
+     * @return 原始模板
+     */
+    String getTemplateByExerciseId(Long exerciseId);
+
 }

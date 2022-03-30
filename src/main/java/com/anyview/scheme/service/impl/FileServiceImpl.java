@@ -33,7 +33,7 @@ public class FileServiceImpl implements FileService {
     private String relativelyPath = "/practiceFile";
 
     @Override
-    public JSONObject saveFile(MultipartFile multipartFile) throws IOException {
+    public JSONObject saveFile(MultipartFile multipartFile) {
         String  filename = multipartFile.getOriginalFilename();
         if (filename != null && filename.length() > 200 ){
             filename = filename.substring(filename.length()-200);
@@ -53,7 +53,11 @@ public class FileServiceImpl implements FileService {
         //保存文件
         if (isPicture(realityName) || isVideo(realityName) || isVoice(realityName)) {
             File file = new File(userPath + relativelyPath +  "/" + time + "/" + realityName);
-            multipartFile.transferTo(file);
+            try {
+                multipartFile.transferTo(file);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
         //存储文件信息到数据库
         insertFileInformation(realityName, filename);

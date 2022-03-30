@@ -183,6 +183,7 @@
             <if test="idOfCreatedBy != null">
                 AND CreatePersonId = #{idOfCreatedBy}
             </if>
+            <include refid="user_control"/>
         </where>
     </select>
 
@@ -218,6 +219,7 @@
             <if test="idOfCreatedBy != null">
                 AND p.CreatePersonId = #{idOfCreatedBy}
             </if>
+            <include refid="user_control"/>
         </where>
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
@@ -284,6 +286,7 @@
         <if test="roleIdOfCreatedBy != null">
             AND p.CreatePersonRoleId = #{roleIdOfCreatedBy}
         </if>
+        <include refid="user_control"/>
         </where>
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>

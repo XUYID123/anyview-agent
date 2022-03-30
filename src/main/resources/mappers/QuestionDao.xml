@@ -650,4 +650,10 @@
         FROM  problemtable
     </select>
 
+    <select id="getStudentAnswerTemplateByExerciseId" resultType="java.lang.String">
+        SELECT P.stu_answer
+        FROM problemtable AS P,exercisetable AS E
+        WHERE E.PID = P.PID AND E.EID = #{exerciseId}
+    </select>
+
 </mapper>

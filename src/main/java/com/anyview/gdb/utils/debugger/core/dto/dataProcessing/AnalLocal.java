@@ -357,7 +357,7 @@ public class AnalLocal {
                         try {
                             //dealPointer之后的innerobj是一个variate，里面包含了name，type，value。但我们只要它的innerobj，所以执行下面操作。
                             if(var.getInnerObj() instanceof List){
-                                var.setInnerObj((Variate)var.getInnerObj());
+                                var.setInnerObj(var.getInnerObj());
                             }
                             else {
                               var.setInnerObj(((Variate) var.getInnerObj()).getInnerObj());}

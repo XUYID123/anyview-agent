@@ -569,6 +569,9 @@ public class AnalLocal {
         //if (var.getName().contains("*")) var.setName("(" + var.getName() + ")");
         String[] name = new String[]{var.getName(), "", ""};//a""""
         //获取数组形状 比如a[5][6] 这个二维数组，通过下列操作后可以把5和6添加至shape链表中
+        writer.write("ptype " + var.getName() + "\n");
+        writer.flush();
+        type = gdbReader.read(data).replace("type = ", "").trim();
         int start, end;
         start = type.indexOf("[");
         if (start == -1) {

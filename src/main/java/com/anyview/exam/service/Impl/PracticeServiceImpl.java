@@ -588,7 +588,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     /**
      * practice || class
-     * -> student
+     * || studentData
      * -> score || exercise
      * @param practiceId        练习id
      * @param sortPropertyName  排序字段
@@ -604,10 +604,10 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             return ResultDto.buildSimpleErrorMessage("找不到该练习!");
         }
         practice.setCourseName(courseDao.find(practice.getCourseId()).getName());
+        // 学生的做题数据
         List<PracticeStudentCorrect> studentDataList = new ArrayList<>();
         // practice data (contains class data)
         for (ClassSelectDto aClass : practice.getClassEntities()) {
-            // class data (contain student data)
             List<Student> students = studentDao.findByClassId(aClass.getClassId());
             students.forEach(e -> {
                 // student data (contain score and exercise)
@@ -953,5 +953,89 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             });
         }
         return true;
+    }
+
+    /**
+     * 整理需要导出的数据
+     * @param practiceCorrectExcelDataDtoList 可获取的信息
+     * @return 返回整理好的数据
+     */
+    @Override
+    public List<Map<String, Object>> solveExcelData(List<ExamCorrectExcelDataDto> practiceCorrectExcelDataDtoList) {
+        // 先根据班级id获取学生数据，再结合学生数据和练习id去获取分数表，封装即可
+        // 班级名、学号、学生姓名、各个练习名、各学生的练习分数
+        // 每个班级分一个sheet
+        List<Map<String, Object>> res = Collections.synchronizedList(new ArrayList<>(2));
+
+        List<Long> classIds = new ArrayList<>();
+        // 获取班级
+        for (ExamCorrectExcelDataDto dataDto : practiceCorrectExcelDataDtoList) {
+            dataDto.getClassIds().forEach(e -> {
+                if (!classIds.contains(e)) {
+                    classIds.add(e);
+                }
+            });
+        }
+        // 按班级来分装数据
+        for (Long e : classIds) {
+            Map<String, Object> trueRes = new HashMap<>(1);
+            Map<Long, String> practiceName = new HashMap<>(2);
+            Map<Long, PracticeCorrectDto> studentData = new HashMap<>(50);
+            ClassEntity classEntity = classService.find(e);
+            List<Student> students = studentDao.findByClassId(e);
+            students.forEach(s -> {
+                if (!studentData.containsKey(s.getId())){
+                    List<String> className = new ArrayList<>();
+                    className.add(classEntity.getName());
+                    // 初始化info
+                    PracticeCorrectDto pcd = new PracticeCorrectDto();
+                    pcd.setStudentNo(s.getUsername());
+                    pcd.setStudentName(s.getName());
+                    pcd.setClassName(className);
+                    pcd.setScore(new HashMap<>(1));
+                    studentData.put(s.getId(), pcd);
+                } else {
+                    // 有的话要检查一下是否有班级名没加到里面
+                    PracticeCorrectDto pcd = studentData.get(s.getId());
+                    if (!pcd.getClassName().contains(classEntity.getName())){
+                        pcd.getClassName().add(classEntity.getName());
+                    }
+                    studentData.put(s.getId(), pcd);
+                }
+                // 封装分数
+                for (ExamCorrectExcelDataDto dataDto : practiceCorrectExcelDataDtoList) {
+                    if (!dataDto.getClassIds().contains(e)){
+                        continue;
+                    }
+                    Long epId = dataDto.getEpId();
+                    // 结合学生数据和练习id去获取分数表
+                    PracticeExerciseScore pes = practiceExerciseScoreDao.findByPracticeIdAndStudentId(epId, s.getId());
+                    PracticeCorrectDto pcd = studentData.get(s.getId());
+                    Map<Long, Integer> score = pcd.getScore();
+                    if (!score.containsKey(epId)) {
+                        // 还有什么情况是缺失分数表或是分数的？
+                        if (pes == null || pes.getScore() == null){
+                            score.put(epId, 0);
+                        } else {
+                            score.put(epId, pes.getScore());
+                        }
+                    }
+                    studentData.put(s.getId(), pcd);
+                }
+            });
+            // 封装练习名
+            for (ExamCorrectExcelDataDto dataDto : practiceCorrectExcelDataDtoList) {
+                if (!dataDto.getClassIds().contains(e)) {
+                    continue;
+                }
+                Long epId = dataDto.getEpId();
+                practiceName.put(epId, getPracticeWithoutCheck(epId).getName());
+            }
+            trueRes.put("practiceName", practiceName);
+            trueRes.put("studentData", studentData);
+            trueRes.put("className", classEntity.getName());
+            res.add(trueRes);
+        }
+        return res;
     }
 }

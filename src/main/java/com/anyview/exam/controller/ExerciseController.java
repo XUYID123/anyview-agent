@@ -284,7 +284,7 @@ public class ExerciseController {
         response.flushBuffer();
         ServletOutputStream outputStream = response.getOutputStream();
         //导出excel
-        Workbook workbook = ExcelUtils.exportToExcel(examParamList);
+        Workbook workbook = ExcelUtils.exportToExcel(examParamList, 0);
         workbook.write(outputStream);
         outputStream.flush();
         outputStream.close();

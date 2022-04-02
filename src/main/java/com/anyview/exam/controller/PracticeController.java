@@ -6,13 +6,17 @@ import com.anyview.entity.Practice;
 import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.exam.util.ExcelUtils;
 import com.anyview.utils.AnyviewSystemUtil;
+import org.apache.poi.ss.formula.functions.T;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.*;
 
 /**
  * @author Makonike
@@ -154,6 +158,31 @@ public class PracticeController {
                                         @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
                                         @RequestParam(value = "sortRule", required = false) String sortRule){
         return practiceService.getCorrectList(practiceId, sortPropertyName, sortRule);
+    }
+
+    /***
+     * @param examCorrectExcelDataDtoList   需要导出表格数据的
+     * @param response  当前http响应
+     * @throws IOException IOException
+     */
+    @PostMapping("/download")
+    @ExamControllerLog(description = "导出练习信息")
+    public void download(@RequestBody List<ExamCorrectExcelDataDto> examCorrectExcelDataDtoList,
+                         HttpServletResponse response) throws IOException {
+        // 只需要 班级 || 学号 || 姓名 || xxx第1章作业(作业名) || xxx第二章作业(作业名)
+        //                          >> 每人、每次作业总分
+        // 本地map存储，筛选每个学生的信息，get后向里添加。一次练习得新添加一个格
+        List<Map<String, Object>> mapList = practiceService.solveExcelData(examCorrectExcelDataDtoList);
+        response.setContentType("application/octet-stream");
+        response.setHeader("Content-disposition", "attachment;filename=practiceSituation.xlsx");
+        response.flushBuffer();
+        ServletOutputStream outputStream = response.getOutputStream();
+        //导出excel
+        Workbook workbook = ExcelUtils.exportToExcel(mapList, 1);
+        workbook.write(outputStream);
+        outputStream.flush();
+        outputStream.close();
+        ExcelUtils.close(workbook);
     }
 
 }

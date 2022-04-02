@@ -63,13 +63,13 @@ public class ExamControllerLogger {
         log.info("IP             : {}", request.getRemoteAddr());
         // 打印请求的用户信息
         log.info("User           : {}","姓名:" + currentUser.getName() + ",ID:" + currentUser.getId());
-        // 打印请求入参
-        log.info("Request Args   : {}", new Gson().toJson(proceedingJoinPoint.getArgs()));
+        // 打印请求入参，这一行可能会导致堆栈溢出
+//        log.info("Request Args   : {}", new Gson().toJson(proceedingJoinPoint.getArgs()));
         // 执行Target方法
         long startTime = System.currentTimeMillis();
         Object result = proceedingJoinPoint.proceed();
         // 打印出参
-        log.info("Response Args  : {}", new Gson().toJson(result));
+//        log.info("Response Args  : {}", new Gson().toJson(result));
         // 打印耗时
         log.info("Time-Consuming : {}ms",System.currentTimeMillis() - startTime);
         // 方法结束分割

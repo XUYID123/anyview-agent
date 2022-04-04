@@ -950,8 +950,8 @@ public class Gdb {
 
             //这一部分和可视化相关
             analLocal.setFreedAddresses(freedAddresses);
-            System.out.println("freed addr");
-            System.out.println(freedAddresses);
+            //System.out.println("freed addr");
+            //System.out.println(freedAddresses);
 
             //解析局部遍历
             analLocal.getLocal(visualData);

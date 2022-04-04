@@ -35,6 +35,10 @@ public class AnalLocal {
     private List<String> freedAddresses = new ArrayList<>();
     /** 需要特别处理的结构体的名字列表 */
     private List<String> specialStructs;
+    /** 部分数据结构的长度上限 */
+    private final static Integer sizeUpperLimit = 100;
+    /** 部分数据结构的长度下限 */
+    private final static Integer sizeLowerLimit = 0;
 
     /**
      * 构造方法，初始化成员变量
@@ -455,46 +459,51 @@ public class AnalLocal {
         //判断是不是与可视化相关的类型
         boolean flag = false;
 
-        //可视化相关的
-        if (sizeNameMap.containsKey(type)) {//可视化数据结构中指针类型数据域
+        // 处理可视化数据结构中指针类型数据域
+        if (sizeNameMap.containsKey(type)) {
             Map<String, String> nameMap = sizeNameMap.get(type);
-            String dataName = pointer.getName();
-            index = dataName.lastIndexOf("->");
+            String memberName = pointer.getName();
+            index = memberName.lastIndexOf("->");
             if (index != -1) {
-                dataName = dataName.substring(index + 2);
+                memberName = memberName.substring(index + 2);
             }
-            index = dataName.lastIndexOf(".");
+            index = memberName.lastIndexOf(".");
             if (index != -1) {
-                dataName = dataName.substring(index + 1);
+                memberName = memberName.substring(index + 1);
             }
-            if (nameMap.containsKey(dataName.replaceAll( "\\d+" , "" ))) {
-                String sizeName = nameMap.get(dataName.replaceAll( "\\d+" , "" ));
+            // 处理sizenamemap中对应数据结构的数据域，通过获取如长度(size)等数据，对该数据域进行二次解析
+            // 如rcd->size，在获取size后对动态数组rcd进行二次解析，实现动态数组的解析
+            if (nameMap.containsKey(memberName.replaceAll( "\\d+" , "" ))) {
+                String sizeName = nameMap.get(memberName.replaceAll( "\\d+" , "" ));
                 //把G.vexs换成G.n 这样就可以打印出这个G有多少个顶点，然后遍历查询
-                writer.write("p " + pointer.getName().replace(dataName, sizeName) + "\n");
+                writer.write("p " + pointer.getName().replace(memberName, sizeName) + "\n");
                 writer.flush();
                 String value = gdbReader.read(data);
-                int size = Integer.parseInt(value.substring(value.indexOf("=") + 2).trim());
-                if (size < 0) {
-                    size = 0;
-                }
-                List<Variate<?>> arr = new ArrayList<>(size);
-                for (int i = 0; i < size; i++) {
-                    Variate<?> elem = new Variate<>();
-                    String name = pointer.getName() + "[" + i + "]";
-                    elem.setName(name);
+                if(value.indexOf("=") != -1) {
+                    int size = Integer.parseInt(value.substring(value.indexOf("=") + 2).trim());
+                    // 添加限制，防止size因为未初始化而产生的随机数导致gdb卡在下面的for循环中
+                    if (size < sizeLowerLimit || size > sizeUpperLimit) {
+                        size = 0;
+                    }
+                    List<Variate<?>> arr = new ArrayList<>(size);
+                    for (int i = 0; i < size; i++) {
+                        Variate<?> elem = new Variate<>();
+                        String name = pointer.getName() + "[" + i + "]";
+                        elem.setName(name);
 
-                    writer.write("p " + name + "\n");
-                    writer.flush();
-                    value = gdbReader.read(data);
-                    elem.setValue(value.substring(value.indexOf("=") + 2).trim());
+                        writer.write("p " + name + "\n");
+                        writer.flush();
+                        value = gdbReader.read(data);
+                        elem.setValue(value.substring(value.indexOf("=") + 2).trim());
 
-                    writer.write("whatis " + name + "\n");
-                    writer.flush();
-                    elem.setType(gdbReader.read(data).replace("type = ", "").trim());
-                    arr.add(classify(elem));
+                        writer.write("whatis " + name + "\n");
+                        writer.flush();
+                        elem.setType(gdbReader.read(data).replace("type = ", "").trim());
+                        arr.add(classify(elem));
+                    }
+                    pointer.setInnerObj(arr);
+                    flag = true;
                 }
-                pointer.setInnerObj(arr);
-                flag = true;
             }
         }
 
@@ -789,13 +798,14 @@ public class AnalLocal {
      * @throws IOException
      */
     private Variate dealSpecailStruct(Variate struct) throws IOException {
+        /*
         if(struct.getType().contains("ChainHashTab") && !struct.getName().contains("(")) {
             if (struct.getType().contains("*")) {
                 struct.setInnerObj(dealChainHashTable((Variate) struct.getInnerObj()));
             } else if (struct.getType().contains("&")) {
                 struct = dealChainHashTable(struct);
             }
-        }
+        }*/
         return struct;
     }
 

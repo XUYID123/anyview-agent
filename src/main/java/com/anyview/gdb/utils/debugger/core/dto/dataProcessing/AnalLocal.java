@@ -336,7 +336,8 @@ public class AnalLocal {
                 // 存在循环结构或超出最大长度
                 if ((   addressMap.containsKey(var.getValue())
                         && typeLines[0].contains("struct"))
-                        && !var.getName().contains("[0]")
+                        //&& !var.getName().contains("[0]")
+                        && !var.getName().endsWith("[0]")
                         || addressMap.size() > 200
                 ) {
                     if(addressMap.get(var.getValue()) != null){

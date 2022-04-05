@@ -386,7 +386,10 @@ public class AnalLocal {
                 //数组指针(指向数组的指针)
                 if (type.contains("[")) {
                     if (type.contains("(")) { //比如Student(*)这个就是结构体指针，没有(说明是简单的数组
-                        dealPointer(var);
+                        String id = var.getValue();
+                        addressMap.put(id, null);
+                        var = dealPointer(var);
+                        addressMap.put(id, var);
                     }
                     else {
                         var = dealArray(var);//指针数组

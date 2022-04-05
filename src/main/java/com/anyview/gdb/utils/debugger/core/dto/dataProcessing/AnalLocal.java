@@ -336,7 +336,8 @@ public class AnalLocal {
                 // 存在循环结构或超出最大长度
                 if ((   addressMap.containsKey(var.getValue())
                         && typeLines[0].contains("struct"))
-                        && !var.getName().contains("[0]")
+                        //&& !var.getName().contains("[0]")
+                        && !var.getName().endsWith("[0]")
                         || addressMap.size() > 200
                 ) {
                     if(addressMap.get(var.getValue()) != null){
@@ -386,7 +387,10 @@ public class AnalLocal {
                 //数组指针(指向数组的指针)
                 if (type.contains("[")) {
                     if (type.contains("(")) { //比如Student(*)这个就是结构体指针，没有(说明是简单的数组
-                        dealPointer(var);
+                        String id = var.getValue();
+                        addressMap.put(id, null);
+                        var = dealPointer(var);
+                        addressMap.put(id, var);
                     }
                     else {
                         var = dealArray(var);//指针数组

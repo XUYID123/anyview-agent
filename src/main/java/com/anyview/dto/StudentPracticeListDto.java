@@ -27,4 +27,6 @@ public class StudentPracticeListDto {
     /** 是否提交 **/
     private Integer isSubmit;
 
+    /** 完成题数 **/
+    private Integer completeNum;
 }

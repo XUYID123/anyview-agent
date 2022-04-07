@@ -4,6 +4,7 @@ import com.anyview.constants.PracticeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.util.ExamApplicationHelper;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * 练习-service
@@ -79,6 +81,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         List<StudentPracticeListDto> practiceListDtoList = new ArrayList<>(pageInfo.getList().size());
         Long id = ExamApplicationHelper.getCurrentUserInfo().getId();
         for (Practice practice : pageInfo.getList()) {
+            AtomicInteger completeNum = new AtomicInteger();
             StudentPracticeListDto practiceListDto = new StudentPracticeListDto();
             // set practice
             practiceListDto.setPractice(practice);
@@ -86,12 +89,21 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             practiceListDto.setPointSum(0);
             List<PracticeContent> practiceContents = practiceContentDao.selectByPracticeId(practice.getId());
             // 获取练习总分
-            practiceContents.forEach(e -> practiceListDto.setPointSum(e.getPoint() + practiceListDto.getPointSum()));
+            practiceContents.forEach(e -> {
+                practiceListDto.setPointSum(e.getPoint() + practiceListDto.getPointSum());
+                PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeContentId(id, e.getId());
+                if (pqe != null && pqe.getExerciseContent() != null) {
+                    if (!PracticeConstants.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent()) && !PracticeConstants.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
+                        completeNum.getAndIncrement();
+                    }
+                }
+            });
             // 获取学生总分
             PracticeExerciseScore score = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), id);
             Integer stuScore = score != null ? score.getScore() : 0;
             practiceListDto.setStudentPoint(stuScore);
             practiceListDto.setIsSubmit(score != null ? score.getIsSubmit() : 0);
+            practiceListDto.setCompleteNum(completeNum.get());
             practiceListDtoList.add(practiceListDto);
         }
         return new AnyviewPageInfo<>(practiceListDtoList);

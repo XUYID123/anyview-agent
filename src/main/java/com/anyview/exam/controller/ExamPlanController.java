@@ -118,7 +118,6 @@ public class ExamPlanController {
         } else {
             map.put("term", term);
         }
-        map.put("term", term);
         map.put("status", status);
         map.put("classIds", classIds);
         UserInfo user = JwtUtil.getCurrentUser(token);

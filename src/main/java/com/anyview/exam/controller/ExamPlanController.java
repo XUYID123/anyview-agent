@@ -10,13 +10,12 @@ import com.anyview.entity.*;
 import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -114,7 +113,11 @@ public class ExamPlanController {
         map.put("sortRule", sortRule);
         map.put("epName", epName);
         map.put("courseId", courseId);
-        map.put("term", term);
+        if(term == null || "".equals(term)){
+            map.put("term", AnyviewSystemUtil.getThisTerm());
+        } else {
+            map.put("term", term);
+        }
         map.put("status", status);
         map.put("classIds", classIds);
         UserInfo user = JwtUtil.getCurrentUser(token);

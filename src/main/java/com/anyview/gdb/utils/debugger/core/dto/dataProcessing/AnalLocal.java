@@ -343,6 +343,8 @@ public class AnalLocal {
                     if(addressMap.get(var.getValue()) != null){
                         Variate cvar =(Variate)clone(addressMap.get(var.getValue()));
                         if(cvar.getInnerObj()!=null){
+                            if(cvar.getValue().contains("freed"))
+                                var.setValue(cvar.getValue());
                             var.setInnerObj(cvar.getInnerObj());
                         }else{
                             var.setInnerObj(cvar);
@@ -401,6 +403,8 @@ public class AnalLocal {
                         if(addressMap.get(var.getValue())!=null){
                             Variate cvar =(Variate)clone(addressMap.get(var.getValue()));
                             if(cvar.getInnerObj()!=null){
+                                if(cvar.getValue().contains("freed"))
+                                    var.setValue(cvar.getValue());
                                 var.setInnerObj(cvar.getInnerObj());
                             }else{
                                 var.setInnerObj(cvar);

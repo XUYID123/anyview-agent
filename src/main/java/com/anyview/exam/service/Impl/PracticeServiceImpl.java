@@ -7,6 +7,7 @@ import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
@@ -617,9 +618,11 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 }
                 List<PracticeQuestionExercise> practiceQuestionExercises = getPracticeQuestionExerciseList(practice.getId(), e.getId());
                 int completeNum = 0;
-                for (PracticeQuestionExercise practiceQuestionExercise : practiceQuestionExercises) {
-                    if (practiceQuestionExercise.getExerciseContent() != null){
-                        completeNum++;
+                for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
+                    if (pqe != null && pqe.getExerciseContent() != null){
+                        if (!PracticeConstants.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent()) && !PracticeConstants.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
+                            completeNum++;
+                        }
                     }
                 }
                 practiceQuestionExercises.sort((o1, o2) -> {

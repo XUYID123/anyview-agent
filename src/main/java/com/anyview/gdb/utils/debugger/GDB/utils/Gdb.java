@@ -597,6 +597,8 @@ public class Gdb {
 
         //av_free
         if (function.equals("av_free") && fileName.equals("Tools.cpp")) {
+            if(bts.get(1).contains("Stds.cpp"))
+                return;
             writer.write("p ptr\n");
             writer.flush();
             String freedAddr = gdbReader.read(data);

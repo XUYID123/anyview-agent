@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:mysql://10.21.49.172:10011/anyview_system?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    password: mp123456*.*
+  redis:
+    host: 10.21.49.172
+    password: ANYview123456.*.
+    port: 9008
+
+  rabbitmq:
+    host: 10.21.49.172
+    username: admin
+    password: 140214rabbitmq
+    port: 5672
+    # 发布确认类型：发布消息成功到交换器后会触发回调方法
+    publisher-confirm-type: correlated
+    # 可以确保消息在未被队列接收时返回
+    publisher-returns: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        concurrency: 5
+        max-concurrency: 10
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 10.21.49.172:8848

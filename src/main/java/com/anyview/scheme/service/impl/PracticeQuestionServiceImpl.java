@@ -15,6 +15,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.sun.xml.internal.messaging.saaj.packaging.mime.util.QEncoderStream;
 import lombok.extern.slf4j.Slf4j;
 import org.dozer.DozerBeanMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +52,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     private PracticeExerciseDao practiceExerciseDao;
     @Autowired
     private FileServiceImpl fileService;
+    @Autowired
+    private QuestionBankDao questionBankDao;
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -63,6 +66,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     public ResultDto<String> updateOrInsert(PracticeQuestionDto practiceQuestionDto)  {
         ResultDto<String> resultDto;
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        //更新题库信息
+        updateBank(practiceQuestionDto, userInfo);
         //进行转换
         practiceQuestionConversion(practiceQuestionDto);
         if (practiceQuestionDto.getId() != null) {
@@ -125,6 +130,16 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
             practiceQuestionAndSchoolDao.insert(practiceQuestionDto.getId(), userInfo.getSchoolId());
         }
         return resultDto;
+    }
+
+    /**
+     *  更新练习题时需要更新题库
+     */
+    private void updateBank(PracticeQuestionDto practiceQuestionDto, UserInfo userInfo) {
+        QuestionBank questionBank = new QuestionBank();
+        questionBank.setId(practiceQuestionDto.getBankId());
+        questionBank.setUpdatedUserData(userInfo);
+        questionBankDao.update(questionBank);
     }
 
     private void setCreateUserInfo(PracticeQuestionDto practiceQuestionDto, PracticeQuestion practiceQuestion) {

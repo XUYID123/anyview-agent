@@ -115,7 +115,9 @@ public class ExamPlanController {
         map.put("courseId", courseId);
         if(term == null || "".equals(term)){
             map.put("term", AnyviewSystemUtil.getThisTerm());
-        } else if ("all".equals(term)){
+        }
+
+        if ("all".equals(term)){
             map.put("term", null);
         } else {
             map.put("term", term);

@@ -8,6 +8,7 @@ import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.ExcelUtils;
 import com.anyview.utils.AnyviewSystemUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.formula.functions.T;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +25,7 @@ import java.util.*;
  **/
 @RestController
 @RequestMapping("/practice")
+@Slf4j
 public class PracticeController {
 
     @Resource
@@ -40,7 +42,7 @@ public class PracticeController {
     @ExamControllerLog(description = "分页查询练习列表")
     public ResultDto<AnyviewPageInfo<Practice>> list(AnyviewPageable pageable,
                                                      @RequestParam(value = "selectName", required = false) String selectName,
-                                                     @RequestParam(value = "term", required = false, defaultValue = "false") String term,
+                                                     @RequestParam(value = "term", required = false) String term,
                                                      @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
                                                      @RequestParam(value = "sortRule", required = false) String sortRule,
                                                      @RequestParam(value = "showCourse", required = false) Long courseId,
@@ -57,7 +59,9 @@ public class PracticeController {
         // 查看当前学期
         if(term == null || "".equals(term)){
             map.put("term", AnyviewSystemUtil.getThisTerm());
-        } else if ("all".equals(term)){
+        }
+
+        if ("all".equals(term)){
             map.put("term", null);
         } else {
             map.put("term", term);

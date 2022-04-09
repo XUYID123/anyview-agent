@@ -56,8 +56,12 @@ public class PracticeExerciseController {
         map.put("showClass", classId);
         map.put("showStatus", status);
         map.put("studentId", user.getId());
-        if(term == null){
+        if(term == null || "".equals(term)){
             map.put("term", AnyviewSystemUtil.getThisTerm());
+        }
+
+        if ("所有学期".equals(term)){
+            map.put("term", null);
         } else {
             map.put("term", term);
         }

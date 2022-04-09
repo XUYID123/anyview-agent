@@ -61,7 +61,7 @@ public class PracticeController {
             map.put("term", AnyviewSystemUtil.getThisTerm());
         }
 
-        if ("all".equals(term)){
+        if ("所有学期".equals(term)){
             map.put("term", null);
         } else {
             map.put("term", term);

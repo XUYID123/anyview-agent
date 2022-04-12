@@ -24,3 +24,9 @@ logging:
     max-history: 15
     name: scheme.log
     max-size: 20MB
+
+schemeFile:
+  #保存路径为用户路径下的practiceFile路径下
+  savePath: /practiceFile
+  #访问路劲
+  urlPath: http://61.174.243.15:9000/scheme-service/

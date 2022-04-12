@@ -17,6 +17,16 @@ import java.util.UUID;
  */
 public class SchemeFileUtil {
 
+    public final static  String SIZE_B = "B";
+
+    public final static String SIZE_M = "M";
+
+    public final static String SIZE_G = "G";
+
+    public final static String SIZE_K = "K";
+
+    public final static String SIZE_T = "T";
+
 	private static final List<String> ATTR_EXCEL_LIST = Arrays.asList("Attr.xlsx", "Attr.xls");
 
 	/**
@@ -46,7 +56,29 @@ public class SchemeFileUtil {
             return false;
         }
     }
-	/**
+
+    /**
+     * 检查文件大小
+     * @param len 文件的len,B为单位的
+     * @param size 文件需要的大小
+     * @param unit size的单位
+     * @return len的大小是否小于size.unit
+     */
+    public static boolean checkFileSize(Long len,Double size, String unit) {
+	    Double fileSize = 0.0;
+        if (SIZE_G.equals(unit)) {
+            fileSize = (double)len / (1024 * 1024 * 1024);
+        } else if (SIZE_M.equals(unit)) {
+            fileSize = (double)len / (1024 * 1024);
+        } else if (SIZE_K.equals(unit)) {
+            fileSize = (double)len / 1024 ;
+        } else if (SIZE_B.equals(unit)) {
+            fileSize = (double)len ;
+        }
+        return fileSize <= size;
+    }
+
+    /**
 	 * 删除指定文件 , 不能是文件夹
 	 * @param file 是一个文件
 	 * @return

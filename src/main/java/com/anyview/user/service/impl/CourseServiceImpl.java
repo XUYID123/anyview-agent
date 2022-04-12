@@ -89,17 +89,22 @@ public class CourseServiceImpl extends BaseServiceImpl<Long, Course> implements 
 			Course course,
 			Long[] systemCourseIds
 	) {
+		if (insert(course) <= 0) {
+			return ResultDto.buildSimpleErrorMessage("添加失败");
+		}
+
 		if (systemCourseIds != null && systemCourseIds.length > 0) {
 			for (Long scid : systemCourseIds) {
 				CourseAndSystemCourse courseAndSystemCourse = new CourseAndSystemCourse();
 				courseAndSystemCourse.setCid(course.getId());
 				courseAndSystemCourse.setScid(scid);
 				// 注意, 这里的 save 使用的是 insert ignore into
-				courseAndSystemCourseService.insert(courseAndSystemCourse);
+				if(courseAndSystemCourseService.insert(courseAndSystemCourse) <= 0){
+					return ResultDto.buildSimpleErrorMessage("添加失败");
+				}
 			}
 		}
-
-		return insert(course) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSimpleErrorMessage("添加失败");
+		return ResultDto.buildSuccessMessage("添加成功");
 	}
 
 	@Override

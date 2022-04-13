@@ -7,6 +7,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.Course;
 import com.anyview.user.service.CollegeService;
 import com.anyview.user.service.CourseService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +19,7 @@ import java.util.*;
  */
 @RestController
 @RequestMapping("/course")
+@Slf4j
 public class CourseController {
 
 	@Autowired
@@ -161,6 +163,7 @@ public class CourseController {
 			@RequestParam Long[] systemCourseIds
 	) throws Exception {
 		course.setNewestInfo();
+		log.info("courseId:{},sysCourseIds{}",course.getId(),systemCourseIds);
 		return courseService.insert(course, systemCourseIds);
 	}
 }

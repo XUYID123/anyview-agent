@@ -4,6 +4,7 @@ import com.anyview.dao.CourseDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.user.global.exception.ServiceException;
 import com.anyview.user.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -90,17 +91,16 @@ public class CourseServiceImpl extends BaseServiceImpl<Long, Course> implements 
 			Long[] systemCourseIds
 	) {
 		if (insert(course) <= 0) {
-			return ResultDto.buildSimpleErrorMessage("添加失败");
+			throw new ServiceException("添加课程失败, 该课程已存在");
 		}
-
 		if (systemCourseIds != null && systemCourseIds.length > 0) {
-			for (Long scid : systemCourseIds) {
-				CourseAndSystemCourse courseAndSystemCourse = new CourseAndSystemCourse();
-				courseAndSystemCourse.setCid(course.getId());
-				courseAndSystemCourse.setScid(scid);
+			CourseAndSystemCourse courseAndSystemCourse = new CourseAndSystemCourse();
+			courseAndSystemCourse.setCid(course.getId());
+			for (Long systemCourseId : systemCourseIds) {
+				courseAndSystemCourse.setScid(systemCourseId);
 				// 注意, 这里的 save 使用的是 insert ignore into
 				if(courseAndSystemCourseService.insert(courseAndSystemCourse) <= 0){
-					return ResultDto.buildSimpleErrorMessage("添加失败");
+					throw new ServiceException("添加课程失败, 课程中存在重复的系统课程");
 				}
 			}
 		}

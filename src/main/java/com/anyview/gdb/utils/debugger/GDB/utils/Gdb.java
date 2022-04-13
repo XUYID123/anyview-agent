@@ -584,7 +584,7 @@ public class Gdb {
         //先调用srand函数把随机值种子赋值，然后可还原出用户原本的随机数据值
         if (function.equals("random") && fileName.equals("Tools.cpp")) {
             System.out.println("call srand " + randomSeed + " " + status);
-            writer.write("call (void)srand(" + randomSeed + ")\n");
+            writer.write("call (void)srand(" + 1 + ")\n");
             writer.flush();
             gdbReader.read(data);
             writer.write("continue\n");

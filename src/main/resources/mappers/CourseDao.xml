@@ -96,7 +96,7 @@
 			CONCAT(school.UnName , IF(school.Enabled = 0 , '(已删除)' , '')	)	AS	UnName,
 			m1.NAME AS Creater,
 		    m2.NAME AS Updater,
-			sc.name AS systemCourseName
+			GROUP_CONCAT(sc.`name` SEPARATOR ',')  AS systemCourseName
 		FROM coursetable			AS course
 		INNER JOIN collegetable 	AS college 	ON college.CeID = course.CeID
 		INNER JOIN universitytable 	AS school 	ON school.UnID = college.UnID

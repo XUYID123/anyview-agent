@@ -215,8 +215,7 @@ public class StudentController {
 	) throws Exception {
 		student.setNewestInfo();
 		Objects.requireNonNull(student.getSchoolId(), "schoolId must be not null");
-		studentService.insert(student, classIds);
-		return ResultDto.buildSuccessResult("添加成功", PropertyProvider.studentDefaultPassword);
+		return studentService.insert(student, classIds);
 	}
 
 	/**

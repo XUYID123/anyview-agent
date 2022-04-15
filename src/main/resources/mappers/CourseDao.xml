@@ -122,6 +122,7 @@
 			AND college.CeID IN (<foreach collection="collegeIds" item="item" separator=",">#{item}</foreach>)
 		</if>
 		<!-- 排序 -->
+		GROUP BY course.`CourseID`
 		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
 	</select>
 

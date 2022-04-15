@@ -46,7 +46,7 @@ public interface StudentService extends BaseService<Long, Student> {
 	 * @param student
 	 * @param classIds
 	 */
-	void insert(
+	ResultDto<?> insert(
 			Student student,
 			List<Long> classIds
 	);

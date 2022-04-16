@@ -69,6 +69,7 @@ public class Gdb {
 
     private boolean anyview_main = false;
 
+
     public Gdb(String id) {
         this.ID = id;
     }
@@ -596,7 +597,7 @@ public class Gdb {
         }
 
         //av_free
-        if (function.equals("av_free") && fileName.equals("Tools.cpp")) {
+        if (function.equals("av_free") && fileName.equals("Tools.cpp")&&!bts.get(1).contains("Stds.cpp")) {
             writer.write("p ptr\n");
             writer.flush();
             String freedAddr = gdbReader.read(data);
@@ -950,8 +951,8 @@ public class Gdb {
 
             //这一部分和可视化相关
             analLocal.setFreedAddresses(freedAddresses);
-            System.out.println("freed addr");
-            System.out.println(freedAddresses);
+            //System.out.println("freed addr");
+            //System.out.println(freedAddresses);
 
             //解析局部遍历
             analLocal.getLocal(visualData);

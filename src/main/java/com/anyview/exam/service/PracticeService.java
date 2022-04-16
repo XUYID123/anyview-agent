@@ -1,5 +1,6 @@
 package com.anyview.exam.service;
 
+import com.anyview.dto.ExamCorrectExcelDataDto;
 import com.anyview.dto.PracticeScoreDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Practice;
@@ -120,4 +121,11 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * @return 是否成功
      */
     boolean autoEvaluatePractice(Long practiceId);
+
+    /**
+     * 整理需要导出表格的数据
+     * @param practiceCorrectExcelDataDtoList 可获取的信息
+     * @return 整理后的数据
+     */
+    List<Map<String, Object>> solveExcelData(List<ExamCorrectExcelDataDto> practiceCorrectExcelDataDtoList);
 }

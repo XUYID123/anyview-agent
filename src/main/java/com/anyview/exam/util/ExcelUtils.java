@@ -7,23 +7,19 @@ import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
 import cn.afterturn.easypoi.excel.export.ExcelExportService;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.ExamCorrectDto;
+import com.anyview.dto.PracticeCorrectDto;
 import com.anyview.dto.WorktableQuestion;
-import com.anyview.entity.ExamPlan;
 import com.anyview.exam.config.ExcelTitleStyleConfig;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.Resource;
+import org.springframework.util.StringUtils;
 
-import javax.servlet.http.HttpServletResponse;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @Author CZM
@@ -31,14 +27,18 @@ import java.util.List;
  */
 public class ExcelUtils {
 
-    /**
-     * 标志前缀，用于excel导出时数据绑定
-     */
+    /** 标志前缀，用于excel导出时数据绑定 **/
     private final static String QUESTION_PRE = "question_";
+
+    /** 导出的excel类型-practice **/
+    private final static Integer TYPE_PRACTICE = 1;
+
+    /** 导出的excel类型-examPlan **/
+    private final static Integer TYPE_EXAM_PLAN = 0;
     /**
      * 时间格式
      */
-    private final static ThreadLocal<SimpleDateFormat> simpleDateFormat = ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
+    private final static ThreadLocal<SimpleDateFormat> SIMPLE_DATE_FORMAT = ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
 
     /**
      * 用于格式化小数，保留两位小数
@@ -69,12 +69,77 @@ public class ExcelUtils {
         return excelExportEntity;
     }
 
+    public static Map<String, Object> transformToExcelMap(Map<String, Object> params, Integer flag){
+        if (TYPE_EXAM_PLAN.equals(flag)){
+            return transformToExamPlanExcelMap(params);
+        } else if (TYPE_PRACTICE.equals(flag)){
+            return transformToPracticeExcelMap(params);
+        }
+        return new HashMap<>(0);
+    }
+
+    /**
+     * 用于生成练习批改的excel文件
+     * @param params 必要参数
+     */
+    public static Map<String, Object> transformToPracticeExcelMap(Map<String, Object> params){
+        List<ExcelExportEntity> colList = new ArrayList<>();
+        colList.add(new ExcelExportEntity("班级", "className", 22));
+        colList.add(new ExcelExportEntity("学号", "studentNo", 14));
+        colList.add(new ExcelExportEntity("姓名", "studentName", 18));
+
+        Map<Long, String> practiceName = (Map<Long, String>) params.get("practiceName");
+        Set<Long> keySet = practiceName.keySet();
+        for (Long pId : keySet) {
+            ExcelExportEntity entity = new ExcelExportEntity(
+                    practiceName.get(pId),
+                    QUESTION_PRE + pId);
+            entity.setWidth(18);
+            entity.setNeedMerge(true);
+            colList.add(entity);
+        }
+
+        List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
+        Map<Long, PracticeCorrectDto> studentData = (Map<Long, PracticeCorrectDto>) params.get("studentData");
+        Set<Long> studentKeySet = studentData.keySet();
+        List<Long> sIds = studentKeySet.stream().sorted((o1, o2) -> (int) (o1 - o2)).collect(Collectors.toList());
+        for (Long sId : sIds) {
+            PracticeCorrectDto pcd = studentData.get(sId);
+            Map<String, Object> valMap = new HashMap<>(5);
+            List<String> sb = new ArrayList<>(pcd.getClassName());
+            String s = StringUtils.replace(sb.toString(), "[", "");
+            s = StringUtils.replace(s, "]", "");
+            valMap.put("className", s);
+            valMap.put("studentNo", pcd.getStudentNo());
+            valMap.put("studentName", pcd.getStudentName());
+            Map<Long, Integer> score = pcd.getScore();
+            for (Long ks : keySet) {
+                if (score.get(ks) == null) {
+                    valMap.put(QUESTION_PRE + ks, "未参加");
+                } else {
+                    valMap.put(QUESTION_PRE + ks, score.get(ks));
+                }
+            }
+            list.add(valMap);
+        }
+        // 工作表名
+        String sheetName = params.get("className").toString();
+        ExportParams exportParams = new ExportParams(null, sheetName, ExcelType.XSSF);
+        exportParams.setStyle(ExcelTitleStyleConfig.class);
+        exportParams.setTitleHeight((short) 15);
+        Map<String, Object> res = new HashMap<>(4);
+        res.put(NormalExcelConstants.CLASS, ExcelExportEntity.class);
+        res.put(NormalExcelConstants.DATA_LIST, list);
+        res.put(NormalExcelConstants.PARAMS, exportParams);
+        res.put(NormalExcelConstants.MAP_LIST, colList);
+        return res;
+    }
+
     /**
      * 用于生成测验批改的excel文件
-     *
-     * @param params
+     * @param params 必要参数
      */
-    public static Map<String, Object> transformToExcelMap(Map<String, Object> params) {
+    public static Map<String, Object> transformToExamPlanExcelMap(Map<String, Object> params) {
         List<ExcelExportEntity> colList = new ArrayList<>();
         colList.add(new ExcelExportEntity("班级", "className", 22));
         colList.add(new ExcelExportEntity("学号", "username", 14));
@@ -120,7 +185,7 @@ public class ExcelUtils {
 
         String title = "测验名：" + params.get("examName") +
                 ";      课程：" + params.get("courseName") +
-                ";      日期：" + simpleDateFormat.get().format(params.get("startTime")) +
+                ";      日期：" + SIMPLE_DATE_FORMAT.get().format(params.get("startTime")) +
                 ";      时长：" + params.get("durationTime") +
                 ";      总题数：" + params.get("questionNum") +
                 ";      总分：" + params.get("totalScore");
@@ -161,12 +226,12 @@ public class ExcelUtils {
     /**
      * @param paramList 测验信息
      */
-    public static Workbook exportToExcel(List<Map<String, Object>> paramList) {
+    public static Workbook exportToExcel(List<Map<String, Object>> paramList, Integer flag) {
         Workbook workbook = new XSSFWorkbook();
         ExcelExportService server = new ExcelExportService();
         List<Map<String, Object>> sheetList = new ArrayList<>(paramList.size());
         //将测验信息组装成相应信息，一个map就是一个sheet
-        paramList.forEach(param -> sheetList.add(transformToExcelMap(param)));
+        paramList.forEach(param -> sheetList.add(transformToExcelMap(param, flag)));
         for (Map<String, Object> sheet : sheetList) {
             server.createSheetForMap(
                     workbook,

@@ -7,11 +7,13 @@ import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.RedisUtil;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.AnyviewSystemUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
@@ -105,26 +107,24 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         if (checkNameIsSimilar(practice, 0)) {
             return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
         }
+        if(practice.getPracticeContents() == null || practice.getPracticeContents().size() == 0) {
+            return ResultDto.buildSimpleErrorMessage("请至少添加一道题目！");
+        }
         // 防止恶意数据
         practice.setStatus(PracticeEnum.PracticeStatusEnum.notStarted.getValue());
         practice.setBeginTime(null);
         practice.setFinishTime(null);
         practice.setDuration(null);
         practice.setSubmitNumber(0);
-        if(practice.getPracticeContents() == null){
-            practice.setQuestionNumber(0);
-        } else {
-            practice.setQuestionNumber(practice.getPracticeContents().size());
-        }
+        practice.setQuestionNumber(practice.getPracticeContents().size());
+
         Long insert = practiceDao.insert(practice);
         if(insert > 0){
             // 插入班级联系
             practiceDao.insertPracticeClass(practice.getId(), practice.getClassIds());
-            if (practice.getPracticeContents() != null){
-                practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
-                // 插入题目联系
-                practiceContentDao.insert(practice.getPracticeContents());
-            }
+            practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
+            // 插入题目联系
+            practiceContentDao.insert(practice.getPracticeContents());
             return ResultDto.buildSuccessMessage("添加练习:'" + practice.getName() + "'成功！");
         }
         return ResultDto.buildSimpleErrorMessage("添加练习:'" + practice.getName() + "'失败！");
@@ -156,6 +156,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         }
         if(oldPractice.getCanModify() == 0){
             return ResultDto.buildSimpleErrorMessage("已结束过的练习无法被更改！");
+        }
+        if(practice.getPracticeContents() == null || practice.getPracticeContents().size() == 0) {
+            return ResultDto.buildSimpleErrorMessage("请至少添加一道题目！");
         }
 
         if(PracticeEnum.PracticeStatusEnum.starting.getValue().equals(oldPractice.getStatus())){
@@ -216,7 +219,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             if (isSuccess) {
                 log.info("===补充初始化班级:'{}'学生练习'{}'分数表完成！===", newClassIds, practice.getId());
             } else {
-                log.warn("===补充初始化班级:'{}'学生练习'{}'分数表完成！===", newClassIds, practice.getId());
+                log.error("===补充初始化班级:'{}'学生练习'{}'分数表失败！===", newClassIds, practice.getId());
             }
         }
 
@@ -241,10 +244,11 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 // 获取旧的, 重新查库
                 PracticeContent practiceContent = maybeNeedModifyMap.get(e.getPracticeQuestionId());
                 // 如果不同则修改
-                if(!practiceContent.getPoint().equals(e.getPoint())){
+                if(!practiceContent.getPoint().equals(e.getPoint()) || practiceContent.getOrder() == null || !practiceContent.getOrder().equals(e.getOrder())){
                     PracticeContent needModify = new PracticeContent();
                     needModify.setId(practiceContent.getId());
                     needModify.setPoint(e.getPoint());
+                    needModify.setOrder(e.getOrder());
                     practiceContentDao.update(needModify);
                     log.info("修改练习:'{}'修改题目:'{}'", practice.getId(), e.getPracticeQuestionId());
                 }
@@ -335,14 +339,21 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return practiceDao.selectQuestionNumber(practiceId);
     }
 
+    /**
+     * 当前学期，单个教师对于同一个班级的练习名不可重复
+     * @param practice 练习实体
+     * @param num      存在数量
+     * @return if not exist return true else return false
+     */
     @Override
     public boolean checkNameIsSimilar(Practice practice, Integer num) {
         Map<String, Object> param = new HashMap<>(3);
         param.put("name", practice.getName());
         param.put("createPersonId", practice.getIdOfCreatedBy());
         param.put("createPersonRoleId", practice.getRoleIdOfCreatedBy());
-
-        List<Practice> byParams = practiceDao.findByParams(param);
+        // 添加练习只能是为当前学期课程编排添加
+        param.put("term", AnyviewSystemUtil.getThisTerm());
+        List<Practice> byParams = practiceDao.findByCheckNameSimilar(param);
         // 添加练习的练习名查重不允许有相同名的练习存在
         if(num == 0){
             return byParams.size() > num;
@@ -400,7 +411,10 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         if(!PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(oldPractice.getStatus())){
             return ResultDto.buildSimpleErrorMessage("已进行的练习无法再次发布!");
         }
-
+        oldPractice.setPracticeContents(practiceContentDao.selectByPracticeId(oldPractice.getId()));
+        if(oldPractice.getPracticeContents() == null || oldPractice.getPracticeContents().size() == 0) {
+            return ResultDto.buildSimpleErrorMessage("请至少添加一道题目！");
+        }
         Date currentTime = new Date();
         if(practice.getFinishTime().before(currentTime)){
             return ResultDto.buildSimpleErrorMessage("练习截止时间不得晚于当前时间!");
@@ -583,7 +597,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     /**
      * practice || class
-     * -> student
+     * || studentData
      * -> score || exercise
      * @param practiceId        练习id
      * @param sortPropertyName  排序字段
@@ -599,10 +613,10 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             return ResultDto.buildSimpleErrorMessage("找不到该练习!");
         }
         practice.setCourseName(courseDao.find(practice.getCourseId()).getName());
+        // 学生的做题数据
         List<PracticeStudentCorrect> studentDataList = new ArrayList<>();
         // practice data (contains class data)
         for (ClassSelectDto aClass : practice.getClassEntities()) {
-            // class data (contain student data)
             List<Student> students = studentDao.findByClassId(aClass.getClassId());
             students.forEach(e -> {
                 // student data (contain score and exercise)
@@ -611,9 +625,23 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                     practiceExerciseScore = new PracticeExerciseScore();
                 }
                 List<PracticeQuestionExercise> practiceQuestionExercises = getPracticeQuestionExerciseList(practice.getId(), e.getId());
+                int completeNum = 0;
+                for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
+                    if (pqe != null && pqe.getExerciseContent() != null){
+                        if (!PracticeConstants.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent()) && !PracticeConstants.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
+                            completeNum++;
+                        }
+                    }
+                }
+                practiceQuestionExercises.sort((o1, o2) -> {
+                    if (o1.getPracticeContent().getOrder() != null && o2.getPracticeContent() != null){
+                        return o1.getPracticeContent().getOrder() - o2.getPracticeContent().getOrder();
+                    }
+                    return 0;
+                });
                 // 封装成要展示的table
                 PracticeStudentCorrect practiceStudentCorrect = new PracticeStudentCorrect(e.getId(), aClass.getClassId(), aClass.getClassName(), e.getUsername(), e.getName(),
-                        e.getSex(), practiceExerciseScore, practiceQuestionExercises);
+                        e.getSex(), practiceExerciseScore, completeNum, practiceQuestionExercises);
 
                 if (!studentDataList.contains(practiceStudentCorrect)){
                     studentDataList.add(practiceStudentCorrect);
@@ -623,6 +651,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         List<PracticeQuestionListDto> practiceQuestionList = practiceQuestionService.getById(practiceId, false).getPracticeQuestionList();
         // add solution
         for (PracticeQuestionListDto practiceQuestionListDto : practiceQuestionList) {
+            practiceQuestionListDto.setType(practiceQuestionListDto.getPracticeQuestion().getType());
             practiceQuestionService.addSolution(practiceQuestionListDto, practiceQuestionListDto.getPracticeQuestion().getId());
         }
         result.put("questionList", practiceQuestionList);
@@ -669,14 +698,13 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                                 @Override
                                 public int compare(PracticeStudentCorrect o1, PracticeStudentCorrect o2) {
                                     if (flag){
-                                        return o1.getPracticeQuestionExercises().size() - o2.getPracticeQuestionExercises().size();
+                                        return o1.getCompleteNum() - o2.getCompleteNum();
                                     }
-                                    return o2.getPracticeQuestionExercises().size() - o1.getPracticeQuestionExercises().size();
+                                    return o2.getCompleteNum() - o1.getCompleteNum();
                                 }
                             })
                             .collect(Collectors.toList()));
                     break;
-
                 }
                 // 根据总分排序
                 case "score":{
@@ -716,9 +744,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                             @Override
                             public int compare(PracticeStudentCorrect o1, PracticeStudentCorrect o2) {
                                 // 需要注意有一些是没有Exercises的
-                                if (o1.getPracticeQuestionExercises() == null || o1.getPracticeQuestionExercises().size() == 0 || o1.getPracticeQuestionExercises().size() <= finalQuestionIndex){
+                                if (o1.getPracticeQuestionExercises() == null || o1.getPracticeQuestionExercises().size() == 0 || o1.getPracticeQuestionExercises().size() <= finalQuestionIndex || o1.getPracticeQuestionExercises().get(finalQuestionIndex).getExerciseContent() == null){
                                     return flag ? -1 : 1;
-                                } else if (o2.getPracticeQuestionExercises() == null || o2.getPracticeQuestionExercises().size() == 0|| o2.getPracticeQuestionExercises().size() <= finalQuestionIndex){
+                                } else if (o2.getPracticeQuestionExercises() == null || o2.getPracticeQuestionExercises().size() == 0|| o2.getPracticeQuestionExercises().size() <= finalQuestionIndex || o2.getPracticeQuestionExercises().get(finalQuestionIndex).getExerciseContent() == null){
                                     return flag ? 1 : -1;
                                 }
                                 if (flag){
@@ -897,8 +925,10 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                             String exerciseContent = exercise.getExerciseContent();
                             List<Boolean> studentSolutions = null;
                             try {
-                                // 将json string转为object
-                                studentSolutions = objectMapper.readValue(exerciseContent, List.class);
+                                if (exerciseContent != null && !"".equals(exerciseContent)){
+                                    // 将json string转为object
+                                    studentSolutions = objectMapper.readValue(exerciseContent, List.class);
+                                }
                             } catch (JsonProcessingException ex) {
                                 log.warn(">> json格式转换obj失败！ > exerciseId:{} > optionSolutionJson:{}"
                                         , exercise.getId()
@@ -911,6 +941,10 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                                         break;
                                     }
                                 }
+                            }
+                            // 已批改的重新批改
+                            if(PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(exercise.getIsCorrect())){
+                                exerciseScore.setScore(exerciseScore.getScore() - exercise.getScore());
                             }
                             // 全对给满分, 少选漏选错选通通0分
                             if(i == solutions.size()){
@@ -930,5 +964,89 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             });
         }
         return true;
+    }
+
+    /**
+     * 整理需要导出的数据
+     * @param practiceCorrectExcelDataDtoList 可获取的信息
+     * @return 返回整理好的数据
+     */
+    @Override
+    public List<Map<String, Object>> solveExcelData(List<ExamCorrectExcelDataDto> practiceCorrectExcelDataDtoList) {
+        // 先根据班级id获取学生数据，再结合学生数据和练习id去获取分数表，封装即可
+        // 班级名、学号、学生姓名、各个练习名、各学生的练习分数
+        // 每个班级分一个sheet
+        List<Map<String, Object>> res = Collections.synchronizedList(new ArrayList<>(2));
+
+        List<Long> classIds = new ArrayList<>();
+        // 获取班级
+        for (ExamCorrectExcelDataDto dataDto : practiceCorrectExcelDataDtoList) {
+            dataDto.getClassIds().forEach(e -> {
+                if (!classIds.contains(e)) {
+                    classIds.add(e);
+                }
+            });
+        }
+        // 按班级来分装数据
+        for (Long e : classIds) {
+            Map<String, Object> trueRes = new HashMap<>(1);
+            Map<Long, String> practiceName = new HashMap<>(2);
+            Map<Long, PracticeCorrectDto> studentData = new HashMap<>(50);
+            ClassEntity classEntity = classService.find(e);
+            List<Student> students = studentDao.findByClassId(e);
+            students.forEach(s -> {
+                if (!studentData.containsKey(s.getId())){
+                    List<String> className = new ArrayList<>();
+                    className.add(classEntity.getName());
+                    // 初始化info
+                    PracticeCorrectDto pcd = new PracticeCorrectDto();
+                    pcd.setStudentNo(s.getUsername());
+                    pcd.setStudentName(s.getName());
+                    pcd.setClassName(className);
+                    pcd.setScore(new HashMap<>(1));
+                    studentData.put(s.getId(), pcd);
+                } else {
+                    // 有的话要检查一下是否有班级名没加到里面
+                    PracticeCorrectDto pcd = studentData.get(s.getId());
+                    if (!pcd.getClassName().contains(classEntity.getName())){
+                        pcd.getClassName().add(classEntity.getName());
+                    }
+                    studentData.put(s.getId(), pcd);
+                }
+                // 封装分数
+                for (ExamCorrectExcelDataDto dataDto : practiceCorrectExcelDataDtoList) {
+                    if (!dataDto.getClassIds().contains(e)){
+                        continue;
+                    }
+                    Long epId = dataDto.getEpId();
+                    // 结合学生数据和练习id去获取分数表
+                    PracticeExerciseScore pes = practiceExerciseScoreDao.findByPracticeIdAndStudentId(epId, s.getId());
+                    PracticeCorrectDto pcd = studentData.get(s.getId());
+                    Map<Long, Integer> score = pcd.getScore();
+                    if (!score.containsKey(epId)) {
+                        // 还有什么情况是缺失分数表或是分数的？
+                        if (pes == null || pes.getScore() == null){
+                            score.put(epId, 0);
+                        } else {
+                            score.put(epId, pes.getScore());
+                        }
+                    }
+                    studentData.put(s.getId(), pcd);
+                }
+            });
+            // 封装练习名
+            for (ExamCorrectExcelDataDto dataDto : practiceCorrectExcelDataDtoList) {
+                if (!dataDto.getClassIds().contains(e)) {
+                    continue;
+                }
+                Long epId = dataDto.getEpId();
+                practiceName.put(epId, getPracticeWithoutCheck(epId).getName());
+            }
+            trueRes.put("practiceName", practiceName);
+            trueRes.put("studentData", studentData);
+            trueRes.put("className", classEntity.getName());
+            res.add(trueRes);
+        }
+        return res;
     }
 }

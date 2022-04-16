@@ -187,4 +187,22 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      * @param exercise updated exercise
      */
     void updateExerciseTime(Exercise exercise);
+
+
+    /**
+     * 获取对应题目的exercise的eid以及firstPastCode
+     * @param pid
+     * @return
+     */
+    List<Exercise> getAllByPid( @Param("pid") Integer pid);
+
+
+
+    /**
+     * 获取exercise的所有pid
+     * @return
+     */
+    List<Integer>getAllPid();
+
+
 }

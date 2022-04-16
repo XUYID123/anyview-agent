@@ -102,7 +102,7 @@
             <when test="sortPropertyName=='name' ">p.name</when>
             <when test="sortPropertyName=='createdDate' ">p.CreateTime</when>
             <when test="sortPropertyName=='updatedDate' ">p.UpdateTime</when>
-            <otherwise>p.UpdateTime</otherwise>
+            <otherwise>p.name</otherwise>
         </choose>
     </sql>
 

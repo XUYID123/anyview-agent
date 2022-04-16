@@ -210,6 +210,31 @@
         </if>
     </select>
 
+    <select id="findByCheckNameSimilar" resultMap="practiceMap">
+        SELECT
+        <include refid="basic_column"/>
+        FROM `practice` p
+        LEFT JOIN `anyview_system`.course_arrange ca
+        ON ca.`CourseID` = p.`course_id`
+        LEFT JOIN `anyview_system`.practice_classtable pc
+        ON p.`id` = pc.`practice_id`
+        WHERE p.`Enabled` = 1
+        AND pc.`class_id` = ca.`CID`
+        AND ca.`Term` = #{term}
+        <if test="name != null and name != ''">
+            AND p.`name` = #{name}
+        </if>
+        <if test="createPersonRoleId != null">
+            AND p.`CreatePersonRoleId` = #{createPersonRoleId}
+        </if>
+        <if test="createPersonId != null">
+            AND p.`CreatePersonId` = #{createPersonId}
+        </if>
+        <if test="courseId != null">
+            AND p.`course_id` = #{courseId}
+        </if>
+    </select>
+
     <select id="findByPage" resultMap="practiceMap">
         SELECT <include refid="basic_column"/>
                 , cot.`courseName` AS CourseName

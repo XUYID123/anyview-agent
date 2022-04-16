@@ -1,13 +1,32 @@
 spring:
   datasource:
-    url: jdbc:mysql://10.21.49.171:10011/anyview_system?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://61.174.243.25:10011/anyview_system?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     password: mp123456*.*
   redis:
-    host: 10.21.49.171
-    port: 9008
+    host: 61.174.243.25
     password: ANYview123456.*.
+    port: 6380
 
   cloud:
     nacos:
       discovery:
-        server-addr: 10.21.49.171:8848
+        server-addr: 61.174.243.25:8848
+        password: np123456*.*
+
+
+Ddruid:
+  mysql:
+    usePingMethod=false
+
+
+logging:
+  file:
+    max-history: 15
+    name: scheme.log
+    max-size: 20MB
+
+schemeFile:
+  #保存路径为用户路径下的practiceFile路径下
+  savePath: /practiceFile
+  #访问路劲
+  urlPath: http://61.174.243.25:9000/scheme-service/

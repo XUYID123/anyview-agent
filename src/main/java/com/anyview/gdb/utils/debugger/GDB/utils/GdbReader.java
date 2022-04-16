@@ -19,6 +19,8 @@ public class GdbReader {
     private BufferedWriter writer;
 
 
+
+
     public GdbReader(BufferedReader reader, BufferedWriter writer) {
         this.reader = reader;
         this.writer = writer;
@@ -51,7 +53,6 @@ public class GdbReader {
                 String temp = new String(charBuffer.array());
                 temp = temp.replaceAll("[\u0000]", "");
 //                System.out.print(temp);
-
                 s.append(temp);
                 //如果一次性读取4M都没读取万输出的话，则程序似乎存在死循环，打印字符数量溢满
                 if (!charBuffer.hasRemaining()) {

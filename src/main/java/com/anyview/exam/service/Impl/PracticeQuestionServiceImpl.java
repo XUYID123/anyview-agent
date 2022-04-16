@@ -119,8 +119,12 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
         List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
         if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
             PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
-            practiceQuestionListDto.setSolutionContent(practiceQuestionSolution.getSolutionContent());
-            List<Boolean> studentSolutions = null;
+            practiceQuestionListDto.setSolutionContent("");
+            String solutionContent = practiceQuestionSolution.getSolutionContent();
+            if (solutionContent != null && !"null".equals(solutionContent) && !"[]".equals(solutionContent)){
+                practiceQuestionListDto.setSolutionContent(solutionContent);
+            }
+            List<Boolean> studentSolutions = new ArrayList<>();
             try {
                 // 将json string转为object
                 // 选择题才转
@@ -133,6 +137,9 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
                         , practiceQuestionListDto.getPracticeQuestion().getId()
                         , practiceQuestionSolution.getOptionSolutionJson());
             }
+        } else {
+            practiceQuestionListDto.setSolutionContent("");
+            practiceQuestionListDto.setOptionSolution(new ArrayList<>());
         }
     }
 

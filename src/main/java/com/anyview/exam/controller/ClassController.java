@@ -4,6 +4,7 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.ClassEntity;
+import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.ClassService;
 import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,11 +24,8 @@ public class ClassController {
     @Autowired
     private ClassService classService;
 
-    /**
-     * 获取可选班级列表
-     * @return
-     */
     @GetMapping("/list")
+    @ExamControllerLog(description = "获取可选班级列表")
     public ResultDto<List<ClassEntity>> getClassEntity(@RequestHeader("token") String token) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         List<ClassEntity> classEntityList = null;
@@ -44,6 +42,7 @@ public class ClassController {
     }
 
     @GetMapping("/get/select")
+    @ExamControllerLog(description = "根据课程id获取可选班级列表")
     public ResultDto<?> getClassSelectByCourseIdAndTerm(@RequestParam(value = "courseId") Long courseId,
                                                         @RequestParam(value = "term", required = false) String term){
         return ResultDto.buildSuccessData(classService.getSelect(courseId, term));

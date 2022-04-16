@@ -3,6 +3,7 @@ package com.anyview.exam.controller;
 import com.anyview.constants.OperateMessage;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.ScoreTable;
+import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.ScoreTableService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -24,13 +25,13 @@ public class ScoreController {
     ScoreTableService scoreTableService;
 
     /**
-     * 更新学生成绩
      * @param studentId 学生id
      * @param vId 作业表id
      * @param classId 班级id
      * @param score 综合分
      */
     @PutMapping("/operate")
+    @ExamControllerLog(description = "更新学生成绩")
     public ResultDto<?> updateScore(@RequestParam(value = "studentId") Long studentId, @RequestParam(value = "vId") Long vId, @RequestParam(value = "classId") Long classId, @RequestParam(value = "score") Float score) {
         ScoreTable scoreTable = new ScoreTable();
         scoreTable.setSid(studentId);

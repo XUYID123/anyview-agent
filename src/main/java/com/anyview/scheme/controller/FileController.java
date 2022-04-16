@@ -30,7 +30,7 @@ public class FileController {
 
 
     @PutMapping(CommonOperation.OPERATE)
-    public JSONObject saveFile(MultipartFile file)  {
+    public JSONObject saveFile(@RequestParam("file") MultipartFile file)  {
         return fileService.saveFile(file);
     }
 

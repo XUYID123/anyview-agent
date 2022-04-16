@@ -34,10 +34,11 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public JSONObject saveFile(MultipartFile multipartFile) {
-        String  filename = multipartFile.getOriginalFilename();
-        if (filename != null && filename.length() > 200 ){
-            filename = filename.substring(filename.length()-200);
-        }
+
+        //检测文件
+        checkFile(multipartFile);
+        //获取文件名称
+        String filename = getName(multipartFile);
         //获取文件后缀名
         String extension = FilenameUtils.getExtension(filename);
         String realityName = SchemeFileUtil.getFileName("." + extension);
@@ -89,7 +90,42 @@ public class FileServiceImpl implements FileService {
         }
     }
 
+    /**
+     *  获取文件名称，过长名称截取后200个字符
+     */
+    private String getName(MultipartFile multipartFile) {
+        String  filename = multipartFile.getOriginalFilename();
+        if (filename != null && filename.length() > 200 ){
+            filename = filename.substring(filename.length()-200);
+        }
+        return filename;
+    }
 
+    /**
+     *   文件名称是否为空，检测文件大小
+     */
+    private void checkFile(MultipartFile multipartFile) {
+        String  filename = multipartFile.getOriginalFilename();
+        System.out.println(multipartFile.getSize());
+        if (filename == null){
+            throw new RuntimeException("上传失败");
+        }
+        if (isPicture(filename)) {
+            if (!SchemeFileUtil.checkFileSize(multipartFile.getSize(),1.5, SchemeFileUtil.SIZE_M)) {
+                throw new RuntimeException("图片大小不要超过1.5M");
+            }
+        }
+        if (isVoice(filename)) {
+            if (!SchemeFileUtil.checkFileSize(multipartFile.getSize(),3.0, SchemeFileUtil.SIZE_M)) {
+                throw new RuntimeException("音频不要超过3M");
+            }
+        }
+        if (isVideo(filename)) {
+            if (!SchemeFileUtil.checkFileSize(multipartFile.getSize(), 30.0, SchemeFileUtil.SIZE_M)) {
+                throw new RuntimeException("视频不要超过30M");
+            }
+        }
+    }
     /** 存储文件信息到数据库*/
     private void insertFileInformation(String realityName, String filename) {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();

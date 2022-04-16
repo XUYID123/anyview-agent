@@ -13,6 +13,7 @@ import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.RedisUtil;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.AnyviewSystemUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
@@ -338,14 +339,21 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return practiceDao.selectQuestionNumber(practiceId);
     }
 
+    /**
+     * 当前学期，单个教师对于同一个班级的练习名不可重复
+     * @param practice 练习实体
+     * @param num      存在数量
+     * @return if not exist return true else return false
+     */
     @Override
     public boolean checkNameIsSimilar(Practice practice, Integer num) {
         Map<String, Object> param = new HashMap<>(3);
         param.put("name", practice.getName());
         param.put("createPersonId", practice.getIdOfCreatedBy());
         param.put("createPersonRoleId", practice.getRoleIdOfCreatedBy());
-
-        List<Practice> byParams = practiceDao.findByParams(param);
+        // 添加练习只能是为当前学期课程编排添加
+        param.put("term", AnyviewSystemUtil.getThisTerm());
+        List<Practice> byParams = practiceDao.findByCheckNameSimilar(param);
         // 添加练习的练习名查重不允许有相同名的练习存在
         if(num == 0){
             return byParams.size() > num;

@@ -121,6 +121,7 @@ public class CodeServiceImpl implements CodeService {
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
             //把当前题目的随机值种子和随机值给到codeHandler
             codeHandler.setRandom(exercise.getRandom(),JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
+            codeHandler.setRandomSeedAndErrorOrder(exercise.getRandom(),JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
         }
         runFormat.setContent(question.getContent());
         Data data = codeHandler.runGroup(runFormat);

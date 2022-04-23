@@ -483,12 +483,21 @@ public class AnalLocal {
             // 如rcd->size，在获取size后对动态数组rcd进行二次解析，实现动态数组的解析
             if (nameMap.containsKey(memberName.replaceAll( "\\d+" , "" ))) {
                 String sizeName = nameMap.get(memberName.replaceAll( "\\d+" , "" ));
+                // 用于处理数据域长度变量名中存在类似 elem:lastIndex#+1 的情况
+                // 上述情况下，bias 即为 +1，添加到下面的size中
+                int bias = 0;
+                index = sizeName.indexOf("#");
+                if(index != -1) {
+                    bias = evalBias(sizeName.substring(index + 1));
+                    sizeName = sizeName.substring(0, index);
+                }
                 //把G.vexs换成G.n 这样就可以打印出这个G有多少个顶点，然后遍历查询
                 writer.write("p " + pointer.getName().replace(memberName, sizeName) + "\n");
                 writer.flush();
                 String value = gdbReader.read(data);
                 if(value.indexOf("=") != -1) {
                     int size = Integer.parseInt(value.substring(value.indexOf("=") + 2).trim());
+                    size = size + bias;
                     // 添加限制，防止size因为未初始化而产生的随机数导致gdb卡在下面的for循环中
                     if (size < sizeLowerLimit || size > sizeUpperLimit) {
                         size = 0;
@@ -888,6 +897,33 @@ public class AnalLocal {
             log.warn("exeInput Exception: {}", errors);
         }
         return cloneObj;
+    }
+
+    /**
+     * 用于计算处理数据域长度变量名中的#号后的表达式为数字形式
+     * @param str 数据域长度变量名中的#号后的表达式
+     * @return 表达式的数字形式
+     */
+    private Integer evalBias(String str) {
+        if(str.length() < 1) {
+            return 0;
+        }
+        String strNum;
+        try {
+            if(str.contains("+")) {
+                strNum = str.substring(1);
+                return Integer.parseInt(strNum);
+            } else if(str.contains("-")) {
+                strNum = str.substring(1);
+                return -Integer.parseInt(strNum);
+            }
+        } catch(NumberFormatException e) {
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.warn("evalBias Exception: {}", errors);
+        }
+
+        return 0;
     }
 
 }

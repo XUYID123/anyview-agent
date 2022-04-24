@@ -1,8 +1,9 @@
 package com.anyview.gdb.utils.debugger.core.utils;
 
 import lombok.extern.slf4j.Slf4j;
-
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Variate;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.Map;
 
 /**
@@ -11,24 +12,32 @@ import java.util.Map;
  * @Description 用于替代AnalLocal中的idList变量的类
  *              原本idList中存在保存的key不干净的问题，导致同样的地址因为key的不同而被保存
  *              示例：idList同时保存: (HLink) 0x616fd0 和 0x616fd0
- * @param <V> 键值对当中“值”的类型，键默认为字符串
  */
+
+class PointerSets {
+    Variate variate;
+    LinkedList<String> ptrNameList;
+}
+
 @Slf4j
-public class AddressMap<V>{
-    private Map<String, V> addressMap;
+public class AddressMap<Variate>{
+    private Map<String, PointerSets> addressMap;
 
     public AddressMap() {
         addressMap = new HashMap<>();
     }
 
-    public V get(String key) {
-        return addressMap.get(getCleanAddress(key));
+
+
+    public Variate get(String key) {
+        return addressMap.get(getCleanAddress(key)).variate;
     }
 
-    public void put(String key, V value) {
+    public void put(String key, com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Variate value) {
         key = getCleanAddress(key);
         //代表null的0x0地址原则上不应保存其信息
         if(!"0x0".equals(key)) {
+            String ptrName = cutVariateName(value.getName());
             addressMap.put(key, value);
         }
     }
@@ -52,11 +61,41 @@ public class AddressMap<V>{
         addressMap.clear();
     }
 
-    public boolean replace(String key, V oldValue, V newValue) {
+    public boolean replace(String key, Variate oldValue, Variate newValue) {
         return addressMap.replace(getCleanAddress(key), oldValue, newValue);
     }
 
     public boolean isEmpty() {
         return addressMap.isEmpty();
+    }
+
+    /**
+     *
+     * @param name
+     * @return
+     */
+    String cutVariateName(String name) {
+        String baseName = "";
+        String ptrName = "";
+        name = name.replace("(", "");
+        name = name.replace(")", "");
+
+        int index = name.indexOf("->");
+        if(index != -1) {
+            baseName = name.substring(0, index);
+        } else {
+            baseName = name;
+        }
+
+        index = name.lastIndexOf("->");
+        if(index != -1) {
+            ptrName = name.substring(index + 2);
+        }
+        if("".equals(baseName)) {
+            return null;
+        } else if("".equals(ptrName)) {
+            return baseName;
+        }
+        return baseName + ":" + ptrName;
     }
 }

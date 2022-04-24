@@ -4,6 +4,7 @@ import com.anyview.dao.CourseDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.user.global.exception.ServiceException;
 import com.anyview.user.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -66,29 +67,44 @@ public class CourseServiceImpl extends BaseServiceImpl<Long, Course> implements 
 	@Override
 	public ResultDto<?> update(
 			Course course,
-			Long systemCourseId
+			Long[] systemCourseIds
 	) {
-		CourseAndSystemCourse courseAndSystemCourse = new CourseAndSystemCourse();
-		courseAndSystemCourse.setCid(course.getId());
-		courseAndSystemCourse.setScid(systemCourseId);
-		// 注意, 这里的 save 使用的是 insert ignore into
-		courseAndSystemCourseService.update(courseAndSystemCourse);
+		if (systemCourseIds != null && systemCourseIds.length > 0) {
+			// 删除cid = courseId AND scid NOT IN scids(也就是删除掉用户取消了的知识点集合)
+			courseAndSystemCourseService.deleteNotInScIds(course.getId(), systemCourseIds);
+
+			for (Long scid : systemCourseIds) {
+				CourseAndSystemCourse courseAndSystemCourse = new CourseAndSystemCourse();
+				courseAndSystemCourse.setCid(course.getId());
+				courseAndSystemCourse.setScid(scid);
+				// 注意, 这里的 save 使用的是 insert ignore into
+				courseAndSystemCourseService.insert(courseAndSystemCourse);
+			}
+		}
+
 		return update(course) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
 	}
 
 	@Override
 	public ResultDto<?> insert(
 			Course course,
-			Long systemCourseId
+			Long[] systemCourseIds
 	) {
-		if(insert(course) <= 0){
-			return ResultDto.buildSimpleErrorMessage("添加失败");
+		if (insert(course) <= 0) {
+			throw new ServiceException("添加课程失败, 该课程已存在");
 		}
-		CourseAndSystemCourse courseAndSystemCourse = new CourseAndSystemCourse();
-		courseAndSystemCourse.setCid(course.getId());
-		courseAndSystemCourse.setScid(systemCourseId);
-		// 注意, 这里的 save 使用的是 insert ignore into
-		return courseAndSystemCourseService.insert(courseAndSystemCourse) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSimpleErrorMessage("添加失败");
+		if (systemCourseIds != null && systemCourseIds.length > 0) {
+			CourseAndSystemCourse courseAndSystemCourse = new CourseAndSystemCourse();
+			courseAndSystemCourse.setCid(course.getId());
+			for (Long systemCourseId : systemCourseIds) {
+				courseAndSystemCourse.setScid(systemCourseId);
+				// 注意, 这里的 save 使用的是 insert ignore into
+				if(courseAndSystemCourseService.insert(courseAndSystemCourse) <= 0){
+					throw new ServiceException("添加课程失败, 课程中存在重复的系统课程");
+				}
+			}
+		}
+		return ResultDto.buildSuccessMessage("添加成功");
 	}
 
 	@Override

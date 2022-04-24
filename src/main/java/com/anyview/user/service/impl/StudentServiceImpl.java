@@ -188,18 +188,21 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 	}
 
 	@Override
-	public void insert(
+	public ResultDto<?> insert(
 			Student student,
 			List<Long> classIds
 	) {
 		// 先保存学生 , 获取自增id主键
-		insert(student);
+		if(insert(student) <= 0){
+			return ResultDto.buildSimpleErrorMessage("该学号已存在");
+		}
 
 		// 再添加学生-班级关系
 		classAndStudentService.insert(student, classIds);
 
 		// 最后更新学生的做题数据
 		SaveExerciseTask.reloadOneStudentExercisesByAsync(student.getId());
+		return ResultDto.buildSuccessResult("添加成功", PropertyProvider.studentDefaultPassword);
 	}
 
 	@Override

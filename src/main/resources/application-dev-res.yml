@@ -41,4 +41,4 @@ ftpPool:
   maxIdle: 5
   maxWaitMillis: 3000
 file:
-  readUrl: http://61.174.243.25:/scheme-service/practiceFile/read/
+  readUrl: http://61.174.243.25:9000/scheme-service/practiceFile/read/

@@ -25,8 +25,19 @@ logging:
     name: scheme.log
     max-size: 20MB
 
-schemeFile:
-  #保存路径为用户路径下的practiceFile路径下
-  savePath: /practiceFile
-  #访问路劲
-  urlPath: http://61.174.243.15:9000/scheme-service/
+#ftp相关配置
+ftp:
+  address: 61.174.243.15
+  port: 8802
+  username: ftp
+  password: ftp123456*.*
+  basePath: /practiceFile
+  encoding: utf-8
+#ftp连接池相关配置
+ftpPool:
+  maxTotal: 100
+  minIdle: 2
+  maxIdle: 5
+  maxWaitMillis: 3000
+file:
+  readUrl: http://61.174.243.15/scheme-service/practiceFile/read/

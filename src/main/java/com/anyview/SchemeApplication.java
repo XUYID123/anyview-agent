@@ -1,4 +1,4 @@
-package com.anyview.scheme;
+package com.anyview;
 
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.annotation.MapperScan;

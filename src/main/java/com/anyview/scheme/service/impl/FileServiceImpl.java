@@ -2,45 +2,41 @@ package com.anyview.scheme.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.dao.FileInformationDao;
-import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.FileInformation;
-import com.anyview.entity.Scheme;
-import com.anyview.scheme.SchemeApplication;
 import com.anyview.scheme.service.FileService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.SchemeFileUtil;
-import io.netty.handler.codec.json.JsonObjectDecoder;
-import org.apache.commons.compress.utils.Lists;
+import com.anyview.utils.ftp.FtpUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
-import javax.print.DocFlavor;
-import javax.servlet.ServletContext;
 import java.io.*;
-import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+
 
 /**
  * @author fzw
  * 文件服务
  * @date 2021-11-12 15:14
  */
+
+@Slf4j
 @Service
 @Transactional
 public class FileServiceImpl implements FileService {
 
     @Autowired
     private FileInformationDao fileInformationDao;
-
-    private String relativelyPath = "/practiceFile";
+    @Value("${file.readUrl}")
+    private String readUrl;
+    @Autowired
+    private FtpUtil ftpUtil;
 
     @Override
     public JSONObject saveFile(MultipartFile multipartFile) {
@@ -52,22 +48,15 @@ public class FileServiceImpl implements FileService {
         //获取文件后缀名
         String extension = FilenameUtils.getExtension(filename);
         String realityName = SchemeFileUtil.getFileName("." + extension);
-        String userPath = System.getProperty("user.dir");
         //获取当前时间
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM");
         String time = format.format(new Date());
-        //判断路径是否存在
-        File f = new File(userPath + relativelyPath +  "/" + time );
-        if (!f.exists()) {
-            f.mkdirs();
-        }
         //保存文件
         if (isPicture(realityName) || isVideo(realityName) || isVoice(realityName)) {
-            File file = new File(userPath + relativelyPath +  "/" + time + "/" + realityName);
             try {
-                multipartFile.transferTo(file);
+                ftpUtil.uploadFile(realityName,"/" +time,multipartFile.getInputStream());
             } catch (IOException e) {
-                e.printStackTrace();
+                log.warn("warn",e);
             }
         }
         //存储文件信息到数据库
@@ -75,7 +64,7 @@ public class FileServiceImpl implements FileService {
         //根据不同类型返回不同result
         if (isPicture(realityName)) {
             JSONObject object = new JSONObject();
-            object.put("url","http://61.174.243.15:9000/scheme-service/practiceFile/read/" + time + "/" + realityName);
+            object.put("url",readUrl + time + "/" + realityName);
             object.put("alt", "");
             object.put("href", "");
             List<JSONObject> list = new LinkedList<>();
@@ -84,9 +73,10 @@ public class FileServiceImpl implements FileService {
             jsonObject.put("errno", 0);
             jsonObject.put("data",list);
             return jsonObject;
+
         }else if (isVideo(realityName) || isVoice(realityName)) {
             JSONObject object = new JSONObject();
-            object.put("url", "http://61.174.243.15:9000/scheme-service/practiceFile/read/" + time + "/" + realityName);
+            object.put("url", readUrl + time + "/" + realityName);
             JSONObject jsonObject = new JSONObject();
             jsonObject.put("errno",0);
             jsonObject.put("data",object);
@@ -148,28 +138,19 @@ public class FileServiceImpl implements FileService {
     }
 
     @Override
-    public InputStream readFile(String time, String fileName) throws FileNotFoundException {
-        String userPath = System.getProperty("user.dir");
+    public void readFile(String time, String fileName, OutputStream outputStream)  {
         //获取文件信息
         FileInformation fileInformation = fileInformationDao.findByRealityName(fileName);
         fileInformation.setReadFrequency(fileInformation.getReadFrequency() + 1);
         fileInformation.setRecentReadTime(new Date());
         fileInformationDao.update(fileInformation);
-        return new FileInputStream(userPath + relativelyPath + "/" + time + "/" + fileName);
+        ftpUtil.downLoad(fileName, "/" + time ,outputStream);
     }
 
     @Override
     public String deleteFile(String time, String fileName) {
-        String userPath = System.getProperty("user.dir");
-        File file = new File(userPath + relativelyPath + "/" + time + "/"+ fileName);
-        boolean flag = file.delete();
-        if (!flag) {
-            return "文件不存在";
-        } else {
-            //删除数据库中数据
-            fileInformationDao.deleteByRealityName(fileName);
-            return "删除成功";
-        }
+        ftpUtil.delete(fileName, "/" + time);
+        return "删除成功";
     }
 
     @Override

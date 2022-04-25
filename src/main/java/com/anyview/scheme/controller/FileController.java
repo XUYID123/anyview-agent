@@ -19,6 +19,7 @@ import java.io.*;
  * @author fzw
  * @date 2021-11-12 15:08
  */
+
 @Slf4j
 @RestController
 @RequestMapping("/practiceFile")
@@ -28,10 +29,11 @@ public class FileController {
     private FileService fileService;
 
 
-    @PutMapping(CommonOperation.OPERATE)
+    @PostMapping(CommonOperation.OPERATE)
     public JSONObject saveFile(@RequestParam("file") MultipartFile file)  {
         return fileService.saveFile(file);
     }
+
 
     @RequestMapping("/read/{time}/{fileName}")
     public void readFile(@PathVariable("fileName") String fileName,
@@ -42,24 +44,18 @@ public class FileController {
         String extension = FilenameUtils.getExtension(fileName);
         String mimeType = httpServletRequest.getSession().getServletContext().getMimeType("." + extension);
         httpServletResponse.setHeader("content-type", mimeType);
-        //输出
-        InputStream inputStream = null;
-        try{
-            inputStream = fileService.readFile(time, fileName);
-            ServletOutputStream servletOutputStream = httpServletResponse.getOutputStream();
-            int len;
-            byte[] buff = new byte[1024 * 8];
-            while ((len = inputStream.read(buff)) != -1){
-                servletOutputStream.write(buff, 0, len);
-            }
-        }catch(IOException e){
-            log.warn("fileWarn",e);
+        ServletOutputStream servletOutputStream = null;
+        try {
+            servletOutputStream = httpServletResponse.getOutputStream();
+            fileService.readFile(time, fileName, servletOutputStream);
+        } catch (IOException ex) {
+            ex.printStackTrace();
         }finally {
-            if (inputStream != null) {
+            if (servletOutputStream != null) {
                 try {
-                    inputStream.close();
-                } catch (IOException e){
-                    log.warn("fileWarn", e);
+                    servletOutputStream.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
                 }
             }
         }

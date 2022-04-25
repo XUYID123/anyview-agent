@@ -26,7 +26,7 @@ public class AnalLocal {
     private BufferedWriter writer;
 
     /** 用于变量或参数解析过程中保存变量及其地址对应关系的映射表 */
-    private AddressMap<Variate> addressMap = new AddressMap<>();
+    private AddressMap addressMap = new AddressMap();
 
     private GdbReader gdbReader;
     /** 可视化数据表中的所有数据域长度变量名，作为缓存进行快速查询 */
@@ -242,7 +242,7 @@ public class AnalLocal {
      * @throws IOException
      */
     public Variate getVariate(String name) throws IOException {
-        addressMap = new AddressMap<>();
+        addressMap = new AddressMap();
         Variate variate = new Variate<>();
         variate.setName(name);
 
@@ -270,7 +270,7 @@ public class AnalLocal {
         if (!variates.isEmpty()) {
             //一行变量一行变量的分析
             for (String variate : variates) {
-                addressMap = new AddressMap<>();
+                addressMap = new AddressMap();
                 Variate<?> var = new Variate<>();
                 int index = variate.indexOf("=");
                 //根据等号分离变量名称与值
@@ -334,14 +334,13 @@ public class AnalLocal {
                 // 判断名字中带[0]的原因是因为数组指针其本身等于其指向的第一个单位，拥有相同的地址导致第一个单位的innerObj变成数组指针的innerObj
                 // 两者没有变化则没有问题，但当第一个单位的属性发生变化时，被赋予的innerObj是未发生变化的数据，产生问题
                 // 存在循环结构或超出最大长度
-                if ((   addressMap.containsKey(var.getValue())
-                        && typeLines[0].contains("struct"))
-                        //&& !var.getName().contains("[0]")
-                        && !var.getName().endsWith("[0]")
-                        || addressMap.size() > 200
+                if ((   addressMap.isExist(var) &&
+                        typeLines[0].contains("struct")) &&
+                        !var.getName().endsWith("[0]") ||
+                        addressMap.size() > 200
                 ) {
-                    if(addressMap.get(var.getValue()) != null){
-                        Variate cvar =(Variate)clone(addressMap.get(var.getValue()));
+                    if(addressMap.getVariate(var.getValue()) != null){
+                        Variate cvar =(Variate)clone(addressMap.getVariate(var.getValue()));
                         if(cvar.getInnerObj()!=null){
                             if(cvar.getValue().contains("freed"))
                                 var.setValue(cvar.getValue());
@@ -356,10 +355,10 @@ public class AnalLocal {
                 } else {
                     //把这个结构体指针的地址存到idList，来做是否循环结构的判断，后续又遇到这个地址的话，说明之前已经分析过了，不用再分析了
                     String id = var.getValue();
-                    addressMap.put(id, null);
+                    addressMap.put(id, null, var.getName());
                     //对结构体指针进行处理，主要对它的innerobj赋值
                     var = dealPointer(var);
-                    addressMap.put(id, var);
+                    addressMap.put(id, var, var.getName());
                     if (var.getInnerObj() != null) {
                         try {
                             //dealPointer之后的innerobj是一个variate，里面包含了name，type，value。但我们只要它的innerobj，所以执行下面操作。
@@ -390,18 +389,18 @@ public class AnalLocal {
                 if (type.contains("[")) {
                     if (type.contains("(")) { //比如Student(*)这个就是结构体指针，没有(说明是简单的数组
                         String id = var.getValue();
-                        addressMap.put(id, null);
+                        addressMap.put(id, null, var.getName());
                         var = dealPointer(var);
-                        addressMap.put(id, var);
+                        addressMap.put(id, var, var.getName());
                     }
                     else {
                         var = dealArray(var);//指针数组
                     }
                 }
                 else {//指针
-                    if (addressMap.containsKey(var.getValue())) {//循环结构
-                        if(addressMap.get(var.getValue())!=null){
-                            Variate cvar =(Variate)clone(addressMap.get(var.getValue()));
+                    if (addressMap.isExist(var)) {//循环结构
+                        if(addressMap.getVariate(var.getValue())!=null){
+                            Variate cvar =(Variate)clone(addressMap.getVariate(var.getValue()));
                             if(cvar.getInnerObj()!=null){
                                 if(cvar.getValue().contains("freed"))
                                     var.setValue(cvar.getValue());
@@ -416,9 +415,9 @@ public class AnalLocal {
                         }
                     } else {
                         String id = var.getValue();
-                        addressMap.put(id, null);
+                        addressMap.put(id, null, var.getName());
                         var = dealPointer(var);
-                        addressMap.put(id, var);
+                        addressMap.put(id, var, var.getName());
                     }
                 }
             }

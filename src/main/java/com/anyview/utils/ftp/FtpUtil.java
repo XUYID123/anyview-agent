@@ -46,7 +46,7 @@ public class FtpUtil {
             //改为被动模式
             ftpClient.enterLocalPassiveMode();
             ftpClient.storeFile(fileName,inputStream);
-            log.info("上传文件：" + ftpClient.getStatus());
+            log.info("上传文件：" + ftpClient.getReplyString());
             inputStream.close();
             ftpPool.returnFtpClient(ftpClient);
         } catch (IOException e) {
@@ -65,7 +65,7 @@ public class FtpUtil {
             //改为被动模式
             ftpClient.enterLocalPassiveMode();
             ftpClient.retrieveFile(fileName,outputStream);
-            log.info("读取文件：" + ftpClient.getStatus());
+            log.info("读取文件：" + ftpClient.getReplyString());
             ftpPool.returnFtpClient(ftpClient);
         } catch (IOException e) {
             e.printStackTrace();
@@ -80,7 +80,7 @@ public class FtpUtil {
         try {
             ftpClient.changeWorkingDirectory(ftpBasePath + path);
             ftpClient.dele(fileName);
-            log.info("删除文件：" + ftpClient.getStatus());
+            log.info("删除文件：" + ftpClient.getReplyString());
             ftpPool.returnFtpClient(ftpClient);
         } catch (IOException e) {
             e.printStackTrace();

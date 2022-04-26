@@ -29,7 +29,7 @@ public class FileController {
     private FileService fileService;
 
 
-    @PostMapping(CommonOperation.OPERATE)
+    @RequestMapping(value = CommonOperation.OPERATE,method={RequestMethod.POST})
     public JSONObject saveFile(@RequestParam("file") MultipartFile file)  {
         return fileService.saveFile(file);
     }

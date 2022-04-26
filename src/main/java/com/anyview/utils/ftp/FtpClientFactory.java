@@ -51,6 +51,8 @@ public class FtpClientFactory implements PooledObjectFactory<FTPClient> {
     public PooledObject<FTPClient> makeObject() {
         //创建客户端实例
         FTPClient ftpClient = new FTPClient();
+        //答应状态
+        log.info("创建连接:"+ ftpClient.getReplyString());
         return new DefaultPooledObject<>(ftpClient);
     }
 

@@ -24,7 +24,11 @@ public class PracticeQuestionExercise implements AnyviewEntity {
     private Long studentId;
 
     /** 练习内容id */
+    @Deprecated
     private Long practiceContentId;
+
+    /** 练习题id **/
+    private Long practiceQuestionId;
 
     /** 答案 - 使用json传递 */
     private String exerciseContent;

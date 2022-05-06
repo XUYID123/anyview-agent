@@ -6,6 +6,8 @@ import com.anyview.gdb.utils.debugger.PDB.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import com.anyview.gdb.utils.debugger.core.enums.SocketMsgEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import org.dom4j.DocumentException;
@@ -65,6 +67,11 @@ public class PdbCodeHandler  extends CodeHandler {
     }
     @Override
     public String compile(CompileFormat compileFormat) {
+        return null;
+    }
+
+    @Override
+    public String compileLab(CompileInfo compileInfo) {
         return null;
     }
 
@@ -151,6 +158,11 @@ public class PdbCodeHandler  extends CodeHandler {
         p_run = data.get().getP();
         data.get().setOutput(data.get().getOutput().replace("\r\n","<br>"));
         return data.get();
+    }
+
+    @Override
+    public Data runLab(RunInfo runInfo) {
+        return null;
     }
 
     public boolean creatFile(String econtent) {

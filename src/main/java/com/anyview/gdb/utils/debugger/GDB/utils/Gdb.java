@@ -126,7 +126,9 @@ public class Gdb {
         String[] bps = bp.split(",");
         for (String b : bps) {
             b = b.trim();
-            if (!b.equals("")) breakPoints.add(b);
+            if (!"".equals(b)) {
+                breakPoints.add(b);
+            }
         }
 
         //状态可以用重复运行，运行，debug，重复debug
@@ -217,8 +219,9 @@ public class Gdb {
         anyview_main = !gdbReader.read(data).trim().equals("");
 
         //用户断点,调试的时候只有是当前运行是错误数据才会打断点
-        if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1))
+        if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1)) {
             changeBp("add");
+        }
 
         //开始运行
         writer.write("run\n");
@@ -227,8 +230,9 @@ public class Gdb {
         gdbReader.flush(data);
 
         //判断是否已经结束，重定向(主要是对有断点，有可能停在其他文件中)
-        if (!data.isEnd())
+        if (!data.isEnd()) {
             redirect();
+        }
 
         //回到学生文件后，设置调试细节信息
         setDebugDetails();

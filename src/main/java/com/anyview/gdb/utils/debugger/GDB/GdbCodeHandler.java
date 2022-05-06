@@ -8,6 +8,7 @@ import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import com.anyview.gdb.utils.debugger.core.enums.SocketMsgEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import com.anyview.gdb.utils.debugger.core.utils.Mail;
@@ -551,7 +552,87 @@ public class GdbCodeHandler extends CodeHandler {
         return data.get();
     }
 
+    @Override
+    public Data runLab(RunInfo runInfo) {
+        log.info("eID为{}用户开始调用运行方法", runInfo.getLabExerciseId());
+        AtomicReference<Data> data = new AtomicReference<>(new Data());
+        String fullName = runInfo.getQuestionFullName();
+        String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
+        File exeFile = new File(path + "/Dx");
 
+        //如果上一个调试进程或者运行进程还没结束，这边要强制结束，以防对本次运行造成影响。
+        if (p_debug != null && p_debug.isAlive()) {
+            p_debug.destroy();
+        }
+        if (p_run != null && p_run.isAlive()) {
+            p_run.destroy();
+        }
+
+        if (exeFile.exists()) {
+            Thread timer = new Thread(() -> {
+                try {
+                    Thread.sleep(sleepTime);
+                    //防止执行超时
+                    if (runThread != null && runThread.isAlive()) {
+                        kill();
+                        runThread.interrupt();
+                        Thread.sleep(300);
+                        handleOutTimeOrder();
+                        data.set(gdb.getData());
+                        data.get().setEnd(true);
+                        data.get().setException("程序执行超时!<br>请重试");
+                        gdb.quit();
+                    }
+                } catch (InterruptedException | IOException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread Exception: {}", errors);
+                }
+            });
+
+            runThread = new Thread(() -> {
+                try {
+                    List<String> breakPoints = new ArrayList<>();
+                    // gdb start
+                    data.set(gdb.start("", path, "Run", null, breakPoints));
+                    if (data.get().getException().contains("please check your code")) {
+                        data.get().setException(data.get().getException().replace("please check your code", ""));
+                    }
+                    if (timer.isAlive()) {
+                        timer.interrupt();
+                    }
+                } catch (IOException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("RunThread Exception: {}", errors);
+                }
+            });
+
+            // 启动线程
+            try {
+                runThread.start();
+                timer.start();
+                timer.join();
+                runThread.join();
+            } catch (InterruptedException e) {
+                if (runThread.isInterrupted()) {
+                    data.set(gdb.getData());
+                    data.get().setException("运行中断!<br>");
+                }
+            } finally {
+                gdb.setCheckNumber(0);
+                checkData(data);
+            }
+
+        } else {
+            data.get().setException("未找到可执行程序!<br>");
+        }
+
+        data.get().replaceOutput(formatOutput(data.get()));
+        p_run = data.get().getP();
+        log.info("eID为{}用户结束调用运行方法", runInfo.getLabExerciseId());
+        return data.get();
+    }
 
     @Override
     public String compile(CompileFormat compileFormat) {

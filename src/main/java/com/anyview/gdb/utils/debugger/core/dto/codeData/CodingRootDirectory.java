@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 项目根目录
+ * 项目根目录 多级目录下的数据结构参考
  * @author ojj
  */
 @Getter

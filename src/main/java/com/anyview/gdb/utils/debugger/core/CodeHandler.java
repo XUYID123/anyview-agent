@@ -3,7 +3,10 @@ package com.anyview.gdb.utils.debugger.core;
 import com.anyview.gdb.utils.debugger.GDB.GdbCodeHandler;
 import com.anyview.gdb.utils.debugger.PDB.PdbCodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.*;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingRootDirectory;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.enums.LanguageEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
@@ -42,11 +45,15 @@ public abstract class CodeHandler {
     /** 用户名 */
     protected String username;
     /** 错误数据 */
-    private Map<String, String> errorOrderMap=new HashMap<>();;
+    private Map<String, String> errorOrderMap=new HashMap<>();
     /** 题目名 */
     protected String questionName;
     /** 用户代码内容 */
     protected String studentCode;
+    /**
+     * 用户代码信息
+     */
+    protected List<CodingFileInfo> codingFileInfos;
     /** 调试时标识符 */
     protected boolean debugging;
     /** handler最近使用时间戳 */
@@ -67,6 +74,14 @@ public abstract class CodeHandler {
      * @return
      */
     public abstract String compile(CompileFormat compileFormat);
+
+    /**
+     * 开始编译
+     *
+     * @param compileInfo 编译数据结构
+     * @return
+     */
+    public abstract String compileLab(CompileInfo compileInfo);
 
     /**
      * 中断编译

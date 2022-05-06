@@ -4,13 +4,16 @@ import com.alibaba.fastjson.JSON;
 import com.anyview.gdb.utils.debugger.GDB.utils.Gdb;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.*;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.enums.SocketMsgEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import com.anyview.gdb.utils.debugger.core.utils.Mail;
 import com.anyview.gdb.utils.debugger.core.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.dom4j.DocumentException;
 
 import java.io.*;
@@ -106,6 +109,44 @@ public class GdbCodeHandler extends CodeHandler {
         }
         log.info("eID为{}用户结束调用预编译方法", compileFormat.getEID());
         return runCompile(compileFormat);
+    }
+
+    public String runCompileLab(CompileInfo compileInfo, String questionContent) {
+        log.info("eID为{}用户开始调用预编译方法", compileInfo.getLabExerciseId());
+        String fullName = compileInfo.getQuestionFullName();
+        String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
+        Map<String, String> files;
+        File filePath = new File(path);
+        if (!filePath.exists()) {
+            filePath.mkdirs();
+        }
+
+        //下面这个循环相当于复制这道题目的所有文件到用户对应eid的文件夹里面去。
+        try {
+            //把econtent转化成一个个文件，包括tool.o，std.o等文件
+            files = XMLUtil.getFiles(questionContent);
+            log.info("从数据库中获取题目文件: {}", files.keySet());
+            for (String fileName : files.keySet()) {
+                //找到所有以.o为结尾的文件，用gdb来编译，生成本道题目的Dx.exe文件
+                if (fileName.endsWith(".o")) {
+                    //获取当前.o文件的内容
+                    String fileContent = files.get(fileName);
+                    byte[] bytes = JSON.toJavaObject(JSON.parseArray(fileContent), byte[].class);
+                    //往目标路径写入当前这个文件
+                    Files.write(Paths.get(path + fileName), bytes);
+                } else {
+                    //非.o文件也要写入对应路径，因为非.o文件不是二进制，而是字符的。所有.o文件和非.o文件要分开处理
+                    Files.write(Paths.get(path + fileName), files.get(fileName).trim().getBytes());
+                }
+            }
+        } catch (DocumentException | IOException e) {
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.error("Compile Exception: {}", errors);
+            return "编译失败：创建文件/线程失败!<br>";
+        }
+        log.info("eID为{}用户结束调用预编译方法", compileInfo.getLabExerciseId());
+        return runCompileLab(compileInfo);
     }
 
     public String runCompile(CompileFormat compileFormat) {
@@ -244,6 +285,144 @@ public class GdbCodeHandler extends CodeHandler {
         return cmpResult.get();
     }
 
+    public String runCompileLab(CompileInfo compileInfo) {
+        //原子操作
+        log.info("labExerciseId为{}用户开始调用编译方法", compileInfo.getLabExerciseId());
+        AtomicReference<String> cmpResult = new AtomicReference<>("");
+        String fullName = compileInfo.getQuestionFullName();
+        String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
+        List<CodingFileInfo> answerCodeInfos = compileInfo.getCodeInfos();
+        this.codingFileInfos = answerCodeInfos;
+        eid = compileInfo.getLabExerciseId();
+        questionName = compileInfo.getQuestionFullName();
+        //计时线程，在sleepTime时间过后若编译线程cmpThread还在超时运行，则中止编译线程
+        Thread timer = new Thread(() -> {
+            try {
+                //设定编译时间上限
+                Thread.sleep(sleepTime);
+            } catch (InterruptedException e) {
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.info("TimerThread Exception: {}", errors);
+            } finally {
+                if (cmpThread != null && cmpThread.isAlive()) {
+                    cmpThread.interrupt();
+                    cmpResult.set("编译失败：超时!<br>");
+                }
+            }
+        });
+        cmpThread = new Thread(() -> {
+            try {
+                // 遍历代码 往当前用户对应这道题的文件夹中的Stu.cpp写入用户自己的答案
+                for (CodingFileInfo answerCodeInfo : answerCodeInfos) {
+                    String codeContent = answerCodeInfo.getCodeContent();
+                    if (StringUtils.isEmpty(codeContent)) {
+                        cmpResult.set("编译失败：编译内容为空!<br>");
+                        break;
+                    }
+                    //学生答案要加回车符
+                    if (!codeContent.endsWith("\n")) {
+                        answerCodeInfo.setCodeContent(codeContent + "\n");
+                    }
+                    Files.write(Paths.get(path + answerCodeInfo.getFileName()), codeContent.getBytes());
+                }
+                File dir = new File(path);
+                List<String> cmdList = new ArrayList<>();
+                //cmdList是用于gdb命令拼接
+                cmdList.add("g++");
+                for (File file : dir.listFiles()) {
+                    String fileName = file.getName();
+                    //编译所有.o文件和.cpp文件
+                    if (fileName.endsWith(".o") || fileName.endsWith(".cpp")) {
+                        cmdList.add(fileName);
+                    }
+                }
+                cmdList.add("-std=c++11");
+                cmdList.add("-O0");
+                cmdList.add("-w");
+                cmdList.add("-g");
+                cmdList.add("-o");
+                cmdList.add("Dx");
+
+                ProcessBuilder processBuilder = new ProcessBuilder(cmdList);
+                //设置这个process的工作环境
+                processBuilder.directory(dir);
+                Process process = processBuilder.start();
+                //获取执行完命令后的输出流
+                BufferedReader reader = new BufferedReader(new InputStreamReader(process.getErrorStream()));
+                List<String> lines = new ArrayList<>();
+
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    lines.add(line);
+                }
+
+                //对gdb编译结果的处理。具体规则可以自己去服务器手动运行gdb观察输出，对照着看。
+                StringBuilder s = new StringBuilder();
+                for (String l : lines) {
+                    int index;
+                    if ((index = l.indexOf("In function")) != -1) {
+                        l = l.substring(index);
+                        //todo 此处为删除文件名位置
+                    } else if ((index = l.indexOf("Stu.cpp")) != -1) {
+                        l = l.substring(index + 8);
+                    }
+                    if (l.contains("error:")) {
+                        l = "<i;psbn&class=\"el-icon-error\"></i>" + l;
+                    } else if (l.contains("note:")) {
+                        l = "<i;psbn&class=\"el-icon-info\"></i>" + l;
+                    }
+                    s.append(l).append("\n");
+                }
+
+                process.destroyForcibly();
+                reader.close();
+
+                //判断编译是否出错
+                String result = s.toString();
+                String gets = "warning: the `gets' function is dangerous and should not be used.";
+                if (result.contains(gets) || result.contains("error:")) {
+                    result = "编译失败\n" + result.replace(gets, "error" + gets.substring(7));
+                } else {
+                    result = "编译成功\n" + result;
+                }
+                //这是返回前端格式转换的过程
+                result = result.replace(" ", "&nbsp;")
+                        .replace("\t", "&nbsp;&nbsp;")
+                        .replace("^", "^\n")
+                        .replace("~\n", "")
+                        .replace("~", "")
+                        .replace("\n", "<br>")
+                        .replace(";psbn&", " ");
+
+                cmpResult.set(result);
+                if (timer.isAlive()) {
+                    timer.interrupt();
+                }
+            } catch (IOException e) {
+                //e.printStackTrace();
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("CompileThread Exception: {}", errors);
+                cmpResult.set("编译失败：创建文件/线程失败!<br>");
+            }
+        });
+
+        cmpThread.start();
+        //timer.start();
+        try {
+            //timer.join();
+            cmpThread.join();
+        } catch (InterruptedException e) {
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.warn("CompileThread Exception: {}", errors);
+            return "编译中断!<br>";
+        }
+        log.info("labExerciseId为{}用户结束调用编译方法", compileInfo.getLabExerciseId());
+        return cmpResult.get();
+    }
+
     @Override
     public void interruptCompile() {
         if (cmpThread != null && cmpThread.isAlive()) {
@@ -372,6 +551,8 @@ public class GdbCodeHandler extends CodeHandler {
         return data.get();
     }
 
+
+
     @Override
     public String compile(CompileFormat compileFormat) {
         QuestionRes questionRes = compileFormat.getQuestionRes();
@@ -398,6 +579,35 @@ public class GdbCodeHandler extends CodeHandler {
         } else {
             // 此前沒有编译过
             cmpResult = runCompile(compileFormat, compileFormat.getContent());
+        }
+        return cmpResult;
+    }
+
+    @Override
+    public String compileLab(CompileInfo compileInfo) {
+        String fullName = compileInfo.getQuestionFullName();
+        String path = CodeHandler.FILES_PATH + this.id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
+        String cmpResult;
+        boolean isTeacher = compileInfo.getIsTeacher();
+        File filePath = new File(path);
+        // todo 内外if 反转
+        if (filePath.exists()) {
+            //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
+            Date folderLastModified = new Date(filePath.lastModified());
+            log.info("labExerciseId{}的用户关于实验题{}的编译文件最新时间为: {}", compileInfo.getLabExerciseId(), fullName, folderLastModified);
+            Date questionLastUpdated = compileInfo.getQuestionLastUpdated();
+            log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
+            // 存在且晚于题目更新时间
+            if(questionLastUpdated.before(folderLastModified)){
+                //用户之前已经编译过，执行此函数
+                cmpResult = runCompileLab(compileInfo);
+            }else{
+                //题库最新版本比学生编译历史要新，重新生成学生编译的文件
+                cmpResult = runCompileLab(compileInfo, compileInfo.getContent());
+            }
+        } else {
+            // 此前沒有编译过
+            cmpResult = runCompileLab(compileInfo, compileInfo.getContent());
         }
         return cmpResult;
     }

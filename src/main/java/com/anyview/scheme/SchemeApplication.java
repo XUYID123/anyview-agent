@@ -16,7 +16,7 @@ import javax.servlet.ServletContext;
 @Slf4j
 @EnableAsync
 @EnableDiscoveryClient
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = "com.anyview")
 @MapperScan("com.anyview.dao")
 @EnableTransactionManagement        // 开启事务支持
 @EnableFeignClients

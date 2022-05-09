@@ -5,6 +5,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 
 /**
  * @author fzw
@@ -27,7 +28,7 @@ public interface FileService {
      * @param fileName 文件名称
      * @return ：
      */
-    InputStream readFile(String time, String fileName) throws FileNotFoundException;
+    void readFile(String time, String fileName, OutputStream outputStream);
 
     /**
      * 删除一个文件

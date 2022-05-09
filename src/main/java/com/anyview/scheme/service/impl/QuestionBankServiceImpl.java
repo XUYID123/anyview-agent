@@ -1,6 +1,7 @@
 package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.EnumConstants;
+import com.anyview.constants.QuestionEnum;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
@@ -98,14 +99,14 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             insertPublicSchool(questionBank,schoolIds,userInfo);
 
             //判断是否符合编程题库和和练习题库的规则，练习题库不需要添加zip
-            if (questionBank.getKind().equals(SchemeEnum.questionKind.PROGRAM_QUESTION.getValue())){
+            if (questionBank.getKind().equals(QuestionEnum.questionKind.PROGRAM_QUESTION.getValue())){
                 //获取题目列表
                 List<Question> questions = QuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
                 //检测题目重名问题
                 checkIfRepeatQuestionName(questions);
                 //并添加入数据库 并返回数据
                 return saveProblems(questionBank, schoolIds, userInfo, questions);
-            }else if (questionBank.getKind().equals(SchemeEnum.questionKind.PRACTICE_QUESTION.getValue())) {
+            }else if (questionBank.getKind().equals(QuestionEnum.questionKind.PRACTICE_QUESTION.getValue())) {
                 if (zip == null) {
                     return "添加练习题库成功";
                 } else {
@@ -133,7 +134,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
         for (Long id : ids) {
             QuestionBank questionBank = questionBankDao.find(id);
             //如果是练习题库，那么需要手动删除关联信息，和练习题之间无外键
-            if (questionBank.getKind().equals(SchemeEnum.questionKind.PRACTICE_QUESTION.getValue())) {
+            if (questionBank.getKind().equals(QuestionEnum.questionKind.PRACTICE_QUESTION.getValue())) {
                 //删除题库获取题库下的练习题
                 List<Long> practiceQuestionIds = practiceQuestionDao.findIdByQuestionBankId(id);
                 practiceQuestionService.deletes(practiceQuestionIds);
@@ -141,7 +142,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
                 int i = questionBankDao.delete(id).intValue();
                 count += i;
             }
-            if (questionBank.getKind().equals(SchemeEnum.questionKind.PROGRAM_QUESTION.getValue())) {
+            if (questionBank.getKind().equals(QuestionEnum.questionKind.PROGRAM_QUESTION.getValue())) {
                 if (exerciseDao.countExercisesByQuestionIdOrBankId(null,id) != 0 ||
                         schemeContentTableDao.countSchemeByQuestionIdOrBankId(null,id) != 0) {
                     QuestionBank bank = questionBankDao.find(id);
@@ -175,7 +176,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             //获取并判断是否是编程题
             QuestionBank checkBank = questionBankDao.find(questionBank.getId());
             //若传入zip不为null则要解析文件获取题目内容
-            if(zip != null && checkBank.getKind().equals(SchemeEnum.questionKind.PROGRAM_QUESTION.getValue())) {
+            if(zip != null && checkBank.getKind().equals(QuestionEnum.questionKind.PROGRAM_QUESTION.getValue())) {
                 //获取题目列表
                 List<Question> questions = QuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
                 //检测题目重名问题

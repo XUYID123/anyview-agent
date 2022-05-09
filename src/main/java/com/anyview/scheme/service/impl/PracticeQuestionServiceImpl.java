@@ -1,6 +1,8 @@
 package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.EnumConstants;
+import com.anyview.constants.FileEnum;
+import com.anyview.constants.QuestionEnum;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageable;
@@ -309,13 +311,13 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
                 practiceContent.setPracticeQuestionId(practiceQuestion.getId());
                 practiceContentDao.update(practiceContent);
                 //更新学生答案
-                if (!practiceQuestion.getType().equals(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
+                if (!practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
                     //如果练习题不是填空题，那么更新所有的练习题的作业答案为初始值
                     String exerciseJson = Arrays.toString(new boolean[practiceQuestion.getOptions().size()]);
                     practiceExerciseDao.updateExerciseByPracticeContentId(practiceContent.getId(), exerciseJson);
                 }
-                if (!oldType.equals(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())
-                        && practiceQuestion.getType().equals(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
+                if (!oldType.equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())
+                        && practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
                     //如果之前是填空题，现在不是填空题，需要把学生答案置空
                     practiceExerciseDao.updateExerciseByPracticeContentId(practiceContent.getId(), "");
                 }
@@ -348,8 +350,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         //把所有提干和选项转为json
         ObjectMapper objectMapper = new ObjectMapper();
         //判断是否是选择题,并转换为json
-        boolean flag = practiceQuestionDto.getType().equals(SchemeEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())
-                || practiceQuestionDto.getType().equals(SchemeEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue());
+        boolean flag = practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())
+                || practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue());
         if (flag ) {
             //设置选择题
             if (Objects.isNull(practiceQuestionDto.getOptions()) || practiceQuestionDto.getOptions().size() <= 1) {
@@ -387,8 +389,8 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
 
     /**判断一个类型是否是文件类型 */
     private boolean isFile(Integer type) {
-        return type.equals(SchemeEnum.contentKind.PICTURE.getValue())
-                || type.equals(SchemeEnum.contentKind.VOICE.getValue())||type.equals(SchemeEnum.contentKind.VIDEO.getValue());
+        return type.equals(FileEnum.contentKind.PICTURE.getValue())
+                || type.equals(FileEnum.contentKind.VOICE.getValue())||type.equals(FileEnum.contentKind.VIDEO.getValue());
     }
 
     /** 把practiceQuestion中的json转化为object*/

@@ -1,12 +1,15 @@
 package com.anyview.constants;
 
+/**
+ * 作业表相关类型
+ */
 public class SchemeEnum {
 
 	public enum statusEnum {
 
         /** 作业表状态 */
-		stop("停用", 0),
-		start("启用", 1);
+		STOP("停用", 0),
+		START("启用", 1);
 
 		private String text;
 		private int value;
@@ -28,8 +31,8 @@ public class SchemeEnum {
 	public enum typeEnum {
 
         /** 作业表题型 */
-		working("作业题", 0),
-		exam("测验题", 1);
+		WORKING("作业题", 0),
+		EXAM("测验题", 1);
 
 		private int value;
 		private String text;
@@ -47,65 +50,6 @@ public class SchemeEnum {
 			return text;
 		}
 	}
-
-	public enum  practiceQuestionTypeEnum {
-	    /** 练习题类型*/
-        SINGLE_CHOICE("单选", 1),
-        MULTIPLE_CHOICE("多选", 2),
-        FILL_THE_BLANKS("填空题",3);
-
-        private int value;
-        private String text;
-        private practiceQuestionTypeEnum(String text, int value){
-            this.text = text;
-            this.value = value;
-        }
-        public int getValue() {
-            return value;
-        }
-        public String getText() {
-            return text;
-        }
-	}
-
-    public enum contentKind {
-	    /** 内容类型 */
-	    STRING("字符串类型", 1),
-        PICTURE("图片", 2),
-        VOICE("音频",3),
-        VIDEO("视频",4);
-
-	    private String text;
-	    private int value;
-	    private contentKind(String text, int value) {
-	        this.text = text;
-	        this.value = value;
-        }
-        public int getValue() {
-            return value;
-        }
-        public String getText() {
-            return text;
-        }
-    }
-
-    public enum questionKind {
-        PROGRAM_QUESTION("编程题", 1),
-        PRACTICE_QUESTION("练习题", 2);
-        private int value;
-        private String text;
-        private questionKind(String text, int value){
-            this.text = text;
-            this.value = value;
-        }
-        public int getValue() {
-            return value;
-        }
-        public String getText() {
-            return text;
-        }
-
-    }
 
 
 

@@ -1,12 +1,7 @@
 package com.anyview.dao;
 
-import com.anyview.dto.UserInfo;
 import com.anyview.entity.PracticeQuestion;
-import io.jsonwebtoken.impl.crypto.MacProvider;
 import org.apache.ibatis.annotations.Param;
-import org.springframework.web.bind.annotation.PathVariable;
-
-import javax.xml.crypto.Data;
 import java.util.List;
 import java.util.Map;
 

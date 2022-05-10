@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.LabQuestionAndSchoolDao">
+
+    <delete id="delete">
+        DELETE FROM lab_question_university
+        WHERE
+        lab_question_id = #{labQuestionId} AND university_id = #{schoolId}
+    </delete>
+
+
+    <delete id="deleteByLabQuestionId">
+        DELETE FROM lab_question_university
+        WHERE
+        lab_question_id = #{labQuestionId}
+    </delete>
+
+    <insert id="insert">
+        INSERT INTO lab_question_university
+        (lab_question_id,university_id)
+        VALUE
+        (#{labQuestionId}, #{schoolId})
+    </insert>
+
+    <insert id="inserts">
+        INSERT INTO lab_question_university
+        (lab_question_id,university_id)
+        VALUE
+        <foreach collection="schoolIds" item="schoolId" separator=",">
+            (#{labQuestionId},#{schoolId})
+        </foreach>
+    </insert>
+
+    <select id="getNameByLabQuestionId" resultType="java.lang.String">
+        SELECT UnName FROM universitytable, lab_question_university
+        WHERE university_id = UnId
+        AND lab_question_id = #{labQuestionId}
+    </select>
+
+    <select id="getIdByLabQuestionId" resultType="java.lang.Long">
+        SELECT university_id FROM lab_question_university
+        WHERE lab_question_id = #{labQuestionId}
+    </select>
+</mapper>

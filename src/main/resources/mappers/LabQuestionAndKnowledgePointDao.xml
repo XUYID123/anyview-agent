@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.LabQuestionAndKnowledgePointDao">
+
+    <delete id="delete">
+        DELETE FROM lab_question_knowledge_point
+        WHERE
+        lab_question_id = #{labQuestionId}
+        AND
+        knowledege_point_id = #{knowledgePointId}
+    </delete>
+
+    <delete id="deleteByLabQuestionId">
+        DELETE FROM lab_question_knowledge_point
+        WHERE
+        lab_question_id = #{labQuestionId}
+    </delete>
+
+    <insert id="insert">
+        INSERT INTO lab_question_knowledge_point
+        (lab_question_id, knowledge_point_id, weight)
+        VALUE
+        (#{labQuestionId}, #{knowledgePointId},#{weight})
+    </insert>
+
+    <insert id="insertList">
+        INSERT INTO lab_question_knowledge_point
+        (lab_question_id, knowledge_point_id,weight)
+        VALUE
+        <foreach collection="knowledgePoints" item="item" separator=",">
+            (#{labQuestionId}, #{item.id}, #{item.weight})
+        </foreach>
+    </insert>
+
+
+    <select id="getKnowledgePointNameByLabQuestionId" resultType="java.lang.String">
+        SELECT name FROM knowledge_point AS k, lab_question_knowledge_point AS pk
+        WHERE pk.knowledge_point_id = k.id
+        AND pk.lab_question_id = #{labQuestionId}
+    </select>
+
+    <select id="getKnowledgePointIdByLabQuestionId" resultType="java.lang.Long">
+        SELECT knowledge_point_id FROM lab_question_knowledge_point
+        WHERE lab_question_id = #{labQuestionId}
+    </select>
+</mapper>

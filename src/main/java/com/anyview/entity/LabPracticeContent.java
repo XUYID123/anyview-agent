@@ -1,5 +1,6 @@
 package com.anyview.entity;
 
+import com.anyview.dto.PracticeQuestionListDto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -31,5 +32,7 @@ public class LabPracticeContent {
 
     private PracticeQuestionExercise pqe;
 
-    private PracticeQuestionSolution pqs;
+    private PracticeQuestionListDto pqd;
+
+    private PracticeQuestion pq;
 }

@@ -37,36 +37,6 @@ public class PracticeEnum {
         }
     }
 
-    public enum QuestionTypeEnum {
-        /** 练习状态 */
-        singleSelect("单选题", 0),
-        multipleSelect("多选题", 1),
-        content("解答题", 2);
-
-        private final String type;
-
-        private final Integer value;
-
-        private QuestionTypeEnum(String type, int desc) {
-            this.type = type;
-            this.value = desc;
-        }
-
-        /**
-         * @return 当前枚举对象的值。
-         */
-        public Integer getValue() {
-            return value;
-        }
-
-        /**
-         * @return 当前状态的中文描述。
-         */
-        public String getType() {
-            return type;
-        }
-    }
-
     public enum ExerciseCorrectEnum {
         /** 练习批改状态 */
         notCorrect("未批改", 0),

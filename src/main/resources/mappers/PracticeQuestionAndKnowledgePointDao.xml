@@ -10,7 +10,7 @@
         WHERE
         practice_question_id = #{practiceQuestionId}
         AND
-        knowledege_point_id = #{knowledgePointId}
+        knowledge_point_id = #{knowledgePointId}
     </delete>
 
     <delete id="deleteByPracticeQuestionId">

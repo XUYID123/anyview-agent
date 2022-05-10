@@ -34,12 +34,6 @@ public class LabScore {
     /** 练习题最后的提交时间 **/
     private Date submitTime;
 
-    /** 是否全部完成 **/
-    private Integer isAccepted;
-
-    /** 是否全部已经批改 **/
-    private Integer isCorrectAll;
-
     private Integer enabled;
 
     private Long updatePersonId;

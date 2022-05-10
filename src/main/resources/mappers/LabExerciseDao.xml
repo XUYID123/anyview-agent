@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.anyview.dao.LabExerciseDao">
+
+    <resultMap id="labExerciseMap" type="com.anyview.entity.LabExercise">
+        <id property="labExerciseId" column="lab_exercise_id" jdbcType="BIGINT"/>
+        <result property="studentId" column="student_id" jdbcType="INTEGER"/>
+        <result property="classId" column="class_id" jdbcType="INTEGER"/>
+        <result property="schemeId" column="scheme_id" jdbcType="INTEGER"/>
+        <result property="questionId" column="question_id" jdbcType="INTEGER"/>
+        <result property="exerciseComment" column="exercise_comment" jdbcType="CHAR"/>
+        <result property="accumTime" column="accum_time" jdbcType="TIMESTAMP_WITH_TIMEZONE"/>
+        <result property="score" column="score" jdbcType="INTEGER"/>
+        <result property="runCount" column="RunCount" jdbcType="INTEGER"/>
+        <result property="runErrorCount" column="RunErrCount" jdbcType="INTEGER"/>
+        <result property="runRightCount" column="RunRightCount" jdbcType="INTEGER"/>
+        <result property="cmpCount" column="CmpCount" jdbcType="INTEGER"/>
+        <result property="cmpRightCount" column="CmpRightCount" jdbcType="INTEGER"/>
+        <result property="cmpErrorCount" column="CmpErrorCount" jdbcType="INTEGER"/>
+        <result property="debugCount" column="DebugCount" jdbcType="INTEGER"/>
+        <result property="lastTime" column="LastTime" jdbcType="TIMESTAMP_WITH_TIMEZONE"/>
+        <result property="createTime" column="CreateTime" jdbcType="TIMESTAMP_WITH_TIMEZONE"/>
+        <result property="enabled" column="Enabled" jdbcType="TINYINT"/>
+        <result property="pageScore" column="pageScore" jdbcType="INTEGER"/>
+        <result property="attitudeScore" column="attitudeScore" jdbcType="INTEGER"/>
+        <result property="errorOrder" column="errorOrder" jdbcType="INTEGER"/>
+        <result property="watchPoints" column="watchpoints" jdbcType="INTEGER"/>
+        <result property="exceptionCount" column="ExceptionCount" jdbcType="INTEGER"/>
+        <result property="manualPaperScore" column="ManualPaperScore" jdbcType="INTEGER"/>
+        <result property="manualAttitudeScore" column="ManualAttitudeScore" jdbcType="INTEGER"/>
+        <result property="exerciseStatus" column="ExerciseStatus" jdbcType="INTEGER"/>
+        <result property="commentStatus" column="commentStatus" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!-- LabExercise findByPracticeQuestionAndStudentId(Long practiceQuestionId, Long studentId); -->
+    <select id="findByPracticeQuestionAndStudentId" resultType="com.anyview.entity.LabExercise">
+        SELECT * FROM t_lab_exercise le
+        LEFT JOIN conn_lab_select_content_question lscq
+        ON le.question_id = lscq.lab_question_id
+        WHERE le.Enabled = 1
+        AND le.student_id = #{studentId}
+        AND lscq.practice_question_id = #{practiceQuestionId}
+    </select>
+
+    <!-- Long findIdByPracticeQuestionAndStudentId(Long practiceQuestionId, Long studentId); -->
+    <select id="findIdByPracticeQuestionAndStudentId" resultType="java.lang.Long">
+        SELECT le.`lab_exercise_id` FROM `t_lab_exercise` le
+        LEFT JOIN `conn_lab_select_content_question` lscq
+        ON le.`question_id` = lscq.`lab_question_id`
+        WHERE LE.Enabled = 1
+        AND le.`student_id` = #{studentId}
+        AND lscq.`practice_question_id` = #{practiceQuestionId}
+    </select>
+
+
+    <!-- Long findQuestionIdByLabExerciseId(Long labExerciseId); -->
+    <select id="findQuestionIdByLabExerciseId" resultType="java.lang.Long">
+        SELECT le.`question_id` FROM `t_lab_exercise` le
+        WHERE le.`Enabled` = 1
+        AND le.`lab_exercise_id` = #{labExerciseId}
+    </select>
+</mapper>

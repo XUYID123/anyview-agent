@@ -56,4 +56,12 @@ public interface PracticeContentDao{
      * @return 练习内容
      */
     PracticeContent findByPracticeContentId(Long practiceContentId);
+
+    /**
+     * 根据练习id和练习题id找练习内容
+     * @param pId   练习id
+     * @param pqId  练习题目id
+     * @return  练习内容
+     */
+    PracticeContent findByPracticeIdAndPracticeQuestionId(Long pId, Long pqId);
 }

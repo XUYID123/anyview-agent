@@ -1,0 +1,37 @@
+package com.anyview.dao;
+
+import com.anyview.entity.LabExercise;
+import org.apache.ibatis.annotations.Param;
+
+/**
+ * @author Makonike
+ * @date 2022-05-09 21:43
+ **/
+public interface LabExerciseDao {
+
+    /**
+     * 通过练习题题目id和学生id来查找该学生该实验题答案
+     * @param practiceQuestionId 实验题中的练习题id
+     * @param studentId          学生id
+     * @return 实验题答案
+     */
+    LabExercise findByPracticeQuestionAndStudentId(@Param("practiceQuestionId") Long practiceQuestionId, @Param("studentId") Long studentId);
+
+
+    /**
+     * 通过练习题题目id和学生id来查找该学生该实验题答案id
+     * @param practiceQuestionId 实验题中的练习题id
+     * @param studentId          学生id
+     * @return 实验题答案id
+     */
+    Long findIdByPracticeQuestionAndStudentId(@Param("practiceQuestionId") Long practiceQuestionId, @Param("studentId") Long studentId);
+
+    /**
+     * 获取该实验题对应的实验题id
+     * @param labExerciseId labExercise
+     * @return 实验题id
+     */
+    Long findQuestionIdByLabExerciseId(@Param("labExerciseId") Long labExerciseId);
+
+
+}

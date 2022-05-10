@@ -23,7 +23,7 @@ public class PracticeQuestionExercise implements AnyviewEntity {
 
     private Long studentId;
 
-    /** 练习内容id */
+    /** 练习内容id, 希望用 practiceQuestionId 代替 */
     @Deprecated
     private Long practiceContentId;
 

@@ -26,7 +26,16 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      * @param practiceQuestionExercises 学生答案数据集合
      * @return 修改条数
      */
-    Long insertExercise(@Param("practiceQuestionExercises") List<PracticeQuestionExercise> practiceQuestionExercises);
+    Long insertExercises(@Param("practiceQuestionExercises") List<PracticeQuestionExercise> practiceQuestionExercises);
+
+    /**
+     * 插入一条答案数据
+     * 适用于实验题
+     * @param pqe 练习题答案
+     * @return 修改条数
+     */
+    Long insertExercise(@Param("pqe") PracticeQuestionExercise pqe);
+
 
     /**
      * 删除某个练习的指定学生的所有答案
@@ -36,6 +45,15 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      * @return 修改条数
      */
     Long deleteAllExercise(@Param("practiceId") Long practiceId, @Param("studentId") Long studentId);
+
+    /**
+     * 删除某个实验题中提交的某道练习的数据
+     * 用于再次提交时，直接覆盖原有答案
+     * @param pqId  练习题id
+     * @param sId   学生id
+     * @return  修改条数
+     */
+    Long deleteLabPracticeExercise(@Param("practiceQuestionId") Long pqId, @Param("studentId") Long sId);
 
     /**
      * 更新批改结果
@@ -52,6 +70,15 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      */
     PracticeQuestionExercise findByStudentIdAndPracticeContentId(@Param("studentId") Long studentId,
                                                                  @Param("practiceContentId") Long practiceContentId);
+
+    /**
+     *
+     * @param studentId
+     * @param practiceQuestionId
+     * @return
+     */
+    PracticeQuestionExercise findByStudentIdAndPracticeQuestionId(@Param("studentId") Long studentId,
+                                                                  @Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
      * 删除某个题目联系的所有答案
@@ -80,5 +107,12 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      * @param exerciseContent 学生答案
      */
     void updateExerciseByPracticeContentId(@Param("practiceContentId") Long practiceContentId,@Param("exerciseContent") String exerciseContent);
+
+    /**
+     * 通过id获取单道练习题答案
+     * @param practiceExerciseId 练习题答案id
+     * @return 练习题答案
+     */
+    PracticeQuestionExercise findPracticeQuestionExerciseById(@Param("practiceExerciseId") Long practiceExerciseId);
 
 }

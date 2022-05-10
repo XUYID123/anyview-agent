@@ -75,6 +75,7 @@ public class GdbReader {
                 writer.flush();
                 exception = result.substring(index)
                         .replace("\n", "<br>")
+                        // todo 出现Stu.cpp
                         .replace("Stu.cpp:", "")
                         .replace("SIGABRT", "SIGABRT(程序异常终止)")
                         .replace("SIGFPE", "SIGFPE(错误的算术运算)")

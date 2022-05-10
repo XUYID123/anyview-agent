@@ -111,7 +111,7 @@ public class Gdb {
      *
      * @param bp     断点
      * @param dir    程序所在目录
-     * @param status 运行\调试\重复
+     * @param status 运行\调试
      * @return
      * @throws IOException
      */
@@ -236,6 +236,38 @@ public class Gdb {
 
         //回到学生文件后，设置调试细节信息
         setDebugDetails();
+
+        return data;
+    }
+
+
+
+    /**
+     * 开启gdb并运行目标程序
+     *
+     * @param bp     断点
+     * @param dir    程序所在目录
+     * @param status 运行\调试\重复
+     * @return
+     * @throws IOException
+     */
+    public Data startOj(String bp, String dir, String status,
+                      List<VisualData> visualData, List<String> watchPoints) throws IOException {
+
+        Data data = start(bp, dir, status, visualData, watchPoints);
+
+        //order代表当前运行的第order组数据
+        right_num = error_num = order = 0;
+
+        //如果状态中不包含Repeat则说明这道题没有做过，或者没有错题数据。所以要产生随机值
+        if (!status.contains("Repeat")) {
+            randomSeed = System.currentTimeMillis();
+            errorOrderMap = new HashMap<>();
+            errorOrderList = new ArrayList<>();
+            errorOrder = -1;
+        }
+
+        data.setRandomSeed(randomSeed);
 
         return data;
     }

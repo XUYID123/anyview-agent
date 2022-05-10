@@ -7,6 +7,7 @@ import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingRootDirectory;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import com.anyview.gdb.utils.debugger.core.enums.LanguageEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
@@ -89,12 +90,18 @@ public abstract class CodeHandler {
     public abstract void interruptCompile();
 
     /**
-     * 开始运行
-     *
+     * 开始成组运行
      * @param runFormat 运行数据结构
      * @return
      */
     public abstract Data runGroup(RunFormat runFormat);
+
+    /**
+     * 开始运行
+     * @param runInfo 运行数据
+     * @return gdb中运行和调试的结果
+     */
+    public abstract Data runLab(RunInfo runInfo);
 
     /**
      * 中断运行

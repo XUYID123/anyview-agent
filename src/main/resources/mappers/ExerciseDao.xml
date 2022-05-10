@@ -45,6 +45,7 @@
         <result property="username" column="Sno"/>
         <result property="className" column="Cname"/>
         <result property="sex" column="Ssex"/>
+        <result property="maximumSimilarity" column="maximum_similarity"/>
 
     </resultMap>
 
@@ -76,8 +77,10 @@
     </resultMap>
 
     <sql id="codeBase_basic_column">
-      EID,firstPastCode
+      EID,firstPastCode,FirstPastTime
     </sql>
+
+
     <!-- 定义可重用的WHERE SQL公共代码段，可以包含在其他语句中 -->
     <sql id="where_column">
         <if test="eid != null and eid!=''">
@@ -176,6 +179,9 @@
         <if test="exerciseStatus != null">
             ExerciseStatus=#{exerciseStatus}
         </if>
+        <if test="maximumSimilarity != null">
+            maximum_similarity =#{maximumSimilarity}
+        </if>
     </sql>
 
     <sql id="order_column">
@@ -244,7 +250,7 @@
     <insert id="insert" parameterType="com.anyview.entity.Exercise">
         INSERT
         IGNORE INTO exercisetable
-		(SID	,CID	,VID	,PID	,EContent	,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus, CreateTime)
+		(SID	,CID	,VID	,PID	,EContent	,Enabled,ManualPaperScore,ManualAttitudeScore,ExerciseStatus, CreateTime,maximum_similarity)
 		VALUES
 		(
         #{sid} ,
@@ -431,6 +437,12 @@
     <select id="getExerciseByEid" parameterType="INTEGER" resultMap="exerciseResultMap">
         select *
         from exercisetable
+        where EID = #{eid}
+    </select>
+
+    <select id="getExerciseByEidMaster" parameterType="INTEGER" resultMap="exerciseResultMap">
+        select *
+        from exercisetable_master
         where EID = #{eid}
     </select>
 
@@ -669,9 +681,28 @@
         WHERE EID = #{eid}
     </update>
 
-    <select id="getAllByPid" resultType="com.anyview.entity.Exercise">
+    <update id="updateTheMostSimilarity">
+        UPDATE  exercisetable
+        SET maximum_similarity = #{mostSimilarity}
+        WHERE EID = #{eid}
+    </update>
+
+    <update id="updateTheMostSimilarityMaster">
+        UPDATE  exercisetable_master
+        SET maximum_similarity = #{mostSimilarity}
+        WHERE EID = #{eid}
+    </update>
+
+    <select id="getAllByPid" resultMap="exerciseResultMap">
         SELECT  <include refid="codeBase_basic_column"/>
-        FROM exercisetable
+        FROM exercisetabe
+        WHERE pid=#{pid}
+    </select>
+
+
+    <select id="getAllByPidMaster" resultMap="exerciseResultMap">
+        SELECT  <include refid="codeBase_basic_column"/>
+        FROM exercisetabe_master
         WHERE pid=#{pid}
     </select>
 
@@ -680,6 +711,38 @@
         SELECT DISTINCT(pid)
         FROM exercisetable
         ORDER BY pid;
+    </select>
+
+
+
+    <select id="getAllPidMaster" resultType="integer">
+        SELECT DISTINCT(pid)
+        FROM exercisetable_master
+        ORDER BY pid;
+    </select>
+
+
+    <select id="getAllEid" resultMap="exerciseResultMap">
+        SELECT EID,maximum_similarity
+        FROM exercisetable
+    </select>
+
+    <update id="init">
+        UPDATE exercisetable
+        SET maximum_similarity = -1
+        WHERE  EID = #{eid}
+    </update>
+
+    <select id="getAll" resultMap="exerciseResultMap">
+        SELECT  EID,maximum_similarity
+        FROM exercisetable
+        WHERE PID = #{pid}
+    </select>
+
+    <select id="geta" resultMap="exerciseResultMap">
+        SELECT EID,maximum_similarity
+        from exercisetable
+        where maximum_similarity >= 0
     </select>
 
 </mapper> 

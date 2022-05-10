@@ -85,11 +85,32 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	 */
 	Integer getLidByPid(Integer pid);
 
+
+
+
+	Integer getLidByPidMaster(Integer pid);
+
+
+
 	/**
 	 * 获取所有的题目
 	 * @return :
 	 */
 	List<Integer> getAllPid();
+
+
+
+
+	/**
+	 * 获去exercise对应的pid所属的题目类型;0编程，1填空，2改错，3例题
+	 * @param pid
+	 * @return
+	 */
+	int getProblemKind(@Param("pid") Long pid);
+
+
+
+	int getProblemKindMaster(@Param("pid") Long pid);
 
     /**
      * 通过学生做题信息id获取该题目的原始模板
@@ -97,4 +118,5 @@ public interface QuestionDao extends BaseDao<Long, Question>{
      * @return :
      */
 	String getStudentAnswerTemplateByExerciseId(@Param("exerciseId")Long exerciseId);
+
 }

@@ -151,7 +151,7 @@
     </select>
 
     <insert id="insertAll" parameterType="list">
-        INSERT  INTO  `code_base`(<include refid="basic_column"></include>)
+        INSERT  INTO  `code_base_master`(<include refid="basic_column"></include>)
         VALUES
         <foreach collection="list" item="codeBase" separator=",">
             (
@@ -183,6 +183,12 @@
       WHERE version=#{eid}
   </select>
 
+    <select id="getByVersionMaster" resultMap="CodeBaseResultMap"  parameterType="long">
+        SELECT <include refid="basic_column"/>
+        FROM code_base_master
+        WHERE version=#{eid}
+    </select>
+
 
     <delete id="delete" >
      delete  from  code_base
@@ -199,6 +205,7 @@
     </update>
 
 
+
     <select id="getAllByPid" resultMap="CodeBaseResultMap">
         SELECT  <include refid="basic_column"/>
         FROM code_base
@@ -211,6 +218,12 @@
         FROM code_base
         WHERE pid=#{pid}
         AND lid=#{lid}
+    </select>
+
+
+    <select id="getTest" resultMap="CodeBaseResultMap">
+        SELECT DISTINCT(pid)
+        FROM code_base
     </select>
 
 </mapper>

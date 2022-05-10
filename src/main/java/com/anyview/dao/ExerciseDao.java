@@ -5,6 +5,7 @@ import com.anyview.dto.StuExerciseDetail;
 import com.anyview.entity.Exercise;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -92,6 +93,8 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 
     /* add  */
     Exercise getExerciseByEid(Integer Eid);
+
+    Exercise getExerciseByEidMaster(Integer Eid);
 
     int saveExercise1(Exercise exercise);
 
@@ -187,7 +190,14 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      * @param pid
      * @return
      */
+
+
+
+
+    List<Exercise> getAllByPidMaster(@Param("pid") Integer pid);
+
     List<Exercise> getAllByPid( @Param("pid") Integer pid);
+
 
 
 
@@ -196,6 +206,35 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      * @return
      */
     List<Integer>getAllPid();
+
+
+
+
+    List<Integer>getAllPidMaster();
+    /**修改最高相似度
+     *
+     * @param eid  exercise的主键
+     */
+    void updateTheMostSimilarity(@Param("eid") Long eid,@Param("mostSimilarity") Long mostSimilarity);
+
+
+
+    void updateTheMostSimilarityMaster(@Param("eid") Long eid,@Param("mostSimilarity") Long mostSimilarity);
+
+
+    /**
+     * 获取所有exercise的最高相似度
+     * @return
+     */
+    List<Exercise> getAllEid();
+
+
+
+    List<Exercise> getAll(@Param("pid") Integer pid);
+
+
+    List<Exercise> geta();
+
 
 
 }

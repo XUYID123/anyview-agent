@@ -25,11 +25,19 @@ public interface CodeBaseDao extends BaseDao<Long, CodeBase> {
     CodeBase getByVersion(Long eid);
 
 
+
+    CodeBase getByVersionMaster(Long eid);
+
+
     /**
      * 一次性更新数据
      * @param codeBases
      */
      void updateAll(List<CodeBase> codeBases);
+
+
+
+
 
 
     /**
@@ -50,7 +58,10 @@ public interface CodeBaseDao extends BaseDao<Long, CodeBase> {
 
 
 
-    void delete();
+    List<CodeBase>  getTest();
+
+
+
 
 
 

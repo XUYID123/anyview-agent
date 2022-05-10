@@ -2,6 +2,7 @@ package com.anyview.service;
 
 import com.anyview.dao.BaseDao;
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.ResultDto;
 import com.anyview.entity.AnyviewEntity;
 import com.anyview.entity.Exercise;
 import com.github.pagehelper.PageInfo;
@@ -180,4 +181,19 @@ public interface BaseService<PK, T extends AnyviewEntity> {
 			Integer pageSize,
 			Map<String, Object> params
 	);
+
+
+	/**
+	 * 某道题目的代码库是否弃用,1表示正常使用，0表示弃用
+	 * @param pid
+	 * @return
+	 */
+   // ResultDto changeCodeBaseStatus(Integer pid);
+
+
+
+
+
+
+
 }

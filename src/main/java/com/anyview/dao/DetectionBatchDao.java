@@ -30,4 +30,7 @@ public interface DetectionBatchDao extends BaseDao<String, DetectionBatch> {
                                    @Param("isClearing") Integer isClearing);
 
     List<DetectionBatch> findBatchDetail(@Param("batchCode") String batchCode);
+
+
+    List<DetectionBatch> getAll();
 }

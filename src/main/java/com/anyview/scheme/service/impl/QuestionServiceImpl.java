@@ -346,13 +346,21 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
         return questions.stream().map(x->mapper.map(x,QuestionListDto.class)).collect(Collectors.toList());
     }
 
+
+	@Override
+	public int getProblemKind(Long pid) {
+		return  questionDao.getProblemKind(pid);
+	}
+
     @Override
     public String getTemplateByExerciseId(Long exerciseId) {
         return questionDao.getStudentAnswerTemplateByExerciseId(exerciseId);
     }
 
 
-    /**
+
+
+	/**
 	 * 修改题目与学校的关系 （先删除再增加）
 	 * @param question 题目对象
 	 * @param schoolIds 部分公开学校id

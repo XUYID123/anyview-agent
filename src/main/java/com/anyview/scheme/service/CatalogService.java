@@ -28,4 +28,7 @@ public interface CatalogService extends BaseService<Long, CatalogInfo> {
 			Long sid,
 			Long classId
 	);
+
+
+
 }

@@ -24,10 +24,12 @@ import java.util.zip.ZipFile;
  */
 @Slf4j
 public class QuestionBankUtil {
+
     private final QuestionBank questionBank;
     private final File zip;
     private ZipFile zipFile;
     private String questionFolderName;
+    private File tempFile;
 
     /**
      * 题库解析主操作函数
@@ -62,6 +64,7 @@ public class QuestionBankUtil {
     /**
      * 把zip文件装换成zipFile对象
      */
+
     private void transformFileToZipFile() throws IOException {
         zipFile = new ZipFile(Objects.requireNonNull(zip), Charset.forName("gbk"));
     }
@@ -71,6 +74,7 @@ public class QuestionBankUtil {
      * 把zipFile对象转换成question对象
      */
     private List<Question> getQuestionsFromZipFile() throws IOException {
+
         List<Question> questions = new LinkedList<>();
 
         //遍历键值对

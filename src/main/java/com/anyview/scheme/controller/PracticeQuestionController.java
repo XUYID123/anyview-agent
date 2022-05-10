@@ -5,7 +5,6 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.scheme.model.ListPracticeQuestionDto;
 import com.anyview.scheme.model.PracticeQuestionDto;
-import com.anyview.scheme.model.SimplePracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;

@@ -20,6 +20,7 @@ import java.util.List;
 @NoArgsConstructor
 public class PracticeQuestionDto extends PracticeQuestion {
 
+
     /** 练习题所关联的知识点 */
     private List<KnowledgePoint> knowledgePoints;
 
@@ -40,6 +41,7 @@ public class PracticeQuestionDto extends PracticeQuestion {
 
     /** 知识点集合名称 */
     private List<String> knowledgePointNames;
+
 
     private Long practiceId;
 

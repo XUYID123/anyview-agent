@@ -27,6 +27,7 @@ import java.util.*;
  */
 
 @Slf4j
+
 @Service
 @Transactional
 public class FileServiceImpl implements FileService {
@@ -89,6 +90,9 @@ public class FileServiceImpl implements FileService {
         }
     }
 
+
+
+
     /**
      *  获取文件名称，过长名称截取后200个字符
      */
@@ -125,6 +129,7 @@ public class FileServiceImpl implements FileService {
             }
         }
     }
+
     /** 存储文件信息到数据库*/
     private void insertFileInformation(String realityName, String filename) {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();

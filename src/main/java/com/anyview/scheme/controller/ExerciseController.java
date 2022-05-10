@@ -1,12 +1,8 @@
 package com.anyview.scheme.controller;
 
-import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
-import com.anyview.entity.Exercise;
 import com.anyview.scheme.service.ExerciseService;
 import com.anyview.scheme.service.UserFeignService;
-import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

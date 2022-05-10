@@ -1,7 +1,6 @@
 package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
-import com.anyview.constants.SchemeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.QuestionBank;
@@ -132,6 +131,7 @@ public class QuestionBankController {
 	public ResultDto ifQuestionBankContain(@RequestParam("name") String name,Long id) {
 		return ResultDto.buildSuccessData(questionBankService.ifQuestionBankNameContain(name,id));
 	}
+
 
 	@GetMapping("/results")
 	public ResultDto<List<AnalyseResult>> getAnalyseResults() {

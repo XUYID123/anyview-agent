@@ -65,8 +65,20 @@ public interface QuestionDao extends BaseDao<Long, Question>{
      */
 	List<Question> listByKnowledgePointId(@Param("user") UserInfo user,@Param("knowledgePointId") Long knowledgePointId);
 
+    /**
+     * 添加题目进去作业表时，题目列表查询
+     * 只需要获取指定数目信息：
+     *  题目id，题目名称，章节，难度，简介，题库名称
+     * @param params: 作业表名称或题库名称
+     * @return : 题目列表
+     */
 	List<Question> findByPageAnother(Map<String, Object> params);
 
+    /**
+     * 根据题目id获取pContent
+     * @param pid 题目id
+     * @return pcontent为xml
+     */
 	String getPContent(Integer pid);
 
 	String selectPContentById(int pid);

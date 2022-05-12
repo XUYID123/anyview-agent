@@ -72,7 +72,6 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 
     /**
      * 根据题目id或题库id查询测试数量
-     *
      * @param questionId 题目id
      * @param bankId     题库id
      * @return
@@ -121,7 +120,6 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 
     /**
      * 获取某个作业表下通过题目的数量
-     *
      * @param schemeId
      * @param studentId
      * @param classId

@@ -26,4 +26,13 @@ public interface LabPracticeContentDao {
      * @return 练习题内容集合
      */
     List<LabPracticeContent> findByLabQuestionId(@Param("labQuestionId") Long labQuestionId);
+
+    /**
+     * 获取实验练习题内容
+     * 调用此接口的前提是保证了practiceQuestion - labPracticeContent 是唯一关联的
+     * @param practiceQuestionId 实验练习题id
+     * @return 练习题内容
+     */
+    LabPracticeContent findByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
+
 }

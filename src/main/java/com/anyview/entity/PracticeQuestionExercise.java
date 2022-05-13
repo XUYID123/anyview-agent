@@ -55,4 +55,7 @@ public class PracticeQuestionExercise implements AnyviewEntity {
      */
     private PracticeContent practiceContent;
 
+    /** 选择题选项 **/
+    private List<OptionSelect> optionSelects;
+
 }

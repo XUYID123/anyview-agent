@@ -17,4 +17,10 @@
         SELECT * FROM conn_lab_select_content_question clscq
         WHERE clscq.lab_question_id = #{labQuestionId}
     </select>
+
+    <!-- LabPracticeContent findByPracticeQuestionId(Long practiceQuestionId); -->
+    <select id="findByPracticeQuestionId" resultType="com.anyview.entity.LabPracticeContent">
+        SELECT * FROM conn_lab_select_content_question clscq
+        WHERE clscq.practice_question_id = #{practiceQuestionId}
+    </select>
 </mapper>

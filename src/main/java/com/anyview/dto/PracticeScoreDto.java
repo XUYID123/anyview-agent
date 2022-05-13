@@ -14,8 +14,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class PracticeScoreDto {
 
-    /** 练习内容id-实体包括练习id和练习题id **/
-    private Long practiceContentId;
+    /** 练习题id **/
+    private Long practiceQuestionId;
 
     /** 学生id **/
     private Long studentId;

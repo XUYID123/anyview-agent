@@ -30,7 +30,7 @@ public class AnalLocal {
 
     private GdbReader gdbReader;
     /** 可视化数据表中的所有数据域长度变量名，作为缓存进行快速查询 */
-    private Map<String, Map<String, String>> sizeNameMap = new HashMap<>();
+    private Map<String, Set<Map<String, String>>> sizeNameMap = new HashMap<>();
     /** 用于保存被释放的内存地址 */
     private List<String> freedAddresses = new ArrayList<>();
     /** 需要特别处理的结构体的名字列表 */
@@ -39,6 +39,8 @@ public class AnalLocal {
     private final static Integer sizeUpperLimit = 100;
     /** 部分数据结构的长度下限 */
     private final static Integer sizeLowerLimit = 0;
+    /** 多sizeName的固定分隔符 */
+    private final static String multiSizeNameSplitter = "/";
 
     /**
      * 构造方法，初始化成员变量
@@ -201,7 +203,12 @@ public class AnalLocal {
                 //数据域长度变量名
                 Map<String, String> sizeName = null;
                 if (v.getSizeName() != null) {
-                    sizeName = JSON.toJavaObject(JSON.parseObject(v.getSizeName()), Map.class);
+                    //sizeName = JSON.toJavaObject(JSON.parseObject(v.getSizeName()), Map.class);
+                    for(Map<String, String> map: analyzeSizeName(v.getSizeName())) {
+                        if(map.get(v.getSizeName()) != null) {
+                            sizeName = map;
+                        }
+                    }
                 }
                 visualVariate.setSizeName(sizeName);
 
@@ -220,7 +227,33 @@ public class AnalLocal {
         return visualVariate;
     }
 
-
+    /**
+     * 用于分析sizeName字符串并转化其JSON格式为sizeNameMap可以接受的Set格式
+     * 主要作用是处理多sizeName情况，返回的set格式数据可以包含多sizeName
+     * @param sizeName 要分析sizeName字符串
+     * @return Set格式数据结构，内部为sizeName字符串的JSON格式转化为Map格式得到的数据
+     */
+    private Set<Map<String, String>> analyzeSizeName(String sizeName) {
+        Set<Map<String, String>> resultSet = new HashSet<>();
+        if(sizeName.contains("/")) {
+            String[] splittedSizeNames = sizeName.replace("\"", "")
+                    .replace("{", "")
+                    .replace("}", "")
+                    .split(multiSizeNameSplitter);
+            for(String s: splittedSizeNames) {
+                String[] kv = s.split(":");
+                if(kv.length != 2) {
+                    log.error("处理特殊sizeName发生错误，错误的sizeName为 %s", sizeName);
+                    continue;
+                }
+                String jsonStr = String.format("{\"%s\": \"%s\"}", kv[0], kv[1]);
+                resultSet.add(JSON.toJavaObject(JSON.parseObject(jsonStr), Map.class));
+            }
+        } else {
+            resultSet.add(JSON.toJavaObject(JSON.parseObject(sizeName), Map.class));
+        }
+        return resultSet;
+    }
     /**
      * 保存可视化数据表中的所有数据域长度变量名到成员变量sizeNameMap中
      * @param visualData 可视化数据表
@@ -228,8 +261,7 @@ public class AnalLocal {
     private void storeSizeName(List<VisualData> visualData) {
         for (VisualData v : visualData) {
             if (v.getSizeName() != null) {
-                sizeNameMap.put(v.getType(),
-                        JSON.toJavaObject(JSON.parseObject(v.getSizeName()), Map.class));
+                sizeNameMap.put(v.getType(), analyzeSizeName(v.getSizeName()));
             }
         }
     }
@@ -468,7 +500,7 @@ public class AnalLocal {
 
         // 处理可视化数据结构中指针类型数据域
         if (sizeNameMap.containsKey(type)) {
-            Map<String, String> nameMap = sizeNameMap.get(type);
+            Set<Map<String, String>> nameMap = sizeNameMap.get(type);
             String memberName = pointer.getName();
             index = memberName.lastIndexOf("->");
             if (index != -1) {
@@ -478,10 +510,19 @@ public class AnalLocal {
             if (index != -1) {
                 memberName = memberName.substring(index + 1);
             }
+            memberName = memberName.replaceAll( "\\d+" , "" );
+
+            // 获取nameMap中type与sizeName的映射关系
+            String sizeName = null;
+            for(Map<String, String> map: nameMap) {
+                if(map.get(memberName) != null) {
+                    sizeName = map.get(memberName);
+                    break;
+                }
+            }
             // 处理sizenamemap中对应数据结构的数据域，通过获取如长度(size)等数据，对该数据域进行二次解析
             // 如rcd->size，在获取size后对动态数组rcd进行二次解析，实现动态数组的解析
-            if (nameMap.containsKey(memberName.replaceAll( "\\d+" , "" ))) {
-                String sizeName = nameMap.get(memberName.replaceAll( "\\d+" , "" ));
+            if (sizeName != null) {
                 // 用于处理数据域长度变量名中存在类似 elem:lastIndex#+1 的情况
                 // 上述情况下，bias 即为 +1，添加到下面的size中
                 int bias = 0;
@@ -490,31 +531,56 @@ public class AnalLocal {
                     bias = evalBias(sizeName.substring(index + 1));
                     sizeName = sizeName.substring(0, index);
                 }
-                //把G.vexs换成G.n 这样就可以打印出这个G有多少个顶点，然后遍历查询
-                writer.write("p " + pointer.getName().replace(memberName, sizeName) + "\n");
-                writer.flush();
-                String value = gdbReader.read(data);
-                if(value.indexOf("=") != -1) {
-                    int size = Integer.parseInt(value.substring(value.indexOf("=") + 2).trim());
-                    size = size + bias;
-                    // 添加限制，防止size因为未初始化而产生的随机数导致gdb卡在下面的for循环中
-                    if (size < sizeLowerLimit || size > sizeUpperLimit) {
-                        size = 0;
+                // 当sizeName是类似m*n的情况时，将m与n分别保存到list中
+                // 若并非此情况，则list长度为1，内容为sizeName，方便统一处理
+                String[] sizeNameList;
+                if(sizeName.contains("*")) {
+                    sizeNameList = sizeName.split("\\*");
+                } else {
+                    sizeNameList = new String[1];
+                    sizeNameList[0] = sizeName;
+                }
+                // 将字符串的size转换成数字，并进行合法性判断与偏移处理
+                List<Integer> valueList = new ArrayList<>();
+                for(String s: sizeNameList) {
+                    //把G.vexs换成G.n 这样就可以打印出这个G有多少个顶点，然后遍历查询
+                    writer.write("p " + pointer.getName().replace(memberName, s) + "\n");
+                    writer.flush();
+                    String value = gdbReader.read(data);
+                    if(value.indexOf("=") != -1) {
+                        int size = Integer.parseInt(value.substring(value.indexOf("=") + 2).trim());
+                        size = size + bias;
+                        // 添加限制，防止size因为未初始化而产生的随机数导致gdb卡在下面的for循环中
+                        if (size < sizeLowerLimit || size > sizeUpperLimit) {
+                            size = 0;
+                        }
+                        valueList.add(size);
                     }
-                    List<Variate<?>> arr = new ArrayList<>(size);
-                    for (int i = 0; i < size; i++) {
+                }
+                if(!valueList.isEmpty()) {
+                    List<Variate<?>> arr = new ArrayList<>(valueList.get(0));
+                    for (int i = 0; i < valueList.get(0); i++) {
                         Variate<?> elem = new Variate<>();
                         String name = pointer.getName() + "[" + i + "]";
+                        // 写入维度数据
+                        /*for(int j = 0; j < valueList.size(); j++){
+                            if(j == 0) {
+                                name = name + "[" + i + "]";
+                            } else {
+                                name = name + "[" + valueList.get(j) + "]";
+                            }
+                        }*/
                         elem.setName(name);
 
                         writer.write("p " + name + "\n");
                         writer.flush();
-                        value = gdbReader.read(data);
+                        String value = gdbReader.read(data);
                         elem.setValue(value.substring(value.indexOf("=") + 2).trim());
 
                         writer.write("whatis " + name + "\n");
                         writer.flush();
-                        elem.setType(gdbReader.read(data).replace("type = ", "").trim());
+                        value = gdbReader.read(data).replace("type = ", "").trim();
+                        elem.setType(value);
                         arr.add(classify(elem));
                     }
                     pointer.setInnerObj(arr);
@@ -800,10 +866,10 @@ public class AnalLocal {
         if (!members.isEmpty()) {
             struct.setInnerObj(members);
         }
-        if(isSpecialStruct(struct)) {
+        /*if(isSpecialStruct(struct)) {
             struct = dealSpecailStruct(struct);
             //return struct;
-        }
+        }*/
         return struct;
     }
 

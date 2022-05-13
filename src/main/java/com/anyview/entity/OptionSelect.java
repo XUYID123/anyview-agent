@@ -14,7 +14,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class OptionSelect {
 
-    private Long optionId;
+    private Long id;
+
+    private Long questionId;
 
     /** 选项顺序 **/
     private Integer order;
@@ -24,4 +26,6 @@ public class OptionSelect {
 
     /** 选项索引内容 **/
     private String index;
+
+    private Integer enabled;
 }

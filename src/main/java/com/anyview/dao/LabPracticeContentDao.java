@@ -12,6 +12,19 @@ import java.util.List;
 public interface LabPracticeContentDao {
 
     /**
+     * 批量插入
+     * @param labPracticeContents 练习题内容
+     */
+    void insertBatch(@Param("labPracticeContents") List<LabPracticeContent> labPracticeContents);
+
+    /**
+     * 根据主键查找
+     * @param id id
+     * @return 练习题内容
+     */
+    LabPracticeContent find(@Param("id") Long id);
+
+    /**
      * 查找实验练习题内容
      * @param practiceQuestionId 练习题id
      * @param labQuestionId      实验题题目id

@@ -5,22 +5,47 @@
 
 <mapper namespace="com.anyview.dao.LabPracticeContentDao">
 
+    <resultMap id="labPracticeContentMap" type="com.anyview.entity.LabPracticeContent">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="order" column="order" jdbcType="INTEGER"/>
+        <result property="labQuestionId" column="lab_question_id" jdbcType="BIGINT"/>
+        <result property="practiceQuestionId" column="practice_question_id" jdbcType="BIGINT"/>
+        <result property="point" column="point" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!-- boolean insertBatch(List<LabPracticeContent> labPracticeContents); -->
+    <insert id="insertBatch" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
+        insert into conn_lab_select_content_question
+        (id, `order`, lab_question_id, practice_question_id, point) VALUES
+        <foreach collection="labPracticeContents" separator="," item="item">
+            (#{item.id}, #{item.order}, #{item.labQuestionId}, #{item.practiceQuestionId}, #{item.point})
+        </foreach>
+    </insert>
+
+
     <!-- LabPracticeContent findByPracticeQuestionIdAndLabQuestionId(Long practiceQuestionId, Long labQuestionId); -->
-    <select id="findByPracticeQuestionIdAndLabQuestionId" resultType="com.anyview.entity.LabPracticeContent">
+    <select id="findByPracticeQuestionIdAndLabQuestionId" resultMap="labPracticeContentMap">
         SELECT * FROM `conn_lab_select_content_question` clscq
         WHERE clscq.`lab_question_id` = #{labQuestionId}
         AND clscq.`practice_question_id` = #{practiceQuestionId}
     </select>
 
     <!-- List<LabPracticeContent> findByLabQuestionId(Long labQuestionId); -->
-    <select id="findByLabQuestionId" resultType="com.anyview.entity.LabPracticeContent">
+    <select id="findByLabQuestionId" resultMap="labPracticeContentMap">
         SELECT * FROM conn_lab_select_content_question clscq
         WHERE clscq.lab_question_id = #{labQuestionId}
     </select>
 
     <!-- LabPracticeContent findByPracticeQuestionId(Long practiceQuestionId); -->
-    <select id="findByPracticeQuestionId" resultType="com.anyview.entity.LabPracticeContent">
+    <select id="findByPracticeQuestionId" resultMap="labPracticeContentMap">
         SELECT * FROM conn_lab_select_content_question clscq
         WHERE clscq.practice_question_id = #{practiceQuestionId}
     </select>
+
+    <!-- LabPracticeContent find(Long id); -->
+    <select id="find" resultMap="labPracticeContentMap">
+        SELECT * FROM conn_lab_select_content_question
+        WHERE id = #{id}
+    </select>
+
 </mapper>

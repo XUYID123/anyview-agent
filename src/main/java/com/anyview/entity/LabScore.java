@@ -13,9 +13,9 @@ import java.util.Date;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class LabScore {
+public class LabScore implements AnyviewEntity {
 
-    private Long labScoreId;
+    private Long id;
 
     private Long studentId;
 

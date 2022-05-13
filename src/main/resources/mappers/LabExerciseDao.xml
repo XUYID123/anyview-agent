@@ -6,7 +6,7 @@
 <mapper namespace="com.anyview.dao.LabExerciseDao">
 
     <resultMap id="labExerciseMap" type="com.anyview.entity.LabExercise">
-        <id property="labExerciseId" column="lab_exercise_id" jdbcType="BIGINT"/>
+        <id property="id" column="id" jdbcType="BIGINT"/>
         <result property="studentId" column="student_id" jdbcType="INTEGER"/>
         <result property="classId" column="class_id" jdbcType="INTEGER"/>
         <result property="schemeId" column="scheme_id" jdbcType="INTEGER"/>
@@ -47,7 +47,7 @@
 
     <!-- Long findIdByPracticeQuestionAndStudentId(Long practiceQuestionId, Long studentId); -->
     <select id="findIdByPracticeQuestionAndStudentId" resultType="java.lang.Long">
-        SELECT le.`lab_exercise_id` FROM `t_lab_exercise` le
+        SELECT le.id FROM `t_lab_exercise` le
         LEFT JOIN `conn_lab_select_content_question` lscq
         ON le.`question_id` = lscq.`lab_question_id`
         WHERE LE.Enabled = 1
@@ -60,6 +60,6 @@
     <select id="findQuestionIdByLabExerciseId" resultType="java.lang.Long">
         SELECT le.`question_id` FROM `t_lab_exercise` le
         WHERE le.`Enabled` = 1
-        AND le.`lab_exercise_id` = #{labExerciseId}
+        AND le.id = #{labExerciseId}
     </select>
 </mapper>

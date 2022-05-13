@@ -5,15 +5,13 @@
 <mapper namespace="com.anyview.dao.LabScoreDao">
 
     <resultMap id="labScoreMap" type="com.anyview.entity.LabScore">
-        <id property="labScoreId" column="id" jdbcType="BIGINT"/>
+        <id property="id" column="id" jdbcType="BIGINT"/>
         <result property="studentId" column="student_id" jdbcType="BIGINT"/>
         <result property="labExerciseId" column="lab_exercise_id" jdbcType="BIGINT"/>
         <result property="practiceScore" column="practice_score" jdbcType="INTEGER"/>
         <result property="score" column="score" jdbcType="INTEGER"/>
         <result property="submitNumber" column="submit_number" jdbcType="INTEGER"/>
         <result property="submitTime" column="submit_time" jdbcType="TIMESTAMP"/>
-        <result property="isAccepted" column="is_accepted" jdbcType="INTEGER"/>
-        <result property="isCorrectAll" column="is_correct_all" jdbcType="INTEGER"/>
         <result property="enabled" column="enabled" jdbcType="INTEGER"/>
         <result property="updatePersonId" column="update_person_id" jdbcType="BIGINT"/>
         <result property="updatePersonRoleId" column="update_person_role_id" jdbcType="INTEGER"/>
@@ -23,6 +21,74 @@
         <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
     </resultMap>
 
+    <!-- void insertAll(List<LabScore> labScores); -->
+    <insert id="insertAll" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
+        INSERT INTO t_lab_score
+        (id, student_id, lab_exercise_id, practice_score, score,
+        submit_number, submit_time, update_person_id, update_person_role_id,
+        update_time, create_person_id, create_person_role_id, create_time)
+        VALUES
+        <foreach collection="entityList" separator="," item="item">
+            (#{item.id}, #{item.studentId}, #{item.labExerciseId}, #{item.practiceScore}, #{item.score},
+             #{item.submitNumber}, #{item.submitTime}, #{item.updatePersonId}, #{item.updatePersonRoleId},
+             #{item.updateTime}, #{item.createPersonId}, #{item.createPersonRoleId}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <insert id="insert">
+        INSERT INTO t_lab_score
+        (id, student_id, lab_exercise_id, practice_score, score,
+         submit_number, submit_time, update_person_id, update_person_role_id,
+         update_time, create_person_id, create_person_role_id, create_time)
+        VALUES
+        (#{id}, #{studentId}, #{labExerciseId}, #{practiceScore}, #{score},
+         #{submitNumber}, #{submitTime}, #{updatePersonId}, #{updatePersonRoleId},
+         #{updateTime}, #{createPersonId}, #{createPersonRoleId}, #{createTime})
+    </insert>
+
+    <update id="update" >
+        UPDATE t_lab_score
+        SET
+        <if test="studentId != null" >
+            `student_id` = #{studentId},
+        </if>
+        <if test="labExerciseId != null">
+            lab_exercise_id = #{labExerciseId},
+        </if>
+        <if test="practiceScore != null">
+            practice_score = #{practiceScore},
+        </if>
+        <if test="score != null">
+            score = #{score},
+        </if>
+        <if test="submitNumber != null">
+            submit_number = #{submitNumber},
+        </if>
+        <if test="submitTime != null">
+            submit_time = #{submitTime},
+        </if>
+        update_time = #{updateTime},
+        update_person_id = #{updatePersonId},
+        update_person_role_id = #{updatePersonRoleId}
+        WHERE id = #{labScoreId}
+        AND enabled = 1
+    </update>
+
+    <select id="find" resultMap="labScoreMap">
+        SELECT practice_score, score, submit_number, submit_time,
+               update_person_role_id, update_person_id,
+               update_time, create_person_role_id, create_person_id,
+               create_time, id, student_id, lab_exercise_id
+        FROM `t_lab_score`
+        WHERE `id` = #{id} AND `Enabled` = 1
+    </select>
+
+    <update id="delete">
+        UPDATE t_lab_score
+        SET enabled = 0
+        WHERE id = #{id} AND enabled = 1
+    </update>
+
     <update id="increSubmitNumber">
         UPDATE t_lab_score ls
         SET ls.submit_number = ls.submit_number + 1
@@ -30,8 +96,12 @@
         AND ls.id = #{labScoreId}
     </update>
 
-    <select id="findByLabExerciseIdAndStudentId" resultType="com.anyview.entity.LabScore">
-        SELECT * FROM t_lab_score ts
+    <select id="findByLabExerciseIdAndStudentId" resultMap="labScoreMap">
+        SELECT practice_score, score, submit_number, submit_time,
+               update_person_role_id, update_person_id,
+               update_time, create_person_role_id, create_person_id,
+               create_time, id, student_id, lab_exercise_id
+        FROM t_lab_score ts
         WHERE ts.enabled = 1
         AND ts.student_id = #{studentId}
         AND ts.lab_exercise_id = #{labExerciseId}

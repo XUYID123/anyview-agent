@@ -15,7 +15,7 @@ import java.util.Date;
 @NoArgsConstructor
 public class LabExercise {
 
-    private Long labExerciseId;
+    private Long id;
 
     private Long studentId;
 

@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Param;
  * @author Makonike
  * @date 2022-05-09 21:33
  **/
-public interface LabScoreDao {
+public interface LabScoreDao extends BaseDao<Long, LabScore> {
 
     /**
      * 通过实验题答案id查找学生的实验题统计数据

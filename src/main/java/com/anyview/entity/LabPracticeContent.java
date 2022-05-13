@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class LabPracticeContent {
 
-    private Long labPracticeContentId;
+    private Long id;
 
     /** 在一道实验题中的次序，是连续的 **/
     private Integer order;

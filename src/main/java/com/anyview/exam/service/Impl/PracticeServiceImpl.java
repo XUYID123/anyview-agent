@@ -1,9 +1,6 @@
 package com.anyview.exam.service.Impl;
 
-import com.anyview.constants.EnumConstants;
-import com.anyview.constants.OperateMessage;
-import com.anyview.constants.PracticeEnum;
-import com.anyview.constants.SchemeEnum;
+import com.anyview.constants.*;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
@@ -68,6 +65,12 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     private PracticeQuestionService practiceQuestionService;
 
     @Resource
+    private PracticeQuestionDao practiceQuestionDao;
+
+    @Resource
+    private OptionSelectDao optionSelectDao;
+
+    @Resource
     private CourseDao courseDao;
 
     @Override
@@ -122,7 +125,12 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         if(insert > 0){
             // 插入班级联系
             practiceDao.insertPracticeClass(practice.getId(), practice.getClassIds());
-            practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
+            practice.getPracticeContents().forEach(e -> {
+                e.setPracticeId(practice.getId());
+                // 先获取所有题目详情，复制拷贝一份，再插入
+                Long destId = practiceQuestionService.copy(e.getPracticeQuestionId());
+                e.setPracticeQuestionId(destId);
+            });
             // 插入题目联系
             practiceContentDao.insert(practice.getPracticeContents());
             return ResultDto.buildSuccessMessage("添加练习:'" + practice.getName() + "'成功！");
@@ -347,12 +355,12 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
      */
     @Override
     public boolean checkNameIsSimilar(Practice practice, Integer num) {
-        Map<String, Object> param = new HashMap<>(3);
+        Map<String, Object> param = new HashMap<>(4);
         param.put("name", practice.getName());
         param.put("createPersonId", practice.getIdOfCreatedBy());
         param.put("createPersonRoleId", practice.getRoleIdOfCreatedBy());
         // 添加练习只能是为当前学期课程编排添加
-        param.put("term", AnyviewSystemUtil.getThisTerm());
+        param.put("courseId", practice.getCourseId());
         List<Practice> byParams = practiceDao.findByCheckNameSimilar(param);
         // 添加练习的练习名查重不允许有相同名的练习存在
         if(num == 0){
@@ -559,14 +567,15 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> updatePracticeScore(PracticeScoreDto practiceScoreDto) {
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        PracticeQuestionExercise practiceExercise = getPracticeQuestionExerciseForExerciseId(practiceScoreDto.getStudentId()
-                , practiceScoreDto.getPracticeContentId());
+        PracticeQuestionExercise practiceExercise = getPracticeExerciseForQuestionId(practiceScoreDto.getStudentId()
+                , practiceScoreDto.getPracticeQuestionId());
         // 缺交练习，这种情况和测验缺考差不多
         if(practiceExercise == null){
             return ResultDto.buildSimpleErrorMessage("该学生缺交练习，无法赋分!");
         }
         // 分值小于0或超过题目最大分值
-        if(practiceScoreDto.getScore() < 0 || practiceScoreDto.getScore() > practiceExercise.getPracticeContent().getPoint()){
+        if(practiceScoreDto.getScore() < 0
+            || practiceScoreDto.getScore() > practiceExercise.getPracticeContent().getPoint()){
             return ResultDto.buildSimpleErrorMessage("评分失败，所赋分值不合理!");
         }
         PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(
@@ -620,15 +629,18 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             List<Student> students = studentDao.findByClassId(aClass.getClassId());
             students.forEach(e -> {
                 // student data (contain score and exercise)
-                PracticeExerciseScore practiceExerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), e.getId());
+                PracticeExerciseScore practiceExerciseScore =
+                        practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), e.getId());
                 if (practiceExerciseScore == null){
                     practiceExerciseScore = new PracticeExerciseScore();
                 }
-                List<PracticeQuestionExercise> practiceQuestionExercises = getPracticeQuestionExerciseList(practice.getId(), e.getId());
+                List<PracticeQuestionExercise> practiceQuestionExercises =
+                        getPracticeQuestionExerciseList(practice.getId(), e.getId());
                 int completeNum = 0;
                 for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
                     if (pqe != null && pqe.getExerciseContent() != null){
-                        if (!PracticeConstants.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent()) && !PracticeConstants.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
+                        if (!PracticeConstants.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent())
+                                && !PracticeConstants.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
                             completeNum++;
                         }
                     }
@@ -640,7 +652,8 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                     return 0;
                 });
                 // 封装成要展示的table
-                PracticeStudentCorrect practiceStudentCorrect = new PracticeStudentCorrect(e.getId(), aClass.getClassId(), aClass.getClassName(), e.getUsername(), e.getName(),
+                PracticeStudentCorrect practiceStudentCorrect = new PracticeStudentCorrect(
+                        e.getId(), aClass.getClassId(), aClass.getClassName(), e.getUsername(), e.getName(),
                         e.getSex(), practiceExerciseScore, completeNum, practiceQuestionExercises);
 
                 if (!studentDataList.contains(practiceStudentCorrect)){
@@ -648,7 +661,8 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 }
             });
         }
-        List<PracticeQuestionListDto> practiceQuestionList = practiceQuestionService.getById(practiceId, false).getPracticeQuestionList();
+        List<PracticeQuestionListDto> practiceQuestionList =
+                practiceQuestionService.getById(practiceId, false).getPracticeQuestionList();
         // add solution
         for (PracticeQuestionListDto practiceQuestionListDto : practiceQuestionList) {
             practiceQuestionListDto.setType(practiceQuestionListDto.getPracticeQuestion().getType());
@@ -762,20 +776,30 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return ResultDto.buildSuccessResult(OperateMessage.OPERATE_SUCCESS, result);
     }
 
-    private List<PracticeQuestionExercise> getPracticeQuestionExerciseList(Long practiceId, Long studentId){
-        List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(practiceId, studentId);
+    private List<PracticeQuestionExercise> getPracticeQuestionExerciseList(Long pId, Long sId){
+        List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(pId, sId);
         for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
             if(pqe != null){
-                pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+                pqe.setPracticeContent(practiceContentDao.findByPracticeIdAndPracticeQuestionId(pId, pqe.getPracticeQuestionId()));
             }
         }
         return practiceQuestionExercises;
     }
 
-    private PracticeQuestionExercise getPracticeQuestionExerciseForExerciseId(Long studentId, Long practiceContentId){
-        PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeContentId(studentId, practiceContentId);
+    private PracticeQuestionExercise getPracticeExerciseForExerciseId(Long sId, Long pcId){
+        PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeContentId(sId, pcId);
         if(pqe != null){
-            pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+            pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pcId));
+        }
+        return pqe;
+    }
+
+    private PracticeQuestionExercise getPracticeExerciseForQuestionId(Long sId, Long pqId) {
+        PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(sId, pqId);
+        if (pqe != null) {
+            pqe.setPracticeContent(practiceContentDao.findByPracticeIdAndPracticeQuestionId(
+                    pqe.getPracticeContent().getPracticeId(),
+                    pqe.getPracticeQuestionId()));
         }
         return pqe;
     }
@@ -887,7 +911,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         questionList.forEach(e -> {
             PracticeQuestion practiceQuestion = e.getPracticeQuestion();
             // 过滤掉选择题以外的题目
-            if(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue() != practiceQuestion.getType()){
+            if(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue() != practiceQuestion.getType()){
                 Map<String, Object> params = Collections.singletonMap("practiceQuestionId", practiceQuestion.getId());
                 List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
                 if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {

@@ -2,17 +2,11 @@ package com.anyview.exam.service.Impl;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.PracticeEnum;
-import com.anyview.dao.PracticeContentDao;
-import com.anyview.dao.PracticeDao;
-import com.anyview.dao.PracticeQuestionDao;
-import com.anyview.dao.PracticeQuestionSolutionDao;
+import com.anyview.dao.*;
 import com.anyview.dto.PracticeQuestionInfo;
 import com.anyview.dto.PracticeQuestionListDto;
 import com.anyview.dto.UserInfo;
-import com.anyview.entity.Practice;
-import com.anyview.entity.PracticeContent;
-import com.anyview.entity.PracticeQuestion;
-import com.anyview.entity.PracticeQuestionSolution;
+import com.anyview.entity.*;
 import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -45,6 +39,12 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
 
     @Resource
     private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
+
+    @Resource
+    private OptionSelectDao optionSelectDao;
+
+    @Resource
+    private PracticeQuestionAndKnowledgePointDao practiceQuestionAndKnowledgePointDao;
 
     /**
      * 获取某个练习下的所有练习题
@@ -89,14 +89,9 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
                 }
 
                 if(practiceQuestion != null){
-                    // 转换题干和选项 json为obj
-                    try {
-                        if (practiceQuestion.getOptionsJson() != null) {
-                            practiceQuestion.setOptions(objectMapper.readValue(practiceQuestion.getOptionsJson(), List.class));
-                        }
-                    } catch (JsonProcessingException ex) {
-                        log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionJson:{}", e.getId(), practiceQuestion.getOptionsJson());
-                    }
+                    // 获取选择题选项
+                    practiceQuestion.setOptionSelects(optionSelectDao.findListByLabPracticeQuestionId(practiceQuestion.getId()));
+
                     practiceQuestionListDto.setPracticeQuestion(practiceQuestion);
                     practiceQuestionList.add(practiceQuestionListDto);
                 }
@@ -141,6 +136,52 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
             practiceQuestionListDto.setSolutionContent("");
             practiceQuestionListDto.setOptionSolution(new ArrayList<>());
         }
+    }
+
+    @Override
+    public void copyOptionSelect(Long srcId, Long destId) {
+        List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(srcId);
+        if (os.size() == 0) {
+            return;
+        }
+        os.forEach(o -> {
+            o.setQuestionId(destId);
+            o.setId(null);
+        });
+        optionSelectDao.insertBatch(os);
+    }
+
+    @Override
+    public void copyKnowledgePoint(Long srcId, Long destId) {
+        List<PracticeQuestionKnowledgePoint> pk = practiceQuestionAndKnowledgePointDao.findByPracticeQuestionId(srcId);
+        if (pk != null && pk.size() != 0) {
+            pk.forEach(k -> {
+                k.setPracticeQuestionId(destId);
+            });
+            practiceQuestionAndKnowledgePointDao.insertBatch(pk);
+        }
+    }
+
+    @Override
+    public Long copy(Long id) {
+        PracticeQuestion pq = practiceQuestionDao.find(id);
+
+        pq.setId(null);
+        practiceQuestionDao.insert(pq);
+        // 获取答案
+        Map<String, Object> params = Collections.singletonMap("practiceQuestionId", id);
+        List<PracticeQuestionSolution> list =  practiceQuestionSolutionDao.findByParams(params);
+        if (list != null && list.size() == 1) {
+            PracticeQuestionSolution pqs = list.get(0);
+            pqs.setPracticeQuestionId(pq.getId());
+            pqs.setId(null);
+            practiceQuestionSolutionDao.insert(pqs);
+        }
+        // 拷贝选项
+        copyOptionSelect(id, pq.getId());
+        // 拷贝关联知识点
+        copyKnowledgePoint(id, pq.getId());
+        return pq.getId();
     }
 
 

@@ -2,9 +2,9 @@ package com.anyview.exam.service;
 
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.Practice;
 import com.anyview.entity.PracticeExerciseScore;
-import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
@@ -26,6 +26,32 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
      */
     ResultDto<?> submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId);
 
+    /**
+     * 学生提交实验题练习
+     * @param user 提交用户
+     * @param pqe  练习答案
+     * @return resultDto
+     */
+    ResultDto<?> submitForLab(UserInfo user, PracticeQuestionExercise pqe);
+
+    /**
+     * 获取一个实验题的所有练习题答案
+     * 已批改的会返回正确答案
+     * @param user           用户
+     * @param labExerciseId  实验题答案id
+     * @return resultDto
+     */
+    ResultDto<?> getLabPracticeExercises(UserInfo user, Long labExerciseId);
+
+    /**
+     * 获取一个实验题所有关联的练习题题目
+     * @param user           指定获取用户
+     * @param labQuestionId  实验题答案id
+     * @return resultDto
+     */
+    ResultDto<?> getLabPracticeQuestions(UserInfo user, Long labQuestionId);
+
+    Integer autoEvaluate(PracticeQuestionExercise pqe);
     /**
      * 封装分页查询结果列表
      * @param pageable 分页数据

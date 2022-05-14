@@ -35,6 +35,16 @@
         </foreach>
     </insert>
 
+    <!-- void insertBatch(List<PracticeQuestionKnowledgePoint> practiceQuestionKnowledgePoints); -->
+    <insert id="insertBatch">
+        INSERT INTO practice_question_knowledge_point
+        (practice_question_id, knowledge_point_id, weight)
+        VALUES
+        (<foreach collection="practiceQuestionKnowledgePoints" item="item" separator=",">
+            #{item.practiceQuestionId}, #{item.pointId}, #{item.weight}
+        </foreach>)
+    </insert>
+
 
     <select id="getKnowledgePointNameByPracticeQuestionId" resultType="java.lang.String">
         SELECT name FROM knowledge_point AS k, practice_question_knowledge_point AS pk
@@ -45,5 +55,11 @@
     <select id="getKnowledgePointIdByPracticeQuestionId" resultType="java.lang.Long">
         SELECT knowledge_point_id FROM practice_question_knowledge_point
         WHERE practice_question_id = #{practiceQuestionId}
+    </select>
+
+    <!-- List<PracticeQuestionKnowledgePoint> findByPracticeQuestionId(Long id); -->
+    <select id="findByPracticeQuestionId" resultType="com.anyview.entity.PracticeQuestionKnowledgePoint">
+        SELECT * FROM practice_question_knowledge_point
+        WHERE practice_question_id = #{id}
     </select>
 </mapper>

@@ -38,6 +38,7 @@ public class PracticeQuestion extends MultiRoleControllable {
     private String questionStem;
 
     /** 选项json内容 */
+    @Deprecated
     private List<List<ContentPart>> options;
 
     @JsonIgnore
@@ -52,5 +53,6 @@ public class PracticeQuestion extends MultiRoleControllable {
     /** 公开等级 */
     private Integer publicLevel;
 
-
+    /** 选项 **/
+    private List<OptionSelect> optionSelects;
 }

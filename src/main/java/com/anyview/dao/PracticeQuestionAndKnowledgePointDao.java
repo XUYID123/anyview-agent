@@ -2,6 +2,7 @@ package com.anyview.dao;
 
 
 import com.anyview.entity.KnowledgePoint;
+import com.anyview.entity.PracticeQuestionKnowledgePoint;
 import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
@@ -51,6 +52,12 @@ public interface PracticeQuestionAndKnowledgePointDao {
                    @Param("knowledgePoints") List<KnowledgePoint> knowledgePoints);
 
     /**
+     * 批量插入
+     * @param practiceQuestionKnowledgePoints 知识点关联
+     */
+    void insertBatch(@Param("practiceQuestionKnowledgePoints") List<PracticeQuestionKnowledgePoint> practiceQuestionKnowledgePoints);
+
+    /**
      * 通过练习题id来获取该练习题关联的知识点集合名称
      * @param practiceQuestionId 练习题id
      * @return 知识点集合名称
@@ -63,4 +70,11 @@ public interface PracticeQuestionAndKnowledgePointDao {
      * @return 知识点集合id
      */
     List<Long> getKnowledgePointIdByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
+
+    /**
+     * 获取权重
+     * @param id 练习题id
+     * @return 知识点集合
+     */
+    List<PracticeQuestionKnowledgePoint> findByPracticeQuestionId(@Param("id") Long id);
 }

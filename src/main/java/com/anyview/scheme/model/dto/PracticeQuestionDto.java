@@ -1,4 +1,4 @@
-package com.anyview.scheme.model;
+package com.anyview.scheme.model.dto;
 
 import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.PracticeQuestion;

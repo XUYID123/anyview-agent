@@ -3,7 +3,7 @@ package com.anyview.scheme.controller;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
-import com.anyview.scheme.model.KnowledgePointRelationDto;
+import com.anyview.scheme.model.dto.KnowledgePointRelationDto;
 import com.anyview.scheme.model.map.KnowledgePointMapDto;
 import com.anyview.scheme.service.*;
 import com.github.pagehelper.PageInfo;

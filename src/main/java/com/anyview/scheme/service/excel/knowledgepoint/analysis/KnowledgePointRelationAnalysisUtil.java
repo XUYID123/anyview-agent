@@ -1,4 +1,6 @@
 package com.anyview.scheme.service.excel.knowledgepoint.analysis;
+import com.anyview.scheme.util.SheetAnalysisUtil;
+import com.anyview.scheme.service.excel.analysis.AnalysisUtil;
 import com.anyview.scheme.service.excel.knowledgepoint.receiver.KnowledgePointRelationReceiver;
 
 /**
@@ -6,15 +8,15 @@ import com.anyview.scheme.service.excel.knowledgepoint.receiver.KnowledgePointRe
  * @author fzw
  * @date 2021-11-23 16:19
  */
-public class KnowledgePointRelationAnalysisUtil implements AnalysisUtil<KnowledgePointRelationReceiver>{
-    private AnalysisDataUtil<String> numberAnalysisUtil;
-    private AnalysisDataUtil<String> beforeLearnUtil;
+public class KnowledgePointRelationAnalysisUtil implements AnalysisUtil<KnowledgePointRelationReceiver> {
+    private SheetAnalysisUtil<String> numberAnalysisUtil;
+    private SheetAnalysisUtil<String> beforeLearnUtil;
 
     public KnowledgePointRelationAnalysisUtil() {
         String sheetName = "kp_relation";
         Integer beginRow = 3;
-        numberAnalysisUtil = new AnalysisDataUtil<>(sheetName,"编号(id)", beginRow);
-        beforeLearnUtil = new AnalysisDataUtil<>(sheetName, "", beginRow);
+        numberAnalysisUtil = new SheetAnalysisUtil<>(sheetName,"编号(id)", beginRow);
+        beforeLearnUtil = new SheetAnalysisUtil<>(sheetName, "", beginRow);
     }
 
 

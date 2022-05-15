@@ -2,7 +2,6 @@ package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.QuestionEnum;
-import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.UserInfo;
@@ -19,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.anyview.scheme.service.excel.questionBank.QuestionBankUtil;
+import com.anyview.scheme.service.excel.questionBank.CodeQuestionBankUtil;
 import javax.annotation.PostConstruct;
 import java.io.File;
 import java.io.IOException;
@@ -99,9 +98,9 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             insertPublicSchool(questionBank,schoolIds,userInfo);
 
             //判断是否符合编程题库和和练习题库的规则，练习题库不需要添加zip
-            if (questionBank.getKind().equals(QuestionEnum.questionKind.PROGRAM_QUESTION.getValue())){
+            if (questionBank.getKind().equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())){
                 //获取题目列表
-                List<Question> questions = QuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
+                List<Question> questions = CodeQuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
                 //检测题目重名问题
                 checkIfRepeatQuestionName(questions);
                 //并添加入数据库 并返回数据
@@ -142,7 +141,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
                 int i = questionBankDao.delete(id).intValue();
                 count += i;
             }
-            if (questionBank.getKind().equals(QuestionEnum.questionKind.PROGRAM_QUESTION.getValue())) {
+            if (questionBank.getKind().equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())) {
                 if (exerciseDao.countExercisesByQuestionIdOrBankId(null,id) != 0 ||
                         schemeContentTableDao.countSchemeByQuestionIdOrBankId(null,id) != 0) {
                     QuestionBank bank = questionBankDao.find(id);
@@ -176,9 +175,9 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             //获取并判断是否是编程题
             QuestionBank checkBank = questionBankDao.find(questionBank.getId());
             //若传入zip不为null则要解析文件获取题目内容
-            if(zip != null && checkBank.getKind().equals(QuestionEnum.questionKind.PROGRAM_QUESTION.getValue())) {
+            if(zip != null && checkBank.getKind().equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())) {
                 //获取题目列表
-                List<Question> questions = QuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
+                List<Question> questions = CodeQuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
                 //检测题目重名问题
                 checkIfRepeatQuestionName(questions);
                 //并添加入数据库 并返回数据

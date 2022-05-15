@@ -4,7 +4,7 @@ import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.entity.*;
-import com.anyview.scheme.model.KnowledgePointRelationDto;
+import com.anyview.scheme.model.dto.KnowledgePointRelationDto;
 import com.anyview.scheme.model.map.KnowledgePointEdge;
 import com.anyview.scheme.model.map.KnowledgePointMapDto;
 import com.anyview.scheme.model.map.KnowledgePointNode;
@@ -13,19 +13,13 @@ import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.SectionService;
 import com.anyview.scheme.service.SystemCourseService;
 import com.anyview.service.impl.BaseServiceImpl;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
-import org.checkerframework.checker.units.qual.A;
-import org.dozer.DozerBeanMapper;
-import org.dozer.Mapper;
 import org.dozer.DozerBeanMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
-import javax.print.DocFlavor;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -293,6 +287,30 @@ public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePo
             return "添加成功";
         } else {
             return "添加失败";
+        }
+    }
+
+    @Override
+    public void knowledgePointsIsExist (List<KnowledgePoint> knowledgePoints) {
+        boolean flag = true;
+        StringBuilder massage = new StringBuilder();
+        //判断知识点集合是否存在
+        //判断是否存在的知识点集合
+        for (KnowledgePoint knowledgePoint : knowledgePoints) {
+            Map<String,Object> map = new HashMap<>(2);
+            map.put("number", knowledgePoint.getNumber());
+            map.put("id", knowledgePoint.getId());
+            List<KnowledgePoint> points = knowledgePointDao.findByParams(map);
+            if (points.size() <= 0) {
+                //知识点不存在则添加信息
+                massage.append("number为[").
+                        append(knowledgePoint.getNumber()).
+                        append("]的知识点不存在\n");
+                flag = false;
+            }
+        }
+        if (!flag) {
+            throw new RuntimeException(massage.toString());
         }
     }
 

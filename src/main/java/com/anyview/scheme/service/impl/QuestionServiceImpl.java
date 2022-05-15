@@ -10,18 +10,18 @@ import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionAndKnowledgePoint;
 import com.anyview.entity.QuestionBank;
-import com.anyview.scheme.model.QuestionListDto;
+import com.anyview.scheme.model.dto.QuestionListDto;
 import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.QuestionAndKnowledgePointService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.excel.question.GenerateQuestionsExcel;
-import com.anyview.scheme.service.excel.questionBank.ExcelAnalyseUtil;
+import com.anyview.scheme.service.excel.questionBank.CodeQuestionExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessorUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.ZipFileUtil;
-import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
+import com.anyview.scheme.util.filter.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -152,14 +152,14 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		}
 		try {
 			//解析获取文件
-			Question question = ExcelAnalyseUtil.invoke(multipartFile.getInputStream());
+			Question question = CodeQuestionExcelAnalyseUtil.invoke(multipartFile.getInputStream());
             //判断与前端传递的语言是否相同
             if (language != null && !language.equals(question.getLanguage())) {
                 throw new RuntimeException("不允许导入不同的编程语言的Excel");
             }
 			//查找该题目对应知识点的具体内容
 			List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
-			List<KnowledgePoint> knowledgePointListWithConcreteContent = new LinkedList<>();
+            List<KnowledgePoint> knowledgePointListWithConcreteContent = new LinkedList<>();
 			knowledgePointList.forEach(knowledgePoint -> {
 				String number = knowledgePoint.getNumber();
 				//根据excel表格中知识点的编号获取知识点
@@ -381,7 +381,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		QuestionAndKnowledgePoint questionAndKnowledgePoint = new QuestionAndKnowledgePoint();
 
 		//判断知识点是否合理
-        knowledgePointIsExist(question);
+        knowledgePointService.knowledgePointsIsExist(question.getKnowledgePointList());
 		//遍历知识点集合
 		List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
 		for (KnowledgePoint knowledgePoint : knowledgePointList) {
@@ -397,29 +397,5 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		}
 	}
 
-    /**
-     * 用于判断知识点是否都是存在于数据库中，且名称对应
-     */
-	private void knowledgePointIsExist (Question question) {
-	    boolean flag = true;
-	    StringBuilder massage = new StringBuilder();
-        //判断知识点集合是否存在
-        List<KnowledgePoint> knowledgePoints = question.getKnowledgePointList();
-        //判断是否存在的知识点集合
-        for (KnowledgePoint knowledgePoint : knowledgePoints) {
-            List<KnowledgePoint> points = knowledgePointDao.findByParams(Collections.singletonMap("number", knowledgePoint.getNumber()));
-            if (points.size() <= 0) {
-                //知识点不存在则添加信息
-                massage.append("找不到题目[").
-                        append(question.getName()).
-                        append("]number为[").
-                        append(knowledgePoint.getNumber()).
-                        append("]的知识点\n");
-                flag = false;
-            }
-        }
-        if (!flag) {
-            throw new RuntimeException(massage.toString());
-        }
-    }
+
 }

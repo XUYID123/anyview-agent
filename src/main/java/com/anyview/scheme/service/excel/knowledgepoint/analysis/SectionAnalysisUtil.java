@@ -1,5 +1,7 @@
 package com.anyview.scheme.service.excel.knowledgepoint.analysis;
 
+import com.anyview.scheme.util.SheetAnalysisUtil;
+import com.anyview.scheme.service.excel.analysis.AnalysisUtil;
 import com.anyview.scheme.service.excel.knowledgepoint.receiver.SectionReceiver;
 
 /**
@@ -7,22 +9,22 @@ import com.anyview.scheme.service.excel.knowledgepoint.receiver.SectionReceiver;
  * @author fzw
  * @date 2021-10-26 20:58
  */
-public class SectionAnalysisUtil implements AnalysisUtil<SectionReceiver>{
+public class SectionAnalysisUtil implements AnalysisUtil<SectionReceiver> {
 
-    private AnalysisDataUtil<String> numberAnalysisUtil;
-    private AnalysisDataUtil<String> nameAnalysisUtil;
-    private AnalysisDataUtil<String> chapterNumberAnalysisUtil;
-    private AnalysisDataUtil<Integer> requiredOfMasteryAnalysisUtil;
-    private AnalysisDataUtil<Integer> degreeOfDifficultyAnalysisUtil;
+    private SheetAnalysisUtil<String> numberAnalysisUtil;
+    private SheetAnalysisUtil<String> nameAnalysisUtil;
+    private SheetAnalysisUtil<String> chapterNumberAnalysisUtil;
+    private SheetAnalysisUtil<Integer> requiredOfMasteryAnalysisUtil;
+    private SheetAnalysisUtil<Integer> degreeOfDifficultyAnalysisUtil;
 
     public SectionAnalysisUtil() {
         String sheetName = "section";
         Integer beginRow = 3;
-        numberAnalysisUtil = new AnalysisDataUtil<>(sheetName,"编号(id)", beginRow);
-        nameAnalysisUtil = new AnalysisDataUtil<>(sheetName, "名称(name)", beginRow);
-        chapterNumberAnalysisUtil = new AnalysisDataUtil<>(sheetName, "所属章(chapter)", beginRow);
-        requiredOfMasteryAnalysisUtil = new AnalysisDataUtil<>(sheetName, "要求掌握程度(Required_of_ mastery)", beginRow);
-        degreeOfDifficultyAnalysisUtil = new AnalysisDataUtil<>(sheetName, "难度(degree_of_difficulty)", beginRow);
+        numberAnalysisUtil = new SheetAnalysisUtil<>(sheetName,"编号(id)", beginRow);
+        nameAnalysisUtil = new SheetAnalysisUtil<>(sheetName, "名称(name)", beginRow);
+        chapterNumberAnalysisUtil = new SheetAnalysisUtil<>(sheetName, "所属章(chapter)", beginRow);
+        requiredOfMasteryAnalysisUtil = new SheetAnalysisUtil<>(sheetName, "要求掌握程度(Required_of_ mastery)", beginRow);
+        degreeOfDifficultyAnalysisUtil = new SheetAnalysisUtil<>(sheetName, "难度(degree_of_difficulty)", beginRow);
     }
 
     /**

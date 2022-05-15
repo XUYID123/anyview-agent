@@ -1,4 +1,4 @@
-package com.anyview.scheme.model;
+package com.anyview.scheme.model.dto;
 
 import lombok.Data;
 import org.apache.commons.collections4.map.LinkedMap;

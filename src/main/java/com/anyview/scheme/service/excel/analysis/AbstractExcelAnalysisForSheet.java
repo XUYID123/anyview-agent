@@ -1,4 +1,4 @@
-package com.anyview.scheme.service.excel.knowledgepoint;
+package com.anyview.scheme.service.excel.analysis;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelReader;
@@ -15,7 +15,7 @@ import java.util.*;
  * @author dada fzw
  * @date 2021/7/15-20:04
  */
-public abstract class AbstractExcelAnalysisForSheet<T, DTO extends T> {
+public abstract class AbstractExcelAnalysisForSheet<T, DTO> {
 
     protected final String sheetName;
     protected final Integer headColLength;

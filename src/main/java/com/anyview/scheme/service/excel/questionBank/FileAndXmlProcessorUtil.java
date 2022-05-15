@@ -1,13 +1,11 @@
 package com.anyview.scheme.service.excel.questionBank;
 
-import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
-import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl.CFileAndXmlProcessor;
-import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl.PythonFileAndXmlProcessor;
+import com.anyview.scheme.util.filter.FileAndXmlProcessor;
+import com.anyview.scheme.service.excel.questionBank.processor.CodeCFileAndXmlProcessor;
+import com.anyview.scheme.service.excel.questionBank.processor.CodePythonFileAndXmlProcessor;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-
-import java.util.Arrays;
 
 /**
  * 这个工具是用来判断是否支持该语言的处理，用来根据语言的编号的不同来生成不同的FileAndXmlProcessor
@@ -21,9 +19,9 @@ public class FileAndXmlProcessorUtil {
     @Getter
     enum XmlMaker{
         /** c语言 xml生成*/
-        C_PROCESSOR(1,"C", CFileAndXmlProcessor.class),
+        C_PROCESSOR(1,"C", CodeCFileAndXmlProcessor.class),
         /** python xml生成*/
-        PYTHON_PROCESSOR(3,"Python", PythonFileAndXmlProcessor.class);
+        PYTHON_PROCESSOR(3,"Python", CodePythonFileAndXmlProcessor.class);
 
         private final Integer language;
         private final String languageName;

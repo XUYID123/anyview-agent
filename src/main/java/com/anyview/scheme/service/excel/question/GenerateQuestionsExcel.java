@@ -4,6 +4,7 @@ import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.write.metadata.WriteSheet;
 import com.anyview.constants.EnumConstants;
+import com.anyview.constants.QuestionEnum;
 import com.anyview.entity.Question;
 
 import java.io.OutputStream;
@@ -50,7 +51,7 @@ public class GenerateQuestionsExcel {
                     Integer type = question.getType();
 
 
-                    for (EnumConstants.questionType value : EnumConstants.questionType.values()) {
+                    for (QuestionEnum.codeQuestionKindEnum value : QuestionEnum.codeQuestionKindEnum.values()) {
                         if (value.getId() == type) {
                             excelQuestionReceiver.setType(value.getName());
                         }

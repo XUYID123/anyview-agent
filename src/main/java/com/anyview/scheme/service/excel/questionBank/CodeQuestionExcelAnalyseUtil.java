@@ -27,7 +27,7 @@ import java.util.*;
  * 而后根据stream api进行过滤和遍历获取并进行值的可行性判断
  */
 @Slf4j
-public class ExcelAnalyseUtil {
+public class CodeQuestionExcelAnalyseUtil {
 
     /**
      * 设置前置提示，标注当前所处章节
@@ -75,7 +75,7 @@ public class ExcelAnalyseUtil {
     private final Map<Integer, Map<Integer, String>> head;
     private final Question question;
 
-    private ExcelAnalyseUtil() {
+    private CodeQuestionExcelAnalyseUtil() {
         question = new Question();
         attrs = new LinkedList<>();
         knowledgePoints = new LinkedList<>();
@@ -92,11 +92,11 @@ public class ExcelAnalyseUtil {
      * @throws RuntimeException
      */
     public static Question invoke(InputStream is, String questionBankName) throws RuntimeException {
-        return new ExcelAnalyseUtil().getQuestionFromExcel(is, questionBankName);
+        return new CodeQuestionExcelAnalyseUtil().getQuestionFromExcel(is, questionBankName);
     }
 
     public static Question invoke(InputStream is) {
-        return new ExcelAnalyseUtil().getQuestionFromExcel(is);
+        return new CodeQuestionExcelAnalyseUtil().getQuestionFromExcel(is);
     }
 
     private Question getQuestionFromExcel(InputStream is, String questionFolderName) {

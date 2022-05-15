@@ -1,4 +1,4 @@
-package com.anyview.scheme.model;
+package com.anyview.scheme.model.dto;
 
 import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;

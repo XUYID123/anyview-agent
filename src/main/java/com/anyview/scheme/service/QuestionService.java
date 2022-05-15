@@ -4,12 +4,11 @@ import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
-import com.anyview.scheme.model.QuestionListDto;
+import com.anyview.scheme.model.dto.QuestionListDto;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Date;
 import java.util.List;

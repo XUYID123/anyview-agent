@@ -27,17 +27,6 @@ public class SchemeFileUtil {
 
     public final static String SIZE_T = "T";
 
-	private static final List<String> ATTR_EXCEL_LIST = Arrays.asList("Attr.xlsx", "Attr.xls");
-
-	/**
-	 * 是否为Attr.xls(x)
-	 * @param filename 文件名称
-	 * @return 是否是attr.xls(x)文件
-	 */
-	public static boolean isAttrExcel(String filename) {
-		return ATTR_EXCEL_LIST.contains(filename);
-	}
-
     /**
      * 判断filename是否是fileType类型中的一种
      * @param filename 文件名称

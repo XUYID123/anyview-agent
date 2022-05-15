@@ -3,12 +3,9 @@ package com.anyview.scheme.service.excel.questionBank;
 import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
-import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
-import com.anyview.scheme.util.SchemeFileUtil;
+import com.anyview.scheme.util.filter.FileAndXmlProcessor;
 import com.anyview.scheme.util.ZipFileUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
@@ -23,7 +20,7 @@ import java.util.zip.ZipFile;
  * @date 2020/11/7-19:21
  */
 @Slf4j
-public class QuestionBankUtil {
+public class CodeQuestionBankUtil {
     private final QuestionBank questionBank;
     private final File zip;
     private ZipFile zipFile;
@@ -36,10 +33,10 @@ public class QuestionBankUtil {
      * @return 该题库下的解析完的所有题目对象
      */
     public static List<Question> getQuestionsFromMultipartFile(File zip, QuestionBank questionBank) throws IOException {
-        return new QuestionBankUtil(zip,questionBank).getQuestionsFromMultipartFile();
+        return new CodeQuestionBankUtil(zip,questionBank).getQuestionsFromMultipartFile();
     }
 
-    private QuestionBankUtil(File zip, QuestionBank questionBank) {
+    private CodeQuestionBankUtil(File zip, QuestionBank questionBank) {
         this.questionBank = questionBank;
         this.zip = zip;
     }
@@ -153,7 +150,7 @@ public class QuestionBankUtil {
         for (ZipEntry zipEntry : zipEntries) {
             //通过attr文件生成question对象
             if (isAttrExcel(zipEntry)) {
-                return ExcelAnalyseUtil.invoke(zipFile.getInputStream(zipEntry),questionFolderName);
+                return CodeQuestionExcelAnalyseUtil.invoke(zipFile.getInputStream(zipEntry),questionFolderName);
             }
         }
 

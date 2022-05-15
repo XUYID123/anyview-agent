@@ -1,8 +1,10 @@
-package com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl;
+package com.anyview.scheme.service.excel.questionBank.processor;
 
 import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
 import com.anyview.scheme.util.ZipFileUtil;
+import com.anyview.scheme.util.filter.AbstractFileAndXmlProcessor;
+import com.anyview.scheme.util.filter.FileAndXmlProcessingUtil;
 import org.dom4j.DocumentException;
 
 import java.util.HashMap;
@@ -16,7 +18,7 @@ import java.util.zip.ZipEntry;
  * @author dada fzw
  * @date 2020/11/20-21:55
  */
-public class CFileAndXmlProcessor extends AbstractFileAndXmlProcessor{
+public class CodeCFileAndXmlProcessor extends AbstractFileAndXmlProcessor<Question> {
 
     {
         Map<String,Boolean> fileTypeToContentType = new HashMap<>(3);

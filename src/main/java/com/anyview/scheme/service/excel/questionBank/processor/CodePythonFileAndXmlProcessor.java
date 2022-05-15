@@ -1,8 +1,10 @@
-package com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl;
+package com.anyview.scheme.service.excel.questionBank.processor;
 
 import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
 import com.anyview.scheme.util.ZipFileUtil;
+import com.anyview.scheme.util.filter.AbstractFileAndXmlProcessor;
+import com.anyview.scheme.util.filter.FileAndXmlProcessingUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 
@@ -15,7 +17,7 @@ import java.util.zip.ZipEntry;
  * @date 2020/11/20-21:56
  */
 @Slf4j
-public class PythonFileAndXmlProcessor extends AbstractFileAndXmlProcessor {
+public class CodePythonFileAndXmlProcessor extends AbstractFileAndXmlProcessor<Question> {
 
 
     {

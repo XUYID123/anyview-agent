@@ -1,12 +1,6 @@
-package com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor;
+package com.anyview.scheme.util.filter;
 
 import com.anyview.dto.FileDto;
-import com.anyview.entity.Question;
-import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl.CFileAndXmlProcessor;
-import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.impl.PythonFileAndXmlProcessor;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
 import org.dom4j.*;
 
 import java.io.IOException;
@@ -22,14 +16,14 @@ import java.util.zip.ZipFile;
  * @author dada fzw
  * @date 2020/11/20-21:49
  */
-public interface FileAndXmlProcessor {
+public interface FileAndXmlProcessor<T> {
 
     /**
      * 主要函数 生成xml字符串
      * @param question 用于获取或设置题目信息所需传入的题目对象
      * @param fileDtos 文件名称 对应 所解析生成的内容
      */
-    void makeXml(Question question, List<FileDto> fileDtos);
+    void makeXml(T question, List<FileDto> fileDtos);
 
     /**
      * 检查文件并获取

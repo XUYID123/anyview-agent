@@ -4,7 +4,7 @@
 <mapper namespace="com.anyview.dao.LabQuestionAndPracticeQuestionDao">
 
     <delete id="delete">
-        DELETE FROM lab_question_practice_question
+        DELETE FROM t_lab_question_practice_question
         WHERE
         lab_question_id = #{labQuestionId}
         AND
@@ -12,20 +12,20 @@
     </delete>
 
     <delete id="deleteByLabQuestionId">
-        DELETE FROM lab_question_practice_question
+        DELETE FROM t_lab_question_practice_question
         WHERE
         lab_question_id = #{labQuestionId}
     </delete>
 
     <insert id="insert">
-        INSERT INTO lab_question_practice_question
+        INSERT INTO t_lab_question_practice_question
         (lab_question_id, practice_question_id)
         VALUE
         (#{labQuestionId}, #{practiceQuestionId})
     </insert>
 
     <insert id="insertList">
-        INSERT INTO lab_question_practice_question
+        INSERT INTO t_lab_question_practice_question
         (lab_question_id, practice_question_id)
         VALUE
         <foreach collection="practiceQuestionIds" item="item" separator=",">
@@ -35,7 +35,7 @@
 
 
     <select id="getPracticeQuestionIdByLabQuestionId" resultType="java.lang.Long">
-        SELECT practice_question_id FROM lab_question_practice_question
+        SELECT practice_question_id FROM t_lab_question_practice_question
         WHERE lab_question_id = #{labQuestionId}
     </select>
 </mapper>

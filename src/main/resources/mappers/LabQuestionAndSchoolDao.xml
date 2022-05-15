@@ -6,27 +6,27 @@
 <mapper namespace="com.anyview.dao.LabQuestionAndSchoolDao">
 
     <delete id="delete">
-        DELETE FROM lab_question_university
+        DELETE FROM t_lab_question_university
         WHERE
         lab_question_id = #{labQuestionId} AND university_id = #{schoolId}
     </delete>
 
 
     <delete id="deleteByLabQuestionId">
-        DELETE FROM lab_question_university
+        DELETE FROM t_lab_question_university
         WHERE
         lab_question_id = #{labQuestionId}
     </delete>
 
     <insert id="insert">
-        INSERT INTO lab_question_university
+        INSERT INTO t_lab_question_university
         (lab_question_id,university_id)
         VALUE
         (#{labQuestionId}, #{schoolId})
     </insert>
 
     <insert id="inserts">
-        INSERT INTO lab_question_university
+        INSERT INTO t_lab_question_university
         (lab_question_id,university_id)
         VALUE
         <foreach collection="schoolIds" item="schoolId" separator=",">
@@ -35,13 +35,13 @@
     </insert>
 
     <select id="getNameByLabQuestionId" resultType="java.lang.String">
-        SELECT UnName FROM universitytable, lab_question_university
+        SELECT UnName FROM universitytable, t_lab_question_university
         WHERE university_id = UnId
         AND lab_question_id = #{labQuestionId}
     </select>
 
     <select id="getIdByLabQuestionId" resultType="java.lang.Long">
-        SELECT university_id FROM lab_question_university
+        SELECT university_id FROM t_lab_question_university
         WHERE lab_question_id = #{labQuestionId}
     </select>
 </mapper>

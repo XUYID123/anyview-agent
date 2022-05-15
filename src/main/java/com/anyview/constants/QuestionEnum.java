@@ -46,4 +46,31 @@ public class QuestionEnum {
             return text;
         }
     }
+
+    public enum codeQuestionKindEnum {
+        /** 编程题目类型 */
+        ProgrammingQuestion("编程题", 0),
+        FillInTheBlankQuestion("填空题", 1),
+        CorrectingMistakeQuestion("改错题", 2),
+        Example("例题", 3);
+        private int id;
+
+        private String name;
+
+        private codeQuestionKindEnum(
+                String name,
+                int id
+        ) {
+            this.name = name;
+            this.id = id;
+        }
+
+        public int getId() {
+            return id;
+        }
+
+        public String getName() {
+            return name;
+        }
+    }
 }

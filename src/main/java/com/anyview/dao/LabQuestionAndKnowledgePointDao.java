@@ -60,4 +60,11 @@ public interface LabQuestionAndKnowledgePointDao {
      */
     List<Long> getKnowledgePointIdByLabQuestionId(@Param("labQuestionId") Long lId);
 
+    /**
+     * 通过labQuestionId获取知识点集合
+     * @param labQuestionId ：
+     * @return ：
+     */
+    List<KnowledgePoint> findKnowledgePointByLabQuestionId(Long labQuestionId);
+
 }

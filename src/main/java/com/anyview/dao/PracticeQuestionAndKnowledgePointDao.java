@@ -72,7 +72,13 @@ public interface PracticeQuestionAndKnowledgePointDao {
     List<Long> getKnowledgePointIdByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
-     * 获取权重
+     * 根据练习题id来获取与之相关的所有知识点
+     * @param practiceQuestionId:
+     * @return :
+     */
+    List<KnowledgePoint> findKnowledgePointByPracticeQuestionId(Long practiceQuestionId);
+
+     /** 获取权重
      * @param id 练习题id
      * @return 知识点集合
      */

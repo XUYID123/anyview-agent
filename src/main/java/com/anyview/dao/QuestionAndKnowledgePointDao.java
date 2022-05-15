@@ -16,7 +16,7 @@ public interface QuestionAndKnowledgePointDao extends BaseDao<Long,QuestionAndKn
      * @param knowledgePointId knowledgePoint
      * @return 该知识点所关联的题目数目
      */
-    Integer countRelationNum(@Param("knowledgePointId") Long knowledgePointId);
+    Integer countRelationNum(@Param("id") Long knowledgePointId);
 
 	/**
 	 * 删除掉题目pid关联的所有知识点

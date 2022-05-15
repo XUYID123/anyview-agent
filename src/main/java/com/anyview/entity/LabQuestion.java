@@ -61,9 +61,6 @@ public class LabQuestion extends MultiRoleControllable {
     /** 题库ID */
     private Long bankId;
 
-    /** 文件内容 */
-    private List<FileDto> files;
-
     /** 文件内容的xml */
-    private String filesXml;
+    private String questionContent;
 }

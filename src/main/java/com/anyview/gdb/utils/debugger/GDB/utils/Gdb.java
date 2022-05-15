@@ -111,7 +111,7 @@ public class Gdb {
      *
      * @param bp     断点
      * @param dir    程序所在目录
-     * @param status 运行\调试\重复
+     * @param status 运行\调试
      * @return
      * @throws IOException
      */
@@ -126,7 +126,9 @@ public class Gdb {
         String[] bps = bp.split(",");
         for (String b : bps) {
             b = b.trim();
-            if (!b.equals("")) breakPoints.add(b);
+            if (!"".equals(b)) {
+                breakPoints.add(b);
+            }
         }
 
         //状态可以用重复运行，运行，debug，重复debug
@@ -217,8 +219,9 @@ public class Gdb {
         anyview_main = !gdbReader.read(data).trim().equals("");
 
         //用户断点,调试的时候只有是当前运行是错误数据才会打断点
-        if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1))
+        if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1)) {
             changeBp("add");
+        }
 
         //开始运行
         writer.write("run\n");
@@ -227,11 +230,44 @@ public class Gdb {
         gdbReader.flush(data);
 
         //判断是否已经结束，重定向(主要是对有断点，有可能停在其他文件中)
-        if (!data.isEnd())
+        if (!data.isEnd()) {
             redirect();
+        }
 
         //回到学生文件后，设置调试细节信息
         setDebugDetails();
+
+        return data;
+    }
+
+
+
+    /**
+     * 开启gdb并运行目标程序
+     *
+     * @param bp     断点
+     * @param dir    程序所在目录
+     * @param status 运行\调试\重复
+     * @return
+     * @throws IOException
+     */
+    public Data startOj(String bp, String dir, String status,
+                      List<VisualData> visualData, List<String> watchPoints) throws IOException {
+
+        Data data = start(bp, dir, status, visualData, watchPoints);
+
+        //order代表当前运行的第order组数据
+        right_num = error_num = order = 0;
+
+        //如果状态中不包含Repeat则说明这道题没有做过，或者没有错题数据。所以要产生随机值
+        if (!status.contains("Repeat")) {
+            randomSeed = System.currentTimeMillis();
+            errorOrderMap = new HashMap<>();
+            errorOrderList = new ArrayList<>();
+            errorOrder = -1;
+        }
+
+        data.setRandomSeed(randomSeed);
 
         return data;
     }
@@ -301,9 +337,20 @@ public class Gdb {
         data = new Data();
         quit();
         data.setP(p);
+        data.setStatus("quitDebug");
+        return data;
+    }
+
+
+    /**
+     * 结束OJ调试
+     *
+     * @return
+     */
+    public Data endOj() throws IOException {
+        data = end();
         data.setErrorOrder(errorOrderMap);
         data.setRandomSeed(randomSeed);
-        data.setStatus("quitDebug");
         return data;
     }
 

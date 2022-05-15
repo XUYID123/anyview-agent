@@ -1,0 +1,42 @@
+package com.anyview.gdb.controller;
+
+import com.anyview.dto.ResultDto;
+import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
+import com.anyview.gdb.service.CodeService;
+import com.anyview.gdb.service.LabCodeService;
+import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
+import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import javax.xml.transform.TransformerConfigurationException;
+
+/**
+ * @author 欧家骏
+ * @date 2022/5/6
+ */
+@Slf4j
+@RestController
+@RequestMapping("/lab/code")
+public class LabCodeController {
+
+    @Resource
+    private LabCodeService labCodeService;
+
+    @PostMapping("/compile")
+    @XdbControllerLog(description = "用户请求执行编译操作")
+    public ResultDto<?> compile(CompileInfo compileInfo) throws TransformerConfigurationException {
+        return labCodeService.executeCompile(compileInfo);
+    }
+
+    @PostMapping("/run")
+    @XdbControllerLog(description = "用户请求执行编译操作")
+    public ResultDto<?> run(RunInfo runInfo) throws TransformerConfigurationException {
+        return labCodeService.executeRun(runInfo);
+    }
+
+}

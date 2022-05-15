@@ -4,6 +4,7 @@ import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.UserInfo;
 import com.anyview.gdb.exception.XdbHandlerUnExitException;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
+import com.anyview.gdb.utils.debugger.core.dto.InitInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -85,9 +86,9 @@ public abstract class GdbApplicationHelper {
 		 * 初始化生成CodeHandler并放入容器中
 		 * @param id id
 		 */
-		public static void createAndPutCodeHandler(Integer languageId, String id){
+		public static void createAndPutCodeHandler(InitInfo initInfo, String id){
 			// TODO 获取username
-			CodeHandler codeHandler = CodeHandler.getCodeHandlerByLanguageId(languageId, id, CurrentUserInfo.get().getName());
+			CodeHandler codeHandler = CodeHandler.createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), id, CurrentUserInfo.get().getName());
 			ID_TO_CODE_HANDLER.put(id, codeHandler);
 		}
 

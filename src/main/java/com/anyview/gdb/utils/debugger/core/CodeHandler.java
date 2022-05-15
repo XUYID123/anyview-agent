@@ -3,7 +3,11 @@ package com.anyview.gdb.utils.debugger.core;
 import com.anyview.gdb.utils.debugger.GDB.GdbCodeHandler;
 import com.anyview.gdb.utils.debugger.PDB.PdbCodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.*;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingRootDirectory;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import com.anyview.gdb.utils.debugger.core.enums.LanguageEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
@@ -37,16 +41,26 @@ public abstract class CodeHandler {
 
     /** 随机数种子 */
     protected long randomSeed = 0;
+    /**
+     * 作业类型
+     * 0 原始性 即实验题
+     * 1 Oj作业
+     */
+    protected int workType;
     /** 题目内容id */
     protected Integer eid;
     /** 用户名 */
     protected String username;
     /** 错误数据 */
-    private Map<String, String> errorOrderMap=new HashMap<>();;
+    private Map<String, String> errorOrderMap=new HashMap<>();
     /** 题目名 */
     protected String questionName;
     /** 用户代码内容 */
     protected String studentCode;
+    /**
+     * 用户代码信息
+     */
+    protected List<CodingFileInfo> codingFileInfos;
     /** 调试时标识符 */
     protected boolean debugging;
     /** handler最近使用时间戳 */
@@ -69,17 +83,31 @@ public abstract class CodeHandler {
     public abstract String compile(CompileFormat compileFormat);
 
     /**
+     * 开始编译
+     *
+     * @param compileInfo 编译数据结构
+     * @return
+     */
+    public abstract String compileLab(CompileInfo compileInfo);
+
+    /**
      * 中断编译
      */
     public abstract void interruptCompile();
 
     /**
-     * 开始运行
-     *
+     * 开始成组运行
      * @param runFormat 运行数据结构
      * @return
      */
     public abstract Data runGroup(RunFormat runFormat);
+
+    /**
+     * 开始运行
+     * @param runInfo 运行数据
+     * @return gdb中运行和调试的结果
+     */
+    public abstract Data runLab(RunInfo runInfo);
 
     /**
      * 中断运行
@@ -102,14 +130,28 @@ public abstract class CodeHandler {
      * @param cmd next\step\continue
      * @return 运行后的Data信息
      */
-    public abstract Data nextStep(String cmd);
+    public abstract Data nextStepOj(String cmd);
+
+    /**
+     * 调试——下一步
+     *
+     * @param cmd next\step\continue
+     * @return 运行后的Data信息
+     */
+    public abstract Data nextStepLab(String cmd);
 
     /**
      * 退出调试
      *
      * @return 运行后的Data信息
      */
-    public abstract Data quitDebug();
+    public abstract Data quitDebugOj();
+
+    /**
+     * 退出调试LAB
+     * @return
+     */
+    public abstract Data quitDebugLab();
 
     /**
      * 修改断点信息
@@ -228,7 +270,7 @@ public abstract class CodeHandler {
      * @param id id
      * @return CodeHandler
      */
-    public static CodeHandler getCodeHandlerByLanguageId(Integer languageId, String  id) {
+    public static CodeHandler createCodeHandlerByLanguageId(Integer languageId, String  id) {
         String language = new LanguageEnum().getLanguageByValue(languageId);
         switch (language) {
             case "C":
@@ -247,10 +289,13 @@ public abstract class CodeHandler {
         }
     }
 
-    public static CodeHandler getCodeHandlerByLanguageId(Integer languageId, String  id, String username){
-        CodeHandler codeHandler = getCodeHandlerByLanguageId(languageId, id);
+    public static CodeHandler createCodeHandler(int languageId, int workType, String  id, String username){
+        CodeHandler codeHandler = createCodeHandlerByLanguageId(languageId, id);
         if(codeHandler != null){
             codeHandler.setUsername(username);
+            codeHandler.setWorkType(workType);
+        } else {
+            throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
         }
         return codeHandler;
     }
@@ -282,5 +327,13 @@ public abstract class CodeHandler {
 
     public void setUsername(String username){
         this.username = username;
+    }
+
+    public int getWorkType(){
+        return this.workType;
+    }
+
+    public void setWorkType(int workType){
+        this.workType = workType;
     }
 }

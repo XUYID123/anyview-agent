@@ -30,10 +30,19 @@ public class Data {
 
     private long randomSeed = 0;
 
+    /**
+     * oj测试数据组别
+     */
     private int order;
 
+    /**
+     * 运行是否结束标志位
+     */
     private boolean end = false;
 
+    /**
+     * 是否需要输入
+     */
     private boolean needInput = false;
 
     private String status = "";

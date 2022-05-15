@@ -18,6 +18,7 @@ import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
 import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
+import com.anyview.gdb.utils.debugger.core.dto.InitInfo;
 import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -56,10 +57,10 @@ public class CodeServiceImpl implements CodeService {
     private RabbitTemplate rabbitTemplate;
 
     @Override
-    public ResultDto<?> executeInitDebugger(Integer languageId) {
+    public ResultDto<?> executeInitDebugger(InitInfo initInfo) {
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();
         cleanCodeHandler(codeHandlerId);
-        createAndPutCodeHandler(languageId, codeHandlerId);
+        createAndPutCodeHandler(initInfo, codeHandlerId);
         return ResultDto.buildSuccessResult();
     }
 

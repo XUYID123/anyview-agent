@@ -23,6 +23,9 @@ import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static com.anyview.gdb.utils.debugger.core.constants.WorkTypeConstant.WORK_TYPE_LAB;
+import static com.anyview.gdb.utils.debugger.core.constants.WorkTypeConstant.WORK_TYPE_OJ;
+
 /**
  * @author ShallCanyon
  * @created 2021/11/18
@@ -577,7 +580,6 @@ public class GdbCodeHandler extends CodeHandler {
                         kill();
                         runThread.interrupt();
                         Thread.sleep(300);
-                        handleOutTimeOrder();
                         data.set(gdb.getData());
                         data.get().setEnd(true);
                         data.get().setException("程序执行超时!<br>请重试");
@@ -747,27 +749,71 @@ public class GdbCodeHandler extends CodeHandler {
                 }
             });
 
-            debugThread = new Thread(() -> {
-                try {
-                    debugging = true;
-                    changeLastDebugDate(System.currentTimeMillis());
-                    if (errorOrder != null && !errorOrder.isEmpty()) {
-                        Map<String, String> errorOrderCopy = new HashMap<>(errorOrder);
-                        data.set(gdb.repeat(bp, path, "RepeatDebug", randomSeed,
-                                errorOrderCopy, visualData, watchPoints));
-                    } else {
-                        data.set(gdb.start(bp, path, "Debug", visualData, watchPoints));
-                    }
-                    if (timer.isAlive()) {
-                        timer.interrupt();
-                    }
+            switch (workType) {
+                case WORK_TYPE_LAB:
+                    debugThread = new Thread(() -> {
+                        try {
+                            debugging = true;
+                            changeLastDebugDate(System.currentTimeMillis());
+                            data.set(gdb.start(bp, path, "Debug", visualData, watchPoints));
+                            if (timer.isAlive()) {
+                                timer.interrupt();
+                            }
 
-                } catch (IOException e) {
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.error("DebugThread Exception: {}", errors);
-                }
-            });
+                        } catch (IOException e) {
+                            StringWriter errors = new StringWriter();
+                            e.printStackTrace(new PrintWriter(errors));
+                            log.error("DebugThread Exception: {}", errors);
+                        }
+                    });
+                    break;
+                case WORK_TYPE_OJ:
+                    debugThread = new Thread(() -> {
+                    try {
+                        debugging = true;
+                        changeLastDebugDate(System.currentTimeMillis());
+                        if (errorOrder != null && !errorOrder.isEmpty()) {
+                            Map<String, String> errorOrderCopy = new HashMap<>(errorOrder);
+                            data.set(gdb.repeat(bp, path, "RepeatDebug", randomSeed,
+                                    errorOrderCopy, visualData, watchPoints));
+                        } else {
+                            data.set(gdb.start(bp, path, "Debug", visualData, watchPoints));
+                        }
+                        if (timer.isAlive()) {
+                            timer.interrupt();
+                        }
+
+                    } catch (IOException e) {
+                        StringWriter errors = new StringWriter();
+                        e.printStackTrace(new PrintWriter(errors));
+                        log.error("DebugThread Exception: {}", errors);
+                    }
+                   });
+                    break;
+                default:
+                    debugThread = new Thread(() -> {
+                        try {
+                            debugging = true;
+                            changeLastDebugDate(System.currentTimeMillis());
+                            if (errorOrder != null && !errorOrder.isEmpty()) {
+                                Map<String, String> errorOrderCopy = new HashMap<>(errorOrder);
+                                data.set(gdb.repeat(bp, path, "RepeatDebug", randomSeed,
+                                        errorOrderCopy, visualData, watchPoints));
+                            } else {
+                                data.set(gdb.start(bp, path, "Debug", visualData, watchPoints));
+                            }
+                            if (timer.isAlive()) {
+                                timer.interrupt();
+                            }
+
+                        } catch (IOException e) {
+                            StringWriter errors = new StringWriter();
+                            e.printStackTrace(new PrintWriter(errors));
+                            log.error("DebugThread Exception: {}", errors);
+                        }
+                    });
+            }
+
             try {
                 debugThread.start();
                 timer.start();
@@ -795,9 +841,47 @@ public class GdbCodeHandler extends CodeHandler {
         return data.get();
     }
 
+    @Override
+    public Data nextStepOj(String cmd) {
+        AtomicReference<Data> data =  new AtomicReference<>(new Data());
+        data.set(nextStepLab(cmd));
+        //如果运行结束了，判断是否需要发邮件
+        if (data.get().isEnd()) {
+            Map<String, String> errorOrderMap = data.get().getErrorOrder();
+            if (data.get().getException().isEmpty() && data.get().getError_num() == 0 && errorOrderMap.size() > 0) {
+                List<String> keySet = new ArrayList<>(errorOrderMap.keySet());
+                for (String o : keySet) {
+                    if (errorOrderMap.get(o).charAt(0) != '1' && errorOrderMap.get(o).charAt(1) != '1') {
+                        errorOrderMap.remove(o);
+                    }
+                }
+            }
+            data.get().setErrorOrder(new HashMap<>(errorOrderMap));
+
+            errorOrderMap = data.get().getErrorOrder();
+            Integer textDataNumber = 0;
+            for (String key : errorOrderMap.keySet()) {
+                textDataNumber = Integer.parseInt(key);
+            }
+            if ((data.get().getException().isEmpty() && this.gdb.getCheckNumber() < textDataNumber)
+                    || (data.get().getError_num() == 0 && this.gdb.getCheckNumber() < textDataNumber
+                    && data.get().getException().contains("please check your code"))) {
+                mail.sendSimpleMail(String.valueOf(eid), questionName + "测试数据组数为:" + this.gdb.getCheckNumber() + "错误数据下标为" + textDataNumber, studentCode, username);
+            }
+            if (data.get().getError_num() == 0 && this.gdb.getCheckNumber() < textDataNumber
+                    && data.get().getException().contains("please check your code")) {
+                data.get().setException(data.get().getException() + "即使您的程序已经通过部分甚至所有测试数据，但仍然存在运行时异常，往往与堆中内存的分配和访问有关\n");
+            }
+            if (data.get().getException().contains("please check your code")) {
+                data.get().setException(data.get().getException().replace("please check your code", ""));
+            }
+            gdb.setCheckNumber(0);
+        }
+        return data.get();
+    }
 
     @Override
-    public Data nextStep(String cmd) {
+    public Data nextStepLab(String cmd) {
 
         AtomicReference<Data> data = new AtomicReference<>(new Data());
 
@@ -854,44 +938,19 @@ public class GdbCodeHandler extends CodeHandler {
 
         data.get().replaceOutput(formatOutput(data.get()));
         p_debug = data.get().getP();
-        //如果运行结束了，判断是否需要发邮件
-        if (data.get().isEnd()) {
-            Map<String, String> errorOrderMap = data.get().getErrorOrder();
-            if (data.get().getException().isEmpty() && data.get().getError_num() == 0 && errorOrderMap.size() > 0) {
-                List<String> keySet = new ArrayList<>(errorOrderMap.keySet());
-                for (String o : keySet) {
-                    if (errorOrderMap.get(o).charAt(0) != '1' && errorOrderMap.get(o).charAt(1) != '1') {
-                        errorOrderMap.remove(o);
-                    }
-                }
-            }
-            data.get().setErrorOrder(new HashMap<>(errorOrderMap));
-
-            errorOrderMap = data.get().getErrorOrder();
-            Integer textDataNumber = 0;
-            for (String key : errorOrderMap.keySet()) {
-                textDataNumber = Integer.parseInt(key);
-            }
-            if ((data.get().getException().isEmpty() && this.gdb.getCheckNumber() < textDataNumber)
-                    || (data.get().getError_num() == 0 && this.gdb.getCheckNumber() < textDataNumber
-                    && data.get().getException().contains("please check your code"))) {
-                mail.sendSimpleMail(String.valueOf(eid), questionName + "测试数据组数为:" + this.gdb.getCheckNumber() + "错误数据下标为" + textDataNumber, studentCode, username);
-            }
-            if (data.get().getError_num() == 0 && this.gdb.getCheckNumber() < textDataNumber
-                    && data.get().getException().contains("please check your code")) {
-                data.get().setException(data.get().getException() + "即使您的程序已经通过部分甚至所有测试数据，但仍然存在运行时异常，往往与堆中内存的分配和访问有关\n");
-            }
-            if (data.get().getException().contains("please check your code")) {
-                data.get().setException(data.get().getException().replace("please check your code", ""));
-            }
-            gdb.setCheckNumber(0);
-        }
         return data.get();
     }
 
+    @Override
+    public Data quitDebugOj() {
+        Data data = quitDebugLab();
+        setRandomSeedAndErrorOrder(data);
+        gdb.setCheckNumber(0);
+        return data;
+    }
 
     @Override
-    public Data quitDebug() {
+    public Data quitDebugLab() {
         Data data = new Data();
         gdb.gdbReader.setInterrupted(true);
         try {
@@ -900,17 +959,14 @@ public class GdbCodeHandler extends CodeHandler {
                 debugThread.interrupt();
             }
             data = gdb.end();
-            setRandomSeedAndErrorOrder(data);
         } catch (Exception e) {
             StringWriter errors = new StringWriter();
             e.printStackTrace(new PrintWriter(errors));
             log.warn("QuitDebug() Exception: {}", errors);
         }
-        gdb.setCheckNumber(0);
         debugging = false;
         return data;
     }
-
 
     @Override
     public Data exeInput(String inputStr) {
@@ -1011,7 +1067,11 @@ public class GdbCodeHandler extends CodeHandler {
             return false;
         }
         if(System.currentTimeMillis() - lastDebugDate >= DEBUG_OUTDATED_TIMESTAMP) {
-            quitDebug();
+            switch (workType){
+                case WORK_TYPE_LAB: quitDebugLab();
+                case WORK_TYPE_OJ: quitDebugOj();
+                default: quitDebugOj();
+            }
             return true;
         }
         return false;

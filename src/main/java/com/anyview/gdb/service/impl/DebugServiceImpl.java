@@ -83,7 +83,7 @@ public class DebugServiceImpl implements DebugService {
     public ResultDto<?> executeNextStep(NextStepFormat nextStepFormat) {
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
-        Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).nextStep(cmd);
+        Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).nextStepOj(cmd);
         if(!data.isNeedInput()) {
             if (data.isEnd() && !isTeacher) {
                 Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
@@ -105,7 +105,7 @@ public class DebugServiceImpl implements DebugService {
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
         // 直接调用
-        Data data = codeHandler.quitDebug();
+        Data data = codeHandler.quitDebugOj();
         if (!isTeacher) {
             codeHandler.setRandomSeedAndErrorOrder(data);
             Exercise exercise = exerciseService.getExercise(exerciseId);

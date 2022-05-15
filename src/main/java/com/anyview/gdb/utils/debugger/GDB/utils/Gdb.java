@@ -337,9 +337,20 @@ public class Gdb {
         data = new Data();
         quit();
         data.setP(p);
+        data.setStatus("quitDebug");
+        return data;
+    }
+
+
+    /**
+     * 结束OJ调试
+     *
+     * @return
+     */
+    public Data endOj() throws IOException {
+        data = end();
         data.setErrorOrder(errorOrderMap);
         data.setRandomSeed(randomSeed);
-        data.setStatus("quitDebug");
         return data;
     }
 

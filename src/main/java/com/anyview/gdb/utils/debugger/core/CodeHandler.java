@@ -41,6 +41,12 @@ public abstract class CodeHandler {
 
     /** 随机数种子 */
     protected long randomSeed = 0;
+    /**
+     * 作业类型
+     * 0 原始性 即实验题
+     * 1 Oj作业
+     */
+    protected int workType;
     /** 题目内容id */
     protected Integer eid;
     /** 用户名 */
@@ -124,14 +130,28 @@ public abstract class CodeHandler {
      * @param cmd next\step\continue
      * @return 运行后的Data信息
      */
-    public abstract Data nextStep(String cmd);
+    public abstract Data nextStepOj(String cmd);
+
+    /**
+     * 调试——下一步
+     *
+     * @param cmd next\step\continue
+     * @return 运行后的Data信息
+     */
+    public abstract Data nextStepLab(String cmd);
 
     /**
      * 退出调试
      *
      * @return 运行后的Data信息
      */
-    public abstract Data quitDebug();
+    public abstract Data quitDebugOj();
+
+    /**
+     * 退出调试LAB
+     * @return
+     */
+    public abstract Data quitDebugLab();
 
     /**
      * 修改断点信息
@@ -250,7 +270,7 @@ public abstract class CodeHandler {
      * @param id id
      * @return CodeHandler
      */
-    public static CodeHandler getCodeHandlerByLanguageId(Integer languageId, String  id) {
+    public static CodeHandler createCodeHandlerByLanguageId(Integer languageId, String  id) {
         String language = new LanguageEnum().getLanguageByValue(languageId);
         switch (language) {
             case "C":
@@ -269,10 +289,13 @@ public abstract class CodeHandler {
         }
     }
 
-    public static CodeHandler getCodeHandlerByLanguageId(Integer languageId, String  id, String username){
-        CodeHandler codeHandler = getCodeHandlerByLanguageId(languageId, id);
+    public static CodeHandler createCodeHandler(int languageId, int workType, String  id, String username){
+        CodeHandler codeHandler = createCodeHandlerByLanguageId(languageId, id);
         if(codeHandler != null){
             codeHandler.setUsername(username);
+            codeHandler.setWorkType(workType);
+        } else {
+            throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
         }
         return codeHandler;
     }
@@ -304,5 +327,13 @@ public abstract class CodeHandler {
 
     public void setUsername(String username){
         this.username = username;
+    }
+
+    public int getWorkType(){
+        return this.workType;
+    }
+
+    public void setWorkType(int workType){
+        this.workType = workType;
     }
 }

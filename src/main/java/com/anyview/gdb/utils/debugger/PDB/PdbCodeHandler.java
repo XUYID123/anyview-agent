@@ -276,7 +276,7 @@ public class PdbCodeHandler  extends CodeHandler {
     }
 
     @Override
-    public Data nextStep(String cmd) {
+    public Data nextStepOj(String cmd) {
         data= new AtomicReference<>(new Data());
         if (p_debug != null && p_debug.isAlive()) {
             Thread timer =new Thread(()->{
@@ -333,7 +333,12 @@ public class PdbCodeHandler  extends CodeHandler {
     }
 
     @Override
-    public Data quitDebug() {
+    public Data nextStepLab(String cmd) {
+        return null;
+    }
+
+    @Override
+    public Data quitDebugOj() {
         Data data = new Data();
         try {
             if (debugThread.isAlive()) {
@@ -348,6 +353,11 @@ public class PdbCodeHandler  extends CodeHandler {
             e.printStackTrace(new PrintWriter(errors));
         }
         return data;
+    }
+
+    @Override
+    public Data quitDebugLab() {
+        return null;
     }
 
     @Override

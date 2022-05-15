@@ -1,10 +1,7 @@
 package com.anyview.gdb.service;
 
 import com.anyview.dto.ResultDto;
-import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
-import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
-import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
-import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
+import com.anyview.gdb.utils.debugger.core.dto.*;
 
 import javax.xml.transform.TransformerConfigurationException;
 
@@ -19,7 +16,7 @@ public interface CodeService {
      * @param languageId 调试题目的语言id
      * @return 统一返回
      */
-    ResultDto<?> executeInitDebugger(Integer languageId);
+    ResultDto<?> executeInitDebugger(InitInfo initInfo);
 
     /**
      * 执行练习(回答)编译

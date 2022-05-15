@@ -11,6 +11,7 @@ import com.anyview.gdb.service.LabExerciseService;
 import com.anyview.gdb.utils.XMLUtil;
 import org.apache.xmlbeans.impl.xb.ltgfmt.Code;
 import org.dom4j.DocumentException;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.TransactionAnnotationParser;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
@@ -22,6 +23,7 @@ import java.util.List;
 /**
  * @author ojj
  */
+@Service
 public class LabExerciseServiceImpl implements LabExerciseService {
 
     @Resource

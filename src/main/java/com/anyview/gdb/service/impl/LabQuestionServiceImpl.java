@@ -16,12 +16,7 @@ public class LabQuestionServiceImpl implements LabQuestIonService {
     LabQuestionDao labQuestionDao;
 
     @Override
-    public String getQuestionContentById(Long questionId) {
-        return labQuestionDao.getPContent(questionId.intValue());
-    }
-
-    @Override
     public LabQuestion getById(Long id) {
-        return labQuestionDao.getById(id);
+        return labQuestionDao.find(id);
     }
 }

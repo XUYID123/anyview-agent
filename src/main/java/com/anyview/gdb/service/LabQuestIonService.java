@@ -8,7 +8,5 @@ import com.anyview.entity.Question;
  */
 public interface LabQuestIonService {
 
-    String getQuestionContentById(Long questionId);
-
     LabQuestion getById(Long id);
 }

@@ -49,6 +49,10 @@ public abstract class CodeHandler {
     protected int workType;
     /** 题目内容id */
     protected Integer eid;
+    /**
+     * 实验题做题数据id
+     */
+    protected Long labExerciseId;
     /** 用户名 */
     protected String username;
     /** 错误数据 */

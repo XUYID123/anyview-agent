@@ -24,7 +24,7 @@ public class CompileInfo {
     /**
      * 题目id
      */
-    private Integer labExerciseId;
+    private Long labExerciseId;
     /**
      * 学生代码
      */

@@ -24,7 +24,7 @@ public class RunInfo {
     /**
      * 做题数据id
      */
-    private Integer labExerciseId;
+    private Long labExerciseId;
     /**
      * 教师身份标志位
      */
@@ -38,7 +38,7 @@ public class RunInfo {
      */
     private String content;
 
-    public RunInfo(String questionFullName, Integer labExerciseId) {
+    public RunInfo(String questionFullName, Long labExerciseId) {
         this.questionFullName=questionFullName;
         this.labExerciseId=labExerciseId;
     }

@@ -12,6 +12,8 @@ import java.util.zip.ZipFile;
 
 /**
  * 文件相关的抽象类
+ *  实现抽象AbstractFileAndXmlProcessor<T> 用于过滤文件，解析文件到xml，并装配到T中
+ *
  * @author dada fzw
  * @date 2021/3/4-1:03
  */

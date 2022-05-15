@@ -57,6 +57,9 @@ public class LabQuestionDto {
     /** 公开学校 */
     private List<Long> schoolIds;
 
+    /** 公开学校string */
+    private String schoolIdsString;
+
     /** 关联知识点 */
     private List<KnowledgePoint> knowledgePointList;
 

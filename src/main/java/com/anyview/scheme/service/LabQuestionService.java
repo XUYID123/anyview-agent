@@ -35,4 +35,13 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
      * @param labQuestionDto ：实验题
      */
     void saveQuestion(LabQuestionDto labQuestionDto);
+
+    /**
+     * 获取一个详细的实验题
+     * @param id :实验题id
+     * @return ：实验题
+     */
+    LabQuestionDto findLabQuestionDto(Long id);
+
+
 }

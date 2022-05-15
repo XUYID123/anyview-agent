@@ -3,6 +3,7 @@ package com.anyview.scheme.service.impl;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.VisualTypeEnum;
 import com.anyview.dao.*;
+import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.dto.LabQuestionDto;
@@ -15,6 +16,8 @@ import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.SchemeFileUtil;
 import com.anyview.scheme.util.filter.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
+import lombok.extern.slf4j.Slf4j;
+import org.dom4j.DocumentException;
 import org.dozer.DozerBeanMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,6 +31,7 @@ import java.util.*;
  * @author fzw
  * @date 2022-05-10 14:48
  */
+@Slf4j
 @Service
 public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> implements LabQuestionService {
 
@@ -111,7 +115,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         if (findQuestion != null && !findQuestion.getId().equals(questionId)) {
             throw new RuntimeException("该题库已存在名为["+labQuestion.getName()+"]的题目");
         }
-
+        //todo:这里需要判断实验题的practice是否合法
         //更新或添加实验题
         if (labQuestion.getId() != null) {
             labQuestion.setUpdatedUserData(userInfo);
@@ -128,7 +132,33 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         updateQuestionAndKnowledgePoint(labQuestion, labQuestionDto.getKnowledgePointList());
     }
 
-    FileAndXmlProcessor<LabQuestion> getProcessor(Integer language) {
+
+    @Override
+    public LabQuestionDto findLabQuestionDto(Long id) {
+        LabQuestion labQuestion = super.find(id);
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        LabQuestionDto labQuestionDto = mapper.map(labQuestion,LabQuestionDto.class);
+        //获取关联知识点
+        List<KnowledgePoint> knowledgePoints = labQuestionAndKnowledgePointDao.findKnowledgePointByLabQuestionId(labQuestion.getId());
+        labQuestionDto.setKnowledgePointList(knowledgePoints);
+        //设置公开学校id
+        List<Long> schoolIds = labQuestionAndSchoolDao.getIdByLabQuestionId(id);
+        labQuestionDto.setSchoolIds(schoolIds);
+        //解析xml字符串获取文件内容
+        try {
+            FileAndXmlProcessor<LabQuestion> processor = getProcessor(labQuestion.getLanguage());
+            List<FileDto> fileDtos = processor.getFiles(labQuestion.getQuestionContent());
+            Collections.sort(fileDtos);
+            labQuestionDto.setFiles(fileDtos);
+        } catch (DocumentException e) {
+            log.error("ERROR", e);
+            throw new RuntimeException("系统解析文件异常");
+        }
+
+        return labQuestionDto;
+    }
+
+    private FileAndXmlProcessor<LabQuestion> getProcessor(Integer language) {
         if (language.equals(VisualTypeEnum.languageEnum.C.getVaule())) {
             return new LabCFileAndXmlProcessor();
         } else {

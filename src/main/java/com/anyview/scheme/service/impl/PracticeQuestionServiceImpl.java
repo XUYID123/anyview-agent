@@ -207,7 +207,7 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         DozerBeanMapper mapper = new DozerBeanMapper();
         PracticeQuestionDto practiceQuestionDto = mapper.map(question, PracticeQuestionDto.class);
         //获取知识点集合
-        List<KnowledgePoint> knowledgePointList = knowledgePointDao.findByPracticeQuestionId(id);
+        List<KnowledgePoint> knowledgePointList = practiceQuestionAndKnowledgePointDao.findKnowledgePointByPracticeQuestionId(id);
         practiceQuestionDto.setKnowledgePoints(knowledgePointList);
         //获取答案
         Map<String, Object> params = Collections.singletonMap("practiceQuestionId", id);

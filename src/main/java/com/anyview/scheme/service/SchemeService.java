@@ -47,6 +47,13 @@ public interface SchemeService extends BaseService<Long, Scheme> {
      */
 	JSONObject getExercise(Long exerciseId) throws DocumentException;
 
+	/**
+	 * 获取学生实验题答案
+	 * @param exerciseId 答案id
+	 * @return 学生答案的json
+	 */
+	JSONObject getLabExercise(Long exerciseId) throws DocumentException;
+
 
     List<Scheme> findByParams(Map<String,Object> params);
 

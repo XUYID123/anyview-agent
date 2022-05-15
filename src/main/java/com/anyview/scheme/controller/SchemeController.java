@@ -213,6 +213,18 @@ public class SchemeController {
 	}
 
 	/**
+	 * 单个
+	 * @param exerciseId
+	 * @return
+	 * @throws DocumentException
+	 */
+	@GetMapping("/list/student/lab/{exerciseId}")
+	public ResultDto<JSONObject> getLabExercise(@PathVariable("exerciseId") Long exerciseId) throws DocumentException {
+		JSONObject jsonObject = schemeService.getLabExercise(exerciseId);
+		return ResultDto.buildSuccessData(QuestionRes.getCode(), jsonObject);
+	}
+
+	/**
 	 * 获取某个作业表的具体信息
 	 */
 	@GetMapping("/list/student/detail/{exerciseId}")

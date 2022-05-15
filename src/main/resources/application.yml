@@ -4,9 +4,9 @@ server:
 # spring
 spring:
   application:
-    name: scheme-service-fzw
+    name: scheme-service
   profiles:
-    active: develop
+    active: dev-sq2
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root

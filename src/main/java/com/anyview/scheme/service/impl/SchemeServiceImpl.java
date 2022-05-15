@@ -2,16 +2,14 @@ package com.anyview.scheme.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.EnumConstants;
-import com.anyview.dao.CourseArrangeDao;
-import com.anyview.dao.ExerciseDao;
-import com.anyview.dao.SchemeDao;
+import com.anyview.dao.*;
+import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
-import com.anyview.entity.CourseArrange;
-import com.anyview.entity.Exercise;
-import com.anyview.entity.Question;
-import com.anyview.entity.Scheme;
+import com.anyview.entity.*;
 import com.anyview.scheme.service.*;
+import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessorUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
+import com.anyview.scheme.util.filter.FileAndXmlProcessingUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.SchemeXMLUtil;
 import com.github.pagehelper.PageInfo;
@@ -21,10 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import javax.annotation.Resource;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -49,6 +45,15 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     private ExerciseService exerciseService;
     @Autowired
     private QuestionService questionService;
+
+    @Resource
+    private LabQuestionDao labQuestionDao;
+
+    @Resource
+    private LabExerciseDao labExerciseDao;
+
+    @Resource
+    private CodeContentDao codeContentDao;
 
 
     @Override
@@ -124,6 +129,55 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             } else {
                 jsonObject.put("stuCode", SchemeXMLUtil.exerciseContent(exercise.getContent()));
             }
+        }
+        return jsonObject;
+    }
+
+    @Override
+    public JSONObject getLabExercise(Long exerciseId) throws DocumentException {
+        JSONObject jsonObject = new JSONObject();
+        LabExercise exercise = labExerciseDao.find(exerciseId);
+        // 如果没有删除
+        if (exercise != null) {
+            //获取题目答案
+            Map<String, Object> params = new HashMap<>(1);
+            params.put("id", exercise.getQuestionId());
+            LabQuestion question = labQuestionDao.findByParams(params).get(0);
+            //配置响应
+            jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());
+            jsonObject.put("doc", question.getSubject());
+            jsonObject.put("language", question.getLanguage());
+            System.out.println(5);
+            // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
+            List<CodeContent> codeContents = codeContentDao.queryAllCodeContentByLabExerciseId(exerciseId);
+            if (codeContents == null || codeContents.size() == 0) {
+                //从题目模板中获取
+                System.out.println(6);
+//                String studentAnswer = question.getQuestionContent().replaceAll("[\\w\\W]*####AV_DisplayArea_BEGIN:?\\d*-*\n?", "");
+//                studentAnswer = studentAnswer.replaceAll("\n?####AV_DisplayArea_END[\\w\\W]*", "");
+                //保存到数据库
+                System.out.println(1);
+                List<FileDto> files = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage()).getFiles(question.getQuestionContent());
+                files.forEach(e -> {
+                    if (e.getFilename().endsWith(".o")) {
+                        e.setFileValue("");
+                    }
+                });
+                System.out.println(2);
+                jsonObject.put("stuCode", files);
+            } else {
+                List<FileDto> list = new ArrayList<>();
+                System.out.println(3);
+                for (CodeContent c : codeContents) {
+                    FileDto fileDto = new FileDto(c.getFileName(), new Date(), SchemeXMLUtil.exerciseContent(c.getEContent()));
+                    if (fileDto.getFilename().endsWith(".o")) {
+                        fileDto.setFileValue("");
+                    }
+                    list.add(fileDto);
+                }
+                jsonObject.put("stuCode", list);
+            }
+            System.out.println(6);
         }
         return jsonObject;
     }

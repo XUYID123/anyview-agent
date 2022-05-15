@@ -21,7 +21,7 @@ import javax.xml.transform.TransformerConfigurationException;
  */
 @Slf4j
 @RestController
-@RequestMapping("/lab/code")
+@RequestMapping("/code/lab")
 public class LabCodeController {
 
     @Resource

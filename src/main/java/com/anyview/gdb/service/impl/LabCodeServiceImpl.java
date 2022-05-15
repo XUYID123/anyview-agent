@@ -1,40 +1,26 @@
 package com.anyview.gdb.service.impl;
 
-import com.alibaba.fastjson.JSON;
-import com.anyview.constants.EnumConstants;
-import com.anyview.constants.ExamplanEnum;
-import com.anyview.dao.LabExerciseDao;
-import com.anyview.dto.ExamReInfo;
-import com.anyview.dto.ExamRedisMsg;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
-import com.anyview.entity.Exercise;
 import com.anyview.entity.LabExercise;
 import com.anyview.entity.LabQuestion;
-import com.anyview.entity.Question;
 import com.anyview.gdb.service.LabCodeService;
 import com.anyview.gdb.service.LabExerciseService;
 import com.anyview.gdb.service.LabQuestIonService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
-import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
-import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
 import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
-import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.w3c.dom.html.HTMLLabelElement;
 
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Map;
 
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
@@ -62,19 +48,19 @@ public class LabCodeServiceImpl implements LabCodeService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public ResultDto<?> executeCompile(CompileInfo compileInfo) throws TransformerConfigurationException {
+    public ResultDto<?> executeCompile(CompileInfo compileInfo){
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
         Integer eId = compileInfo.getLabExerciseId();
-        Exercise exercise = labExerciseService.getExercise(eId);
-        if (exercise == null) {
+        LabExercise labExercise = labExerciseService.getExercise(eId);
+        if (labExercise == null) {
             return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eId);
         }
-        LabQuestion question = labQuestIonService.getById(exercise.getPid());
+        LabQuestion question = labQuestIonService.getById(labExercise.getQuestionId());
         setCompileInfo(compileInfo, question);
         String cmpResult = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).compileLab(compileInfo);
         // TODO 暴力反射
-        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
-        exercise.setExerciseStatus(1);
+        Map<String, Object> dtoMap = MapUtil.obj2Map(labExercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
+        labExercise.setExerciseStatus(1);
         // 编译中断
         if (cmpResult.contains(COMPILE_INTERRUPT)) {
             dtoMap.put(RESULT, COMPILE_INTERRUPT_BR);
@@ -86,18 +72,18 @@ public class LabCodeServiceImpl implements LabCodeService {
 
     @Override
     public ResultDto<?> executeRun(RunInfo runInfo) throws TransformerConfigurationException {
-        Exercise exercise = labExerciseService.getExercise(runInfo.getLabExerciseId());
-        Date randomUpdateTime = exercise.getRandomUpdateTime();
-        LabQuestion labQuestion = labQuestIonService.getById(exercise.getPid());
+        LabExercise labExercise = labExerciseService.getExercise(runInfo.getLabExerciseId());
+        Date exerciseUpdateTime = labExercise.getUpdateTime();
+        LabQuestion labQuestion = labQuestIonService.getById(labExercise.getQuestionId());
         Date questionUpdateTime = labQuestion.getUpdatedDate();
         CodeHandler codeHandler=getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
         // 做题数据的时间早于题目更新时间，该做题数据进行重置
-        if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
-            exercise.setRandomUpdateTime(Calendar.getInstance().getTime());
+        if (exerciseUpdateTime == null || exerciseUpdateTime.before(questionUpdateTime)) {
+            labExercise.setUpdateTime(Calendar.getInstance().getTime());
         }
-        runInfo.setContent(labQuestion.getContent());
+        runInfo.setContent(labQuestion.getQuestionContent());
         Data data = codeHandler.runLab(runInfo);
-        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
+        Map<String, Object> dtoMap = MapUtil.obj2Map(labExercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0;
 //        if(!data.isNeedInput()) {
 //            if (passed) {
@@ -148,7 +134,7 @@ public class LabCodeServiceImpl implements LabCodeService {
     private void setCompileInfo(CompileInfo compileInfo,LabQuestion labQuestion){
         compileInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         compileInfo.setQuestionLastUpdated(labQuestion.getUpdatedDate());
-        compileInfo.setContent(labQuestion.getContent());
+        compileInfo.setContent(labQuestion.getQuestionContent());
     }
 
     public Map<String, Object> wrapLabData(boolean debug, Map<String, Object> dtoMap, Data data) {

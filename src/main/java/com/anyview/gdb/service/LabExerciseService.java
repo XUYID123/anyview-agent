@@ -1,16 +1,46 @@
 package com.anyview.gdb.service;
 
+import com.anyview.dao.LabExerciseDao;
+import com.anyview.dto.ResultDto;
+import com.anyview.entity.CodeContent;
 import com.anyview.entity.Exercise;
+import com.anyview.entity.LabExercise;
+import com.anyview.gdb.dto.CodeInfo;
+
+import java.util.List;
 
 /**
  * @author 欧家骏
  */
 public interface LabExerciseService {
+
+    /**
+     * 获取代码信息
+     * @param labExerciseId labExerciseId
+     * @return 代码信息
+     */
+    ResultDto<List<CodeContent>> getCode(Long labExerciseId);
+
+    /**
+     * 保存代码信息
+     * @param labExerciseId     labExerciseId
+     * @param codeInfo          代码信息集合
+     * @return 保存结果
+     */
+    ResultDto<?> saveCode(Long labExerciseId, List<CodeInfo> codeInfo);
+
     /**
      * 获取做题数据
-     * @param eid 做题数据id
+     * @param labExerciseId 做题数据id
      * @return 做题数据
      */
-    Exercise getExercise(int eid);
+    LabExercise getExercise(Long labExerciseId);
+
+    /**
+     * 获取详细的做题数据
+     * @param labExerciseId 做题数据id
+     * @return 做题数据
+     */
+    LabExercise getDetailLabExercise(Long labExerciseId);
 
 }

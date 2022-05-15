@@ -5,4 +5,45 @@
 <!-- namespace必须指向Dao接口 -->
 
 <mapper namespace="com.anyview.dao.CodeContentDao">
+
+	<resultMap id="CodeContentEntityResultMap" type="com.anyview.entity.CodeContent">
+		<id property="codeContentId" column="code_content_id"/>
+		<result property="eContent" column="e_content"/>
+		<result property="labExerciseId" column="lab_exercise_id"/>
+		<result property="breakPoint" column="breakpoint"/>
+		<result property="path" column="path"/>
+		<result property="fileName" column="file_name"/>
+	</resultMap>
+
+	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+	<sql id="base_column">
+		code_content_id
+		,e_content
+		,lab_exercise_id
+		,breakpoint
+		,path
+		,file_name
+	</sql>
+
+	<sql id="base_value_column">
+		#{codeContentId}
+		,#{eContent}
+		,#{labExerciseId}
+		,#{path}
+		,#{fileName}
+	</sql>
+
+ 	<insert id="insert" parameterType="com.anyview.entity.CodeContent" useGeneratedKeys="true" keyProperty="codeContentId">
+ 		INSERT INTO t_code_content
+ 		(<include refid="base_column"/>)
+ 		VALUES
+ 		(<include refid="base_value_column"/>)
+ 	</insert>
+
+	<delete id="delete" parameterType="java.lang.Long">
+		DELETE FROM t_code_content
+		WHERE code_content_id = #{codeContentId}
+	</delete>
+
+
 </mapper>

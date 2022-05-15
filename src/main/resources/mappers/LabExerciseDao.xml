@@ -31,6 +31,7 @@
         <result property="exceptionCount" column="ExceptionCount" jdbcType="INTEGER"/>
         <result property="manualPaperScore" column="ManualPaperScore" jdbcType="INTEGER"/>
         <result property="manualAttitudeScore" column="ManualAttitudeScore" jdbcType="INTEGER"/>
+        <result property="updateTime" column="update_time"/>
         <result property="exerciseStatus" column="ExerciseStatus" jdbcType="INTEGER"/>
         <result property="commentStatus" column="commentStatus" jdbcType="INTEGER"/>
     </resultMap>

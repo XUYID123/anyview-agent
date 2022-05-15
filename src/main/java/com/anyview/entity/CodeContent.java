@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CodeContent {
+public class CodeContent implements AnyviewEntity {
 
     private Long codeContentId;
 
@@ -21,7 +21,10 @@ public class CodeContent {
     /** 直接存代码内容 **/
     private String eContent;
 
-    /** 断点 **/
+    /**
+     * 断点信息
+     * 格式示例 1,2,3
+     */
     private String breakPoint;
 
     /** 相对路径 **/

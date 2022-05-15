@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * @author Makonike
@@ -73,6 +74,11 @@ public class LabExercise {
 
     private Integer manualAttitudeScore;
 
+    /**
+     * 更新时
+     */
+    private Date updateTime;
+
     /** 该实验状态 0-未开始 1-进行中 2-已通过 **/
     private Integer exerciseStatus;
 
@@ -89,4 +95,9 @@ public class LabExercise {
 
     /** 总编译次数 **/
     private Integer cmpCount;
+
+    /**
+     * 单级文件目录下 代码信息列表
+     */
+    private List<CodeContent> codeContentList;
 }

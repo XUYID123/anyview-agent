@@ -162,7 +162,6 @@ public class GdbCodeHandler extends CodeHandler {
         String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         String answerCode = compileFormat.getStuCode();
         studentCode = answerCode;
-        eid = compileFormat.getEID();
         questionName = compileFormat.getQuestionRes().getQuestionFullName();
         if (answerCode == null || "".equals(answerCode.trim())) {
             cmpResult.set("编译失败：编译内容为空!<br>");
@@ -297,7 +296,6 @@ public class GdbCodeHandler extends CodeHandler {
         String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         List<CodingFileInfo> answerCodeInfos = compileInfo.getCodeInfos();
         this.codingFileInfos = answerCodeInfos;
-        eid = compileInfo.getLabExerciseId();
         questionName = compileInfo.getQuestionFullName();
         //计时线程，在sleepTime时间过后若编译线程cmpThread还在超时运行，则中止编译线程
         Thread timer = new Thread(() -> {

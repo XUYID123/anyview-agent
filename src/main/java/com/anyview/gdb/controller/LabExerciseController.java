@@ -1,7 +1,6 @@
 package com.anyview.gdb.controller;
 
 import com.anyview.dto.ResultDto;
-import com.anyview.entity.CodeContent;
 import com.anyview.gdb.dto.CodeInfo;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.LabExerciseService;
@@ -12,9 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import javax.xml.transform.TransformerConfigurationException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
 import java.util.List;
 
 /**

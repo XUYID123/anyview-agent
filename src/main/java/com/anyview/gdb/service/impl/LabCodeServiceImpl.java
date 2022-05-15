@@ -50,7 +50,7 @@ public class LabCodeServiceImpl implements LabCodeService {
     @Transactional(rollbackFor = Exception.class)
     public ResultDto<?> executeCompile(CompileInfo compileInfo){
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
-        Integer eId = compileInfo.getLabExerciseId();
+        Long eId = compileInfo.getLabExerciseId();
         LabExercise labExercise = labExerciseService.getExercise(eId);
         if (labExercise == null) {
             return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eId);

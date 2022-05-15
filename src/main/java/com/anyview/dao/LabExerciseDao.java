@@ -20,6 +20,13 @@ public interface LabExerciseDao {
      */
     LabExercise findByPracticeQuestionAndStudentId(@Param("practiceQuestionId") Long practiceQuestionId, @Param("studentId") Long studentId);
 
+    /**
+     * find lab exercise by id
+     * @param id id
+     * @return lab exercise
+     */
+    LabExercise find(@Param("id") Long id);
+
 
     /**
      * 通过练习题题目id和学生id来查找该学生该实验题答案id

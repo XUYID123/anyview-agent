@@ -69,4 +69,11 @@
         WHERE le.`Enabled` = 1
         AND le.id = #{labExerciseId}
     </select>
+
+    <!-- LabExercise find(Long id); -->
+    <select id="find" resultType="com.anyview.entity.LabExercise">
+        SELECT * FROM t_lab_exercise le
+        WHERE le.Enabled = 1
+        AND le.id = #{id}
+    </select>
 </mapper>

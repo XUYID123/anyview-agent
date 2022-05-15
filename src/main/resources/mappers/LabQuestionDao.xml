@@ -220,4 +220,10 @@
         </set>
         WHERE id = #{id}
     </update>
+
+    <select id="find" resultMap="LabQuestionResultMap">
+        SELECT * FROM t_lab_question
+        WHERE Enabled = 1
+        ANd id = #{pk}
+    </select>
 </mapper>

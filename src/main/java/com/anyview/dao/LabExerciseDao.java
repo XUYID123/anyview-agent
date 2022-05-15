@@ -1,5 +1,6 @@
 package com.anyview.dao;
 
+import com.anyview.entity.Exercise;
 import com.anyview.entity.LabExercise;
 import org.apache.ibatis.annotations.Param;
 
@@ -8,6 +9,8 @@ import org.apache.ibatis.annotations.Param;
  * @date 2022-05-09 21:43
  **/
 public interface LabExerciseDao {
+
+    LabExercise getExerciseByEid(Long labExerciseId);
 
     /**
      * 通过练习题题目id和学生id来查找该学生该实验题答案

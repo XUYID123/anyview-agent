@@ -36,6 +36,12 @@
         <result property="commentStatus" column="commentStatus" jdbcType="INTEGER"/>
     </resultMap>
 
+    <select id="getExerciseByEid" parameterType="LONG" resultMap="labExerciseMap">
+        select *
+        from t_lab_exercise le
+        where id = #{labExerciseId}
+    </select>
+
     <!-- LabExercise findByPracticeQuestionAndStudentId(Long practiceQuestionId, Long studentId); -->
     <select id="findByPracticeQuestionAndStudentId" resultType="com.anyview.entity.LabExercise">
         SELECT * FROM t_lab_exercise le

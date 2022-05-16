@@ -84,14 +84,9 @@ public class SchemeController {
 	) throws Exception {
 		// 获取当前用户信息
 		UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-
-		scheme.setCreatePersonId(userInfo.getId());
-		scheme.setUpdatePersonId(userInfo.getId());
-		scheme.setCreatePersonRoleId(userInfo.getRoleId());
-		scheme.setUpdatePersonRoleId(userInfo.getRoleId());
+		scheme.setUpdatedUserData(userInfo);
+		scheme.setCreatedUserData(userInfo);
 		scheme.setType(0);
-
-		scheme.setNewestInfo();
 		return schemeService.insert(scheme) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSimpleErrorMessage("添加失败");
 	}
 
@@ -116,8 +111,8 @@ public class SchemeController {
 			//条件2： 当前用户为教师时
 			//   	 非自身创建的作业表不能处理
 
-            boolean flag = (Objects.equals(userInfo.getRoleId(),1L) && (Objects.equals(scheme.getCreatePersonRoleId(),-1L)  || !Objects.equals(userInfo.getSchoolId(),schoolId) || !Objects.equals(scheme.getCreatePersonId(),userInfo.getId())))
-                    || (Objects.equals(userInfo.getRoleId(),0L)  && !Objects.equals(userInfo.getRoleId(),scheme.getCreatePersonRoleId()) && !Objects.equals(userInfo.getId(),scheme.getCreatePersonId()));
+            boolean flag = (Objects.equals(userInfo.getRoleId(),1L) && (Objects.equals(scheme.getRoleIdOfCreatedBy(),-1L)  || !Objects.equals(userInfo.getSchoolId(),schoolId) || !Objects.equals(scheme.getIdOfCreatedBy(),userInfo.getId())))
+                    || (Objects.equals(userInfo.getRoleId(),0L)  && !Objects.equals(userInfo.getRoleId(),scheme.getRoleIdOfCreatedBy()) && !Objects.equals(userInfo.getId(),scheme.getIdOfCreatedBy()));
 			if(flag) {
 				return ResultDto.buildSuccessResult(scheme.getName(),false);
 			}
@@ -140,10 +135,7 @@ public class SchemeController {
 	    scheme.setStatus(status);
 		// 获取当前用户信息
 		UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-		scheme.setUpdatePersonId(userInfo.getId());
-		scheme.setUpdatePersonRoleId(userInfo.getRoleId());
-
-		scheme.setNewestInfo();
+		scheme.setUpdatedUserData(userInfo);
 		return schemeService.update(scheme) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
 	}
 

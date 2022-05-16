@@ -204,9 +204,10 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         if (userInfo.isSchoolManager()) {
             //校级管理员可以管理自己的以及本校教师的类型为作业题的作业表，对于其他可见的作业表，则显示查看
-            schemeList.forEach(scheme -> scheme.setManageable(Objects.equals(scheme.getCreatePersonId(), userInfo.getId()) || Objects.equals(scheme.getCreatePersonRoleId(), EnumConstants.authorityEnum.teacher.getValue())));
+            schemeList.forEach(scheme -> scheme.setManageable(Objects.equals(scheme.getIdOfCreatedBy(), userInfo.getId())
+                    || Objects.equals(scheme.getRoleIdOfCreatedBy(), EnumConstants.authorityEnum.teacher.getValue())));
         } else if (userInfo.isTeacher()) {
-            schemeList.forEach(scheme -> scheme.setManageable(Objects.equals(scheme.getCreatePersonId(), userInfo.getId())));
+            schemeList.forEach(scheme -> scheme.setManageable(Objects.equals(scheme.getIdOfCreatedBy(), userInfo.getId())));
         } else if (userInfo.isSuperManager()) {
             //超级管理员可以管理类型为作业题的任何作业表
             schemeList.forEach(scheme -> scheme.setManageable(true));

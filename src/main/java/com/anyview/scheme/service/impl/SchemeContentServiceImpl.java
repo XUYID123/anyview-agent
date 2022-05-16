@@ -1,15 +1,16 @@
 package com.anyview.scheme.service.impl;
 
+import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.SchemeContentTableDao;
+import com.anyview.dao.SchemeDao;
+import com.anyview.entity.Scheme;
 import com.anyview.entity.SchemeContentTable;
-import com.anyview.scheme.service.CourseArrangeAndSchemeService;
-import com.anyview.scheme.service.SchemeContentService;
-import com.anyview.scheme.service.SchemeService;
+import com.anyview.scheme.service.*;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.PostConstruct;
 import java.util.HashMap;
 import java.util.List;
@@ -26,6 +27,13 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
     @Autowired
     private SchemeContentTableDao schemeContentTableDao;
     @Autowired
+    private SchemeDao schemeDao;
+    @Autowired
+    private UserFeignService userFeignService;
+    @Autowired
+    private ClassService classService;
+
+    @Autowired
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
     @Autowired
     private SchemeService schemeService;
@@ -40,6 +48,39 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
     public List<SchemeContentTable> getContentBySchemeId(Long schemeId) {
         return schemeContentTableDao.getContentBySchemeId(schemeId);
     }
+
+    @Override
+    public Integer addQuestionToScheme(Long schemeId,List<Long> questionIds,List<Float> scores) {
+        //检验作业表类型
+        checkSchemeType(schemeId);
+        Integer num = 0;
+        for (int i = 0; i < questionIds.size(); i++) {
+            SchemeContentTable schemeContentTable = new SchemeContentTable();
+            schemeContentTable.setVid(schemeId);
+            schemeContentTable.setPid(questionIds.get(i));
+            schemeContentTable.setScore(scores.get(i));
+            super.insert(schemeContentTable);
+            num++;
+        }
+        List<Long> classIdList = classService.findBySchemeId(schemeId);
+        if(classIdList!=null && classIdList.size()>0) {
+            classIdList.forEach(userFeignService::reloadClassExercise);
+        }
+        Scheme scheme = new Scheme();
+        scheme.setId(schemeId);
+        scheme.setUpdatedUserData(SchemeApplicationHelper.getCurrentUserInfo());
+        schemeService.update(scheme);
+        return num;
+    }
+
+    private void checkSchemeType(Long schemeId) {
+        //获取scheme类型
+        Integer type = schemeDao.findQuestionTypeById(schemeId);
+        if (!type.equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())) {
+            throw new RuntimeException("添加的题目不是编程题");
+        }
+    }
+
     @Override
     public void deleteAll(Long schemeId, List<Long> questionIdList) {
         if(courseArrangeAndSchemeService.findBySchemeId(schemeId).size()>0){

@@ -15,7 +15,7 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * @author fzw
+ * @author dada
  */
 @RestController
 @RequestMapping("/schemeContent")
@@ -38,22 +38,13 @@ public class SchemeContentController {
             @RequestParam(value = "questionIds") List<Long> questionIds,
             @RequestParam(value = "scores") List<Float> scores
     ) {
-        for (int i = 0; i < questionIds.size(); i++) {
-            SchemeContentTable schemeContentTable = new SchemeContentTable(null,schemeId,questionIds.get(i),null,scores.get(i),
-                    null,null,true,null,null);
-            schemeContentService.insert(schemeContentTable);
+        Integer num = schemeContentService.addQuestionToScheme(schemeId,questionIds,scores);
+        if (num > 0) {
+            return ResultDto.buildSuccessMessage("添加成功");
+        } else {
+            return ResultDto.buildSimpleErrorMessage("添加失败");
         }
-        List<Long> classIdList = classService.findBySchemeId(schemeId);
-        if(classIdList!=null && classIdList.size()>0) {
-            classIdList.forEach(userFeignService::reloadClassExercise);
-        }
-        Scheme scheme = new Scheme();
-        scheme.setId(schemeId);
-        scheme.setUpdatedDate(new Date());
-        scheme.setUpdatePersonRoleId(SchemeApplicationHelper.getCurrentUserInfo().getRoleId());
-        scheme.setUpdatePersonRoleId(SchemeApplicationHelper.getCurrentUserInfo().getId());
-        schemeService.update(scheme);
-        return ResultDto.buildSuccessMessage("添加成功");
+
     }
 
     /**
@@ -67,9 +58,7 @@ public class SchemeContentController {
         schemeContentService.deleteAll(schemeId, questionIds);
         Scheme scheme = new Scheme();
         scheme.setId(schemeId);
-        scheme.setUpdatedDate(new Date());
-        scheme.setUpdatePersonRoleId(SchemeApplicationHelper.getCurrentUserInfo().getRoleId());
-        scheme.setUpdatePersonRoleId(SchemeApplicationHelper.getCurrentUserInfo().getId());
+        scheme.setUpdatedUserData(SchemeApplicationHelper.getCurrentUserInfo());
         schemeService.update(scheme);
         return ResultDto.buildSuccessMessage("删除成功");
     }

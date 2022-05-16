@@ -9,8 +9,7 @@ import java.util.List;
  * 编程题作业表内容
  * @author fzw
  */
-public interface SchemeContentDao extends BaseDao<Long, SchemeContentTable> {
-
+public interface SchemeContentTableDao extends BaseDao<Long, SchemeContentTable> {
     /**
      * todo:是否还有用
      * 根据schemeName和schemeId获取作业表内容

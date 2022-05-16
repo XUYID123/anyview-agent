@@ -96,4 +96,11 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	 * @return 作业表的数目
 	 */
 	int getCountByCollegeId(@Param("collegeId") Long collegeId, @Param("type") Integer type);
+
+    /**
+     * 根据schemeid获取作业表题目类型
+     * @param id :schemeId
+     * @return 题目类型
+     */
+	int findQuestionTypeById(@Param("id") Long id);
 }

@@ -13,7 +13,7 @@ import java.util.Date;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class LabSchemeContent {
+public class LabSchemeContent implements AnyviewEntity {
 
     private Long schemeContentId;
 
@@ -32,5 +32,5 @@ public class LabSchemeContent {
     /** 分值 **/
     private Float score;
 
-    private Integer enabled;
+    private boolean enabled = true;
 }

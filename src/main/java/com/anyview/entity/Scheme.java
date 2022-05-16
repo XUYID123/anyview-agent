@@ -2,6 +2,7 @@ package com.anyview.entity;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.dto.CatalogInfo;
+import com.anyview.entity.base.MultiRoleControllable;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,7 +21,7 @@ import java.util.Objects;
 		"teacherTable"
 })
 @AllArgsConstructor
-public class Scheme implements AnyviewEntity {
+public class Scheme extends MultiRoleControllable {
 
 	/** 作业表ID */
 	private Long id;
@@ -43,27 +44,6 @@ public class Scheme implements AnyviewEntity {
 	/** 状态: 0，停用  1，启用 */
 	private Integer status;
 
-	/** 创建者 */
-	private String createdBy;
-
-	/** 创建时间 */
-	private Date createdDate;
-
-	/** 更新者 */
-	private String updatedBy;
-
-	/** 更新时间 */
-	private Date updatedDate;
-
-	/** 是否删除 */
-	private Boolean enabled;
-
-	/** 创建者的roleId */
-	private Long createPersonRoleId;
-
-	/** 创建者的id(管理员/教师的主键id) */
-	private Long createPersonId;
-
 	/** 作业表的题目数量 */
 	private Long questionCount;
 
@@ -78,12 +58,6 @@ public class Scheme implements AnyviewEntity {
 
 	/** 学校id **/
 	private Long schoolId;
-
-	/** 创建者的roleId */
-	private Long updatePersonRoleId;
-
-	/** 创建者的id(管理员/教师的主键id) */
-	private Long updatePersonId;
 
 	/** 包含学生做题信息等内容 */
 	private List<CatalogInfo> catalogs;
@@ -109,16 +83,5 @@ public class Scheme implements AnyviewEntity {
 	/** 练习题id */
 	private Integer practiceId;
 
-	public boolean isSuperManagerTable() {
-		return Objects.equals(createPersonRoleId, EnumConstants.authorityEnum.superManager.getValue());
-	}
-
-	public boolean isSchoolManagerTable() {
-		return Objects.equals(createPersonRoleId, EnumConstants.authorityEnum.schoolManager.getValue());
-	}
-
-	public boolean isTeacherTable() {
-		return Objects.equals(createPersonRoleId, EnumConstants.authorityEnum.teacher.getValue());
-	}
 
 }

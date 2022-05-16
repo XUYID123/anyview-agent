@@ -36,7 +36,7 @@ public class SchemeContentTable implements AnyviewEntity {
 	private Date finishTime;
 
 	/** 是否删除 */
-	private Boolean enabled;
+	private Boolean enabled = true;
 
 	private String questionBankName;
 

@@ -31,6 +31,11 @@ public interface SchemeContentTableDao extends BaseDao<Long, SchemeContentTable>
      */
 	void deleteContent(Long VID);
 
+    /**
+     * 根据schemeId和编程题目id，删除schemeContent
+     * @param schemeId ：
+     * @param questionId ：
+     */
 	void deleteSchemeContentTableByVidAndPid(Long schemeId,Long questionId);
 
 	List<SchemeContentTable> getSchemeContentList(
@@ -57,15 +62,19 @@ public interface SchemeContentTableDao extends BaseDao<Long, SchemeContentTable>
 
 	/**
 	 * 查询已经删除了的题目的id
-	 *
 	 * @param parseLong
-	 *
 	 * @return
 	 */
 	List<Long> findDeletedPIDListByVID(long parseLong);
 
 
-
+    /**
+     * 更新scheme中的题目的分值
+     * @param pid：题目id
+     * @param vid： 作业表id
+     * @param score 分值
+     * @return 更新条数
+     */
 	Long updateByVidAndPid(
 			Long pid,
 			Long vid,
@@ -76,7 +85,7 @@ public interface SchemeContentTableDao extends BaseDao<Long, SchemeContentTable>
 	 * 根据题目id或题库id查询测试数量
 	 * @param questionId 题目id
 	 * @param bankId 题库id
-	 * @return
+	 * @return ：
 	 */
 	Integer countSchemeByQuestionIdOrBankId(@Param("questionId") Long questionId,
 										   @Param("bankId") Long bankId);
@@ -84,7 +93,7 @@ public interface SchemeContentTableDao extends BaseDao<Long, SchemeContentTable>
 	/**
 	 * 获取指定作业表的题数
 	 * @param schemeId 作业表id
-	 * @return
+	 * @return ：
 	 */
 	int getCountBySchemeId(@Param("schemeId") Long schemeId);
 

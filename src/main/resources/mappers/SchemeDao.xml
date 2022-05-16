@@ -19,10 +19,10 @@
         <result property="collegeName" column="CeName"/>
         <result property="schoolName" column="UnName"/>
 
-        <result property="createPersonId" column="CreatePersonId"/>
-        <result property="createPersonRoleId" column="CreatePersonRoleId"/>
-        <result property="updatePersonId" column="UpdatePersonId"/>
-        <result property="updatePersonRoleId" column="UpdatePersonRoleId"/>
+        <result property="idOfCreatedBy" column="CreatePersonId"/>
+        <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
+        <result property="idOfUpdatedBy" column="UpdatePersonId"/>
+        <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
         <result property="enabled" column="Enabled"/>
 
         <result property="questionCount" column="questionCount"/>
@@ -424,6 +424,10 @@
         </if>
         AND course.Enabled = 1
         AND course.CeID = #{collegeId}
+    </select>
+
+    <select id="findQuestionTypeById" resultType="java.lang.Integer">
+        SELECT question_type FROM schemetable WHERE VID = #{id} AND Enabled = 1
     </select>
 
 </mapper>

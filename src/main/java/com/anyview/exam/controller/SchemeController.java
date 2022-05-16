@@ -1,6 +1,7 @@
 package com.anyview.exam.controller;
 
 import com.anyview.constants.EnumConstants;
+import com.anyview.constants.QuestionEnum;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
@@ -101,6 +102,8 @@ public class SchemeController {
                                        @RequestHeader("token") String token) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         scheme.setType(SchemeEnum.typeEnum.EXAM.getValue());
+        //测验表为编程题
+        scheme.setQuestionType(QuestionEnum.questionKind.CODE_QUESTION.getValue());
         scheme.setCreatePersonRoleId(currentUser.getRoleId());
         scheme.setUpdatePersonRoleId(currentUser.getRoleId());
         scheme.setCreatePersonId(currentUser.getId());

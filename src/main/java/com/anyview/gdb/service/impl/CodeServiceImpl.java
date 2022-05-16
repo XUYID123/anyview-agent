@@ -3,10 +3,7 @@ package com.anyview.gdb.service.impl;
 import com.alibaba.fastjson.JSON;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
-import com.anyview.dto.ExamReInfo;
-import com.anyview.dto.ExamRedisMsg;
-import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
+import com.anyview.dto.*;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.gdb.service.CodeService;
@@ -37,6 +34,7 @@ import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.ExeInputConstants.RUN;
 import static com.anyview.gdb.constant.DebugConstants.RESULT;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
+import static com.anyview.gdb.factory.XdbCodeHandlerFactory.createCodeHandler;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 /**
@@ -60,7 +58,8 @@ public class CodeServiceImpl implements CodeService {
     public ResultDto<?> executeInitDebugger(InitInfo initInfo) {
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();
         cleanCodeHandler(codeHandlerId);
-        createAndPutCodeHandler(initInfo, codeHandlerId);
+        CodeHandler codeHandler = createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
+        putCodeHandler(codeHandlerId, codeHandler);
         return ResultDto.buildSuccessResult();
     }
 

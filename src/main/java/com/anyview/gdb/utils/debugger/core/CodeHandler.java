@@ -1,14 +1,10 @@
 package com.anyview.gdb.utils.debugger.core;
 
-import com.anyview.gdb.utils.debugger.GDB.GdbCodeHandler;
-import com.anyview.gdb.utils.debugger.PDB.PdbCodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
-import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingRootDirectory;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
-import com.anyview.gdb.utils.debugger.core.enums.LanguageEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
@@ -84,7 +80,9 @@ public abstract class CodeHandler {
      * @param compileFormat 编译数据结构
      * @return
      */
-    public abstract String compile(CompileFormat compileFormat);
+    public String compile(CompileFormat compileFormat){
+        throw new UnsupportedOperationException();
+    };
 
     /**
      * 开始编译
@@ -92,7 +90,9 @@ public abstract class CodeHandler {
      * @param compileInfo 编译数据结构
      * @return
      */
-    public abstract String compileLab(CompileInfo compileInfo);
+    public String compileLab(CompileInfo compileInfo){
+        throw new UnsupportedOperationException();
+    };
 
     /**
      * 中断编译
@@ -104,14 +104,18 @@ public abstract class CodeHandler {
      * @param runFormat 运行数据结构
      * @return
      */
-    public abstract Data runGroup(RunFormat runFormat);
+    public Data runGroup(RunFormat runFormat){
+        throw new UnsupportedOperationException();
+    };
 
     /**
      * 开始运行
      * @param runInfo 运行数据
      * @return gdb中运行和调试的结果
      */
-    public abstract Data runLab(RunInfo runInfo);
+    public Data runLab(RunInfo runInfo){
+        throw new UnsupportedOperationException();
+    };
 
     /**
      * 中断运行
@@ -126,7 +130,9 @@ public abstract class CodeHandler {
      * @param watchPoints 观察点
      * @return 运行后的Data信息
      */
-    public abstract Data startDebug(DebugFormat debugFormat, List<VisualData> visualData, List<String> watchPoints);
+    public Data startDebug(DebugFormat debugFormat, List<VisualData> visualData, List<String> watchPoints){
+        throw new UnsupportedOperationException();
+    };
 
     /**
      * 调试——下一步
@@ -134,7 +140,9 @@ public abstract class CodeHandler {
      * @param cmd next\step\continue
      * @return 运行后的Data信息
      */
-    public abstract Data nextStepOj(String cmd);
+    public Data nextStepOj(String cmd){
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * 调试——下一步
@@ -142,20 +150,27 @@ public abstract class CodeHandler {
      * @param cmd next\step\continue
      * @return 运行后的Data信息
      */
-    public abstract Data nextStepLab(String cmd);
+    public Data nextStepLab(String cmd){
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * 退出调试
      *
      * @return 运行后的Data信息
      */
-    public abstract Data quitDebugOj();
+    public Data quitDebugOj(){
+        throw new UnsupportedOperationException();
+    }
 
     /**
-     * 退出调试LAB
-     * @return
+     * 退出调试
+     *
+     * @return 运行后的Data信息
      */
-    public abstract Data quitDebugLab();
+    public Data quitDebugLab(){
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * 修改断点信息
@@ -187,19 +202,25 @@ public abstract class CodeHandler {
      * @param randomSeed 随机数种子
      * @param errorOrder 未通过测试数据
      */
-    public abstract void setRandomSeedAndErrorOrder(long randomSeed, Map<String, String> errorOrder);
+    public void setRandomSeedAndErrorOrder(long randomSeed, Map<String, String> errorOrder){
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * 设置随机数种子和未通过测试数据
      *
      * @param data 携带随机数种子和未通过测试数据的Data
      */
-    public abstract void setRandomSeedAndErrorOrder(Data data);
+    public void setRandomSeedAndErrorOrder(Data data){
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * 清除随机数种子和未通过测试数据
      */
-    public abstract void clearRandomSeedAndErrorOrder();
+    public void clearRandomSeedAndErrorOrder(){
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * @param order
@@ -207,7 +228,9 @@ public abstract class CodeHandler {
      * @param errorOrder
      * @return
      */
-    public abstract Map<String, String> handleErrorOrder(String order, String action, Map<String, String> errorOrder);
+    public Map<String, String> handleErrorOrder(String order, String action, Map<String, String> errorOrder){
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * 处理用户输入
@@ -267,42 +290,6 @@ public abstract class CodeHandler {
      * @return 处于编译状态返回true，反之为false
      */
     public abstract boolean isDebugging();
-
-    /**
-     * 通过语言id获取不同实现的CoedHandler
-     * @param languageId 语言id
-     * @param id id
-     * @return CodeHandler
-     */
-    public static CodeHandler createCodeHandlerByLanguageId(Integer languageId, String  id) {
-        String language = new LanguageEnum().getLanguageByValue(languageId);
-        switch (language) {
-            case "C":
-            case "C++":
-                return new GdbCodeHandler(id);
-            case "Python":
-                return new PdbCodeHandler(id);
-            case "Java":
-                return null;
-            case "JavaScript":
-                return null;
-            case "C#":
-                return null;
-            default:
-                return null;
-        }
-    }
-
-    public static CodeHandler createCodeHandler(int languageId, int workType, String  id, String username){
-        CodeHandler codeHandler = createCodeHandlerByLanguageId(languageId, id);
-        if(codeHandler != null){
-            codeHandler.setUsername(username);
-            codeHandler.setWorkType(workType);
-        } else {
-            throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
-        }
-        return codeHandler;
-    }
 
     /**
      * 清除linux_any中原有文件（用于重启使用）

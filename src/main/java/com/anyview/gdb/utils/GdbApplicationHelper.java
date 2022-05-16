@@ -86,9 +86,8 @@ public abstract class GdbApplicationHelper {
 		 * 初始化生成CodeHandler并放入容器中
 		 * @param id id
 		 */
-		public static void createAndPutCodeHandler(InitInfo initInfo, String id){
+		public static void putCodeHandler(String id, CodeHandler codeHandler){
 			// TODO 获取username
-			CodeHandler codeHandler = CodeHandler.createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), id, CurrentUserInfo.get().getName());
 			ID_TO_CODE_HANDLER.put(id, codeHandler);
 		}
 

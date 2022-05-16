@@ -17,12 +17,11 @@ public class CodingFileInfo {
     /**
      * 文件名
      */
-    private String fileName;
+    private String path;
     /**
      * 代码内容
      */
     private String codeContent;
-
     /**
      * 断点信息
      */

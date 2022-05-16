@@ -149,7 +149,7 @@ public class GdbLabCodeHandler extends CodeHandler {
                     if (!codeContent.endsWith("\n")) {
                         answerCodeInfo.setCodeContent(codeContent + "\n");
                     }
-                    Files.write(Paths.get(path + answerCodeInfo.getFileName()), codeContent.getBytes());
+                    Files.write(Paths.get(path + answerCodeInfo.getPath()), codeContent.getBytes());
                 }
                 File dir = new File(path);
                 List<String> cmdList = new ArrayList<>();

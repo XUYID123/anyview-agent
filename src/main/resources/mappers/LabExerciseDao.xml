@@ -71,7 +71,7 @@
     </select>
 
     <!-- LabExercise find(Long id); -->
-    <select id="find" resultType="com.anyview.entity.LabExercise">
+    <select id="find" resultMap="labExerciseMap">
         SELECT * FROM t_lab_exercise le
         WHERE le.Enabled = 1
         AND le.id = #{id}

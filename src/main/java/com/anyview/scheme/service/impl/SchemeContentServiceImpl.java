@@ -1,6 +1,6 @@
 package com.anyview.scheme.service.impl;
 
-import com.anyview.dao.SchemeContentDao;
+import com.anyview.dao.SchemeContentTableDao;
 import com.anyview.entity.SchemeContentTable;
 import com.anyview.scheme.service.CourseArrangeAndSchemeService;
 import com.anyview.scheme.service.SchemeContentService;
@@ -24,7 +24,7 @@ import java.util.List;
 public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeContentTable> implements SchemeContentService {
 
     @Autowired
-    private SchemeContentDao schemeContentDao;
+    private SchemeContentTableDao schemeContentTableDao;
     @Autowired
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
     @Autowired
@@ -33,12 +33,12 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
     @Override
     @PostConstruct
     protected void setBaseDao() {
-        this.baseDao = schemeContentDao;
+        this.baseDao = schemeContentTableDao;
     }
 
     @Override
     public List<SchemeContentTable> getContentBySchemeId(Long schemeId) {
-        return schemeContentDao.getContentBySchemeId(schemeId);
+        return schemeContentTableDao.getContentBySchemeId(schemeId);
     }
     @Override
     public void deleteAll(Long schemeId, List<Long> questionIdList) {
@@ -48,7 +48,7 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
         questionIdList.forEach(questionId -> delete(schemeId,questionId));
     }
     public void delete(Long schemeId,Long questionId){
-        schemeContentDao.deleteSchemeContentTableByVidAndPid(schemeId,questionId);
+        schemeContentTableDao.deleteSchemeContentTableByVidAndPid(schemeId,questionId);
     }
 
     @Override
@@ -56,10 +56,10 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
         HashMap<String, Object> params = new HashMap<>();
         params.put("PID",entity.getPid());
         params.put("VID",entity.getVid());
-        if (schemeContentDao.findByParams(params)==null || schemeContentDao.findByParams(params).size()==0){
+        if (schemeContentTableDao.findByParams(params)==null || schemeContentTableDao.findByParams(params).size()==0){
             return super.insert(entity);
         }else {
-            return schemeContentDao.updateByVidAndPid(entity.getPid(),entity.getVid(),entity.getScore());
+            return schemeContentTableDao.updateByVidAndPid(entity.getPid(),entity.getVid(),entity.getScore());
         }
 
     }
@@ -91,6 +91,6 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
 
 //    @Override
 //    public List<Map<Integer, String>> getSchemeContentList(Integer schemeId) {
-//        return schemeContentDao.getSchemeContentList(schemeId);
+//        return schemeContentTableDao.getSchemeContentList(schemeId);
 //    }
 }

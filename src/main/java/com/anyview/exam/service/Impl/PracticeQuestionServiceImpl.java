@@ -153,12 +153,9 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
 
     @Override
     public void copyKnowledgePoint(Long srcId, Long destId) {
-        List<PracticeQuestionKnowledgePoint> pk = practiceQuestionAndKnowledgePointDao.findByPracticeQuestionId(srcId);
+        List<KnowledgePoint> pk = practiceQuestionAndKnowledgePointDao.findKnowledgePointByPracticeQuestionId(srcId);
         if (pk != null && pk.size() != 0) {
-            pk.forEach(k -> {
-                k.setPracticeQuestionId(destId);
-            });
-            practiceQuestionAndKnowledgePointDao.insertBatch(pk);
+            practiceQuestionAndKnowledgePointDao.insertList(destId, pk);
         }
     }
 

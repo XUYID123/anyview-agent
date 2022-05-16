@@ -39,7 +39,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     @Autowired
     private QuestionBankAndSchoolDao questionBankAndSchoolDao;
     @Autowired
-    private SchemeContentDao schemeContentDao;
+    private SchemeContentTableDao schemeContentTableDao;
     @Autowired
     private ExerciseDao exerciseDao;
     @Autowired
@@ -143,7 +143,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             }
             if (questionBank.getKind().equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())) {
                 if (exerciseDao.countExercisesByQuestionIdOrBankId(null,id) != 0 ||
-                        schemeContentDao.countSchemeByQuestionIdOrBankId(null,id) != 0) {
+                        schemeContentTableDao.countSchemeByQuestionIdOrBankId(null,id) != 0) {
                     QuestionBank bank = questionBankDao.find(id);
                     throw new RuntimeException("题库["+bank.getName()+"]中包含题目正在被使用正在被使用中，不能删除！");
                 }

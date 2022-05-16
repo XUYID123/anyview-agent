@@ -660,7 +660,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     public List<Exercise> getExListByPC(Long cId, Long pId) {
         Map<String, Object> params = new HashMap<>();
         params.put("useEnabled", true);
-        params.put("exerciseStatus", SchemeEnum.statusEnum.start);
+        params.put("exerciseStatus", SchemeEnum.statusEnum.START);
         params.put("cid", cId);
         params.put("pid", pId);
         return exerciseDao.findByParams(params);

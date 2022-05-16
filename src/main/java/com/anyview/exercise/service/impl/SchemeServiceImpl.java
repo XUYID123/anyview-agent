@@ -99,7 +99,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         for (Long schemeId : schemeIds) {
             Scheme scheme = schemeDao.find(schemeId);
             // 作业表
-            if (scheme.getType().equals(SchemeEnum.typeEnum.working.getValue())) {
+            if (scheme.getType().equals(SchemeEnum.typeEnum.WORKING.getValue())) {
                 schemes.add(scheme);
             }
         }

@@ -58,7 +58,7 @@ public class SchemeController {
                 // 某个作业表的创建者完全公开
                 EnumConstants.publiclevelEnum.openAll.getValue() == scheme.getPublicLevel()
                         // 当前登录的角色自己创建的作业表
-                        || (currentUser.getRoleId().equals(scheme.getCreatePersonRoleId()) && currentUser.getId().equals(scheme.getCreatePersonId()))
+                        || (currentUser.getRoleId().equals(scheme.getRoleIdOfCreatedBy()) && currentUser.getId().equals(scheme.getIdOfCreatedBy()))
                         //本校公开的作业表
                         || (scheme.getPublicLevel() == EnumConstants.publiclevelEnum.schoolOpen.getValue() && currentUser.getSchoolId().equals(scheme.getSchoolId()))
         ).collect(Collectors.toList());
@@ -86,7 +86,7 @@ public class SchemeController {
         Scheme scheme = schemeService.find(vId);
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         if(scheme != null) {
-            scheme.setManageable(Objects.equals(scheme.getCreatePersonId(), currentUser.getId()));
+            scheme.setManageable(Objects.equals(scheme.getIdOfCreatedBy(), currentUser.getId()));
         }
         return ResultDto.buildSuccessData(scheme);
     }
@@ -104,14 +104,8 @@ public class SchemeController {
         scheme.setType(SchemeEnum.typeEnum.EXAM.getValue());
         //测验表为编程题
         scheme.setQuestionType(QuestionEnum.questionKind.CODE_QUESTION.getValue());
-        scheme.setCreatePersonRoleId(currentUser.getRoleId());
-        scheme.setUpdatePersonRoleId(currentUser.getRoleId());
-        scheme.setCreatePersonId(currentUser.getId());
-        scheme.setUpdatePersonId(currentUser.getId());
-        Date date = new Date();
-        scheme.setCreatedDate(date);
-        scheme.setUpdatedDate(date);
-        scheme.setEnabled(true);
+        scheme.setUpdatedUserData(currentUser);
+        scheme.setCreatedUserData(currentUser);
         schemeService.insert(scheme);
         // 关联测验题目表题目
         schemeContentService.insert(scheme.getId(), questionIds, quesionScores);
@@ -123,9 +117,7 @@ public class SchemeController {
     public ResultDto<Boolean> updateScheme(Scheme scheme, Long[] questionIds, Float[] quesionScores,
                                            @RequestHeader("token") String token) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        scheme.setUpdatePersonId(currentUser.getId());
-        scheme.setUpdatePersonRoleId(currentUser.getRoleId());
-        scheme.setUpdatedDate(new Date());
+        scheme.setUpdatedUserData(currentUser);
         Long res = schemeService.update(scheme);
         // 关联测验题目表题目
         schemeContentService.update(scheme.getId(), questionIds, quesionScores);

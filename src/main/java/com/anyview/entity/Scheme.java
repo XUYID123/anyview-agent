@@ -31,6 +31,9 @@ public class Scheme implements AnyviewEntity {
 	/** 作业表类型 */
 	private Integer type;
 
+	/** 作业表中题目类型 */
+	private Integer questionType;
+
 	/** 课程id */
 	private Long courseId;
 

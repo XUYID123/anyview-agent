@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.anyview.dao.SchemeContentTableDao">
+<mapper namespace="com.anyview.dao.SchemeContentDao">
 	<sql id="set_column">
 		<if test="StartTime != null and StartTime != ''">
 			StartTime=#{StartTime},
@@ -261,7 +261,8 @@
 		and PID=#{questionId}
 	</delete>
 
-	<select id="getCountBySchemeId" resultType="int">
+
+    <select id="getCountBySchemeId" resultType="int">
 		SELECT count(*)
 		FROM SchemeContentTable
 		WHERE Enabled = 1

@@ -565,7 +565,7 @@
         ,p.chapter
         ,p.Degree
         ,p.subject
-        <!-- schemeContent -->
+        <!-- schemeContentTable -->
         ,sc.Score
         <!-- knowledge_point -->
         ,GROUP_CONCAT(kp.name) AS knowledgePointNames

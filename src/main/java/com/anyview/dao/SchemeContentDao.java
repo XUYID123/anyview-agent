@@ -5,12 +5,35 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface SchemeContentTableDao extends BaseDao<Long, SchemeContentTable> {
+/**
+ * 编程题作业表内容
+ * @author fzw
+ */
+public interface SchemeContentDao extends BaseDao<Long, SchemeContentTable> {
 
+    /**
+     * todo:是否还有用
+     * 根据schemeName和schemeId获取作业表内容
+     * @param schemeContentTable scheme
+     * @return
+     */
 	List<SchemeContentTable> findContent(SchemeContentTable schemeContentTable);
 
+    /**
+     * 根据vid获取作业表内容表
+     * @param schemeId 作业表id
+     * @return 作业表内容列表
+     */
+    List<SchemeContentTable> getContentBySchemeId(@Param("vid") Long schemeId);
+
+    /**
+     * 根据作业表id删除编程题作业表内容
+     * @param VID 作业表id
+     */
 	void deleteContent(Long VID);
+
 	void deleteSchemeContentTableByVidAndPid(Long schemeId,Long questionId);
+
 	List<SchemeContentTable> getSchemeContentList(
 			@Param("Vid") int Vid,
 			@Param("Pid") int Pid
@@ -42,8 +65,7 @@ public interface SchemeContentTableDao extends BaseDao<Long, SchemeContentTable>
 	 */
 	List<Long> findDeletedPIDListByVID(long parseLong);
 
-	//根据vid获取作业表内容表
-	List<SchemeContentTable> getContentBySchemeId(@Param("vid") Long schemeId);
+
 
 	Long updateByVidAndPid(
 			Long pid,

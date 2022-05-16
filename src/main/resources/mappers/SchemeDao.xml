@@ -8,6 +8,7 @@
         <id property="id" column="VID"/>
         <result property="name" column="VName"/>
         <result property="type" column="Kind"/>
+        <result property="questionType" column="question_type"/>
         <result property="courseId" column="CourseID"/>
         <result property="publicLevel" column="Visit"/>
         <result property="status" column="Status"/>
@@ -37,6 +38,7 @@
     <sql id="base_column">
 		VName
 		,Kind
+		,questionType
 		,CourseID
 		,Visit
 		,Status
@@ -51,6 +53,7 @@
     <sql id="values_column">
 		#{name}
 		,#{type}
+		,#{question_type}
 		,#{courseId}
 		,#{publicLevel}
 		,#{status}
@@ -68,6 +71,9 @@
         </if>
         <if test="type != null">
             Kind = #{type},
+        </if>
+        <if test="questionType != null">
+            question_type = #{questionType},
         </if>
         <if test="courseId != null ">
             CourseID = #{courseId},

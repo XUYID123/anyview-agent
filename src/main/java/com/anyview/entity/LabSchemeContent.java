@@ -15,7 +15,7 @@ import java.util.Date;
 @NoArgsConstructor
 public class LabSchemeContent {
 
-    private Long labSchemeContent;
+    private Long schemeContentId;
 
     /** 作业表id **/
     private Long schemeId;

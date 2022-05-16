@@ -17,55 +17,50 @@ public class XdbCodeHandlerFactory {
      * @param id id
      * @return CodeHandler
      */
-    public static CodeHandler createCodeHandlerByLanguageId(Integer languageId,Integer workType, String  id) {
+    public static CodeHandler createCodeHandler(Integer languageId,Integer workType, String id) {
         String language = new LanguageEnum().getLanguageByValue(languageId);
         if(workType == 1){
             switch (language) {
                 case "C":
                 case "C++":
-                    return new GdbCodeHandler(id);
+                    return new GdbCodeHandler(id, workType);
                 case "Python":
-                    return new PdbCodeHandler(id);
+                    return new PdbCodeHandler(id, workType);
                 case "Java":
-                    return null;
+                    throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
                 case "JavaScript":
-                    return null;
+                    throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
                 case "C#":
-                    return null;
+                    throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
                 default:
-                    return null;
+                    throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
             }
         }
         else if(workType == 0){
             switch (language) {
                 case "C":
                 case "C++":
-                    return new GdbLabCodeHandler(id);
+                    return new GdbLabCodeHandler(id, workType);
                 case "Python":
-                    return null;
+                    throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
                 case "Java":
-                    return null;
+                    throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
                 case "JavaScript":
-                    return null;
+                    throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
                 case "C#":
-                    return null;
+                    throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
                 default:
-                    return null;
+                    throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
             }
         } else {
-            return null;
+            throw new NullPointerException("无此作业功能");
         }
 
     }
 
     public static CodeHandler createCodeHandler(int languageId, int workType, String  id, String username){
-        CodeHandler codeHandler = createCodeHandlerByLanguageId(languageId, workType, id);
-        if(codeHandler != null){
-            codeHandler.setUsername(username);
-            codeHandler.setWorkType(workType);
-        } else {
-            throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
-        }
+        CodeHandler codeHandler = createCodeHandler(languageId, workType, id);
+        codeHandler.setUsername(username);
         return codeHandler;
     }
 }

@@ -1,4 +1,4 @@
-package com.anyview.gdb.utils.debugger.core.dto;
+package com.anyview.gdb.utils.debugger.core.dto.lab;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

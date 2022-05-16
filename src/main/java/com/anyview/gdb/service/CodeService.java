@@ -2,6 +2,7 @@ package com.anyview.gdb.service;
 
 import com.anyview.dto.ResultDto;
 import com.anyview.gdb.utils.debugger.core.dto.*;
+import com.anyview.gdb.utils.debugger.core.dto.lab.InitInfo;
 
 import javax.xml.transform.TransformerConfigurationException;
 

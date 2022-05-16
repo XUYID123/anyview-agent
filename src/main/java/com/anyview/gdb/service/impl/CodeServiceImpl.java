@@ -15,7 +15,7 @@ import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
 import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
-import com.anyview.gdb.utils.debugger.core.dto.InitInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.InitInfo;
 import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import lombok.extern.slf4j.Slf4j;

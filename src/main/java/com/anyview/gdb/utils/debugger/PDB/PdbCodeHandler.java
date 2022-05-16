@@ -65,6 +65,12 @@ public class PdbCodeHandler  extends CodeHandler {
         ID=id;
         pdb=new Pdb(id);
     }
+
+    public PdbCodeHandler(String id, Integer workType){
+        CodeHandler codeHandler = new PdbCodeHandler(id);
+        codeHandler.setWorkType(workType);
+    }
+
     @Override
     public String compile(CompileFormat compileFormat) {
         return null;

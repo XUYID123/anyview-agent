@@ -10,7 +10,7 @@ import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
 import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
-import com.anyview.gdb.utils.debugger.core.dto.InitInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.InitInfo;
 import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;

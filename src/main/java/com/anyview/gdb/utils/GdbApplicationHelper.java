@@ -4,7 +4,6 @@ import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.UserInfo;
 import com.anyview.gdb.exception.XdbHandlerUnExitException;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
-import com.anyview.gdb.utils.debugger.core.dto.InitInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

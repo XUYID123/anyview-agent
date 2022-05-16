@@ -23,12 +23,8 @@ import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static com.anyview.gdb.utils.debugger.core.constants.WorkTypeConstant.WORK_TYPE_LAB;
-import static com.anyview.gdb.utils.debugger.core.constants.WorkTypeConstant.WORK_TYPE_OJ;
-
 /**
- * @author ShallCanyon
- * @created 2021/11/18
+ * @author ojj
  */
 @Slf4j
 public class GdbLabCodeHandler extends CodeHandler {
@@ -54,6 +50,11 @@ public class GdbLabCodeHandler extends CodeHandler {
         gdb = new Gdb(this.id);
         debugging = false;
         handlerLastUsedTimeStamp = System.currentTimeMillis();
+    }
+
+    public GdbLabCodeHandler(String id, Integer workType){
+        CodeHandler codeHandler = new GdbLabCodeHandler(id);
+        codeHandler.setWorkType(workType);
     }
 
     public GdbLabCodeHandler(String id, Long time) {
@@ -560,11 +561,7 @@ public class GdbLabCodeHandler extends CodeHandler {
             return false;
         }
         if(System.currentTimeMillis() - lastDebugDate >= DEBUG_OUTDATED_TIMESTAMP) {
-            switch (workType){
-                case WORK_TYPE_LAB: quitDebugLab();
-                case WORK_TYPE_OJ: quitDebugOj();
-                default: quitDebugOj();
-            }
+            quitDebugLab();
             return true;
         }
         return false;

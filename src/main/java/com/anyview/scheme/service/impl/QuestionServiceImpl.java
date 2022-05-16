@@ -70,7 +70,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	private QuestionAndKnowledgePointService questionAndKnowledgePointService;
 
 	@Autowired
-	private SchemeContentTableDao schemeContentTableDao;
+	private SchemeContentDao schemeContentDao;
 
 	@Autowired
 	private ExerciseDao exerciseDao;
@@ -289,7 +289,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		//判断测试表和作业表中是否有使用中的题目
 		for (Long id : ids) {
 			if (exerciseDao.countExercisesByQuestionIdOrBankId(id,null) != 0 ||
-					schemeContentTableDao.countSchemeByQuestionIdOrBankId(id,null) != 0) {
+					schemeContentDao.countSchemeByQuestionIdOrBankId(id,null) != 0) {
 				Question question = questionDao.find(id);
 				throw new RuntimeException("题目["+ question.getName() +"]正在被使用正在被使用中，不能删除！");
 			}

@@ -1,10 +1,8 @@
 package com.anyview.scheme.service.impl;
 
-import com.anyview.dao.SchemeContentTableDao;
-import com.anyview.entity.CourseArrange;
+import com.anyview.dao.SchemeContentDao;
 import com.anyview.entity.SchemeContentTable;
 import com.anyview.scheme.service.CourseArrangeAndSchemeService;
-import com.anyview.scheme.service.CourseArrangeService;
 import com.anyview.scheme.service.SchemeContentService;
 import com.anyview.scheme.service.SchemeService;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -23,10 +21,10 @@ import java.util.List;
  */
 @Service
 @Transactional
-public class SchemeContentServiceImpl extends BaseServiceImpl<Long,SchemeContentTable> implements SchemeContentService {
+public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeContentTable> implements SchemeContentService {
 
     @Autowired
-    private  SchemeContentTableDao schemeContentTableDao;
+    private SchemeContentDao schemeContentDao;
     @Autowired
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
     @Autowired
@@ -35,12 +33,12 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long,SchemeContent
     @Override
     @PostConstruct
     protected void setBaseDao() {
-        this.baseDao = schemeContentTableDao;
+        this.baseDao = schemeContentDao;
     }
 
     @Override
     public List<SchemeContentTable> getContentBySchemeId(Long schemeId) {
-        return schemeContentTableDao.getContentBySchemeId(schemeId);
+        return schemeContentDao.getContentBySchemeId(schemeId);
     }
     @Override
     public void deleteAll(Long schemeId, List<Long> questionIdList) {
@@ -50,7 +48,7 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long,SchemeContent
         questionIdList.forEach(questionId -> delete(schemeId,questionId));
     }
     public void delete(Long schemeId,Long questionId){
-        schemeContentTableDao.deleteSchemeContentTableByVidAndPid(schemeId,questionId);
+        schemeContentDao.deleteSchemeContentTableByVidAndPid(schemeId,questionId);
     }
 
     @Override
@@ -58,10 +56,10 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long,SchemeContent
         HashMap<String, Object> params = new HashMap<>();
         params.put("PID",entity.getPid());
         params.put("VID",entity.getVid());
-        if (schemeContentTableDao.findByParams(params)==null || schemeContentTableDao.findByParams(params).size()==0){
+        if (schemeContentDao.findByParams(params)==null || schemeContentDao.findByParams(params).size()==0){
             return super.insert(entity);
         }else {
-            return schemeContentTableDao.updateByVidAndPid(entity.getPid(),entity.getVid(),entity.getScore());
+            return schemeContentDao.updateByVidAndPid(entity.getPid(),entity.getVid(),entity.getScore());
         }
 
     }
@@ -71,11 +69,11 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long,SchemeContent
      * @return: 作业表内容
      */
 /*    @Override
-    public List<SchemeContent> getSortedContentBySchemeId(Long schemeId) {
+    public List<SchemeContentTable> getSortedContentBySchemeId(Long schemeId) {
 
-        Specification<SchemeContent> specification = new Specification<SchemeContent>() {
+        Specification<SchemeContentTable> specification = new Specification<SchemeContentTable>() {
             @Override
-            public Predicate toPredicate(Root<SchemeContent> root, CriteriaQuery<?> query, CriteriaBuilder criteriaBuilder) {
+            public Predicate toPredicate(Root<SchemeContentTable> root, CriteriaQuery<?> query, CriteriaBuilder criteriaBuilder) {
                 List<Predicate> conditionList = new ArrayList<>();
                 conditionList.add(criteriaBuilder.equal((root.get("status")), 1));
                 conditionList.add(criteriaBuilder.and(criteriaBuilder.equal((root.get("schemeId")), schemeId)));

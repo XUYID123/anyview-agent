@@ -47,6 +47,7 @@ public class SchemeController {
 	public ResultDto<?> list(
 			Integer pageNumber,
 			Integer pageSize,
+			Integer questionType,
 			String sortPropertyName,
 			String sortRule,
 			@RequestParam(required = false) String schoolName,
@@ -60,6 +61,7 @@ public class SchemeController {
 		params.put("sortPropertyName", sortPropertyName);
 		params.put("sortRule", sortRule);
 		// 搜索框参数
+        params.put("questionType",questionType);
 		params.put("schoolName", schoolName);
 		params.put("collegeName", collegeName);
 		params.put("courseName", courseName);
@@ -78,7 +80,6 @@ public class SchemeController {
 	 */
 	@PostMapping(CommonOperation.OPERATE + "/teacher")
 	public ResultDto<?> postInsert(
-			HttpServletRequest request,
 			Scheme scheme
 	) throws Exception {
 		// 获取当前用户信息
@@ -115,9 +116,9 @@ public class SchemeController {
 			//条件2： 当前用户为教师时
 			//   	 非自身创建的作业表不能处理
 
-
-			if((Objects.equals(userInfo.getRoleId(),1L) && (Objects.equals(scheme.getCreatePersonRoleId(),-1L)  || !Objects.equals(userInfo.getSchoolId(),schoolId) || !Objects.equals(scheme.getCreatePersonId(),userInfo.getId())))
-					|| (Objects.equals(userInfo.getRoleId(),0L)  && !Objects.equals(userInfo.getRoleId(),scheme.getCreatePersonRoleId()) && !Objects.equals(userInfo.getId(),scheme.getCreatePersonId()))) {
+            boolean flag = (Objects.equals(userInfo.getRoleId(),1L) && (Objects.equals(scheme.getCreatePersonRoleId(),-1L)  || !Objects.equals(userInfo.getSchoolId(),schoolId) || !Objects.equals(scheme.getCreatePersonId(),userInfo.getId())))
+                    || (Objects.equals(userInfo.getRoleId(),0L)  && !Objects.equals(userInfo.getRoleId(),scheme.getCreatePersonRoleId()) && !Objects.equals(userInfo.getId(),scheme.getCreatePersonId()));
+			if(flag) {
 				return ResultDto.buildSuccessResult(scheme.getName(),false);
 			}
 		}
@@ -129,11 +130,16 @@ public class SchemeController {
 	 */
 	@PutMapping(CommonOperation.OPERATE + "/teacher")
 	public ResultDto<?> putUpdate(
-			Scheme scheme
+	        Integer publicLevel,
+			String name,
+			Integer status
 	) throws Exception {
+	    Scheme scheme = new Scheme();
+	    scheme.setPublicLevel(publicLevel);
+	    scheme.setName(name);
+	    scheme.setStatus(status);
 		// 获取当前用户信息
 		UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-
 		scheme.setUpdatePersonId(userInfo.getId());
 		scheme.setUpdatePersonRoleId(userInfo.getRoleId());
 
@@ -148,7 +154,11 @@ public class SchemeController {
 	public ResultDto<?> delete(
 			@RequestParam List<Long> schemeIds
 	) {
-		return schemeService.deleteAll(schemeIds) > 0 ? ResultDto.buildSuccessMessage("删除成功") : ResultDto.buildErrorMessage("删除失败", false);
+	    if(schemeService.deleteAll(schemeIds) > 0) {
+	        return ResultDto.buildSuccessMessage("删除成功");
+        } else {
+	        return ResultDto.buildErrorMessage("删除失败", false);
+        }
 	}
 
 	/**
@@ -186,83 +196,6 @@ public class SchemeController {
 				.build();
 	}
 
-	/**
-	 * 学生端的作业表获取
-	 */
-	@GetMapping("/list/student")
-	public ResultDto<?> getSchemes() {
-		// 获取当前用户信息
-		UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
 
-		// 判断用户权限
-		if (!userInfo.isStudent()) {
-			throw new RuntimeException(userInfo + "不是学生");
-		}
-
-		return ResultDto.buildSuccessData(ResultCodeEnum.SchemeRes.getCode(), schemeService.listSchemesOfHomeWorkByStudentId(userInfo.getId()));
-	}
-
-	/**
-	 * 单个作业表答案获取
-	 * @param exerciseId 作业表id
-	 */
-	@GetMapping("/list/student/{exerciseId}")
-	public ResultDto<JSONObject> getExercise(@PathVariable("exerciseId") Long exerciseId) throws DocumentException {
-		JSONObject jsonObject = schemeService.getExercise(exerciseId);
-	    return ResultDto.buildSuccessData(QuestionRes.getCode(), jsonObject);
-	}
-
-	/**
-	 * 单个
-	 * @param exerciseId
-	 * @return
-	 * @throws DocumentException
-	 */
-	@GetMapping("/list/student/lab/{exerciseId}")
-	public ResultDto<JSONObject> getLabExercise(@PathVariable("exerciseId") Long exerciseId) throws DocumentException {
-		JSONObject jsonObject = schemeService.getLabExercise(exerciseId);
-		return ResultDto.buildSuccessData(QuestionRes.getCode(), jsonObject);
-	}
-
-	/**
-	 * 获取某个作业表的具体信息
-	 */
-	@GetMapping("/list/student/detail/{exerciseId}")
-	public ResultDto<JSONObject> getAllInformationOfExercise(@PathVariable("exerciseId") Long exerciseId) {
-		JSONObject jsonObject = new JSONObject();
-
-		Map<String,Object> questionMap = new HashMap<>();
-		Exercise exercise = exerciseService.find(exerciseId);
-
-		// 如果没有删除
-		if (exercise.getEnabled()) {
-			Question question = questionService.find(exercise.getPid());
-
-			//空则设成0
-			if (exercise.getAccumTime() == null) {
-				exercise.setAccumTime(0L);
-			}
-			question.setStuAnswer(question.getStuAnswer().replace("Allinclude.h", "allinclude.h"));
-			questionMap.put("name",question.getName());
-			questionMap.put("updateTime",question.getUpdatedDate());
-			questionMap.put("remark",question.getRemark());
-			questionMap.put("difficulty",question.getDifficulty());
-
-			jsonObject.put("exercise",exercise);
-			jsonObject.put("question",questionMap);
-		}
-
-		return ResultDto.buildSuccessData(QuestionRes.getCode(), jsonObject);
-	}
-
-
-    /**
-     * 通过eid来获取该题目的初始模板
-     */
-    @GetMapping("/getQuestionTemplate/student/{exerciseId}")
-	public ResultDto<String> getTemplateByEid(@PathVariable("exerciseId") Long exerciseId)  {
-        String studentAnswer = questionService.getTemplateByExerciseId(exerciseId);
-        return ResultDto.buildSuccessData(studentAnswer);
-    }
 }
 

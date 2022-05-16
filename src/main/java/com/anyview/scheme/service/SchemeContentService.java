@@ -10,12 +10,12 @@ import java.util.List;
  * @description:
  * @create: 2019-03-18 23:19
  */
-public interface SchemeContentService extends BaseService<Long,SchemeContentTable>{
+public interface SchemeContentService extends BaseService<Long, SchemeContentTable>{
 
 	List<SchemeContentTable> getContentBySchemeId(Long schemeId);
 	void deleteAll(Long schemeId,List<Long> questionIdList);
 
-	//   List<SchemeContent> getSortedContentBySchemeId(Long schemeId);
+	//   List<SchemeContentTable> getSortedContentBySchemeId(Long schemeId);
 
 //    List<Map<Integer, String>> getSchemeContentList(Integer schemeId);
 }

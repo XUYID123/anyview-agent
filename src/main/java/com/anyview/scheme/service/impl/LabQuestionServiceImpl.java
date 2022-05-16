@@ -54,7 +54,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
     private KnowledgePointService knowledgePointService;
 
     @Autowired
-    private SchemeContentTableDao schemeContentTableDao;
+    private SchemeContentDao schemeContentDao;
 
     @Autowired
     private ExerciseDao exerciseDao;

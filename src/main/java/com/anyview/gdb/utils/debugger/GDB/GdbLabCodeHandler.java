@@ -167,7 +167,7 @@ public class GdbLabCodeHandler extends CodeHandler {
                 cmdList.add("-w");
                 cmdList.add("-g");
                 cmdList.add("-o");
-                cmdList.add("Main");
+                cmdList.add("Dx");
 
                 ProcessBuilder processBuilder = new ProcessBuilder(cmdList);
                 //设置这个process的工作环境

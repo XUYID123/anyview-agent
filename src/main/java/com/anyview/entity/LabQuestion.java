@@ -63,4 +63,14 @@ public class LabQuestion extends MultiRoleControllable {
 
     /** 文件内容的xml */
     private String questionContent;
+
+    /** 所属题库名称 */
+    private String questionBankName;
+
+    /** 所有关联的scheme名称 */
+    private String schemeNames;
+
+    /** 是否被选中 */
+    private Boolean selected;
+
 }

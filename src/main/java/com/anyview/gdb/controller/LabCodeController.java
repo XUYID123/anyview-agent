@@ -9,6 +9,7 @@ import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,7 +30,7 @@ public class LabCodeController {
 
     @PostMapping("/compile")
     @XdbControllerLog(description = "用户请求执行编译操作")
-    public ResultDto<?> compile(CompileInfo compileInfo) throws TransformerConfigurationException {
+    public ResultDto<?> compile(@RequestBody CompileInfo compileInfo) throws TransformerConfigurationException {
         return labCodeService.executeCompile(compileInfo);
     }
 

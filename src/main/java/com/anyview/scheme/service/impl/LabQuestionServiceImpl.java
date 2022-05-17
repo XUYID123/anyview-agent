@@ -3,6 +3,7 @@ package com.anyview.scheme.service.impl;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.VisualTypeEnum;
 import com.anyview.dao.*;
+import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
@@ -16,6 +17,8 @@ import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.SchemeFileUtil;
 import com.anyview.scheme.util.filter.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.dozer.DozerBeanMapper;
@@ -204,5 +207,26 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         labQuestionAndKnowledgePointDao.insertList(labQuestion.getId(),knowledgePoints);
     }
 
+
+    @Override
+    public PageInfo<LabQuestion> findPageAnother(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+        AnyviewPageable pageable=new AnyviewPageable(pageNumber,pageSize,params);
+        if (pageable.isPageable()) {
+            PageHelper.startPage(pageable.getPageNumber(), pageable.getPageSize());
+        }
+
+        List<LabQuestion> questionList = labQuestionDao.findByPageAnother(pageable.getParams());
+        //判断是否已选择
+        if(Objects.isNull(params.get("questionBankName")) && !Objects.equals(params.get("questionBankName"),"")
+                && Objects.isNull(params.get("schemeId"))){
+            List<Long> questionIdsInScheme=labQuestionDao.findIdBySchemeId((Long)params.get("schemeId"));
+            questionList.forEach(labQuestion -> {questionIdsInScheme.forEach(questionIdInScheme ->{
+                if (Objects.equals(labQuestion.getId(),questionIdInScheme)){
+                    labQuestion.setSelected(true);
+                }
+            });});
+        }
+        return new PageInfo<>(questionList);
+    }
 
 }

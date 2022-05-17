@@ -61,7 +61,7 @@ public class SchemeStudentController {
     }
 
     /**
-     * 单个作业表答案获取
+     * 单个编程题作业表答案获取
      * @param exerciseId 作业表id
      */
     @GetMapping("/list/student/{exerciseId}")
@@ -71,10 +71,8 @@ public class SchemeStudentController {
     }
 
     /**
-     * 单个
-     * @param exerciseId
-     * @return
-     * @throws DocumentException
+     * 单个实验题具体信息获取
+     * @param exerciseId exerciseId
      */
     @GetMapping("/list/student/lab/{exerciseId}")
     public ResultDto<JSONObject> getLabExercise(@PathVariable("exerciseId") Long exerciseId) throws DocumentException {
@@ -115,7 +113,7 @@ public class SchemeStudentController {
 
 
     /**
-     * 通过eid来获取该题目的初始模板
+     * 通过eid来获取该编程题目的初始模板
      */
     @GetMapping("/getQuestionTemplate/student/{exerciseId}")
     public ResultDto<String> getTemplateByEid(@PathVariable("exerciseId") Long exerciseId)  {

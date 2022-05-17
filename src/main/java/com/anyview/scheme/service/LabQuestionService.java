@@ -4,10 +4,12 @@ import com.anyview.entity.LabQuestion;
 import com.anyview.entity.Question;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.service.BaseService;
+import com.github.pagehelper.PageInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 实验题service
@@ -42,6 +44,16 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
      * @return ：实验题
      */
     LabQuestionDto findLabQuestionDto(Long id);
+
+
+    /**
+     * 作业表选题时的实验题列表查询
+     * @param pageNumber :
+     * @param pageSize :
+     * @param params :
+     * @return :
+     */
+    PageInfo<LabQuestion> findPageAnother(Integer pageNumber,Integer pageSize,  Map<String, Object> params);
 
 
 }

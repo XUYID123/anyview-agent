@@ -53,8 +53,11 @@ public class GdbLabCodeHandler extends CodeHandler {
     }
 
     public GdbLabCodeHandler(String id, Integer workType){
-        CodeHandler codeHandler = new GdbLabCodeHandler(id);
-        codeHandler.setWorkType(workType);
+        this.id = id;
+        this.workType = workType;
+        gdb = new Gdb(this.id);
+        debugging = false;
+        handlerLastUsedTimeStamp = System.currentTimeMillis();
     }
 
     public GdbLabCodeHandler(String id, Long time) {

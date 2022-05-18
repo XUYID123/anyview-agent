@@ -43,4 +43,11 @@ public interface LabExerciseService {
      */
     LabExercise getDetailLabExercise(Long labExerciseId);
 
+    /**
+     * 关联更新
+     * @param labExercise lab作业信息
+     * @return 统一返回
+     */
+    ResultDto<?> updateDetailLabExercise(LabExercise labExercise);
+
 }

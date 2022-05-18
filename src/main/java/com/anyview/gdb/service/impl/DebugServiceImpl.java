@@ -65,6 +65,7 @@ public class DebugServiceImpl implements DebugService {
             //errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
             //把当前题目的随机值种子和随机值给到codeHandler
             codeHandler.setRandom(exercise.getRandom(),JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
+            codeHandler.setRandomSeedAndErrorOrder(exercise.getRandom(),JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
         }
 
         Data data = codeHandler.startDebug(debugFormat, visualData, watchPointList);

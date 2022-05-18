@@ -42,7 +42,7 @@ public abstract class CodeHandler {
     /** 用户名 */
     protected String username;
     /** 错误数据 */
-    private Map<String, String> errorOrderMap=new HashMap<>();;
+    private Map<String, String> errorOrderMap=new HashMap<>();
     /** 题目名 */
     protected String questionName;
     /** 用户代码内容 */

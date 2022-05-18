@@ -21,7 +21,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UnsupportedOperationException.class)
     public ResultDto<?> unsupportedOperationExceptionHandler(UnsupportedOperationException t){
-        log.error("服务异常: 不被支持的操作");
+        log.error("服务异常: "+ t.getMessage() +"方法为不被支持的操作");
         return ResultDto.buildSimpleErrorMessage("服务异常");
     }
 

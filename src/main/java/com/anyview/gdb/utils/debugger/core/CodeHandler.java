@@ -82,7 +82,7 @@ public abstract class CodeHandler {
      * @return
      */
     public String compile(CompileFormat compileFormat){
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("compile");
     };
 
     /**
@@ -92,7 +92,7 @@ public abstract class CodeHandler {
      * @return
      */
     public String compileLab(CompileInfo compileInfo){
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("compileLab");
     };
 
     /**
@@ -106,7 +106,7 @@ public abstract class CodeHandler {
      * @return
      */
     public Data runGroup(RunFormat runFormat){
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("runGroup");
     };
 
     /**
@@ -115,7 +115,7 @@ public abstract class CodeHandler {
      * @return gdb中运行和调试的结果
      */
     public Data runLab(RunInfo runInfo){
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("runLab");
     };
 
     /**
@@ -132,7 +132,7 @@ public abstract class CodeHandler {
      * @return 运行后的Data信息
      */
     public Data startDebug(DebugFormat debugFormat, List<VisualData> visualData, List<String> watchPoints){
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("startDebug");
     };
 
     /**
@@ -144,7 +144,7 @@ public abstract class CodeHandler {
      * @return 运行后的Data信息
      */
     public Data startDebugLab(DebugInfo debugInfo, List<VisualData> visualData, List<String> watchPoints){
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("startDebugLab");
     };
     /**
      * 调试——下一步
@@ -153,7 +153,7 @@ public abstract class CodeHandler {
      * @return 运行后的Data信息
      */
     public Data nextStepOj(String cmd){
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("nextStepOj");
     }
 
     /**
@@ -163,7 +163,7 @@ public abstract class CodeHandler {
      * @return 运行后的Data信息
      */
     public Data nextStepLab(String cmd){
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("nextStepLab");
     }
 
     /**
@@ -172,7 +172,7 @@ public abstract class CodeHandler {
      * @return 运行后的Data信息
      */
     public Data quitDebugOj(){
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("quitDebugOj");
     }
 
     /**
@@ -181,7 +181,7 @@ public abstract class CodeHandler {
      * @return 运行后的Data信息
      */
     public Data quitDebugLab(){
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("quitDebugLab");
     }
 
     /**
@@ -224,14 +224,14 @@ public abstract class CodeHandler {
      * @param data 携带随机数种子和未通过测试数据的Data
      */
     public void setRandomSeedAndErrorOrder(Data data){
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("setRandomSeedAndErrorOrder");
     }
 
     /**
      * 清除随机数种子和未通过测试数据
      */
     public void clearRandomSeedAndErrorOrder(){
-        throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException("clearRandomSeedAndErrorOrder");
     }
 
     /**

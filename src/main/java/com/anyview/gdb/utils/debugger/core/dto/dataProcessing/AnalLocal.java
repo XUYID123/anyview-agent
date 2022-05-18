@@ -342,8 +342,7 @@ public class AnalLocal {
             writer.write("ptype *" + var.getName() + "\n");
             //第3次及以上解析引用变量就正常解析便可
             var.setIsCite(var.getIsCite()+1);
-        }
-        else {
+        } else {
             writer.write("ptype " + var.getName() + "\n");
         }
         if(var.getIsCite()==1) {
@@ -351,6 +350,11 @@ public class AnalLocal {
         }
         writer.flush();
         String type = gdbReader.read(data).replace("type = ", "").trim();
+        // ptype得到的type类型可能与var.getType中的不同，这种情况存在于动态多维数组指针中，需要将维度信息复制过去
+        if(!type.contains("[") && var.getType().contains("[")) {
+            String rawType = var.getType();
+            type += rawType.substring(rawType.indexOf("["), rawType.lastIndexOf("]") + 1);
+        }
         //说明是简单的变量，不需要再分析innerobj是什么了
         if (type.contains("void (")) {
             return var;
@@ -478,6 +482,24 @@ public class AnalLocal {
         if (isFreedAddr(pointer.getValue())) {
             pointer.setValue(pointer.getValue() + "(freed)");
         }
+
+        // 处理可视化数据结构中指针类型数据域
+        boolean visualable = pointerMemberSizeAnalyze(pointer);
+        //获取这个指针的值(指向对象的地址)
+        if (!visualable) {
+            dealPointerInnerObj(pointer);
+        }
+        return pointer;
+    }
+
+
+    /**
+     * 处理可视化数据结构中指针类型数据域
+     * @param pointer
+     * @return 该指针是否具有可视化数据域
+     * @throws IOException
+     */
+    private boolean pointerMemberSizeAnalyze(Variate pointer) throws IOException {
         //获取这个指针的名字
         String rootVar = pointer.getName();
         int index = rootVar.indexOf("->");
@@ -496,9 +518,7 @@ public class AnalLocal {
                 .replace("type = ", "")
                 .replace("&", "").trim();
         //判断是不是与可视化相关的类型
-        boolean flag = false;
-
-        // 处理可视化数据结构中指针类型数据域
+        boolean visualable = false;
         if (sizeNameMap.containsKey(type)) {
             Set<Map<String, String>> nameMap = sizeNameMap.get(type);
             String memberName = pointer.getName();
@@ -531,8 +551,8 @@ public class AnalLocal {
                     bias = evalBias(sizeName.substring(index + 1));
                     sizeName = sizeName.substring(0, index);
                 }
-                // 当sizeName是类似m*n的情况时，将m与n分别保存到list中
-                // 若并非此情况，则list长度为1，内容为sizeName，方便统一处理
+                // 当sizeName是类似m*n的情况时，将m与n分别保存到sizeNameList中
+                // 若并非此情况，则sizeNameList长度为1，唯一元素为sizeName，方便统一处理
                 String[] sizeNameList;
                 if(sizeName.contains("*")) {
                     sizeNameList = sizeName.split("\\*");
@@ -541,7 +561,7 @@ public class AnalLocal {
                     sizeNameList[0] = sizeName;
                 }
                 // 将字符串的size转换成数字，并进行合法性判断与偏移处理
-                List<Integer> valueList = new ArrayList<>();
+                List<Integer> shape = new ArrayList<>();
                 for(String s: sizeNameList) {
                     //把G.vexs换成G.n 这样就可以打印出这个G有多少个顶点，然后遍历查询
                     writer.write("p " + pointer.getName().replace(memberName, s) + "\n");
@@ -549,105 +569,101 @@ public class AnalLocal {
                     String value = gdbReader.read(data);
                     if(value.indexOf("=") != -1) {
                         int size = Integer.parseInt(value.substring(value.indexOf("=") + 2).trim());
-                        size = size + bias;
+                        size += bias;
                         // 添加限制，防止size因为未初始化而产生的随机数导致gdb卡在下面的for循环中
                         if (size < sizeLowerLimit || size > sizeUpperLimit) {
                             size = 0;
                         }
-                        valueList.add(size);
+                        shape.add(size);
                     }
                 }
-                if(!valueList.isEmpty()) {
-                    List<Variate<?>> arr = new ArrayList<>(valueList.get(0));
-                    for (int i = 0; i < valueList.get(0); i++) {
+                if(!shape.isEmpty()) {
+                    List<Variate<?>> arr = new ArrayList<>(shape.get(0));
+                    for (int i = 0; i < shape.get(0); i++) {
                         Variate<?> elem = new Variate<>();
+                        // 设定名字
                         String name = pointer.getName() + "[" + i + "]";
-                        // 写入维度数据
-                        /*for(int j = 0; j < valueList.size(); j++){
-                            if(j == 0) {
-                                name = name + "[" + i + "]";
-                            } else {
-                                name = name + "[" + valueList.get(j) + "]";
-                            }
-                        }*/
                         elem.setName(name);
-
+                        // 设定数值
                         writer.write("p " + name + "\n");
                         writer.flush();
                         String value = gdbReader.read(data);
                         elem.setValue(value.substring(value.indexOf("=") + 2).trim());
-
+                        // 设定类型（在这里添加额外的矩阵数据，用于在dealArray中进行正确分析）
                         writer.write("whatis " + name + "\n");
                         writer.flush();
                         value = gdbReader.read(data).replace("type = ", "").trim();
+                        for(int j = 1; j < shape.size(); j++){
+                            value += "[" + shape.get(j) + "]";
+                        }
                         elem.setType(value);
+
                         arr.add(classify(elem));
                     }
                     pointer.setInnerObj(arr);
-                    flag = true;
+                    visualable = true;
                 }
             }
         }
+        return visualable;
+    }
 
-
-        //获取这个指针的值(指向对象的地址)
-        if (!flag) {
-            //获取这个指针指向对象的地址
-            String value = pointer.getValue();
-            index = -1;
-            //除去无效字符，当你指向char的指针，在打印它的值的时候，会连它的内容一起打印出来，所以在特别处理。
-            while ((index = value.indexOf("\\", index + 1)) != -1) {
-                if (!(value.charAt(index + 1) == '\\')) {
-                    value = value.substring(0, index) + "\"";
-                    pointer.setValue(value);
-                } else {
-                    index++;
-                }
-            }
-
-
-            //设置这个指针的innerobj
-            //指针所指向的对象
-            Variate<?> ptObj = new Variate<>();
-            //设置指针所指对象的名字
-            String name = pointer.getName();
-            //看下一下名称里面有没有.或者-> ，没有就变成*Name 说明我们要分析这个指针所指向对象的具体内容了，*是取值符号
-            if (name.contains(".") || name.contains("->") || name.contains("[")) {
-                ptObj.setName("*(" + name + ")");
+    /**
+     * 分析处理指针的innerObj
+     * @param pointer
+     * @throws IOException
+     */
+    private void dealPointerInnerObj(Variate pointer) throws IOException {
+        //获取这个指针指向对象的地址
+        String value = pointer.getValue();
+        int index = -1;
+        //除去无效字符，当你指向char的指针，在打印它的值的时候，会连它的内容一起打印出来，所以在特别处理。
+        while ((index = value.indexOf("\\", index + 1)) != -1) {
+            if (!(value.charAt(index + 1) == '\\')) {
+                value = value.substring(0, index) + "\"";
+                pointer.setValue(value);
             } else {
-                ptObj.setName("*" + pointer.getName());
+                index++;
             }
+        }
 
-            //这个ptobj的type应该是要赋值*(pointer.getName)的type，这里写错了，但没关系，后面都会清除无用信息
-            writer.write("whatis " + ptObj.getName() + "\n");
-            writer.flush();
-            type = gdbReader.read(data).replace("type = ", "").
-                    replace("&", "").trim();
-            ptObj.setType(type);
-            ptObj.setIsCite(pointer.getIsCite());
-            //获取这个指针所指向对象的具体内容(例 print *p)
-            writer.write("p " + ptObj.getName() + "\n");//值
-            writer.flush();
-            value = gdbReader.read(data).trim();
+        //设置这个指针的innerobj
+        //指针所指向的对象
+        Variate<?> ptObj = new Variate<>();
+        //设置指针所指对象的名字
+        String name = pointer.getName();
+        //看下一下名称里面有没有.或者-> ，没有就变成*Name 说明我们要分析这个指针所指向对象的具体内容了，*是取值符号
+        if (name.contains(".") || name.contains("->") || name.contains("[")) {
+            ptObj.setName("*(" + name + ")");
+        } else {
+            ptObj.setName("*" + pointer.getName());
+        }
 
-            if (!value.equals("")) {
-                int start = value.indexOf("=");
-                //把gdb输出的value=以及之前的去掉，只保留值$1 = {data = 0 '\000', next = 0x6051d0} 变成 {data = 0 '\000', next = 0x6051d0}
-                value = value.substring(start + 2);
+        //这个ptobj的type应该是要赋值*(pointer.getName)的type，这里写错了，但没关系，后面都会清除无用信息
+        writer.write("whatis " + ptObj.getName() + "\n");
+        writer.flush();
+        String type = gdbReader.read(data).replace("type = ", "").
+                replace("&", "").trim();
+        ptObj.setType(type);
+        ptObj.setIsCite(pointer.getIsCite());
+        //获取这个指针所指向对象的具体内容(例 print *p)
+        writer.write("p " + ptObj.getName() + "\n");//值
+        writer.flush();
+        value = gdbReader.read(data).trim();
+
+        if (!value.equals("")) {
+            int start = value.indexOf("=");
+            //把gdb输出的value=以及之前的去掉，只保留值$1 = {data = 0 '\000', next = 0x6051d0} 变成 {data = 0 '\000', next = 0x6051d0}
+            value = value.substring(start + 2);
                 /*start = value.indexOf(")");
                 if(start != -1)
                     value = value.substring(start + 2);*/
-                ptObj.setValue(value);
-                //因为你现在的ptObj只有name*p ,值就是{data = 0 '\000', next = 0x6051d0}，type，innnerobj还没有，它本质就是一个结构体，结构体内容还没解析出来
-                ptObj = classify(ptObj);//指针所指对象再进行分类处理，一直递归，直到那个变量变成简单变量
-            }
-            //给指针设置innerobj，到此对指针的解析就结束了。得到了这个指针的name，tye，指向对象的地址，指向对象(innerobj)
-            pointer.setInnerObj(ptObj);
+            ptObj.setValue(value);
+            //因为你现在的ptObj只有name*p ,值就是{data = 0 '\000', next = 0x6051d0}，type，innnerobj还没有，它本质就是一个结构体，结构体内容还没解析出来
+            ptObj = classify(ptObj);//指针所指对象再进行分类处理，一直递归，直到那个变量变成简单变量
         }
-        if(isSpecialStruct(pointer)) {
-            pointer = dealSpecailStruct(pointer);
-        }
-        return pointer;
+        //给指针设置innerobj，到此对指针的解析就结束了。得到了这个指针的name，tye，指向对象的地址，指向对象(innerobj)
+        pointer.setInnerObj(ptObj);
     }
 
     /**
@@ -660,13 +676,17 @@ public class AnalLocal {
     private Variate<?> dealArray(Variate<?> var) throws IOException {
         //数组形状，list每个元素对应数组每一维度的长度
         List<Integer> shape = new ArrayList<>();
-        String type = var.getType();
-        //if (var.getName().contains("*")) var.setName("(" + var.getName() + ")");
-        String[] name = new String[]{var.getName(), "", ""};//a""""
-        //获取数组形状 比如a[5][6] 这个二维数组，通过下列操作后可以把5和6添加至shape链表中
+        String[] name = new String[]{var.getName(), "", ""};
+
         writer.write("ptype " + var.getName() + "\n");
         writer.flush();
-        type = gdbReader.read(data).replace("type = ", "").trim();
+        String type = gdbReader.read(data).replace("type = ", "").trim();
+        // ptype得到的type类型可能与var.getType中的不同，这种情况存在于动态多维数组指针中，需要将维度信息复制过去
+        if(!type.contains("[") && var.getType().contains("[")) {
+            String rawType = var.getType();
+            type += rawType.substring(rawType.indexOf("["), rawType.lastIndexOf("]") + 1);
+        }
+        //获取数组形状 比如a[5][6]这个二维数组，通过下列操作后可以把5和6添加至shape列表中
         int start, end;
         start = type.indexOf("[");
         if (start == -1) {
@@ -682,7 +702,7 @@ public class AnalLocal {
             type = type.replaceFirst(size, "");
         }
 
-        //shape就是含有5，6的链表，name就是这个数组的名字还有两个空格的数组
+        //shape就是含有5，6的列表，name就是这个数组的名字还有两个空格的数组
         return getArrayElem(shape, name);
     }
 

@@ -4,6 +4,7 @@ import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
@@ -134,6 +135,17 @@ public abstract class CodeHandler {
         throw new UnsupportedOperationException();
     };
 
+    /**
+     * 开始调试
+     *
+     * @param debugInfo 调试数据结构
+     * @param visualData  变量可视化数据表
+     * @param watchPoints 观察点
+     * @return 运行后的Data信息
+     */
+    public Data startDebugLab(DebugInfo debugInfo, List<VisualData> visualData, List<String> watchPoints){
+        throw new UnsupportedOperationException();
+    };
     /**
      * 调试——下一步
      *

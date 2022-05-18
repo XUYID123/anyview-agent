@@ -90,4 +90,8 @@ public class LabExerciseServiceImpl implements LabExerciseService {
         return labExercise;
     }
 
+    @Override
+    public ResultDto<?> updateDetailLabExercise(LabExercise labExercise) {
+        return null;
+    }
 }

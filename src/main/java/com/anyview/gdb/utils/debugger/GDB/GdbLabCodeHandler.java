@@ -668,8 +668,6 @@ public class GdbLabCodeHandler extends CodeHandler {
                 data.get().setException(" 线程异常 ");
             }
         }
-
-        setRandomSeedAndErrorOrder(data.get());
     }
 
     /**

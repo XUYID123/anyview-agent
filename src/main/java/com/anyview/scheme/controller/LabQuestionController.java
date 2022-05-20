@@ -2,11 +2,8 @@ package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
 import com.anyview.entity.LabQuestion;
-import com.anyview.entity.Question;
 import com.anyview.scheme.service.LabQuestionService;
-import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;

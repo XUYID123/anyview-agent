@@ -8,9 +8,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.service.*;
-import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessorUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
-import com.anyview.scheme.util.filter.FileAndXmlProcessingUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.SchemeXMLUtil;
 import com.github.pagehelper.PageInfo;
@@ -22,8 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,10 +30,6 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     private SchemeDao schemeDao;
     @Autowired
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
-    @Autowired
-    private TeacherService teacherService;
-    @Autowired
-    private ManagerService managerService;
     @Autowired
     private ExerciseDao exerciseDao;
     @Autowired
@@ -153,6 +145,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             List<CodeContent> codeContents = codeContentDao.queryAllCodeContentByLabExerciseId(exerciseId);
             if (codeContents == null || codeContents.size() == 0) {
                 //从题目模板中获取
+                // TODO: python是否有实验题
 //                String studentAnswer = question.getQuestionContent().replaceAll("[\\w\\W]*####AV_DisplayArea_BEGIN:?\\d*-*\n?", "");
 //                studentAnswer = studentAnswer.replaceAll("\n?####AV_DisplayArea_END[\\w\\W]*", "");
                 //保存到数据库
@@ -165,7 +158,6 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
                 jsonObject.put("stuCode", files);
             } else {
                 List<FileDto> list = new ArrayList<>();
-                System.out.println(3);
                 for (CodeContent c : codeContents) {
                     FileDto fileDto = new FileDto(c.getFileName(), new Date(), SchemeXMLUtil.exerciseContent(c.getEContent()));
                     if (fileDto.getFilename().endsWith(".o")) {
@@ -175,7 +167,6 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
                 }
                 jsonObject.put("stuCode", list);
             }
-            System.out.println(6);
         }
         return jsonObject;
     }

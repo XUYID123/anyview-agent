@@ -46,12 +46,6 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
     @Resource
     private PracticeQuestionAndKnowledgePointDao practiceQuestionAndKnowledgePointDao;
 
-    /**
-     * 获取某个练习下的所有练习题
-     * @param practiceId     练习id
-     * @param isAutoEvaluate 是否是自动批改
-     * @return 某个练习下的所有练习题
-     */
     @Override
     public PracticeQuestionInfo getById(Long practiceId, Boolean isAutoEvaluate){
 
@@ -70,7 +64,6 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
         }
 
         List<PracticeContent> practiceContents = practiceContentDao.selectByPracticeId(practiceId);
-        ObjectMapper objectMapper = new ObjectMapper();
         if(practiceContents != null && practiceContents.size() > 0){
             UserInfo finalUser = user;
             practiceContents.forEach(e -> {
@@ -90,8 +83,7 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
 
                 if(practiceQuestion != null){
                     // 获取选择题选项
-                    practiceQuestion.setOptionSelects(optionSelectDao.findListByLabPracticeQuestionId(practiceQuestion.getId()));
-
+                    practiceQuestion.setOptionSelects(getOptionSelectList(practiceQuestion.getId()));
                     practiceQuestionListDto.setPracticeQuestion(practiceQuestion);
                     practiceQuestionList.add(practiceQuestionListDto);
                 }
@@ -101,11 +93,30 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
         return practiceQuestionInfo;
     }
 
-    /**
-     * 添加题目解析
-     * @param practiceQuestionListDto 传输数据dto
-     * @param pqId 练习题id
-     */
+    @Override
+    public void jsonString2Component(OptionSelect os) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            if (os.getContentJson() != null && !"".equals(os.getContentJson())) {
+                os.setContent(objectMapper.readValue(os.getContentJson(), ContentPart.class));
+            }
+            if (os.getContentJson() != null && !"".equals(os.getContentJson())) {
+                os.setIndex(objectMapper.readValue(os.getIndexJson(), ContentPart.class));
+            }
+        } catch (JsonProcessingException ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    @Override
+    public List<OptionSelect> getOptionSelectList(Long pqId){
+        List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pqId);
+        if (os != null && os.size() != 0) {
+            os.forEach(this::jsonString2Component);
+        }
+        return os;
+    }
+
     @Override
     public void addSolution(PracticeQuestionListDto practiceQuestionListDto, Long pqId){
         ObjectMapper objectMapper = new ObjectMapper();
@@ -140,13 +151,20 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
 
     @Override
     public void copyOptionSelect(Long srcId, Long destId) {
+        ObjectMapper objectMapper = new ObjectMapper();
         List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(srcId);
         if (os.size() == 0) {
             return;
         }
         os.forEach(o -> {
-            o.setQuestionId(destId);
-            o.setId(null);
+            try {
+                o.setQuestionId(destId);
+                o.setContentJson(objectMapper.writeValueAsString(o.getContent()));
+                o.setIndexJson(objectMapper.writeValueAsString(o.getIndex()));
+                o.setId(null);
+            } catch (JsonProcessingException e) {
+                log.info("json error");
+            }
         });
         optionSelectDao.insertBatch(os);
     }

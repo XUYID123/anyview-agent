@@ -96,11 +96,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         return super.findByPage(pageable);
     }
 
-    /**
-     * 封装分页查询结果列表
-     * @param pageable 分页数据
-     * @return 分页查询结果
-     */
     @Override
     public PageInfo<?> findStudentPracticeList(AnyviewPageable pageable){
         PageInfo<Practice> pageInfo = findByPage(pageable);
@@ -135,12 +130,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         return new AnyviewPageInfo<>(practiceListDtoList);
     }
 
-    /**
-     * 提交练习 提交的时候直接覆盖上一次的提交
-     * @param practiceId 练习id
-     * @param practiceQuestionExercises 学生答案
-     * @param studentId 学生id
-     */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId) {
@@ -174,6 +163,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         }
         // 设置
         practiceQuestionExercises.forEach(e -> {
+            e.setPracticeQuestionId(practiceContentDao.findIdByPracticeQuestionContentId(e.getPracticeContentId()));
             e.setStudentId(studentId);
             e.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
             e.setScore(0);
@@ -183,14 +173,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 ? ResultDto.buildSuccessMessage("提交成功！") : ResultDto.buildSimpleErrorMessage("提交失败，请联系教师或管理员！");
     }
 
-
-    /**
-     * 提交实验题的一道练习题
-     * 与普通练习的练习题的差别是，这个提交是一次提交一小题，且不和练习直接的关联
-     * 如果是选择题会直接进行判分，只能提交一次，填空题则直接覆盖，可以多次提交
-     * @param user    提交用户
-     * @param pqe     练习题答案id
-     */
     @Override
     @Transactional(rollbackFor = {Exception.class, Error.class})
     public ResultDto<?> submitForLab(UserInfo user, PracticeQuestionExercise pqe) {
@@ -245,13 +227,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 ? ResultDto.buildSuccessMessage("提交成功！") : ResultDto.buildSimpleErrorMessage("提交失败，请联系教师或管理员！");
     }
 
-    /**
-     * 获取一个实验题的所有练习题答案
-     * 已批改的会返回正确答案
-     * @param user           用户
-     * @param labExerciseId  实验题答案id
-     * @return somebody's 练习题答案
-     */
     @Override
     public ResultDto<?> getLabPracticeExercises(UserInfo user, Long labExerciseId) {
         Long qId = labExerciseDao.findQuestionIdByLabExerciseId(labExerciseId);
@@ -274,31 +249,30 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         return ResultDto.buildSuccessData(contents);
     }
 
-    /**
-     * 获取一个实验题所有关联的练习题题目
-     * @param user           指定获取用户
-     * @param labQuestionId  实验题答案id
-     * @return resultpp
-     */
     @Override
     public ResultDto<?> getLabPracticeQuestions(UserInfo user, Long labQuestionId) {
         List<LabPracticeContent> contents = labPracticeContentDao.findByLabQuestionId(labQuestionId);
+        ObjectMapper objectMapper = new ObjectMapper();
         contents.forEach(e -> {
             PracticeQuestion pq = practiceQuestionDao.find(e.getPracticeQuestionId());
             // done: 为选择题添加选项
             if (pq != null && !Integer.valueOf(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(pq.getType())) {
-                pq.setOptionSelects(optionSelectDao.findListByLabPracticeQuestionId(pq.getId()));
+                List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pq.getId());
+                os.forEach(a -> {
+                    try {
+                        a.setContent(objectMapper.readValue(a.getContentJson(), ContentPart.class));
+                        a.setIndex(objectMapper.readValue(a.getIndexJson(), ContentPart.class));
+                    } catch (JsonProcessingException ex) {
+                        ex.printStackTrace();
+                    }
+                });
+                pq.setOptionSelects(os);
             }
             e.setPq(pq);
         });
         return ResultDto.buildSuccessData(contents);
     }
 
-    /**
-     * done: 选择题自动批改
-     * @param pqe 学生答案
-     * @return 批改分数
-     */
     @Override
     public Integer autoEvaluate(PracticeQuestionExercise pqe) {
         int score = 0;
@@ -373,21 +347,11 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         return practices;
     }
 
-    /**
-     * 获取自己的分数表
-     * @param practiceId 练习id
-     * @return 分数表
-     */
     @Override
     public ResultDto<PracticeExerciseScore> getScoreInfo(Long practiceId) {
         return ResultDto.buildSuccessData(practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, ExamApplicationHelper.getCurrentUserInfo().getId()));
     }
 
-    /**
-     * 获取练习状态
-     * @param practiceId 练习id
-     * @return 状态码
-     */
     @Override
     public ResultDto<?> getPracticeStatus(Long practiceId) {
         return ResultDto.buildSuccessData(practiceDao.findPracticeStatus(practiceId));

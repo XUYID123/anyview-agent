@@ -27,9 +27,11 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
     ResultDto<?> submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId);
 
     /**
-     * 学生提交实验题练习
-     * @param user 提交用户
-     * @param pqe  练习答案
+     * 提交实验题的一道练习题
+     * 与普通练习的练习题的差别是，这个提交是一次提交一小题，且不和练习直接的关联
+     * 如果是选择题会直接进行判分，只能提交一次，填空题则直接覆盖，可以多次提交
+     * @param user    提交用户
+     * @param pqe     练习题答案id
      * @return resultDto
      */
     ResultDto<?> submitForLab(UserInfo user, PracticeQuestionExercise pqe);
@@ -39,7 +41,7 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
      * 已批改的会返回正确答案
      * @param user           用户
      * @param labExerciseId  实验题答案id
-     * @return resultDto
+     * @return somebody's 练习题答案
      */
     ResultDto<?> getLabPracticeExercises(UserInfo user, Long labExerciseId);
 
@@ -47,11 +49,17 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
      * 获取一个实验题所有关联的练习题题目
      * @param user           指定获取用户
      * @param labQuestionId  实验题答案id
-     * @return resultDto
+     * @return result
      */
     ResultDto<?> getLabPracticeQuestions(UserInfo user, Long labQuestionId);
 
+    /**
+     * done: 选择题自动批改
+     * @param pqe 学生答案
+     * @return 批改分数
+     */
     Integer autoEvaluate(PracticeQuestionExercise pqe);
+
     /**
      * 封装分页查询结果列表
      * @param pageable 分页数据

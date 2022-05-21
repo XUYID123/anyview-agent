@@ -23,9 +23,9 @@ public interface PracticeService extends BaseService<Long, Practice> {
     ResultDto<?> addPractice(Practice practice);
 
     /**
-     * 修改练习
+     * 更新练习，包括修改班级关系、课程编排关系和题目关系
+     * 新增已进行的练习也可以修改
      * @param practice 练习实体
-     * @return resultDto
      */
     ResultDto<?> updatePractice(Practice practice);
 
@@ -36,17 +36,17 @@ public interface PracticeService extends BaseService<Long, Practice> {
     void incrSubmitNumber(Long practiceId);
 
     /**
-     * 查询练习的题目数
+     * 获取某练习的题目数
      * @param practiceId 练习id
-     * @return 练习的题目数
+     * @return 某练习的题目数
      */
     Integer getQuestionNumber(Long practiceId);
 
     /**
-     * 检查练习名是否重复
+     * 当前学期，单个教师对于同一个班级的练习名不可重复
      * @param practice 练习实体
      * @param num      存在数量
-     * @return true-是 false-否
+     * @return if not exist return true else return false
      */
     boolean checkNameIsSimilar(Practice practice, Integer num);
 
@@ -75,7 +75,7 @@ public interface PracticeService extends BaseService<Long, Practice> {
     /**
      * 手动结束练习
      * @param practiceId 练习id
-     * @return resultDto
+     * @return 成功 > 0
      */
     ResultDto<?> finishPractice(Long practiceId);
 
@@ -93,7 +93,7 @@ public interface PracticeService extends BaseService<Long, Practice> {
     void changeStatusToFinish(Long practiceId);
 
     /**
-     * 更新某学生练习答案的分数
+     * 更新练习分数
      * @param practiceScoreDto 包含批改数据的传输对象
      * @return resultDto
      */
@@ -101,17 +101,20 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 获取批改数据列表
+     * practice || class
+     * || studentData
+     * -> score || exercise
      * @param practiceId        练习id
      * @param sortPropertyName  排序字段
      * @param sortRule          asc/desc
-     * @return 批改数据列表
+     * @return resultDto
      */
     ResultDto<?> getCorrectList(Long practiceId, String sortPropertyName, String sortRule);
 
     /**
-     * 获取单个练习
+     * 不带验证获取单个练习
      * @param practiceId 练习id
-     * @return 练习实体
+     * @return 练习
      */
     Practice getPracticeWithoutCheck(Long practiceId);
 

@@ -65,12 +65,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     private PracticeQuestionService practiceQuestionService;
 
     @Resource
-    private PracticeQuestionDao practiceQuestionDao;
-
-    @Resource
-    private OptionSelectDao optionSelectDao;
-
-    @Resource
     private CourseDao courseDao;
 
     @Override
@@ -138,11 +132,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return ResultDto.buildSimpleErrorMessage("添加练习:'" + practice.getName() + "'失败！");
     }
 
-    /**
-     * 更新练习，包括修改班级关系、课程编排关系和题目关系
-     * 新增已进行的练习也可以修改
-     * @param practice 练习实体
-     */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> updatePractice(Practice practice) {
@@ -327,32 +316,17 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return resList;
     }
 
-    /**
-     * 有人交卷时自增提交人数
-     * @param practiceId 练习id
-     */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public void incrSubmitNumber(Long practiceId) {
         practiceDao.increSubmitNumber(practiceId);
     }
 
-    /**
-     * 获取某练习的题目数
-     * @param practiceId 练习id
-     * @return 某练习的题目数
-     */
     @Override
     public Integer getQuestionNumber(Long practiceId) {
         return practiceDao.selectQuestionNumber(practiceId);
     }
 
-    /**
-     * 当前学期，单个教师对于同一个班级的练习名不可重复
-     * @param practice 练习实体
-     * @param num      存在数量
-     * @return if not exist return true else return false
-     */
     @Override
     public boolean checkNameIsSimilar(Practice practice, Integer num) {
         Map<String, Object> param = new HashMap<>(4);
@@ -442,8 +416,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
         // 发送延迟通知
         mqMessageService.sendMessageToDelayExchangeForPractice(new Long(between.toMillis()).intValue(), practice.getId().toString());
-//        redisService.setIfAbsent(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(),
-//                         RedisConstants.LOCK_KEY_VALUE, between.toMillis() / 1000);
         log.info("练习:'{}'被发布, 操作人:'{}'", practice.getId(), user.getId());
         // 初始化分数表
         createScoreTable(practice.getId());
@@ -451,11 +423,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 : ResultDto.buildSimpleErrorMessage("发布练习:'" + oldPractice.getName() + "'失败, 请联系相关管理员!");
     }
 
-    /**
-     * 手动结束练习
-     * @param practiceId 练习id
-     * @return 成功 > 0
-     */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> finishPractice(Long practiceId) {
@@ -484,7 +451,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setUpdatedDate(currentTime);
         // 手动结束的话就不用再记录了，直接删除
         redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practiceId);
-//        redisService.delete(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practiceId);
         log.info("练习:'{}'被手动结束, 操作人:'{}'", practice.getId(), user.getId());
         if(update(practice) > 0){
             autoEvaluatePractice(practiceId);
@@ -519,14 +485,12 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             Duration between = Duration.between(oldPractice.getBeginTime().toInstant(), practice.getFinishTime().toInstant());
             time = ((int)between.toMinutes() - (int)oldBetween.toMinutes());
             oldPractice.setDuration(oldPractice.getDuration() + time);
-//            redisService.expire(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(), nowBetween.toMillis() / 1000);
 
         }else if(PracticeEnum.PracticeStatusEnum.end.getValue().equals(oldPractice.getStatus())){
             // 重新修改为进行中
             oldPractice.setStatus(PracticeEnum.PracticeStatusEnum.starting.getValue());
             time = ((int)nowBetween.toMinutes());
             oldPractice.setDuration(oldPractice.getDuration() + time);
-//            redisUtil.set(RedisConstants.PRACTICE_STATUS_PREFIX_KEY + practice.getId(), RedisConstants.LOCK_KEY_VALUE, nowBetween.toMillis() / 1000);
         }
         // 先删除
         redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId());
@@ -558,11 +522,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         }
     }
 
-    /**
-     * 更新练习分数
-     * @param practiceScoreDto 包含批改数据的传输对象
-     * @return resultDto
-     */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> updatePracticeScore(PracticeScoreDto practiceScoreDto) {
@@ -604,15 +563,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return ResultDto.buildSimpleErrorMessage("修改失败，请联系管理员！");
     }
 
-    /**
-     * practice || class
-     * || studentData
-     * -> score || exercise
-     * @param practiceId        练习id
-     * @param sortPropertyName  排序字段
-     * @param sortRule          asc/desc
-     * @return resultDto
-     */
     @Override
     public ResultDto<?> getCorrectList(Long practiceId, String sortPropertyName, String sortRule) {
 
@@ -820,11 +770,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return practice;
     }
 
-    /**
-     * 不带验证获取单个练习
-     * @param practiceId 练习id
-     * @return 练习
-     */
     @Override
     public Practice getPracticeWithoutCheck(Long practiceId){
         Map<String, Object> map = new HashMap<>(1);
@@ -888,11 +833,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return practiceExerciseScores;
     }
 
-    /**
-     * 自动批改练习（选择题）
-     * @param practiceId 练习id
-     * @return 是否成功
-     */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public boolean autoEvaluatePractice(Long practiceId) {
@@ -990,11 +930,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return true;
     }
 
-    /**
-     * 整理需要导出的数据
-     * @param practiceCorrectExcelDataDtoList 可获取的信息
-     * @return 返回整理好的数据
-     */
     @Override
     public List<Map<String, Object>> solveExcelData(List<ExamCorrectExcelDataDto> practiceCorrectExcelDataDtoList) {
         // 先根据班级id获取学生数据，再结合学生数据和练习id去获取分数表，封装即可

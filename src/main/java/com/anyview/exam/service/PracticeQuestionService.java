@@ -2,6 +2,7 @@ package com.anyview.exam.service;
 
 import com.anyview.dto.PracticeQuestionInfo;
 import com.anyview.dto.PracticeQuestionListDto;
+import com.anyview.entity.OptionSelect;
 
 import java.util.List;
 
@@ -18,6 +19,19 @@ public interface PracticeQuestionService {
      * @return 某一练习下的所有题目
      */
     PracticeQuestionInfo getById(Long practiceId, Boolean isAutoEvaluate);
+
+    /**
+     * json字符串转换实体
+     * @param os 选项实体
+     */
+    void jsonString2Component(OptionSelect os);
+
+    /**
+     * 获取选项列表
+     * @param pqId 练习题id
+     * @return 选项列表
+     */
+    List<OptionSelect> getOptionSelectList(Long pqId);
 
     /**
      * 添加题目解析

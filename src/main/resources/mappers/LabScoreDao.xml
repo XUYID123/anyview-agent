@@ -93,7 +93,7 @@
         UPDATE t_lab_score ls
         SET ls.submit_number = ls.submit_number + 1
         WHERE ls.enabled = 1
-        AND ls.id = #{labScoreId
+        AND ls.id = #{labScoreId}
     </update>
 
     <select id="findByLabExerciseIdAndStudentId" resultMap="labScoreMap">

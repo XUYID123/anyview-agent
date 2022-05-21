@@ -39,6 +39,13 @@
         WHERE pc.`practice_id` = #{practiceId}
     </delete>
 
+    <!-- Long findIdByPracticeQuestionContentId(Long contentId); -->
+    <select id="findIdByPracticeQuestionContentId" resultType="java.lang.Long">
+        SELECT practice_question_id
+        FROM practice_content
+        WHERE id = #{contentId}
+    </select>
+
     <!-- void delete(Long practiceQuestionId, Long practiceId); -->
     <delete id="delete">
         DELETE FROM `practice_content` pc

@@ -22,10 +22,16 @@ public class OptionSelect {
     private Integer order;
 
     /** 选项内容 **/
-    private String content;
+    private ContentPart content;
+
+    /** 选项内容json **/
+    private String contentJson;
 
     /** 选项索引内容 **/
     private String index;
+
+    /** 选项索引内容json **/
+    private String indexJson;
 
     private Integer enabled;
 }

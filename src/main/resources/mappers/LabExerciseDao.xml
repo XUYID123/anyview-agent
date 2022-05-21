@@ -36,6 +36,161 @@
         <result property="commentStatus" column="commentStatus" jdbcType="INTEGER"/>
     </resultMap>
 
+    <!-- 通用的set sql，需要在前面加个UPDATE之类的作为第一个更新值 -->
+    <sql id="selectToUpdate">
+        <if test="studentId != null">
+            , student_id = #{studentId}
+        </if>
+        <if test="classId != null">
+            , class_id = #{classId}
+        </if>
+        <if test="schemeId != null">
+            , scheme_id = #{schemeId}
+        </if>
+        <if test="questionId != null">
+            , question_id = #{questionId}
+        </if>
+        <if test="exerciseComment != null">
+            , exercise_comment = #{exerciseComment}
+        </if>
+        <if test="accumTime != null">
+            , accum_time = #{accumTime}
+        </if>
+        <if test="score != null">
+            , score = #{score}
+        </if>
+        <if test="runCount != null">
+            , RunCount = #{runCount}
+        </if>
+        <if test="runErrorCount != null">
+            , RunErrCount = #{runErrorCount}
+        </if>
+        <if test="runRightCount != null">
+            , RunRightCount = #{runRightCount}
+        </if>
+        <if test="cmpCount != null">
+            , CmpCount = #{cmpCount}
+        </if>
+        <if test="cmpRightCount != null">
+            , CmpRightCount = #{cmpRightCount}
+        </if>
+        <if test="cmpErrorCount != null">
+            , CmpErrorCount = #{cmpErrorCount}
+        </if>
+        <if test="debugCount != null">
+            , DebugCount = #{debugCount}
+        </if>
+        <if test="lastTime != null">
+            , LastTime = #{lastTime}
+        </if>
+        <if test="createTime != null">
+            , CreateTime = #{createTime}
+        </if>
+        <if test="pageScore != null">
+            , pageScore = #{pageScore}
+        </if>
+        <if test="attitudeScore != null">
+            , attitudeScore = #{attitudeScore}
+        </if>
+        <if test="errorOrder != null">
+            , errorOrder = #{errorOrder}
+        </if>
+        <if test="watchPoints != null">
+            , watchpoints = #{watchPoints}
+        </if>
+        <if test="exceptionCount != null">
+            , ExceptionCount = #{exceptionCount}
+        </if>
+        <if test="manualPaperScore != null">
+            , ManualPaperScore = #{manualPaperScore}
+        </if>
+        <if test="manualAttitudeScore != null">
+            , ManualAttitudeScore = #{manualAttitudeScore}
+        </if>
+        <if test="exerciseStatus != null">
+            , ExerciseStatus = #{exerciseStatus}
+        </if>
+        <if test="commentStatus != null">
+            , commentStatus = #{commentStatus}
+        </if>
+    </sql>
+
+    <sql id="basic_column">
+        id,
+        student_id,
+        class_id,
+        scheme_id,
+        question_id,
+        exercise_comment,
+        accum_time,
+        score,
+        RunCount,
+        RunErrCount,
+        RunRightCount,
+        CmpCount,
+        CmpRightCount,
+        CmpErrorCount,
+        DebugCount,
+        LastTime,
+        CreateTime,
+        pageScore,
+        attitudeScore,
+        errorOrder,
+        watchpoints,
+        ExceptionCount,
+        ManualPaperScore,
+        ManualAttitudeScore,
+        update_time,
+        commentStatus,
+        ExerciseStatus
+    </sql>
+
+    <sql id="basic_value">
+        #{id},
+        #{studentId},
+        #{classId},
+        #{schemeId},
+        #{questionId},
+        #{exerciseComment},
+        #{accumTime},
+        #{score},
+        #{runCount},
+        #{runErrorCount},
+        #{runRightCount},
+        #{cmpCount},
+        #{cmpRightCount},
+        #{cmpErrorCount},
+        #{debugCount},
+        #{lastTime},
+        #{createTime},
+        #{pageScore},
+        #{attitudeScore},
+        #{errorOrder},
+        #{watchPoints},
+        #{exceptionCount},
+        #{manualPaperScore},
+        #{manualAttitudeScore},
+        #{updateTime},
+        #{commentStatus},
+        #{exerciseStatus}
+    </sql>
+
+    <!-- Following columns have no computed/default value and must be listed explicitly:
+         scheme_id, question_id, student_id -->
+    <insert id="insert" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
+        insert into t_lab_exercise
+        (<include refid="basic_column"/>)
+        VALUE (<include refid="basic_value"/>)
+    </insert>
+
+    <update id="update">
+        UPDATE t_lab_exercise
+        SET update_time = #{updateTime}
+        <include refid="selectToUpdate"/>
+        WHERE enabled = 1
+        AND id = #{id}
+    </update>
+
     <select id="getExerciseByEid" parameterType="LONG" resultMap="labExerciseMap">
         select *
         from t_lab_exercise le
@@ -70,7 +225,7 @@
         AND le.id = #{labExerciseId}
     </select>
 
-    <!-- LabExercise find(Long id); -->
+    <!-- LabExercise find(PK id); -->
     <select id="find" resultMap="labExerciseMap">
         SELECT * FROM t_lab_exercise le
         WHERE le.Enabled = 1

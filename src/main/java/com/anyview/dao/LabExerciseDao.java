@@ -1,6 +1,5 @@
 package com.anyview.dao;
 
-import com.anyview.entity.Exercise;
 import com.anyview.entity.LabExercise;
 import org.apache.ibatis.annotations.Param;
 
@@ -8,7 +7,7 @@ import org.apache.ibatis.annotations.Param;
  * @author Makonike
  * @date 2022-05-09 21:43
  **/
-public interface LabExerciseDao {
+public interface LabExerciseDao extends BaseDao<Long, LabExercise> {
 
     LabExercise getExerciseByEid(Long labExerciseId);
 
@@ -19,14 +18,6 @@ public interface LabExerciseDao {
      * @return 实验题答案
      */
     LabExercise findByPracticeQuestionAndStudentId(@Param("practiceQuestionId") Long practiceQuestionId, @Param("studentId") Long studentId);
-
-    /**
-     * find lab exercise by id
-     * @param id id
-     * @return lab exercise
-     */
-    LabExercise find(@Param("id") Long id);
-
 
     /**
      * 通过练习题题目id和学生id来查找该学生该实验题答案id

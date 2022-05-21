@@ -14,7 +14,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class LabExercise {
+public class LabExercise implements AnyviewEntity {
 
     private Long id;
 

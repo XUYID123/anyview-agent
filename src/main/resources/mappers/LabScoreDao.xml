@@ -35,7 +35,7 @@
         </foreach>
     </insert>
 
-    <insert id="insert">
+    <insert id="insert" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
         INSERT INTO t_lab_score
         (id, student_id, lab_exercise_id, practice_score, score,
          submit_number, submit_time, update_person_id, update_person_role_id,
@@ -70,7 +70,7 @@
         update_time = #{updateTime},
         update_person_id = #{updatePersonId},
         update_person_role_id = #{updatePersonRoleId}
-        WHERE id = #{labScoreId}
+        WHERE id = #{id}
         AND enabled = 1
     </update>
 
@@ -93,7 +93,7 @@
         UPDATE t_lab_score ls
         SET ls.submit_number = ls.submit_number + 1
         WHERE ls.enabled = 1
-        AND ls.id = #{labScoreId}
+        AND ls.id = #{labScoreId
     </update>
 
     <select id="findByLabExerciseIdAndStudentId" resultMap="labScoreMap">

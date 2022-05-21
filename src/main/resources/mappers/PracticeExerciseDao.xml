@@ -144,7 +144,7 @@
 
     <update id="updateExerciseByPracticeContentId">
         UPDATE `practice_question_exercise`
-        SET `exercise_content` = #{exerciseContent}
+        SET `exercise_content` = #{exerciseContent}, `score` = 0, `is_correct` = 0
         WHERE `practice_content_id` = #{practiceContentId}
     </update>
 

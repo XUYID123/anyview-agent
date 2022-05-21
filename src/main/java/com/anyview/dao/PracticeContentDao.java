@@ -18,6 +18,13 @@ public interface PracticeContentDao{
     void deleteAllByPracticeId(@Param("practiceId") Long practiceId);
 
     /**
+     * 通过练习内容id查找练习题id
+     * @param contentId 练习内容id
+     * @return 练习题id
+     */
+    Long findIdByPracticeQuestionContentId(@Param("contentId") Long contentId);
+
+    /**
      * 插入已选择的题目
      * @param practiceContents 已选择题目集合
      */

@@ -1,6 +1,7 @@
 package com.anyview.scheme.service;
 
 import com.anyview.dto.ResultDto;
+import com.anyview.entity.OptionSelect;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.service.BaseService;
@@ -25,7 +26,7 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * @throws JsonProcessingException :
      * @return :
      */
-    ResultDto updateOrInsert(PracticeQuestionDto practiceQuestion) ;
+    ResultDto<?> updateOrInsert(PracticeQuestionDto practiceQuestion) ;
 
     /**
      * 教师立即添加一个练习题
@@ -71,7 +72,21 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * 在练习中修改题目
      * @param practiceQuestionDto 更新练习题
      * 注：practiceId如果有，说明是在发布练习以后修改，如果无，则是在添加练习时修改
+     * 任何更新都只更新已存在的特有的练习题，因为已经被选出来的题目就是副本
      * @return 新题目id
      */
     Long updateInPractice(PracticeQuestionDto practiceQuestionDto);
+
+    /**
+     *
+     * @param os
+     */
+    void jsonString2Component(OptionSelect os);
+
+    /**
+     *
+     * @param pqId
+     * @return
+     */
+    List<OptionSelect> getOptionSelectList(Long pqId);
 }

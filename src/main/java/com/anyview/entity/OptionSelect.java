@@ -28,7 +28,7 @@ public class OptionSelect {
     private String contentJson;
 
     /** 选项索引内容 **/
-    private String index;
+    private ContentPart index;
 
     /** 选项索引内容json **/
     private String indexJson;

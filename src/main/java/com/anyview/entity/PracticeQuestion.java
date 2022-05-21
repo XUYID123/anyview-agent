@@ -42,6 +42,7 @@ public class PracticeQuestion extends MultiRoleControllable {
     private List<List<ContentPart>> options;
 
     @JsonIgnore
+    @Deprecated
     private String optionsJson;
 
     /** 题目类型 1单选 2表示多选 3表示填空 */

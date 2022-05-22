@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 import static java.util.Collections.max;
@@ -415,11 +416,12 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
 
     private void checkKnowledgePoint(List<KnowledgePoint> knowledgePoints) {
 
-        Double d = 0d;
+        BigDecimal d = new BigDecimal("0");
         for(KnowledgePoint knowledgePoint : knowledgePoints){
-            d += knowledgePoint.getWeight();
+            BigDecimal weight = new BigDecimal(Double.toString(knowledgePoint.getWeight()));
+            d = new BigDecimal(Double.toString(d.add(weight).doubleValue()));
         }
-        if (!d.equals(1d)) {
+        if (!new Double(1).equals( d.doubleValue())) {
             throw new RuntimeException("知识点权值不为1");
         }
     }

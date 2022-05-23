@@ -2,6 +2,7 @@ package com.anyview.dao;
 
 import com.anyview.dto.SchemeDetailDto;
 import com.anyview.dto.StuExerciseDetail;
+import com.anyview.entity.CodeBase;
 import com.anyview.entity.Exercise;
 import org.apache.ibatis.annotations.Param;
 
@@ -199,6 +200,10 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
     List<Exercise> getAllByPid( @Param("pid") Integer pid);
 
 
+    List<Exercise> getAllByPid2( @Param("pid") Integer pid);
+
+
+
 
 
     /**
@@ -234,6 +239,17 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 
 
     List<Exercise> geta();
+
+
+
+    /**
+     * 获取所有的exercise的eid,pid,maximum_similarity;
+     * @return
+     */
+    List<Exercise> getAllExercises();
+
+    List<Exercise> getAllExerciseMaster();
+
 
 
 

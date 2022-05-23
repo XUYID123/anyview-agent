@@ -81,6 +81,11 @@
     </sql>
 
 
+<<<<<<< HEAD
+
+
+=======
+>>>>>>> develop
     <!-- 定义可重用的WHERE SQL公共代码段，可以包含在其他语句中 -->
     <sql id="where_column">
         <if test="eid != null and eid!=''">
@@ -702,7 +707,7 @@
 
     <select id="getAllByPidMaster" resultMap="exerciseResultMap">
         SELECT  <include refid="codeBase_basic_column"/>
-        FROM exercisetabe_master
+        FROM exercisetable_master
         WHERE pid=#{pid}
     </select>
 
@@ -743,6 +748,23 @@
         SELECT EID,maximum_similarity
         from exercisetable
         where maximum_similarity >= 0
+    </select>
+
+
+    <select id="getAllExercises"  resultMap="exerciseResultMap">
+        SELECT EID,PID,maximum_similarity
+        FROM exercisetable
+    </select>
+
+    <select id="getAllByPid2" resultMap="exerciseResultMap">
+        SELECT  EID,PID,firstPastCode,FirstPastTime
+        FROM exercisetable
+        WHERE pid=#{pid}
+    </select>
+    <select id="getAllExerciseMaster" resultMap="exerciseResultMap">
+        SELECT EID
+        FROM exercisetable_master
+        WHERE maximum_similarity > -1
     </select>
 
 </mapper> 

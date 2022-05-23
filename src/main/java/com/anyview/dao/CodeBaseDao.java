@@ -65,6 +65,4 @@ public interface CodeBaseDao extends BaseDao<Long, CodeBase> {
 
 
 
-
-
 }

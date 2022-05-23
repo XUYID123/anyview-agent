@@ -88,6 +88,8 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 
 
 
+
+
 	Integer getLidByPidMaster(Integer pid);
 
 
@@ -118,5 +120,7 @@ public interface QuestionDao extends BaseDao<Long, Question>{
      * @return :
      */
 	String getStudentAnswerTemplateByExerciseId(@Param("exerciseId")Long exerciseId);
+
+
 
 }

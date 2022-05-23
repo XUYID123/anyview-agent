@@ -39,6 +39,7 @@ public class CodeBaseController {
     }
 
 
+
     @PutMapping("/changeCodeBaseStatus")
     public ResultDto changeCodeBaseStatus(Integer pid) {
         return codeBaseService.changeCodeBaseStatus(pid);
@@ -68,6 +69,20 @@ public class CodeBaseController {
         }
       return   codeBaseService.getMostSimilarityStudents(eidList);
     }
+
+
+    @PutMapping("/completeResult")
+    public  ResultDto  completeResult(){
+        return  codeBaseService.completeResult();
+    }
+
+
+
+    @GetMapping("test")
+    public  ResultDto test(){
+        return codeBaseService.test();
+    }
+
 
 
 }

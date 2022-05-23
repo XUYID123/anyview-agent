@@ -36,16 +36,9 @@ public interface CodeBaseService extends BaseService<Long, CodeBase> {
 
 
 
-
-
-
-
-
     /**
      * 增量检测存数据，并且将最高相似度返回
-     * @param pid 题库id
-     * @param cid  班级id
-     * @param sid  学生id
+     * @param eid
      * @return
      */
     void  incrementalDetection(Long eid);
@@ -85,4 +78,18 @@ public interface CodeBaseService extends BaseService<Long, CodeBase> {
      * 定时删除批量检测文件
      */
     void deleteFile();
+
+
+    /**
+     * 存量检测补丁
+     * @return
+     */
+    ResultDto completeResult();
+
+    /**
+     *测试接口
+     * @return
+     */
+    ResultDto test();
+
 }

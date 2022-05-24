@@ -72,8 +72,7 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long,CodeBase> implemen
     private DetectionBatchDao detectionBatchDao;
     @Autowired
     private DetectionBatchRecordDao detectionBatchRecordDao;
-    @Autowired
-    private StringRedisTemplate stringRedisTemplate;
+
 
 
     private final int core = Runtime.getRuntime().availableProcessors();
@@ -100,7 +99,6 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long,CodeBase> implemen
     public void batchInspectionOfsingle(List<Integer> questions, Date date, Integer status) {
         //改存量对于例题的逻辑
         for (Integer pid : questions) {
-            List<Double> res = new ArrayList<>();
             if (questionDao.getProblemKindMaster(pid.longValue()) == 3) {
                 log.info("题目{}为例题，不用进行检测", pid);
             } else {
@@ -116,7 +114,6 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long,CodeBase> implemen
                         List<Exercise> exList = exerciseDao.getAllByPidMaster(pid);
                         if (exList.size() > 0) {
                             list = new ArrayList<>();
-                            ;
                             CodeBase codeBase = null;
                             for (Exercise exercise : exList) {
                                 if (exercise.getFirstPastTime() == null) {

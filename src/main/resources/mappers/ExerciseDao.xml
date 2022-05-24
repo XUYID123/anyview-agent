@@ -695,7 +695,7 @@
 
     <select id="getAllByPid" resultMap="exerciseResultMap">
         SELECT  <include refid="codeBase_basic_column"/>
-        FROM exercisetabe
+        FROM exercisetable
         WHERE pid=#{pid}
     </select>
 

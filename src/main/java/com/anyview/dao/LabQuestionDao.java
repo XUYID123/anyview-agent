@@ -31,10 +31,17 @@ public interface LabQuestionDao extends BaseDao<Long, LabQuestion> {
     List<LabQuestion> findBySchemeId(Long schemeId);
 
     /**
-     * 通过schemeId获取该作业表关联的实验题id列表
-     * @param schemeId  :
-     * @return ids
+     * 根据schemeId获取scheme关联的题目
+     * @param schemeId  schemeId
+     * @return 实验题id
      */
     List<Long> findIdBySchemeId(Long schemeId);
+
+    /**
+     * 获取简单实验题列表
+     * @param params  :
+     * @return ids
+     */
+    List<LabQuestion> findSimpleLabQuestionByPage( Map<String, Object> params);
 
 }

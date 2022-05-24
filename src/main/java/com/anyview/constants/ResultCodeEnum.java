@@ -6,7 +6,9 @@ package com.anyview.constants;
  * 返回消息状态码
  */
 public enum ResultCodeEnum {
-
+    /**
+     * 响应结果码
+     */
     CUSTOM_SIMPLE_ERROR_MESSAGE(1, "自定义错误消息(不需要用户确定,过几秒后消失)"),
     CUSTOM_IMPORTANT_ERROR_MESSAGE(2, "重要的自定义错误消息(需要用户确定,直到用户确定才消失)"),
     SUCCESS(200, "响应成功"),

@@ -216,4 +216,35 @@
         AND pqe.`Enabled` = 1
     </select>
 
+    <!-- Integer findTypeByExerciseId(Long exerciseId); -->
+    <select id="findTypeByExerciseId" resultType="java.lang.Integer">
+        SELECT pq.type FROM practice_content pc
+        LEFT JOIN practice_question_exercise pqe
+        ON pc.id = pqe.practice_content_id
+        LEFT JOIN practice_question pq
+        ON pc.practice_question_id = pq.id
+        WHERE pq.Enabled = 1
+        AND pqe.Enabled = 1
+        AND pqe.id = #{exerciseId}
+    </select>
+
+    <!-- PracticeQuestionExercise findExerciseById(Long exerciseId); -->
+    <select id="findExerciseById" resultMap="exerciseMap">
+        SELECT <include refid="exercise_basic_column"/> FROM practice_question_exercise pqe
+        WHERE pqe.Enabled = 1
+        AND pqe.id = #{exerciseId}
+    </select>
+
+    <!-- List<Long> findExerciseIdForTypeForPracticeIdForStudentId(Integer type, Long practiceId, Long studentId); -->
+    <select id="findExerciseIdForTypeForPracticeIdForStudentId" resultType="java.lang.Long">
+        SELECT pqe.id FROM practice_content pc
+        LEFT JOIN practice_question_exercise pqe ON pc.id = pqe.practice_content_id
+        LEFT JOIN practice_question pq ON pc.practice_question_id = pq.id
+        WHERE pqe.Enabled = 1
+        AND pq.Enabled = 1
+        AND pq.type = #{type}
+        AND pqe.student_id = #{studentId}
+        AND pc.practice_id = #{practiceId}
+    </select>
+
 </mapper>

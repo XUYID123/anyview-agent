@@ -81,4 +81,29 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      */
     void updateExerciseByPracticeContentId(@Param("practiceContentId") Long practiceContentId,@Param("exerciseContent") String exerciseContent);
 
+    /**
+     * TODO: 优化
+     * 根据练习答案id查找该练习题的类型
+     * NOTE: 其实是为了兼容以前pqe没有pqId
+     * @param exerciseId 练习题id
+     * @return 练习题类型
+     */
+    Integer findTypeByExerciseId(@Param("exerciseId") Long exerciseId);
+
+    /**
+     * 根据题目类型，练习和学生id查询练习答案id集合
+     * @param type       特定题目类型
+     * @param practiceId 练习id
+     * @param studentId  学生id
+     * @return 解答题id集合
+     */
+    List<Long> findExerciseIdForTypeForPracticeIdForStudentId(@Param("type") Integer type, @Param("practiceId") Long practiceId, @Param("studentId") Long studentId);
+
+    /**
+     * 根据主键获取exercise
+     * @param exerciseId 练习答案id
+     * @return 练习答案
+     */
+    PracticeQuestionExercise findExerciseById(@Param("exerciseId") Long exerciseId);
+
 }

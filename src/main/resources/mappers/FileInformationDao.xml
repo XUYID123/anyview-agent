@@ -16,10 +16,11 @@
         <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
     </resultMap>
 
-    <insert id="insert">
+    <insert id="insert" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
         INSERT file_information
-        (name, reality_name,read_frequency, recent_read_time, CreateTime, CreatePersonRoleId, CreatePersonId)
+        (id, name, reality_name,read_frequency, recent_read_time, CreateTime, CreatePersonRoleId, CreatePersonId)
         VALUE(
+        #{id},
         #{name},
         #{realityName},
         #{readFrequency},

@@ -65,7 +65,7 @@ public class SchemeFileUtil {
      * @return len的大小是否小于size.unit
      */
     public static boolean checkFileSize(Long len,Double size, String unit) {
-	    Double fileSize = 0.0;
+	    double fileSize = 0.0;
         if (SIZE_G.equals(unit)) {
             fileSize = (double)len / (1024 * 1024 * 1024);
         } else if (SIZE_M.equals(unit)) {

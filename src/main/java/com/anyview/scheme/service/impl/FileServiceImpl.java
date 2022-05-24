@@ -34,8 +34,10 @@ public class FileServiceImpl implements FileService {
 
     @Autowired
     private FileInformationDao fileInformationDao;
+
     @Value("${file.readUrl}")
     private String readUrl;
+
     @Autowired
     private FtpUtil ftpUtil;
 
@@ -56,12 +58,13 @@ public class FileServiceImpl implements FileService {
         if (isPicture(realityName) || isVideo(realityName) || isVoice(realityName)) {
             try {
                 ftpUtil.uploadFile(realityName,"/" +time,multipartFile.getInputStream());
+                //存储文件信息到数据库
+                insertFileInformation(realityName, filename);
             } catch (IOException e) {
                 log.warn("warn",e);
             }
         }
-        //存储文件信息到数据库
-        insertFileInformation(realityName, filename);
+
         //根据不同类型返回不同result
         if (isPicture(realityName)) {
             JSONObject object = new JSONObject();
@@ -90,9 +93,6 @@ public class FileServiceImpl implements FileService {
         }
     }
 
-
-
-
     /**
      *  获取文件名称，过长名称截取后200个字符
      */
@@ -112,18 +112,15 @@ public class FileServiceImpl implements FileService {
         System.out.println(multipartFile.getSize());
         if (filename == null){
             throw new RuntimeException("上传失败");
-        }
-        if (isPicture(filename)) {
+        } else if (isPicture(filename)) {
             if (!SchemeFileUtil.checkFileSize(multipartFile.getSize(),1.5, SchemeFileUtil.SIZE_M)) {
                 throw new RuntimeException("图片大小不要超过1.5M");
             }
-        }
-        if (isVoice(filename)) {
+        } else if (isVoice(filename)) {
             if (!SchemeFileUtil.checkFileSize(multipartFile.getSize(),3.0, SchemeFileUtil.SIZE_M)) {
                 throw new RuntimeException("音频不要超过3M");
             }
-        }
-        if (isVideo(filename)) {
+        } else if (isVideo(filename)) {
             if (!SchemeFileUtil.checkFileSize(multipartFile.getSize(), 30.0, SchemeFileUtil.SIZE_M)) {
                 throw new RuntimeException("视频不要超过30M");
             }

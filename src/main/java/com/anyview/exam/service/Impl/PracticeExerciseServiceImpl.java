@@ -1,11 +1,15 @@
 package com.anyview.exam.service.Impl;
 
+import com.anyview.constants.EnumConstants;
 import com.anyview.constants.PracticeEnum;
+import com.anyview.constants.ResultCodeEnum;
+import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.service.ClassService;
+import com.anyview.exam.service.FileService;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -13,9 +17,11 @@ import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import java.io.OutputStream;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -43,6 +49,15 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
     @Resource
     private PracticeContentDao practiceContentDao;
+
+    @Resource
+    private FileService fileService;
+
+    @Resource
+    private FileExerciseAttachmentDao fileExerciseAttachmentDao;
+
+    @Resource
+    private FileInformationDao fileInformationDao;
 
     @Override
     @PostConstruct
@@ -109,12 +124,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         return new AnyviewPageInfo<>(practiceListDtoList);
     }
 
-    /**
-     * 提交练习 提交的时候直接覆盖上一次的提交
-     * @param practiceId 练习id
-     * @param practiceQuestionExercises 学生答案
-     * @param studentId 学生id
-     */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId) {
@@ -179,24 +188,102 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         return practices;
     }
 
-    /**
-     * 获取自己的分数表
-     * @param practiceId 练习id
-     * @return 分数表
-     */
     @Override
     public ResultDto<PracticeExerciseScore> getScoreInfo(Long practiceId) {
         return ResultDto.buildSuccessData(practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, ExamApplicationHelper.getCurrentUserInfo().getId()));
     }
 
-    /**
-     * 获取练习状态
-     * @param practiceId 练习id
-     * @return 状态码
-     */
     @Override
     public ResultDto<?> getPracticeStatus(Long practiceId) {
         return ResultDto.buildSuccessData(practiceDao.findPracticeStatus(practiceId));
+    }
+
+    @Override
+    public ResultDto<?> saveAttachmentForContent(Long exerciseId, MultipartFile file) {
+        if (!checkExerciseId(exerciseId)) {
+            return ResultDto.buildSimpleErrorMessage("只能为解答题添加附件！");
+        }
+        try {
+            Long fileInfoId = fileService.saveFile(file, SchemeEnum.LimitFileTypeEnum.archive.getValue());
+            fileExerciseAttachmentDao.insertArchiveNameWithPracticeExerciseId(fileInfoId, exerciseId);
+        } catch (Exception e) {
+            return ResultDto.buildSimpleErrorMessage(e.getMessage());
+        }
+        return ResultDto.buildSuccessMessage("上传成功！");
+    }
+
+    @Override
+    public void readFile(String time, String fileName, OutputStream outputStream) {
+        fileService.readFile(time, fileName, outputStream);
+    }
+
+    @Override
+    public ResultDto<?> getArchiveForPractice(Long practiceId) {
+        List<FileWithExerciseAttachment> files = new ArrayList<>();
+        Long id = ExamApplicationHelper.getCurrentUserInfo().getId();
+        List<Long> exerciseIds = practiceExerciseDao.findExerciseIdForTypeForPracticeIdForStudentId(
+                SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue(),
+                practiceId, id);
+        exerciseIds.forEach(e -> {
+            FileWithExerciseAttachment f = new FileWithExerciseAttachment();
+            f.setExerciseId(e);
+            f.setFileInfos(fileExerciseAttachmentDao.searchArchiveByExerciseId(e));
+            files.add(f);
+        });
+        return ResultDto.buildSuccessData(files);
+    }
+
+    @Override
+    public ResultDto<?> getArchiveForExercise(Long exerciseId) {
+        if (!checkExerciseAuth(exerciseId) || !checkExerciseId(exerciseId)) {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.NOT_PERMISSION.getCode(), ResultCodeEnum.NOT_PERMISSION.getMessage());
+        }
+        FileWithExerciseAttachment f = new FileWithExerciseAttachment();
+        f.setExerciseId(exerciseId);
+        f.setFileInfos(fileExerciseAttachmentDao.searchArchiveByExerciseId(exerciseId));
+        return ResultDto.buildSuccessData(f);
+    }
+
+    @Override
+    public ResultDto<?> deleteArchive(String time, String fileName) {
+        // TODO: 需要校验权限
+        FileInformation fileInfo = fileInformationDao.findByRealityName(fileName);
+        if (fileInfo == null) {
+            return ResultDto.buildSimpleErrorMessage("文件不存在！");
+        }
+        fileService.deleteFile(time, fileName);
+        // 删除联系
+        fileExerciseAttachmentDao.deleteByFileInfoId(fileInfo.getId());
+        // 永远响应成功
+        return ResultDto.buildSimpleErrorMessage("删除成功！");
+    }
+
+    /**
+     * 检查练习答案id是否正确
+     * @param exerciseId 练习答案id
+     * @return 正确返回true，否则返回false
+     */
+    private boolean checkExerciseId(Long exerciseId){
+        Integer type = practiceExerciseDao.findTypeByExerciseId(exerciseId);
+        if (type != null) {
+           return Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(type);
+        }
+        return false;
+    }
+
+    /**
+     * 判断是否有资格获取该附件信息
+     * @param exerciseId 练习答案id
+     * @return 是返回true，否返回false
+     */
+    private boolean checkExerciseAuth(Long exerciseId){
+        PracticeQuestionExercise e = practiceExerciseDao.findExerciseById(exerciseId);
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        // 如果是学生，就要看下是否对应
+        if (user != null && !EnumConstants.authorityEnum.student.getValue().equals(user.getId())) {
+            return e != null && e.getStudentId().equals(user.getId());
+        }
+        return true;
     }
 
 }

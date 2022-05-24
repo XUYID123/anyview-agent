@@ -11,3 +11,18 @@ spring:
     nacos:
       discovery:
         server-addr: 10.21.49.171:8848
+
+#ftp相关配置
+ftp:
+  address: 10.21.49.171
+  port: 8802
+  username: ftp
+  password: ftp123456*.*
+  basePath: /archive
+  encoding: utf-8
+#ftp连接池相关配置
+ftpPool:
+  maxTotal: 100
+  minIdle: 2
+  maxIdle: 5
+  maxWaitMillis: 3000

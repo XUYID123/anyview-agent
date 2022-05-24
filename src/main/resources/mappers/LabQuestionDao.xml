@@ -359,4 +359,68 @@
         WHERE p.Enabled = 1
         AND sc.scheme_id = #{schemeId}
     </select>
+
+    <!--不含有题干等信息-->
+    <select id="findSimpleLabQuestionByPage" resultMap="LabQuestionResultMap">
+        SELECT
+        p.id,
+        p.difficulty,
+        p.remark,
+        p.chapter,
+        p.language,
+        p.type,
+        p.public_level,
+        p.bank_id,
+        p.name,
+        p.Enabled,
+        p.CreateTime,
+        p.CreatePersonId,
+        p.CreatePersonRoleId,
+        p.UpdateTime,
+        p.UpdatePersonId,
+        p.UpdatePersonRoleId,
+        IFNULL(m1.NAME, t1.TName) AS CreatePerson,
+        IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+        FROM t_lab_question AS p
+        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+        LEFT JOIN t_lab_question_university u on p.id = u.lab_question_id
+        <where>
+            p.Enabled = 1
+            <if test="id != null and id != 0">
+                AND p.id = #{id}
+            </if>
+            <if test="difficulty != null">
+                AND p.difficulty = #{difficulty}
+            </if>
+            <if test="remark != null and remark != ''">
+                AND p.remark LIKE CONCAT('%', #{remark}, '%')
+            </if>
+            <if test="chapter != null and chapter != 0">
+                AND p.chapter = #{chapter}
+            </if>
+            <if test="type != null">
+                AND p.type = #{type}
+            </if>
+            <if test="publicLevel != null">
+                AND p.public_level = #{publicLevel}
+            </if>
+            <if test="bankId != null and bankId != 0">
+                AND p.bank_id = #{bankId}
+            </if>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="idOfCreatedBy != null">
+                AND p.CreatePersonId = #{idOfCreatedBy}
+            </if>
+            <if test="roleIdOfCreatedBy != null">
+                AND p.CreatePersonRoleId = #{roleIdOfCreatedBy}
+            </if>
+            <include refid="userControl"/>
+        </where>
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
 </mapper>

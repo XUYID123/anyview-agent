@@ -53,7 +53,7 @@
 
 
     <select id="getKnowledgePointNameByLabQuestionId" resultType="java.lang.String">
-        SELECT name FROM knowledge_point AS k, t_t_lab_question_knowledge_point AS pk
+        SELECT name FROM knowledge_point AS k, t_lab_question_knowledge_point AS pk
         WHERE pk.knowledge_point_id = k.id
         AND pk.lab_question_id = #{labQuestionId}
     </select>

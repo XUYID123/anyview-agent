@@ -81,29 +81,13 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         //进行转换
         practiceQuestionConversion(practiceQuestionDto);
         if (practiceQuestionDto.getId() != null) {
-            //更新练习，需要判断练习题中是否有练习关联着这个题目
-            List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(practiceQuestionDto.getId());
-            if (practiceContents.size() == 0) {
-                //如果没有练习题，进行更新操作
-                practiceQuestionDto.setUpdatedUserData(userInfo);
-                practiceQuestionDao.update(practiceQuestionDto);
-                //删除知识点关系并添加新关系
-                practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
-                //删除公开学校关系
-                practiceQuestionAndSchoolDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
-            } else {
-                //把练习题库id设置为空，进行添加操作
-                practiceQuestionDao.setBankIdNull(practiceQuestionDto.getId());
-                //获取number
-                practiceQuestionDto.setName(practiceQuestionDao.findNameById(practiceQuestionDto.getId()));
-                //设置创建者和更新者信息
-                PracticeQuestion practiceQuestion = practiceQuestionDao.findCreateDataById(practiceQuestionDto.getId());
-                setCreateUserInfo(practiceQuestionDto, practiceQuestion);
-                practiceQuestionDto.setUpdatedUserData(userInfo);
-                //添加
-                practiceQuestionDto.setId(null);
-                practiceQuestionDao.insert(practiceQuestionDto);
-            }
+            //更新练习
+            practiceQuestionDto.setUpdatedUserData(userInfo);
+            practiceQuestionDao.update(practiceQuestionDto);
+            //删除知识点关系并添加新关系
+            practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
+            //删除公开学校关系
+            practiceQuestionAndSchoolDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
             resultDto = ResultDto.buildSuccessData("更新成功");
 
         } else {
@@ -142,6 +126,7 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         return resultDto;
     }
 
+
     /**
      * 更新练习题时需要更新题库
      */
@@ -152,12 +137,6 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         questionBankDao.update(questionBank);
     }
 
-    private void setCreateUserInfo(PracticeQuestionDto practiceQuestionDto, PracticeQuestion practiceQuestion) {
-        practiceQuestionDto.setCreatedDate(practiceQuestion.getCreatedDate());
-        practiceQuestionDto.setCreatedBy(practiceQuestion.getCreatedBy());
-        practiceQuestionDto.setIdOfCreatedBy(practiceQuestion.getIdOfCreatedBy());
-        practiceQuestionDto.setRoleIdOfCreatedBy(practiceQuestion.getRoleIdOfCreatedBy());
-    }
 
     @Override
     public Long instantlyAdd(PracticeQuestionDto practiceQuestionDto) {

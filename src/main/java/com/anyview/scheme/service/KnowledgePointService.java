@@ -95,7 +95,14 @@ public interface KnowledgePointService extends BaseService<Long, KnowledgePoint>
 
     /**
      * 检验知识点是否存在，不存在则抛出RuntimeException
-     * @param knowledgePoints
+     * @param knowledgePoints :
      */
     void knowledgePointsIsExist(List<KnowledgePoint> knowledgePoints);
+
+    /**
+     * 通过知识点number来完善知识点内容
+     * @param knowledgePoints:知识点列表
+     * @return 新的知识点列表
+     */
+    List<KnowledgePoint> setKnowledgePointByNumbers(List<KnowledgePoint> knowledgePoints);
 }

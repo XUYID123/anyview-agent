@@ -314,5 +314,24 @@ public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePo
         }
     }
 
+    @Override
+    public List<KnowledgePoint> setKnowledgePointByNumbers(List<KnowledgePoint> knowledgePoints) {
+        List<KnowledgePoint> knowledgePointListWithConcreteContent = new LinkedList<>();
+        knowledgePoints.forEach(knowledgePoint -> {
+            String number = knowledgePoint.getNumber();
+            //根据excel表格中知识点的编号获取知识点
+            //从数据库中找是否有该知识点 若没有则报错 有则获取到并添加到新列表
+            KnowledgePoint knowledgeFindByNumber = super.find("number",number);
+            if (knowledgeFindByNumber == null) {
+                throw new RuntimeException("找不到编号为["+ number +"]的知识点");
+            }
+            //赋值原先的权重
+            knowledgeFindByNumber.setWeight(knowledgePoint.getWeight());
+            knowledgePointListWithConcreteContent.add(knowledgeFindByNumber);
+        });
+        //重新赋值
+        return knowledgePointListWithConcreteContent;
+    }
+
 
 }

@@ -1,4 +1,4 @@
-package com.anyview.scheme.service.excel.questionBank.processor;
+package com.anyview.scheme.service.excel.codequestion.processor;
 
 import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 
 /**
+ * 用于过滤编程题的python语言类型文件文件，解析文件到xml，并装配到Question中
  * @author dada fzw
  * @date 2020/11/20-21:56
  */

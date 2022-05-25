@@ -10,14 +10,15 @@ import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionAndKnowledgePoint;
 import com.anyview.entity.QuestionBank;
+import com.anyview.scheme.model.dto.QuestionDto;
 import com.anyview.scheme.model.dto.QuestionListDto;
 import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.QuestionAndKnowledgePointService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
-import com.anyview.scheme.service.excel.question.GenerateQuestionsExcel;
-import com.anyview.scheme.service.excel.questionBank.CodeQuestionExcelAnalyseUtil;
-import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessorUtil;
+import com.anyview.scheme.service.excel.codequestion.GenerateQuestionsExcel;
+import com.anyview.scheme.service.excel.codequestion.CodeQuestionExcelAnalyseUtil;
+import com.anyview.scheme.service.excel.codequestion.processor.FileAndXmlProcessorUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.ZipFileUtil;
@@ -159,21 +160,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
             }
 			//查找该题目对应知识点的具体内容
 			List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
-            List<KnowledgePoint> knowledgePointListWithConcreteContent = new LinkedList<>();
-			knowledgePointList.forEach(knowledgePoint -> {
-				String number = knowledgePoint.getNumber();
-				//根据excel表格中知识点的编号获取知识点
-				//从数据库中找是否有该知识点 若没有则报错 有则获取到并添加到新列表
-				KnowledgePoint knowledgeFindByNumber = knowledgePointService.find("number",number);
-				if (knowledgeFindByNumber == null) {
-					throw new RuntimeException("找不到编号为["+ number +"]的知识点");
-				}
-				//赋值原先的权重
-				knowledgeFindByNumber.setWeight(knowledgePoint.getWeight());
-				knowledgePointListWithConcreteContent.add(knowledgeFindByNumber);
-			});
-			//重新赋值
-			question.setKnowledgePointList(knowledgePointListWithConcreteContent);
+            question.setKnowledgePointList(knowledgePointService.setKnowledgePointByNumbers(knowledgePointList));
 			return question;
 		} catch (IOException e) {
             log.error("ERROR", e);
@@ -182,7 +169,14 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	}
 
 	@Override
-	public void saveQuestion(List<Long> schoolIds, UserInfo userInfo, List<FileDto> fileDtos, Question question) {
+	public void saveQuestion(QuestionDto questionDto) {
+	    //获取公开学校
+        List<Long> schoolIds = questionDto.getSchoolIds();
+        List<FileDto> fileDtos = questionDto.getFiles();
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        Question question = mapper.map(questionDto,Question.class);
+
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
 		Long questionId = question.getId();
 		//无论更新还是添加都需要赋值的信息
         question.setUpdatedUserData(userInfo);

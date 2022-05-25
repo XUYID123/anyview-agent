@@ -6,7 +6,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
-import com.anyview.scheme.model.dto.InsertAndUpdateQuestionInfo;
+import com.anyview.scheme.model.dto.QuestionDto;
 import com.anyview.scheme.model.dto.QuestionListDto;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
@@ -66,16 +66,12 @@ public class QuestionController {
 
     /**
      * 添加或更新题目
-     * @param info 接收题目
+     * @param questionDto 接收题目
      */
     @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
-    public ResultDto insertQuestion(@RequestBody InsertAndUpdateQuestionInfo info) {
+    public ResultDto insertQuestion(@RequestBody QuestionDto questionDto) {
         try {
-            if (info.getSchoolIds() == null) {
-                info.setSchoolIds(new LinkedList<>());
-            }
-            questionService.saveQuestion(info.getSchoolIds(), SchemeApplicationHelper.getCurrentUserInfo()
-                , info.getFiles(), info.getQuestion());
+            questionService.saveQuestion(questionDto);
         } catch (RuntimeException e) {
             log.info("WARN", e);
             return ResultDto.buildImportantErrorMessage(e.getMessage());
@@ -109,9 +105,8 @@ public class QuestionController {
     ) {
         Map<String, Object> params = new HashMap<>(10);
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-
-        params.put("user", userInfo);
         params.put("bankId", bankId);
+        params.put("user", userInfo);
         params.putAll(pageParams);
         return ResultDto.buildSuccessData(questionService.findByPage(pageNumber, pageSize, params));
     }

@@ -3,18 +3,24 @@ package com.anyview.scheme.service.impl;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.VisualTypeEnum;
 import com.anyview.dao.*;
+import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.dto.LabQuestionDto;
+import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.LabQuestionService;
+import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.service.QuestionBankService;
+import com.anyview.scheme.service.excel.labquestion.LabQuestionExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.labquestion.processor.LabCFileAndXmlProcessor;
+import com.anyview.scheme.service.excel.codequestion.CodeQuestionExcelAnalyseUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.SchemeFileUtil;
+import com.anyview.scheme.util.ZipFileUtil;
 import com.anyview.scheme.util.filter.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageHelper;
@@ -24,9 +30,11 @@ import org.dom4j.DocumentException;
 import org.dozer.DozerBeanMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
+import java.io.IOException;
 import java.util.*;
 
 /**
@@ -35,6 +43,7 @@ import java.util.*;
  * @date 2022-05-10 14:48
  */
 @Slf4j
+@Transactional
 @Service
 public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> implements LabQuestionService {
 
@@ -49,6 +58,9 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
 
     @Autowired
     private LabQuestionAndKnowledgePointDao labQuestionAndKnowledgePointDao;
+
+    @Autowired
+    private LabQuestionAndPracticeQuestionDao labQuestionAndPracticeQuestionDao;
 
     @Autowired
     private KnowledgePointDao knowledgePointDao;
@@ -66,6 +78,15 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
     private QuestionBankService questionBankService;
 
     @Autowired
+    private LabQuestionWorkDao labQuestionWorkDao;
+
+    @Autowired
+    private PracticeQuestionDao practiceQuestionDao;
+
+    @Autowired
+    private PracticeQuestionService practiceQuestionService;
+
+    @Autowired
     private PublicUtil publicUtil;
 
     @Override
@@ -73,6 +94,8 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
     protected void setBaseDao() {
         this.baseDao = labQuestionDao;
     }
+
+
 
 
     /**
@@ -89,11 +112,32 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         return super.deleteAll(ids);
     }
 
+
     @Override
-    public LabQuestion getLabQuestionFromZip(MultipartFile zip, Integer language){
-        isZipType(zip);
-        //获取所有文件
-        return null;
+    public LabQuestionDto getLabQuestionFromExcel(MultipartFile excel, Integer language) {
+
+        //判断文件是否为excel文件
+        String xlsExcel = "xls";
+        String xlsxExcel = "xlsx";
+        if (!ZipFileUtil.isType(Objects.requireNonNull(excel.getOriginalFilename()),xlsExcel) &&
+                !ZipFileUtil.isType(Objects.requireNonNull(excel.getOriginalFilename()),xlsxExcel)) {
+            throw new RuntimeException("传入的文件不是excel文件,获取题目信息失败");
+        }
+        try {
+            //解析获取文件
+            LabQuestionDto labQuestionDto = LabQuestionExcelAnalyseUtil.invoke(excel.getInputStream());
+            //判断与前端传递的语言是否相同
+            if (language != null && !language.equals(labQuestionDto.getLanguage())) {
+                throw new RuntimeException("不允许导入不同的编程语言的Excel");
+            }
+            //查找该题目对应知识点的具体内容
+            List<KnowledgePoint> knowledgePointList = labQuestionDto.getKnowledgePointList();
+            labQuestionDto.setKnowledgePointList(knowledgePointService.setKnowledgePointByNumbers(knowledgePointList));
+            return labQuestionDto;
+        } catch (IOException e) {
+            log.error("ERROR", e);
+            throw new RuntimeException("获取excel中题目信息出现系统异常");
+        }
     }
 
     @Override
@@ -123,16 +167,29 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         if (labQuestion.getId() != null) {
             labQuestion.setUpdatedUserData(userInfo);
             labQuestionDao.update(labQuestion);
+            labQuestionWorkDao.deleteByLabQuestionId(labQuestionDto.getId());
+            insertQuestionWorks(labQuestionDto);
         } else {
             labQuestion.setUpdatedUserData(userInfo);
             labQuestion.setCreatedUserData(userInfo);
             labQuestionDao.insert(labQuestion);
+            labQuestionDto.setId(labQuestion.getId());
+            insertQuestionWorks(labQuestionDto);
 
         }
         //更新题目学校关系
         updateSchoolAndQuestionRelation(labQuestion,labQuestionDto.getSchoolIds());
         //先删除该题目所对应的所有知识点关系后添加知识点
         updateQuestionAndKnowledgePoint(labQuestion, labQuestionDto.getKnowledgePointList());
+    }
+
+    @Override
+    public Long insertPracticeQuestionInLabQuestion(Long labQuestionId, PracticeQuestionDto practiceQuestion) {
+        //添加公开级别
+        Long practiceQuestionId = practiceQuestionService.instantlyAdd(practiceQuestion);
+        //获取练习题添加关联
+        labQuestionAndPracticeQuestionDao.insert(labQuestionId,practiceQuestionId);
+        return practiceQuestionId;
     }
 
 
@@ -147,6 +204,9 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         //设置公开学校id
         List<Long> schoolIds = labQuestionAndSchoolDao.getIdByLabQuestionId(id);
         labQuestionDto.setSchoolIds(schoolIds);
+        //设置公开学校名称
+        List<String> schoolNames = labQuestionAndSchoolDao.getNameByLabQuestionId(id);
+        labQuestionDto.setSpecificSchools(schoolNames);
         //解析xml字符串获取文件内容
         try {
             FileAndXmlProcessor<LabQuestion> processor = getProcessor(labQuestion.getLanguage());
@@ -157,8 +217,28 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             log.error("ERROR", e);
             throw new RuntimeException("系统解析文件异常");
         }
-
+        //添加labQuestionWork
+        setLabQuestionWorks(labQuestionDto);
         return labQuestionDto;
+    }
+
+    /**
+     * 获取并添加beforeClass,onClass,afterClass到题目中
+     */
+    private void setLabQuestionWorks(LabQuestionDto labQuestionDto) {
+        //通过labQuestionId获取所有工作
+        List<LabQuestionWork> labQuestionWorks = labQuestionWorkDao.findByLabQuestionId(labQuestionDto.getId());
+        for(LabQuestionWork labQuestionWork : labQuestionWorks) {
+            if ("beforeClass".equals(labQuestionWork.getName())) {
+                labQuestionDto.setBeforeClass(labQuestionWork.getContent());
+            }
+            if ("onClass".equals(labQuestionWork.getName())) {
+                labQuestionDto.setOnClass(labQuestionWork.getContent());
+            }
+            if ("afterClass".equals(labQuestionWork.getName())) {
+                labQuestionDto.setAfterClass(labQuestionWork.getContent());
+            }
+        }
     }
 
     private FileAndXmlProcessor<LabQuestion> getProcessor(Integer language) {
@@ -207,6 +287,33 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         labQuestionAndKnowledgePointDao.insertList(labQuestion.getId(),knowledgePoints);
     }
 
+    /**
+     * 添加questionWork
+     */
+    private void insertQuestionWorks(LabQuestionDto labQuestionDto) {
+        //添加List
+        if(Objects.nonNull(labQuestionDto.getBeforeClass()) && !"".equals(labQuestionDto.getBeforeClass())) {
+            LabQuestionWork beforeClass = new LabQuestionWork();
+            beforeClass.setName("beforeClass");
+            beforeClass.setLabQuestionId(labQuestionDto.getId());
+            beforeClass.setContent(labQuestionDto.getBeforeClass());
+            labQuestionWorkDao.insert(beforeClass);
+        }
+        if(Objects.nonNull(labQuestionDto.getOnClass()) && !"".equals(labQuestionDto.getOnClass())) {
+            LabQuestionWork onClass = new LabQuestionWork();
+            onClass.setName("onClass");
+            onClass.setLabQuestionId(labQuestionDto.getId());
+            onClass.setContent(labQuestionDto.getOnClass());
+            labQuestionWorkDao.insert(onClass);
+        }
+        if(Objects.nonNull(labQuestionDto.getAfterClass()) && !"".equals(labQuestionDto.getAfterClass())) {
+            LabQuestionWork afterClass = new LabQuestionWork();
+            afterClass.setName("afterClass");
+            afterClass.setLabQuestionId(labQuestionDto.getId());
+            afterClass.setContent(labQuestionDto.getAfterClass());
+            labQuestionWorkDao.insert(afterClass);
+        }
+    }
 
     @Override
     public PageInfo<LabQuestion> findPageAnother(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
@@ -227,6 +334,32 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             });});
         }
         return new PageInfo<>(questionList);
+    }
+
+    @Override
+    public AnyviewPageInfo<LabQuestionDto> findSimpleLabQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+        //添加user来进行过滤
+        AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
+        if (anyviewPageable.isPageable()) {
+            PageHelper.startPage(anyviewPageable.getPageNumber(), anyviewPageable.getPageSize());
+        }
+        List<LabQuestion> labQuestions = labQuestionDao.findSimpleLabQuestionByPage(params);
+        PageInfo<LabQuestion> pageInfo = new PageInfo<>(labQuestions);
+        List<LabQuestionDto> labQuestionDtos = new LinkedList<>();
+        for (LabQuestion labQuestion : labQuestions) {
+            //添加学校
+            List<String> publicSchools = labQuestionAndSchoolDao.getNameByLabQuestionId(labQuestion.getId());
+            DozerBeanMapper mapper = new DozerBeanMapper();
+            LabQuestionDto labQuestionDto = mapper.map(labQuestion, LabQuestionDto.class);
+            labQuestionDto.setSpecificSchools(publicSchools);
+            //添加知识点集合名称
+            List<String> knowledgePointNames = labQuestionAndKnowledgePointDao.getKnowledgePointNameByLabQuestionId(labQuestion.getId());
+            labQuestionDto.setKnowledgePointNames(knowledgePointNames);
+            labQuestionDtos.add(labQuestionDto);
+        }
+        AnyviewPageInfo<LabQuestionDto> labQuestionPageInfo = new AnyviewPageInfo<>(labQuestionDtos);
+        labQuestionPageInfo.setTotal(pageInfo.getTotal());
+        return labQuestionPageInfo;
     }
 
 }

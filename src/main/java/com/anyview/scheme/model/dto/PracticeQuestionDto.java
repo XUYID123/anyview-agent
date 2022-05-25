@@ -43,4 +43,7 @@ public class PracticeQuestionDto extends PracticeQuestion {
 
     private Long practiceId;
 
+    /** 实验题id */
+    private Long labQuestionId;
+
 }

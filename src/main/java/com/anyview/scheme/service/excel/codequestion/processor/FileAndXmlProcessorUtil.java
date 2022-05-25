@@ -1,8 +1,8 @@
-package com.anyview.scheme.service.excel.questionBank;
+package com.anyview.scheme.service.excel.codequestion.processor;
 
 import com.anyview.scheme.util.filter.FileAndXmlProcessor;
-import com.anyview.scheme.service.excel.questionBank.processor.CodeCFileAndXmlProcessor;
-import com.anyview.scheme.service.excel.questionBank.processor.CodePythonFileAndXmlProcessor;
+import com.anyview.scheme.service.excel.codequestion.processor.CodeCFileAndXmlProcessor;
+import com.anyview.scheme.service.excel.codequestion.processor.CodePythonFileAndXmlProcessor;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +17,7 @@ public class FileAndXmlProcessorUtil {
 
     @AllArgsConstructor
     @Getter
-    enum XmlMaker{
+    public enum XmlMaker{
         /** c语言 xml生成*/
         C_PROCESSOR(1,"C", CodeCFileAndXmlProcessor.class),
         /** python xml生成*/

@@ -3,6 +3,8 @@ package com.anyview.scheme.controller;
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.LabQuestion;
+import com.anyview.scheme.model.dto.LabQuestionDto;
+import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.LabQuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.github.pagehelper.PageInfo;
@@ -29,16 +31,42 @@ public class LabQuestionController {
     @Autowired
     private LabQuestionService labQuestionService;
 
+
     /**
-     * 传入zip获取实验题对象
-     * @param zip zip文件
+     * 根据题目id获取题目信息
      */
-    @PostMapping("/getFromZip")
-    public ResultDto<LabQuestion> getQuestionFromExcel(@RequestParam("zip") MultipartFile zip,
-                                                       Integer language) {
-        return null;
+    @GetMapping("/get")
+    public ResultDto<LabQuestionDto> getQuestionById(@RequestParam("id") Long id) {
+        return ResultDto.buildSuccessData(labQuestionService.findLabQuestionDto(id));
     }
 
+    /**
+     * 从excel文件中获取题目对象
+     * @param excel excel文件
+     */
+    @PostMapping("/getFromExcel")
+    public ResultDto<LabQuestionDto> getLabQuestionFromExcel(@RequestParam("excel") MultipartFile excel,
+                                                             Integer language) {
+        return ResultDto.buildSuccessData(labQuestionService.getLabQuestionFromExcel(excel, language));
+    }
+
+
+    /**
+     * 根据题库id获取实验题列表
+     */
+    @GetMapping(CommonOperation.LIST)
+    public ResultDto<PageInfo<LabQuestionDto>> listLabQuestionsByBankId(
+            @RequestParam("pageSize") Integer pageSize,
+            @RequestParam("pageNumber") Integer pageNumber,
+            Long bankId,
+            @RequestParam Map<String, String> pageParams
+    ) {
+        Map<String, Object> params = new HashMap<>(10);
+        params.put("user", SchemeApplicationHelper.getCurrentUserInfo());
+        params.put("bankId", bankId);
+        params.putAll(pageParams);
+        return ResultDto.buildSuccessData(labQuestionService.findSimpleLabQuestionByPage(pageNumber, pageSize, params));
+    }
 
     /**
      * 删除实验题
@@ -50,6 +78,32 @@ public class LabQuestionController {
         return ResultDto.buildSuccessData("删除成功," + "共删除了" + deleteNum + "条数据");
     }
 
+
+    /**
+     * 添加或更新实验题
+     * @param labQuestionDto 接收的实验题
+     */
+    @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
+    public ResultDto insertQuestion(@RequestBody LabQuestionDto labQuestionDto) {
+        try {
+            labQuestionService.saveQuestion(labQuestionDto);
+        } catch (RuntimeException e) {
+            log.info("WARN", e);
+            return ResultDto.buildImportantErrorMessage(e.getMessage());
+        }
+
+        return ResultDto.buildSuccessData("操作完毕");
+    }
+
+    /**
+     * 在实验题中添加练习题
+     * @return 添加练习题
+     */
+    @RequestMapping(value = "/insertPracticeQuestion", method = {RequestMethod.PUT})
+    public ResultDto<Long> insertPracticeQuestionInLabQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) {
+        Long practiceQuestionId = labQuestionService.insertPracticeQuestionInLabQuestion(practiceQuestionDto.getLabQuestionId(),practiceQuestionDto);
+        return  ResultDto.buildSuccessData(practiceQuestionId);
+    }
 
     /**
      * 添加题目进去作业表时，题目列表查询
@@ -75,7 +129,6 @@ public class LabQuestionController {
         }
         return ResultDto.buildSuccessData(labQuestionService.findPageAnother(pageNumber, pageSize, params));
     }
-
 
 
 }

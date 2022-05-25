@@ -2,6 +2,7 @@ package com.anyview.scheme.model.dto;
 
 import com.anyview.dto.FileDto;
 import com.anyview.entity.KnowledgePoint;
+import com.anyview.entity.base.MultiRoleControllable;
 import lombok.Data;
 
 import java.util.List;
@@ -11,7 +12,7 @@ import java.util.List;
  * @date 2022-05-14 15:06
  */
 @Data
-public class LabQuestionDto {
+public class LabQuestionDto extends MultiRoleControllable {
     /** ID */
     private Long id;
 
@@ -62,5 +63,11 @@ public class LabQuestionDto {
 
     /** 关联知识点 */
     private List<KnowledgePoint> knowledgePointList;
+
+    /** 公开的学校 */
+    private List<String> specificSchools;
+
+    /** 知识点集合名称 */
+    private List<String> knowledgePointNames;
 
 }

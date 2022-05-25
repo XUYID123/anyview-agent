@@ -4,6 +4,7 @@ import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
+import com.anyview.scheme.model.dto.QuestionDto;
 import com.anyview.scheme.model.dto.QuestionListDto;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
@@ -46,13 +47,10 @@ public interface QuestionService extends BaseService<Long, Question> {
 	/**
 	 * 保存单个题目
 	 * 注意：题目中公开程度是在传入前赋值好的
-	 * @param schoolIds 部分公开的大学id
-	 * @param fileDtos 文件内容
-	 * @param userInfo 用户信息
 	 * @param question 单个题目
 	 * @return
 	 */
-	void saveQuestion(List<Long> schoolIds, UserInfo userInfo, List<FileDto> fileDtos,Question question);
+	void saveQuestion(QuestionDto question);
 
 	/**
 	 * 保存多个题目

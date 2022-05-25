@@ -255,7 +255,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // 删除联系
         fileExerciseAttachmentDao.deleteByFileInfoId(fileInfo.getId());
         // 永远响应成功
-        return ResultDto.buildSimpleErrorMessage("删除成功！");
+        return ResultDto.buildSuccessMessage("删除成功！");
     }
 
     /**

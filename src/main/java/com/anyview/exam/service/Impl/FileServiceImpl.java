@@ -149,6 +149,7 @@ public class FileServiceImpl implements FileService {
     @Override
     public boolean deleteFile(String time, String fileName) {
         ftpUtil.delete(fileName, "/" + time);
+        fileInformationDao.deleteByRealityName(fileName);
         return true;
     }
 

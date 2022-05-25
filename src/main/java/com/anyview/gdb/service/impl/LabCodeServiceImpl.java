@@ -2,6 +2,7 @@ package com.anyview.gdb.service.impl;
 
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.entity.CodeContent;
 import com.anyview.entity.LabExercise;
 import com.anyview.entity.LabQuestion;
 import com.anyview.gdb.service.LabCodeService;
@@ -9,19 +10,20 @@ import com.anyview.gdb.service.LabExerciseService;
 import com.anyview.gdb.service.LabQuestIonService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
+import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.Map;
+import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.RESULT;
@@ -85,34 +87,42 @@ public class LabCodeServiceImpl implements LabCodeService {
         Data data = codeHandler.runLab(runInfo);
         Map<String, Object> dtoMap = MapUtil.obj2Map(labExercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0;
-//        if(!data.isNeedInput()) {
-//            if (passed) {
-//                // exam pass
-////                // publish msg of question pass
-////                if(!ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())){
-////                    // publish if not passed
-////                    ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
-////                            exercise.getCid(), exercise.getEid());
-////                    ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
-////                            EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
-////                    rabbitTemplate.convertAndSend("direct.exchange", "direct.routing-key", examRedisMsg);
-////                }
-////                exercise.setExerciseStatus(2);
-////            }
-////            if (!passed && exercise.getExerciseStatus() != 2) {
-////                exercise.setExerciseStatus(1);
-////            }
-////            // 更新做题数据中的代码
-////            // 条件为参数中的代码不为空(否则直接使用该数据作为update中的content参数以防止更新空数据)
-////            if(!StringUtils.isEmpty(runInfo.getStuCode())){
-////                exercise.setContent(new XMLUtil().stringToXML_String(runInfo.getStuCode()));
-////            }
-////            // 保存运行结果
-////            labExerciseService.saveRunResult(data, runInfo.getIsTeacher(), exercise, errorOrder, labExerciseService.isEndedExam(exercise));
-//        }
-        // return
+        if(!data.isNeedInput()) {
+//                // publish msg of question pass
+//                if(!ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())){
+//                    // publish if not passed
+//                    ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
+//                            exercise.getCid(), exercise.getEid());
+//                    ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
+//                            EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
+//                    rabbitTemplate.convertAndSend("direct.exchange", "direct.routing-key", examRedisMsg);
+//                }
+            // 更新做题数据中的代码
+            // 条件为参数中的代码不为空(否则直接使用该数据作为update中的content参数以防止更新空数据)
+            if(!runInfo.getCodeInfos().isEmpty()){
+                labExercise.setCodeContentList(formatCodeInfo(runInfo.getCodeInfos()));
+            }
+            // 保存运行结果
+            labExerciseService.saveRunResult(data, labExercise);
+        }
         dtoMap.put(PASS, passed);
         return ResultDto.buildSuccessData(wrapLabData(false, dtoMap, data));
+    }
+
+    /**
+     * 将代码转换为xml格式 并转换为CodeContent类
+     * @param codingFileInfos 代码信息
+     */
+    private List<CodeContent> formatCodeInfo(List<CodingFileInfo> codingFileInfos) throws TransformerConfigurationException {
+        List<CodeContent> codeContentList = new ArrayList<>();
+        for (CodingFileInfo codingFileInfo : codingFileInfos) {
+            CodeContent codeContent = new CodeContent();
+            codeContent.setPath(codingFileInfo.getPath());
+            codeContent.setEContent(new XMLUtil().stringToXML_String(codingFileInfo.getCodeContent()));
+            codeContent.setBreakPoint(codingFileInfo.getBreakPoints());
+            codeContentList.add(codeContent);
+        }
+        return codeContentList;
     }
 
     @Override

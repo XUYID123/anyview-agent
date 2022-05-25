@@ -302,7 +302,7 @@ public class GdbLabCodeHandler extends CodeHandler {
                 try {
                     List<String> breakPoints = new ArrayList<>();
                     // gdb start
-                    data.set(gdb.start("", path, "Run", null, breakPoints));
+                    data.set(gdb.startOj("", path, "Run", null, breakPoints));
                     if (data.get().getException().contains("please check your code")) {
                         data.get().setException(data.get().getException().replace("please check your code", ""));
                     }

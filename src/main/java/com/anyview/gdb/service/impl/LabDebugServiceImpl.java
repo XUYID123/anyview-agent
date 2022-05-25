@@ -1,20 +1,25 @@
 package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
-import com.anyview.entity.*;
+import com.anyview.entity.CodeContent;
+import com.anyview.entity.LabExercise;
+import com.anyview.entity.LabQuestion;
+import com.anyview.entity.Visualization;
 import com.anyview.gdb.service.LabDebugService;
 import com.anyview.gdb.service.LabExerciseService;
 import com.anyview.gdb.service.LabQuestIonService;
 import com.anyview.gdb.service.VisualService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
+import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
-import com.anyview.gdb.utils.debugger.core.dto.NextStepFormat;
-import com.anyview.gdb.utils.debugger.core.dto.QuitDebugFormat;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.QuitDebugInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,10 +70,10 @@ public class LabDebugServiceImpl implements LabDebugService {
         }
         Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).startDebugLab(debugInfo, visualData, watchPointList);
         // data.Exception ?
-        if (!debugInfo.getIsTeacher()) {
-            setLabExerciseBreakPoint(labExercise, debugInfo.getBreakPointInfo());
-            labExerciseService.updateDetailLabExercise(labExercise);
-        }
+//        if (!debugInfo.getIsTeacher()) {
+//            setLabExerciseBreakPoint(labExercise, debugInfo.getBreakPointInfo());
+//            labExerciseService.updateDetailLabExercise(labExercise);
+//        }
         return ResultDto.buildSuccessData(wrapData(true, new HashMap<>(), data));
     }
 
@@ -106,13 +111,40 @@ public class LabDebugServiceImpl implements LabDebugService {
     }
 
     @Override
-    public ResultDto<?> executeNextStep(NextStepFormat nextStepFormat) {
-        return null;
+    public ResultDto<?> executeNextStep(NextStepInfo nextStepInfo) {
+        String cmd = nextStepInfo.getCmd();
+        boolean isTeacher = nextStepInfo.getIsTeacher();
+        Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).nextStepLab(cmd);
+        if(!data.isNeedInput()) {
+            if (data.isEnd() && !isTeacher) {
+                //todo save
+//                LabExercise labExercise = labExerciseService.getExercise(nextStepInfo.getLabExerciseId());
+//                exerciseService.saveRecord(data, exercise);
+            }
+        }
+        Map<String, Object> dtoMap = new HashMap<>();
+        return ResultDto.buildSuccessData(wrapData(true, dtoMap, data));
     }
 
     @Override
-    public ResultDto<?> executeQuitDebug(QuitDebugFormat quitDebugFormat) {
-        return null;
+    public ResultDto<?> executeQuitDebug(QuitDebugInfo quitDebugInfo) {
+        Integer labExerciseId = quitDebugInfo.getLabExerciseId();
+        boolean isTeacher = quitDebugInfo.getIsTeacher();
+        CodeHandler codeHandler = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
+        if (codeHandler == null) {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
+                    ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
+        }
+        // 直接调用
+        Data data = codeHandler.quitDebugLab();
+        if (!isTeacher) {
+            // todo save
+//            codeHandler.setRandomSeedAndErrorOrder(data);
+//            Exercise exercise = exerciseService.getExercise(exerciseId);
+//            exerciseService.setRandom(data, exercise);
+//            exerciseService.saveRecord(data, exercise);
+        }
+        return ResultDto.buildSuccessResult();
     }
 
     @Override

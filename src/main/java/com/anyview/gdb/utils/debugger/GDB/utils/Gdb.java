@@ -594,6 +594,9 @@ public class Gdb {
     }
 
     private void changeBreakPoints(Map<String, List<String>> codeFileBreakPointInfo, String action) throws IOException {
+        if(Objects.isNull(codeFileBreakPointInfo) ||  codeFileBreakPointInfo.isEmpty()){
+            return;
+        }
         for (Map.Entry<String, List<String>> entry : codeFileBreakPointInfo.entrySet()) {
             String filePath = entry.getKey();
             List<String> breakPoints = entry.getValue();

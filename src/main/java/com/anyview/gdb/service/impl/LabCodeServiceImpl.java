@@ -98,7 +98,7 @@ public class LabCodeServiceImpl implements LabCodeService {
 //                }
             // 更新做题数据中的代码
             // 条件为参数中的代码不为空(否则直接使用该数据作为update中的content参数以防止更新空数据)
-            if(Objects.nonNull(runInfo.getCodeInfos())& !runInfo.getCodeInfos().isEmpty()){
+            if(Objects.nonNull(runInfo.getCodeInfos()) && !runInfo.getCodeInfos().isEmpty()){
                 labExercise.setCodeContentList(formatCodeInfo(runInfo.getCodeInfos()));
                 // todo update
             }

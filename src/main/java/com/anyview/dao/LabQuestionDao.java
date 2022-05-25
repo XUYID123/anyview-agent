@@ -44,4 +44,11 @@ public interface LabQuestionDao extends BaseDao<Long, LabQuestion> {
      */
     List<LabQuestion> findSimpleLabQuestionByPage( Map<String, Object> params);
 
+    /**
+     * 通过实验题id获取公开级别
+     * @param id ：实验题id
+     * @return :公开级别
+     */
+    Integer findPublicLevelById(Long id);
+
 }

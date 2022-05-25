@@ -22,7 +22,7 @@
     </resultMap>
 
     <delete id="delete">
-        DELETE FROM t_t_lab_question_knowledge_point
+        DELETE FROM t_lab_question_knowledge_point
         WHERE
         lab_question_id = #{labQuestionId}
         AND
@@ -30,20 +30,20 @@
     </delete>
 
     <delete id="deleteByLabQuestionId">
-        DELETE FROM t_t_lab_question_knowledge_point
+        DELETE FROM t_lab_question_knowledge_point
         WHERE
         lab_question_id = #{labQuestionId}
     </delete>
 
     <insert id="insert">
-        INSERT INTO t_t_lab_question_knowledge_point
+        INSERT INTO t_lab_question_knowledge_point
         (lab_question_id, knowledge_point_id, weight)
         VALUE
         (#{labQuestionId}, #{knowledgePointId},#{weight})
     </insert>
 
     <insert id="insertList">
-        INSERT INTO t_t_lab_question_knowledge_point
+        INSERT INTO t_lab_question_knowledge_point
         (lab_question_id, knowledge_point_id,weight)
         VALUE
         <foreach collection="knowledgePoints" item="item" separator=",">
@@ -59,7 +59,7 @@
     </select>
 
     <select id="getKnowledgePointIdByLabQuestionId" resultType="java.lang.Long">
-        SELECT knowledge_point_id FROM t_t_lab_question_knowledge_point
+        SELECT knowledge_point_id FROM t_lab_question_knowledge_point
         WHERE lab_question_id = #{labQuestionId}
     </select>
 

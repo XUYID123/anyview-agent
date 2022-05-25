@@ -1,17 +1,12 @@
 package com.anyview.entity;
 
-import com.anyview.constants.EnumConstants;
 import com.anyview.dto.FileDto;
 import com.anyview.entity.base.MultiRoleControllable;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * 题目实体

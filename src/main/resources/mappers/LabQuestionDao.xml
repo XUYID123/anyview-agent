@@ -15,9 +15,6 @@
         <result property="remark" column="remark" />
 
         <result property="subject" column="subject"/>
-        <result property="beforeClass" column="before_class"/>
-        <result property="onClass" column="on_class"/>
-        <result property="afterClass" column="after_class"/>
 
         <result property="bankId" column="bank_id" />
         <result property="questionContent" column="question_content"/>
@@ -48,9 +45,6 @@
 		,type
 		,remark
 		,subject
-		,before_class
-		,on_class
-		,after_class
 		,bank_id
 		,question_content
         ,CreatePersonId
@@ -73,9 +67,6 @@
 		,#{type}
 		,#{remark}
 		,#{subject}
-		,#{beforeClass}
-		,#{onClass}
-		,#{afterClass}
 		,#{bankId}
 		,#{questionContent}
 		,#{idOfCreatedBy}
@@ -113,20 +104,11 @@
         <if test="subject != null and subject != ''">
             subject = #{subject},
         </if>
-        <if test="beforeClass != nil and beforeClass != ''">
-            before_class = #{beforeClass},
-        </if>
-        <if test="onClass != nil and onClass != ''">
-            on_class = #{onClass},
-        </if>
-        <if test="afterClass != nil and afterClass != ''">
-            after_class = #{afterClass},
-        </if>
         <if test="bankId != null and bankId > 0">
             bank_id = #{bankId},
         </if>
         <if test="questionContent != null and questionContent != ''">
-            questionContent = #{question_content},
+            question_content = #{questionContent},
         </if>
         <if test="idOfUpdatedBy != null and idOfUpdatedBy > 0">
             UpdatePersonId = #{idOfUpdatedBy},
@@ -216,9 +198,6 @@
         ,p.remark
         ,p.subject
         ,p.bank_id
-        ,p.before_class
-        ,p.on_class
-        ,p.after_class
         ,p.question_content
         ,p.UpdatePersonId
         ,p.UpdatePersonRoleId
@@ -423,4 +402,18 @@
         </where>
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
+
+    <select id="findPublicLevelById" resultType="java.lang.Integer">
+        SELECT public_level FROM t_lab_question WHERE id = #{id}
+    </select>
+
+
+    <delete id="delete">
+        UPDATE t_lab_question
+        SET
+        Enabled = 0,
+        <!--使该数据相对无效的同时，修改题目名称为"原名称(Pid)" 避免后续重名现象-->
+        name = CONCAT(name,'(',id,')')
+        WHERE id = #{id}
+    </delete>
 </mapper>

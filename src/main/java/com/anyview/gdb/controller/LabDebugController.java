@@ -10,6 +10,7 @@ import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.QuitDebugInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -33,7 +34,7 @@ public class LabDebugController {
      */
     @PostMapping("/start")
     @XdbControllerLog(description = "用户请求开始调试操作")
-    public ResultDto<?> startDebugger(DebugInfo debugInfo){
+    public ResultDto<?> startDebugger(@RequestBody DebugInfo debugInfo){
         debugInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeStartDebug(debugInfo);
     }

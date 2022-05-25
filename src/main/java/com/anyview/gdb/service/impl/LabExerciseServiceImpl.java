@@ -4,20 +4,15 @@ import com.anyview.dao.CodeContentDao;
 import com.anyview.dao.LabExerciseDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.CodeContent;
-import com.anyview.entity.Exercise;
 import com.anyview.entity.LabExercise;
 import com.anyview.gdb.dto.CodeInfo;
 import com.anyview.gdb.service.LabExerciseService;
-import com.anyview.gdb.utils.XMLUtil;
-import org.apache.xmlbeans.impl.xb.ltgfmt.Code;
-import org.dom4j.DocumentException;
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.TransactionAnnotationParser;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -35,6 +30,11 @@ public class LabExerciseServiceImpl implements LabExerciseService {
     @Override
     public ResultDto<List<CodeContent>> getCode(Long labExerciseId) {
         return ResultDto.buildSuccessData(codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId));
+    }
+
+    @Override
+    public ResultDto<?> saveRunResult(Data data,LabExercise labExercise) {
+        return null;
     }
 
     @Override

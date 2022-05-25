@@ -6,6 +6,8 @@ import com.anyview.gdb.utils.debugger.core.dto.DebugFormat;
 import com.anyview.gdb.utils.debugger.core.dto.NextStepFormat;
 import com.anyview.gdb.utils.debugger.core.dto.QuitDebugFormat;
 import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.QuitDebugInfo;
 
 /**
  * @author ojj
@@ -20,17 +22,17 @@ public interface LabDebugService {
 
     /**
      * 执行调试下一步
-     * @param nextStepFormat nextStepFormat
+     * @param nextStepInfo nextStepFormat
      * @return 统一返回
      */
-    ResultDto<?> executeNextStep(NextStepFormat nextStepFormat);
+    ResultDto<?> executeNextStep(NextStepInfo nextStepInfo);
 
     /**
      * 执行退出调试
-     * @param quitDebugFormat 退出调试信息
+     * @param quitDebugInfo 退出调试信息
      * @return 统一返回
      */
-    ResultDto<?> executeQuitDebug(QuitDebugFormat quitDebugFormat);
+    ResultDto<?> executeQuitDebug(QuitDebugInfo quitDebugInfo);
 
     /**
      * 执行改变断电

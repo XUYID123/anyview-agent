@@ -6,6 +6,7 @@ import com.anyview.entity.CodeContent;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.LabExercise;
 import com.anyview.gdb.dto.CodeInfo;
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 
 import java.util.List;
 
@@ -13,6 +14,13 @@ import java.util.List;
  * @author 欧家骏
  */
 public interface LabExerciseService {
+
+    /**
+     * 保存运行结果
+     * @param labExercise 实验题作业数据
+     * @return 统一数据返回
+     */
+    ResultDto<?> saveRunResult(Data data, LabExercise labExercise);
 
     /**
      * 获取代码信息

@@ -2,6 +2,7 @@ package com.anyview.exam.service.Impl;
 
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.FileInformationDao;
+import com.anyview.dto.UploadArchiveDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.FileInformation;
 import com.anyview.exam.service.FileService;
@@ -37,7 +38,8 @@ public class FileServiceImpl implements FileService {
     private FtpUtil ftpUtil;
 
     @Override
-    public Long saveFile(MultipartFile multipartFile, Integer type) throws Exception {
+    public UploadArchiveDto saveFile(MultipartFile multipartFile, Integer type) throws Exception {
+        UploadArchiveDto ua = new UploadArchiveDto();
         //检测文件
         String res = checkFile(multipartFile);
         if (res != null) {
@@ -48,6 +50,7 @@ public class FileServiceImpl implements FileService {
         //获取文件后缀名
         String extension = FilenameUtils.getExtension(filename);
         String realityName = ExamFileUtil.getFileName("." + extension);
+        ua.setFileRealName(realityName);
         //获取当前时间
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM");
         boolean flag = false;
@@ -78,7 +81,8 @@ public class FileServiceImpl implements FileService {
             throw new Exception("文件格式错误");
         }
         //存储文件信息到数据库
-        return insertFileInformation(realityName, filename);
+        ua.setFileInfoId(insertFileInformation(realityName, filename));
+        return ua;
     }
 
 

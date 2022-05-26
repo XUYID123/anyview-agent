@@ -1,5 +1,6 @@
 package com.anyview.exam.service;
 
+import com.anyview.dto.UploadArchiveDto;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.OutputStream;
@@ -16,7 +17,7 @@ public interface FileService {
      * @return 上传文件信息的id
      * @throws Exception 文件格式或大小异常
      */
-    Long saveFile(MultipartFile multipartFile, Integer type) throws Exception;
+    UploadArchiveDto saveFile(MultipartFile multipartFile, Integer type) throws Exception;
 
     /**
      * 读取一个文件的内容

@@ -59,6 +59,9 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Resource
     private FileInformationDao fileInformationDao;
 
+    @Resource
+    private PracticeQuestionDao practiceQuestionDao;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -199,13 +202,17 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     }
 
     @Override
-    public ResultDto<?> saveAttachmentForContent(Long exerciseId, MultipartFile file) {
-        if (!checkExerciseId(exerciseId)) {
+    public ResultDto<?> saveAttachmentForContent(Long contentId, MultipartFile file, UserInfo user) {
+        PracticeContent content = practiceContentDao.findByPracticeContentId(contentId);
+        if (content == null) {
+            return ResultDto.buildSimpleErrorMessage("题目不存在！");
+        }
+        if (!checkExerciseType(content.getPracticeQuestionId(), SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
             return ResultDto.buildSimpleErrorMessage("只能为解答题添加附件！");
         }
         try {
             Long fileInfoId = fileService.saveFile(file, SchemeEnum.LimitFileTypeEnum.archive.getValue());
-            fileExerciseAttachmentDao.insertArchiveNameWithPracticeExerciseId(fileInfoId, exerciseId);
+            fileExerciseAttachmentDao.insertWithContentId(fileInfoId, contentId, user.getId());
         } catch (Exception e) {
             return ResultDto.buildSimpleErrorMessage(e.getMessage());
         }
@@ -218,29 +225,42 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     }
 
     @Override
-    public ResultDto<?> getArchiveForPractice(Long practiceId) {
+    public ResultDto<?> getArchiveForPractice(Long practiceId, UserInfo userInfo) {
         List<FileWithExerciseAttachment> files = new ArrayList<>();
-        Long id = ExamApplicationHelper.getCurrentUserInfo().getId();
-        List<Long> exerciseIds = practiceExerciseDao.findExerciseIdForTypeForPracticeIdForStudentId(
+        List<PracticeQuestionExercise> pqes = practiceExerciseDao.findForTypeForPracticeIdForStudentId(
                 SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue(),
-                practiceId, id);
-        exerciseIds.forEach(e -> {
-            FileWithExerciseAttachment f = new FileWithExerciseAttachment();
-            f.setExerciseId(e);
-            f.setFileInfos(fileExerciseAttachmentDao.searchArchiveByExerciseId(e));
-            files.add(f);
-        });
+                practiceId, userInfo.getId());
+        if (pqes != null && pqes.size() != 0) {
+            pqes.forEach(e -> {
+                FileWithExerciseAttachment f = new FileWithExerciseAttachment();
+                f.setExerciseId(e.getId());
+                f.setFileInfos(fileExerciseAttachmentDao.findForContentId(e.getPracticeContentId(), userInfo.getId()));
+                files.add(f);
+            });
+        }
         return ResultDto.buildSuccessData(files);
     }
 
     @Override
-    public ResultDto<?> getArchiveForExercise(Long exerciseId) {
-        if (!checkExerciseAuth(exerciseId) || !checkExerciseId(exerciseId)) {
+    public ResultDto<?> getArchiveForExercise(Long contentId, UserInfo userInfo) {
+        FileWithExerciseAttachment f = new FileWithExerciseAttachment();
+        PracticeContent content = practiceContentDao.findByPracticeContentId(contentId);
+        if (content == null) {
+            return ResultDto.buildSuccessData(f);
+        }
+        // 排除没有pqe的情况
+        PracticeQuestionExercise pqe = practiceExerciseDao.findTypeForContentIdAndStudentId(contentId, userInfo.getId());
+        if (pqe == null) {
+            return ResultDto.buildSuccessData(f);
+        }
+        // 校验权限和类型
+        if (!checkExerciseAuth(contentId, userInfo.getId()) || !checkExerciseType(content.getPracticeQuestionId(),
+                                              SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.NOT_PERMISSION.getCode(), ResultCodeEnum.NOT_PERMISSION.getMessage());
         }
-        FileWithExerciseAttachment f = new FileWithExerciseAttachment();
-        f.setExerciseId(exerciseId);
-        f.setFileInfos(fileExerciseAttachmentDao.searchArchiveByExerciseId(exerciseId));
+        f.setExerciseId(pqe.getId());
+        f.setFileInfos(fileExerciseAttachmentDao.findForContentId(contentId, userInfo.getId()));
+
         return ResultDto.buildSuccessData(f);
     }
 
@@ -259,20 +279,22 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     }
 
     /**
-     * 检查练习答案id是否正确
-     * @param exerciseId 练习答案id
+     * 检查练习题是否是限定类型
+     * @param pqId 练习题id
+     * @param type 限定类型
      * @return 正确返回true，否则返回false
      */
-    private boolean checkExerciseId(Long exerciseId){
-        Integer type = practiceExerciseDao.findTypeByExerciseId(exerciseId);
-        if (type != null) {
-           return Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(type);
+    private boolean checkExerciseType(Long pqId, Integer type){
+        Integer type1 = practiceQuestionDao.findType(pqId);
+        if (type1 != null) {
+            return type.equals(type1);
         }
         return false;
     }
 
     /**
      * 判断是否有资格获取该附件信息
+     * TODO： 将来题目唯一时会用到
      * @param exerciseId 练习答案id
      * @return 是返回true，否返回false
      */
@@ -282,6 +304,21 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // 如果是学生，就要看下是否对应
         if (user != null && !EnumConstants.authorityEnum.student.getValue().equals(user.getId())) {
             return e != null && e.getStudentId().equals(user.getId());
+        }
+        return true;
+    }
+
+    /**
+     * 判断是否有资格获取该附件信息
+     * @param contentId 练习答案id
+     * @return 是返回true，否返回false
+     */
+    private boolean checkExerciseAuth(Long contentId, Long stuId){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        PracticeQuestionExercise pqe = practiceExerciseDao.findTypeForContentIdAndStudentId(contentId, stuId);
+        // 如果是学生，就要看下是否对应
+        if (!EnumConstants.authorityEnum.student.getValue().equals(user.getId())) {
+            return pqe != null && pqe.getStudentId().equals(user.getId());
         }
         return true;
     }

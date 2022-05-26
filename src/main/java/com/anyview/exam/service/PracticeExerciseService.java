@@ -2,6 +2,7 @@ package com.anyview.exam.service;
 
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.Practice;
 import com.anyview.entity.PracticeExerciseScore;
 import com.anyview.entity.PracticeQuestionExercise;
@@ -59,11 +60,12 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
     /**
      * 为解答题添加附件
      * 只能加压缩包 2022年5月23日22:26:15
-     * @param exerciseId 练习题id
+     * @param contentId 练习题id
      * @param file       附件
+     * @param user       操作用户
      * @return 结果
      */
-    ResultDto<?> saveAttachmentForContent(Long exerciseId, MultipartFile file);
+    ResultDto<?> saveAttachmentForContent(Long contentId, MultipartFile file, UserInfo user);
 
     /**
      * 读取附件内容并校验
@@ -76,16 +78,18 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
     /**
      * 获取一个练习的附件信息
      * @param practiceId 练习id
+     * @param userInfo   操作用户
      * @return 附件信息
      */
-    ResultDto<?> getArchiveForPractice(Long practiceId);
+    ResultDto<?> getArchiveForPractice(Long practiceId, UserInfo userInfo);
 
     /**
      * 获取一道解答题的附件信息
-     * @param exerciseId 练习答案id
+     * @param contentId 练习答案id
+     * @param userInfo  用户
      * @return 附件信息
      */
-    ResultDto<?> getArchiveForExercise(Long exerciseId);
+    ResultDto<?> getArchiveForExercise(Long contentId, UserInfo userInfo);
 
     /**
      * 删除附件

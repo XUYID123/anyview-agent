@@ -1,5 +1,6 @@
 package com.anyview.exam.controller;
 
+import com.anyview.constants.EnumConstants;
 import com.anyview.dto.*;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.exam.exception.ExamControllerLog;
@@ -126,22 +127,34 @@ public class PracticeExerciseController {
     /**
      * 为填空题上传附件
      * @param file       文件
-     * @param exerciseId 练习答案id
+     * @param contentId  练习内容id
      * @return 响应
      */
     @RequestMapping(value = "/file",method={RequestMethod.PUT,RequestMethod.POST})
-    public ResultDto<?> saveFile(@RequestParam("file") MultipartFile file, @RequestParam("exerciseId") Long exerciseId) {
-        return practiceExerciseService.saveAttachmentForContent(exerciseId, file);
+    public ResultDto<?> saveFile(@RequestParam("file") MultipartFile file, @RequestParam("contentId") Long contentId) {
+        UserInfo userInfo = ExamApplicationHelper.getCurrentUserInfo();
+        return practiceExerciseService.saveAttachmentForContent(contentId, file, userInfo);
     }
 
     @GetMapping("/file/all/{practiceId}")
     public ResultDto<?> getArchiveForPractice(@PathVariable("practiceId") Long practiceId) {
-        return practiceExerciseService.getArchiveForPractice(practiceId);
+        UserInfo userInfo = ExamApplicationHelper.getCurrentUserInfo();
+        return practiceExerciseService.getArchiveForPractice(practiceId, userInfo);
     }
 
-    @GetMapping("/file/single/{exerciseId}")
-    public ResultDto<?> getArchiveForExercise(@PathVariable("exerciseId") Long exerciseId) {
-        return practiceExerciseService.getArchiveForExercise(exerciseId);
+    @GetMapping("/file/single/{contentId}")
+    public ResultDto<?> getArchiveForExercise(@PathVariable("contentId") Long contentId) {
+        UserInfo userInfo = ExamApplicationHelper.getCurrentUserInfo();
+        return practiceExerciseService.getArchiveForExercise(contentId, userInfo);
+    }
+
+    @GetMapping("/file/single/{contentId}/{studentId}")
+    public ResultDto<?> getArchiveForExercise(@PathVariable("contentId") Long contentId
+                                            , @PathVariable("studentId") Long studentId) {
+        UserInfo userInfo = new UserInfo();
+        userInfo.setRoleId(EnumConstants.authorityEnum.student.getValue());
+        userInfo.setId(studentId);
+        return practiceExerciseService.getArchiveForExercise(contentId, userInfo);
     }
 
     @DeleteMapping("/file/{time}/{fileName}")

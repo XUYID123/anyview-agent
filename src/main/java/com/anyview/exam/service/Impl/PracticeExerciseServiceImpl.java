@@ -160,7 +160,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         });
         // 设置
         practiceQuestionExercises.forEach(e -> {
-            e.setStudentId(studentId);
             e.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
             e.setScore(0);
             e.setSubmitTime(currentTime);
@@ -201,7 +200,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
      * @return 学生练习exercise模板
      */
     private List<PracticeQuestionExercise> initExercise(Long practiceId, Long studentId){
-        ObjectMapper objectMapper = new ObjectMapper();
         List<PracticeQuestionExercise> list = new ArrayList<>();
         List<PracticeContent> contents = practiceContentDao.selectByPracticeId(practiceId);
         contents.forEach(e -> {
@@ -214,7 +212,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 pqe.setExerciseContent(PracticeConstants.EMPTY_OPTION_CONTENT);
             }
             pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
-            // 前端通过这个来判断状态 null-未提交 其他-已完成
             pqe.setSubmitTime(null);
             pqe.setPracticeContent(e);
             pqe.setPracticeContentId(e.getId());

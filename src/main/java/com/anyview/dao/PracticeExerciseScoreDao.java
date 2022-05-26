@@ -20,6 +20,13 @@ public interface PracticeExerciseScoreDao extends BaseDao<Long, PracticeExercise
     Long insertBatchExerciseScore(@Param("practiceExerciseScores") List<PracticeExerciseScore> practiceExerciseScores);
 
     /**
+     * 标记为已提交
+     * @param id id
+     * @return 成功 > 0
+     */
+    Long signSubmit(@Param("id") Long id);
+
+    /**
      * 自增提交次数和修改最后提交时间
      * @param practiceExerciseScore 练习分数对象
      * @return 成功 > 0

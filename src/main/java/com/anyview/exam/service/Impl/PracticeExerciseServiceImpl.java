@@ -172,6 +172,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             practiceDao.increSubmitNumber(practiceId);
         }
         // 自增提交次数以及修改最后提交时间
+        exerciseScore.setIsSubmit(PracticeEnum.ExerciseSubmitEnum.submit.getValue());
         exerciseScore.setSubmitTime(new Date());
         exerciseScore.setUpdatedDate(new Date());
         practiceExerciseScoreDao.increSubmitNumber(exerciseScore);

@@ -15,6 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 public class FileWithExerciseAttachment {
 
+    private Long contentId;
     private Long exerciseId;
 
     private List<FileInformation> fileInfos;

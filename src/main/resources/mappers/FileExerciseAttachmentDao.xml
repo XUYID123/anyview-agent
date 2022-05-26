@@ -16,11 +16,18 @@
         <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
     </resultMap>
 
-    <!-- void insertArchiveNameWithPracticeExerciseId(Long archiveId, Long exerciseId); -->
-    <insert id="insertArchiveNameWithPracticeExerciseId">
+    <!-- void insertWithPracticeExerciseId(Long archiveId, Long exerciseId); -->
+    <insert id="insertWithPracticeExerciseId">
         INSERT INTO `file_exercise_attachment`
         (practice_exercise_id, file_info_id) VALUE
         (#{exerciseId}, #{archiveId})
+    </insert>
+
+    <!-- void insertWithContentId(Long archiveId, Long contentId, Long studentId); -->
+    <insert id="insertWithContentId">
+        INSERT INTO `file_exercise_attachment`
+            (`content_id`, `student_id`, `file_info_id`) VALUE
+            (#{contentId}, #{studentId}, #{archiveId})
     </insert>
 
     <!-- void deleteByFileInfoId(Long fileInfoId); -->
@@ -50,6 +57,15 @@
                fi.CreatePersonId, fi.CreatePersonRoleId, fi.recent_read_time FROM file_information fi
         LEFT JOIN file_exercise_attachment fea ON fi.id  = fea.file_info_id
         WHERE fea.practice_exercise_id = #{exerciseId}
+    </select>
+
+    <!-- List<FileInformation> findForContentId(Long contentId, Long studentId); -->
+    <select id="findForContentId" resultMap="fileInfoMap">
+        SELECT fi.id, fi.name, fi.reality_name, fi.read_frequency, fi.CreateTime,
+        fi.CreatePersonId, fi.CreatePersonRoleId, fi.recent_read_time FROM file_information fi
+        LEFT JOIN file_exercise_attachment fea ON fi.id  = fea.file_info_id
+        WHERE fea.content_id = #{contentId}
+        AND fea.student_id = #{studentId}
     </select>
 
 

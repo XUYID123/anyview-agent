@@ -206,7 +206,7 @@
         AND pqe.`Enabled` = 1
     </select>
 
-    <select id="findByPracticeContentId" resultType="com.anyview.entity.PracticeQuestionExercise">
+    <select id="findByPracticeContentId" resultMap="exerciseMap">
         SELECT
         <include refid="exercise_basic_column"/>, pqe.`score`, pc.`id`, pc.`practice_id`, pc.`practice_question_id`, pc.`point`, pc.`order`
         FROM `practice_question_exercise` pqe
@@ -238,6 +238,30 @@
     <!-- List<Long> findExerciseIdForTypeForPracticeIdForStudentId(Integer type, Long practiceId, Long studentId); -->
     <select id="findExerciseIdForTypeForPracticeIdForStudentId" resultType="java.lang.Long">
         SELECT pqe.id FROM practice_content pc
+        LEFT JOIN practice_question_exercise pqe ON pc.id = pqe.practice_content_id
+        LEFT JOIN practice_question pq ON pc.practice_question_id = pq.id
+        WHERE pqe.Enabled = 1
+        AND pq.Enabled = 1
+        AND pq.type = #{type}
+        AND pqe.student_id = #{studentId}
+        AND pc.practice_id = #{practiceId}
+    </select>
+
+    <!-- PracticeQuestionExercise findTypeForContentIdAndStudentId(Long contentId, Long studentId); -->
+    <select id="findTypeForContentIdAndStudentId" resultMap="exerciseMap">
+        SELECT <include refid="exercise_basic_column"/>, pqe.`score`, pqe.`practice_content_id`
+        FROM `practice_question_exercise` pqe
+        LEFT JOIN `practice_content` pc
+        ON pqe.`practice_content_id` = pc.`id`
+        WHERE pqe.`student_id` = #{studentId}
+        AND pc.`id` = #{contentId}
+        AND pqe.`Enabled` = 1
+    </select>
+
+    <!-- List<PracticeQuestionExercise> findForTypeForPracticeIdForStudentId(Integer type, Long practiceId, Long studentId); -->
+    <select id="findForTypeForPracticeIdForStudentId" resultMap="exerciseMap">
+        SELECT <include refid="exercise_basic_column"/>, pqe.`score`, pqe.`practice_content_id`
+        FROM practice_content pc
         LEFT JOIN practice_question_exercise pqe ON pc.id = pqe.practice_content_id
         LEFT JOIN practice_question pq ON pc.practice_question_id = pq.id
         WHERE pqe.Enabled = 1

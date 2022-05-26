@@ -170,9 +170,9 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
         if(old.get(0).getSubmitTime() == null){
             practiceDao.increSubmitNumber(practiceId);
+            practiceExerciseScoreDao.signSubmit(exerciseScore.getId());
         }
         // 自增提交次数以及修改最后提交时间
-        exerciseScore.setIsSubmit(PracticeEnum.ExerciseSubmitEnum.submit.getValue());
         exerciseScore.setSubmitTime(new Date());
         exerciseScore.setUpdatedDate(new Date());
         practiceExerciseScoreDao.increSubmitNumber(exerciseScore);

@@ -20,7 +20,7 @@
 		<spring-cloud.version>Hoxton.SR8</spring-cloud.version>
 		<mysql.version>8.0.12</mysql.version>
 		<lombok.version>1.18.20</lombok.version>
-		<fastjson.version>1.2.7</fastjson.version>
+		<fastjson.version>1.2.83</fastjson.version>
 		<json-lib.version>2.4</json-lib.version>
 		<flexjson.version>3.3</flexjson.version>
 		<dom4j.version>1.6.1</dom4j.version>

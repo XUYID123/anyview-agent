@@ -210,17 +210,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 // 填空题初始化
                 pqe.setExerciseContent(PracticeConstants.EMPTY_EXERCISE_CONTENT);
             } else {
-                // 选择题初始化
-                PracticeQuestion pq = practiceQuestionDao.find(e.getPracticeQuestionId());
-                if(pq != null){
-                    // 转换题干和选项 json为obj
-                    try {
-                        pq.setOptions(objectMapper.readValue(pq.getOptionsJson(), List.class));
-                        pqe.setExerciseContent(objectMapper.writeValueAsString(new boolean[pq.getOptions().size()]));
-                    } catch (JsonProcessingException ex) {
-                        log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionJson:{}", e.getId(), pq.getOptionsJson());
-                    }
-                }
+                pqe.setExerciseContent(PracticeConstants.EMPTY_OPTION_CONTENT);
             }
             pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
             // 前端通过这个来判断状态 null-未提交 其他-已完成

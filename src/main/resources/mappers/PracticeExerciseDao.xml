@@ -157,7 +157,7 @@
     </update>
 
     <!-- Long updatePracticeExercise(PracticeQuestionExercise practiceExercise); -->
-    <update id="updatePracticeExercise" parameterType="com.anyview.entity.PracticeQuestionExercise">
+    <update id="updatePracticeExercise">
         UPDATE `practice_question_exercise` pqe
         SET pqe.submit_time = #{submitTime}, pqe.exercise_content = #{exerciseContent}
         WHERE pqe.id = #{id}

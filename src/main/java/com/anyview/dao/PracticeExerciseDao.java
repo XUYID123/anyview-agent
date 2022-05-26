@@ -128,6 +128,6 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      * @param practiceExercise 练习答案
      * @return 更改次数
      */
-    Long updatePracticeExercise(@Param("practiceExercise")PracticeQuestionExercise practiceExercise);
+    Long updatePracticeExercise(PracticeQuestionExercise practiceExercise);
 
 }

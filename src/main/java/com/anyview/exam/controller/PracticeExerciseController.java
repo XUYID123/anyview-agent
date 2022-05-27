@@ -127,13 +127,13 @@ public class PracticeExerciseController {
     /**
      * 为填空题上传附件
      * @param file       文件
-     * @param contentId  练习内容id
+     * @param exerciseId  练习答案id
      * @return 响应
      */
     @RequestMapping(value = "/file",method={RequestMethod.PUT,RequestMethod.POST})
-    public ResultDto<?> saveFile(@RequestParam("file") MultipartFile file, @RequestParam("contentId") Long contentId) {
+    public ResultDto<?> saveFile(@RequestParam("file") MultipartFile file, @RequestParam("exerciseId") Long exerciseId) {
         UserInfo userInfo = ExamApplicationHelper.getCurrentUserInfo();
-        return practiceExerciseService.saveAttachmentForContent(contentId, file, userInfo);
+        return practiceExerciseService.saveAttachmentForContent(exerciseId, file, userInfo);
     }
 
     @GetMapping("/file/all/{practiceId}")
@@ -142,19 +142,10 @@ public class PracticeExerciseController {
         return practiceExerciseService.getArchiveForPractice(practiceId, userInfo);
     }
 
-    @GetMapping("/file/single/{contentId}")
-    public ResultDto<?> getArchiveForExercise(@PathVariable("contentId") Long contentId) {
+    @GetMapping("/file/single/{exerciseId}")
+    public ResultDto<?> getArchiveForExercise(@PathVariable("exerciseId") Long exerciseId) {
         UserInfo userInfo = ExamApplicationHelper.getCurrentUserInfo();
-        return practiceExerciseService.getArchiveForExercise(contentId, userInfo);
-    }
-
-    @GetMapping("/file/single/{contentId}/{studentId}")
-    public ResultDto<?> getArchiveForExercise(@PathVariable("contentId") Long contentId
-                                            , @PathVariable("studentId") Long studentId) {
-        UserInfo userInfo = new UserInfo();
-        userInfo.setRoleId(EnumConstants.authorityEnum.student.getValue());
-        userInfo.setId(studentId);
-        return practiceExerciseService.getArchiveForExercise(contentId, userInfo);
+        return practiceExerciseService.getArchiveForExercise(exerciseId, userInfo);
     }
 
     @DeleteMapping("/file/{time}/{fileName}")

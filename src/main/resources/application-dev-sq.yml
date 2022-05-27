@@ -34,7 +34,7 @@ schemeFile:
 #ftp相关配置
 ftp:
   address: 10.21.49.171
-  port: 8802
+  port: 8002
   username: ftp
   password: ftp123456*.*
   basePath: /practiceFile

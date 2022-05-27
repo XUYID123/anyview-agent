@@ -48,7 +48,6 @@ public class ConfirmCallBackConfig implements RabbitTemplate.ConfirmCallback, Ra
         } else {
             // 消息接受失败
             // TODO: 存储信息等待下次发送
-            log.info("交换机接受消息:'{}'失败！原因是:'{}'", id, cause);
         }
     }
 

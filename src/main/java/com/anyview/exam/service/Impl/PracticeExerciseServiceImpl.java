@@ -256,9 +256,13 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (!checkExerciseType(type, limitType)) {
             return ResultDto.buildSimpleErrorMessage("只能为解答题添加附件！");
         }
+        // 保证只能添加一个附件
+        if (fileExerciseAttachmentDao.searchArchiveByExerciseId(exerciseId).size() > 0) {
+            return ResultDto.buildSimpleErrorMessage("只能添加一个附件！");
+        }
         try {
             ua = fileService.saveFile(file, SchemeEnum.LimitFileTypeEnum.archive.getValue());
-            fileExerciseAttachmentDao.insertWithContentId(ua.getFileInfoId(), exerciseId, user.getId());
+            fileExerciseAttachmentDao.insertWithPracticeExerciseId(ua.getFileInfoId(), exerciseId);
         } catch (Exception e) {
             log.error(e.getMessage());
             return ResultDto.buildSimpleErrorMessage(e.getMessage());

@@ -156,7 +156,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         List<PracticeQuestionExercise> old = getList(practiceId, studentId);
         Map<Long, Long> dir = new HashMap<>(old.size());
         old.forEach(e -> {
-            dir.put(e.getId(), e.getPracticeContentId());
+            dir.put(e.getPracticeContentId(), e.getId());
         });
         // 设置
         practiceQuestionExercises.forEach(e -> {

@@ -122,13 +122,16 @@ public class Gdb {
         freedAddresses = new ArrayList<>();
         breakPoints = new ArrayList<>();
 
-        //前端传过来的断点是以，为分隔符的字符串，所以此处需要对断点进行切割
-        String[] bps = bp.split(",");
-        for (String b : bps) {
-            b = b.trim();
-            if (!"".equals(b)) {
-                breakPoints.add(b);
+        if(bp != null){
+            //前端传过来的断点是以，为分隔符的字符串，所以此处需要对断点进行切割
+            String[] bps = bp.split(",");
+            for (String b : bps) {
+                b = b.trim();
+                if (!"".equals(b)) {
+                    breakPoints.add(b);
+                }
             }
+
         }
 
         //状态可以用重复运行，运行，debug，重复debug

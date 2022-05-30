@@ -200,27 +200,6 @@ public class AnalLocal {
                 }
                 visualVariate.setPointers(pointers);
 
-                //数据域长度变量名
-                Map<String, String> sizeName = null;
-                if (v.getSizeName() != null) {
-                    //sizeName = JSON.toJavaObject(JSON.parseObject(v.getSizeName()), Map.class);
-                    for(Map<String, String> map: analyzeSizeName(v.getSizeName())) {
-                        if(map.get(v.getSizeName()) != null) {
-                            sizeName = map;
-                        }
-                    }
-                }
-                visualVariate.setSizeName(sizeName);
-
-                //备注
-                String comments = null;
-                if(v.getComment()!=null)
-                    //comments = JSON.toJavaObject(JSON.parseObject(visualization.getComment()), String.class);
-                {
-                    comments = v.getComment();
-                }
-                visualVariate.setComment(comments);
-
                 break;
             }
         }

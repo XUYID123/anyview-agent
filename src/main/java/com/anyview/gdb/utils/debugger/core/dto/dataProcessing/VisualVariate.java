@@ -19,10 +19,6 @@ public class VisualVariate {
     private List<String> data = new ArrayList<>();
     /** 可视化指针域 */
     private List<String> pointers = new ArrayList<>();
-    /** 数据域长度变量名 */
-    private Map<String, String> sizeName = new HashMap<>();
-    /** 备注 */
-    private String comment;
 
     public void setType(String type) {
         this.type = type;
@@ -56,19 +52,4 @@ public class VisualVariate {
         return pointers;
     }
 
-    public void setSizeName(Map<String, String> sizeName) {
-        this.sizeName = sizeName;
-    }
-
-    public Map<String, String> getSizeName() {
-        return sizeName;
-    }
-
-    public void setComment(String comment) {
-        this.comment = comment;
-    }
-
-    public String getComment() {
-        return comment;
-    }
 }

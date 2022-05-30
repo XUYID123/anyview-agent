@@ -235,7 +235,7 @@ public class AnalLocal {
      */
     private Set<Map<String, String>> analyzeSizeName(String sizeName) {
         Set<Map<String, String>> resultSet = new HashSet<>();
-        if(sizeName.contains(multiSizeNameSplitter)) {
+        if(sizeName.contains("/")) {
             String[] splittedSizeNames = sizeName.replace("\"", "")
                     .replace("{", "")
                     .replace("}", "")

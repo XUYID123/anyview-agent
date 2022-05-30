@@ -79,21 +79,21 @@ public abstract class CodeHandler {
      * 开始编译
      *
      * @param compileFormat 编译数据结构
-     * @return
+     * @return 编译结果
      */
     public String compile(CompileFormat compileFormat){
         throw new UnsupportedOperationException("compile");
-    };
+    }
 
     /**
      * 开始编译
      *
      * @param compileInfo 编译数据结构
-     * @return
+     * @return 编译结果
      */
     public String compileLab(CompileInfo compileInfo){
         throw new UnsupportedOperationException("compileLab");
-    };
+    }
 
     /**
      * 中断编译
@@ -103,11 +103,11 @@ public abstract class CodeHandler {
     /**
      * 开始成组运行
      * @param runFormat 运行数据结构
-     * @return
+     * @return 运行结果
      */
     public Data runGroup(RunFormat runFormat){
         throw new UnsupportedOperationException("runGroup");
-    };
+    }
 
     /**
      * 开始运行
@@ -116,7 +116,7 @@ public abstract class CodeHandler {
      */
     public Data runLab(RunInfo runInfo){
         throw new UnsupportedOperationException("runLab");
-    };
+    }
 
     /**
      * 中断运行
@@ -133,7 +133,7 @@ public abstract class CodeHandler {
      */
     public Data startDebug(DebugFormat debugFormat, List<VisualData> visualData, List<String> watchPoints){
         throw new UnsupportedOperationException("startDebug");
-    };
+    }
 
     /**
      * 开始调试
@@ -145,7 +145,7 @@ public abstract class CodeHandler {
      */
     public Data startDebugLab(DebugInfo debugInfo, List<VisualData> visualData, List<String> watchPoints){
         throw new UnsupportedOperationException("startDebugLab");
-    };
+    }
     /**
      * 调试——下一步
      *
@@ -190,12 +190,12 @@ public abstract class CodeHandler {
      * @param breakPointOrWatchpointFormat 断点数据结构
      * @return Socket信息
      */
-    public abstract SocketMsg changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
+    public abstract SocketMsg<?> changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
 
     /**
      * 设定观察点给gdb，将设定完后返回的信息保存到SocketMsg并返回
      *
-     * @param breakPointOrWatchpointFormat
+     * @param breakPointOrWatchpointFormat 断点或观察点信息
      * @return Socket信息
      */
     public abstract SocketMsg<Map<String, Object>> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
@@ -206,7 +206,7 @@ public abstract class CodeHandler {
      * @param name 要查询的变量名
      * @return Socket信息
      */
-    public abstract SocketMsg getFollowVariate(String name);
+    public abstract SocketMsg<?> getFollowVariate(String name);
 
     /**
      * 设置随机数种子和未通过测试数据
@@ -235,10 +235,10 @@ public abstract class CodeHandler {
     }
 
     /**
-     * @param order
-     * @param action
-     * @param errorOrder
-     * @return
+     * @param order 测试数据
+     * @param action 操作类型
+     * @param errorOrder 错误测试数据
+     * @return 操作后的错误数据
      */
     public Map<String, String> handleErrorOrder(String order, String action, Map<String, String> errorOrder){
         throw new UnsupportedOperationException();

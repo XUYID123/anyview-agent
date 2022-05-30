@@ -27,19 +27,13 @@ public class AddressMap<V>{
 
     public void put(String key, V value) {
         key = getCleanAddress(key);
-        if(!key.equals("0x0"))  //代表null的0x0地址原则上不应保存其信息
+        //代表null的0x0地址原则上不应保存其信息
+        if(!"0x0".equals(key)) {
             addressMap.put(key, value);
-        else
-            log.warn("(gdb.utils.AddressMap)错误地尝试将地址0x0写入addressMap\n");
+        }
     }
 
     private String getCleanAddress(String str) {
-        /*int index = str.indexOf("=");
-        if(index != -1)
-            str = str.substring(index + 2);
-        index = str.indexOf(")");
-        if(index != -1)
-            str = str.substring(index + 2);*/
         int index = str.indexOf("0x");
         if(index != -1)
             str = str.substring(index);

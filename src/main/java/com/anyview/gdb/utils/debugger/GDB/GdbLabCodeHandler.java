@@ -664,10 +664,9 @@ public class GdbLabCodeHandler extends CodeHandler {
         if (data.get().isEmpty()) {
             data.set(gdb.getData());
             //data.get().setEnd(true);
-            // todo
-//            if (!data.get().isNeedInput()) {
-//                data.get().setException(" 线程异常 ");
-//            }
+            if (!data.get().isNeedInput()) {
+                data.get().setException(" 线程异常 ");
+            }
         }
     }
 

@@ -399,8 +399,8 @@ public class ExcelAnalyseUtil {
     }
 
     private void checkKnowledgePointIfContainNullValue(KnowledgePoint knowledgePoint) {
-        boolean checkNull = knowledgePoint.getNumber() == null &&
-                knowledgePoint.getWeight() == null &&
+        boolean checkNull = knowledgePoint.getNumber() == null ||
+                knowledgePoint.getWeight() == null ||
                 knowledgePoint.getName() == null;
         if (checkNull) {
             throw new RuntimeException(tip + "Attr.xls中知识点的各属性不能为空");

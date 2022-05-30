@@ -115,7 +115,7 @@ public class Gdb {
      * @return
      * @throws IOException
      */
-    public Data start(String bp, String dir, String status,
+    public Data startLab(String bp, String dir, String status,
                       List<VisualData> visualData, List<String> watchPoints) throws IOException {
         //初始化成员变量
         this.visualData = visualData;
@@ -253,8 +253,33 @@ public class Gdb {
      */
     public Data startOj(String bp, String dir, String status,
                       List<VisualData> visualData, List<String> watchPoints) throws IOException {
+        //初始化成员变量
+        this.visualData = visualData;
+        freedAddresses = new ArrayList<>();
+        breakPoints = new ArrayList<>();
 
-        Data data = start(bp, dir, status, visualData, watchPoints);
+        //前端传过来的断点是以，为分隔符的字符串，所以此处需要对断点进行切割
+        String[] bps = bp.split(",");
+        for (String b : bps) {
+            b = b.trim();
+            if (!b.equals("")) breakPoints.add(b);
+        }
+
+        //状态可以用重复运行，运行，debug，重复debug
+        this.status = status;
+        cmd = "start\n";
+        funcName = "";
+        //lineNum记录当前GDB运行到第几行
+        lineNum = "";
+
+        //data是返回前端的数据
+        data = new Data();
+        data.setStatus(status);
+        //给GDB类赋值观察点数据
+        init_watchPoints(watchPoints);
+
+        //这是GDB输出信息
+        outputText = new StringBuilder();
 
         //order代表当前运行的第order组数据
         right_num = error_num = order = 0;
@@ -267,7 +292,82 @@ public class Gdb {
             errorOrder = -1;
         }
 
+
         data.setRandomSeed(randomSeed);
+
+        //配置一下gdb的基础信息，比如输出格式等等
+        configGdb(dir);
+
+
+        //启动gdb
+        ProcessBuilder processBuilder = new ProcessBuilder("gdb", "-x", "init.gdb", dir + "Dx");
+        processBuilder.directory(new File(dir));
+        p = processBuilder.start();
+        //输出流，往GDB里面写命令，字符流
+        writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
+        //输入流，读取GDB的输出，字符流
+        reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
+
+
+        //把输出流和输入流都给Gdbreader统一管理
+        gdbReader = new GdbReader(reader, writer);
+
+        //这里读的就是"gdb", "-x", "init.gdb", dir + "Dx"这句话gdb的输出，判断有没有错误提示(如果有的话就结束)。把结果赋值给data
+        gdbReader.read(data);
+
+
+        //让gdb执行tb random(int)命令
+        writer.write("tb random(int)\n");
+        writer.flush();
+        gdbReader.read(data);
+        //每运行一次都要停在check函数中，以判断结果是否正确，以及根据不同状态做不同处理
+        writer.write("b check_exec_printf\n");
+        writer.flush();
+        gdbReader.read(data);
+        //阻塞在scanf，通知前端输入数据
+        writer.write("b scanf\n");
+        writer.flush();
+        gdbReader.read(data);
+        //阻塞在getchar，通知前端输入数据
+        writer.write("b getchar\n");
+        writer.flush();
+        gdbReader.read(data);
+        //阻塞在av_scan，通知前端输入数据
+        writer.write("b av_scan\n");
+        writer.flush();
+        gdbReader.read(data);
+        //阻塞在av-getchar，通知前端输入数据
+        writer.write("b av_getchar\n");
+        writer.flush();
+        gdbReader.read(data);
+        if (status.contains("Debug")) {
+            writer.write("b av_free\n");
+            writer.flush();
+            gdbReader.read(data);
+        }
+
+        writer.write("p anyview_main\n");
+        writer.flush();
+
+        //确认这道题目的开始函数名
+        anyview_main = !gdbReader.read(data).trim().equals("");
+
+        //用户断点,调试的时候只有是当前运行是错误数据才会打断点
+        if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1))
+            changeBp("add");
+
+        //开始运行
+        writer.write("run\n");
+        writer.flush();
+        //读取题目代码的输出
+        gdbReader.flush(data);
+
+        //判断是否已经结束，重定向(主要是对有断点，有可能停在其他文件中)
+        if (!data.isEnd())
+            redirect();
+
+        //回到学生文件后，设置调试细节信息
+        setDebugDetails();
 
         return data;
     }
@@ -383,7 +483,7 @@ public class Gdb {
         //获取下一组错误数据的下标，以方便判断当前运行数据是不是错误运行数据
         getNextErrorOrder();
 
-        data = start(bp, dir, status, visualData, watchPoints);
+        data = startOj(bp, dir, status, visualData, watchPoints);
         data.setErrorOrder(this.errorOrderMap);
 
         return data;

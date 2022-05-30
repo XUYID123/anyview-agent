@@ -413,7 +413,10 @@ public class ExcelAnalyseUtil {
         }
     }
 
-    private void checkKnowledgePointWeight(double weight) {
+    private void checkKnowledgePointWeight(Double weight) {
+        if (weight == null) {
+            throw new RuntimeException(tip + "Attr.xls中单个知识点权重为空");
+        }
         if (weight < 0 || weight > 1) {
             throw new RuntimeException(tip + "Attr.xls中单个知识点权重值不能大于1或小于0");
         }

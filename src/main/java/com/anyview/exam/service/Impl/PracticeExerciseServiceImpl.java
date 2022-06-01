@@ -3,6 +3,7 @@ package com.anyview.exam.service.Impl;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.PracticeEnum;
 import com.anyview.constants.QuestionEnum;
+import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
@@ -178,6 +179,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     public ResultDto<?> submitForLab(UserInfo user, PracticeQuestionExercise pqe) {
         log.info("学生:'{}'提交实验练习题答案:'{}'", user.getId(), pqe.getPracticeQuestionId());
         boolean isSelect = false;
+        boolean isSubmit = false;
         int score = 0;
         Date currentTime = new Date();
         // 获取练习答案
@@ -188,12 +190,21 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (type == null) {
             return ResultDto.buildSimpleErrorMessage("提交失败，请联系教师或管理员！");
         }
+        PracticeQuestionExercise old = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(user.getId(), pqe.getPracticeQuestionId());
+
+        // 冗余的懒加载，用于防止一些特殊情况
+        // 比如新添加进班级的学生没有初始化该练习...
+        if (old == null) {
+            old = initLabPracticeExercise(pqe.getPracticeQuestionId(), user);
+        }
+        if (old.getSubmitTime() != null) {
+            isSubmit = true;
+        }
         // 如果是简答题，直接覆盖就可以了
         // 如果是选择题则只允许提交一次，且提交后自动判分
         if (!Integer.valueOf(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(type)) {
             // 查看是否已存在，存在提交记录就直接返回
-            PracticeQuestionExercise pqe2 = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(user.getId(), pqe.getPracticeQuestionId());
-            if (pqe2 != null) {
+            if (isSubmit) {
                 return ResultDto.buildSimpleErrorMessage("您已提交过本题答案，不可重复提交！");
             }
             isSelect = true;
@@ -205,8 +216,8 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
         // get lab score
         LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(leId, user.getId());
-        // 删除上一次的学生答案, 如果是第一次提交就自增提交人数
-        if(practiceExerciseDao.deleteLabPracticeExercise(pqe.getPracticeQuestionId(), user.getId()) <= 0){
+
+        if(!isSubmit){
             // 自增提交次数以及修改最后提交时间
             if (labScore != null) {
                 labScore.setSubmitTime(new Date());
@@ -219,12 +230,13 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 labScoreDao.increSubmitNumber(labScore.getId());
             }
         }
+        pqe.setId(old.getId());
         pqe.setStudentId(user.getId());
         pqe.setIsCorrect(isSelect ? PracticeEnum.ExerciseCorrectEnum.correct.getValue() : PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
         pqe.setScore(score);
         pqe.setSubmitTime(currentTime);
-        return practiceExerciseDao.insertExercise(pqe) > 0
-                ? ResultDto.buildSuccessMessage("提交成功！") : ResultDto.buildSimpleErrorMessage("提交失败，请联系教师或管理员！");
+        practiceExerciseDao.updatePracticeExercise(pqe);
+        return ResultDto.buildSuccessMessage("提交成功！");
     }
 
     @Override
@@ -236,9 +248,14 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         contents.forEach(e -> {
             PracticeQuestionListDto pql = new PracticeQuestionListDto();
             PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(user.getId(), e.getPracticeQuestionId());
+            // 冗余的懒加载，一般情况下已经初始化完成了
+            // 为了防止某些特殊情况
+            if (pqe == null) {
+                pqe = initLabPracticeExercise(e.getPracticeQuestionId(), user);
+            }
             e.setPqe(pqe);
             // 如果是已批改的，顺便将正确答案也一并返回
-            if (pqe != null && (isTeacher || PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(pqe.getIsCorrect()))) {
+            if (isTeacher || PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(pqe.getIsCorrect())) {
                 // 获取正确答案
                 practiceQuestionService.addSolution(pql, e.getPracticeQuestionId());
             } else {
@@ -247,6 +264,29 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             e.setPqd(pql);
         });
         return ResultDto.buildSuccessData(contents);
+    }
+
+    /**
+     * 初始化实验练习题
+     * @param pqId 练习题id
+     * @param user 学生
+     * @return 练习题答案
+     */
+    private PracticeQuestionExercise initLabPracticeExercise(Long pqId, UserInfo user) {
+        PracticeQuestionExercise pqe = new PracticeQuestionExercise();
+        Integer type = practiceQuestionDao.findType(pqId);
+        if (Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(type)) {
+            // 填空题初始化
+            pqe.setExerciseContent(PracticeConstants.EMPTY_EXERCISE_CONTENT);
+        } else {
+            pqe.setExerciseContent(PracticeConstants.EMPTY_OPTION_CONTENT);
+        }
+        pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
+        pqe.setSubmitTime(null);
+        pqe.setScore(0);
+        pqe.setStudentId(user.getId());
+        practiceExerciseDao.insertExercise(pqe);
+        return pqe;
     }
 
     @Override
@@ -262,6 +302,8 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                     try {
                         a.setContent(objectMapper.readValue(a.getContentJson(), List.class));
                         a.setIndex(objectMapper.readValue(a.getIndexJson(), List.class));
+                        a.setIndexJson(null);
+                        a.setContentJson(null);
                     } catch (JsonProcessingException ex) {
                         ex.printStackTrace();
                     }

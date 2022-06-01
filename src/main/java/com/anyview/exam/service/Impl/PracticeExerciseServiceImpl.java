@@ -260,8 +260,8 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pq.getId());
                 os.forEach(a -> {
                     try {
-                        a.setContent(objectMapper.readValue(a.getContentJson(), ContentPart.class));
-                        a.setIndex(objectMapper.readValue(a.getIndexJson(), ContentPart.class));
+                        a.setContent(objectMapper.readValue(a.getContentJson(), List.class));
+                        a.setIndex(objectMapper.readValue(a.getIndexJson(), List.class));
                     } catch (JsonProcessingException ex) {
                         ex.printStackTrace();
                     }

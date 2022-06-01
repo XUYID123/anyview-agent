@@ -98,10 +98,10 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
         ObjectMapper objectMapper = new ObjectMapper();
         try {
             if (os.getContentJson() != null && !"".equals(os.getContentJson())) {
-                os.setContent(objectMapper.readValue(os.getContentJson(), ContentPart.class));
+                os.setContent(objectMapper.readValue(os.getContentJson(), List.class));
             }
             if (os.getContentJson() != null && !"".equals(os.getContentJson())) {
-                os.setIndex(objectMapper.readValue(os.getIndexJson(), ContentPart.class));
+                os.setIndex(objectMapper.readValue(os.getIndexJson(), List.class));
             }
         } catch (JsonProcessingException ex) {
             ex.printStackTrace();

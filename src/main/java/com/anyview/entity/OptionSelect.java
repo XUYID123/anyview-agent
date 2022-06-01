@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /**
  * 选项
  * @author Makonike
@@ -21,14 +23,14 @@ public class OptionSelect {
     /** 选项顺序 **/
     private Integer order;
 
-    /** 选项内容 **/
-    private ContentPart content;
+    /** 选项内容 实现文字+图片更灵活 **/
+    private List<ContentPart> content;
 
     /** 选项内容json **/
     private String contentJson;
 
     /** 选项索引内容 **/
-    private ContentPart index;
+    private List<ContentPart> index;
 
     /** 选项索引内容json **/
     private String indexJson;

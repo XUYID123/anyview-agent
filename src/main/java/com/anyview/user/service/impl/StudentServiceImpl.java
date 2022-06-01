@@ -1,6 +1,7 @@
 package com.anyview.user.service.impl;
 
 import com.anyview.constants.EnumConstants;
+import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.ClassDao;
 import com.anyview.dao.StudentDao;
 import com.anyview.dto.CurrentUserInfo;
@@ -156,7 +157,9 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		});
 
 		// 最后以班级为单位(以前是以学生为单位), 初始化学生数据
-		classIdSet.forEach(SaveExerciseTask::reloadOneClassExercisesByAsync);
+		classIdSet.forEach(e -> {
+			SaveExerciseTask.reloadOneClassExercisesByAsync(e, QuestionEnum.questionKind.CODE_QUESTION.getValue());
+		});
 
 		// 最后, 修改更新者信息
 		studentMap.forEach((id, student) -> update(student));

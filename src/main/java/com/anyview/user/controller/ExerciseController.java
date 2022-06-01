@@ -1,5 +1,6 @@
 package com.anyview.user.controller;
 
+import com.anyview.constants.QuestionEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.user.dto.SaveExerciseTask;
 import com.anyview.user.service.ClassService;
@@ -36,7 +37,7 @@ public class ExerciseController {
 		}
 		if (classIds != null) {
 			for (Long classId : classIds) {
-				SaveExerciseTask.reloadOneClassExercisesByAsync(classId);
+				SaveExerciseTask.reloadOneClassExercisesByAsync(classId, QuestionEnum.questionKind.CODE_QUESTION.getValue());
 			}
 		}
 		return SaveExerciseTask.getCurrentReport();
@@ -44,7 +45,7 @@ public class ExerciseController {
 
 	@RequestMapping("/reloadAll")
 	public ResultDto<?> reloadExercise() {
-		classService.findAll().forEach(classEntity -> SaveExerciseTask.reloadOneClassExercisesByAsync(classEntity.getId()));
+		classService.findAll().forEach(classEntity -> SaveExerciseTask.reloadOneClassExercisesByAsync(classEntity.getId(), QuestionEnum.questionKind.CODE_QUESTION.getValue()));
 		return SaveExerciseTask.getCurrentReport();
 	}
 
@@ -54,9 +55,10 @@ public class ExerciseController {
 	 * @return
 	 */
 	@RequestMapping("/class/{classId}")
-	public ResultDto<?> reloadClassExercise(@PathVariable Long classId) {
+	public ResultDto<?> reloadClassExercise(@PathVariable Long classId,
+											@RequestParam(value = "type", required = false, defaultValue = "1") Integer type) {
 		// 执行异步任务
-		SaveExerciseTask.reloadOneClassExercisesByAsync(classId);
+		SaveExerciseTask.reloadOneClassExercisesByAsync(classId, type);
 		// 返回报告
 		return SaveExerciseTask.getCurrentReport();
 	}

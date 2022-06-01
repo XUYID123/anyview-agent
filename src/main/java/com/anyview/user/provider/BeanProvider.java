@@ -37,6 +37,8 @@ public class BeanProvider implements ApplicationContextAware {
 
 	public static ExerciseService exerciseService;
 
+	public static LabExerciseService labExerciseService;
+
 	public static CourseArrangeService courseArrangeService;
 
 	public static CourseArrangeAndSchemeService courseArrangeAndSchemeService;
@@ -62,6 +64,7 @@ public class BeanProvider implements ApplicationContextAware {
 		classService = applicationContext.getBean(ClassService.class);
 		questionService = applicationContext.getBean(QuestionService.class);
 		exerciseService = applicationContext.getBean(ExerciseService.class);
+		labExerciseService = applicationContext.getBean(LabExerciseService.class);
 		courseArrangeService = applicationContext.getBean(CourseArrangeService.class);
 		courseArrangeAndSchemeService = applicationContext.getBean(CourseArrangeAndSchemeService.class);
 		schemeService = applicationContext.getBean(SchemeService.class);

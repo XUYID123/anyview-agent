@@ -272,10 +272,10 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         ObjectMapper objectMapper = new ObjectMapper();
         try {
             if (os.getContentJson() != null && !"".equals(os.getContentJson())) {
-                os.setContent(objectMapper.readValue(os.getContentJson(), ContentPart.class));
+                os.setContent(objectMapper.readValue(os.getContentJson(), List.class));
             }
             if (os.getContentJson() != null && !"".equals(os.getContentJson())) {
-                os.setIndex(objectMapper.readValue(os.getIndexJson(), ContentPart.class));
+                os.setIndex(objectMapper.readValue(os.getIndexJson(), List.class));
             }
         } catch (JsonProcessingException ex) {
             ex.printStackTrace();
@@ -352,11 +352,13 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
             } else {
                 //添加文件名称，前端不一定要传递过来
                 for (OptionSelect optionSelect : practiceQuestionDto.getOptionSelects()) {
-                    ContentPart p = optionSelect.getContent();
-                    if (isFile(p.getType())) {
-                        String name = fileService.getNameByUrl(p.getValue());
-                        p.setName(name);
-                    }
+                    List<ContentPart> content = optionSelect.getContent();
+                    content.forEach( p -> {
+                        if (isFile(p.getType())) {
+                            String name = fileService.getNameByUrl(p.getValue());
+                            p.setName(name);
+                        }
+                    });
                 }
                 practiceQuestionDto.setOptionSelects(getOptionSelectList(practiceQuestionDto.getId()));
             }

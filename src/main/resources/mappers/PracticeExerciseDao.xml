@@ -148,6 +148,13 @@
         WHERE `practice_content_id` = #{practiceContentId}
     </update>
 
+    <!-- Long updatePracticeExercise(PracticeQuestionExercise practiceExercise); -->
+    <update id="updatePracticeExercise">
+        UPDATE `practice_question_exercise` pqe
+        SET pqe.submit_time = #{submitTime}, pqe.exercise_content = #{exerciseContent}
+        WHERE pqe.id = #{id}
+    </update>
+
     <!-- Long deleteAllExercise(Integer practiceId, Integer studentId); -->
     <update id="deleteAllExercise">
         UPDATE `practice_question_exercise` pqe
@@ -246,9 +253,9 @@
     </select>
 
     <!-- PracticeQuestionExercise findByStudentIdAndPracticeQuestionId(Long studentId, Long practiceQuestionId); -->
-    <select id="findByStudentIdAndPracticeQuestionId" resultType="com.anyview.entity.PracticeQuestionExercise">
+    <select id="findByStudentIdAndPracticeQuestionId" resultMap="exerciseMap">
         SELECT
-        <include refid="exercise_basic_column"/>, pqe.`practice_question_id`, pqe.`score`, pc.`id`, pc.`practice_id`, pc.`practice_question_id`, pc.`point`, pc.`order`
+        <include refid="exercise_basic_column"/>, pqe.is_correct, pqe.`practice_question_id`, pqe.`score`, pc.`id`, pc.`practice_id`, pc.`practice_question_id`, pc.`point`, pc.`order`
         FROM `practice_question_exercise` pqe
         LEFT JOIN `practice_content` pc
         ON pqe.`practice_content_id` = pc.`id`
@@ -258,7 +265,7 @@
     </select>
 
     <!-- PracticeQuestionExercise findPracticeQuestionExerciseById(Long practiceExerciseId); -->
-    <select id="findPracticeQuestionExerciseById" resultType="com.anyview.entity.PracticeQuestionExercise">
+    <select id="findPracticeQuestionExerciseById" resultMap="exerciseMap">
         SELECT
         <include refid="exercise_basic_column"/>, pqe.`practice_question_id`, pqe.`score`, pc.`id`, pc.`practice_id`, pc.`practice_question_id`, pc.`point`, pc.`order`
         FROM `practice_question_exercise` pqe

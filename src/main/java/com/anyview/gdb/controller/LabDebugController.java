@@ -34,7 +34,7 @@ public class LabDebugController {
      */
     @PostMapping("/start")
     @XdbControllerLog(description = "用户请求开始调试操作")
-    public ResultDto<?> startDebugger(DebugInfo debugInfo){
+    public ResultDto<?> startDebugger(@RequestBody DebugInfo debugInfo){
         debugInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeStartDebug(debugInfo);
     }

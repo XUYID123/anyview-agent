@@ -1,10 +1,8 @@
 package com.anyview.user.dto;
 
+import com.anyview.constants.QuestionEnum;
 import com.anyview.dto.ResultDto;
-import com.anyview.entity.CourseArrangeAndScheme;
-import com.anyview.entity.Exercise;
-import com.anyview.entity.Question;
-import com.anyview.entity.Student;
+import com.anyview.entity.*;
 import com.anyview.user.provider.BeanProvider;
 import com.anyview.user.utils.ApplicationHelper;
 import com.anyview.utils.XmlUtil;
@@ -46,6 +44,13 @@ public class SaveExerciseTask implements Runnable {
 	 * 任务名字 (其实就是班级/学生名字)
 	 */
 	protected String taskName;
+
+	/**
+	 * 初始化作业表的类型
+	 * 1-普通编程题
+	 * 3-实验题
+	 */
+	protected Integer type;
 
 	/**
 	 * 内部成员私有的构造器 , 防止外部调用
@@ -146,7 +151,7 @@ public class SaveExerciseTask implements Runnable {
 			boolean async
 	) {
 	    //初始化班级做题数据
-		SaveClassExerciseTask task = new SaveClassExerciseTask(Objects.requireNonNull(classId));
+		SaveClassExerciseTask task = new SaveClassExerciseTask(Objects.requireNonNull(classId), QuestionEnum.questionKind.CODE_QUESTION.getValue());
 		if (async) {
 		    //根据async判断是否放入线程池
 			ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
@@ -156,19 +161,48 @@ public class SaveExerciseTask implements Runnable {
 	}
 
 	/**
-	 * 异步
-	 * @param classId
+	 * 初始化一个班级的做题数据
+	 * @param classId 班级id
+	 * @param async   异步与否
 	 */
-	public static void reloadOneClassExercisesByAsync(Long classId) {
-		reloadOneClassExercises(classId, true);
+	private static void reloadOneClassLabExercises(
+			Long classId,
+			boolean async
+	) {
+		//初始化班级做题数据
+		SaveClassExerciseTask task = new SaveClassExerciseTask(Objects.requireNonNull(classId), QuestionEnum.questionKind.LAB_QUESTION.getValue());
+		if (async) {
+			//根据async判断是否放入线程池
+			ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
+		} else {
+			task.run();
+		}
+	}
+
+	/**
+	 * 异步
+	 * @param classId 班级id
+	 * @param type	  题目表类型
+	 */
+	public static void reloadOneClassExercisesByAsync(Long classId, Integer type) {
+		if (Integer.valueOf(QuestionEnum.questionKind.CODE_QUESTION.getValue()).equals(type)) {
+			reloadOneClassExercises(classId, true);
+		} else if(Integer.valueOf(QuestionEnum.questionKind.LAB_QUESTION.getValue()).equals(type)) {
+			reloadOneClassLabExercises(classId, true);
+		}
 	}
 
 	/**
 	 * 同步
-	 * @param classId
+	 * @param classId 班级id
+	 * @param type    题目表类型
 	 */
-	public static void reloadOneClassExercisesBySync(Long classId) {
-		reloadOneClassExercises(classId, false);
+	public static void reloadOneClassExercisesBySync(Long classId, Integer type) {
+		if (Integer.valueOf(QuestionEnum.questionKind.CODE_QUESTION.getValue()).equals(type)) {
+			reloadOneClassExercises(classId, false);
+		} else if(Integer.valueOf(QuestionEnum.questionKind.LAB_QUESTION.getValue()).equals(type)) {
+			reloadOneClassLabExercises(classId, false);
+		}
 	}
 
 
@@ -189,6 +223,11 @@ public class SaveExerciseTask implements Runnable {
                 studentIdList = Collections.emptyList();
             }
         }
+
+        private SaveClassExerciseTask(Long classId, Integer type) {
+        	this(classId);
+        	this.type = type;
+		}
 	}
 
 	private static class SaveStudentExerciseTask extends SaveExerciseTask {
@@ -220,50 +259,93 @@ public class SaveExerciseTask implements Runnable {
 		// 任务开始 , 任务数量 + 1
 		increaseTaskCount(taskName);
 		try {
-			// 复用实体
-			Exercise exercise = new Exercise();
+			if (Integer.valueOf(QuestionEnum.questionKind.CODE_QUESTION.getValue()).equals(this.type)) {
+				// 复用实体
+				Exercise exercise = new Exercise();
 
-			// 按课程编排id分组
-			Map<Long, List<CourseArrangeAndScheme>> listMap = list.stream().collect(Collectors.groupingBy(CourseArrangeAndScheme::getCourseArrangeId));
+				// 按课程编排id分组
+				Map<Long, List<CourseArrangeAndScheme>> listMap = list.stream().collect(Collectors.groupingBy(CourseArrangeAndScheme::getCourseArrangeId));
 
-			// 遍历 按课程编排id分组 的map
-			listMap.forEach((courseArrangeId, courseArrangeAndSchemes) -> {
+				// 遍历 按课程编排id分组 的map
+				listMap.forEach((courseArrangeId, courseArrangeAndSchemes) -> {
 
-				// "非历史学期"的课程编排要能够进行做题数据的添加(即不仅仅局限于"当前学期")
-				if (!BeanProvider.courseArrangeService.find(courseArrangeId).isPastTerm()) {
+					// "非历史学期"的课程编排要能够进行做题数据的添加(即不仅仅局限于"当前学期")
+					if (!BeanProvider.courseArrangeService.find(courseArrangeId).isPastTerm()) {
 
-					// 遍历"非历史学期"的课程编排的 "课程编排 - 作业表" 关系, 进行添加操作
-					courseArrangeAndSchemes.forEach(relation -> {
+						// 遍历"非历史学期"的课程编排的 "课程编排 - 作业表" 关系, 进行添加操作
+						courseArrangeAndSchemes.forEach(relation -> {
 
-						// 根据作业表id找题目List(是作业表关联的有效的题目)
-						List<Question> questionList = BeanProvider.questionService.findBySchemeId(relation.getSchemeId());
+							// 根据作业表id找题目List(是作业表关联的有效的题目)
+							List<Question> questionList = BeanProvider.questionService.findBySchemeId(relation.getSchemeId());
 
-						// 遍历添加学生的做题数据(循环次数为 学生个数*题目数量 )
-						studentIdList.forEach(studentId -> {
+							// 遍历添加学生的做题数据(循环次数为 学生个数*题目数量 )
+							studentIdList.forEach(studentId -> {
 
-							// 获取已经添加过的做题数据Exercise
-							List<Exercise> exerciseList = BeanProvider.exerciseService.findBySCV(studentId, relation.getClassId(), relation.getSchemeId());
+								// 获取已经添加过的做题数据Exercise
+								List<Exercise> exerciseList = BeanProvider.exerciseService.findBySCV(studentId, relation.getClassId(), relation.getSchemeId());
 
-							// 利用stream api , 获取已经添加过的题目的pid
-							List<Long> pidList = exerciseList.stream().map(Exercise::getPid).collect(Collectors.toList());
+								// 利用stream api , 获取已经添加过的题目的pid
+								List<Long> pidList = exerciseList.stream().map(Exercise::getPid).collect(Collectors.toList());
 
-							// 遍历添加做题数据前 , 过滤已经添加过的题目pid , 避免无用的添加
-							questionList.stream().filter(question -> !pidList.contains(question.getId())).forEach(question -> {
+								// 遍历添加做题数据前 , 过滤已经添加过的题目pid , 避免无用的添加
+								questionList.stream().filter(question -> !pidList.contains(question.getId())).forEach(question -> {
 
-								exercise.setVid(relation.getSchemeId());
-								exercise.setSid(studentId);
-								exercise.setPid(question.getId());
-								exercise.setCid(relation.getClassId());
-								// exerciseService 底层sql用的是insert ignore , 就不怕插入出错了
-								BeanProvider.exerciseService.insert(exercise);
+									exercise.setVid(relation.getSchemeId());
+									exercise.setSid(studentId);
+									exercise.setPid(question.getId());
+									exercise.setCid(relation.getClassId());
+									// exerciseService 底层sql用的是insert ignore , 就不怕插入出错了
+									BeanProvider.exerciseService.insert(exercise);
+
+								});
 
 							});
-
 						});
-					});
-				}
+					}
 
-			});
+				});
+			} else if(Integer.valueOf(QuestionEnum.questionKind.LAB_QUESTION.getValue()).equals(this.type)) {
+				// 复用实体
+				LabExercise exercise = new LabExercise();
+
+				// 按课程编排id分组
+				Map<Long, List<CourseArrangeAndScheme>> listMap = list.stream().collect(Collectors.groupingBy(CourseArrangeAndScheme::getCourseArrangeId));
+
+				// 遍历 按课程编排id分组 的map
+				listMap.forEach((courseArrangeId, courseArrangeAndSchemes) -> {
+
+					// "非历史学期"的课程编排要能够进行做题数据的添加(即不仅仅局限于"当前学期")
+					if (!BeanProvider.courseArrangeService.find(courseArrangeId).isPastTerm()) {
+
+						// 遍历"非历史学期"的课程编排的 "课程编排 - 作业表" 关系, 进行添加操作
+						courseArrangeAndSchemes.forEach(relation -> {
+
+							// 根据作业表id找题目List(是作业表关联的有效的题目)
+							List<LabQuestion> labQuestionList = BeanProvider.questionService.findLabBySchemeId(relation.getSchemeId());
+
+							// 遍历添加学生的做题数据(循环次数为 学生个数*题目数量 )
+							studentIdList.forEach(studentId -> {
+
+								// 获取已经添加过的做题数据Exercise
+								List<LabExercise> exerciseList = BeanProvider.labExerciseService.findBySCV(studentId, relation.getClassId(), relation.getSchemeId());
+
+								// 利用stream api , 获取已经添加过的题目的pid
+								List<Long> pidList = exerciseList.stream().map(LabExercise::getQuestionId).collect(Collectors.toList());
+								labQuestionList.stream().filter(question -> !pidList.contains(question.getId())).forEach(q -> {
+									exercise.setSchemeId(relation.getSchemeId());
+									exercise.setStudentId(studentId);
+									exercise.setQuestionId(q.getId());
+									exercise.setClassId(relation.getClassId());
+									// exerciseService 底层sql用的是insert ignore , 就不怕插入出错了
+									BeanProvider.labExerciseService.insertWithNotCheck(exercise);
+								});
+
+							});
+						});
+					}
+
+				});
+			}
 
 		} catch (Exception e) {
 			e.printStackTrace();

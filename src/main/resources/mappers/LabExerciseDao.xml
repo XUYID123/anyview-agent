@@ -177,11 +177,41 @@
 
     <!-- Following columns have no computed/default value and must be listed explicitly:
          scheme_id, question_id, student_id -->
-    <insert id="insert" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
+    <insert id="insert">
         insert into t_lab_exercise
         (<include refid="basic_column"/>)
-        VALUE (<include refid="basic_value"/>)
+        VALUES (<include refid="basic_value"/>)
     </insert>
+
+    <select id="findByParams" resultMap="labExerciseMap">
+        SELECT et.*
+        FROM t_lab_exercise AS et
+        INNER JOIN studenttable AS st ON st.SID = et.student_id
+        <where>
+            st.Enabled = 1
+            <if test="enabled == true">
+                AND et.Enabled = 1
+            </if>
+            <if test="id != null and id !=''">
+                AND et.id = #{id}
+            </if>
+            <if test="questionId != null and questionId !=''">
+                AND et.question_id = #{questionId}
+            </if>
+            <if test="schemeId != null">
+                AND et.scheme_id = #{schemeId}
+            </if>
+            <if test="studentId != null">
+                AND et.student_id = #{studentId}
+            </if>
+            <if test="classId != null">
+                AND et.class_id = #{classId}
+            </if>
+            <if test="exerciseStatus != null">
+                AND et.ExerciseStatus = #{exerciseStatus}
+            </if>
+        </where>
+    </select>
 
     <update id="update">
         UPDATE t_lab_exercise

@@ -383,6 +383,8 @@ public class ExcelAnalyseUtil {
     }
 
     private void checkAndSetQuestionKnowledgePoints() {
+        //用来判重
+        HashMap<String,Boolean> map = new HashMap<>();
         checkKnowledgePointsIsEmpty();
 
         double count = 0.0;
@@ -390,13 +392,19 @@ public class ExcelAnalyseUtil {
             checkKnowledgePointIfContainNullValue(knowledgePoint);
             checkKnowledgePointWeight(knowledgePoint.getWeight());
             checkKnowledgePointNumber(knowledgePoint.getNumber());
-
+            if (Objects.isNull(map.get(knowledgePoint.getNumber()))) {
+                map.put(knowledgePoint.getNumber(),true);
+            } else {
+                //如果有重复
+                throw new RuntimeException(tip + "中知识点有重复");
+            }
             //乘以10000是防止小数点所带来的数据不准确
             count += knowledgePoint.getWeight() * 10000;
         }
         checkKnowledgePointWeightSum(count);
         question.setKnowledgePointList(knowledgePoints);
     }
+
 
     private void checkKnowledgePointIfContainNullValue(KnowledgePoint knowledgePoint) {
         boolean checkNull = knowledgePoint.getNumber() == null ||

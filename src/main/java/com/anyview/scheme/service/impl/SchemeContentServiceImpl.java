@@ -64,7 +64,9 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
         }
         List<Long> classIdList = classService.findBySchemeId(schemeId);
         if(classIdList!=null && classIdList.size()>0) {
-            classIdList.forEach(userFeignService::reloadClassExercise);
+            classIdList.forEach(e -> {
+                userFeignService.reloadClassExercise(e, 1);
+            });
         }
         Scheme scheme = new Scheme();
         scheme.setId(schemeId);

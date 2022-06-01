@@ -300,9 +300,9 @@ public class GdbLabCodeHandler extends CodeHandler {
 
             runThread = new Thread(() -> {
                 try {
-                    List<String> breakPoints = new ArrayList<>();
+                    List<String> watchPoints = new ArrayList<>();
                     // gdb start
-                    data.set(gdb.startLab(null, path, "Run", null, breakPoints));
+                    data.set(gdb.startLab(null, path, "Run", null, watchPoints));
                     if (data.get().getException().contains("please check your code")) {
                         data.get().setException(data.get().getException().replace("please check your code", ""));
                     }

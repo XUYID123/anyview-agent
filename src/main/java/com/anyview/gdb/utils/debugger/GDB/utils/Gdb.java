@@ -34,6 +34,8 @@ public class Gdb {
 
     private List<String> breakPoints;
 
+    private Map<String, List<String>> codeFileBreakPointInfo;
+
     private Map<String, Object> watchPoints;
 
     private int right_num;//正确结果次数
@@ -109,30 +111,18 @@ public class Gdb {
     /**
      * 开启gdb并运行目标程序
      *
-     * @param bp     断点
+     * @param codeFileBreakPointInfo     断点
      * @param dir    程序所在目录
      * @param status 运行\调试
      * @return
      * @throws IOException
      */
-    public Data startLab(String bp, String dir, String status,
+    public Data startLab(Map<String, List<String>> codeFileBreakPointInfo, String dir, String status,
                       List<VisualData> visualData, List<String> watchPoints) throws IOException {
         //初始化成员变量
         this.visualData = visualData;
         freedAddresses = new ArrayList<>();
-        breakPoints = new ArrayList<>();
-
-        if(bp != null){
-            //前端传过来的断点是以，为分隔符的字符串，所以此处需要对断点进行切割
-            String[] bps = bp.split(",");
-            for (String b : bps) {
-                b = b.trim();
-                if (!"".equals(b)) {
-                    breakPoints.add(b);
-                }
-            }
-
-        }
+        this.codeFileBreakPointInfo = codeFileBreakPointInfo;
 
         //状态可以用重复运行，运行，debug，重复debug
         this.status = status;
@@ -219,11 +209,11 @@ public class Gdb {
         writer.flush();
 
         //确认这道题目的开始函数名
-        anyview_main = !gdbReader.read(data).trim().equals("");
+        anyview_main = !"".equals(gdbReader.read(data).trim());
 
-        //用户断点,调试的时候只有是当前运行是错误数据才会打断点
-        if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1)) {
-            changeBp("add");
+        //用户断点
+        if (!status.contains("Repeat")) {
+            changeBreakPoints(codeFileBreakPointInfo, "add");
         }
 
         //开始运行
@@ -547,6 +537,26 @@ public class Gdb {
             writer.write(cmd + stuFileName + ":" + b + "\n");
             writer.flush();
             gdbReader.read(data);
+        }
+    }
+
+    private void changeBreakPoints(Map<String, List<String>> codeFileBreakPointInfo, String action) throws IOException {
+        if(codeFileBreakPointInfo == null){
+            return;
+        }
+        for (Map.Entry<String, List<String>> entry : codeFileBreakPointInfo.entrySet()) {
+            String filePath = entry.getKey();
+            List<String> breakPoints = entry.getValue();
+            if (breakPoints.isEmpty()) {
+                continue;
+            }
+            //b 是 break缩写
+            String cmd = "add".equals(action) ? "b " : "clear ";
+            for (String b : breakPoints) {
+                writer.write(cmd + filePath + ":" + b + "\n");
+                writer.flush();
+                gdbReader.read(data);
+            }
         }
     }
 

@@ -412,9 +412,15 @@ public class Gdb {
      * @throws IOException
      */
     public void quit() throws IOException {
-        if (reader != null) reader.close();
-        if (writer != null) writer.close();
-        if (p != null) p.destroy();
+        if (reader != null) {
+            reader.close();
+        }
+        if (writer != null) {
+            writer.close();
+        }
+        if (p != null) {
+            p.destroy();
+        }
 
         Killer.KILLER_THREAD_POOL.submit(new Killer(ID));
         data.setEnd(true);

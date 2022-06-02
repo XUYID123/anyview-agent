@@ -29,14 +29,15 @@ public class ExerciseController {
 	@RequestMapping("/reload")
 	public ResultDto<?> reloadExercise(Long[] studentIds, Long[] classIds) {
 		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
-		context.setTask(new SaveCodeExerciseTask());
 		if (studentIds != null) {
 			for (Long studentId : studentIds) {
+				context.setTask(new SaveCodeExerciseTask());
 				context.reloadOneStudentExercisesByAsync(studentId);
 			}
 		}
 		if (classIds != null) {
 			for (Long classId : classIds) {
+				context.setTask(new SaveCodeExerciseTask());
 				context.reloadOneClassExercisesByAsync(classId);
 			}
 		}
@@ -44,14 +45,14 @@ public class ExerciseController {
 	}
 
 	/**
-	 * TODO： 有问题吗？fzw看一下
 	 * @return 初始化报告结果集
 	 */
 	@RequestMapping("/reloadAll")
 	public ResultDto<?> reloadExercise() {
 		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
-		context.setTask(new SaveCodeExerciseTask());
 		classService.findAll().forEach(classEntity -> {
+			// TODO: 性能优化
+			context.setTask(new SaveCodeExerciseTask());
 			context.reloadOneClassExercisesByAsync(classEntity.getId());
 		});
 		return context.getCurrentReport();

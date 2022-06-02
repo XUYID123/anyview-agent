@@ -1,16 +1,15 @@
 package com.anyview.user.service.impl;
 
 import com.anyview.constants.EnumConstants;
-import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.ClassDao;
 import com.anyview.dao.StudentDao;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
-import com.anyview.dto.User;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.service.impl.BaseServiceImpl;
-import com.anyview.user.dto.SaveExerciseTask;
+import com.anyview.user.dto.SaveCodeExerciseTask;
+import com.anyview.user.dto.SaveExerciseTaskContext;
 import com.anyview.user.provider.PropertyProvider;
 import com.anyview.user.service.*;
 import com.anyview.user.utils.ApplicationHelper;
@@ -157,9 +156,9 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		});
 
 		// 最后以班级为单位(以前是以学生为单位), 初始化学生数据
-		classIdSet.forEach(e -> {
-			SaveExerciseTask.reloadOneClassExercisesByAsync(e, QuestionEnum.questionKind.CODE_QUESTION.getValue());
-		});
+		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
+		context.setTask(new SaveCodeExerciseTask());
+		classIdSet.forEach(context::reloadOneClassExercisesByAsync);
 
 		// 最后, 修改更新者信息
 		studentMap.forEach((id, student) -> update(student));
@@ -191,10 +190,7 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 	}
 
 	@Override
-	public ResultDto<?> insert(
-			Student student,
-			List<Long> classIds
-	) {
+	public ResultDto<?> insert(Student student, List<Long> classIds) {
 		// 先保存学生 , 获取自增id主键
 		if(insert(student) <= 0){
 			return ResultDto.buildSimpleErrorMessage("该学号已存在");
@@ -202,9 +198,10 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 
 		// 再添加学生-班级关系
 		classAndStudentService.insert(student, classIds);
-
+		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
+		context.setTask(new SaveCodeExerciseTask());
 		// 最后更新学生的做题数据
-		SaveExerciseTask.reloadOneStudentExercisesByAsync(student.getId());
+		context.reloadOneStudentExercisesByAsync(student.getId());
 		return ResultDto.buildSuccessResult("添加成功", PropertyProvider.studentDefaultPassword);
 	}
 
@@ -226,9 +223,10 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 
 		// 再添加学生-班级关系
 		classAndStudentService.insert(student, selectedClassIds);
-
+		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
+		context.setTask(new SaveCodeExerciseTask());
 		// 最后更新学生的做题数据
-		SaveExerciseTask.reloadOneStudentExercisesByAsync(student.getId());
+		context.reloadOneStudentExercisesByAsync(student.getId());
 	}
 
 	@Override

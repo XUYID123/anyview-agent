@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * 使用openFeign调用user-service的接口
- * @author cjf
+ * @author cjf & Makonike
  * @date 2021/3/27
  */
 @Component
@@ -18,11 +18,18 @@ public interface UserFeignService {
     /**
      * 异步更新班级的做题数据
      * @param classId 班级id
-     * @param type    更新题目表类型
      * @return 更新做题数据的进度
      */
     @RequestMapping("/exercise/class/{classId}")
-    ResultDto<?> reloadClassExercise(@PathVariable Long classId, @RequestParam(value = "type", required = false, defaultValue = "1") Integer type);
+    ResultDto<?> reloadClassExercise(@PathVariable Long classId);
+
+    /**
+     * 异步更新班级的实验题做题数据
+     * @param classId 班级id
+     * @return 更新做题数据的进度
+     */
+    @RequestMapping("/exercise/lab/class/{classId}")
+    ResultDto<?> reloadClassLabExercise(@PathVariable Long classId);
 
     /**
      * 异步更新学生的做题数据
@@ -31,6 +38,14 @@ public interface UserFeignService {
      */
     @RequestMapping("/exercise/student/{studentId}")
     ResultDto<?> reloadStudentExercise(@PathVariable Long studentId);
+
+    /**
+     * 异步更新班级的实验题做题数据
+     * @param studentId 学生id
+     * @return 更新做题数据的进度
+     */
+    @RequestMapping("/exercise/lab/student/{studentId}")
+    ResultDto<?> reloadStudentLabExercise(@PathVariable Long studentId);
 
     /***
      * 获取更新做题数据的进度

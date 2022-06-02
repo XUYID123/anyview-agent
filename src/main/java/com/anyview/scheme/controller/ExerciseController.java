@@ -22,14 +22,11 @@ import org.springframework.web.bind.annotation.*;
 public class ExerciseController {
 
     @Autowired
-    private ExerciseService exerciseService;
-
-    @Autowired
     private UserFeignService userFeignService;
 
     /**
      * 获取任务报告
-     * @return
+     * @return 当前任务报告
      */
     @GetMapping("/report")
     public ResultDto<?> getReport() {

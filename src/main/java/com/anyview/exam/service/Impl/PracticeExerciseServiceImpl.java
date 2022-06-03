@@ -304,10 +304,14 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // 校验权限和类型
         List<Integer> typeLimit = new ArrayList<>();
         typeLimit.add(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue());
-        if (!checkExerciseAuth(exerciseId, userInfo) || !checkExerciseType(type, typeLimit)) {
+        if (!checkExerciseAuth(exerciseId, userInfo)) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.NOT_PERMISSION.getCode(), ResultCodeEnum.NOT_PERMISSION.getMessage());
         }
         f.setExerciseId(exerciseId);
+        if (!checkExerciseType(type, typeLimit)) {
+            f.setFileInfos(new ArrayList<>());
+            return ResultDto.buildSuccessData(f);
+        }
         f.setFileInfos(fileExerciseAttachmentDao.searchArchiveByExerciseId(exerciseId));
 
         return ResultDto.buildSuccessData(f);

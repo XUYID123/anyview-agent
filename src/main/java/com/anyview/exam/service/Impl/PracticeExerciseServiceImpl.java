@@ -340,7 +340,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     private boolean checkExerciseAuth(Long exerciseId, UserInfo user) {
         PracticeQuestionExercise e = practiceExerciseDao.findExerciseById(exerciseId);
         // 如果是学生，就要看下是否对应
-        if (user != null && !EnumConstants.authorityEnum.student.getValue().equals(user.getId())) {
+        if (user != null && EnumConstants.authorityEnum.student.getValue().equals(user.getId())) {
             return e != null && e.getStudentId().equals(user.getId());
         }
         return true;

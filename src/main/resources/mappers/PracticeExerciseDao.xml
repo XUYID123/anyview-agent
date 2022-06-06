@@ -128,7 +128,7 @@
 
     <!-- Long insertExercise(@Param("pqe") PracticeQuestionExercise pqe); -->
     <insert id="insertExercise" useGeneratedKeys="true" keyProperty="id" keyColumn="id" parameterType="com.anyview.entity.PracticeQuestionExercise">
-        INSERT INTO `practice_question_exercise`
+        INSERT IGNORE INTO `practice_question_exercise`
         (<include refid="insert_exercise_basic_column"/>) VALUES
         (<include refid="exercise_basic_value_single"/>)
     </insert>

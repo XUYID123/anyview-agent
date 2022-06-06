@@ -4,13 +4,11 @@ import com.anyview.constants.*;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
-import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.RedisUtil;
 import com.anyview.service.impl.BaseServiceImpl;
-import com.anyview.utils.AnyviewSystemUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
@@ -589,8 +587,8 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 int completeNum = 0;
                 for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
                     if (pqe != null && pqe.getExerciseContent() != null){
-                        if (!PracticeConstants.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent())
-                                && !PracticeConstants.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
+                        if (!PracticeEnum.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent())
+                                && !PracticeEnum.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
                             completeNum++;
                         }
                     }

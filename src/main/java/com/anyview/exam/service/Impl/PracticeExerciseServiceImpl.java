@@ -7,7 +7,6 @@ import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
-import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.service.PracticeQuestionService;
@@ -115,7 +114,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 practiceListDto.setPointSum(e.getPoint() + practiceListDto.getPointSum());
                 PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeContentId(id, e.getId());
                 if (pqe != null && pqe.getExerciseContent() != null) {
-                    if (!PracticeConstants.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent()) && !PracticeConstants.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
+                    if (!PracticeEnum.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent()) && !PracticeEnum.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
                         completeNum.getAndIncrement();
                     }
                 }
@@ -277,10 +276,11 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         Integer type = practiceQuestionDao.findType(pqId);
         if (Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(type)) {
             // 填空题初始化
-            pqe.setExerciseContent(PracticeConstants.EMPTY_EXERCISE_CONTENT);
+            pqe.setExerciseContent(PracticeEnum.EMPTY_EXERCISE_CONTENT);
         } else {
-            pqe.setExerciseContent(PracticeConstants.EMPTY_OPTION_CONTENT);
+            pqe.setExerciseContent(PracticeEnum.EMPTY_OPTION_CONTENT);
         }
+        pqe.setPracticeQuestionId(pqId);
         pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
         pqe.setSubmitTime(null);
         pqe.setScore(0);

@@ -33,11 +33,15 @@ public class ExerciseController {
 			for (Long studentId : studentIds) {
 				context.setTask(new SaveCodeExerciseTask());
 				context.reloadOneStudentExercisesByAsync(studentId);
+				context.setTask(new SaveLabExerciseTask());
+				context.reloadOneStudentExercisesByAsync(studentId);
 			}
 		}
 		if (classIds != null) {
 			for (Long classId : classIds) {
 				context.setTask(new SaveCodeExerciseTask());
+				context.reloadOneClassExercisesByAsync(classId);
+				context.setTask(new SaveLabExerciseTask());
 				context.reloadOneClassExercisesByAsync(classId);
 			}
 		}
@@ -54,6 +58,8 @@ public class ExerciseController {
 			// TODO: 性能优化
 			context.setTask(new SaveCodeExerciseTask());
 			context.reloadOneClassExercisesByAsync(classEntity.getId());
+			context.setTask(new SaveLabExerciseTask());
+			context.reloadOneClassExercisesByAsync(classEntity.getId());
 		});
 		return context.getCurrentReport();
 	}
@@ -69,9 +75,27 @@ public class ExerciseController {
 		context.setTask(new SaveCodeExerciseTask());
 		// 执行异步任务
 		context.reloadOneClassExercisesByAsync(classId);
+		context.setTask(new SaveLabExerciseTask());
+		context.reloadOneClassExercisesByAsync(classId);
 		// 返回报告
 		return context.getCurrentReport();
 	}
+
+	/**
+	 * 更新班级的exercise做题数据
+	 * @param classId 班级id
+	 * @return 初始化报告
+	 */
+	@RequestMapping("/code/class/{classId}")
+	public ResultDto<?> reloadClassCodeExercise(@PathVariable Long classId) {
+		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
+		context.setTask(new SaveCodeExerciseTask());
+		// 执行异步任务
+		context.reloadOneClassExercisesByAsync(classId);
+		// 返回报告
+		return context.getCurrentReport();
+	}
+
 	/**
 	 * 更新班级的实验题做题数据
 	 * @param classId 班级id
@@ -94,6 +118,23 @@ public class ExerciseController {
 	 */
 	@RequestMapping("/student/{studentId}")
 	public ResultDto<?> reloadStudentExercise(@PathVariable Long studentId) {
+		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
+		context.setTask(new SaveCodeExerciseTask());
+		// 执行异步任务
+		context.reloadOneStudentExercisesByAsync(studentId);
+		context.setTask(new SaveLabExerciseTask());
+		context.reloadOneStudentExercisesByAsync(studentId);
+		// 返回报告
+		return context.getCurrentReport();
+	}
+
+	/**
+	 * 更新班级的做题数据
+	 * @param studentId 学生id
+	 * @return 初始化进度报告
+	 */
+	@RequestMapping("/code/student/{studentId}")
+	public ResultDto<?> reloadStudentCodeExercise(@PathVariable Long studentId) {
 		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
 		context.setTask(new SaveCodeExerciseTask());
 		// 执行异步任务

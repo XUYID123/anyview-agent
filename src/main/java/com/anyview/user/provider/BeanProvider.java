@@ -1,5 +1,6 @@
 package com.anyview.user.provider;
 
+import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.user.service.*;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
@@ -35,7 +36,11 @@ public class BeanProvider implements ApplicationContextAware {
 
 	public static QuestionService questionService;
 
+	public static PracticeQuestionService practiceQuestionService;
+
 	public static ExerciseService exerciseService;
+
+	public static PracticeExerciseService practiceExerciseService;
 
 	public static LabExerciseService labExerciseService;
 
@@ -64,6 +69,7 @@ public class BeanProvider implements ApplicationContextAware {
 		classService = applicationContext.getBean(ClassService.class);
 		questionService = applicationContext.getBean(QuestionService.class);
 		exerciseService = applicationContext.getBean(ExerciseService.class);
+		practiceExerciseService = applicationContext.getBean(practiceExerciseService.class);
 		labExerciseService = applicationContext.getBean(LabExerciseService.class);
 		courseArrangeService = applicationContext.getBean(CourseArrangeService.class);
 		courseArrangeAndSchemeService = applicationContext.getBean(CourseArrangeAndSchemeService.class);
@@ -72,5 +78,6 @@ public class BeanProvider implements ApplicationContextAware {
 		javaMailSender = applicationContext.getBean(JavaMailSenderImpl.class);
 		stringRedisTemplate = applicationContext.getBean(StringRedisTemplate.class);
 		redisTemplate = applicationContext.getBean("redisTemplate",RedisTemplate.class);
+		practiceQuestionService = applicationContext.getBean(PracticeQuestionService.class);
 	}
 }

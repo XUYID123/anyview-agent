@@ -1,8 +1,11 @@
 package com.anyview.user.dto;
 
+import com.anyview.constants.PracticeEnum;
+import com.anyview.constants.SchemeEnum;
 import com.anyview.entity.*;
 import com.anyview.user.provider.BeanProvider;
 import com.anyview.user.utils.ApplicationHelper;
+import org.springframework.context.annotation.Bean;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -85,6 +88,7 @@ public class SaveLabExerciseTask extends SaveTaskStrategy{
     public void run2() {
         // 复用实体
         LabExercise exercise = new LabExercise();
+        PracticeQuestionExercise pqe = new PracticeQuestionExercise();
         // 按课程编排id分组
         Map<Long, List<CourseArrangeAndScheme>> listMap = list.stream().collect(Collectors.groupingBy(CourseArrangeAndScheme::getCourseArrangeId));
         // 遍历 按课程编排id分组 的map
@@ -110,6 +114,27 @@ public class SaveLabExerciseTask extends SaveTaskStrategy{
                             exercise.setClassId(relation.getClassId());
                             // exerciseService 底层sql用的是insert ignore , 就不怕插入出错了
                             BeanProvider.labExerciseService.insertWithNotCheck(exercise);
+                            // 每个实验题都有若干个附带的练习题，在此初始化
+                            List<PracticeQuestion> pqs = BeanProvider.practiceQuestionService.findByLabQuestionId(q.getId());
+                            pqs.forEach(pq -> {
+                                if (Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(pq.getType())) {
+                                    // 填空题初始化
+                                    pqe.setExerciseContent(PracticeEnum.EMPTY_EXERCISE_CONTENT);
+                                } else {
+                                    pqe.setExerciseContent(PracticeEnum.EMPTY_OPTION_CONTENT);
+                                }
+                                pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
+                                pqe.setPracticeQuestionId(pq.getId());
+                                pqe.setSubmitTime(null);
+                                pqe.setScore(0);
+                                pqe.setStudentId(studentId);
+                                // TODO: 性能比较
+                                // 1. 每次插入都是同一个PracticeExercise，频繁创建连接
+                                // 2. 频繁new PracticeExercise，每一个实验题插入一次（pqe列表）
+
+                                // 底层应该用的insert ignore
+                                BeanProvider.practiceExerciseService.insertExercise(pqe);
+                            });
                         });
 
                     });

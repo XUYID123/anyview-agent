@@ -7,6 +7,10 @@ package com.anyview.constants;
  **/
 public class PracticeEnum {
 
+    public static final String EMPTY_EXERCISE_CONTENT = "[{\"type\":\"paragraph\",\"children\":[{\"text\":\"\"}]}]";
+
+    public static final String EMPTY_OPTION_CONTENT = "[]";
+
     public enum PracticeStatusEnum {
         /** 练习状态 */
         starting("进行中", 0),

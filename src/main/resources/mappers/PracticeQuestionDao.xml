@@ -46,6 +46,26 @@
         UpdatePersonRoleId
     </sql>
 
+    <sql id="base_column_specify">
+        pq.id,
+        pq.difficulty,
+        pq.remark,
+        pq.chapter,
+        pq.question_stem,
+        pq.options,
+        pq.type,
+        pq.public_level,
+        pq.question_lib_id,
+        pq.name,
+        pq.Enabled,
+        pq.CreateTime,
+        pq.CreatePersonId,
+        pq.CreatePersonRoleId,
+        pq.UpdateTime,
+        pq.UpdatePersonId,
+        pq.UpdatePersonRoleId
+    </sql>
+
     <sql id="base_value_column">
         #{id},
         #{difficulty},
@@ -309,6 +329,15 @@
 
     <select id="findCreateDataById" resultMap="practiceQuestionMap">
         SELECT CreateTime, CreatePersonId, CreatePersonRoleId FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
+    </select>
+
+
+    <!-- List<PracticeQuestion> findByLabLqId(Long labQuestionId) -->
+    <select id="findByLabLqId" resultMap="practiceQuestionMap">
+        SELECT <include refid="base_column_specify"/> FROM conn_lab_select_content_question pcq
+        LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
+        WHERE pcq.lab_question_id = #{labQuestionId}
+        AND pq.Enabled = 1
     </select>
 
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">

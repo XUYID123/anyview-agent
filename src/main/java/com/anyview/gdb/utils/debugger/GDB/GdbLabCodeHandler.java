@@ -9,6 +9,7 @@ import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
@@ -517,7 +518,7 @@ public class GdbLabCodeHandler extends CodeHandler {
 
             debugThread = new Thread(() -> {
                 try {
-                    data.set(gdb.nextStep(cmd));
+                    data.set(gdb.nextStepLab(cmd));
                     if (timer.isAlive()) {
                         timer.interrupt();
                     }
@@ -681,18 +682,19 @@ public class GdbLabCodeHandler extends CodeHandler {
     }
 
     @Override
-    public SocketMsg changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat) {
+    public SocketMsg changeBreakPoint(BreakPointInfo breakPointInfo) {
         SocketMsg<Data> socketRes = new SocketMsg<>(SocketMsgEnum.ChangeBPRes.getType());
 
         if (p_debug != null && p_debug.isAlive()) {
-            try {
-                gdb.changeBp(breakPointOrWatchpointFormat.getAddPoints(), breakPointOrWatchpointFormat.getDelPoints());
-            } catch (IOException e) {
-                //e.printStackTrace();
-                StringWriter errors = new StringWriter();
-                e.printStackTrace(new PrintWriter(errors));
-                log.warn("ChangeBp Exception: {}", errors);
-            }
+            // todo
+//            try {
+//                gdb.changeBp(breakPointInfo.getAddPoints(), breakPointInfo.getDelPoints());
+//            } catch (IOException e) {
+//                //e.printStackTrace();
+//                StringWriter errors = new StringWriter();
+//                e.printStackTrace(new PrintWriter(errors));
+//                log.warn("ChangeBp Exception: {}", errors);
+//            }
         }
 
         return socketRes;

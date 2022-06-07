@@ -48,7 +48,15 @@ public class Gdb {
 
     private String stuFileName = "Stu.cpp";//学生文件名
 
-    private String lineNum;//行号
+    /**
+     * 当前运行的文件路径
+     */
+    private String filePath;
+
+    /**
+     * 当前在文件中运行的行数
+     */
+    private String lineNum;
 
     private String status;
     private String cmd;
@@ -141,18 +149,18 @@ public class Gdb {
         outputText = new StringBuilder();
 
         //order代表当前运行的第order组数据
-        right_num = error_num = order = 0;
+//        right_num = error_num = order = 0;
 
         //如果状态中不包含Repeat则说明这道题没有做过，或者没有错题数据。所以要产生随机值
-        if (!status.contains("Repeat")) {
-            randomSeed = System.currentTimeMillis();
-            errorOrderMap = new HashMap<>();
-            errorOrderList = new ArrayList<>();
-            errorOrder = -1;
-        }
+//        if (!status.contains("Repeat")) {
+//            randomSeed = System.currentTimeMillis();
+//            errorOrderMap = new HashMap<>();
+//            errorOrderList = new ArrayList<>();
+//            errorOrder = -1;
+//        }
 
 
-        data.setRandomSeed(randomSeed);
+//        data.setRandomSeed(randomSeed);
 
         //配置一下gdb的基础信息，比如输出格式等等
         configGdb(dir);
@@ -228,7 +236,7 @@ public class Gdb {
         }
 
         //回到学生文件后，设置调试细节信息
-        setDebugDetails();
+        setDebugDetailsLab();
 
         return data;
     }
@@ -405,6 +413,45 @@ public class Gdb {
         return data;
     }
 
+    /**
+     * 下一步
+     *
+     * @param cmd next\step\continue
+     * @return
+     * @throws IOException
+     */
+    public Data nextStepLab(String cmd) throws IOException {
+        gdbReader.setInterrupted(false);
+        //s = new StringBuilder();
+        data.clear();
+        data.setRandomSeed(randomSeed);
+        this.cmd = cmd;
+        data.setStatus(status);
+        data.setLineNum(lineNum);
+        String lastLineNum = lineNum;
+
+        writer.write(cmd);
+        writer.flush();
+        gdbReader.flush(data);
+
+        // 若断点设在循环条件处，下一次循环时会停两次，这里还不太懂
+        setLineNum();
+        String newLineNum = data.getLineNum();
+        if (newLineNum.equals(lastLineNum) && !cmd.equals("continue\n")) {
+            writer.write(cmd);
+            writer.flush();
+            gdbReader.flush(data);
+        }
+
+        data.setLineNum(lastLineNum);
+
+        if (!data.isEnd())
+            redirect();
+        setDebugDetailsLab();
+
+        return data;
+    }
+
 
     /**
      * 退出gdb
@@ -412,9 +459,15 @@ public class Gdb {
      * @throws IOException
      */
     public void quit() throws IOException {
-        if (reader != null) reader.close();
-        if (writer != null) writer.close();
-        if (p != null) p.destroy();
+        if (reader != null) {
+            reader.close();
+        }
+        if (writer != null) {
+            writer.close();
+        }
+        if (p != null) {
+            p.destroy();
+        }
 
         Killer.KILLER_THREAD_POOL.submit(new Killer(ID));
         data.setEnd(true);
@@ -695,7 +748,9 @@ public class Gdb {
             if (bts.size() > 0) {
                 String line = bts.get(0);
                 int index = line.lastIndexOf(":");
-                if (index != -1) lineNum = line.substring(index + 1).trim();
+                if (index != -1) {
+                    lineNum = line.substring(index + 1).trim();
+                }
             }
         }
 
@@ -1104,6 +1159,8 @@ public class Gdb {
      */
     private void setDebugDetails() throws IOException {
         //只用在Debug或者RepeatDebug，不需要输入，前面没有出错，没有结束才会有调试信息
+
+        //  todo order == errorOrder - 1?
         if (!data.isNeedInput() && data.getException().equals("") && !data.isEnd() && p.isAlive() &&
                 (status.equals("Debug") || (status.equals("RepeatDebug") && order == errorOrder - 1))) {
             //存储变量的对象，里面还包括了p的输入输出流，因为getLocal方法是在AnaLocal类中独自解析变量，所以需要输入输出流来与gdb进行信息互传
@@ -1155,6 +1212,52 @@ public class Gdb {
             quit();
     }
 
+    /**
+     * 设置data行号、局部变量、堆栈和观察点等信息
+     *
+     * @throws IOException
+     */
+    private void setDebugDetailsLab() throws IOException {
+        //只用在Debug或者RepeatDebug，不需要输入，前面没有出错，没有结束才会有调试信息
+        if (!data.isNeedInput() && "".equals(data.getException()) && !data.isEnd() && p.isAlive() &&
+                ("Debug".equals(status) || ("RepeatDebug".equals(status)))) {
+            //存储变量的对象，里面还包括了p的输入输出流，因为getLocal方法是在AnaLocal类中独自解析变量，所以需要输入输出流来与gdb进行信息互传
+            AnalLocal analLocal = new AnalLocal(p, data);
+
+            //这一部分和可视化相关
+            analLocal.setFreedAddresses(freedAddresses);
+            //System.out.println("freed addr");
+            //System.out.println(freedAddresses);
+
+            //解析局部遍历
+            analLocal.getLocal(visualData);
+
+            List<String> bts = getBackTrace(true);
+            if (bts.get(bts.size() - 1).contains("execute")) {
+                bts = bts.subList(0, bts.size() - 1);
+            }
+            data.setBackTrace(bts);
+            setWPValue();
+        }
+        //设置行号，更新一下GDB运行到哪一行
+        setLineNum();
+        //处理获取的运行结果，删去不必要的信息
+        dealOutput();
+
+        data.setP(p);
+
+        // todo ?
+//        if (!"".equals(data.getException())) {
+//            outputText.append(data.getOutput()).append("<br>--------ERROR--------");
+//            errorOrderMap.put(String.valueOf(order + 1),
+//                    getErrorResult() + "<br>" +
+//                            data.getException().replace("please check your code",""));
+//        }
+        outputText.append(data.getOutput());
+        if (data.isEnd()) {
+            quit();
+        }
+    }
 
     /**
      * 获取下一个未被禁用的错误数据组次

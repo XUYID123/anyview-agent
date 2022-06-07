@@ -69,7 +69,7 @@ public class BeanProvider implements ApplicationContextAware {
 		classService = applicationContext.getBean(ClassService.class);
 		questionService = applicationContext.getBean(QuestionService.class);
 		exerciseService = applicationContext.getBean(ExerciseService.class);
-		practiceExerciseService = applicationContext.getBean(practiceExerciseService.class);
+		practiceExerciseService = applicationContext.getBean(PracticeExerciseService.class);
 		labExerciseService = applicationContext.getBean(LabExerciseService.class);
 		courseArrangeService = applicationContext.getBean(CourseArrangeService.class);
 		courseArrangeAndSchemeService = applicationContext.getBean(CourseArrangeAndSchemeService.class);

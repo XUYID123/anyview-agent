@@ -10,6 +10,7 @@ import com.anyview.entity.*;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.user.dto.SaveCodeExerciseTask;
 import com.anyview.user.dto.SaveExerciseTaskContext;
+import com.anyview.user.dto.SaveLabExerciseTask;
 import com.anyview.user.provider.PropertyProvider;
 import com.anyview.user.service.*;
 import com.anyview.user.utils.ApplicationHelper;
@@ -157,8 +158,12 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 
 		// 最后以班级为单位(以前是以学生为单位), 初始化学生数据
 		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
-		context.setTask(new SaveCodeExerciseTask());
-		classIdSet.forEach(context::reloadOneClassExercisesByAsync);
+		classIdSet.forEach(e -> {
+			context.setTask(new SaveCodeExerciseTask());
+			context.reloadOneClassExercisesByAsync(e);
+			context.setTask(new SaveLabExerciseTask());
+			context.reloadOneClassExercisesByAsync(e);
+		});
 
 		// 最后, 修改更新者信息
 		studentMap.forEach((id, student) -> update(student));
@@ -202,6 +207,8 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		context.setTask(new SaveCodeExerciseTask());
 		// 最后更新学生的做题数据
 		context.reloadOneStudentExercisesByAsync(student.getId());
+		context.setTask(new SaveLabExerciseTask());
+		context.reloadOneStudentExercisesByAsync(student.getId());
 		return ResultDto.buildSuccessResult("添加成功", PropertyProvider.studentDefaultPassword);
 	}
 
@@ -226,6 +233,8 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
 		context.setTask(new SaveCodeExerciseTask());
 		// 最后更新学生的做题数据
+		context.reloadOneStudentExercisesByAsync(student.getId());
+		context.setTask(new SaveLabExerciseTask());
 		context.reloadOneStudentExercisesByAsync(student.getId());
 	}
 

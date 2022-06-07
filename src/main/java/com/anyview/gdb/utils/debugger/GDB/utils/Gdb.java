@@ -205,12 +205,12 @@ public class Gdb {
         gdbReader.flush(data);
 
         // 判断是否已经结束，重定向(主要是对有断点，有可能停在其他文件中)
-//        if (!data.isEnd()) {
-//            redirect();
-//        }
+        if (!data.isEnd()) {
+            redirect();
+        }
 
         // 回到学生文件后，设置调试细节信息
-        setDebugDetails();
+        setDebugDetailsLab();
 
         return data;
     }
@@ -398,10 +398,10 @@ public class Gdb {
 
         data.setLineNum(lastLineNum);
 
-//        if (!data.isEnd()) {
-//            redirect();
-//        }
-        setDebugDetails();
+        if (!data.isEnd()) {
+            redirect();
+        }
+        setDebugDetailsLab();
 
         return data;
     }
@@ -1194,6 +1194,63 @@ public class Gdb {
         data.replaceOutput(outputText);
     }
 
+    /**
+     * 设置data行号、局部变量、堆栈和观察点等信息
+     *
+     * @throws IOException
+     */
+    private void setDebugDetailsLab() throws IOException {
+        //只用在Debug或者RepeatDebug，不需要输入，前面没有出错，没有结束才会有调试信息
+        if (!data.isNeedInput() && "".equals(data.getException()) && !data.isEnd() && p.isAlive() &&
+                ("Debug".equals(status) || ("RepeatDebug".equals(status)
+                        //todo ?
+//                        && order == errorOrder - 1
+                ))) {
+            //存储变量的对象，里面还包括了p的输入输出流，因为getLocal方法是在AnaLocal类中独自解析变量，所以需要输入输出流来与gdb进行信息互传
+            AnalLocal analLocal = new AnalLocal(p, data);
+            //这一部分和可视化相关
+            analLocal.setFreedAddresses(freedAddresses);
+            //System.out.println("freed addr");
+            //System.out.println(freedAddresses);
+            //解析局部遍历
+            analLocal.getLocal(visualData);
+            List<String> bts = getBackTrace(true);
+            if (bts.get(bts.size() - 1).contains("execute")) {
+                bts = bts.subList(0, bts.size() - 1);
+            }
+            data.setBackTrace(bts);
+            setWPValue();
+        }
+        //设置行号，更新一下GDB运行到哪一行
+        setLineNum();
+        //处理获取的运行结果，删去不必要的信息
+        dealOutput();
+        data.setP(p);
+        // todo ?
+//        if (data.isEnd()) {
+//            data.setOrder(order);
+//        } else {
+//            data.setOrder(order + 1);
+//        }
+//        if (!"".equals(data.getException())) {
+//            outputText.append(data.getOutput()).append("<br>--------ERROR--------");
+//            errorOrderMap.put(String.valueOf(order + 1),
+//                    getErrorResult() + "<br>" +
+//                            data.getException().replace("please check your code",""));
+//        }
+        //todo ?
+//        if (status.contains("Repeat") && order == errorOrder - 1 && !"".equals(data.getOutput().trim())
+//                && !outputText.toString().contains(data.getOutput().trim())) {
+//            outputText.append(data.getOutput());
+//        }
+//
+//        if (!status.contains("Repeat") && !outputText.toString().contains(data.getOutput().trim())) {
+        outputText.append(data.getOutput());
+//        }
+        if (data.isEnd()) {
+            quit();
+        }
+    }
 
     /**
      * 设置data行号、局部变量、堆栈和观察点等信息

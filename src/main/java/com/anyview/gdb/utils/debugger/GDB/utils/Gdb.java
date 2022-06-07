@@ -111,7 +111,7 @@ public class Gdb {
     /**
      * 开启gdb并运行目标程序
      *
-     * @param codeFileBreakPointInfo     断点
+     * @param codeFileBreakPointInfo  断点信息
      * @param dir    程序所在目录
      * @param status 运行\调试
      * @return
@@ -123,6 +123,127 @@ public class Gdb {
         this.visualData = visualData;
         freedAddresses = new ArrayList<>();
         this.codeFileBreakPointInfo = codeFileBreakPointInfo;
+
+        //状态可以用运行，debug
+        this.status = status;
+        cmd = "start\n";
+        funcName = "";
+        //lineNum记录当前GDB运行到第几行
+        lineNum = "";
+
+        //data是返回前端的数据
+        data = new Data();
+        data.setStatus(status);
+        //给GDB类赋值观察点数据
+        init_watchPoints(watchPoints);
+
+        //这是GDB输出信息
+        outputText = new StringBuilder();
+
+        //配置一下gdb的基础信息，比如输出格式等等
+        configGdb(dir);
+
+
+        //启动gdb
+        ProcessBuilder processBuilder = new ProcessBuilder("gdb", "-x", "init.gdb", dir + "Dx");
+        processBuilder.directory(new File(dir));
+        p = processBuilder.start();
+        //输出流，往GDB里面写命令，字符流
+        writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
+        //输入流，读取GDB的输出，字符流
+        reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
+
+
+        //把输出流和输入流都给Gdbreader统一管理
+        gdbReader = new GdbReader(reader, writer);
+
+        //这里读的就是"gdb", "-x", "init.gdb", dir + "Dx"这句话gdb的输出，判断有没有错误提示(如果有的话就结束)。把结果赋值给data
+        gdbReader.read(data);
+
+
+        //让gdb执行tb random(int)命令
+        writer.write("tb random(int)\n");
+        writer.flush();
+        gdbReader.read(data);
+        //每运行一次都要停在check函数中，以判断结果是否正确，以及根据不同状态做不同处理
+        writer.write("b check_exec_printf\n");
+        writer.flush();
+        gdbReader.read(data);
+        //阻塞在scanf，通知前端输入数据
+        writer.write("b scanf\n");
+        writer.flush();
+        gdbReader.read(data);
+        //阻塞在getchar，通知前端输入数据
+        writer.write("b getchar\n");
+        writer.flush();
+        gdbReader.read(data);
+        //阻塞在av_scan，通知前端输入数据
+        writer.write("b av_scan\n");
+        writer.flush();
+        gdbReader.read(data);
+        //阻塞在av-getchar，通知前端输入数据
+        writer.write("b av_getchar\n");
+        writer.flush();
+        gdbReader.read(data);
+        if (status.contains("Debug")) {
+            writer.write("b av_free\n");
+            writer.flush();
+            gdbReader.read(data);
+        }
+
+        writer.write("p anyview_main\n");
+        writer.flush();
+
+        // 确认这道题目的开始函数名
+        anyview_main = !"".equals(gdbReader.read(data).trim());
+        // 改变断点信息
+        changeBreakPoints(codeFileBreakPointInfo,"add");
+        // 开始运行
+        writer.write("run\n");
+        writer.flush();
+        // 读取题目代码的输出
+        gdbReader.flush(data);
+
+        // 判断是否已经结束，重定向(主要是对有断点，有可能停在其他文件中)
+        if (!data.isEnd()) {
+            redirect();
+        }
+
+        // 回到学生文件后，设置调试细节信息
+        setDebugDetailsLab();
+
+        return data;
+    }
+
+
+
+    /**
+     * 开启gdb并运行目标程序
+     *
+     * @param bp     断点
+     * @param dir    程序所在目录
+     * @param status 运行\调试\重复
+     * @return
+     * @throws IOException
+     */
+    public Data startOj(String bp, String dir, String status,
+                      List<VisualData> visualData, List<String> watchPoints) throws IOException {
+
+        //初始化成员变量
+        this.visualData = visualData;
+        freedAddresses = new ArrayList<>();
+        this.breakPoints = new ArrayList<>();
+
+        breakPoints = new ArrayList<>();
+
+        //前端传过来的断点是以，为分隔符的字符串，所以此处需要对断点进行切割
+        String[] bps = bp.split(",");
+        for (String b : bps) {
+            b = b.trim();
+            if (!"".equals(b)) {
+                breakPoints.add(b);
+            }
+        }
 
         //状态可以用重复运行，运行，debug，重复debug
         this.status = status;
@@ -211,9 +332,9 @@ public class Gdb {
         //确认这道题目的开始函数名
         anyview_main = !"".equals(gdbReader.read(data).trim());
 
-        //用户断点
-        if (!status.contains("Repeat")) {
-            changeBreakPoints(codeFileBreakPointInfo, "add");
+        //用户断点,调试的时候只有是当前运行是错误数据才会打断点
+        if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1)) {
+            changeBp("add");
         }
 
         //开始运行
@@ -230,50 +351,6 @@ public class Gdb {
         //回到学生文件后，设置调试细节信息
         setDebugDetails();
 
-        return data;
-    }
-
-
-
-    /**
-     * 开启gdb并运行目标程序
-     *
-     * @param bp     断点
-     * @param dir    程序所在目录
-     * @param status 运行\调试\重复
-     * @return
-     * @throws IOException
-     */
-    public Data startOj(String bp, String dir, String status,
-                      List<VisualData> visualData, List<String> watchPoints) throws IOException {
-        //初始化成员变量
-        this.visualData = visualData;
-        freedAddresses = new ArrayList<>();
-        breakPoints = new ArrayList<>();
-
-        //前端传过来的断点是以，为分隔符的字符串，所以此处需要对断点进行切割
-        String[] bps = bp.split(",");
-        for (String b : bps) {
-            b = b.trim();
-            if (!b.equals("")) breakPoints.add(b);
-        }
-
-        //状态可以用重复运行，运行，debug，重复debug
-        this.status = status;
-        cmd = "start\n";
-        funcName = "";
-        //lineNum记录当前GDB运行到第几行
-        lineNum = "";
-
-        //data是返回前端的数据
-        data = new Data();
-        data.setStatus(status);
-        //给GDB类赋值观察点数据
-        init_watchPoints(watchPoints);
-
-        //这是GDB输出信息
-        outputText = new StringBuilder();
-
         //order代表当前运行的第order组数据
         right_num = error_num = order = 0;
 
@@ -285,86 +362,10 @@ public class Gdb {
             errorOrder = -1;
         }
 
-
         data.setRandomSeed(randomSeed);
-
-        //配置一下gdb的基础信息，比如输出格式等等
-        configGdb(dir);
-
-
-        //启动gdb
-        ProcessBuilder processBuilder = new ProcessBuilder("gdb", "-x", "init.gdb", dir + "Dx");
-        processBuilder.directory(new File(dir));
-        p = processBuilder.start();
-        //输出流，往GDB里面写命令，字符流
-        writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
-        //输入流，读取GDB的输出，字符流
-        reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
-
-
-        //把输出流和输入流都给Gdbreader统一管理
-        gdbReader = new GdbReader(reader, writer);
-
-        //这里读的就是"gdb", "-x", "init.gdb", dir + "Dx"这句话gdb的输出，判断有没有错误提示(如果有的话就结束)。把结果赋值给data
-        gdbReader.read(data);
-
-
-        //让gdb执行tb random(int)命令
-        writer.write("tb random(int)\n");
-        writer.flush();
-        gdbReader.read(data);
-        //每运行一次都要停在check函数中，以判断结果是否正确，以及根据不同状态做不同处理
-        writer.write("b check_exec_printf\n");
-        writer.flush();
-        gdbReader.read(data);
-        //阻塞在scanf，通知前端输入数据
-        writer.write("b scanf\n");
-        writer.flush();
-        gdbReader.read(data);
-        //阻塞在getchar，通知前端输入数据
-        writer.write("b getchar\n");
-        writer.flush();
-        gdbReader.read(data);
-        //阻塞在av_scan，通知前端输入数据
-        writer.write("b av_scan\n");
-        writer.flush();
-        gdbReader.read(data);
-        //阻塞在av-getchar，通知前端输入数据
-        writer.write("b av_getchar\n");
-        writer.flush();
-        gdbReader.read(data);
-        if (status.contains("Debug")) {
-            writer.write("b av_free\n");
-            writer.flush();
-            gdbReader.read(data);
-        }
-
-        writer.write("p anyview_main\n");
-        writer.flush();
-
-        //确认这道题目的开始函数名
-        anyview_main = !gdbReader.read(data).trim().equals("");
-
-        //用户断点,调试的时候只有是当前运行是错误数据才会打断点
-        if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1))
-            changeBp("add");
-
-        //开始运行
-        writer.write("run\n");
-        writer.flush();
-        //读取题目代码的输出
-        gdbReader.flush(data);
-
-        //判断是否已经结束，重定向(主要是对有断点，有可能停在其他文件中)
-        if (!data.isEnd())
-            redirect();
-
-        //回到学生文件后，设置调试细节信息
-        setDebugDetails();
 
         return data;
     }
-
 
     /**
      * 下一步
@@ -374,6 +375,45 @@ public class Gdb {
      * @throws IOException
      */
     public Data nextStep(String cmd) throws IOException {
+        gdbReader.setInterrupted(false);
+        //s = new StringBuilder();
+        data.clear();
+        this.cmd = cmd;
+        data.setStatus(status);
+        data.setLineNum(lineNum);
+        String lastLineNum = lineNum;
+
+        writer.write(cmd);
+        writer.flush();
+        gdbReader.flush(data);
+
+        // 若断点设在循环条件处，下一次循环时会停两次，这里还不太懂
+        setLineNum();
+        String newLineNum = data.getLineNum();
+        if (newLineNum.equals(lastLineNum) && !"continue\n".equals(cmd)) {
+            writer.write(cmd);
+            writer.flush();
+            gdbReader.flush(data);
+        }
+
+        data.setLineNum(lastLineNum);
+
+        if (!data.isEnd()) {
+            redirect();
+        }
+        setDebugDetailsLab();
+
+        return data;
+    }
+
+    /**
+     * 下一步
+     *
+     * @param cmd next\step\continue
+     * @return
+     * @throws IOException
+     */
+    public Data nextStepOj(String cmd) throws IOException {
         gdbReader.setInterrupted(false);
         //s = new StringBuilder();
         data.clear();
@@ -390,7 +430,7 @@ public class Gdb {
         // 若断点设在循环条件处，下一次循环时会停两次，这里还不太懂
         setLineNum();
         String newLineNum = data.getLineNum();
-        if (newLineNum.equals(lastLineNum) && !cmd.equals("continue\n")) {
+        if (newLineNum.equals(lastLineNum) && !"continue\n".equals(cmd)) {
             writer.write(cmd);
             writer.flush();
             gdbReader.flush(data);
@@ -398,8 +438,9 @@ public class Gdb {
 
         data.setLineNum(lastLineNum);
 
-        if (!data.isEnd())
+        if (!data.isEnd()) {
             redirect();
+        }
         setDebugDetails();
 
         return data;
@@ -412,9 +453,15 @@ public class Gdb {
      * @throws IOException
      */
     public void quit() throws IOException {
-        if (reader != null) reader.close();
-        if (writer != null) writer.close();
-        if (p != null) p.destroy();
+        if (reader != null) {
+            reader.close();
+        }
+        if (writer != null) {
+            writer.close();
+        }
+        if (p != null) {
+            p.destroy();
+        }
 
         Killer.KILLER_THREAD_POOL.submit(new Killer(ID));
         data.setEnd(true);
@@ -486,7 +533,9 @@ public class Gdb {
     public Data exeInput(String inputStr) throws IOException {
         data.clear();
         gdbReader.setInterrupted(false);
-        if (!inputStr.endsWith("\n")) inputStr += "\n";
+        if (!inputStr.endsWith("\n")) {
+            inputStr += "\n";
+        }
         writer.write(inputStr);
         writer.flush();
         gdbReader.judgeInput(data);
@@ -502,7 +551,9 @@ public class Gdb {
                 gdbReader.flush(data);
             }*/
 
-            if (!data.isEnd()) redirect();
+            if (!data.isEnd()) {
+                redirect();
+            }
         }
         setDebugDetails();
         return data;
@@ -529,7 +580,9 @@ public class Gdb {
      * @throws IOException
      */
     private void changeBp(String action) throws IOException {
-        if (breakPoints.isEmpty()) return;
+        if (breakPoints.isEmpty()) {
+            return;
+        }
 //b 是 break缩写
         String cmd = action.equals("add") ? "b " : "clear ";
 
@@ -541,7 +594,7 @@ public class Gdb {
     }
 
     private void changeBreakPoints(Map<String, List<String>> codeFileBreakPointInfo, String action) throws IOException {
-        if(codeFileBreakPointInfo == null){
+        if(Objects.isNull(codeFileBreakPointInfo) ||  codeFileBreakPointInfo.isEmpty()){
             return;
         }
         for (Map.Entry<String, List<String>> entry : codeFileBreakPointInfo.entrySet()) {
@@ -560,7 +613,6 @@ public class Gdb {
         }
     }
 
-
     /**
      * 调试进程中设置断点
      *
@@ -569,14 +621,19 @@ public class Gdb {
      * @throws IOException
      */
     private void setBP(String bp, String action) throws IOException {
-        if (bp == null || bp.equals("")) return;
+        if (bp == null || "".equals(bp)) {
+            return;
+        }
 
         String[] bps = bp.split(",");
-        String cmd = action.equals("add") ? "b " : "clear ";
+        String cmd = "add".equals(action) ? "b " : "clear ";
 
         for (String value : bps) {
-            if (action.equals("add") && !breakPoints.contains(value) && !value.equals("")) breakPoints.add(value);
-            else if (action.equals("del")) breakPoints.remove(value);
+            if ("add".equals(action) && !breakPoints.contains(value) && !value.equals("")) {
+                breakPoints.add(value);
+            } else if ("del".equals(action)) {
+                breakPoints.remove(value);
+            }
 
             writer.write(cmd + stuFileName + ":" + value + "\n");
             writer.flush();
@@ -599,14 +656,18 @@ public class Gdb {
         if (delWP != null) {
             String[] del = delWP.split(",");
             for (i = 0; i < del.length; i++) {
-                if (!del[i].trim().equals("")) watchPoints.remove(del[i]);
+                if (!"".equals(del[i].trim())) {
+                    watchPoints.remove(del[i]);
+                }
             }
         }
 
         if (addWP != null) {
             String[] add = addWP.split(",");
             for (i = 0; i < add.length; i++) {
-                if (!add[i].trim().equals("")) watchPoints.put(add[i], "");
+                if (!"".equals(add[i].trim())) {
+                    watchPoints.put(add[i], "");
+                }
             }
         }
 
@@ -617,8 +678,9 @@ public class Gdb {
     private void init_watchPoints(List<String> watchPoints) {
         this.watchPoints = new LinkedHashMap<>();
         for (String wp : watchPoints) {
-            if (!wp.trim().equals("") && !this.watchPoints.containsKey(wp))
+            if (!"".equals(wp.trim()) && !this.watchPoints.containsKey(wp)) {
                 this.watchPoints.put(wp, "");
+            }
         }
     }
 
@@ -637,8 +699,9 @@ public class Gdb {
             writer.flush();
             String value = gdbReader.read(data);
 
-            if (value.equals("")) watchPoints.put(key, "未找到");
-            else {
+            if (value.equals("")) {
+                watchPoints.put(key, "未找到");
+            } else {
                 watchPoints.put(key, analLocal.getVariate(key));
             }
         }
@@ -660,11 +723,14 @@ public class Gdb {
             start = start == -1 ? bts[i].indexOf(" ") + 1 : start + 4;
             if (trim) {
                 end = bts[i].indexOf(" at ", start);
-                if (end != -1)
+                if (end != -1) {
                     bts[i] = bts[i].substring(start, end);
+                }
                 bts[i] = bts[i].replace("\n", "").replace("\t", "").trim();
-            } else bts[i] = bts[i].substring(start).replace("\n", "")
-                    .replace("\t", "").trim();
+            } else {
+                bts[i] = bts[i].substring(start).replace("\n", "")
+                        .replace("\t", "").trim();
+            }
 
             String temp;
             while ((start = bts[i].indexOf("\\", start + 1)) != -1) {
@@ -674,12 +740,16 @@ public class Gdb {
                         temp = bts[i].substring(start, end);
                         bts[i] = bts[i].replace(temp, "");
                     }
-                } else start++;
+                } else {
+                    start++;
+                }
             }
         }
 
         List<String> backTrace = Arrays.asList(bts);
-        if (!anyview_main) backTrace = backTrace.subList(0, backTrace.size() - 1);
+        if (!anyview_main) {
+            backTrace = backTrace.subList(0, backTrace.size() - 1);
+        }
 
         return backTrace;
     }
@@ -695,7 +765,9 @@ public class Gdb {
             if (bts.size() > 0) {
                 String line = bts.get(0);
                 int index = line.lastIndexOf(":");
-                if (index != -1) lineNum = line.substring(index + 1).trim();
+                if (index != -1) {
+                    lineNum = line.substring(index + 1).trim();
+                }
             }
         }
 
@@ -716,13 +788,20 @@ public class Gdb {
             int start, end;
             String funcStr = bts.get(0);
             //System.out.println("str: " + funcStr);
-            if ((start = funcStr.indexOf(" at ")) != -1) start += 4;
-            else if ((start = funcStr.indexOf(" from ")) != -1) start += 6;
+            if ((start = funcStr.indexOf(" at ")) != -1) {
+                start += 4;
+            } else if ((start = funcStr.indexOf(" from ")) != -1) {
+                start += 6;
+            }
             end = funcStr.lastIndexOf(":");
             if (start >= 0) {
                 fileName = end > 0 ? funcStr.substring(start, end).trim() : funcStr.substring(start).trim();//文件名
-                if ((start = fileName.lastIndexOf("/")) != -1) fileName = fileName.substring(start + 1);
-            } else fileName = "unknownFile";
+                if ((start = fileName.lastIndexOf("/")) != -1) {
+                    fileName = fileName.substring(start + 1);
+                }
+            } else {
+                fileName = "unknownFile";
+            }
 
             end = funcStr.indexOf("(");
             function = end == -1 ? funcStr : funcStr.substring(0, end).trim();//函数名
@@ -737,13 +816,13 @@ public class Gdb {
 
         //获取学生入口函数名，如果gdb停留在Stu.cpp那肯定当前的函数名就是学生入口函数名
         //这里无需担心Run或者RepeatRun的时候无法获取funcName。因为在这两个状态中，不需要用到这个变量
-        if (funcName.equals("") && status.contains("Debug") && fileName.equals(stuFileName)) {
+        if ("".equals(funcName) && status.contains("Debug") && fileName.equals(stuFileName)) {
             funcName = function;
         }
 
         //如果gdb程序停留在Tool.cpp中的random函数中
         //先调用srand函数把随机值种子赋值，然后可还原出用户原本的随机数据值
-        if (function.equals("random") && fileName.equals("Tools.cpp")) {
+        if ("random".equals(function) && "Tools.cpp".equals(fileName)) {
             System.out.println("call srand " + randomSeed + " " + status);
             writer.write("call (void)srand(" + randomSeed + ")\n");
             writer.flush();
@@ -752,28 +831,34 @@ public class Gdb {
             writer.flush();
             gdbReader.flush(data);
             //因为GDB执行完上述命令后，会继续往下走。可能停在其他文件或者函数，所以再redirect，确保它回到学生函数。
-            if (!data.isEnd()) redirect();
+            if (!data.isEnd()) {
+                redirect();
+            }
             return;
         }
 
         //av_free
-        if (function.equals("av_free") && fileName.equals("Tools.cpp")&&!bts.get(1).contains("Stds.cpp")) {
+        if ("av_free".equals(function) && "Tools.cpp".equals(fileName)&&!bts.get(1).contains("Stds.cpp")) {
             writer.write("p ptr\n");
             writer.flush();
             String freedAddr = gdbReader.read(data);
             freedAddr = freedAddr.substring(freedAddr.indexOf(")") + 2).trim();
             int index = freedAddr.indexOf("\"");
-            if (index != -1) freedAddr = freedAddr.substring(0, index).trim();
+            if (index != -1) {
+                freedAddr = freedAddr.substring(0, index).trim();
+            }
             freedAddresses.add(freedAddr);
             writer.write("finish\n");
             writer.flush();
             gdbReader.flush(data);
-            if (cmd.equals("start\n") || cmd.equals("continue\r\n")) {
+            if ("start\n".equals(cmd) || "continue\r\n".equals(cmd)) {
                 writer.write("continue\n");
                 writer.flush();
                 gdbReader.flush(data);
             }
-            if (!data.isEnd()) redirect();
+            if (!data.isEnd()) {
+                redirect();
+            }
             return;
         }
 
@@ -796,7 +881,7 @@ public class Gdb {
                 //若需要输入直接return回去
                 //若用户不需要输入，此时c语言是不会报错的，所以我们也不会直接退出调试或者运行，而是continue或者step继续往下走。
                 if (!data.isNeedInput()) {
-                    if (cmd.equals("continue\n") || status.contains("Run")) {
+                    if ("continue\n".equals(cmd) || status.contains("Run")) {
                         writer.write("continue\n");
                         writer.flush();
                         gdbReader.flush(data);
@@ -805,7 +890,9 @@ public class Gdb {
                         writer.flush();
                         gdbReader.flush(data);
                     }
-                    if (!data.isEnd()) redirect();
+                    if (!data.isEnd()) {
+                        redirect();
+                    }
                 }
 
             } else {
@@ -817,7 +904,9 @@ public class Gdb {
                 writer.write("continue\n");
                 writer.flush();
                 gdbReader.flush(data);
-                if (!data.isEnd()) redirect();
+                if (!data.isEnd()) {
+                    redirect();
+                }
             }
             //这里return是指当用需要输入时候，先把gdb阻塞在av_scan中，然后直接返回前端，让用户输入后执行exeInput函数来给gdb输入数据。
             return;
@@ -830,10 +919,10 @@ public class Gdb {
             //停在主文件 && !function.contains("visit")
             //执行完学生代码，再点下一步就到了Dx.cpp中的save_exe(),但是这个函数我们是不给学生调式的，所以在funcName(学生函数入口)打一个断点，然后continue到check函数
             if (fileName.equals(mainFileName)) {
-                assert !funcName.equals("");
+                assert !"".equals(funcName);
                 //之所以要在学生函数这里打断点是因为，用户当前点击的是step或者next。按照预期设想，做题页面的高亮行应该停在学生代码的第一行。那个在学生函数头这里打上断点后
                 //再执行continue，那就可以回到学生代码的第一行。如果不在学生函数那里打断点，直接执行continue，做题页面的高亮行会回到学生第一处断点。
-                if (status.equals("Debug")) {
+                if ("Debug".equals(status)) {
                     writer.write("tb " + funcName + "\n");
                     writer.flush();
                     gdbReader.read(data);
@@ -843,7 +932,9 @@ public class Gdb {
                 writer.flush();
                 gdbReader.flush(data);
                 //按逻辑来说上面continue就到了check，在这过程中是不会出现错误的，所以应该不用判断是否结束
-                if (data.isEnd()) return;
+                if (data.isEnd()) {
+                    return;
+                }
             }
             //停在非主文件，也就是Tool.cpp文件中，直接退出
             else {
@@ -856,7 +947,7 @@ public class Gdb {
 
                 //按照目前的代码，不会发生停留在Dx.cpp且不是check函数的
                 if (!function.contains("check_exec_printf")) {
-                    if (!data.getLineNum().isEmpty() && cmd.equals("step\n")) {
+                    if (!data.getLineNum().isEmpty() && "step\n".equals(cmd)) {
                         String lastLineNum = data.getLineNum();
                         setLineNum();
                         String newLineNum = data.getLineNum();
@@ -879,8 +970,8 @@ public class Gdb {
 //                        return;
 //                    }
                     //没有错误数据的调试或者运行
-                    if (status.equals("Debug") || status.equals("Run")) {
-                        if (status.equals("Debug") && !cmd.equals("continue\n")) {
+                    if ("Debug".equals(status) || "Run".equals(status)) {
+                        if ("Debug".equals(status) && !"continue\n".equals(cmd)) {
                             //给学生入口函数打断点，因为你是没错误数据，你执行这次肯定要重新回到学生函数，再次调试
                             writer.write(("tb " + funcName + "\n"));
                             writer.flush();
@@ -934,7 +1025,9 @@ public class Gdb {
 
             }
 
-            if (!data.isEnd()) redirect();//二次确认是否已经回到学生文件
+            if (!data.isEnd()) {
+                redirect();//二次确认是否已经回到学生文件
+            }
 
         }
     }
@@ -1002,10 +1095,15 @@ public class Gdb {
             int right = 0, error = 0;
 
             for (Integer i : errorOrderList) {
-                if (errorOrderMap.get(String.valueOf(i)).charAt(0) != '1') error++;
-                else right++;
+                if (errorOrderMap.get(String.valueOf(i)).charAt(0) != '1') {
+                    error++;
+                } else {
+                    right++;
+                }
 
-                if (i == order) break;
+                if (i == order) {
+                    break;
+                }
             }
 
             data.setRight_num(right);
@@ -1096,6 +1194,63 @@ public class Gdb {
         data.replaceOutput(outputText);
     }
 
+    /**
+     * 设置data行号、局部变量、堆栈和观察点等信息
+     *
+     * @throws IOException
+     */
+    private void setDebugDetailsLab() throws IOException {
+        //只用在Debug或者RepeatDebug，不需要输入，前面没有出错，没有结束才会有调试信息
+        if (!data.isNeedInput() && "".equals(data.getException()) && !data.isEnd() && p.isAlive() &&
+                ("Debug".equals(status) || ("RepeatDebug".equals(status)
+                        //todo ?
+//                        && order == errorOrder - 1
+                ))) {
+            //存储变量的对象，里面还包括了p的输入输出流，因为getLocal方法是在AnaLocal类中独自解析变量，所以需要输入输出流来与gdb进行信息互传
+            AnalLocal analLocal = new AnalLocal(p, data);
+            //这一部分和可视化相关
+            analLocal.setFreedAddresses(freedAddresses);
+            //System.out.println("freed addr");
+            //System.out.println(freedAddresses);
+            //解析局部遍历
+            analLocal.getLocal(visualData);
+            List<String> bts = getBackTrace(true);
+            if (bts.get(bts.size() - 1).contains("execute")) {
+                bts = bts.subList(0, bts.size() - 1);
+            }
+            data.setBackTrace(bts);
+            setWPValue();
+        }
+        //设置行号，更新一下GDB运行到哪一行
+        setLineNum();
+        //处理获取的运行结果，删去不必要的信息
+        dealOutput();
+        data.setP(p);
+        // todo ?
+//        if (data.isEnd()) {
+//            data.setOrder(order);
+//        } else {
+//            data.setOrder(order + 1);
+//        }
+//        if (!"".equals(data.getException())) {
+//            outputText.append(data.getOutput()).append("<br>--------ERROR--------");
+//            errorOrderMap.put(String.valueOf(order + 1),
+//                    getErrorResult() + "<br>" +
+//                            data.getException().replace("please check your code",""));
+//        }
+        //todo ?
+//        if (status.contains("Repeat") && order == errorOrder - 1 && !"".equals(data.getOutput().trim())
+//                && !outputText.toString().contains(data.getOutput().trim())) {
+//            outputText.append(data.getOutput());
+//        }
+//
+//        if (!status.contains("Repeat") && !outputText.toString().contains(data.getOutput().trim())) {
+        outputText.append(data.getOutput());
+//        }
+        if (data.isEnd()) {
+            quit();
+        }
+    }
 
     /**
      * 设置data行号、局部变量、堆栈和观察点等信息
@@ -1104,8 +1259,8 @@ public class Gdb {
      */
     private void setDebugDetails() throws IOException {
         //只用在Debug或者RepeatDebug，不需要输入，前面没有出错，没有结束才会有调试信息
-        if (!data.isNeedInput() && data.getException().equals("") && !data.isEnd() && p.isAlive() &&
-                (status.equals("Debug") || (status.equals("RepeatDebug") && order == errorOrder - 1))) {
+        if (!data.isNeedInput() && "".equals(data.getException()) && !data.isEnd() && p.isAlive() &&
+                ("Debug".equals(status) || ("RepeatDebug".equals(status) && order == errorOrder - 1))) {
             //存储变量的对象，里面还包括了p的输入输出流，因为getLocal方法是在AnaLocal类中独自解析变量，所以需要输入输出流来与gdb进行信息互传
             AnalLocal analLocal = new AnalLocal(p, data);
 
@@ -1118,8 +1273,9 @@ public class Gdb {
             analLocal.getLocal(visualData);
 
             List<String> bts = getBackTrace(true);
-            if (bts.get(bts.size() - 1).contains("execute"))
+            if (bts.get(bts.size() - 1).contains("execute")) {
                 bts = bts.subList(0, bts.size() - 1);
+            }
             data.setBackTrace(bts);
             setWPValue();
         }
@@ -1129,11 +1285,12 @@ public class Gdb {
         dealOutput();
         data.setP(p);
 
-        if (data.isEnd())
+        if (data.isEnd()) {
             data.setOrder(order);
-        else
+        } else {
             data.setOrder(order + 1);
-        if (!data.getException().equals("")) {
+        }
+        if (!"".equals(data.getException())) {
             outputText.append(data.getOutput()).append("<br>--------ERROR--------");
             errorOrderMap.put(String.valueOf(order + 1),
                     getErrorResult() + "<br>" +
@@ -1142,7 +1299,7 @@ public class Gdb {
 
 
 
-        if (status.contains("Repeat") && order == errorOrder - 1 && !data.getOutput().trim().equals("")
+        if (status.contains("Repeat") && order == errorOrder - 1 && !"".equals(data.getOutput().trim())
                 && !outputText.toString().contains(data.getOutput().trim())) {
             outputText.append(data.getOutput());
         }
@@ -1151,8 +1308,9 @@ public class Gdb {
             outputText.append(data.getOutput());
         }
 
-        if (data.isEnd())
+        if (data.isEnd()) {
             quit();
+        }
     }
 
 

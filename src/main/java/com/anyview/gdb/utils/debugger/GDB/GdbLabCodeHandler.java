@@ -5,10 +5,12 @@ import com.anyview.gdb.utils.debugger.GDB.utils.Gdb;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.gdb.utils.debugger.core.dto.SocketMsg;
+import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import com.anyview.gdb.utils.debugger.core.enums.SocketMsgEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
@@ -22,6 +24,9 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
+
+import static com.anyview.gdb.utils.debugger.core.constants.WorkTypeConstant.WORK_TYPE_LAB;
+import static com.anyview.gdb.utils.debugger.core.constants.WorkTypeConstant.WORK_TYPE_OJ;
 
 /**
  * @author ojj
@@ -300,9 +305,9 @@ public class GdbLabCodeHandler extends CodeHandler {
 
             runThread = new Thread(() -> {
                 try {
-                    List<String> breakPoints = new ArrayList<>();
+                    List<String> watchPoints = new ArrayList<>();
                     // gdb start
-                    data.set(gdb.start(null, path, "Run", null, breakPoints));
+                    data.set(gdb.startLab(null, path, "Run", null, watchPoints));
                     if (data.get().getException().contains("please check your code")) {
                         data.get().setException(data.get().getException().replace("please check your code", ""));
                     }
@@ -369,6 +374,103 @@ public class GdbLabCodeHandler extends CodeHandler {
             cmpResult = runCompileLab(compileInfo, compileInfo.getContent());
         }
         return cmpResult;
+    }
+
+    @Override
+    public Data startDebugLab(DebugInfo debugInfo, List<VisualData> visualData, List<String> watchPoints) {
+        AtomicReference<Data> data = new AtomicReference<>(new Data());
+        List<CodingFileInfo> breakPointInfo = debugInfo.getBreakPointInfo();
+        String fullName = debugInfo.getQuestionFullName();
+        String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
+        File exeFile = new File(path + "/Dx");
+
+        if (p_debug != null && p_debug.isAlive()) {
+            p_debug.destroy();
+        }
+        if (p_run != null && p_run.isAlive()) {
+            p_run.destroy();
+        }
+
+        if (exeFile.exists()) {
+            Thread timer = new Thread(() -> {
+                try {
+                    Thread.sleep(sleepTime);
+                    if (debugThread != null && debugThread.isAlive()) {
+                        kill();
+                        debugThread.interrupt();
+                        Thread.sleep(300);
+                        data.set(gdb.getData());
+                        data.get().setException("程序执行超时!");
+                        data.get().setEnd(true);
+                        gdb.quit();
+                    }
+                } catch (InterruptedException | IOException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread Exception: {}", errors);
+                }
+            });
+            debugThread = new Thread(() -> {
+                try {
+                    debugging = true;
+                    changeLastDebugDate(System.currentTimeMillis());
+                    data.set(gdb.startLab(formatCodeFileInfoToMap(debugInfo.getBreakPointInfo()), path, "Debug", visualData, watchPoints));
+                    if (timer.isAlive()) {
+                        timer.interrupt();
+                    }
+
+                } catch (IOException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread Exception: {}", errors);
+                }
+            });
+            try {
+                debugThread.start();
+                timer.start();
+                timer.join();
+                debugThread.join();
+            } catch (InterruptedException e) {
+                if (debugThread.isInterrupted()) {
+                    p_debug.destroy();
+                    data.set(gdb.getData());
+                    data.get().setException("调试中断！<br>");
+                }
+            } finally {
+                checkData(data);
+            }
+
+        } else {
+            data.get().setException("未找到可执行程序！<br>");
+        }
+
+        //formatOutput是对GDB的输出格式进行微调，以适应前端的显示要求
+        data.get().replaceOutput(formatOutput(data.get()));
+        p_debug = data.get().getP();
+        debugging = false;
+        return data.get();
+    }
+
+    /**
+     * 转换断点格式
+     * @param codingFileInfos 代码信息
+     * @return Map格式
+     */
+    private Map<String, List<String>> formatCodeFileInfoToMap(List<CodingFileInfo> codingFileInfos){
+        Map<String, List<String>> fileNameToBreakPoints = new HashMap<>();
+        for (CodingFileInfo codingFileInfo : codingFileInfos) {
+            List<String> breakPoints = new ArrayList<>();
+            //前端传过来的断点是以，为分隔符的字符串，所以此处需要对断点进行切割
+            String[] bps = codingFileInfo.getBreakPoints().split(",");
+            for (String b : bps) {
+                b = b.trim();
+                if (!"".equals(b)) {
+                    breakPoints.add(b);
+                }
+            }
+            fileNameToBreakPoints.put(codingFileInfo.getPath(), breakPoints);
+        }
+        return fileNameToBreakPoints;
     }
 
     @Override

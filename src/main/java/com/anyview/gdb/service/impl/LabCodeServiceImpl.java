@@ -83,6 +83,7 @@ public class LabCodeServiceImpl implements LabCodeService {
             labExercise.setUpdateTime(Calendar.getInstance().getTime());
         }
         runInfo.setContent(labQuestion.getQuestionContent());
+        // gdb运行
         Data data = codeHandler.runLab(runInfo);
         Map<String, Object> dtoMap = MapUtil.obj2Map(labExercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0;

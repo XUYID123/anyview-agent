@@ -28,7 +28,8 @@ import javax.annotation.Resource;
 import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.COMMA;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerByIdNotNull;
 
 /**
  * @author ojj
@@ -129,7 +130,7 @@ public class LabDebugServiceImpl implements LabDebugService {
     public ResultDto<?> executeQuitDebug(QuitDebugInfo quitDebugInfo) {
         Integer labExerciseId = quitDebugInfo.getLabExerciseId();
         boolean isTeacher = quitDebugInfo.getIsTeacher();
-        CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
+        CodeHandler codeHandler = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
         if (codeHandler == null) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());

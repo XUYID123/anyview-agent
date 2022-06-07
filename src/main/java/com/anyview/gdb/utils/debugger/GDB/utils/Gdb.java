@@ -447,7 +447,7 @@ public class Gdb {
 
         if (!data.isEnd())
             redirect();
-        setDebugDetailsLab();
+        setDebugDetails();
 
         return data;
     }

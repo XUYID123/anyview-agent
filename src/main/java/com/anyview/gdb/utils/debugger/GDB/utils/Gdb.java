@@ -117,7 +117,7 @@ public class Gdb {
      * @return
      * @throws IOException
      */
-    public Data start(Map<String, List<String>> codeFileBreakPointInfo, String dir, String status,
+    public Data startLab(Map<String, List<String>> codeFileBreakPointInfo, String dir, String status,
                       List<VisualData> visualData, List<String> watchPoints) throws IOException {
         //初始化成员变量
         this.visualData = visualData;

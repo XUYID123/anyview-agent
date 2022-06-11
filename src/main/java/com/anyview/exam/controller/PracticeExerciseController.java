@@ -1,6 +1,5 @@
 package com.anyview.exam.controller;
 
-import com.anyview.constants.EnumConstants;
 import com.anyview.dto.*;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.exam.exception.ExamControllerLog;

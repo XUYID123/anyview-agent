@@ -170,7 +170,9 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         }
         //添加解析器
         PracticeQuestionSolution solution = getSolution(practiceQuestionDto);
-        practiceQuestionSolutionDao.insert(solution);
+        if (solution != null) {
+            practiceQuestionSolutionDao.insert(solution);
+        }
         return practiceQuestionDto.getId();
     }
 

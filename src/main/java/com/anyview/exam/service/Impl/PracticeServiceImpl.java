@@ -936,7 +936,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                             }
                             List<Boolean> solutions = solutionsMap.get(exercise.getPracticeContent().getPracticeQuestionId());
                             if(studentSolutions != null){
-                                for (i = 0; i < solutions.size(); i++) {
+                                for (i = 0; i < solutions.size() && i < studentSolutions.size(); i++) {
                                     if(!solutions.get(i).equals(studentSolutions.get(i))){
                                         break;
                                     }

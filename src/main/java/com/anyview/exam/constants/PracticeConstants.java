@@ -6,7 +6,7 @@ package com.anyview.exam.constants;
  **/
 public class PracticeConstants {
 
-    public static final String EMPTY_EXERCISE_CONTENT = "[{\"type\":\"paragraph\",\"children\":[{\"text\":\"\"}]}]";
+    public static final String EMPTY_EXERCISE_CONTENT = "";
 
     public static final String EMPTY_OPTION_CONTENT = "[]";
 

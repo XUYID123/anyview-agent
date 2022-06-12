@@ -48,7 +48,6 @@ public class ConfirmCallBackConfig implements RabbitTemplate.ConfirmCallback, Ra
         } else {
             // 消息接受失败
             // TODO: 存储信息等待下次发送
-            log.info("交换机接受消息:'{}'失败！原因是:'{}'", id, cause);
         }
     }
 
@@ -63,6 +62,6 @@ public class ConfirmCallBackConfig implements RabbitTemplate.ConfirmCallback, Ra
     @Override
     public void returnedMessage(@NonNull Message message, int replyCode, @NonNull String replyText, @NonNull String exchange, @NonNull String routingKey) {
         // 延时消息一定会走这条路
-        log.info("交换机消息'{}'回退生产者, 原因是:'{}'", new String(message.getBody()), replyText);
+//        log.info("交换机消息'{}'回退生产者, 原因是:'{}'", new String(message.getBody()), replyText);
     }
 }

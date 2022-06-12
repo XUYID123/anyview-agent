@@ -36,3 +36,18 @@ xxl:
       port: 19001
       logpath: /var/anyview/xxl-job/jobhandler/logs
       logretentiondays: 15
+
+#ftp相关配置
+ftp:
+  address: 10.21.49.172
+  port: 8002
+  username: ftp
+  password: ftp123456*.*
+  basePath: /archive
+  encoding: utf-8
+#ftp连接池相关配置
+ftpPool:
+  maxTotal: 100
+  minIdle: 2
+  maxIdle: 5
+  maxWaitMillis: 3000

@@ -82,8 +82,12 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
                 if (practice != null){
                     practiceQuestionInfo.setPracticeName(practice.getName());
                     practiceQuestionInfo.setCourseName(practice.getCourseName());
-                    // 如果是非学生可以直接获取题目答案，是学生的话要判断一下练习是不是结束状态
-                    if (!isAutoEvaluate && !(EnumConstants.authorityEnum.student.getValue().equals(finalUser.getId())) || PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
+                    // 获取答案，有以下几种情况
+                    // 自动批改
+                    // 非学生
+                    // 练习结束
+                    if (isAutoEvaluate || !(EnumConstants.authorityEnum.student.getValue().equals(finalUser.getId()))
+                            || PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
                         addSolution(practiceQuestionListDto, e.getPracticeQuestionId());
                     }
                 }

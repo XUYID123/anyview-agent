@@ -21,7 +21,7 @@ logging:
 
 #ftp相关配置
 ftp:
-  address: 172.17.0.14
+  address: 172.19.0.4
   port: 21
   username: ftp
   password: ftp123456*.*

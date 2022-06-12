@@ -85,6 +85,7 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	 */
 	Integer getLidByPid(Integer pid);
 
+
 	/**
 	 * 获取所有的题目
 	 * @return :

@@ -25,6 +25,37 @@ public class SchemeEnum {
 		}
 	}
 
+	public enum LimitFileTypeEnum {
+		/** 考试编排种类 */
+		picture("图片", 0),
+		voice("音频", 1),
+		video("视频", 2),
+		archive("压缩包/压缩文件", 3);
+
+		private final String text;
+
+		private final Integer value;
+
+		LimitFileTypeEnum(String status, int desc) {
+			text = status;
+			value = desc;
+		}
+
+		/**
+		 * @return 当前枚举对象的值。
+		 */
+		public Integer getValue() {
+			return value;
+		}
+
+		/**
+		 * @return 当前状态的中文描述。
+		 */
+		public String getText() {
+			return text;
+		}
+	}
+
 	public enum typeEnum {
 
         /** 作业表题型 */

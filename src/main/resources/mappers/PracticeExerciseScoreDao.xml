@@ -96,6 +96,12 @@
         AND `student_id` = #{studentId}
     </update>
 
+    <update id="signSubmit">
+        UPDATE `practice_exercise_score` pes
+        SET pes.is_submit = 1
+        WHERE id = #{id}
+    </update>
+
     <select id="find" resultMap="scoreMap">
         SELECT *
         FROM practice_exercise_score

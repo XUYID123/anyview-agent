@@ -86,7 +86,7 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
                     // 自动批改
                     // 非学生
                     // 练习结束
-                    if (isAutoEvaluate || !(EnumConstants.authorityEnum.student.getValue().equals(finalUser.getId()))
+                    if (isAutoEvaluate || !(EnumConstants.authorityEnum.student.getValue().equals(finalUser.getRoleId()))
                             || PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
                         addSolution(practiceQuestionListDto, e.getPracticeQuestionId());
                     }

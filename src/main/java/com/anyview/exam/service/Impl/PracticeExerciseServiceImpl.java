@@ -11,10 +11,9 @@ import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.FileService;
 import com.anyview.exam.service.PracticeExerciseService;
+import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,6 +25,7 @@ import javax.annotation.Resource;
 import java.io.OutputStream;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 /**
  * 练习-service
@@ -62,7 +62,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     private FileInformationDao fileInformationDao;
 
     @Resource
-    private PracticeQuestionDao practiceQuestionDao;
+    private PracticeQuestionService practiceQuestionService;
 
     @Override
     @PostConstruct
@@ -182,13 +182,18 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Override
     public List<PracticeQuestionExercise> getList(Long practiceId, Long studentId) {
         List<PracticeQuestionExercise> pqes = practiceExerciseDao.selectList(practiceId, studentId);
-        if (pqes != null && pqes.size() != 0) {
+        if (pqes == null) {
+            pqes = new ArrayList<>();
+        }
+        PracticeQuestionInfo qs = practiceQuestionService.getById(practiceId, false);
+        List<PracticeQuestionListDto> pql = qs.getPracticeQuestionList();
+        if (pqes.size() == pql.size()) {
             for (PracticeQuestionExercise pqe : pqes) {
                 pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
             }
         } else {
             // init
-            pqes = initExercise(practiceId, studentId);
+            pqes = initExercise(pqes, practiceId, studentId);
         }
         return pqes;
     }
@@ -199,25 +204,15 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
      * @param studentId  学生id
      * @return 学生练习exercise模板
      */
-    private List<PracticeQuestionExercise> initExercise(Long practiceId, Long studentId){
+    private List<PracticeQuestionExercise> initExercise(List<PracticeQuestionExercise> pqes, Long practiceId, Long studentId){
+        List<Long> contentCollect = pqes.stream().map(PracticeQuestionExercise::getPracticeContentId).collect(Collectors.toList());
         List<PracticeQuestionExercise> list = new ArrayList<>();
         List<PracticeContent> contents = practiceContentDao.selectByPracticeId(practiceId);
         contents.forEach(e -> {
-            PracticeQuestionExercise pqe = new PracticeQuestionExercise();
-            Integer type = practiceQuestionDao.findType(e.getPracticeQuestionId());
-            if (Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(type)) {
-                // 填空题初始化
-                pqe.setExerciseContent(PracticeConstants.EMPTY_EXERCISE_CONTENT);
-            } else {
-                pqe.setExerciseContent(PracticeConstants.EMPTY_OPTION_CONTENT);
+            // 已经有的就不重复初始化了
+            if (!contentCollect.contains(e.getId())) {
+                list.add(practiceQuestionService.initSingle(e, studentId));
             }
-            pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
-            pqe.setSubmitTime(null);
-            pqe.setPracticeContent(e);
-            pqe.setPracticeContentId(e.getId());
-            pqe.setScore(0);
-            pqe.setStudentId(studentId);
-            list.add(pqe);
         });
         practiceExerciseDao.insertExercise(list);
         return list;

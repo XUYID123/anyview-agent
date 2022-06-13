@@ -2,6 +2,7 @@ package com.anyview.exam.service.Impl;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.PracticeEnum;
+import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.PracticeContentDao;
 import com.anyview.dao.PracticeDao;
 import com.anyview.dao.PracticeQuestionDao;
@@ -9,10 +10,8 @@ import com.anyview.dao.PracticeQuestionSolutionDao;
 import com.anyview.dto.PracticeQuestionInfo;
 import com.anyview.dto.PracticeQuestionListDto;
 import com.anyview.dto.UserInfo;
-import com.anyview.entity.Practice;
-import com.anyview.entity.PracticeContent;
-import com.anyview.entity.PracticeQuestion;
-import com.anyview.entity.PracticeQuestionSolution;
+import com.anyview.entity.*;
+import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -108,6 +107,25 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
         }
         practiceQuestionInfo.setPracticeQuestionList(practiceQuestionList);
         return practiceQuestionInfo;
+    }
+
+    @Override
+    public PracticeQuestionExercise initSingle(PracticeContent e, Long studentId) {
+        PracticeQuestionExercise pqe = new PracticeQuestionExercise();
+        Integer type = practiceQuestionDao.findType(e.getPracticeQuestionId());
+        if (Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(type)) {
+            // 填空题初始化
+            pqe.setExerciseContent(PracticeConstants.EMPTY_EXERCISE_CONTENT);
+        } else {
+            pqe.setExerciseContent(PracticeConstants.EMPTY_OPTION_CONTENT);
+        }
+        pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
+        pqe.setSubmitTime(null);
+        pqe.setPracticeContent(e);
+        pqe.setPracticeContentId(e.getId());
+        pqe.setScore(0);
+        pqe.setStudentId(studentId);
+        return pqe;
     }
 
     /**

@@ -729,7 +729,12 @@ public class AnalLocal {
         }
 
         if (!shape.isEmpty()) {//高维度元素
-            writer.write("p &" + varName + "\n");
+            if(type.contains("*")) {
+                // 若var是指针，原先else块中的指令会获得指向这个指针的指针地址，而不是这个指针本身的地址
+                writer.write("p " + varName + "\n");
+            } else {
+                writer.write("p &" + varName + "\n");
+            }
             writer.flush();
             value = gdbReader.read(data).trim();
             start = value.lastIndexOf(")");
@@ -753,7 +758,6 @@ public class AnalLocal {
 
                 shape = new ArrayList<>(shapeCopy);//恢复数组形状
             }
-
             array.setInnerObj(nextList);
         } else {//数组对象的基本元素（最后一维）比如a[0][1]这样，a[0][1]是在getArrayElem(<6>, a[0])里面的 for (i = 0; i < length; i++) 训练里面的nextList.add(getArrayElem(null, a[0][1]));//获取下一维元素
             writer.write("p " + varName + "\n");

@@ -501,6 +501,7 @@ public class AnalLocal {
         }
         //获取这个指针的type，和可视化相关
         writer.write("whatis " + rootVar + "\n");
+        System.out.println("whatis " + rootVar + "\n");
         writer.flush();
         String type = gdbReader
                 .read(data)

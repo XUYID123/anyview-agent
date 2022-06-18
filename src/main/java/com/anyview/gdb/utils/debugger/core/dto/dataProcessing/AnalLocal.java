@@ -637,6 +637,7 @@ public class AnalLocal {
         ptObj.setIsCite(pointer.getIsCite());
         //获取这个指针所指向对象的具体内容(例 print *p)
         writer.write("p " + ptObj.getName() + "\n");//值
+        System.out.println("p " + ptObj.getName() + "\n");
         writer.flush();
         value = gdbReader.read(data).trim();
 

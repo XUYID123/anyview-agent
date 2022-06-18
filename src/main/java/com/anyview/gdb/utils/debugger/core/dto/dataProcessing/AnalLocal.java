@@ -639,6 +639,7 @@ public class AnalLocal {
         writer.write("p " + ptObj.getName() + "\n");//值
         System.out.println("p " + ptObj.getName() + "\n");
         writer.flush();
+        System.out.println("repeat");
         value = gdbReader.read(data).trim();
 
         if (!value.equals("")) {

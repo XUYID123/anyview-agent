@@ -43,7 +43,7 @@ public class GdbReader {
         int index;
         s = new StringBuilder();
         String exception, result = "";
-        int size = 1024 * 4;
+        int size = 1024 * 1;
 
         //用来存储读取结果，一次读取4M的内容
         CharBuffer charBuffer = CharBuffer.allocate(size);

@@ -254,13 +254,13 @@ public class Gdb {
         data.setLineNum(lineNum);
         String lastLineNum = lineNum;
 
-        while(true){
-            writer.write("p a\n");
-            writer.flush();
-            gdbReader.flush(data);
-            if(1>2)
-                break;
-        }
+//        while(true){
+//            writer.write("p a\n");
+//            writer.flush();
+//            gdbReader.flush(data);
+//            if(1>2)
+//                break;
+//        }
         writer.write(cmd);
         writer.flush();
         gdbReader.flush(data);

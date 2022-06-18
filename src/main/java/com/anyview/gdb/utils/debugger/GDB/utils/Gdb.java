@@ -181,6 +181,14 @@ public class Gdb {
 
 
         //让gdb执行tb random(int)命令
+        writer.write("set logging file logss.txt\n");
+        writer.flush();
+        gdbReader.read(data);
+
+        writer.write("set logging on\n");
+        writer.flush();
+        gdbReader.read(data);
+
         writer.write("tb random(int)\n");
         writer.flush();
         gdbReader.read(data);

@@ -179,16 +179,16 @@ public class Gdb {
         //这里读的就是"gdb", "-x", "init.gdb", dir + "Dx"这句话gdb的输出，判断有没有错误提示(如果有的话就结束)。把结果赋值给data
         gdbReader.read(data);
 
+        writer.write("set logging file gdb_logs.txt\n");
+        writer.flush();
+        gdbReader.read(data);
 
-//        //让gdb执行tb random(int)命令
-//        writer.write("set logging file logss.txt\n");
-//        writer.flush();
-//        gdbReader.read(data);
-//
-//        writer.write("set logging on\n");
-//        writer.flush();
-//        gdbReader.read(data);
+        writer.write("set logging on\n");
+        writer.flush();
+        gdbReader.read(data);
 
+
+        //让gdb执行tb random(int)命令
         writer.write("tb random(int)\n");
         writer.flush();
         gdbReader.read(data);

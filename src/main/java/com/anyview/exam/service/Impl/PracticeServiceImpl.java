@@ -160,6 +160,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             changeName.setUpdatedDate(currentTime);
             changeName.setIdOfUpdatedBy(user.getId());
             changeName.setRoleIdOfUpdatedBy(user.getRoleId());
+            changeName.setStatus(-1);
             practiceDao.update(changeName);
         }
         if(practice.getPracticeContents() == null || practice.getPracticeContents().size() == 0) {

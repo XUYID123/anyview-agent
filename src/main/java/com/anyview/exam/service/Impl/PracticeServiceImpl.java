@@ -150,20 +150,17 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
             }
         }
-
-        if(PracticeEnum.PracticeStatusEnum.end.getValue().equals(oldPractice.getStatus())){
-            return ResultDto.buildSimpleErrorMessage("已结束的练习无法被更改！");
-        }
-        if(oldPractice.getCanModify() == 0){
-            return ResultDto.buildSimpleErrorMessage("已结束过的练习无法被更改！");
-        }
         if(practice.getPracticeContents() == null || practice.getPracticeContents().size() == 0) {
             return ResultDto.buildSimpleErrorMessage("请至少添加一道题目！");
+        }
+        if(PracticeEnum.PracticeStatusEnum.end.getValue().equals(oldPractice.getStatus())){
+            return ResultDto.buildSimpleErrorMessage("已结束的练习无法被更改！");
         }
 
         if(PracticeEnum.PracticeStatusEnum.starting.getValue().equals(oldPractice.getStatus())){
             log.info("已进行的练习:'{}'将被修改", practice.getId());
         }
+
         // 旧的题目id数组。用于判断是否需要新增
         List<Long> oldPracticeQuestionIds = new ArrayList<>();
         // 新的题目id数组.用于判断是否需要删除题目
@@ -182,6 +179,23 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             oldPracticeQuestionIds.add(e.getPracticeQuestionId());
             maybeNeedModifyMap.put(e.getPracticeQuestionId(), e);
         });
+        // update in 6.19 老师说已结束的练习延长后还可以修改题目分数
+        if(oldPractice.getCanModify() == 0){
+            log.info("已结束过的练习将被修改:'{}'", oldPractice.getId());
+            practice.getPracticeContents().forEach(e -> {
+                PracticeContent practiceContent = maybeNeedModifyMap.get(e.getPracticeQuestionId());
+                // 如果不同则修改
+                if(!practiceContent.getPoint().equals(e.getPoint()) || practiceContent.getOrder() == null || !practiceContent.getOrder().equals(e.getOrder())){
+                    PracticeContent needModify = new PracticeContent();
+                    needModify.setId(practiceContent.getId());
+                    needModify.setPoint(e.getPoint());
+                    needModify.setOrder(e.getOrder());
+                    practiceContentDao.update(needModify);
+                    log.info("修改练习:'{}'修改题目:'{}'", practice.getId(), e.getPracticeQuestionId());
+                }
+            });
+            return ResultDto.buildSuccessMessage("已结束过的练习修改题目分数成功！");
+        }
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Date currentTime = new Date();
         // 防止修改

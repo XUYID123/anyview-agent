@@ -139,7 +139,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> updatePractice(Practice practice) {
         Practice oldPractice = getOnePractice(practice.getId());
-
+        boolean isFinished = false;
         if(oldPractice == null){
             return ResultDto.buildSimpleErrorMessage("找不到该练习!");
         }
@@ -154,7 +154,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             return ResultDto.buildSimpleErrorMessage("请至少添加一道题目！");
         }
         if(PracticeEnum.PracticeStatusEnum.end.getValue().equals(oldPractice.getStatus())){
-            return ResultDto.buildSimpleErrorMessage("已结束的练习无法被更改！");
+            isFinished = true;
         }
 
         if(PracticeEnum.PracticeStatusEnum.starting.getValue().equals(oldPractice.getStatus())){
@@ -180,7 +180,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             maybeNeedModifyMap.put(e.getPracticeQuestionId(), e);
         });
         // update in 6.19 老师说已结束的练习延长后还可以修改题目分数
-        if(oldPractice.getCanModify() == 0){
+        if(oldPractice.getCanModify() == 0 || isFinished){
             log.info("已结束过的练习将被修改:'{}'", oldPractice.getId());
             practice.getPracticeContents().forEach(e -> {
                 PracticeContent practiceContent = maybeNeedModifyMap.get(e.getPracticeQuestionId());
@@ -194,7 +194,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                     log.info("修改练习:'{}'修改题目:'{}'", practice.getId(), e.getPracticeQuestionId());
                 }
             });
-            return ResultDto.buildSuccessMessage("已结束过的练习修改题目分数成功！");
+            return ResultDto.buildSuccessMessage("已结束的练习修改题目分数成功！");
         }
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         Date currentTime = new Date();

@@ -205,16 +205,26 @@
         SELECT
         lib.*
         ,course.name AS system_course_name
-        ,IF(COUNT(p.PName) > COUNT(pq.id), COUNT(p.PName), COUNT(pq.id)) questionCount
+        ,(
+            CASE lib.kind
+            WHEN 1 THEN
+            COUNT(p.PID)
+            WHEN 2 THEN
+            COUNT(pq.id)
+            ELSE
+            COUNT(lq.id)
+            END
+        )  AS questionCount
         ,GROUP_CONCAT(DISTINCT u.UnName) AS specific_schools
         ,IFNULL(m1.NAME, t1.TName) AS CreatePerson
         ,IFNULL(m2.NAME, t2.TName) AS UpdatePerson
         FROM problemlibtable 	AS lib
-        INNER JOIN system_course 	AS course 	ON lib.system_course_id = course.id
-        LEFT JOIN problemtable 	AS p 		ON (p.LID = lib.LID AND p.Enabled = 1)
-        LEFT JOIN practice_question AS pq ON (pq.question_lib_id = lib.LID AND pq.Enabled = 1)
-        LEFT JOIN problemlib_university pu ON lib.LID = pu.lid
-        LEFT JOIN universitytable u ON pu.uid = u.UnID
+        INNER JOIN system_course 	     AS course 	ON lib.system_course_id = course.id
+        LEFT JOIN problemtable 	         AS p 		ON (p.LID = lib.LID AND p.Enabled = 1)
+        LEFT JOIN t_lab_question         AS lq      ON (lq.bank_id = lib.LID AND lq.Enabled = 1)
+        LEFT JOIN practice_question      AS pq      ON (pq.question_lib_id = lib.LID AND pq.Enabled = 1)
+        LEFT JOIN problemlib_university  AS pu      ON lib.LID = pu.lid
+        LEFT JOIN universitytable        AS u       ON pu.uid = u.UnID
         <!--获取创建者名称的外连接-->
         LEFT JOIN managertable 			AS m1 		ON lib.CreatePersonRoleId IN (-1, 1) AND m1.MID = lib.CreatePersonId
         LEFT JOIN managertable 			AS m2 		ON lib.UpdatePersonRoleId IN (-1, 1) AND m2.MID = lib.UpdatePersonId

@@ -3,6 +3,7 @@ package com.anyview.scheme.service.excel.labquestion.processor;
 import com.anyview.dto.FileDto;
 import com.anyview.entity.LabQuestion;
 import com.anyview.entity.Question;
+import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.util.ZipFileUtil;
 import com.anyview.scheme.util.filter.AbstractFileAndXmlProcessor;
 import com.anyview.scheme.util.filter.FileAndXmlProcessingUtil;
@@ -19,7 +20,7 @@ import java.util.zip.ZipEntry;
  * @author dada fzw
  * @date 2020/11/20-21:55
  */
-public class LabCFileAndXmlProcessor extends AbstractFileAndXmlProcessor<LabQuestion> {
+public class LabCFileAndXmlProcessor extends AbstractFileAndXmlProcessor<LabQuestionDto> {
 
     {
         Map<String,Boolean> fileTypeToContentType = new HashMap<>(3);
@@ -39,7 +40,7 @@ public class LabCFileAndXmlProcessor extends AbstractFileAndXmlProcessor<LabQues
     }
 
     @Override
-    public void makeXml(LabQuestion question, List<FileDto> fileDtos){
+    public void makeXml(LabQuestionDto question, List<FileDto> fileDtos){
         String xml = fileAndXmlProcessingUtil.makeXml(fileDtos);
         question.setQuestionContent(xml);
     }

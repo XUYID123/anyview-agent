@@ -55,7 +55,7 @@ public class FileController {
                 try {
                     servletOutputStream.close();
                 } catch (IOException e) {
-                    e.printStackTrace();
+                    log.warn("filewarn",e);
                 }
             }
         }

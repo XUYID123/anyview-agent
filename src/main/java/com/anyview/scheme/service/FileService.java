@@ -21,6 +21,11 @@ public interface FileService {
      */
     JSONObject saveFile(MultipartFile multipartFile);
 
+    /**
+     * 保存文件并放回访问该文件的url
+     * @param inputStream 文件输入流
+     */
+    String saveFile(InputStream inputStream,String filename);
 
     /**
      * 读取一个文件的内容

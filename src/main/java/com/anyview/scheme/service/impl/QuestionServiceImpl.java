@@ -35,6 +35,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.*;
@@ -49,37 +50,34 @@ import java.util.stream.Collectors;
 @Transactional
 public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> implements QuestionService {
 
-	@Autowired
+	@Resource
 	private QuestionDao questionDao;
 
-	@Autowired
-	private SchoolDao schoolDao;
-
-	@Autowired
+	@Resource
 	private QuestionAndSchoolDao questionAndSchoolDao;
 
-	@Autowired
+	@Resource
 	private QuestionAndKnowledgePointDao questionAndKnowledgePointDao;
 
-	@Autowired
+	@Resource
 	private KnowledgePointDao knowledgePointDao;
 
-	@Autowired
+	@Resource
 	private KnowledgePointService knowledgePointService;
 
-	@Autowired
+	@Resource
 	private QuestionAndKnowledgePointService questionAndKnowledgePointService;
 
-	@Autowired
+	@Resource
 	private SchemeContentTableDao schemeContentTableDao;
 
-	@Autowired
+	@Resource
 	private ExerciseDao exerciseDao;
 
-	@Autowired
+	@Resource
 	private QuestionBankService questionBankService;
 
-	@Autowired
+	@Resource
 	private PublicUtil publicUtil;
 
 	@Override
@@ -222,7 +220,8 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	}
 
 	@Override
-	public Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, UserInfo userInfo, List<Question> questions) {
+	public Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions) {
+	    UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
 		//根据题库id获取数据库中题目列表
 		Map<String,Object> params = new HashMap<>(1);
 		params.put("bankId",questionBank.getId());

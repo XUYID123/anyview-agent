@@ -1,7 +1,6 @@
 package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.EnumConstants;
-import com.anyview.constants.VisualTypeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
@@ -15,16 +14,17 @@ import com.anyview.scheme.service.LabQuestionService;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.excel.labquestion.LabQuestionExcelAnalyseUtil;
-import com.anyview.scheme.service.excel.labquestion.processor.LabCFileAndXmlProcessor;
-import com.anyview.scheme.service.excel.codequestion.CodeQuestionExcelAnalyseUtil;
+import com.anyview.scheme.service.excel.labquestion.processor.LabFileAndXmlProcessorUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.SchemeFileUtil;
 import com.anyview.scheme.util.ZipFileUtil;
 import com.anyview.scheme.util.filter.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.dozer.DozerBeanMapper;
@@ -150,9 +150,10 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         labQuestion.setPublicLevel(publicUtil.getRealPublicLevel(labQuestionDto.getPublicLevel(),labQuestionDto.getSchoolIds()));
         //获取文件dto 生成xml字符串,并存储到question的files里
-        FileAndXmlProcessor<LabQuestion> xmlMaker = getProcessor(labQuestionDto.getLanguage());
+        FileAndXmlProcessor<LabQuestionDto> xmlMaker = LabFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(labQuestionDto.getLanguage());
         xmlMaker.checkAndGetValidFileDtos(labQuestionDto.getFiles(),labQuestion.getName());
-        xmlMaker.makeXml(labQuestion,labQuestionDto.getFiles());
+        xmlMaker.makeXml(labQuestionDto,labQuestionDto.getFiles());
+        labQuestion.setQuestionContent(labQuestionDto.getQuestionContent());
         //判断题目在题库中是否有重名现象
         Map<String,Object> prams = new HashMap<>(2);
         prams.put("bankId",labQuestionDto.getBankId());
@@ -180,11 +181,77 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         //更新题目学校关系
         updateSchoolAndQuestionRelation(labQuestion,labQuestionDto.getSchoolIds());
         //先删除该题目所对应的所有知识点关系后添加知识点
-        updateQuestionAndKnowledgePoint(labQuestion, labQuestionDto.getKnowledgePointList());
+        updateQuestionAndKnowledgePoint(labQuestion.getId(), labQuestionDto.getKnowledgePointList());
+    }
+
+
+    @Override
+    public Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<LabQuestionDto> questions) {
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        //根据题库id获取数据库中题目列表
+        Map<String,Object> params = new HashMap<>(1);
+        params.put("bankId",questionBank.getId());
+        List<LabQuestion> questionsInDb = labQuestionDao.findByParams(params);
+
+        //获取新插入数量
+        //根据获取到的题目列表 双重循环判断更新条数
+        long updateNum = questions.stream().filter(questionDto -> {
+            //无论更新还是添加都需要赋值的信息
+            questionDto.setUpdatedUserData(userInfo);
+
+            //批量操作时，存在同名视为更新，反之视为添加
+            //找到同名的题目则不过滤计入更新数量 最终到更新题目到数据库中去
+            for (LabQuestion questionInDb : questionsInDb) {
+                if (questionInDb.getName().equals(questionDto.getName())) {
+
+                    //获取需要更新的题目的id 并进行赋值
+                    Map<String,Object> findUpdateQuestionParams = ImmutableMap.of("bankId",questionBank.getId(),
+                            "name",questionDto.getName());
+                    Long findUpdateQuestionId = labQuestionDao.findByParams(findUpdateQuestionParams).get(0).getId();
+                    questionDto.setId(findUpdateQuestionId);
+                    DozerBeanMapper mapper = new DozerBeanMapper();
+                    LabQuestion labQuestion = mapper.map(questionDto,LabQuestion.class);
+                    labQuestionDao.update(labQuestion);
+
+                    //添加题目和大学的中间表关系
+                    updateSchoolAndQuestionRelation(labQuestion,schoolIds);
+                    return true;
+                }
+            }
+            //只有添加时才需赋值的信息
+            questionDto.setCreatedUserData(userInfo);
+
+            //找不到同名的题目则过滤 并添加入数据库的列表中去
+            DozerBeanMapper mapper = new DozerBeanMapper();
+            LabQuestion labQuestion = mapper.map(questionDto,LabQuestion.class);
+            labQuestionDao.insert(labQuestion);
+            questionDto.setId(labQuestion.getId());
+
+            //若部分公开 则添加题目和大学的中间表关系
+            if (Objects.requireNonNull(questionDto.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+                labQuestionAndSchoolDao.inserts(questionDto.getId(),schoolIds);
+            }
+            //若本校公开 则添加题目和大学的中间表关系
+            if (Objects.requireNonNull(questionDto.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+                labQuestionAndSchoolDao.inserts(questionDto.getId(),Collections.singletonList(questionBank.getSchoolId()));
+            }
+            //添加题目则过滤掉不计入更新数量
+            return false;
+        }).count();
+
+
+        //添加知识点关系
+        for (LabQuestionDto question : questions) {
+            List<KnowledgePoint> knowledgePoints = question.getKnowledgePointList();
+            setKnowledgePointIdByNumber(knowledgePoints);
+            updateQuestionAndKnowledgePoint(question.getId(), knowledgePoints);
+        }
+
+        return updateNum;
     }
 
     @Override
-    public Long insertPracticeQuestionInLabQuestion(Long labQuestionId, PracticeQuestionDto practiceQuestion) {
+    public Long insertPracticeQuestionInLabQuestion(Long labQuestionId, PracticeQuestionDto practiceQuestion) throws JsonProcessingException {
         //添加公开级别
         Long practiceQuestionId = practiceQuestionService.instantlyAdd(practiceQuestion);
         //获取练习题添加关联
@@ -209,7 +276,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         labQuestionDto.setSpecificSchools(schoolNames);
         //解析xml字符串获取文件内容
         try {
-            FileAndXmlProcessor<LabQuestion> processor = getProcessor(labQuestion.getLanguage());
+            FileAndXmlProcessor<LabQuestionDto> processor = LabFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(labQuestion.getLanguage());
             List<FileDto> fileDtos = processor.getFiles(labQuestion.getQuestionContent());
             Collections.sort(fileDtos);
             labQuestionDto.setFiles(fileDtos);
@@ -241,13 +308,6 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         }
     }
 
-    private FileAndXmlProcessor<LabQuestion> getProcessor(Integer language) {
-        if (language.equals(VisualTypeEnum.languageEnum.C.getVaule())) {
-            return new LabCFileAndXmlProcessor();
-        } else {
-            throw new RuntimeException("无法处理该语言");
-        }
-    }
 
     /**
      * 判断文件类型是否是zip
@@ -275,16 +335,28 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         }
     }
 
+
     /**
      * 增改题目的时候先删除知识点后再添加知识点
      */
-    private void updateQuestionAndKnowledgePoint(LabQuestion labQuestion,List<KnowledgePoint> knowledgePoints) {
+    private void updateQuestionAndKnowledgePoint(Long labQuestionId,List<KnowledgePoint> knowledgePoints) {
         //删除久的知识点和题目关系
-        labQuestionAndKnowledgePointDao.deleteByLabQuestionId(labQuestion.getId());
+        labQuestionAndKnowledgePointDao.deleteByLabQuestionId(labQuestionId);
         //判断知识点是否合理
         knowledgePointService.knowledgePointsIsExist(knowledgePoints);
         //添加知识点关系
-        labQuestionAndKnowledgePointDao.insertList(labQuestion.getId(),knowledgePoints);
+        labQuestionAndKnowledgePointDao.insertList(labQuestionId,knowledgePoints);
+    }
+
+    /**
+     * 根据知识点number设置知识点id
+     */
+    private void setKnowledgePointIdByNumber(List<KnowledgePoint> knowledgePoints) {
+        for (KnowledgePoint knowledgePoint : knowledgePoints) {
+            //根据知识点number获取知识点的id
+            Long knowledgePointId = knowledgePointDao.findIdByNumber(knowledgePoint.getNumber());
+            knowledgePoint.setId(knowledgePointId);
+        }
     }
 
     /**
@@ -324,8 +396,8 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
 
         List<LabQuestion> questionList = labQuestionDao.findByPageAnother(pageable.getParams());
         //判断是否已选择
-        if(Objects.isNull(params.get("questionBankName")) && !Objects.equals(params.get("questionBankName"),"")
-                && Objects.isNull(params.get("schemeId"))){
+        if(Objects.nonNull(params.get("questionBankName")) && !Objects.equals(params.get("questionBankName"),"")
+                && Objects.nonNull(params.get("schemeId"))){
             List<Long> questionIdsInScheme=labQuestionDao.findIdBySchemeId((Long)params.get("schemeId"));
             questionList.forEach(labQuestion -> {questionIdsInScheme.forEach(questionIdInScheme ->{
                 if (Objects.equals(labQuestion.getId(),questionIdInScheme)){
@@ -333,7 +405,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
                 }
             });});
         }
-        return new PageInfo<>(questionList);
+        return new AnyviewPageInfo<>(questionList);
     }
 
     @Override
@@ -361,5 +433,8 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         labQuestionPageInfo.setTotal(pageInfo.getTotal());
         return labQuestionPageInfo;
     }
+
+
+
 
 }

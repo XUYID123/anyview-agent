@@ -70,4 +70,7 @@ public class LabQuestionDto extends MultiRoleControllable {
     /** 知识点集合名称 */
     private List<String> knowledgePointNames;
 
+    /** 文件内容的xml */
+    private String questionContent;
+
 }

@@ -53,10 +53,20 @@ public class FileServiceImpl implements FileService {
         String time = format.format(new Date());
         //保存文件
         if (isPicture(realityName) || isVideo(realityName) || isVoice(realityName)) {
+            InputStream inputStream = null;
             try {
-                ftpUtil.uploadFile(realityName,"/" +time,multipartFile.getInputStream());
+                inputStream = multipartFile.getInputStream();
+                ftpUtil.uploadFile(realityName,"/" +time,inputStream);
             } catch (IOException e) {
                 log.warn("warn",e);
+            } finally {
+                if (inputStream != null) {
+                    try {
+                        inputStream.close();
+                    } catch (IOException e) {
+                        log.warn("文件流关闭失败",e);
+                    }
+                }
             }
         }
         //存储文件信息到数据库
@@ -87,6 +97,18 @@ public class FileServiceImpl implements FileService {
             jsonObject.put("object","");
             return jsonObject;
         }
+    }
+
+
+    @Override
+    public String saveFile(InputStream inputStream,String filename) {
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM");
+        String time = format.format(new Date());
+        //获取文件后缀名
+        String extension = FilenameUtils.getExtension(filename);
+        String realityName = SchemeFileUtil.getFileName("." + extension);
+        ftpUtil.uploadFile(realityName,"/" +time,inputStream);
+        return readUrl + time + "/" + realityName;
     }
 
     /**

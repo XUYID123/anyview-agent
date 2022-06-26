@@ -7,6 +7,7 @@ import com.anyview.scheme.model.dto.ListPracticeQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -32,7 +33,7 @@ public class PracticeQuestionController {
      * 含有详细信息包括
      */
     @GetMapping("/get")
-    public ResultDto<PracticeQuestionDto> getPracticeQuestionById(@RequestParam(value = "id", defaultValue = "1") Long id) {
+    public ResultDto<PracticeQuestionDto> getPracticeQuestionById(@RequestParam(value = "id", defaultValue = "1") Long id) throws JsonProcessingException {
         return ResultDto.buildSuccessData(practiceQuestionService.findPracticeQuestionDto(id));
     }
 
@@ -41,7 +42,7 @@ public class PracticeQuestionController {
      * 题库中的
      */
     @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
-    public ResultDto<?> updateOrInsertPracticeQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto)  {
+    public ResultDto<?> updateOrInsertPracticeQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
         return practiceQuestionService.updateOrInsert(practiceQuestionDto);
     }
 
@@ -49,7 +50,7 @@ public class PracticeQuestionController {
      * 教师立即添加一个练习题
      */
     @PostMapping("/instantlyAdd")
-    public ResultDto<?> instantlyAddPracticeQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) {
+    public ResultDto<?> instantlyAddPracticeQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
         return ResultDto.buildSuccessData(practiceQuestionService.instantlyAdd(practiceQuestionDto));
     }
 
@@ -58,7 +59,7 @@ public class PracticeQuestionController {
      * 注：会影响学生作业
      */
     @PostMapping("/updateInPractice")
-    public ResultDto<Long> updatePracticeQuestionInPractice(@RequestBody PracticeQuestionDto practiceQuestionDto)  {
+    public ResultDto<Long> updatePracticeQuestionInPractice(@RequestBody PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
         return ResultDto.buildSuccessData(practiceQuestionService.updateInPractice(practiceQuestionDto));
     }
 

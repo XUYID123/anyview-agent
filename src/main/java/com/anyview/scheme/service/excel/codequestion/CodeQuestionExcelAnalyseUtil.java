@@ -86,14 +86,12 @@ public class CodeQuestionExcelAnalyseUtil {
 
     /**
      * excel文件解析主要函数
-     *
-     * @param is               excel文件输入流
-     * @param questionBankName 题库名称
+     * @param is excel文件输入流
+     * @param questionFolderName 题目文件名称
      * @return 解析生成的题目内容
-     * @throws RuntimeException
      */
-    public static Question invoke(InputStream is, String questionBankName) throws RuntimeException {
-        return new CodeQuestionExcelAnalyseUtil().getQuestionFromExcel(is, questionBankName);
+    public static Question invoke(InputStream is, String questionFolderName) throws RuntimeException {
+        return new CodeQuestionExcelAnalyseUtil().getQuestionFromExcel(is, questionFolderName);
     }
 
     public static Question invoke(InputStream is) {

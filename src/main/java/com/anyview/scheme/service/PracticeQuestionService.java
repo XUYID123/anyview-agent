@@ -1,8 +1,10 @@
 package com.anyview.scheme.service;
 
 import com.anyview.dto.ResultDto;
+import com.anyview.entity.LabQuestion;
 import com.anyview.entity.OptionSelect;
 import com.anyview.entity.PracticeQuestion;
+import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.service.BaseService;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -23,10 +25,9 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
     /**
      * 更新或插入一个练习题
      * @param practiceQuestion 要插入的练习题
-     * @throws JsonProcessingException :
      * @return :
      */
-    ResultDto<?> updateOrInsert(PracticeQuestionDto practiceQuestion) ;
+    ResultDto<?> updateOrInsert(PracticeQuestionDto practiceQuestion) throws JsonProcessingException;
 
     /**
      * 教师立即添加一个练习题
@@ -34,7 +35,7 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * @param practiceQuestionDto 要添加的练习题
      * @return ：
      */
-    Long instantlyAdd(PracticeQuestionDto practiceQuestionDto);
+    Long instantlyAdd(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException;
 
     /**
      * 删除多个练习题
@@ -50,7 +51,7 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * @param id id
      * @return 详细的练习题信息
      */
-    PracticeQuestionDto findPracticeQuestionDto(Long id);
+    PracticeQuestionDto findPracticeQuestionDto(Long id) throws JsonProcessingException;
 
 
     /**
@@ -76,18 +77,6 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * 任何更新都只更新已存在的特有的练习题，因为已经被选出来的题目就是副本
      * @return 新题目id
      */
-    Long updateInPractice(PracticeQuestionDto practiceQuestionDto);
+    Long updateInPractice(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException;
 
-    /**
-     *
-     * @param os
-     */
-    void jsonString2Component(OptionSelect os);
-
-    /**
-     *
-     * @param pqId
-     * @return
-     */
-    List<OptionSelect> getOptionSelectList(Long pqId);
 }

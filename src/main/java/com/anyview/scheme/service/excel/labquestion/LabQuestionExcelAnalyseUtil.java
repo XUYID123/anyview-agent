@@ -8,7 +8,7 @@ import com.alibaba.excel.read.metadata.ReadSheet;
 import com.anyview.entity.KnowledgePoint;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.service.excel.codequestion.AnalysisEventListenerAdapter;
-import com.anyview.scheme.service.excel.codequestion.processor.FileAndXmlProcessorUtil;
+import com.anyview.scheme.service.excel.labquestion.processor.LabFileAndXmlProcessorUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.InputStream;
@@ -56,7 +56,7 @@ public class LabQuestionExcelAnalyseUtil {
     private final int MIN_OF_DIFFICULTY = 1;
 
     /** 类型范围 */
-    private final int MAX_OF_TYPE = 1;
+    private final int MAX_OF_TYPE = 0;
     private final int MIN_OF_TYPE = 0;
 
 
@@ -74,14 +74,13 @@ public class LabQuestionExcelAnalyseUtil {
 
     /**
      * excel文件解析主要函数
-     *
      * @param is excel文件输入流
-     * @param questionBankName 题库名称
+     * @param questionFolderName 题目文件夹名称
      * @return 解析生成的题目内容
      * @throws RuntimeException
      */
-    public static LabQuestionDto invoke(InputStream is, String questionBankName) throws RuntimeException {
-        return new LabQuestionExcelAnalyseUtil().getQuestionFromExcel(is, questionBankName);
+    public static LabQuestionDto invoke(InputStream is, String questionFolderName) throws RuntimeException {
+        return new LabQuestionExcelAnalyseUtil().getQuestionFromExcel(is, questionFolderName);
     }
 
     public static LabQuestionDto invoke(InputStream is) {
@@ -201,7 +200,7 @@ public class LabQuestionExcelAnalyseUtil {
 
     private void checkAndSetQuestionLanguage() {
         Integer language = getAttrIntegerValue(QUESTION_LANGUAGE_ATTR_NAME, attrs);
-        FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(language);
+        LabFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(language);
 
         question.setLanguage(language);
     }
@@ -221,15 +220,21 @@ public class LabQuestionExcelAnalyseUtil {
     }
 
     private String getErrorTip(int from, int to, String attrName) {
-        return new StringBuilder()
-                .append(tip)
-                .append("Attr.xls名为attrs的sheet中的[")
-                .append(attrName)
-                .append("]必须在")
-                .append(from)
-                .append("~")
-                .append(to)
-                .toString();
+        if (from == to) {
+            return tip +
+                    "Attr.xls名为attrs的sheet中的[" +
+                    attrName +
+                    "]只能为" +
+                    from;
+        } else {
+            return tip +
+                    "Attr.xls名为attrs的sheet中的[" +
+                    attrName +
+                    "]必须在" +
+                    from +
+                    "~" +
+                    to;
+        }
     }
 
     /**

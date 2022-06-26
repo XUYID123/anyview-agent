@@ -2,6 +2,7 @@ package com.anyview.scheme.service.analyse;
 
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.QuestionBank;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.SchemeFileUtil;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -83,6 +84,7 @@ public class AnalyseTask implements Runnable {
     @Override
     public void run() {
         try {
+            SchemeApplicationHelper.setCurrentUserInfo(userInfo);
             invoke();
         } finally {
             //删除文件前 必须关闭文件
@@ -104,7 +106,7 @@ public class AnalyseTask implements Runnable {
         analyseResultService.setResult(analyseResult, userInfo.getId());
         String message = null;
         try {
-            if(analyseType.equals(AnalyseType.INSERT_BANK)) {
+            if(analyseType.equals(AnalyseType.INSERT_BANK )) {
                 message = questionBankService.insertQuestionBank(file, questionBank, userInfo, schoolIdList);
             } else if(analyseType.equals(AnalyseType.UPDATE_BANK)) {
                 message = questionBankService.updateQuestionBank(file, questionBank, userInfo, schoolIdList);

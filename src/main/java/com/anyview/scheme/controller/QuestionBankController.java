@@ -1,7 +1,6 @@
 package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
-import com.anyview.constants.SchemeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.QuestionBank;

@@ -57,11 +57,10 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 * 注意：题目中公开程度是在传入前赋值好的
 	 * @param questionBank 题目对应题库
 	 * @param schoolIds 部分公开的大学id
-	 * @param userInfo 用户信息
 	 * @param questions 题目列表
 	 * @return :
 	 */
-	Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, UserInfo userInfo, List<Question> questions);
+	Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions);
 
 
 

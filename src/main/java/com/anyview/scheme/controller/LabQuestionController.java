@@ -7,6 +7,7 @@ import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.LabQuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -100,7 +101,7 @@ public class LabQuestionController {
      * @return 添加练习题
      */
     @RequestMapping(value = "/insertPracticeQuestion", method = {RequestMethod.PUT})
-    public ResultDto<Long> insertPracticeQuestionInLabQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) {
+    public ResultDto<Long> insertPracticeQuestionInLabQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
         Long practiceQuestionId = labQuestionService.insertPracticeQuestionInLabQuestion(practiceQuestionDto.getLabQuestionId(),practiceQuestionDto);
         return  ResultDto.buildSuccessData(practiceQuestionId);
     }

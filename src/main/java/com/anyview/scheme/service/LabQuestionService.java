@@ -1,11 +1,14 @@
 package com.anyview.scheme.service;
 
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.LabQuestion;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.Question;
+import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.service.BaseService;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,12 +38,21 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
     void saveQuestion(LabQuestionDto labQuestionDto);
 
     /**
+     * 保存多个实验题，在题库解析中会使用
+     * @param questionBank 题库
+     * @param schoolIds 公开学校
+     * @param questions 要添加的实验题
+     * @return 更新数目
+     */
+     Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<LabQuestionDto> questions);
+
+    /**
      * 在实验题中添加practiceQuestion
      * @param labQuestionId :实验题id
      * @param practiceQuestion ： 练习题
      * @return 添加的练习题id
      */
-    Long insertPracticeQuestionInLabQuestion(Long labQuestionId, PracticeQuestionDto practiceQuestion);
+    Long insertPracticeQuestionInLabQuestion(Long labQuestionId, PracticeQuestionDto practiceQuestion) throws JsonProcessingException;
 
     /**
      * 获取一个详细的实验题

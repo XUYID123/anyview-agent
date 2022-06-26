@@ -24,9 +24,6 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implem
     @Autowired
     private CatalogDao catalogDao;
 
-    @Autowired
-    private ClassService classService;
-
     @Override
     @PostConstruct
     protected void setBaseDao() {

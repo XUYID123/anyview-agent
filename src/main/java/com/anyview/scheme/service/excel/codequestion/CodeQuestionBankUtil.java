@@ -43,9 +43,7 @@ public class CodeQuestionBankUtil {
     }
 
 
-    /**
-     * 中multipartFile文件中获取question
-     */
+    /** 中multipartFile文件中获取question*/
     private List<Question> getQuestionsFromMultipartFile() throws IOException {
         try {
             transformFileToZipFile();
@@ -57,9 +55,7 @@ public class CodeQuestionBankUtil {
         }
     }
 
-    /**
-     * 把zip文件装换成zipFile对象
-     */
+    /** 把zip文件装换成zipFile对象 */
     private void transformFileToZipFile() throws IOException {
         zipFile = new ZipFile(Objects.requireNonNull(zip), Charset.forName("gbk"));
     }
@@ -78,6 +74,10 @@ public class CodeQuestionBankUtil {
             judgeQuestionFolderNameIfValid();
             //根据entry中的value，来获取question对象
             Question question = getQuestionFromZipEntries(entry.getValue());
+            //检验文件名称是否和题目名称一致
+            if (!questionFolderName.equals(question.getName())) {
+                throw new RuntimeException("文件["+questionFolderName+"]中文件名称和题目名称不一致");
+            }
             //继承数据的设值
             question.setBankId(questionBank.getId());
             question.setPublicLevel(questionBank.getPublicLevel());
@@ -87,9 +87,7 @@ public class CodeQuestionBankUtil {
         return questions;
     }
 
-    /**
-     * 获取以最外层文件名做为key，文件夹内的zipEntry的list做为value的map
-     */
+    /** 获取以最外层文件名做为key，文件夹内的zipEntry的list做为value的map */
     private Set<Map.Entry<String, List<ZipEntry>>> getFileNameToZipEntriesEntrySetFromZipFile() {
         //过滤掉不是在zip文件中最外一层的文件夹内的文件，并以文件夹名称分组
         Map<String, List<ZipEntry>> questionFileNameToZipEntries =
@@ -104,9 +102,7 @@ public class CodeQuestionBankUtil {
     }
 
 
-    /**
-     * 获取到文件的最外围文件名
-     */
+    /** 获取到文件的最外围文件名 */
     private String getFrontFileName(ZipEntry zipEntry) {
         String file = zipEntry.getName();
         if (file.contains("/")){
@@ -115,19 +111,15 @@ public class CodeQuestionBankUtil {
        return file;
     }
 
-    /**
-     * 用正则表达式判断文件名称是否合理
-     */
+    /** 用正则表达式判断文件名称是否合理 */
     private void judgeQuestionFolderNameIfValid() {
-        String REGEX_OF_FOLDER = "^[A-Za-z0-9_-]+$";
-        if (!questionFolderName.matches(REGEX_OF_FOLDER)) {
+        String regex = "^[A-Za-z0-9_-]+$";
+        if (!questionFolderName.matches(regex)) {
             throw new RuntimeException("["+ questionFolderName +"]文件名名称包含除字母，数字以及下划线以外的字符");
         }
     }
 
-    /**
-     * 根据zipEntries中的attrs文件，和程序文件生成question对象
-     */
+    /** 根据zipEntries中的attrs文件，和程序文件生成question对象*/
     private Question getQuestionFromZipEntries(List<ZipEntry> zipEntries) throws IOException {
         //从zipEntries中的attr文件中获取question
         Question question = getQuestionAfterAnalysingTheExcel(zipEntries);

@@ -91,4 +91,11 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      */
     List<PracticeQuestion> findByLabLqId(@Param("labQuestionId") Long labQuestionId);
 
+    /**
+     * 删除多个练习题
+     * @param practiceQuestionIds 多个练习题id
+     * @return 删除个数
+     */
+    int deletes(@Param("practiceQuestionIds") List<Long> practiceQuestionIds);
+
 }

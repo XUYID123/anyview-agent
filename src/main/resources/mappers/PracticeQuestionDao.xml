@@ -411,7 +411,7 @@
     </update>
 
     <update id="delete">
-        UPDATE practice_question SET Enabled = 0 WHERE id = #{id}
+        UPDATE practice_question SET Enabled = 0 ,PName = CONCAT(name,'(',id,')') WHERE id = #{id}
     </update>
 
     <update id="updateName">
@@ -423,4 +423,12 @@
     </update>
 
 
+    <update id="deletes">
+        UPDATE practice_question
+        SET Enabled = 0 ,PName = CONCAT(name,'(',id,')')
+        WHERE
+        <foreach collection="practiceQuestionIds" item="practiceQuestionId" separator="or">
+            id = #{practiceQuestionId}
+        </foreach>
+    </update>
 </mapper>

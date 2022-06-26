@@ -12,13 +12,13 @@ public class QuestionEnum {
         CODE_QUESTION("编程题", 1),
         PRACTICE_QUESTION("练习题", 2),
         LAB_QUESTION("实验题",3);
-        private int value;
+        private Integer value;
         private String text;
-        private questionKind(String text, int value){
+        private questionKind(String text, Integer value){
             this.text = text;
             this.value = value;
         }
-        public int getValue() {
+        public Integer getValue() {
             return value;
         }
         public String getText() {
@@ -33,13 +33,13 @@ public class QuestionEnum {
         MULTIPLE_CHOICE("多选", 2),
         FILL_THE_BLANKS("填空题",3);
 
-        private int value;
+        private Integer value;
         private String text;
-        private practiceQuestionTypeEnum(String text, int value){
+        private practiceQuestionTypeEnum(String text, Integer value){
             this.text = text;
             this.value = value;
         }
-        public int getValue() {
+        public Integer getValue() {
             return value;
         }
         public String getText() {
@@ -59,13 +59,35 @@ public class QuestionEnum {
 
         private codeQuestionKindEnum(
                 String name,
-                int id
+                Integer id
         ) {
             this.name = name;
             this.id = id;
         }
 
-        public int getId() {
+        public Integer getId() {
+            return id;
+        }
+
+        public String getName() {
+            return name;
+        }
+    }
+
+    public enum labQuestionKindEnum {
+        /** 实验题类型 */
+        LabQuestion("实验题", 0);
+        private int id;
+        private String name;
+        private labQuestionKindEnum(
+                String name,
+                Integer id
+        ) {
+            this.name = name;
+            this.id = id;
+        }
+
+        public Integer getId() {
             return id;
         }
 

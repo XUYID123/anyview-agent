@@ -47,7 +47,6 @@ public class FtpUtil {
             ftpClient.enterLocalPassiveMode();
             ftpClient.storeFile(fileName,inputStream);
             log.info("上传文件：" + ftpClient.getReplyString());
-            inputStream.close();
             ftpPool.returnFtpClient(ftpClient);
         } catch (IOException e) {
             log.warn("fileWarn",e);

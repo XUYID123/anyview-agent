@@ -35,12 +35,19 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
     List<PracticeQuestion> findSimplePracticeQuestionByPage( Map<String, Object> params);
 
     /**
+     * 模糊搜索名称
+     * @param name :
+     * @return 所有匹配名称
+     */
+    List<String> findNames(String name);
+
+    /**
      * 根据章节和题库来获取所有该章节下的练习题的number
      * @param chapter:
      * @param bankId :
      * @return :
      */
-    List<String> findNameByChapterAndQuestionBankId(@Param("chapter") String chapter,@Param("bankId") Long bankId);
+    List<String> findNameByChapterAndQuestionBankId(@Param("chapter") Integer chapter,@Param("bankId") Long bankId);
 
     /**
      * 更新练习题编号

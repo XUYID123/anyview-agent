@@ -18,6 +18,7 @@
         lab_question_id = #{labQuestionId}
     </delete>
 
+
     <insert id="insert">
         INSERT INTO t_lab_question_university
         (lab_question_id,university_id)

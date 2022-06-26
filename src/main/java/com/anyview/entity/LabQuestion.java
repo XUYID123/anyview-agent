@@ -46,15 +46,6 @@ public class LabQuestion extends MultiRoleControllable {
     /** 题目介绍 */
     private String remark;
 
-    /** 课前预习内容 */
-    private String beforeClass;
-
-    /** 课堂练习内容 */
-    private String onClass;
-
-    /** 课后复习内容 */
-    private String afterClass;
-
     /** 实验题目内容 */
     private String subject;
 

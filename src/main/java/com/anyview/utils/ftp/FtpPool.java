@@ -27,7 +27,6 @@ public class FtpPool {
         int minIdle = Integer.parseInt(Objects.requireNonNull(environment.getProperty("ftpPool.minIdle")));
         int maxIdle = Integer.parseInt(Objects.requireNonNull(environment.getProperty("ftpPool.maxIdle")));
         int maxWaitMillis = Integer.parseInt(Objects.requireNonNull(environment.getProperty("ftpPool.maxWaitMillis")));
-        System.out.println(maxIdle);
         GenericObjectPoolConfig poolConfig = new GenericObjectPoolConfig();
         poolConfig.setMaxTotal(maxTotal);
         poolConfig.setMinIdle(minIdle);

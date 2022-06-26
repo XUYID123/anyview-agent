@@ -1,5 +1,6 @@
 package com.anyview.entity;
 
+import com.anyview.entity.base.Recoverable;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,7 +15,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class OptionSelect {
+public class OptionSelect extends Recoverable {
 
     private Long id;
 
@@ -34,6 +35,4 @@ public class OptionSelect {
 
     /** 选项索引内容json **/
     private String indexJson;
-
-    private Integer enabled;
 }

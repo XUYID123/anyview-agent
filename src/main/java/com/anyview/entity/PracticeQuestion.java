@@ -32,18 +32,10 @@ public class PracticeQuestion extends MultiRoleControllable {
     private String name;
 
     /** 章节 */
-    private String chapter;
+    private Integer chapter;
 
     /** 题干内容 */
     private String questionStem;
-
-    /** 选项json内容 */
-    @Deprecated
-    private List<List<ContentPart>> options;
-
-    @JsonIgnore
-    @Deprecated
-    private String optionsJson;
 
     /** 题目类型 1单选 2表示多选 3表示填空 */
     private Integer type;

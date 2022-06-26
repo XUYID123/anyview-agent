@@ -10,7 +10,6 @@
         <result property="remark" column="remark"/>
         <result property="chapter" column="chapter"/>
         <result property="questionStem" column="question_stem"/>
-        <result property="optionsJson" column="options"/>
         <result property="type" column="type"/>
         <result property="bankId" column="question_lib_id"/>
         <result property="name" column="name"/>
@@ -32,7 +31,6 @@
         remark,
         chapter,
         question_stem,
-        options,
         type,
         public_level,
         question_lib_id,
@@ -72,7 +70,6 @@
         #{remark},
         #{chapter},
         #{questionStem},
-        #{optionsJson},
         #{type},
         #{publicLevel},
         #{bankId},
@@ -93,7 +90,6 @@
         p.remark,
         p.chapter,
         p.question_stem,
-        p.options,
         p.type,
         p.public_level,
         p.question_lib_id,
@@ -331,6 +327,9 @@
         SELECT CreateTime, CreatePersonId, CreatePersonRoleId FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
     </select>
 
+    <select id="findNames" resultType="java.lang.String">
+        SELECT `name` FROM practice_question WHERE `name` LIKE CONCAT('%', #{name}, '%')
+    </select>
 
     <!-- List<PracticeQuestion> findByLabLqId(Long labQuestionId) -->
     <select id="findByLabLqId" resultMap="practiceQuestionMap">
@@ -345,7 +344,7 @@
         (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)
     </insert>
 
-    <insert id="insertAll">
+    <insert id="insertAll" useGeneratedKeys="true"  keyProperty="id">
         INSERT INTO practice_question
         (<include refid="base_column"/>)VALUE
         <foreach collection="list" item="item" separator = ",">
@@ -354,7 +353,6 @@
             #{item.remark},
             #{item.chapter},
             #{item.questionStem},
-            #{item.optionsJson},
             #{item.type},
             #{item.publicLevel},
             #{item.bankId},
@@ -383,9 +381,6 @@
             </if>
             <if test="questionStem != null">
                 question_stem = #{questionStem},
-            </if>
-            <if test="optionsJson != null">
-                options = #{optionsJson},
             </if>
             <if test="type != null">
                 type = #{type},

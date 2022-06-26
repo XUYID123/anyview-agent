@@ -56,4 +56,6 @@ public interface LabQuestionAndSchoolDao {
      * @return 公开学校id
      */
     List<Long> getIdByLabQuestionId(@Param("labQuestionId") Long lId);
+
+
 }

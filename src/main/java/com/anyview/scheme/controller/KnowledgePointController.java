@@ -7,9 +7,9 @@ import com.anyview.scheme.model.dto.KnowledgePointRelationDto;
 import com.anyview.scheme.model.map.KnowledgePointMapDto;
 import com.anyview.scheme.service.*;
 import com.github.pagehelper.PageInfo;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import javax.annotation.Resource;
 import javax.validation.constraints.NotNull;
 import java.util.*;
 
@@ -22,11 +22,11 @@ import java.util.*;
 @RequestMapping("/knowledgePoint")
 public class KnowledgePointController {
 
-    @Autowired
+    @Resource
     private SystemCourseService systemCourseService;
-    @Autowired
+    @Resource
     private KnowledgePointService knowledgePointService;
-    @Autowired
+    @Resource
     private ChapterService chapterService;
 
 

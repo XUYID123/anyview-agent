@@ -5,8 +5,8 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.Scheme;
 import com.anyview.scheme.service.*;
 import com.anyview.scheme.util.SchemeApplicationHelper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -18,13 +18,9 @@ import java.util.List;
 @RequestMapping("/labSchemeContent")
 public class LabSchemeContentController {
 
-    @Autowired
+    @Resource
     private LabSchemeContentService labSchemeContentService;
-    @Autowired
-    private ClassService classService;
-    @Autowired
-    private UserFeignService userFeignService;
-    @Autowired
+    @Resource
     private SchemeService schemeService;
 
     /**

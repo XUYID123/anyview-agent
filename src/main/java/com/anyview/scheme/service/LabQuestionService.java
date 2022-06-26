@@ -83,4 +83,11 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
     PageInfo<LabQuestionDto> findSimpleLabQuestionByPage(Integer pageNumber,
                                                               Integer pageSize, Map<String, Object> params);
 
+    /**
+     * 获取实验题下的练习题的下一个名称
+     * @param labQuestionName 实验题名称
+     * @return 实验题关联的下一个练习题名称
+     */
+    String getPracticeQuestionNextName(String labQuestionName);
+
 }

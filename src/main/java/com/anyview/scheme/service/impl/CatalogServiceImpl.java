@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -21,7 +22,7 @@ import java.util.List;
 @Transactional
 public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implements CatalogService {
 
-    @Autowired
+    @Resource
     private CatalogDao catalogDao;
 
     @Override

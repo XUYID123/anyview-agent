@@ -1,5 +1,6 @@
 package com.anyview.scheme.provider;
 
+import com.anyview.dao.LabQuestionAndPracticeQuestionDao;
 import com.anyview.dao.PracticeQuestionDao;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.scheme.service.*;
@@ -31,6 +32,9 @@ public class BeanProvider implements ApplicationContextAware {
 
 	public static PracticeQuestionDao practiceQuestionDao;
 
+	public static LabQuestionService labQuestionService;
+
+	public static LabQuestionAndPracticeQuestionDao labQuestionAndPracticeQuestionDao;
 
 	public static PracticeQuestionService practiceQuestionService;
 	@Override
@@ -41,5 +45,7 @@ public class BeanProvider implements ApplicationContextAware {
 		stringRedisTemplate = applicationContext.getBean(StringRedisTemplate.class);
 		practiceQuestionService = applicationContext.getBean(PracticeQuestionService.class);
 		practiceQuestionDao = applicationContext.getBean(PracticeQuestionDao.class);
+		labQuestionService = applicationContext.getBean(LabQuestionService.class);
+		labQuestionAndPracticeQuestionDao = applicationContext.getBean(LabQuestionAndPracticeQuestionDao.class);
 	}
 }

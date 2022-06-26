@@ -73,4 +73,7 @@ public class LabQuestionDto extends MultiRoleControllable {
     /** 文件内容的xml */
     private String questionContent;
 
+    /** 关联的所有练习 */
+    private List<PracticeQuestionDto> practiceQuestions;
+
 }

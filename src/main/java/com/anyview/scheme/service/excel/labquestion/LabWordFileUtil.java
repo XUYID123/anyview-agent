@@ -59,6 +59,7 @@ public class LabWordFileUtil {
             //解析h1
             parseH1(html);
             //解析练习题
+            labQuestionDto.setPracticeQuestions(new ArrayList<>());
             beforeClassStr = parsePracticeQuestions(beforeClassStr);
             onClassStr = parsePracticeQuestions(onClassStr);
             afterClassStr = parsePracticeQuestions(afterClassStr);
@@ -115,6 +116,7 @@ public class LabWordFileUtil {
             //解析练习题
             practiceQuestion = parsePracticeQuestion(matcher.group(1));
             insertInLabQuestion(practiceQuestion,labQuestionDto,questionBank,schoolIds);
+            labQuestionDto.getPracticeQuestions().add(practiceQuestion);
             //添加标签
             html = matcher.replaceFirst("<div id = p_"+practiceQuestion.getId()+">" + practiceQuestion.getRemark() + "</div>");
             matcher = pattern.matcher(html);
@@ -241,8 +243,8 @@ public class LabWordFileUtil {
 
     private void insertInLabQuestion(PracticeQuestionDto practiceQuestionDto, LabQuestionDto labQuestion, QuestionBank questionBank,List<Long> schoolIds) throws JsonProcessingException {
         //生成名称
-        int lastNum = getLabPracticeQuestionLastNum(labQuestion.getName());
-        practiceQuestionDto.setName(labQuestion.getName() + "P"+ String.format("%04d", lastNum+1));
+        String practiceQuestionName = labQuestionService.getPracticeQuestionNextName(labQuestion.getName());
+        practiceQuestionDto.setName(practiceQuestionName);
         //添加必要信息
         practiceQuestionDto.setBankId(questionBank.getId());
         practiceQuestionDto.setChapter(labQuestion.getChapter());
@@ -251,26 +253,13 @@ public class LabWordFileUtil {
         practiceQuestionDto.setSpecificSchoolIds(schoolIds);
         //添加练习题
         practiceQuestionService.updateOrInsert(practiceQuestionDto);
+
     }
 
 
 
 
-    private int getLabPracticeQuestionLastNum(String labQuestionName) {
-        List<String> names = practiceQuestionDao.findNames(labQuestionName+"P");
-        if (names.size() == 0 ){
-            return 0;
-        }
-        int max = 0;
-        for (String name : names) {
-            int index = name.lastIndexOf(labQuestionName + "P") + labQuestionName.length() + 1;
-            int num = Integer.parseInt(name.substring(index+1));
-            if (num > max) {
-                max = num;
-            }
-        }
-        return max;
-    }
+
 }
 
 

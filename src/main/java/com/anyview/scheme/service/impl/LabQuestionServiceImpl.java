@@ -28,14 +28,17 @@ import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.dozer.DozerBeanMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.io.IOException;
 import java.util.*;
+import java.util.stream.Collectors;
+
+import static com.anyview.scheme.provider.BeanProvider.practiceQuestionService;
+
 
 /**
  * 实验题的service
@@ -47,46 +50,27 @@ import java.util.*;
 @Service
 public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> implements LabQuestionService {
 
-    @Autowired
+    @Resource
     private LabQuestionDao labQuestionDao;
-
-    @Autowired
-    private SchoolDao schoolDao;
-
-    @Autowired
+    @Resource
     private LabQuestionAndSchoolDao labQuestionAndSchoolDao;
-
-    @Autowired
+    @Resource
     private LabQuestionAndKnowledgePointDao labQuestionAndKnowledgePointDao;
-
-    @Autowired
+    @Resource
     private LabQuestionAndPracticeQuestionDao labQuestionAndPracticeQuestionDao;
-
-    @Autowired
+    @Resource
     private KnowledgePointDao knowledgePointDao;
-
-    @Autowired
+    @Resource
     private KnowledgePointService knowledgePointService;
-
-    @Autowired
-    private SchemeContentTableDao schemeContentTableDao;
-
-    @Autowired
-    private ExerciseDao exerciseDao;
-
-    @Autowired
+    @Resource
     private QuestionBankService questionBankService;
-
-    @Autowired
+    @Resource
     private LabQuestionWorkDao labQuestionWorkDao;
-
-    @Autowired
+    @Resource
     private PracticeQuestionDao practiceQuestionDao;
-
-    @Autowired
+    @Resource
     private PracticeQuestionService practiceQuestionService;
-
-    @Autowired
+    @Resource
     private PublicUtil publicUtil;
 
     @Override
@@ -246,17 +230,35 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             setKnowledgePointIdByNumber(knowledgePoints);
             updateQuestionAndKnowledgePoint(question.getId(), knowledgePoints);
         }
+        //删除旧关系
+        for (LabQuestionDto question : questions) {
+            List<Long> oldPracticeQuestionIds = labQuestionAndPracticeQuestionDao.getPracticeQuestionIdByLabQuestionId(question.getId());
+            practiceQuestionService.deletes(oldPracticeQuestionIds);
+            labQuestionAndPracticeQuestionDao.deleteByLabQuestionId(question.getId());
+        }
+        //添加实验题-练习题关联
+        for (LabQuestionDto question : questions) {
+            List<Long> practiceQuestionIds = question.getPracticeQuestions().stream().map(PracticeQuestionDto::getId).collect(Collectors.toList());
+            labQuestionAndPracticeQuestionDao.insertList(question.getId(),practiceQuestionIds);
+        }
 
         return updateNum;
     }
 
     @Override
     public Long insertPracticeQuestionInLabQuestion(Long labQuestionId, PracticeQuestionDto practiceQuestion) throws JsonProcessingException {
-        //添加公开级别
-        Long practiceQuestionId = practiceQuestionService.instantlyAdd(practiceQuestion);
+        LabQuestionDto labQuestion = findLabQuestionDto(labQuestionId);
+        //添加必要信息
+        practiceQuestion.setName(getPracticeQuestionNextName(labQuestion.getName()));
+        practiceQuestion.setBankId(labQuestion.getBankId());
+        practiceQuestion.setChapter(labQuestion.getChapter());
+        practiceQuestion.setDifficulty(labQuestion.getDifficulty());
+        practiceQuestion.setPublicLevel(labQuestion.getPublicLevel());
+        practiceQuestion.setSpecificSchoolIds(labQuestion.getSchoolIds());
+        practiceQuestionService.updateOrInsert(practiceQuestion);
         //获取练习题添加关联
-        labQuestionAndPracticeQuestionDao.insert(labQuestionId,practiceQuestionId);
-        return practiceQuestionId;
+        labQuestionAndPracticeQuestionDao.insert(labQuestionId,practiceQuestion.getId());
+        return practiceQuestion.getId();
     }
 
 
@@ -435,6 +437,18 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
     }
 
 
-
+    @Override
+    public String getPracticeQuestionNextName(String labQuestionName) {
+        List<String> names = practiceQuestionDao.findNames(labQuestionName+"P");
+        int max = 0;
+        for (String name : names) {
+            int index = name.lastIndexOf(labQuestionName + "P") + labQuestionName.length() + 1;
+            int num = Integer.parseInt(name.substring(index+1));
+            if (num > max) {
+                max = num;
+            }
+        }
+        return labQuestionName + "P"+ String.format("%04d", max+1);
+    }
 
 }

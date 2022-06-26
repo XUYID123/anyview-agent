@@ -34,11 +34,6 @@ public class SchemeController {
 	@Resource
 	private SchoolService schoolService;
 
-	@Resource
-	private QuestionService questionService;
-
-	@Resource
-	private ExerciseService exerciseService;
 
 	/**
 	 * 列表查询

@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -31,21 +32,21 @@ import java.util.stream.Collectors;
 @Transactional(rollbackFor = Exception.class)
 public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePoint> implements KnowledgePointService {
 
-	@Autowired
+	@Resource
 	private KnowledgePointDao knowledgePointDao;
-    @Autowired
+    @Resource
     private QuestionAndKnowledgePointDao questionAndKnowledgePointDao;
-    @Autowired
+    @Resource
     private SectionDao sectionDao;
-    @Autowired
+    @Resource
     private ChapterDao chapterDao;
-	@Autowired
+	@Resource
 	private SystemCourseService systemCourseService;
-	@Autowired
+	@Resource
 	private ChapterService chapterService;
-	@Autowired
+	@Resource
 	private SectionService sectionService;
-	@Autowired
+	@Resource
 	private KnowledgePointRelationDao knowledgePointRelationDao;
 
 

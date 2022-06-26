@@ -36,7 +36,7 @@
     <sql id="base_column">
 		VName
 		,Kind
-		,questionType
+		,question_type
 		,CourseID
 		,Visit
 		,Status
@@ -51,16 +51,16 @@
     <sql id="values_column">
 		#{name}
 		,#{type}
-		,#{question_type}
+		,#{questionType}
 		,#{courseId}
 		,#{publicLevel}
 		,#{status}
 		,#{createdDate}
 		,#{updatedDate}
-		,#{createPersonId}
-		,#{createPersonRoleId}
-		,#{updatePersonId}
-		,#{updatePersonRoleId}
+		,#{idOfCreatedBy}
+		,#{roleIdOfCreatedBy}
+		,#{idOfUpdatedBy}
+		,#{roleIdOfUpdatedBy}
 	</sql>
 
     <sql id="set_column">
@@ -85,17 +85,17 @@
         <if test="updatedDate != null">
             UpdateTime = #{updatedDate},
         </if>
-        <if test="createPersonId != null and createPersonId > 0">
-            CreatePersonId = #{createPersonId},
+        <if test="idOfCreatedBy != null and idOfCreatedBy > 0">
+            CreatePersonId = #{idOfCreatedBy},
         </if>
-        <if test="createPersonRoleId != null">
-            CreatePersonRoleId = #{createPersonRoleId},
+        <if test="roleIdOfCreatedBy != null">
+            CreatePersonRoleId = #{roleIdOfCreatedBy},
         </if>
-        <if test="updatePersonId != null and updatePersonId > 0">
-            UpdatePersonId = #{updatePersonId},
+        <if test="idOfUpdatedBy != null and idOfUpdatedBy > 0">
+            UpdatePersonId = #{idOfUpdatedBy},
         </if>
-        <if test="updatePersonRoleId != null">
-            UpdatePersonRoleId = #{updatePersonRoleId},
+        <if test="roleIdOfUpdatedBy != null">
+            UpdatePersonRoleId = #{roleIdOfUpdatedBy},
         </if>
     </sql>
 

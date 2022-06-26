@@ -3,15 +3,12 @@ package com.anyview.scheme.controller;
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Scheme;
-import com.anyview.entity.SchemeContentTable;
-import com.anyview.scheme.service.ClassService;
 import com.anyview.scheme.service.SchemeContentService;
 import com.anyview.scheme.service.SchemeService;
-import com.anyview.scheme.service.UserFeignService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import java.util.Date;
+
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -20,13 +17,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/schemeContent")
 public class SchemeContentController {
-    @Autowired
+
+    @Resource
     private SchemeContentService schemeContentService;
-    @Autowired
-    private ClassService classService;
-    @Autowired
-    private UserFeignService userFeignService;
-    @Autowired
+    @Resource
     private SchemeService schemeService;
 
     /**

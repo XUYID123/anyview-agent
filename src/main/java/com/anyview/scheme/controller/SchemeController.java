@@ -1,24 +1,16 @@
 package com.anyview.scheme.controller;
 
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.CommonOperation;
-import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.service.*;
 import com.anyview.scheme.util.SchemeApplicationHelper;
-import com.anyview.utils.SchemeXMLUtil;
-import org.dom4j.DocumentException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 
-import static com.anyview.constants.ResultCodeEnum.QuestionRes;
 
 /**
  * 作业表的controller
@@ -30,7 +22,6 @@ public class SchemeController {
 
 	@Resource
 	private SchemeService schemeService;
-
 	@Resource
 	private SchoolService schoolService;
 

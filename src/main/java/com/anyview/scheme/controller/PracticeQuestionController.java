@@ -11,6 +11,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
 import java.util.Arrays;
 import java.util.Map;
 
@@ -24,7 +26,7 @@ import java.util.Map;
 @RequestMapping("/practiceQuestion")
 public class PracticeQuestionController {
 
-    @Autowired
+    @Resource
     private PracticeQuestionService practiceQuestionService;
 
 

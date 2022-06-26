@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import java.util.*;
 
 /**
@@ -26,13 +27,11 @@ import java.util.*;
 @RequestMapping("/bank")
 public class QuestionBankController {
 
-	@Autowired
-	private QuestionService questionService;
 
-	@Autowired
+	@Resource
 	private QuestionBankService questionBankService;
 
-	@Autowired
+	@Resource
 	private AnalyseResultService analyseResultService;
 
 	/**

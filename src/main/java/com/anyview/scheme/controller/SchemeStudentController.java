@@ -39,9 +39,6 @@ public class SchemeStudentController {
     private SchemeService schemeService;
 
     @Resource
-    private SchoolService schoolService;
-
-    @Resource
     private QuestionService questionService;
 
     /**

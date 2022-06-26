@@ -26,25 +26,22 @@ import java.util.stream.Collectors;
 @Transactional
 public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements SchemeService {
 
-    @Autowired
+    @Resource
     private SchemeDao schemeDao;
-    @Autowired
+    @Resource
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
-    @Autowired
+    @Resource
     private ExerciseDao exerciseDao;
-    @Autowired
+    @Resource
     private CourseArrangeDao courseArrangeDao;
-    @Autowired
+    @Resource
     private ExerciseService exerciseService;
-    @Autowired
+    @Resource
     private QuestionService questionService;
-
     @Resource
     private LabQuestionService labQuestionService;
-
     @Resource
     private LabExerciseDao labExerciseDao;
-
     @Resource
     private CodeContentDao codeContentDao;
 

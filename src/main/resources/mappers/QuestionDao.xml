@@ -644,10 +644,29 @@
         WHERE PID=#{pid}
     </select>
 
+    <select id="getLidByPidMaster" resultType="int" parameterType="int">
+        SELECT LID
+        FROM problemtable_master
+        WHERE PID=#{pid}
+    </select>
+
 
     <select id="getAllPid" resultType="integer">
         SELECT PID
         FROM  problemtable
+    </select>
+
+
+    <select id="getProblemKind" resultType="integer">
+        SELECT  Kind
+        FROM problemtable
+        WHERE PID = #{pid}
+    </select>
+
+    <select id="getProblemKindMaster" resultType="integer">
+        SELECT  Kind
+        FROM problemtable_master
+        WHERE PID = #{pid}
     </select>
 
     <select id="getStudentAnswerTemplateByExerciseId" resultType="java.lang.String">

@@ -352,4 +352,10 @@
 		WHERE pc.`practice_id` = #{practiceId}
 	</select>
 
+	<select id="getClassNameByCid" resultType="string">
+           SELECT Cname
+           FROM classtable
+           WHERE CID = #{cid}
+	</select>
+
 </mapper>

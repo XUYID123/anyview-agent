@@ -398,7 +398,7 @@
                 Enabled = #{enabled},
             </if>
             <if test="updatedDate != null">
-                CreateTime = #{updatedDate},
+                UpdateTime = #{updatedDate},
             </if>
             <if test="idOfUpdatedBy != null">
                 UpdatePersonId = #{idOfUpdatedBy},

@@ -103,4 +103,5 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
      * @return 题目类型
      */
 	int findQuestionTypeById(@Param("id") Long id);
+
 }

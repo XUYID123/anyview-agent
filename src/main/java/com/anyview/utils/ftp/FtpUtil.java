@@ -26,8 +26,6 @@ public class FtpUtil {
     @Value("${ftp.basePath}")
     private String ftpBasePath;
 
-
-
     /**
      * 上传文件
      * 上传目录规则为配置文件中basePath + path目录

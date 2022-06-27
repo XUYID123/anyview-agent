@@ -58,4 +58,7 @@ public class PracticeQuestionExercise implements AnyviewEntity {
     /** 选择题选项 **/
     private List<OptionSelect> optionSelects;
 
+    /** 该练习题携带的附件，一个练习题可以携带多个附件 **/
+    private List<FileWithExerciseAttachment> fileWithExerciseAttachments;
+
 }

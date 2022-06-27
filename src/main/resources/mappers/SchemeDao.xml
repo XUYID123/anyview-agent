@@ -428,4 +428,5 @@
         SELECT question_type FROM schemetable WHERE VID = #{id} AND Enabled = 1
     </select>
 
+
 </mapper>

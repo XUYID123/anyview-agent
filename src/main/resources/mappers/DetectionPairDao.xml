@@ -26,8 +26,17 @@
         ID, createID, createTime, fileNameA, fileNameB, PName, similarity, count, avg, cluster, path
     </sql>
 
+    <sql id="basic_column2">
+        ID, createID, createTime, fileNameA, fileNameB, PName, similarity, count, avg, cluster, path ,status
+    </sql>
+
     <sql id="base_value_column">
         #{id},#{createId},#{createTime},#{fileNameA},#{fileNameB},#{pName},#{similarity},#{count},#{avg},#{cluster},#{path}
+    </sql>
+
+
+    <sql id="basic_value_column2">
+        #{id},#{createId},#{createTime},#{fileNameA},#{fileNameB},#{pName},#{similarity},#{count},#{avg},#{cluster},#{path},#{status}
     </sql>
 
     <insert id="insert" parameterType="com.anyview.entity.DetectionPair">
@@ -66,5 +75,10 @@
             AND status = #{status}
         </if>
     </select>
+
+    <insert id="insertByDifferentStatus" parameterType="com.anyview.entity.DetectionPair">
+        INSERT into detection_pair (<include refid="basic_column2"/>)
+        VALUES (<include refid="basic_value_column2"></include>)
+    </insert>
 
 </mapper>

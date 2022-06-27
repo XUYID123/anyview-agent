@@ -123,4 +123,12 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 	 */
 	List<ClassSelectDto> findByPracticeId(@Param("practiceId") Long practiceId);
 
+
+	/**
+	 * 根据cid获取对应的班级名称
+	 * @param cid
+	 * @return
+	 */
+	String getClassNameByCid(@Param("cid") Integer cid);
+
 }

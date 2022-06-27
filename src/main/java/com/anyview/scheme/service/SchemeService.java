@@ -55,6 +55,8 @@ public interface SchemeService extends BaseService<Long, Scheme> {
 	JSONObject getLabExercise(Long exerciseId) throws DocumentException;
 
 
+
     List<Scheme> findByParams(Map<String,Object> params);
+
 
 }

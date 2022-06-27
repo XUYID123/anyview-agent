@@ -10,11 +10,11 @@ import com.anyview.scheme.util.SchemeFileUtil;
 import com.anyview.utils.ftp.FtpUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import javax.annotation.Resource;
 import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -31,11 +31,13 @@ import java.util.*;
 @Transactional
 public class FileServiceImpl implements FileService {
 
-    @Autowired
+    @Resource
     private FileInformationDao fileInformationDao;
+
     @Value("${file.readUrl}")
     private String readUrl;
-    @Autowired
+
+    @Resource
     private FtpUtil ftpUtil;
 
     @Override
@@ -57,6 +59,7 @@ public class FileServiceImpl implements FileService {
             try {
                 inputStream = multipartFile.getInputStream();
                 ftpUtil.uploadFile(realityName,"/" +time,inputStream);
+                insertFileInformation(realityName, filename);
             } catch (IOException e) {
                 log.warn("warn",e);
             } finally {
@@ -69,8 +72,7 @@ public class FileServiceImpl implements FileService {
                 }
             }
         }
-        //存储文件信息到数据库
-        insertFileInformation(realityName, filename);
+
         //根据不同类型返回不同result
         if (isPicture(realityName)) {
             JSONObject object = new JSONObject();
@@ -130,23 +132,21 @@ public class FileServiceImpl implements FileService {
         System.out.println(multipartFile.getSize());
         if (filename == null){
             throw new RuntimeException("上传失败");
-        }
-        if (isPicture(filename)) {
+        } else if (isPicture(filename)) {
             if (!SchemeFileUtil.checkFileSize(multipartFile.getSize(),1.5, SchemeFileUtil.SIZE_M)) {
                 throw new RuntimeException("图片大小不要超过1.5M");
             }
-        }
-        if (isVoice(filename)) {
+        } else if (isVoice(filename)) {
             if (!SchemeFileUtil.checkFileSize(multipartFile.getSize(),3.0, SchemeFileUtil.SIZE_M)) {
                 throw new RuntimeException("音频不要超过3M");
             }
-        }
-        if (isVideo(filename)) {
+        } else if (isVideo(filename)) {
             if (!SchemeFileUtil.checkFileSize(multipartFile.getSize(), 30.0, SchemeFileUtil.SIZE_M)) {
                 throw new RuntimeException("视频不要超过30M");
             }
         }
     }
+
     /** 存储文件信息到数据库*/
     private void insertFileInformation(String realityName, String filename) {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();

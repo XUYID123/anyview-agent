@@ -9,7 +9,6 @@ import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;

@@ -22,7 +22,7 @@ logging:
 #ftp相关配置
 ftp:
   address: anyview.gdut.edu.cn
-  port: 8802
+  port: 8002
   username: ftp
   password: ftp123456*.*
   basePath: /practiceFile
@@ -34,4 +34,5 @@ ftpPool:
   maxIdle: 5
   maxWaitMillis: 3000
 file:
-  readUrl: http:/anyview.gdut.edu.cn/api/scheme-service/practiceFile/read/
+  readUrl: https://anyview.gdut.edu.cn/api/scheme-service/practiceFile/read/
+

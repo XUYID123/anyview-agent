@@ -5,7 +5,6 @@ import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.UserInfo;
-import com.anyview.entity.LabQuestion;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.model.dto.LabQuestionDto;
@@ -13,17 +12,17 @@ import com.anyview.scheme.service.LabQuestionService;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
+import com.anyview.scheme.service.excel.codequestion.CodeQuestionBankUtil;
 import com.anyview.scheme.service.excel.labquestion.LabQuestionBankUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.anyview.scheme.service.excel.codequestion.CodeQuestionBankUtil;
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
@@ -37,26 +36,27 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> implements QuestionBankService {
-    @Autowired
+    @Resource
     private QuestionBankDao questionBankDao;
-    @Autowired
+    @Resource
     private QuestionDao questionDao;
-    @Autowired
+    @Resource
     private QuestionBankAndSchoolDao questionBankAndSchoolDao;
-    @Autowired
+    @Resource
     private SchemeContentTableDao schemeContentTableDao;
-    @Autowired
+    @Resource
     private ExerciseDao exerciseDao;
-    @Autowired
+    @Resource
     private PracticeQuestionService practiceQuestionService;
-    @Autowired
+    @Resource
     private PracticeQuestionDao practiceQuestionDao;
-    @Autowired
+    @Resource
     private QuestionService questionService;
-    @Autowired
+    @Resource
     private LabQuestionService labQuestionService;
-    @Autowired
+    @Resource
     private PublicUtil publicUtil;
+
 
 
     @Override

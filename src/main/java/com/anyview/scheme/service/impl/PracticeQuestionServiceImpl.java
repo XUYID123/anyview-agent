@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
+import java.math.BigDecimal;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -102,7 +103,6 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
             practiceQuestionDao.insert(practiceQuestionDto);
             resultDto = ResultDto.buildSuccessData("添加成功");
         }
-
         PracticeQuestionSolution solution = getSolutionByPracticeQuestionDto(practiceQuestionDto);
         if (solution != null) {
             //判断是否有解析，有则更新没有则添加
@@ -204,7 +204,6 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
                 //删除答案
                 practiceQuestionSolutionDao.delete(id);
             }
-
         }
         return "共删除了" + num + "个练习题";
     }
@@ -275,6 +274,7 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         param.put("roleIdOfCreatedBy", userInfo.getRoleId());
         return practiceQuestionDao.findSimplePracticeQuestionByPage(param);
     }
+
 
     @Override
     public Long updateInPractice(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
@@ -457,13 +457,14 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         practiceQuestion.setName(number);
     }
 
-    private void checkKnowledgePoint(List<KnowledgePoint> knowledgePoints) {
 
-        Double d = 0d;
-        for (KnowledgePoint knowledgePoint : knowledgePoints) {
-            d += knowledgePoint.getWeight();
+    private void checkKnowledgePoint(List<KnowledgePoint> knowledgePoints) {
+        BigDecimal d = new BigDecimal("0");
+        for(KnowledgePoint knowledgePoint : knowledgePoints){
+            BigDecimal weight = new BigDecimal(Double.toString(knowledgePoint.getWeight()));
+            d = new BigDecimal(Double.toString(d.add(weight).doubleValue()));
         }
-        if (!d.equals(1d)) {
+        if (!new Double(1).equals( d.doubleValue())) {
             throw new RuntimeException("知识点权值不为1");
         }
     }

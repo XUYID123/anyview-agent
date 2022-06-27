@@ -131,6 +131,7 @@ public class QuestionBankController {
 		return ResultDto.buildSuccessData(questionBankService.ifQuestionBankNameContain(name,id));
 	}
 
+
 	@GetMapping("/results")
 	public ResultDto<List<AnalyseResult>> getAnalyseResults() {
 		return ResultDto.buildSuccessData(analyseResultService.selectResults(SchemeApplicationHelper.getCurrentUserInfo().getId()));

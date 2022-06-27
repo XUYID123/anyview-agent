@@ -81,9 +81,8 @@ public interface QuestionService extends BaseService<Long, Question> {
      * @return :
      */
 	PageInfo<Question> findPageAnother(Integer pageNumber,
-									   Integer pageSize,
-									   Map<String, Object> params);
-
+                                       Integer pageSize,
+                                       Map<String, Object> params);
 
 	PageInfo<Question> findByVIDAndPname(Integer pageNumber,Integer pageSize,Map<String, Object> params);
 
@@ -94,11 +93,20 @@ public interface QuestionService extends BaseService<Long, Question> {
      */
 	List<QuestionListDto> listByKnowledgePoint(Long knowledgePointId);
 
+
+	/**
+	 * 判断题目是否为例题
+	 * @param pid
+	 * @return
+	 */
+	int getProblemKind(Long pid);
+
     /**
      * 通过作业信息的eid来获取
      * @param exerciseId eid
      * @return 原始模板
      */
     String getTemplateByExerciseId(Long exerciseId);
+
 
 }

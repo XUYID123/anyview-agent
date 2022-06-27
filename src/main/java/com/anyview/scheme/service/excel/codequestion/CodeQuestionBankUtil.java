@@ -26,6 +26,7 @@ public class CodeQuestionBankUtil {
     private final File zip;
     private ZipFile zipFile;
     private String questionFolderName;
+    private File tempFile;
 
     /**
      * 题库解析主操作函数
@@ -65,6 +66,7 @@ public class CodeQuestionBankUtil {
      * 把zipFile对象转换成question对象
      */
     private List<Question> getQuestionsFromZipFile() throws IOException {
+
         List<Question> questions = new LinkedList<>();
 
         //遍历键值对

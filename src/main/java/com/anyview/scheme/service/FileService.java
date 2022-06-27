@@ -37,7 +37,7 @@ public interface FileService {
 
     /**
      * 删除一个文件
-     * @param time 文件存储时间
+     * @param time     文件存储时间
      * @param fileName 文件名称
      * @return 是否删除成功
      */

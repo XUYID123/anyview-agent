@@ -3,12 +3,9 @@ package com.anyview.scheme.service.impl;
 import com.anyview.dao.CatalogDao;
 import com.anyview.dto.CatalogInfo;
 import com.anyview.scheme.service.CatalogService;
-import com.anyview.scheme.service.ClassService;
 import com.anyview.service.impl.BaseServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.List;
@@ -25,6 +22,7 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implem
     @Resource
     private CatalogDao catalogDao;
 
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -35,6 +33,7 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implem
     public List<CatalogInfo> getCatalogs(Long schemeId, Long sid, Long cid) {
         return catalogDao.getCatalogs(schemeId, sid, cid);
     }
+
 
     @Override
     public List<CatalogInfo> getCatalogBySchemeIdAndStudentIdAndClassId(Long schemeId, Long studentId, Long classId){

@@ -3,13 +3,14 @@ package com.anyview.utils.ftp;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
+import org.apache.commons.net.ftp.FTPReply;
+import org.apache.commons.pool2.BasePooledObjectFactory;
 import org.apache.commons.pool2.PooledObject;
 import org.apache.commons.pool2.impl.DefaultPooledObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.apache.commons.pool2.PooledObjectFactory;
-
 import java.io.IOException;
+import java.util.Objects;
 
 /**
  * ftp连接工厂，用于创建ftp连接
@@ -19,7 +20,7 @@ import java.io.IOException;
 
 @Slf4j
 @Component
-public class FtpClientFactory implements PooledObjectFactory<FTPClient> {
+public class FtpClientFactory extends BasePooledObjectFactory<FTPClient> {
 
     /** 地址 */
     @Value("${ftp.address}")
@@ -43,16 +44,50 @@ public class FtpClientFactory implements PooledObjectFactory<FTPClient> {
     @Value("${ftp.basePath}")
     private String ftpBasePath;
 
+
     /**
      * 创建连接到池中
      * @return 创建ftpClient到连接池
      */
     @Override
-    public PooledObject<FTPClient> makeObject() {
+    public FTPClient create() {
         //创建客户端实例
         FTPClient ftpClient = new FTPClient();
+        try {
+            ftpClient.connect(ftpAddress, ftpPort);
+            int reply = ftpClient.getReplyCode();
+            if (!FTPReply.isPositiveCompletion(reply)) {
+                ftpClient.disconnect();
+                log.warn("FTPServer refused connection");
+                return null;
+            }
+            boolean result = ftpClient.login(ftpUsername, ftpPassword);
+            if (!result) {
+                log.warn("FTPClient 登录失败 username="+ftpUsername+"; password=" + ftpPassword);
+            }
+            if (Objects.nonNull(ftpBasePath) && !"".equals(ftpBasePath)) {
+                ftpClient.makeDirectory(ftpBasePath);
+            }
+            ftpClient.changeWorkingDirectory(ftpBasePath);
+            ftpClient.setControlEncoding(ftpEncoding);
+            ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
+            ftpClient.setBufferSize(1024);
+            //开启被动模式
+            ftpClient.enterLocalPassiveMode();
+        } catch (IOException e) {
+            log.warn("ftp获取连接时出错",e);
+        }
         //答应状态
         log.info("创建连接:"+ ftpClient.getReplyString());
+        return ftpClient;
+    }
+
+
+    /**
+     * 封装对象放入池中
+     */
+    @Override
+    public PooledObject<FTPClient> wrap(FTPClient ftpClient) {
         return new DefaultPooledObject<>(ftpClient);
     }
 
@@ -63,12 +98,19 @@ public class FtpClientFactory implements PooledObjectFactory<FTPClient> {
     public void destroyObject(PooledObject<FTPClient> pooledObject)  {
         FTPClient ftpClient = pooledObject.getObject();
         try {
-            ftpClient.logout();
-            if (ftpClient.isConnected()) {
-                ftpClient.disconnect();
+            if (ftpClient != null && ftpClient.isConnected()) {
+                ftpClient.logout();
             }
         } catch (IOException e) {
-            log.warn("无法销毁ftp连接",e);
+            log.warn("ftpwarn",e);
+        } finally {
+            try {
+                if (ftpClient != null && ftpClient.isConnected()) {
+                    ftpClient.disconnect();
+                }
+            } catch (IOException io) {
+                log.warn("无法销毁ftp连接",io);
+            }
         }
     }
 
@@ -81,39 +123,9 @@ public class FtpClientFactory implements PooledObjectFactory<FTPClient> {
         try {
             return ftpClient.sendNoOp();
         } catch (IOException e) {
-            return false;
+            log.error("验证FtpClient对象错误: ",e);
         }
-    }
-    /**
-     * 初始化连接
-     */
-    @Override
-    public void activateObject(PooledObject<FTPClient> pooledObject) throws Exception {
-        FTPClient ftpClient = pooledObject.getObject();
-        System.out.println(ftpAddress +  ftpPort + ftpUsername + ftpPassword);
-        ftpClient.connect(ftpAddress, ftpPort);
-        ftpClient.login(ftpUsername, ftpPassword);
-        ftpClient.setControlEncoding(ftpEncoding);
-        ftpClient.makeDirectory(ftpBasePath);
-        ftpClient.changeWorkingDirectory(ftpBasePath);
-        //设置上传文件类型为二进制，否则将无法打开文件
-        ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
+        return false;
     }
 
-    /**
-     * 钝化连接，使链接变为可用状态
-     */
-    @Override
-    public void passivateObject(PooledObject<FTPClient> pooledObject) {
-        FTPClient ftpClient = pooledObject.getObject();
-        try {
-            ftpClient.changeWorkingDirectory("/");
-            ftpClient.logout();
-            if (ftpClient.isConnected()) {
-                ftpClient.disconnect();
-            }
-        } catch (IOException e) {
-            log.warn("无法销毁ftp连接",e);
-        }
-    }
 }

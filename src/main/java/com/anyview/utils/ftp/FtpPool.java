@@ -2,11 +2,11 @@ package com.anyview.utils.ftp;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.pool2.impl.GenericObjectPool;
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
-import org.springframework.core.env.Environment;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
-import java.util.Objects;
+import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 
 /**
  * FTP连接池
@@ -14,20 +14,27 @@ import java.util.Objects;
  * @date 2022-04-23 13:18
  */
 
+@Slf4j
 @Component
 public class FtpPool {
+    @Value("${ftpPool.maxTotal}")
+    private int maxTotal;
+    @Value("${ftpPool.minIdle}")
+    private int minIdle;
+    @Value("${ftpPool.maxIdle}")
+    private int maxIdle;
+    @Value("${ftpPool.maxWaitMillis}")
+    private int maxWaitMillis;
+    private GenericObjectPool<FTPClient> internalPool;
 
-    private final GenericObjectPool<FTPClient> internalPool;
+    @Resource
+    private FtpClientFactory ftpClientFactory;
 
     /**
      * 初始化连接池
      */
-    public FtpPool(@Autowired FtpClientFactory ftpClientFactory, @Autowired Environment environment){
-        int maxTotal = Integer.parseInt(Objects.requireNonNull(environment.getProperty("ftpPool.maxTotal")));
-        int minIdle = Integer.parseInt(Objects.requireNonNull(environment.getProperty("ftpPool.minIdle")));
-        int maxIdle = Integer.parseInt(Objects.requireNonNull(environment.getProperty("ftpPool.maxIdle")));
-        int maxWaitMillis = Integer.parseInt(Objects.requireNonNull(environment.getProperty("ftpPool.maxWaitMillis")));
-        System.out.println(maxIdle);
+    @PostConstruct
+    public void init(){
         GenericObjectPoolConfig poolConfig = new GenericObjectPoolConfig();
         poolConfig.setMaxTotal(maxTotal);
         poolConfig.setMinIdle(minIdle);
@@ -43,7 +50,7 @@ public class FtpPool {
         try {
             return internalPool.borrowObject();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("warn",e);
             return null;
         }
     }
@@ -55,7 +62,7 @@ public class FtpPool {
         try {
             internalPool.returnObject(ftpClient);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("warn",e);
         }
     }
     /**

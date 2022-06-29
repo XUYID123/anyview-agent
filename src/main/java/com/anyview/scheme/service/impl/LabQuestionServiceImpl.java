@@ -196,7 +196,9 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
                     DozerBeanMapper mapper = new DozerBeanMapper();
                     LabQuestion labQuestion = mapper.map(questionDto,LabQuestion.class);
                     labQuestionDao.update(labQuestion);
-
+                    //添加word
+                    labQuestionWorkDao.deleteByLabQuestionId(questionDto.getId());
+                    insertQuestionWorks(questionDto);
                     //添加题目和大学的中间表关系
                     updateSchoolAndQuestionRelation(labQuestion,schoolIds);
                     return true;
@@ -210,7 +212,8 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             LabQuestion labQuestion = mapper.map(questionDto,LabQuestion.class);
             labQuestionDao.insert(labQuestion);
             questionDto.setId(labQuestion.getId());
-
+            //添加word
+            insertQuestionWorks(questionDto);
             //若部分公开 则添加题目和大学的中间表关系
             if (Objects.requireNonNull(questionDto.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
                 labQuestionAndSchoolDao.inserts(questionDto.getId(),schoolIds);
@@ -238,8 +241,11 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         }
         //添加实验题-练习题关联
         for (LabQuestionDto question : questions) {
-            List<Long> practiceQuestionIds = question.getPracticeQuestions().stream().map(PracticeQuestionDto::getId).collect(Collectors.toList());
-            labQuestionAndPracticeQuestionDao.insertList(question.getId(),practiceQuestionIds);
+            if (Objects.nonNull(question.getPracticeQuestions()) && question.getPracticeQuestions().size() != 0) {
+                List<Long> practiceQuestionIds = question.getPracticeQuestions().stream().map(PracticeQuestionDto::getId).collect(Collectors.toList());
+                labQuestionAndPracticeQuestionDao.insertList(question.getId(),practiceQuestionIds);
+            }
+
         }
 
         return updateNum;

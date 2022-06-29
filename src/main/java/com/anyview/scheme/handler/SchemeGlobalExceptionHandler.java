@@ -21,7 +21,7 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 
 @RestControllerAdvice
 @Slf4j
-public class GlobalExceptionHandler {
+public class SchemeGlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResultDto<?> exceptionHandler(Exception exception) {
         log.error("未知错误：{},{}",exception.getClass().getName() ,exception.getMessage());

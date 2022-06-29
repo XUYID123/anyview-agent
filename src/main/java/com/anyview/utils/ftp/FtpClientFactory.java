@@ -71,7 +71,6 @@ public class FtpClientFactory extends BasePooledObjectFactory<FTPClient> {
             ftpClient.changeWorkingDirectory(ftpBasePath);
             ftpClient.setControlEncoding(ftpEncoding);
             ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
-            ftpClient.setBufferSize(1024);
             //开启被动模式
             ftpClient.enterLocalPassiveMode();
         } catch (IOException e) {

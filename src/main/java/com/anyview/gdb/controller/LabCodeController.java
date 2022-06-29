@@ -44,7 +44,7 @@ public class LabCodeController {
     }
     /**
      * 程序输入
-     * @param exeInputFormat 程序输入信息
+     * @param exeInputInfo 程序输入信息
      * @return ResultDto
      */
     @PostMapping("/exeInput")

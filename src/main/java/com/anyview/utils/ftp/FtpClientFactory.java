@@ -71,7 +71,6 @@ public class FtpClientFactory extends BasePooledObjectFactory<FTPClient> {
             ftpClient.changeWorkingDirectory(ftpBasePath);
             ftpClient.setControlEncoding(ftpEncoding);
             ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
-            ftpClient.setBufferSize(1024);
             //开启被动模式
             ftpClient.enterLocalPassiveMode();
         } catch (IOException e) {
@@ -98,14 +97,14 @@ public class FtpClientFactory extends BasePooledObjectFactory<FTPClient> {
     public void destroyObject(PooledObject<FTPClient> pooledObject)  {
         FTPClient ftpClient = pooledObject.getObject();
         try {
-            if (ftpClient != null && ftpClient.isConnected()) {
+            if (ftpClient != null) {
                 ftpClient.logout();
             }
         } catch (IOException e) {
             log.warn("ftpwarn",e);
         } finally {
             try {
-                if (ftpClient != null && ftpClient.isConnected()) {
+                if (ftpClient != null ) {
                     ftpClient.disconnect();
                 }
             } catch (IOException io) {

@@ -961,7 +961,8 @@ public class Gdb {
                 //停在check函数
                 else {
                     //if (function.contains("check_exec_printf")) {
-                    judgeResult();
+                    // todo 判断结果 需要分离
+//                    judgeResult();
                     freedAddresses = new ArrayList<>();
 //                    if (status.contains("Repeat") && order == errorOrder) {//已运行完最后一个错误数据组，因为在  judgeResult已经获取了下一组错误数据
 //                        //如果还是相等，说明已经没有下一组数据了

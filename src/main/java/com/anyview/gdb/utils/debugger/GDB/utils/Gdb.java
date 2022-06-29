@@ -938,7 +938,6 @@ public class Gdb {
             }
             //停在非主文件，也就是Tool.cpp文件中，直接退出
             else {
-                System.out.print("674此时长度为"+this.errorOrderMap.size()+"\n");
                 //进入check函数次数，用于统计测试数据组数(没有exception的情况下)
                 checkNumber++;
                 writer.write("finish\n");

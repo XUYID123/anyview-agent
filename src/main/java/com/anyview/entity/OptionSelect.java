@@ -19,7 +19,7 @@ public class OptionSelect extends Recoverable {
 
     private Long id;
 
-    private Long questionId;
+    private Long practiceQuestionId;
 
     /** 选项顺序 **/
     private Integer order;
@@ -30,9 +30,4 @@ public class OptionSelect extends Recoverable {
     /** 选项内容json **/
     private String contentJson;
 
-    /** 选项索引内容 **/
-    private List<ContentPart> index;
-
-    /** 选项索引内容json **/
-    private String indexJson;
 }

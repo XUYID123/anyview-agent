@@ -7,18 +7,17 @@
 
     <resultMap id="optionMap" type="com.anyview.entity.OptionSelect">
         <id property="id" column="id" jdbcType="BIGINT"/>
-        <result property="questionId" column="question_id" jdbcType="BIGINT"/>
+        <result property="practiceQuestionId" column="practice_question_id" jdbcType="BIGINT"/>
         <result property="contentJson" column="content" jdbcType="VARCHAR"/>
-        <result property="indexJson" column="index" jdbcType="VARCHAR"/>
         <result property="order" column="order" jdbcType="INTEGER"/>
     </resultMap>
 
     <!-- boolean insertBatch(List<OptionSelect> options); -->
     <insert id="insertBatch" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
         INSERT INTO `t_option_select_question`
-        (id, `question_id`, `index`, `order`, `content`) VALUES
+        (id, `practice_question_id`, `order`, `content`) VALUES
         <foreach collection="options" separator="," item="item">
-            (#{item.id}, #{item.questionId}, #{item.indexJson}, #{item.order}, #{item.contentJson})
+            (#{item.id}, #{item.practiceQuestionId}, #{item.order}, #{item.contentJson})
         </foreach>
     </insert>
 
@@ -26,14 +25,14 @@
     <update id="dropAllByQuestionId">
         UPDATE t_option_select_question
         SET enabled = 0
-        WHERE question_id = #{questionId} AND enabled = 1
+        WHERE practice_question_id = #{practiceQuestionId} AND enabled = 1
     </update>
 
     <!-- List<OptionSelect> findListByLabPracticeQuestionId(Long questionId); -->
     <select id="findListByLabPracticeQuestionId" resultMap="optionMap">
-        SELECT id, question_id, content, `order`, `index`
+        SELECT id, practice_question_id, content, `order`
         FROM t_option_select_question
-        WHERE question_id = #{questionId} AND enabled = 1
+        WHERE practice_question_id = #{practiceQuestionId} AND enabled = 1
     </select>
 
 

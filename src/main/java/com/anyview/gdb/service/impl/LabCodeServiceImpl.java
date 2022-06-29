@@ -1,8 +1,10 @@
 package com.anyview.gdb.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.CodeContent;
+import com.anyview.entity.Exercise;
 import com.anyview.entity.LabExercise;
 import com.anyview.entity.LabQuestion;
 import com.anyview.gdb.service.LabCodeService;
@@ -16,6 +18,7 @@ import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.ExeInputInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +28,7 @@ import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
+import static com.anyview.gdb.constant.DebugConstants.ExeInputConstants.RUN;
 import static com.anyview.gdb.constant.DebugConstants.RESULT;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
@@ -127,13 +131,38 @@ public class LabCodeServiceImpl implements LabCodeService {
     }
 
     @Override
-    public ResultDto<?> executeExeInput(ExeInputFormat exeInputFormat) {
-        return null;
+    public ResultDto<?> executeExeInput(ExeInputInfo exeInputInfo) {
+        Long labExerciseId = exeInputInfo.getLabExerciseId();
+//        Exercise exercise = exerciseService.getExercise(exerciseId);
+        String inputStr = exeInputInfo.getInputStr();
+        boolean isTeacher = exeInputInfo.getIsTeacher();
+
+        Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).exeInput(inputStr);
+//        if (data.isEnd() && !isTeacher) {
+//            exerciseService.setRandom(data, exercise);
+//            exerciseService.saveRecord(data, exercise);
+//        }
+        Map<String, Object> dtoMap;
+//        if (data.getStatus().contains(RUN)||data.getStatus().contains("run")||data.getStatus().contains("RepeatStart")) {
+//            boolean endedExam = exerciseService.isEndedExam(exercise);
+//            exerciseService.saveRunResult(data, isTeacher, exercise, JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class), endedExam);
+//            dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
+//            boolean passed = exercise.getFirstPastCode() != null;
+//            dtoMap.put(PASS, passed);
+//            return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
+//        }
+//        if (data.isEnd() && !isTeacher) {
+//            exerciseService.setRandom(data, exercise);
+//            exerciseService.saveRecord(data, exercise);
+//        }
+        dtoMap = new HashMap<>();
+        return ResultDto.buildSuccessData(wrapLabData(false, dtoMap, data));
     }
 
     @Override
     public ResultDto<?> executeInterruptInput() {
-        return null;
+        getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).interruptInput();
+        return ResultDto.buildSuccessMessage("终止程序输入成功！");
     }
 
 

@@ -5,6 +5,7 @@ import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
 import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
 import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.ExeInputInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 
 import javax.xml.transform.TransformerConfigurationException;
@@ -37,11 +38,11 @@ public interface LabCodeService {
     ResultDto<?> executeRun(RunInfo runFormat) throws TransformerConfigurationException;
 
     /**
-     * ?
-     * @param exeInputFormat 程序输入
+     * 程序输入
+     * @param exeInputInfo 程序输入
      * @return 统一返回
      */
-    ResultDto<?> executeExeInput(ExeInputFormat exeInputFormat);
+    ResultDto<?> executeExeInput(ExeInputInfo exeInputInfo);
 
     /**
      * 执行终止程序输入

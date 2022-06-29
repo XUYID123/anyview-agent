@@ -4,8 +4,11 @@ import com.anyview.dto.ResultDto;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.LabCodeService;
+import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
+import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.ExeInputInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,5 +42,25 @@ public class LabCodeController {
     public ResultDto<?> run(RunInfo runInfo) throws TransformerConfigurationException {
         return labCodeService.executeRun(runInfo);
     }
+    /**
+     * 程序输入
+     * @param exeInputFormat 程序输入信息
+     * @return ResultDto
+     */
+    @PostMapping("/exeInput")
+    @XdbControllerLog(description = "用户请求执行程序输入操作")
+    public ResultDto<?> exeInput(ExeInputInfo exeInputInfo) {
+        exeInputInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        return labCodeService.executeExeInput(exeInputInfo);
+    }
 
+    /**
+     * 中断程序输入
+     * @return ResultDto
+     */
+    @PostMapping("/interruptInput")
+    @XdbControllerLog(description = "用户请求执行中断程序输入操作")
+    public ResultDto<?> interruptInput() {
+        return labCodeService.executeInterruptInput();
+    }
 }

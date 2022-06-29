@@ -539,7 +539,7 @@ public class Gdb {
         writer.write(inputStr);
         writer.flush();
         gdbReader.judgeInput(data);
-        System.out.print("336此时长度为"+this.errorOrderMap.size()+"\n");
+//        System.out.print("336此时长度为"+this.errorOrderMap.size()+"\n");
         if (!data.isNeedInput()) {
             if (cmd.equals("continue\n") || status.contains("Run")) {
                 writer.write("continue\n");
@@ -867,7 +867,7 @@ public class Gdb {
         //在Repeat中，如果当前数据不是错误数据，那么便不需要用户输入。
         if (function.contains("scanf") || function.contains("getchar")
                 || function.contains("av_scan") || function.contains("av_getchar")) {
-            System.out.print("609此时长度为"+this.errorOrderMap.size()+"\n");
+//            System.out.print("609此时长度为"+this.errorOrderMap.size()+"\n");
             //如果状态中不包含Repeat，说明此时是Run或者Debug。说明它没有错误数据，那便需要用户输入。
             //还有一种状态需要用户输入，便是当前状态包含Repeate，而且当前运行数据是错误数据。
             if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1)) {

@@ -215,9 +215,15 @@ public class LabWordFileUtil {
             if (indexMatcher.find()) {
                 //索引
                 String index = indexMatcher.group(1);
-                contentPart.setType(FileEnum.contentKind.STRING.getValue());
-                contentPart.setValue(index);
-                optionSelect.setIndex(Collections.singletonList(contentPart));
+                //去除" "取第一个进行比较
+                index = index.trim();
+                if (index.charAt(0) <= 'z' && index.charAt(0) >= 'a') {
+                    optionSelect.setOrder(index.charAt(0) - 'a');
+                } else if (index.charAt(0) <= 'Z' && index.charAt(0) >= 'A') {
+                    optionSelect.setOrder(index.charAt(0) - 'A');
+                } else {
+                    throw new RuntimeException("第"+practiceQuestionIndex+"道练习题索引位置出错错误");
+                }
             } else if (pMatcher.find()) {
                 //段落
                 String content = pMatcher.group(1) + "\n";

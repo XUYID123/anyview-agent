@@ -27,6 +27,7 @@ import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 import static java.util.Collections.max;
+import static java.util.Comparator.comparing;
 
 
 /**
@@ -180,7 +181,8 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
                 ||QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(practiceQuestionDto.getType())) {
             //添加practiceQuestionId
             for (int i = 0;i<practiceQuestionDto.getOptionSelects().size();i++) {
-                practiceQuestionDto.getOptionSelects().get(i).setQuestionId(practiceQuestionDto.getId());
+                practiceQuestionDto.getOptionSelects().get(i).setPracticeQuestionId(practiceQuestionDto.getId());
+                practiceQuestionDto.getOptionSelects().get(i).setOrder(i);
             }
             optionSelectDao.insertBatch(practiceQuestionDto.getOptionSelects());
         }
@@ -299,9 +301,6 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
             if (os.getContentJson() != null && !"".equals(os.getContentJson())) {
                 os.setContent(objectMapper.readValue(os.getContentJson(), List.class));
             }
-            if (os.getContentJson() != null && !"".equals(os.getContentJson())) {
-                os.setIndex(objectMapper.readValue(os.getIndexJson(), List.class));
-            }
         } catch (JsonProcessingException ex) {
             ex.printStackTrace();
         }
@@ -312,6 +311,8 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pqId);
         if (os != null && os.size() != 0) {
             os.forEach(this::jsonString2Component);
+            //根据order排序
+            os.sort(comparing(OptionSelect::getOrder));
         }
         return os;
     }
@@ -422,9 +423,7 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         ObjectMapper objectMapper = new ObjectMapper();
         for (int i =0;i<practiceQuestionDto.getOptionSelects().size();i++) {
             String contentJson = objectMapper.writeValueAsString(practiceQuestionDto.getOptionSelects().get(i).getContent());
-            String indexJson = objectMapper.writeValueAsString(practiceQuestionDto.getOptionSelects().get(i).getIndex());
             practiceQuestionDto.getOptionSelects().get(i).setContentJson(contentJson);
-            practiceQuestionDto.getOptionSelects().get(i).setIndexJson(indexJson);
         }
         //转换答案
         practiceQuestionDto.setOptionSolutionJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptionSolution()));

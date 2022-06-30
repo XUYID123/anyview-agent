@@ -25,14 +25,14 @@
     <update id="dropAllByQuestionId">
         UPDATE t_option_select_question
         SET enabled = 0
-        WHERE practice_question_id = #{practiceQuestionId} AND enabled = 1
+        WHERE practice_question_id = #{questionId} AND enabled = 1
     </update>
 
     <!-- List<OptionSelect> findListByLabPracticeQuestionId(Long questionId); -->
     <select id="findListByLabPracticeQuestionId" resultMap="optionMap">
         SELECT id, practice_question_id, content, `order`
         FROM t_option_select_question
-        WHERE practice_question_id = #{practiceQuestionId} AND enabled = 1
+        WHERE practice_question_id = #{questionId} AND enabled = 1
     </select>
 
 

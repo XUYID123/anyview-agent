@@ -35,7 +35,4 @@
         WHERE practice_question_id = #{questionId} AND enabled = 1
     </select>
 
-
-
-
 </mapper>

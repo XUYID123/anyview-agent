@@ -1,16 +1,21 @@
 package com.anyview.exam.controller;
 
 import com.anyview.dto.*;
-import com.anyview.entity.Practice;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.utils.AnyviewSystemUtil;
+import org.apache.commons.io.FilenameUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -116,6 +121,61 @@ public class PracticeExerciseController {
     @ExamControllerLog(description = "获取练习状态")
     public ResultDto<?> getPracticeStatus(@PathVariable("practiceId") Long practiceId){
         return practiceExerciseService.getPracticeStatus(practiceId);
+    }
+
+    /**
+     * 为填空题上传附件
+     * @param file       文件
+     * @param exerciseId  练习答案id
+     * @return 响应
+     */
+    @RequestMapping(value = "/file",method={RequestMethod.PUT,RequestMethod.POST})
+    public ResultDto<?> saveFile(@RequestParam("file") MultipartFile file, @RequestParam("exerciseId") Long exerciseId) {
+        UserInfo userInfo = ExamApplicationHelper.getCurrentUserInfo();
+        return practiceExerciseService.saveAttachmentForContent(exerciseId, file, userInfo);
+    }
+
+    @GetMapping("/file/all/{practiceId}")
+    public ResultDto<?> getArchiveForPractice(@PathVariable("practiceId") Long practiceId) {
+        UserInfo userInfo = ExamApplicationHelper.getCurrentUserInfo();
+        return practiceExerciseService.getArchiveForPractice(practiceId, userInfo);
+    }
+
+    @GetMapping("/file/single/{exerciseId}")
+    public ResultDto<?> getArchiveForExercise(@PathVariable("exerciseId") Long exerciseId) {
+        UserInfo userInfo = ExamApplicationHelper.getCurrentUserInfo();
+        return practiceExerciseService.getArchiveForExercise(exerciseId, userInfo);
+    }
+
+    @DeleteMapping("/file/{time}/{fileName}")
+    public ResultDto<?> deleteFile(@PathVariable("time") String time, @PathVariable("fileName")String fileName){
+        return practiceExerciseService.deleteArchive(time, fileName);
+    }
+
+    @PostMapping("/file/{time}/{fileName}")
+    public void readFile(@PathVariable("fileName") String fileName,
+                         @PathVariable("time") String time,
+                         HttpServletRequest httpServletRequest,
+                         HttpServletResponse httpServletResponse) {
+        //配置响应头
+        String extension = FilenameUtils.getExtension(fileName);
+        String mimeType = httpServletRequest.getSession().getServletContext().getMimeType("." + extension);
+        httpServletResponse.setHeader("content-type", mimeType);
+        ServletOutputStream servletOutputStream = null;
+        try {
+            servletOutputStream = httpServletResponse.getOutputStream();
+            practiceExerciseService.readFile(time, fileName, servletOutputStream);
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        }finally {
+            if (servletOutputStream != null) {
+                try {
+                    servletOutputStream.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
     }
 
 }

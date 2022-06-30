@@ -134,28 +134,36 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> updatePractice(Practice practice) {
         Practice oldPractice = getOnePractice(practice.getId());
-
+        boolean isFinished = false;
         if(oldPractice == null){
             return ResultDto.buildSimpleErrorMessage("找不到该练习!");
         }
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Date currentTime = new Date();
+        practice.setUpdatedDate(currentTime);
+        practice.setIdOfUpdatedBy(user.getId());
+        practice.setRoleIdOfUpdatedBy(user.getRoleId());
         // 练习名查重
         if(!practice.getName().equals(oldPractice.getName())){
             oldPractice.setName(practice.getName());
             if (checkNameIsSimilar(oldPractice, 1)) {
                 return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
             }
-        }
-
-        if(PracticeEnum.PracticeStatusEnum.end.getValue().equals(oldPractice.getStatus())){
-            return ResultDto.buildSimpleErrorMessage("已结束的练习无法被更改！");
-        }
-        if(oldPractice.getCanModify() == 0){
-            return ResultDto.buildSimpleErrorMessage("已结束过的练习无法被更改！");
+            Practice changeName = new Practice();
+            changeName.setId(practice.getId());
+            changeName.setName(practice.getName());
+            changeName.setUpdatedDate(currentTime);
+            changeName.setIdOfUpdatedBy(user.getId());
+            changeName.setRoleIdOfUpdatedBy(user.getRoleId());
+            changeName.setStatus(-1);
+            practiceDao.update(changeName);
         }
         if(practice.getPracticeContents() == null || practice.getPracticeContents().size() == 0) {
             return ResultDto.buildSimpleErrorMessage("请至少添加一道题目！");
         }
-
+        if(PracticeEnum.PracticeStatusEnum.end.getValue().equals(oldPractice.getStatus())){
+            isFinished = true;
+        }
         if(PracticeEnum.PracticeStatusEnum.starting.getValue().equals(oldPractice.getStatus())){
             log.info("已进行的练习:'{}'将被修改", practice.getId());
         }
@@ -171,18 +179,29 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         List<Long> oldClassIds = new ArrayList<>();
         // 需要新增的班级
         List<Long> newClassIds = new ArrayList<>();
-
         List<PracticeContent> oldPracticeContents = practiceContentDao.selectByPracticeId(practice.getId());
         oldPracticeContents.forEach(e -> {
             oldPracticeQuestionIds.add(e.getPracticeQuestionId());
             maybeNeedModifyMap.put(e.getPracticeQuestionId(), e);
         });
-        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        Date currentTime = new Date();
+        // update in 6.19 老师说已结束的练习延长后还可以修改题目分数
+        if(oldPractice.getCanModify() == 0 || isFinished){
+            log.info("已结束过的练习将被修改:'{}'", oldPractice.getId());
+            practice.getPracticeContents().forEach(e -> {
+                PracticeContent practiceContent = maybeNeedModifyMap.get(e.getPracticeQuestionId());
+                // 如果不同则修改
+                if(!practiceContent.getPoint().equals(e.getPoint()) || practiceContent.getOrder() == null || !practiceContent.getOrder().equals(e.getOrder())){
+                    PracticeContent needModify = new PracticeContent();
+                    needModify.setId(practiceContent.getId());
+                    needModify.setPoint(e.getPoint());
+                    needModify.setOrder(e.getOrder());
+                    practiceContentDao.update(needModify);
+                    log.info("修改练习:'{}'修改题目:'{}'", practice.getId(), e.getPracticeQuestionId());
+                }
+            });
+            return ResultDto.buildSuccessMessage("已结束的练习修改题目分数成功！");
+        }
         // 防止修改
-        practice.setUpdatedDate(currentTime);
-        practice.setIdOfUpdatedBy(user.getId());
-        practice.setRoleIdOfUpdatedBy(user.getRoleId());
         practice.setDuration(null);
         practice.setStatus(-1);
         practice.setBeginTime(null);
@@ -898,7 +917,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                             }
                             List<Boolean> solutions = solutionsMap.get(exercise.getPracticeContent().getPracticeQuestionId());
                             if(studentSolutions != null){
-                                for (i = 0; i < solutions.size(); i++) {
+                                for (i = 0; i < solutions.size() && i < studentSolutions.size(); i++) {
                                     if(!solutions.get(i).equals(studentSolutions.get(i))){
                                         break;
                                     }

@@ -96,7 +96,7 @@ public class NotifyTask {
                 RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
             // 锁已经存在
             try {
-                Thread.sleep(500L);
+                Thread.sleep(50L);
             } catch (InterruptedException e) {
                 log.warn("线程被中断");
             }

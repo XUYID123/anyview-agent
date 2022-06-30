@@ -1,13 +1,13 @@
 package com.anyview.exam.service.Impl;
 
-import com.anyview.constants.EnumConstants;
-import com.anyview.constants.PracticeEnum;
-import com.anyview.constants.QuestionEnum;
+import com.anyview.constants.*;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.service.ClassService;
+import com.anyview.exam.service.FileService;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.util.ExamApplicationHelper;
@@ -18,11 +18,14 @@ import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import java.io.OutputStream;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 /**
  * 练习-service
@@ -70,6 +73,15 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Resource
     private OptionSelectDao optionSelectDao;
 
+    @Resource
+    private FileService fileService;
+
+    @Resource
+    private FileExerciseAttachmentDao fileExerciseAttachmentDao;
+
+    @Resource
+    private FileInformationDao fileInformationDao;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -114,7 +126,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 practiceListDto.setPointSum(e.getPoint() + practiceListDto.getPointSum());
                 PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeContentId(id, e.getId());
                 if (pqe != null && pqe.getExerciseContent() != null) {
-                    if (!PracticeEnum.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent()) && !PracticeEnum.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
+                    if (!PracticeConstants.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent()) && !PracticeConstants.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
                         completeNum.getAndIncrement();
                     }
                 }
@@ -154,23 +166,49 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
         PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, studentId);
         // 删除上一次的学生答案, 如果是第一次提交就自增提交人数
-        if(practiceExerciseDao.deleteAllExercise(practiceId, studentId) <= 0){
-            practiceDao.increSubmitNumber(practiceId);
-            // 自增提交次数以及修改最后提交时间
-            exerciseScore.setSubmitTime(new Date());
-            exerciseScore.setUpdatedDate(new Date());
-            practiceExerciseScoreDao.increSubmitNumber(exerciseScore);
-        }
+        List<PracticeQuestionExercise> old = getList(practiceId, studentId);
+        Map<Long, Long> dir = new HashMap<>(old.size());
+        old.forEach(e -> {
+            dir.put(e.getPracticeContentId(), e.getId());
+        });
         // 设置
         practiceQuestionExercises.forEach(e -> {
-            e.setPracticeQuestionId(practiceContentDao.findIdByPracticeQuestionContentId(e.getPracticeContentId()));
-            e.setStudentId(studentId);
             e.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
             e.setScore(0);
             e.setSubmitTime(currentTime);
+            e.setId(dir.get(e.getPracticeContentId()));
+            practiceExerciseDao.updatePracticeExercise(e);
         });
-        return practiceExerciseDao.insertExercises(practiceQuestionExercises) > 0
-                ? ResultDto.buildSuccessMessage("提交成功！") : ResultDto.buildSimpleErrorMessage("提交失败，请联系教师或管理员！");
+
+        if(old.get(0).getSubmitTime() == null){
+            practiceDao.increSubmitNumber(practiceId);
+            practiceExerciseScoreDao.signSubmit(exerciseScore.getId());
+        }
+        // 自增提交次数以及修改最后提交时间
+        exerciseScore.setSubmitTime(new Date());
+        exerciseScore.setUpdatedDate(new Date());
+        practiceExerciseScoreDao.increSubmitNumber(exerciseScore);
+
+        return ResultDto.buildSuccessMessage("提交成功！");
+    }
+
+    @Override
+    public List<PracticeQuestionExercise> getList(Long practiceId, Long studentId) {
+        List<PracticeQuestionExercise> pqes = practiceExerciseDao.selectList(practiceId, studentId);
+        if (pqes == null) {
+            pqes = new ArrayList<>();
+        }
+        PracticeQuestionInfo qs = practiceQuestionService.getById(practiceId, false);
+        List<PracticeQuestionListDto> pql = qs.getPracticeQuestionList();
+        if (pqes.size() == pql.size()) {
+            for (PracticeQuestionExercise pqe : pqes) {
+                pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+            }
+        } else {
+            // init
+            pqes = initExercise(pqes, practiceId, studentId);
+        }
+        return pqes;
     }
 
     @Override
@@ -296,18 +334,16 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         contents.forEach(e -> {
             PracticeQuestion pq = practiceQuestionDao.find(e.getPracticeQuestionId());
             // done: 为选择题添加选项
-            if (pq != null && !Integer.valueOf(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(pq.getType())) {
+            if (pq != null && !QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue().equals(pq.getType())) {
                 List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pq.getId());
-                os.forEach(a -> {
+                for (OptionSelect o : os) {
                     try {
-                        a.setContent(objectMapper.readValue(a.getContentJson(), List.class));
-                        a.setIndex(objectMapper.readValue(a.getIndexJson(), List.class));
-                        a.setIndexJson(null);
-                        a.setContentJson(null);
+                        o.setContent(objectMapper.readValue(o.getContentJson(), List.class));
+                        o.setContentJson(null);
                     } catch (JsonProcessingException ex) {
                         ex.printStackTrace();
                     }
-                });
+                }
                 pq.setOptionSelects(os);
             }
             e.setPq(pq);
@@ -367,15 +403,24 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         return score;
     }
 
-    @Override
-    public List<PracticeQuestionExercise> getList(Long pId, Long sId) {
-        List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(pId, sId);
-        for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
-            if(pqe != null){
-                pqe.setPracticeContent(practiceContentDao.findByPracticeIdAndPracticeQuestionId(pId, pqe.getPracticeQuestionId()));
+    /**
+     * 初始化学生的exercise
+     * @param practiceId 练习id
+     * @param studentId  学生id
+     * @return 学生练习exercise模板
+     */
+    private List<PracticeQuestionExercise> initExercise(List<PracticeQuestionExercise> pqes, Long practiceId, Long studentId){
+        List<Long> contentCollect = pqes.stream().map(PracticeQuestionExercise::getPracticeContentId).collect(Collectors.toList());
+        List<PracticeQuestionExercise> list = new ArrayList<>();
+        List<PracticeContent> contents = practiceContentDao.selectByPracticeId(practiceId);
+        contents.forEach(e -> {
+            // 已经有的就不重复初始化了
+            if (!contentCollect.contains(e.getId())) {
+                list.add(practiceQuestionService.initSingle(e, studentId));
             }
-        }
-        return practiceQuestionExercises;
+        });
+        practiceExerciseDao.insertExercises(list);
+        return list;
     }
 
     private List<Practice> findPracticeListByParams(Map<String, Object> params){
@@ -397,6 +442,112 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Override
     public ResultDto<?> getPracticeStatus(Long practiceId) {
         return ResultDto.buildSuccessData(practiceDao.findPracticeStatus(practiceId));
+    }
+
+    @Override
+    public ResultDto<?> saveAttachmentForContent(Long exerciseId, MultipartFile file, UserInfo user) {
+        Integer type = practiceExerciseDao.findTypeByExerciseId(exerciseId);
+        UploadArchiveDto ua;
+        if (type == null) {
+            return ResultDto.buildSimpleErrorMessage("题目不存在！");
+        }
+        List<Integer> limitType = new ArrayList<>();
+        limitType.add(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue());
+        if (!checkExerciseType(type, limitType)) {
+            return ResultDto.buildSimpleErrorMessage("只能为解答题添加附件！");
+        }
+        // 保证只能添加一个附件
+        if (fileExerciseAttachmentDao.searchArchiveByExerciseId(exerciseId).size() > 0) {
+            return ResultDto.buildSimpleErrorMessage("只能添加一个附件！");
+        }
+        try {
+            ua = fileService.saveFile(file, SchemeEnum.LimitFileTypeEnum.archive.getValue());
+            fileExerciseAttachmentDao.insertWithPracticeExerciseId(ua.getFileInfoId(), exerciseId);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return ResultDto.buildSimpleErrorMessage(e.getMessage());
+        }
+        return ResultDto.buildSuccessData(ua);
+    }
+
+    @Override
+    public void readFile(String time, String fileName, OutputStream outputStream) {
+        fileService.readFile(time, fileName, outputStream);
+    }
+
+    @Override
+    public ResultDto<?> getArchiveForPractice(Long practiceId, UserInfo userInfo) {
+        List<FileWithExerciseAttachment> files = new ArrayList<>();
+        List<PracticeQuestionExercise> pqes = practiceExerciseDao.findForTypeForPracticeIdForStudentId(
+                SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue(),
+                practiceId, userInfo.getId());
+        if (pqes != null && pqes.size() != 0) {
+            pqes.forEach(e -> {
+                FileWithExerciseAttachment f = new FileWithExerciseAttachment();
+                f.setExerciseId(e.getId());
+                f.setFileInfos(fileExerciseAttachmentDao.searchArchiveByExerciseId(e.getId()));
+                files.add(f);
+            });
+        }
+        return ResultDto.buildSuccessData(files);
+    }
+
+    @Override
+    public ResultDto<?> getArchiveForExercise(Long exerciseId, UserInfo userInfo) {
+        FileWithExerciseAttachment f = new FileWithExerciseAttachment();
+
+        // 排除没有pqe的情况
+        Integer type = practiceExerciseDao.findTypeByExerciseId(exerciseId);
+        if (type == null) {
+            return ResultDto.buildSuccessData(f);
+        }
+        // 校验权限和类型
+        List<Integer> typeLimit = new ArrayList<>();
+        typeLimit.add(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue());
+        if (!checkExerciseAuth(exerciseId, userInfo)) {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.NOT_PERMISSION.getCode(), ResultCodeEnum.NOT_PERMISSION.getMessage());
+        }
+        f.setExerciseId(exerciseId);
+        if (!checkExerciseType(type, typeLimit)) {
+            f.setFileInfos(new ArrayList<>());
+            return ResultDto.buildSuccessData(f);
+        }
+        f.setFileInfos(fileExerciseAttachmentDao.searchArchiveByExerciseId(exerciseId));
+
+        return ResultDto.buildSuccessData(f);
+    }
+
+    @Override
+    public ResultDto<?> deleteArchive(String time, String fileName) {
+        // TODO: 需要校验权限
+        FileInformation fileInfo = fileInformationDao.findByRealityName(fileName);
+        if (fileInfo == null) {
+            return ResultDto.buildSimpleErrorMessage("文件不存在！");
+        }
+        fileService.deleteFile(time, fileName);
+        // 删除联系
+        fileExerciseAttachmentDao.deleteByFileInfoId(fileInfo.getId());
+        // 永远响应成功
+        return ResultDto.buildSuccessMessage("删除成功！");
+    }
+
+    private boolean checkExerciseType(Integer type, List<Integer> limitType){
+        return limitType.contains(type);
+    }
+
+    /**
+     * 判断是否有资格获取该附件信息
+     * DONE： 将来题目唯一时会用到
+     * @param exerciseId 练习答案id
+     * @return 是返回true，否返回false
+     */
+    private boolean checkExerciseAuth(Long exerciseId, UserInfo user) {
+        PracticeQuestionExercise e = practiceExerciseDao.findExerciseById(exerciseId);
+        // 如果是学生，就要看下是否对应
+        if (user != null && EnumConstants.authorityEnum.student.getValue().equals(user.getId())) {
+            return e != null && e.getStudentId().equals(user.getId());
+        }
+        return true;
     }
 
 }

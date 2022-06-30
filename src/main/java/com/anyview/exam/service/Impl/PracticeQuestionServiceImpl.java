@@ -3,9 +3,16 @@ package com.anyview.exam.service.Impl;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.PracticeEnum;
 import com.anyview.dao.*;
+import com.anyview.constants.SchemeEnum;
+import com.anyview.dao.PracticeContentDao;
+import com.anyview.dao.PracticeDao;
+import com.anyview.dao.PracticeQuestionDao;
+import com.anyview.dao.PracticeQuestionSolutionDao;
 import com.anyview.dto.PracticeQuestionInfo;
 import com.anyview.dto.PracticeQuestionListDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.entity.*;
+import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.entity.*;
 import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.util.ExamApplicationHelper;
@@ -75,8 +82,12 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
                 if (practice != null){
                     practiceQuestionInfo.setPracticeName(practice.getName());
                     practiceQuestionInfo.setCourseName(practice.getCourseName());
-                    // 如果是非学生可以直接获取题目答案，是学生的话要判断一下练习是不是结束状态
-                    if (!isAutoEvaluate && !(EnumConstants.authorityEnum.student.getValue().equals(finalUser.getId())) || PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
+                    // 获取答案，有以下几种情况
+                    // 自动批改
+                    // 非学生
+                    // 练习结束
+                    if (isAutoEvaluate || !(EnumConstants.authorityEnum.student.getValue().equals(finalUser.getRoleId()))
+                            || PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
                         addSolution(practiceQuestionListDto, e.getPracticeQuestionId());
                     }
                 }
@@ -94,14 +105,31 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
     }
 
     @Override
+    public PracticeQuestionExercise initSingle(PracticeContent e, Long studentId) {
+        PracticeQuestionExercise pqe = new PracticeQuestionExercise();
+        Integer type = practiceQuestionDao.findType(e.getPracticeQuestionId());
+        if (Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(type)) {
+            // 填空题初始化
+            pqe.setExerciseContent(PracticeConstants.EMPTY_EXERCISE_CONTENT);
+        } else {
+            pqe.setExerciseContent(PracticeConstants.EMPTY_OPTION_CONTENT);
+        }
+        pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
+        pqe.setSubmitTime(null);
+        pqe.setPracticeContent(e);
+        pqe.setPracticeContentId(e.getId());
+        pqe.setScore(0);
+        pqe.setStudentId(studentId);
+        return pqe;
+    }
+
+
+    @Override
     public void jsonString2Component(OptionSelect os) {
         ObjectMapper objectMapper = new ObjectMapper();
         try {
             if (os.getContentJson() != null && !"".equals(os.getContentJson())) {
                 os.setContent(objectMapper.readValue(os.getContentJson(), List.class));
-            }
-            if (os.getContentJson() != null && !"".equals(os.getContentJson())) {
-                os.setIndex(objectMapper.readValue(os.getIndexJson(), List.class));
             }
         } catch (JsonProcessingException ex) {
             ex.printStackTrace();
@@ -116,7 +144,11 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
         }
         return os;
     }
-
+    /**
+     * 添加题目解析
+     * @param practiceQuestionListDto 传输数据dto
+     * @param pqId 练习题id
+     */
     @Override
     public void addSolution(PracticeQuestionListDto practiceQuestionListDto, Long pqId){
         ObjectMapper objectMapper = new ObjectMapper();
@@ -158,9 +190,8 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
         }
         os.forEach(o -> {
             try {
-                o.setQuestionId(destId);
+                o.setPracticeQuestionId(destId);
                 o.setContentJson(objectMapper.writeValueAsString(o.getContent()));
-                o.setIndexJson(objectMapper.writeValueAsString(o.getIndex()));
                 o.setId(null);
             } catch (JsonProcessingException e) {
                 log.info("json error");

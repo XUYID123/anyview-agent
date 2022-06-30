@@ -19,15 +19,15 @@ public interface OptionSelectDao {
 
     /**
      * 查找某个选择题的所有选项
-     * @param questionId 问题id
+     * @param practiceQuestionId 问题id
      * @return 选项集合
      */
-    List<OptionSelect> findListByLabPracticeQuestionId(@Param("questionId") Long questionId);
+    List<OptionSelect> findListByLabPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
      * 删除某个选择题的所有选项
-     * @param questionId 选择题id
+     * @param practiceQuestionId 选择题id
      */
-    void dropAllByQuestionId(@Param("questionId") Long questionId);
+    void dropAllByQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 
 }

@@ -150,27 +150,224 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      */
     int countPassBySchemeIdAndClassId(@Param("schemeId") Long schemeId, @Param("classId") Long classId);
 
-    /**
-     * 获取带有题目信息的做题数据
-     *
-     * @param param 可选：sid, cid, vid, pid, eid, search(题目章节、编号、简介)
-     * @return
-     */
-    List<StuExerciseDetail> findProExercises(Map<String, Object> param);
+	/**
+	 * 计算指定课程编排下、作业表下，相关班级的全部学生在指定题目下的，平均编译正确/错误次数，平均运行正确/错误时长，平均做题时长
+	 * 结果由map集合封装:
+	 * 		"compRightAvg",
+	 * 		"compErrorAvg",
+	 * 		"runRightAvg",
+	 * 		"runErrorAvg",
+	 * 		"accumTimeAvg",
+	 * @param teacherId 教师id
+	 * @param schemeId 指定作业表id
+	 * @param term 指定学期
+	 * @param problemId 题目id
+	 * @param passed 为true有效。只统计通过的
+	 * @param allButAtMost 为true有效。统计不超过term的全部学期
+	 * @return map集合
+	 */
+    Map<String, Object> problemDataAvgBySchemeAndTerm(@Param("teacherId") Long teacherId,
+													  @Param("schemeId") Long schemeId,
+													  @Param("term") String term,
+													  @Param("problemId") Long problemId,
+													  @Param("passed") Boolean passed,
+													  @Param("allButAtMost") Boolean allButAtMost);
 
-    /**
-     * 只获取Exercise相关字段
-     *
-     * @param teacherId
-     * @param term
-     * @param courseId
-     * @param schemeId
-     * @param problemId
-     * @param classId
-     * @param studentId
-     * @return
-     */
+	/**
+	 * 更新过程分
+	 * @param eid id
+	 * @param processScore 过程分
+	 */
+	void updateProcessScore(@Param("eid") Long eid, @Param("processScore") Float processScore);
+
+	/**
+	 * 更新质量分
+	 * @param eid id
+	 * @param qualityScore 质量分
+	 */
+	void updateQualityScore(@Param("eid") Long eid, @Param("qualityScore") Float qualityScore);
+
+	/**
+	 * 指定教师、作业表、学期、班级下的每道题通过人数及其章节
+	 * @param teacherId 教师id
+	 * @param schemeId 作业表id
+	 * @param term 学期
+	 * @param classId 班级id
+	 * @param studentId 学生id。指定某个人。null：全部学生
+	 * @return 每个map都有：题目id，通过人数，章节
+	 */
+    List<Map<String, Object>> passCountPerProblem(@Param("teacherId") Long teacherId,
+												  @Param("schemeId") Long schemeId,
+												  @Param("term") String term,
+												  @Param("classId") Long classId,
+												  @Param("studentId") Long studentId);
+
+	/**
+	 * 指定教师、作业表、学期下的某些班级的平均数据
+	 * @param teacherId 教师id
+	 * @param schemeId 作业表id
+	 * @param classId 班级id
+	 * @param term 学期
+	 * @param allButAtMost 为true有效。不超过term的全部学期
+	 * @return 平均态度分、平均卷面分、平均在线时长、平均完成题数
+	 */
+    List<Map<String, Object>> studentDataOfClassByScheme(@Param("teacherId") Long teacherId,
+											 @Param("schemeId") Long schemeId,
+											 @Param("classId") Long classId,
+											 @Param("term") String term,
+											 @Param("allButAtMost") Boolean allButAtMost);
+
+	/**
+	 * 指定作业表下的某些班级的平均数据
+	 * @param schemeId 作业表id
+	 * @param classId 班级id
+	 * @return 平均态度分、平均卷面分、平均在线时长、平均完成题数
+	 */
+	List<Map<String, Object>> studentDataByVC(@Param("schemeId") Long schemeId, @Param("classId") Long classId);
+
+	/**
+	 * 指定课程安排和作业表下、获取指定学生的各题目情况
+	 * @param teacherId 教师id
+	 * @param schemeId 作业表id
+	 * @param classId 班级id
+	 * @param studentId 学生id
+	 * @param term 学期
+	 * @param search 模糊查询：章节，题目编号，题目简介
+	 * @return StuExerciseDetail列表
+	 */
+    List<StuExerciseDetail> problemDataListOfStudent(@Param("teacherId") Long teacherId,
+													 @Param("schemeId") Long schemeId,
+													 @Param("classId") Long classId,
+													 @Param("studentId") Long studentId,
+													 @Param("term") String term,
+													 @Param("search") String search);
+
+	/**
+	 * 将所有分数设置为0，将是否自动评分标志设为自动评分
+	 * @param schemeId
+	 * @param classId
+	 * @return
+	 */
+    long setAllScoreToZero(@Param("schemeId") Long schemeId, @Param("classId") Long classId);
+
+	/**
+	 * 将自动过程分设置为0，将是否自动评分标志设为自动评分
+	 * @param schemeId
+	 * @param classId
+	 * @return
+	 */
+	long setAutoProcessScoreToZero(@Param("schemeId") Long schemeId, @Param("classId") Long classId);
+
+	/**
+	 * 将自动质量分设置为0，将是否自动评分标志设为自动评分
+	 * @param schemeId
+	 * @param classId
+	 * @return
+	 */
+	long setAutoQualityScoreToZero(@Param("schemeId") Long schemeId, @Param("classId") Long classId);
+
+	/**
+	 * 更新综合分
+	 * @param schemeId 作业表id
+	 * @param classId 班级id
+	 * @param studentId 学生id
+	 * @return
+	 */
+	long updateScore(@Param("schemeId") Long schemeId, @Param("classId") Long classId, @Param("studentId") Long studentId);
+
+	/**
+	 * 更新质量分
+	 * @param schemeId
+	 * @param classId
+	 * @param studentId
+	 * @param processScore
+	 * @return
+	 */
+	long updateProcessScoreByVCS(@Param("schemeId") Long schemeId, @Param("classId") Long classId, @Param("studentId") Long studentId, @Param("processScore") Float processScore);
+
+	/**
+	 * 更新过程分
+	 * @param schemeId
+	 * @param classId
+	 * @param studentId
+	 * @param qualityScore
+	 * @return
+	 */
+	long updateQualityScoreByVCS(@Param("schemeId") Long schemeId, @Param("classId") Long classId, @Param("studentId") Long studentId, @Param("qualityScore") Float qualityScore);
+
+	/**
+	 * 更新自动过程分标志
+	 * @param schemeId
+	 * @param classId
+	 * @param studentId
+	 * @param manualProcessScore
+	 * @return
+	 */
+	long updateManualProcessScore(@Param("schemeId") Long schemeId, @Param("classId") Long classId, @Param("studentId") Long studentId, @Param("manualProcessScore") Integer manualProcessScore);
+
+	/**
+	 * 更新自动质量分标志
+	 * @param schemeId
+	 * @param classId
+	 * @param studentId
+	 * @param manualProcessScore
+	 * @return
+	 */
+	long updateManualQualityScore(@Param("schemeId") Long schemeId, @Param("classId") Long classId, @Param("studentId") Long studentId, @Param("manualQualityScore") Integer manualQualityScore);
+
+	/**
+	 * 计算指定作业表、班级下，班级的全部学生在指定题目下的，平均编译正确/错误次数，平均运行正确/错误时长，平均做题时长
+	 * 结果由map集合封装:
+	 * 		"compRightAvg",
+	 * 		"compErrorAvg",
+	 * 		"runRightAvg",
+	 * 		"runErrorAvg",
+	 * 		"accumTimeAvg",
+	 * @param schemeId 指定作业表id
+	 * @param classId 指定班级id
+	 * @param problemId 题目id
+	 * @param passed 为true有效。只统计通过的
+	 * @return map集合
+	 */
+	Map<String, Object> problemDataAvgByVCP(@Param("schemeId") Long schemeId, @Param("classId") Long classId, @Param("problemId") Long problemId, @Param("passed") Boolean passed);
+
+	/**
+	 * 获取带有题目信息的做题数据
+	 * @param param 可选：sid, cid, vid, pid, eid, search(题目章节、编号、简介)
+	 * @return
+	 */
+	List<StuExerciseDetail> findProExercises(Map<String, Object> param);
+
+	/**
+	 * 只获取Exercise相关字段
+	 * @param teacherId
+	 * @param term
+	 * @param courseId
+	 * @param schemeId
+	 * @param problemId
+	 * @param classId
+	 * @param studentId
+	 * @return
+	 */
     List<Exercise> simpleFindList(@Param("teacherId") Long teacherId, @Param("term") String term, @Param("courseId") Long courseId, @Param("schemeId") Long schemeId, @Param("problemId") Long problemId, @Param("classId") Long classId, @Param("studentId") Long studentId);
+
+	/**
+	 * 更新所有分数
+	 * @param eid
+	 * @param processScore
+	 * @param qualityScore
+	 * @param score
+	 * @return
+	 */
+    long updateAllScore(@Param("eid") Long eid, @Param("processScore") Float processScore, @Param("qualityScore") Float qualityScore, @Param("score") Float score);
+
+	/**
+	 * 将某作业表全班的做题数据都设为自动评分
+	 * @param schemeId
+	 * @param classId
+	 * @return
+	 */
+    long setToAuto(@Param("schemeId") Long schemeId, @Param("classId") Long classId);
 
     /**
      * 根据EID查找部分数据，用于更新做题时长
@@ -191,29 +388,17 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      * @param pid
      * @return
      */
-
-
-
-
     List<Exercise> getAllByPidMaster(@Param("pid") Integer pid);
 
     List<Exercise> getAllByPid( @Param("pid") Integer pid);
 
-
     List<Exercise> getAllByPid2( @Param("pid") Integer pid);
-
-
-
-
 
     /**
      * 获取exercise的所有pid
      * @return
      */
     List<Integer>getAllPid();
-
-
-
 
     List<Integer>getAllPidMaster();
     /**修改最高相似度
@@ -222,10 +407,7 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      */
     void updateTheMostSimilarity(@Param("eid") Long eid,@Param("mostSimilarity") Long mostSimilarity);
 
-
-
     void updateTheMostSimilarityMaster(@Param("eid") Long eid,@Param("mostSimilarity") Long mostSimilarity);
-
 
     /**
      * 获取所有exercise的最高相似度
@@ -233,14 +415,9 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      */
     List<Exercise> getAllEid();
 
-
-
     List<Exercise> getAll(@Param("pid") Integer pid);
 
-
     List<Exercise> geta();
-
-
 
     /**
      * 获取所有的exercise的eid,pid,maximum_similarity;
@@ -249,8 +426,5 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
     List<Exercise> getAllExercises();
 
     List<Exercise> getAllExerciseMaster();
-
-
-
 
 }

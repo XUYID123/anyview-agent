@@ -18,7 +18,7 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	/**
 	 * 根据题库id获取题目的基本信息
 	 * @param bankId 题库id
-	 * @return :
+	 * @return
 	 */
 	List<Question> findSimpleQuestionByBankId(@Param("bankId") Long bankId);
 	/**
@@ -30,21 +30,25 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 
 	/**
 	 * 根据题库id找题目List
-	 * @param bankId :
-	 * @return :
+	 *
+	 * @param bankId
+	 *
+	 * @return
 	 */
 	List<Question> findByBankId(Long bankId);
 
 	/**
 	 * 根据作业表id找题目List
-	 * @param schemeId:
-	 * @return :
+	 * @param schemeId
+	 * @return
 	 */
 	List<Question> findBySchemeId(Long schemeId);
 
 	/**
 	 * 根据主键pk找content字段
-	 * @param pk:
+	 *
+	 * @param pk
+	 *
 	 * @return 返回content字段内容
 	 */
 	String findContentById(Long pk);
@@ -52,8 +56,8 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	/**
 	 * 只查出 题目ID，题目名称 ，简介，分数，
 	 * 目前用于测验状态页面题目
-	 * @param vId :
-	 * @return :
+	 * @param vId
+	 * @return
 	 */
 	List<WorktableQuestion> findByWorkingTableVid(Long vId);
 
@@ -77,31 +81,29 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 
 	List<Question> findByVIDAndPname(Map<String, Object> params);
 
+	/**
+	 * 根据作业表id和关键字模糊查询
+	 * @param schemeId 作业表id
+	 * @param search 模糊查询：题目编号，题目简介
+	 * @return 题目列表
+	 */
+	List<Question> findListBySchemeId(@Param("schemeId") Long schemeId, @Param("search") String search);
+
 
 	/**
 	 * 获取题目所属的题库
-	 * @param pid :
-	 * @return :
+	 * @param pid
+	 * @return
 	 */
 	Integer getLidByPid(Integer pid);
 
-
-
-
-
-
 	Integer getLidByPidMaster(Integer pid);
-
-
 
 	/**
 	 * 获取所有的题目
-	 * @return :
+	 * @return
 	 */
 	List<Integer> getAllPid();
-
-
-
 
 	/**
 	 * 获去exercise对应的pid所属的题目类型;0编程，1填空，2改错，3例题
@@ -109,8 +111,6 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	 * @return
 	 */
 	int getProblemKind(@Param("pid") Long pid);
-
-
 
 	int getProblemKindMaster(@Param("pid") Long pid);
 
@@ -120,7 +120,4 @@ public interface QuestionDao extends BaseDao<Long, Question>{
      * @return :
      */
 	String getStudentAnswerTemplateByExerciseId(@Param("exerciseId")Long exerciseId);
-
-
-
 }

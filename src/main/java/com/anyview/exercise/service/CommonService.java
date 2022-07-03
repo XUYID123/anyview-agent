@@ -48,4 +48,8 @@ public interface CommonService {
      * @return
      */
     String nextTerm(String nowTerm, String startTerm, String endTerm);
+
+    boolean isPermissionNotLessThanTeacher(String token);
+
+    boolean isPermissionNotLessThanSchoolManager(String token);
 }

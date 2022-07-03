@@ -38,3 +38,8 @@ xxl:
       port: 19001
       logpath: /var/anyview/xxl-job/jobhandler/logs
       logretentiondays: 15
+
+#配置常量
+detection:
+  path: /var/anyview/detection-file/
+  location: file:/var/anyview/

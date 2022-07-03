@@ -2,15 +2,25 @@ package com.anyview.exercise.controller;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.dto.ResultDto;
+import com.anyview.dto.SchemeDetailDto;
+import com.anyview.dto.UserInfo;
+import com.anyview.exercise.service.CommonService;
 import com.anyview.exercise.service.CourseArrangeService;
+import com.anyview.exercise.service.ExerciseService;
 import com.anyview.exercise.service.StatisticsService;
 import com.anyview.exercise.util.ExerciseHelper;
+import com.anyview.exercise.util.PageUtil;
+import com.anyview.exercise.util.SortComparator;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
 import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * 数据统计控制层
@@ -25,7 +35,7 @@ public class StatisticsController {
     private StatisticsService statisticsService;
 
     @Autowired
-    private CourseArrangeService courseArrangeService;
+    private CommonService commonService;
 
     /**
      * 重新进行全部的数据统计
@@ -34,7 +44,7 @@ public class StatisticsController {
      */
     @PostMapping("/reset")
     public ResultDto<?> resetAll(@RequestHeader("token") String token, @RequestParam(required = false) String seed) {
-        if (!isPermissionNotLessThanSchoolManager(token)) {
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
         Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
@@ -145,7 +155,7 @@ public class StatisticsController {
                                                 Integer pageSize
     ) {
         // 仅超管和校级管理访问
-        if (!isPermissionNotLessThanSchoolManager(token)) {
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
         return ResultDto.buildSuccessData(statisticsService.listOfCollegeStatistics(
@@ -158,7 +168,7 @@ public class StatisticsController {
                                        @RequestParam(required = false) String startTerm,
                                        @RequestParam(required = false) String endTerm
     ) {
-        if (!isPermissionNotLessThanSchoolManager(token)) {
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
         return ResultDto.buildSuccessData(statisticsService.listOfTeachers(collegeId, startTerm, endTerm));
@@ -170,7 +180,7 @@ public class StatisticsController {
                                       @RequestParam(required = false) String startTerm,
                                       @RequestParam(required = false) String endTerm
     ) {
-        if (!isPermissionNotLessThanSchoolManager(token)) {
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
         return ResultDto.buildSuccessData(statisticsService.listOfCourses(collegeId, startTerm, endTerm));
@@ -182,7 +192,7 @@ public class StatisticsController {
                                       @RequestParam(required = false) String startTerm,
                                       @RequestParam(required = false) String endTerm
     ) {
-        if (!isPermissionNotLessThanSchoolManager(token)) {
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
         return ResultDto.buildSuccessData(statisticsService.listOfSchemes(collegeId, startTerm, endTerm));
@@ -212,7 +222,7 @@ public class StatisticsController {
                                                                        Integer pageSize
     ) {
         // 仅超管和校级管理访问
-        if (!isPermissionNotLessThanSchoolManager(token)) {
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
         if (null == startTerm || startTerm.length() <= 0 || null == endTerm || endTerm.length() <= 0) {
@@ -246,7 +256,7 @@ public class StatisticsController {
                                                                       Integer pageSize
     ) {
         // 仅超管和校级管理访问
-        if (!isPermissionNotLessThanSchoolManager(token)) {
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
         if (null == startTerm || startTerm.length() <= 0 || null == endTerm || endTerm.length() <= 0) {
@@ -280,7 +290,7 @@ public class StatisticsController {
                                                                       Integer pageSize
     ) {
         // 仅超管和校级管理访问
-        if (!isPermissionNotLessThanSchoolManager(token)) {
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
         if (null == startTerm || startTerm.length() <= 0 || null == endTerm || endTerm.length() <= 0) {
@@ -288,18 +298,6 @@ public class StatisticsController {
         }
         return ResultDto.buildSuccessData(statisticsService.listOfSchemeCourseArrangeStatisticsBySchemeId(schemeId,
                 startTerm, endTerm, search, sortPropertyName, sortRule, pageNumber, pageSize));
-    }
-
-    private boolean isPermissionNotLessThanTeacher(String token) {
-        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
-        return !EnumConstants.authorityEnum.student.getValue().equals(roleId);
-    }
-
-    private boolean isPermissionNotLessThanSchoolManager(String token) {
-        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
-        boolean isSchool = EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId);
-        boolean isSuper = EnumConstants.authorityEnum.superManager.getValue().equals(roleId);
-        return isSchool || isSuper;
     }
 
 }

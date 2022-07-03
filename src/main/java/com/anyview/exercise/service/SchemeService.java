@@ -21,6 +21,19 @@ public interface SchemeService extends BaseService<Long, Scheme> {
     List<Scheme> getByCourseId(Long courseId);
 
     /**
+     * 根据token里教师id, 获取其相关的有课程安排的作业表列表
+     * @param teacherId 教师id
+     * @param term 学期. null: 全部学期；其他: 指定学期
+     * @param search 模糊查询: 作业表名, 课程
+     * @param pageNumber 页码
+     * @param pageSize 分页大小
+     * @param sortPropertyName 排序名
+     * @param sortRule 排序规则
+     * @return 作业表列表
+     */
+    AnyviewPageInfo<Scheme> homeworkListOfTeacher(Long teacherId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
+
+    /**
      * 学生
      * 获取指定学期、课程下相关作业表
      * @param teaId 教师id

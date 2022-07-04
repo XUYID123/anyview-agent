@@ -1,14 +1,23 @@
 package com.anyview.scheme.service.impl;
 
+import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.CatalogDao;
+import com.anyview.dao.ExerciseDao;
+import com.anyview.dao.SchemeDao;
 import com.anyview.dto.CatalogInfo;
+import com.anyview.entity.Exercise;
 import com.anyview.scheme.service.CatalogService;
+import com.anyview.scheme.service.QuestionService;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.XmlUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author jingshanccc
@@ -21,7 +30,12 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implem
 
     @Resource
     private CatalogDao catalogDao;
-
+    @Resource
+    private SchemeDao schemeDao;
+    @Resource
+    private ExerciseDao exerciseDao;
+    @Resource
+    private QuestionService questionService;
 
     @Override
     @PostConstruct
@@ -30,15 +44,57 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implem
     }
 
     @Override
-    public List<CatalogInfo> getCatalogs(Long schemeId, Long sid, Long cid) {
-        return catalogDao.getCatalogs(schemeId, sid, cid);
+    public List<CatalogInfo> getLabCatalogs(Long schemeId, Long sid, Long cid) {
+        return catalogDao.getCodeCatalogs(schemeId, sid, cid);
     }
 
 
     @Override
-    public List<CatalogInfo> getCatalogBySchemeIdAndStudentIdAndClassId(Long schemeId, Long studentId, Long classId){
+    public List<CatalogInfo> getCodeCatalogs(Long schemeId, Long studentId, Long classId){
         //获取虚拟目录
-        return catalogDao.getCatalogs(schemeId,studentId,classId);
+        return catalogDao.getLabCatalogs(schemeId,studentId,classId);
+    }
+
+    @Override
+    public List<Map<String, Object>> getCatalogs(Long schemeId, Long studentId, Long classId){
+        //检验scheme类型
+        Integer type = schemeDao.findQuestionTypeById(schemeId);
+        //根据不同类型获取不同目录
+        List<CatalogInfo> catalogInfoList ;
+        if (QuestionEnum.questionKind.CODE_QUESTION.getValue().equals(type)) {
+            catalogInfoList = getCodeCatalogs(schemeId,studentId, classId);
+        } else if (QuestionEnum.questionKind.LAB_QUESTION.getValue().equals(type)) {
+            catalogInfoList = getLabCatalogs(schemeId, studentId, classId);
+        } else {
+            throw new RuntimeException("系统错误");
+        }
+        //减少信息量
+        List<Map<String, Object>> smallerCatalogInfoList = new LinkedList<>();
+
+        for (CatalogInfo catalogInfo : catalogInfoList) {
+            Map<String, Object> smallerCatalogInfo = new HashMap<>(7);
+            Exercise exercise = exerciseDao.getExerciseByEid(Integer.valueOf(catalogInfo.getEid().toString()));
+            int kind = questionService.getProblemKind(exercise.getPid());
+            smallerCatalogInfo.put("eid", catalogInfo.getEid());
+            smallerCatalogInfo.put("chapName", catalogInfo.getChapName());
+            smallerCatalogInfo.put("difficulty", catalogInfo.getDifficulty());
+            smallerCatalogInfo.put("pmemo", catalogInfo.getPMemo());
+            smallerCatalogInfo.put("pname", catalogInfo.getPName());
+            smallerCatalogInfo.put("accumTime", catalogInfo.getAccumTime());
+            smallerCatalogInfo.put("commentStatus", catalogInfo.getCommentStatus());
+            smallerCatalogInfo.put("maximumSimilarity",catalogInfo.getMaximumSimilarity());
+            smallerCatalogInfo.put("comment", XmlUtil.getContent(catalogInfo.getComment(), "ecomment"));
+            smallerCatalogInfo.put("questionType",type);
+            //编程题需要通过时间，以及题目类型
+            if (QuestionEnum.questionKind.CODE_QUESTION.getValue().equals(type)) {
+                smallerCatalogInfo.put("pass", catalogInfo.getFirstPastTime() != null);
+                //kind为3则此题为例题
+                smallerCatalogInfo.put("kind",kind);
+            }
+            smallerCatalogInfoList.add(smallerCatalogInfo);
+        }
+        return smallerCatalogInfoList;
+
     }
 
 }

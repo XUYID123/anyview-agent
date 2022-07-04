@@ -63,7 +63,7 @@ public class SchemeStudentController {
      */
     @GetMapping("/list/student/{exerciseId}")
     public ResultDto<JSONObject> getExercise(@PathVariable("exerciseId") Long exerciseId) throws DocumentException {
-        JSONObject jsonObject = schemeService.getExercise(exerciseId);
+        JSONObject jsonObject = schemeService.getCodeExercise(exerciseId);
         return ResultDto.buildSuccessData(QuestionRes.getCode(), jsonObject);
     }
 
@@ -113,7 +113,7 @@ public class SchemeStudentController {
      * 通过eid来获取该编程题目的初始模板
      */
     @GetMapping("/getQuestionTemplate/student/{exerciseId}")
-    public ResultDto<String> getTemplateByEid(@PathVariable("exerciseId") Long exerciseId)  {
+    public ResultDto<String> getCodeTemplateByEid(@PathVariable("exerciseId") Long exerciseId)  {
         String studentAnswer = questionService.getTemplateByExerciseId(exerciseId);
         return ResultDto.buildSuccessData(studentAnswer);
     }

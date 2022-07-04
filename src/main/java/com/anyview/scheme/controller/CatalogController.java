@@ -33,11 +33,6 @@ public class CatalogController {
     @Resource
     private CatalogService catalogService;
 
-    @Resource
-    private ExerciseDao exerciseDao;
-
-    @Resource
-    private QuestionService questionService;
 
     @GetMapping("/list")
     public ResultDto<?> getCatalogInfo(@RequestParam("schemeId") Long schemeId,
@@ -48,28 +43,8 @@ public class CatalogController {
         if (!userInfo.isStudent()) {
             throw new RuntimeException(userInfo + "不是学生");
         }
-        List<CatalogInfo> catalogInfoList = catalogService.getCatalogBySchemeIdAndStudentIdAndClassId(schemeId, userInfo.getId(), classId);
-
         //减少信息量
-        List<Map<String, Object>> smallerCatalogInfoList = new LinkedList<>();
-        for (CatalogInfo catalogInfo : catalogInfoList) {
-            Map<String, Object> smallerCatalogInfo = new HashMap<>(7);
-            Exercise exercise = exerciseDao.getExerciseByEid(Integer.valueOf(catalogInfo.getEid().toString()));
-            int kind = questionService.getProblemKind(exercise.getPid());
-            smallerCatalogInfo.put("eid", catalogInfo.getEid());
-            smallerCatalogInfo.put("chapName", catalogInfo.getChapName());
-            smallerCatalogInfo.put("pass", catalogInfo.getFirstPastTime() != null);
-            smallerCatalogInfo.put("difficulty", catalogInfo.getDifficulty());
-            smallerCatalogInfo.put("pmemo", catalogInfo.getPMemo());
-            smallerCatalogInfo.put("pname", catalogInfo.getPName());
-            smallerCatalogInfo.put("accumTime", catalogInfo.getAccumTime());
-            smallerCatalogInfo.put("commentStatus", exercise.getCommentStatus());
-            smallerCatalogInfo.put("maximumSimilarity",exercise.getMaximumSimilarity());
-            smallerCatalogInfo.put("comment", XmlUtil.getContent(exercise.getComment(), "ecomment"));
-            //kind为3则此题为例题
-            smallerCatalogInfo.put("kind",kind);
-            smallerCatalogInfoList.add(smallerCatalogInfo);
-        }
+        List<Map<String, Object>> smallerCatalogInfoList = catalogService.getCatalogs(schemeId,userInfo.getId(),classId);
         return ResultDto.buildSuccessData(smallerCatalogInfoList);
     }
 

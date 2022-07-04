@@ -76,7 +76,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     }
 
     @Override
-    public List<Scheme> getSchemesByIds(List<Long> schemeIds) {
+    public List<Scheme> findByIds(List<Long> schemeIds) {
         HashMap<String, Object> map = new HashMap<>(1);
         map.put("ids", schemeIds);
         return schemeDao.findByParams(map);
@@ -98,7 +98,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     }
 
     @Override
-    public JSONObject getExercise(Long exerciseId) throws DocumentException {
+    public JSONObject getCodeExercise(Long exerciseId) throws DocumentException {
         JSONObject jsonObject = new JSONObject();
         Exercise exercise = exerciseService.find(exerciseId);
         // 如果没有删除

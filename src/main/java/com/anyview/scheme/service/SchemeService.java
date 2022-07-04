@@ -23,7 +23,7 @@ public interface SchemeService extends BaseService<Long, Scheme> {
 	 * @param schemeIds id列表
 	 * @return :
 	 */
-	List<Scheme> getSchemesByIds(List<Long> schemeIds);
+	List<Scheme> findByIds(List<Long> schemeIds);
 
 	/**
 	 * 根据班级id找作业表List
@@ -45,18 +45,20 @@ public interface SchemeService extends BaseService<Long, Scheme> {
      * @return 学生答案的json
      * @throws DocumentException :
      */
-	JSONObject getExercise(Long exerciseId) throws DocumentException;
+	JSONObject getCodeExercise(Long exerciseId) throws DocumentException;
 
 	/**
 	 * 获取学生实验题答案
 	 * @param exerciseId 答案id
 	 * @return 学生答案的json
+     * @throws DocumentException:
 	 */
 	JSONObject getLabExercise(Long exerciseId) throws DocumentException;
 
 
 
     List<Scheme> findByParams(Map<String,Object> params);
+
 
 
 }

@@ -12,8 +12,8 @@ import java.util.Objects;
 
 
 /**
- * @Author CZM
- * @create 2020/10/20 22:06
+ * @author CZM
+ * @date   2020/10/20 22:06
  */
 public abstract class JwtUtil {
 	/**

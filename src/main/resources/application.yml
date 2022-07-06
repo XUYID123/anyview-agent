@@ -8,7 +8,7 @@ spring:
     name: user-service
   # profile
   profiles:
-    active: dev-sq2  # dev | product
+    active: dev-res  # dev | product
 
   # datesource
   datasource:

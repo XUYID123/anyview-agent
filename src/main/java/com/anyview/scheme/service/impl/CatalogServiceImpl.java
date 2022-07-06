@@ -44,15 +44,16 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implem
     }
 
     @Override
-    public List<CatalogInfo> getLabCatalogs(Long schemeId, Long sid, Long cid) {
-        return catalogDao.getCodeCatalogs(schemeId, sid, cid);
+    public List<CatalogInfo> getLabCatalogs(Long schemeId, Long studentId, Long classId) {
+        return catalogDao.getLabCatalogs(schemeId,studentId,classId);
+
     }
 
 
     @Override
     public List<CatalogInfo> getCodeCatalogs(Long schemeId, Long studentId, Long classId){
         //获取虚拟目录
-        return catalogDao.getLabCatalogs(schemeId,studentId,classId);
+        return catalogDao.getCodeCatalogs(schemeId, studentId, classId);
     }
 
     @Override

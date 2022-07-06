@@ -104,4 +104,5 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
      */
 	int findQuestionTypeById(@Param("id") Long id);
 
+
 }

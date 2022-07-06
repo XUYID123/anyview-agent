@@ -44,10 +44,10 @@
     </sql>
 
 
-    <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
+    <insert id="insert" useGeneratedKeys="true"  keyProperty="schemeContentId">
 		insert into t_lab_scheme_content
-		(scheme_id, question_id,score,Enabled)
-		values(#{schemeId},#{questionId},#{score},#{enabled})
+		(scheme_content_id,scheme_id, question_id,score,Enabled)
+		values(#{schemeContentId},#{schemeId},#{questionId},#{score},#{enabled})
 	</insert>
 
     <update id="update">

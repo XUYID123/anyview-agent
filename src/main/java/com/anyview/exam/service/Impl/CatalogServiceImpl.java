@@ -26,6 +26,6 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long, CatalogInfo> imple
 
     @Override
     public List<CatalogInfo> getCatalogs(Long schemeId, Long sid, Long cid) {
-        return catalogDao.getCatalogs(schemeId, sid, cid);
+        return catalogDao.getCodeCatalogs(schemeId, sid, cid);
     }
 }

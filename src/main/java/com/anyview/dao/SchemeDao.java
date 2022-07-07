@@ -54,7 +54,7 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	 * @param studentId 学生id
 	 * @return :
 	 */
-	List<Scheme> findSchemesOfHomeworkBySchemeIds(@Param("studentId") Long studentId);
+	List<Scheme> findSchemesOfHomeworkByStudentIdIds(@Param("studentId") Long studentId);
 
 	/**
 	 * 根据学校id、学期、课程id、公开方式获取作业表

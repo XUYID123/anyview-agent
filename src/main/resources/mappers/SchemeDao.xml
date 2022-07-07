@@ -186,7 +186,7 @@
         INNER JOIN CollegeTable AS college ON college.CeID = course.CeID
         INNER JOIN UniversityTable AS school ON school.UnID = college.UnID
         LEFT JOIN schemecontenttable AS sc ON sc.VID = scheme.VID AND sc.Enabled = 1
-        LEFT JOIN t_lab_scheme_content AS lsc ON lsc.scheme_content_id = scheme.VID AND lsc.Enabled = 1
+        LEFT JOIN t_lab_scheme_content AS lsc ON lsc.scheme_id = scheme.VID AND lsc.Enabled = 1
         LEFT JOIN teachertable AS t1 ON scheme.CreatePersonRoleId = 0 AND t1.TID=scheme.CreatePersonId
         LEFT JOIN managertable AS m1 ON (scheme.CreatePersonRoleId = 1 OR scheme.CreatePersonRoleId = -1) AND
         m1.MID = scheme.CreatePersonId
@@ -198,6 +198,7 @@
         AND college.Enabled = 1
         AND school.Enabled = 1
         AND course.Enabled = 1
+
         <if test="name != null and name != ''">
             AND scheme.VName LIKE CONCAT('%',#{name},'%')
         </if>
@@ -312,7 +313,7 @@
 		SELECT * FROM schemetable WHERE Enabled = 1 AND VID = #{vid}
 	</select>
 
-    <select id="findSchemesOfHomeworkBySchemeIds" resultMap="SchemeResultMap">
+    <select id="findSchemesOfHomeworkByStudentIdIds" resultMap="SchemeResultMap">
         SELECT
         s.*
         ,e.CID AS classId
@@ -321,8 +322,8 @@
         ,COUNT(DISTINCT p.chapter) AS totalChapterNum
         ,COUNT(DISTINCT e.EID) AS totalExerciseNum
         FROM schemetable AS s
-        LEFT JOIN schemecontenttable AS sc ON s.VID = sc.VID
         LEFT JOIN exercisetable AS e ON e.VID = s.VID
+        LEFT JOIN t_lab_exercise AS le ON le.scheme_id = s.VID
         LEFT JOIN problemtable AS p ON e.PID = p.PID
         LEFT JOIN coursetable AS course ON course.CourseID = s.CourseID
         WHERE s.Kind = 0
@@ -331,9 +332,9 @@
         AND e.Enabled = 1
         AND p.Enabled = 1
         <if test="studentId != null">
-            AND e.SID = #{studentId}
+            AND e.SID = #{studentId} OR le.student_id = #{studentId}
         </if>
-        GROUP BY s.VID,e.CID
+        GROUP BY s.VID,e.CID,le.class_id
     </select>
 
     <select id="findSchemeByUnIdAndCourseIdAndTerm" resultMap="SchemeResultMap">

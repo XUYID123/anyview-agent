@@ -37,8 +37,10 @@ public class SchemeController {
 			String sortPropertyName,
 			String sortRule,
 			@RequestParam(required = false) String schoolName,
-			@RequestParam(required = false) String collegeName,
-			@RequestParam(required = false) String courseName,
+            @RequestParam(required = false) String schoolId,
+            @RequestParam(required = false) String collegeName,
+            @RequestParam(required = false) String collegeId,
+            @RequestParam(required = false) String courseName,
 			@RequestParam(required = false) String name,
 			Long courseId
 	) {
@@ -49,7 +51,9 @@ public class SchemeController {
 		// 搜索框参数
         params.put("questionType",questionType);
 		params.put("schoolName", schoolName);
+		params.put("searchSchoolId",schoolId);
 		params.put("collegeName", collegeName);
+		params.put("collegeId",collegeId);
 		params.put("courseName", courseName);
 		params.put("name", name);
 		params.put("courseId", courseId);

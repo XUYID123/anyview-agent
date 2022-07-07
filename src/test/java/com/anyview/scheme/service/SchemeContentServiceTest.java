@@ -1,9 +1,10 @@
 package com.anyview.scheme.service;
 
 import com.anyview.dto.UserInfo;
-import com.anyview.scheme.SchemeApplication;
+import com.anyview.scheme.controller.CatalogController;
 import com.anyview.scheme.controller.SchemeContentController;
-import com.anyview.scheme.service.impl.LabSchemeContentServiceImpl;
+import com.anyview.scheme.controller.SchemeController;
+import com.anyview.scheme.controller.SchemeStudentController;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -28,6 +29,13 @@ public class SchemeContentServiceTest {
 
     @Resource
     private SchemeContentController schemeContentController;
+    @Resource
+    private SchemeController schemeController;
+    @Resource
+    private SchemeStudentController schemeStudentController;
+    @Resource
+    private CatalogController catalogController;
+
 
     @Test
     public void testParseWord() throws IOException {
@@ -42,4 +50,14 @@ public class SchemeContentServiceTest {
         System.out.println(schemeContentController.labContentInsert(451L,questionIds,scores));
 
    }
+
+    @Test
+    public void testList() throws IOException {
+        UserInfo userInfo = new UserInfo();
+        userInfo.setRoleId(3L);
+        userInfo.setId(2379L);
+        SchemeApplicationHelper.setCurrentUserInfo(userInfo);
+        System.out.println(catalogController.getCatalogInfo(451L,118L));
+    }
+
 }

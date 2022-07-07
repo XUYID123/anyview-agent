@@ -57,7 +57,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     public List<Scheme> listSchemesOfHomeWorkByStudentId(Long studentId) {
         List<CourseArrange> courseArranges = courseArrangeDao.listCourseArrangeByStudentId(studentId);
 
-        List<Scheme> schemes = schemeDao.findSchemesOfHomeworkBySchemeIds(studentId);
+        List<Scheme> schemes = schemeDao.findSchemesOfHomeworkByStudentIdIds(studentId);
 
         return schemes.stream().filter(scheme -> {
             //遍历该学生所处班级的所有课程安排，若有对应的作业表且在本学期的则不过滤且赋值该作业表的完成题目数，否则过滤掉

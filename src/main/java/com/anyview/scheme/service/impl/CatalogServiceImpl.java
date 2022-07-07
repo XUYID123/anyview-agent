@@ -74,8 +74,6 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implem
 
         for (CatalogInfo catalogInfo : catalogInfoList) {
             Map<String, Object> smallerCatalogInfo = new HashMap<>(7);
-            Exercise exercise = exerciseDao.getExerciseByEid(Integer.valueOf(catalogInfo.getEid().toString()));
-            int kind = questionService.getProblemKind(exercise.getPid());
             smallerCatalogInfo.put("eid", catalogInfo.getEid());
             smallerCatalogInfo.put("chapName", catalogInfo.getChapName());
             smallerCatalogInfo.put("difficulty", catalogInfo.getDifficulty());
@@ -88,6 +86,8 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implem
             smallerCatalogInfo.put("questionType",type);
             //编程题需要通过时间，以及题目类型
             if (QuestionEnum.questionKind.CODE_QUESTION.getValue().equals(type)) {
+                Exercise exercise = exerciseDao.getExerciseByEid(Integer.valueOf(catalogInfo.getEid().toString()));
+                int kind = questionService.getProblemKind(exercise.getPid());
                 smallerCatalogInfo.put("pass", catalogInfo.getFirstPastTime() != null);
                 //kind为3则此题为例题
                 smallerCatalogInfo.put("kind",kind);

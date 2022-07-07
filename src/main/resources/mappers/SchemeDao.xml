@@ -178,7 +178,7 @@
             ELSE
             COUNT(lsc.scheme_content_id)
             END
-        )  AS questionCount
+        )  AS questionCount,
         IFNULL(t1.TName,m1.Name) AS creator,
         IFNULL(t2.TName,m2.Name) AS updater
         FROM schemetable AS scheme

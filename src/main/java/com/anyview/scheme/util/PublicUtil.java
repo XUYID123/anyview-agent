@@ -31,6 +31,9 @@ public class PublicUtil {
      * @param schoolIds 部分公开的大学id列表
      */
     public Integer getRealPublicLevel(Integer publicLevel, List<Long> schoolIds) {
+        if (EnumConstants.publiclevelEnum.openAll.getValue() == publicLevel) {
+            return publicLevel;
+        }
         if (EnumConstants.publiclevelEnum.schoolOpen.getValue() == publicLevel) {
             //获取所有大学的数量
             Integer allSchools = schoolDao.countAllSchools();

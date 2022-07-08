@@ -101,7 +101,9 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             questionBankDao.insert(questionBank);
             //添加公开学校
             insertPublicSchool(questionBank,schoolIds,userInfo);
-
+            if (Objects.isNull(zip)) {
+                return "添加成功";
+            }
             //判断是否符合编程题库和和练习题库的规则，练习题库不需要添加zip
             if (questionBank.getKind().equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())){
                 //获取题目列表
@@ -116,13 +118,9 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
                 checkRepeatCodeQuestionName(labQuestionDtos.stream().map(LabQuestionDto::getName).collect(Collectors.toList()));
                 return saveLabQuestions(questionBank,schoolIds,labQuestionDtos);
             } else if ((questionBank.getKind().equals(QuestionEnum.questionKind.PRACTICE_QUESTION.getValue()))){
-                if (zip == null) {
-                    return "添加练习题库成功";
-                } else {
-                    throw new RuntimeException("练习题库无需添加文件");
-                }
+                throw new RuntimeException("练习题库无需添加文件");
             } else {
-                return "不支持改题库类型";
+                return "不支持该题库类型";
             }
         } catch (IOException e) {
             log.error("ERROR", e);

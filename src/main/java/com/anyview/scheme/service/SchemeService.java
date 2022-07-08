@@ -9,6 +9,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 作业表的service
+ * @author author
+ */
 public interface SchemeService extends BaseService<Long, Scheme> {
 
 	/**

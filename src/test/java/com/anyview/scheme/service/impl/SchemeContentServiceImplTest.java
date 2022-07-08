@@ -1,4 +1,4 @@
-package com.anyview.scheme.service;
+package com.anyview.scheme.service.impl;
 
 import com.anyview.dto.UserInfo;
 import com.anyview.scheme.controller.CatalogController;
@@ -25,7 +25,7 @@ import java.util.List;
 @Transactional
 @SpringBootTest
 @RunWith(SpringJUnit4ClassRunner.class)
-public class SchemeContentServiceTest {
+public class SchemeContentServiceImplTest {
 
     @Resource
     private SchemeContentController schemeContentController;

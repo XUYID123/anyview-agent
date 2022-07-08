@@ -38,6 +38,9 @@ public class PracticeStudentCorrect {
     /** 总分数 **/
     private PracticeExerciseScore practiceExerciseScore;
 
+    /** 完成题数 **/
+    private Integer completeNum;
+
     /** 各题答案和评分情况 **/
     private List<PracticeQuestionExercise> practiceQuestionExercises;
 }

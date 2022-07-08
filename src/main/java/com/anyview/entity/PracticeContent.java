@@ -24,4 +24,7 @@ public class PracticeContent {
     /** 该题最大分值 */
     private Integer point;
 
+    /** 题目顺序 **/
+    private Integer order;
+
 }

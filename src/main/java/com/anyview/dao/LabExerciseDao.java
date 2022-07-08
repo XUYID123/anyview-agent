@@ -35,4 +35,16 @@ public interface LabExerciseDao extends BaseDao<Long, LabExercise> {
     Long findQuestionIdByLabExerciseId(@Param("labExerciseId") Long labExerciseId);
 
 
+    /**
+     *
+     * 根据作业表id和学生id统计该作业表新评语数量，即：
+     * @param vId 作业表id
+     * @param sId 学生id
+     * @return 作业表新评语数量
+     */
+    Integer countNewCommentByVs(@Param("vId") Long vId,
+                                @Param("sId") Long sId);
+
+
+
 }

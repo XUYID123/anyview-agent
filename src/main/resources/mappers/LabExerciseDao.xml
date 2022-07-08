@@ -261,4 +261,13 @@
         WHERE le.Enabled = 1
         AND le.id = #{id}
     </select>
+
+    <select id="countNewCommentByVs" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM t_lab_exercise
+        WHERE scheme_id = #{vId}
+          AND commentStatus = 0
+          AND student_id = #{sId}
+    </select>
+
 </mapper>

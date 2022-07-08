@@ -313,7 +313,7 @@
 		SELECT * FROM schemetable WHERE Enabled = 1 AND VID = #{vid}
 	</select>
 
-    <select id="findSchemesOfHomeworkByStudentIdIds" resultMap="SchemeResultMap">
+    <select id="findCodeSchemesOfHomeworkByStudentId" resultMap="SchemeResultMap">
         SELECT
         s.*
         ,e.CID AS classId
@@ -323,7 +323,6 @@
         ,COUNT(DISTINCT e.EID) AS totalExerciseNum
         FROM schemetable AS s
         LEFT JOIN exercisetable AS e ON e.VID = s.VID
-        LEFT JOIN t_lab_exercise AS le ON le.scheme_id = s.VID
         LEFT JOIN problemtable AS p ON e.PID = p.PID
         LEFT JOIN coursetable AS course ON course.CourseID = s.CourseID
         WHERE s.Kind = 0
@@ -332,9 +331,32 @@
         AND e.Enabled = 1
         AND p.Enabled = 1
         <if test="studentId != null">
-            AND e.SID = #{studentId} OR le.student_id = #{studentId}
+            AND e.SID = #{studentId}
         </if>
-        GROUP BY s.VID,e.CID,le.class_id
+        GROUP BY s.VID,e.CID
+    </select>
+
+    <select id="findLabSchemesOfHomeworkByStudentId" resultMap="SchemeResultMap">
+        SELECT
+        s.*
+        ,e.class_id AS classId
+        ,e.student_id
+        ,course.CourseName
+        ,COUNT(DISTINCT p.chapter) AS totalChapterNum
+        ,COUNT(DISTINCT e.id) AS totalExerciseNum
+        FROM schemetable AS s
+        LEFT JOIN t_lab_exercise AS e ON e.scheme_id = s.VID
+        LEFT JOIN t_lab_question AS p ON e.question_id = p.id
+        LEFT JOIN coursetable AS course ON course.CourseID = s.CourseID
+        WHERE s.Kind = 0
+        AND s.Enabled = 1
+        AND s.Status = 1
+        AND e.Enabled = 1
+        AND p.Enabled = 1
+        <if test="studentId != null">
+            AND e.student_id = #{studentId}
+        </if>
+        GROUP BY s.VID,e.class_id
     </select>
 
     <select id="findSchemeByUnIdAndCourseIdAndTerm" resultMap="SchemeResultMap">

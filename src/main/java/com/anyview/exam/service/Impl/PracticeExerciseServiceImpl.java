@@ -64,6 +64,9 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Resource
     private PracticeQuestionService practiceQuestionService;
 
+    @Resource
+    private PracticeQuestionDao practiceQuestionDao;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -241,15 +244,19 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
     @Override
     public ResultDto<?> saveAttachmentForContent(Long exerciseId, MultipartFile file, UserInfo user) {
-        Integer type = practiceExerciseDao.findTypeByExerciseId(exerciseId);
+        PracticeQuestion pq = practiceQuestionDao.findByExerciseId(exerciseId);
         UploadArchiveDto ua;
-        if (type == null) {
+        if (pq == null || pq.getType() == null) {
             return ResultDto.buildSimpleErrorMessage("题目不存在！");
         }
         List<Integer> limitType = new ArrayList<>();
         limitType.add(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue());
-        if (!checkExerciseType(type, limitType)) {
+        if (!checkExerciseType(pq.getType(), limitType)) {
             return ResultDto.buildSimpleErrorMessage("只能为解答题添加附件！");
+        }
+        // 保证该题可以添加附件
+        if (SchemeEnum.EnabledSubmitArchiveEnum.no.getValue().equals(pq.getCanSubmitArchive())) {
+            return ResultDto.buildSimpleErrorMessage("本题无法上传附件");
         }
         // 保证只能添加一个附件
         if (fileExerciseAttachmentDao.searchArchiveByExerciseId(exerciseId).size() > 0) {

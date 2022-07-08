@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * SystemCourseService的测试
- * @author nbzw
+ * @author fzw
  * @date 2021-10-12 12:53
  */
 @Transactional

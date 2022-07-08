@@ -1,4 +1,4 @@
-package com.anyview.scheme.model;
+package com.anyview.scheme.model.dto;
 
 import com.fasterxml.jackson.core.JsonFactory;
 import lombok.Data;

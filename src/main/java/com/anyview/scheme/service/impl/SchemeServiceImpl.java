@@ -1,7 +1,6 @@
 package com.anyview.scheme.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
-import com.anyview.constants.EnumConstants;
 import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.FileDto;
@@ -9,15 +8,15 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.service.*;
+import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.SchemeXMLUtil;
 import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.*;
@@ -26,6 +25,7 @@ import java.util.stream.Collectors;
 /**
  * @author author fzw
  */
+@Slf4j
 @Service
 @Transactional
 public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements SchemeService {
@@ -48,6 +48,8 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     private LabExerciseDao labExerciseDao;
     @Resource
     private CodeContentDao codeContentDao;
+    @Resource
+    private PublicUtil publicUtil;
 
 
     @Override
@@ -104,6 +106,30 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     @Override
     public List<Scheme> findByParams(Map<String, Object> params) {
         return schemeDao.findByParams(params);
+    }
+
+    @Override
+    public String insertScheme(Scheme scheme) {
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        scheme.setUpdatedUserData(userInfo);
+        scheme.setCreatedUserData(userInfo);
+        //设置类型为普通作业表
+        scheme.setType(0);
+        if (insert(scheme) <= 0) {
+            throw new RuntimeException("添加失败");
+        }
+        return "添加成功";
+    }
+
+    @Override
+    public String updateScheme(Scheme scheme) {
+        // 获取当前用户信息
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        scheme.setUpdatedUserData(userInfo);
+        if (update(scheme) <= 0 ) {
+            throw new RuntimeException("修改失败");
+        }
+        return "修改成功";
     }
 
     @Override
@@ -199,15 +225,12 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         PageInfo<Scheme> schemePageInfo = super.findByPage(pageNumber, pageSize, params);
         List<Scheme> schemeList = schemePageInfo.getList();
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-        if (userInfo.isSchoolManager()) {
-            //校级管理员可以管理自己的以及本校教师的类型为作业题的作业表，对于其他可见的作业表，则显示查看
-            schemeList.forEach(scheme -> scheme.setManageable(Objects.equals(scheme.getIdOfCreatedBy(), userInfo.getId())
-                    || Objects.equals(scheme.getRoleIdOfCreatedBy(), EnumConstants.authorityEnum.teacher.getValue())));
-        } else if (userInfo.isTeacher()) {
-            schemeList.forEach(scheme -> scheme.setManageable(Objects.equals(scheme.getIdOfCreatedBy(), userInfo.getId())));
-        } else if (userInfo.isSuperManager()) {
-            //超级管理员可以管理类型为作业题的任何作业表
-            schemeList.forEach(scheme -> scheme.setManageable(true));
+        //判断这个角色是否的写
+        schemeList.forEach(scheme -> scheme.setIsWritable(publicUtil.canWriter(scheme, scheme.getSchoolId())));
+        if (userInfo.isStudent()){
+            //这里，判断是否是学生，如果，
+            log.warn("用户:{}，职位:{}，由于不是老师或管理员，无法获取作业表",  userInfo.getName(),userInfo.getRoleId());
+            throw new RuntimeException("无法获取角色，或者角色是学生");
         }
         return schemePageInfo;
     }

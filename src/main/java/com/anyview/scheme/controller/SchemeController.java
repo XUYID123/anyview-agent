@@ -22,8 +22,6 @@ public class SchemeController {
 
 	@Resource
 	private SchemeService schemeService;
-	@Resource
-	private SchoolService schoolService;
 
 
 	/**
@@ -71,44 +69,11 @@ public class SchemeController {
 	@PostMapping(CommonOperation.OPERATE + "/teacher")
 	public ResultDto<?> postInsert(
 			Scheme scheme
-	) throws Exception {
+	) {
 		// 获取当前用户信息
-		UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-		scheme.setUpdatedUserData(userInfo);
-		scheme.setCreatedUserData(userInfo);
-		scheme.setType(0);
-		return schemeService.insert(scheme) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSimpleErrorMessage("添加失败");
+		return ResultDto.buildSuccessMessage(schemeService.insertScheme(scheme));
 	}
 
-
-	/**
-	 * 判断该角色是否有权限删除/修改该张作业表
-	 * 由于传参问题使用postMapping
-	 */
-	@PostMapping(CommonOperation.CHECK + "/teacher/isPermitted")
-	public ResultDto<?> isPermitted(@RequestParam String schemeListJSON){
-		List<Scheme>schemeList= JSON.parseArray(schemeListJSON,Scheme.class);
-		// 获取当前用户信息
-		UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-
-		for (Scheme scheme : schemeList) {
-			//查询该作业表所在学校的学校id
-			Long schoolId=schoolService.findSchoolIdbyCourseId(Objects.requireNonNull(scheme.getCourseId()));
-			//判断是否有权限修改该作业表
-			// 不成立条件为：
-			// 条件1：当前用户为校级管理员时
-			// 		 不能处理超管的作业表,不能处理非本校的作业表，不能处理非自身创建的作业表
-			//条件2： 当前用户为教师时
-			//   	 非自身创建的作业表不能处理
-
-            boolean flag = (Objects.equals(userInfo.getRoleId(),1L) && (Objects.equals(scheme.getRoleIdOfCreatedBy(),-1L)  || !Objects.equals(userInfo.getSchoolId(),schoolId) || !Objects.equals(scheme.getIdOfCreatedBy(),userInfo.getId())))
-                    || (Objects.equals(userInfo.getRoleId(),0L)  && !Objects.equals(userInfo.getRoleId(),scheme.getRoleIdOfCreatedBy()) && !Objects.equals(userInfo.getId(),scheme.getIdOfCreatedBy()));
-			if(flag) {
-				return ResultDto.buildSuccessResult(scheme.getName(),false);
-			}
-		}
-		return ResultDto.buildSuccessData(true);
-	}
 
 	/**
 	 * 修改作业表
@@ -118,15 +83,12 @@ public class SchemeController {
 	        Integer publicLevel,
 			String name,
 			Integer status
-	) throws Exception {
+	) {
 	    Scheme scheme = new Scheme();
 	    scheme.setPublicLevel(publicLevel);
 	    scheme.setName(name);
 	    scheme.setStatus(status);
-		// 获取当前用户信息
-		UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-		scheme.setUpdatedUserData(userInfo);
-		return schemeService.update(scheme) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
+		return ResultDto.buildSuccessMessage(schemeService.updateScheme(scheme));
 	}
 
 	/**

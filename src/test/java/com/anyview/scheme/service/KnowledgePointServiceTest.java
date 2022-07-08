@@ -1,18 +1,13 @@
 package com.anyview.scheme.service;
 
-import com.anyview.dao.LabQuestionAndPracticeQuestionDao;
-import com.anyview.entity.Question;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author nbzw

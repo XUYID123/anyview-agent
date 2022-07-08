@@ -48,4 +48,7 @@ public class PracticeQuestion extends MultiRoleControllable {
 
     /** 选项 **/
     private List<OptionSelect> optionSelects;
+
+    /** 是否可提交附件 */
+    private Boolean canSubmitArchive;
 }

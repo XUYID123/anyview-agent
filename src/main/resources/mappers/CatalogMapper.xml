@@ -37,7 +37,6 @@
         <result property="cmpCount" column="CmpCount"/>
         <result property="cmpRightCount" column="CmpRightCount"/>
         <result property="cmpErrorCount" column="CmpErrorCount"/>
-        <result property="firstPastTime" column="FirstPastTime"/>
         <result property="lastTime" column="LastTime"/>
         <result property="updateTime" column="randomUpdateTime"/>
         <result property="difficulty" column="difficulty"/>
@@ -97,12 +96,11 @@
 			e.CmpCount,
 			e.CmpRightCount,
 			e.CmpErrorCount,
-			e.FirstPastTime,
 			e.LastTime,
 			<!--- e.randomUpdateTime,-->
 		    e.accum_time AccumTime,
 			p.remark PMemo
-		FROM t_lab_quesiton p
+		FROM t_lab_question p
 		INNER JOIN 	t_lab_scheme_content sc ON p.id = sc.question_id
 		INNER JOIN	t_lab_exercise e ON e.question_id = sc.question_id
 		WHERE

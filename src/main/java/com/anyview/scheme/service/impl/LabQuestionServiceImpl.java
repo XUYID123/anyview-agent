@@ -26,6 +26,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.annotations.Param;
 import org.dom4j.DocumentException;
 import org.dozer.DozerBeanMapper;
 import org.springframework.stereotype.Service;
@@ -280,10 +281,13 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
     }
 
     @Override
-    public Long insertPracticeQuestionInLabQuestion(Long labQuestionId, PracticeQuestionDto practiceQuestion) throws JsonProcessingException {
+    public Long insertOrUpdatePracticeQuestionInLabQuestion(Long labQuestionId, PracticeQuestionDto practiceQuestion) throws JsonProcessingException {
+        //判断更新还是插入
         LabQuestionDto labQuestion = findLabQuestionDto(labQuestionId);
         //添加必要信息
-        practiceQuestion.setName(getPracticeQuestionNextName(labQuestion.getName()));
+        if (Objects.isNull(practiceQuestion.getId())) {
+            practiceQuestion.setName(getPracticeQuestionNextName(labQuestion.getName()));
+        }
         practiceQuestion.setBankId(labQuestion.getBankId());
         practiceQuestion.setChapter(labQuestion.getChapter());
         practiceQuestion.setDifficulty(labQuestion.getDifficulty());
@@ -295,8 +299,15 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         labPracticeContent.setLabQuestionId(labQuestionId);
         labPracticeContent.setPracticeQuestionId(practiceQuestion.getId());
         labPracticeContent.setPoint(practiceQuestion.getPoint());
-        labPracticeContentDao.insertBatch(Collections.singletonList(labPracticeContent));
+        //添加或修改关系
+        if (Objects.isNull(practiceQuestion.getId())) {
+            labPracticeContentDao.insertBatch(Collections.singletonList(labPracticeContent));
+        } else {
+            labPracticeContentDao.deleteByLabQuestionIdAndPracticeQuestionId(labQuestionId,practiceQuestion.getId());
+            labPracticeContentDao.insertBatch(Collections.singletonList(labPracticeContent));
+        }
         return practiceQuestion.getId();
+
     }
 
 

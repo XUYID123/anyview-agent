@@ -101,9 +101,9 @@ public class LabQuestionController {
      * 在实验题中添加练习题
      * @return 添加练习题
      */
-    @RequestMapping(value = "/insertPracticeQuestion", method = {RequestMethod.PUT})
-    public ResultDto<Long> insertPracticeQuestionInLabQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
-        Long practiceQuestionId = labQuestionService.insertPracticeQuestionInLabQuestion(practiceQuestionDto.getLabQuestionId(),practiceQuestionDto);
+    @RequestMapping(value = "/operatePracticeQuestion", method = {RequestMethod.PUT})
+    public ResultDto<Long> insertOrUpdatePracticeQuestionInLabQuestion(@RequestBody PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+        Long practiceQuestionId = labQuestionService.insertOrUpdatePracticeQuestionInLabQuestion(practiceQuestionDto.getLabQuestionId(),practiceQuestionDto);
         return  ResultDto.buildSuccessData(practiceQuestionId);
     }
 

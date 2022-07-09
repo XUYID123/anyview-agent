@@ -52,7 +52,7 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
      * @param practiceQuestion ： 练习题
      * @return 添加的练习题id
      */
-    Long insertPracticeQuestionInLabQuestion(Long labQuestionId, PracticeQuestionDto practiceQuestion) throws JsonProcessingException;
+    Long insertOrUpdatePracticeQuestionInLabQuestion(Long labQuestionId, PracticeQuestionDto practiceQuestion) throws JsonProcessingException;
 
     /**
      * 获取一个详细的实验题

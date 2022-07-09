@@ -6,9 +6,13 @@ spring:
     host: 61.174.243.15
     password: ANYview123456.*.
     port: 9008
-#    cluster:
-#      nodes: 172.17.0.20:6379
-#      max-redirects: 2
+    sentinel:
+      nodes:
+        - 172.17.0.23:6379
+        - 172.17.0.24:6379
+        - 172.17.0.25:6379
+      master: mymaster
+      password: ANYview123456.*.
   rabbitmq:
     host: 61.174.243.15
     username: admin

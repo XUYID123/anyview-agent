@@ -4,13 +4,13 @@ spring:
     password: mp123456*.*
   redis:
     password: ANYview123456.*.
-    timeout: 30000
+    timeout: 10000
     sentinel:
+      master: mymaster
       nodes:
         - 61.174.243.15:25661
         - 61.174.243.15:25662
         - 61.174.243.15:25663
-      master: mymaster
     jedis: # 或lettuce
       pool:
         max-active: 8

@@ -11,6 +11,7 @@ spring:
         - 172.17.0.23:6379
         - 172.17.0.24:6379
         - 172.17.0.25:6379
+      password: ANYview123456.*.
     jedis: # 或lettuce
       pool:
         max-active: 8

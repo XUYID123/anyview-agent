@@ -48,4 +48,7 @@
         WHERE id = #{id}
     </select>
 
+    <delete id="deleteByLabQuestionId">
+        DELETE FROM conn_lab_select_content_question WHERE lab_question_id = #{labQuestionId}
+    </delete>
 </mapper>

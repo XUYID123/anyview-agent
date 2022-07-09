@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 
@@ -28,17 +29,13 @@ import java.util.List;
 @Transactional
 public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabSchemeContent> implements LabSchemeContentService {
 
-    @Autowired
+    @Resource
     private LabSchemeContentDao labSchemeContentDao;
-    @Autowired
+    @Resource
     private SchemeService schemeService;
-    @Autowired
+    @Resource
     private SchemeDao schemeDao;
-    @Autowired
-    private UserFeignService userFeignService;
-    @Autowired
-    private ClassService classService;
-    @Autowired
+    @Resource
     private CourseArrangeAndSchemeServiceImpl courseArrangeAndSchemeService;
 
     @Override
@@ -47,7 +44,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
         this.baseDao = labSchemeContentDao;
     }
     @Override
-    public Integer addLabQuestionToScheme(Long schemeId, List<Long> questionIds, List<Float> scores) {
+    public Integer addLabQuestionToScheme(Long schemeId, List<Long> questionIds) {
         //检验作业表类型
         checkSchemeType(schemeId);
         Integer num = 0;
@@ -55,7 +52,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
             LabSchemeContent labSchemeContent = new LabSchemeContent();
             labSchemeContent.setSchemeId(schemeId);
             labSchemeContent.setQuestionId(questionIds.get(i));
-            labSchemeContent.setScore(scores.get(i));
+            labSchemeContent.setScore(100F);
             super.insert(labSchemeContent);
             num++;
         }

@@ -35,6 +35,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import static com.anyview.scheme.provider.BeanProvider.practiceQuestionService;
@@ -57,7 +58,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
     @Resource
     private LabQuestionAndKnowledgePointDao labQuestionAndKnowledgePointDao;
     @Resource
-    private LabQuestionAndPracticeQuestionDao labQuestionAndPracticeQuestionDao;
+    private LabPracticeContentDao labPracticeContentDao;
     @Resource
     private KnowledgePointDao knowledgePointDao;
     @Resource
@@ -70,6 +71,8 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
     private PracticeQuestionDao practiceQuestionDao;
     @Resource
     private PracticeQuestionService practiceQuestionService;
+    @Resource
+    private LabSchemeContentDao labSchemeContentDao;
     @Resource
     private PublicUtil publicUtil;
 
@@ -87,11 +90,24 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
      */
     @Override
     public Long deleteAll(List<Long> ids) {
-        //todo：判断测试表和作业表中是否有使用中的题目
+        for (Long id : ids) {
+            List<LabSchemeContent> labSchemeContents = labSchemeContentDao.findByParams(ImmutableMap.of("questionId",id));
+            if (labSchemeContents.size()!=0) {
+                throw new RuntimeException("该实验题关联了练习题，无法删除");
+            }
+        }
         //关联
         for (Long id : ids ) {
+            //删除学校知识点
             labQuestionAndSchoolDao.deleteByLabQuestionId(id);
             labQuestionAndKnowledgePointDao.deleteByLabQuestionId(id);
+            //删除练习题
+            List<LabPracticeContent> labPracticeContents = labPracticeContentDao.findByLabQuestionId(id);
+            for (LabPracticeContent labPracticeContent : labPracticeContents) {
+                practiceQuestionDao.delete(labPracticeContent.getPracticeQuestionId());
+            }
+            //删除关系表
+            labPracticeContentDao.deleteByLabQuestionId(id);
         }
         return super.deleteAll(ids);
     }
@@ -233,17 +249,29 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             setKnowledgePointIdByNumber(knowledgePoints);
             updateQuestionAndKnowledgePoint(question.getId(), knowledgePoints);
         }
-        //删除旧关系
+        //删除练习题和编程题旧关系
         for (LabQuestionDto question : questions) {
-            List<Long> oldPracticeQuestionIds = labQuestionAndPracticeQuestionDao.getPracticeQuestionIdByLabQuestionId(question.getId());
+            List<LabPracticeContent> labPracticeContents = labPracticeContentDao.findByLabQuestionId(question.getId());
+            //删除所有旧的练习题
+            List<Long> oldPracticeQuestionIds = labPracticeContents.stream()
+                    .map(LabPracticeContent::getPracticeQuestionId).collect(Collectors.toList());
             practiceQuestionService.deletes(oldPracticeQuestionIds);
-            labQuestionAndPracticeQuestionDao.deleteByLabQuestionId(question.getId());
+            labPracticeContentDao.deleteByLabQuestionId(question.getId());
         }
         //添加实验题-练习题关联
         for (LabQuestionDto question : questions) {
             if (Objects.nonNull(question.getPracticeQuestions()) && question.getPracticeQuestions().size() != 0) {
-                List<Long> practiceQuestionIds = question.getPracticeQuestions().stream().map(PracticeQuestionDto::getId).collect(Collectors.toList());
-                labQuestionAndPracticeQuestionDao.insertList(question.getId(),practiceQuestionIds);
+                //提取labPracticeContents并插入
+                AtomicInteger index = new AtomicInteger(0);
+                List<LabPracticeContent> labPracticeContents = question.getPracticeQuestions().stream().
+                        map(p -> {
+                            LabPracticeContent labPracticeContent = new LabPracticeContent();
+                            labPracticeContent.setPracticeQuestionId(p.getId());
+                            labPracticeContent.setPoint(p.getPoint());
+                            labPracticeContent.setOrder(index.getAndIncrement());
+                            return labPracticeContent;
+                        }).collect(Collectors.toList());
+                labPracticeContentDao.insertBatch(labPracticeContents);
             }
 
         }
@@ -263,7 +291,11 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         practiceQuestion.setSpecificSchoolIds(labQuestion.getSchoolIds());
         practiceQuestionService.updateOrInsert(practiceQuestion);
         //获取练习题添加关联
-        labQuestionAndPracticeQuestionDao.insert(labQuestionId,practiceQuestion.getId());
+        LabPracticeContent labPracticeContent = new LabPracticeContent();
+        labPracticeContent.setLabQuestionId(labQuestionId);
+        labPracticeContent.setPracticeQuestionId(practiceQuestion.getId());
+        labPracticeContent.setPoint(practiceQuestion.getPoint());
+        labPracticeContentDao.insertBatch(Collections.singletonList(labPracticeContent));
         return practiceQuestion.getId();
     }
 
@@ -443,6 +475,13 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
     }
 
 
+    /**
+     * 通过实验题名称获取练习题名称
+     * 设置练习题的规则
+     * 实验题名称 + P + 4位实验题内id，目前用处不是很大
+     * @param labQuestionName 实验题名称
+     * @return 名称
+     */
     @Override
     public String getPracticeQuestionNextName(String labQuestionName) {
         List<String> names = practiceQuestionDao.findNames(labQuestionName+"P");

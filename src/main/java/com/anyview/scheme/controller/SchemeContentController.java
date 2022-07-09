@@ -65,10 +65,9 @@ public class SchemeContentController {
     @PostMapping("/lab" + CommonOperation.OPERATE)
     public ResultDto<?> labContentInsert(
             Long schemeId,
-            @RequestParam(value = "questionIds") List<Long> questionIds,
-            @RequestParam(value = "scores") List<Float> scores
+            @RequestParam(value = "questionIds") List<Long> questionIds
     ) {
-        Integer num = labSchemeContentService.addLabQuestionToScheme(schemeId,questionIds,scores);
+        Integer num = labSchemeContentService.addLabQuestionToScheme(schemeId,questionIds);
         if (num > 0) {
             return ResultDto.buildSuccessMessage("添加成功");
         } else {

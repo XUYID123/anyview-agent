@@ -14,12 +14,12 @@ public interface LabSchemeContentService extends BaseService<Long, LabSchemeCont
 
     /**
      * 添加编程题到作业表
+     * 编程题分数不需要用户设置，默认100
      * @param schemeId: 作业表id
      * @param questionIds: 题目id
-     * @param scores: 题目分值
      * @return 添加题目数量
      */
-    Integer addLabQuestionToScheme(Long schemeId, List<Long> questionIds, List<Float> scores);
+    Integer addLabQuestionToScheme(Long schemeId, List<Long> questionIds);
 
     /**
      * 删除scheme中多个题目

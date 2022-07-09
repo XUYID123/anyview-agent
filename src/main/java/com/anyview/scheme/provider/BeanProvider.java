@@ -1,18 +1,12 @@
 package com.anyview.scheme.provider;
 
-import com.anyview.dao.LabQuestionAndPracticeQuestionDao;
 import com.anyview.dao.PracticeQuestionDao;
-import com.anyview.entity.PracticeQuestion;
 import com.anyview.scheme.service.*;
 import org.springframework.beans.BeansException;
-import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
-
-import java.io.File;
 
 /**
  * 提供全局Service
@@ -34,8 +28,6 @@ public class BeanProvider implements ApplicationContextAware {
 
 	public static LabQuestionService labQuestionService;
 
-	public static LabQuestionAndPracticeQuestionDao labQuestionAndPracticeQuestionDao;
-
 	public static PracticeQuestionService practiceQuestionService;
 	@Override
 	public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
@@ -46,6 +38,5 @@ public class BeanProvider implements ApplicationContextAware {
 		practiceQuestionService = applicationContext.getBean(PracticeQuestionService.class);
 		practiceQuestionDao = applicationContext.getBean(PracticeQuestionDao.class);
 		labQuestionService = applicationContext.getBean(LabQuestionService.class);
-		labQuestionAndPracticeQuestionDao = applicationContext.getBean(LabQuestionAndPracticeQuestionDao.class);
 	}
 }

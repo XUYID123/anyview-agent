@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 
@@ -24,18 +25,17 @@ import java.util.List;
 @Transactional
 public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeContentTable> implements SchemeContentService {
 
-    @Autowired
+    @Resource
     private SchemeContentTableDao schemeContentTableDao;
-    @Autowired
+    @Resource
     private SchemeDao schemeDao;
-    @Autowired
+    @Resource
     private UserFeignService userFeignService;
-    @Autowired
+    @Resource
     private ClassService classService;
-
-    @Autowired
+    @Resource
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
-    @Autowired
+    @Resource
     private SchemeService schemeService;
 
     @Override

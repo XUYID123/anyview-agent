@@ -593,7 +593,7 @@ public class Gdb {
         }
     }
 
-    private void changeBreakPoints(Map<String, List<String>> codeFileBreakPointInfo, String action) throws IOException {
+    public void changeBreakPoints(Map<String, List<String>> codeFileBreakPointInfo, String action) throws IOException {
         if(Objects.isNull(codeFileBreakPointInfo) ||  codeFileBreakPointInfo.isEmpty()){
             return;
         }

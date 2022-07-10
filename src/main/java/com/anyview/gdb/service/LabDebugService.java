@@ -2,9 +2,7 @@ package com.anyview.gdb.service;
 
 import com.anyview.dto.ResultDto;
 import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
-import com.anyview.gdb.utils.debugger.core.dto.DebugFormat;
-import com.anyview.gdb.utils.debugger.core.dto.NextStepFormat;
-import com.anyview.gdb.utils.debugger.core.dto.QuitDebugFormat;
+import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.QuitDebugInfo;
@@ -35,11 +33,18 @@ public interface LabDebugService {
     ResultDto<?> executeQuitDebug(QuitDebugInfo quitDebugInfo);
 
     /**
-     * 执行改变断电
-     * @param breakPointOrWatchpointFormat 断电或观察点信息
+     * 执行改变断点
+     * @param breakPointInfo 断点或观察点信息
      * @return 统一返回
      */
-    ResultDto<?> executeChangeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
+    ResultDto<?> executeChangeBreakPoint(BreakPointInfo breakPointInfo);
+
+    /**
+     * 获取断点
+     * @param labExerciseId labExerciseId
+     * @return 统一返回 断点信息
+     */
+    ResultDto<?> getBreakpoints(Long labExerciseId);
 
     /**
      * 执行获取展开变量信息

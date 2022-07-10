@@ -192,13 +192,6 @@
         WHERE pqe.id = #{id}
     </update>
 
-    <!-- Long updatePracticeExercise(PracticeQuestionExercise practiceExercise); -->
-    <update id="updatePracticeExercise">
-        UPDATE `practice_question_exercise` pqe
-        SET pqe.submit_time = #{submitTime}, pqe.exercise_content = #{exerciseContent}
-        WHERE pqe.id = #{id}
-    </update>
-
     <select id="findByPage" resultMap="practiceMap">
         SELECT <include refid="practice_basic_column"/>
         FROM `practice` p

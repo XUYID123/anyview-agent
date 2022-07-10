@@ -2,11 +2,13 @@ package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.constants.ResultCodeEnum;
+import com.anyview.dao.CodeContentDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.CodeContent;
 import com.anyview.entity.LabExercise;
 import com.anyview.entity.LabQuestion;
 import com.anyview.entity.Visualization;
+import com.anyview.gdb.dto.CodeInfo;
 import com.anyview.gdb.service.LabDebugService;
 import com.anyview.gdb.service.LabExerciseService;
 import com.anyview.gdb.service.LabQuestIonService;
@@ -16,12 +18,15 @@ import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.PointChangeInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.QuitDebugInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -42,6 +47,9 @@ public class LabDebugServiceImpl implements LabDebugService {
 
     @Resource
     private VisualService visualService;
+
+    @Resource
+    private CodeContentDao codeContentDao;
 
     private List<VisualData> visualData;
 
@@ -148,7 +156,16 @@ public class LabDebugServiceImpl implements LabDebugService {
     }
 
     @Override
-    public ResultDto<?> executeChangeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat) {
+    public ResultDto<?> executeChangeBreakPoint(BreakPointInfo breakPointInfo) {
+        boolean isTeacher = breakPointInfo.getIsTeacher();
+        if (!isTeacher) {
+            saveBreakPoints(breakPointInfo);
+        }
+        return ResultDto.buildSuccessData(getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).changeBreakPointLab(breakPointInfo).getContent());
+    }
+
+    @Override
+    public ResultDto<?> getBreakpoints(Long labExerciseId) {
         return null;
     }
 
@@ -160,6 +177,35 @@ public class LabDebugServiceImpl implements LabDebugService {
     @Override
     public ResultDto<?> executeSetWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat) {
         return null;
+    }
+
+    private void saveBreakPoints(BreakPointInfo breakPointInfo){
+        List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(breakPointInfo.getLabExerciseId());
+            // 修改代码的逻辑
+            for (PointChangeInfo info : breakPointInfo.getPointInfo()) {
+                for(CodeContent content : codeContentList){
+                    content.setLabExerciseId(breakPointInfo.getLabExerciseId());
+                    if(content.getPath().equals(info.getPath())){
+                        String[] addedBreakPoints = info.getAddPoints().trim().split(COMMA);
+                        String[] deletedBreakPoints = info.getDelPoints().trim().split(COMMA);
+                        List<String> breakpoints = new ArrayList<>();
+                        String bpStr = content.getBreakPoint();
+                        if (bpStr != null) {
+                            breakpoints = JSON.toJavaObject(JSON.parseArray(bpStr), List.class);
+                        }
+                        for (String bp : addedBreakPoints) {
+                            bp = bp.trim();
+                            if (!"".equals(bp) && !breakpoints.contains(bp)) {
+                                breakpoints.add(bp);
+                            }
+                        }
+                        breakpoints.removeAll(Arrays.asList(deletedBreakPoints));
+                        content.setBreakPoint(JSON.toJSONString(breakpoints));
+                        break;
+                    }
+                    codeContentDao.update(content);
+                }
+            }
     }
 
     /**

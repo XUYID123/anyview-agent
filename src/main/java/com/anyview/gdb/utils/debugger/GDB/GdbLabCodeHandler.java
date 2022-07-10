@@ -7,8 +7,10 @@ import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.gdb.utils.debugger.core.dto.SocketMsg;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.PointChangeInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
@@ -24,6 +26,9 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
+
+import static com.anyview.gdb.utils.debugger.core.constants.PointOperateConstant.ADD;
+import static com.anyview.gdb.utils.debugger.core.constants.PointOperateConstant.DEL;
 
 /**
  * @author ojj
@@ -678,12 +683,13 @@ public class GdbLabCodeHandler extends CodeHandler {
     }
 
     @Override
-    public SocketMsg changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat) {
+    public SocketMsg<?> changeBreakPointLab(BreakPointInfo breakPointInfo) {
         SocketMsg<Data> socketRes = new SocketMsg<>(SocketMsgEnum.ChangeBPRes.getType());
 
         if (p_debug != null && p_debug.isAlive()) {
             try {
-                gdb.changeBp(breakPointOrWatchpointFormat.getAddPoints(), breakPointOrWatchpointFormat.getDelPoints());
+                gdb.changeBreakPoints(formatAddOrDelPointInfoToMap(breakPointInfo.getPointInfo(),ADD), ADD);
+                gdb.changeBreakPoints(formatAddOrDelPointInfoToMap(breakPointInfo.getPointInfo(),DEL), DEL);
             } catch (IOException e) {
                 //e.printStackTrace();
                 StringWriter errors = new StringWriter();
@@ -694,6 +700,38 @@ public class GdbLabCodeHandler extends CodeHandler {
 
         return socketRes;
     }
+
+    /**
+     * 转换断点格式
+     * @param pointChangeInfos 代码信息
+     * @return Map格式
+     */
+    private Map<String, List<String>> formatAddOrDelPointInfoToMap(List<PointChangeInfo> pointChangeInfos,String action){
+        Map<String, List<String>> fileNameToBreakPoints = new HashMap<>();
+        for (PointChangeInfo pointChangeInfo : pointChangeInfos) {
+            List<String> breakPoints = new ArrayList<>();
+            //前端传过来的断点是以，为分隔符的字符串，所以此处需要对断点进行切割
+            String[] bps;
+            if(action.equals(ADD)) {
+                bps = pointChangeInfo.getAddPoints().split(",");
+            }
+            if(action.equals(DEL)) {
+                bps = pointChangeInfo.getDelPoints().split(",");
+            }
+            else {
+                return fileNameToBreakPoints;
+            }
+            for (String b : bps) {
+                b = b.trim();
+                if (!"".equals(b)) {
+                    breakPoints.add(b);
+                }
+            }
+            fileNameToBreakPoints.put(pointChangeInfo.getPath(), breakPoints);
+        }
+        return fileNameToBreakPoints;
+    }
+
 
     @Override
     public SocketMsg<Map<String, Object>> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat) {

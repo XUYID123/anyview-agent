@@ -48,4 +48,19 @@ public interface LabPracticeContentDao {
      */
     LabPracticeContent findByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 
+    /**
+     * 删除关系
+     * @param labQuestionId 实验题id
+     * @return 删除数目
+     */
+    Integer deleteByLabQuestionId(@Param("labQuestionId") Long labQuestionId);
+
+    /**
+     * 根据实验题id和练习题id获取
+     * @param labQuestionId 实验题id
+     * @param practiceQuestionId 练习题id
+     * @return 删除实验题和练习题关系
+     */
+    Integer deleteByLabQuestionIdAndPracticeQuestionId(@Param("labQuestionId") Long labQuestionId,@Param("practiceQuestionId") Long practiceQuestionId);
+
 }

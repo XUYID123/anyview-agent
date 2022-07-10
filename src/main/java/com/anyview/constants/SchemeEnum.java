@@ -82,26 +82,6 @@ public class SchemeEnum {
 		}
 	}
 
-	public enum  practiceQuestionTypeEnum {
-		/** 练习题类型*/
-		SINGLE_CHOICE("单选", 1),
-		MULTIPLE_CHOICE("多选", 2),
-		FILL_THE_BLANKS("填空题",3);
-
-		private int value;
-		private String text;
-		private practiceQuestionTypeEnum(String text, int value){
-			this.text = text;
-			this.value = value;
-		}
-		public int getValue() {
-			return value;
-		}
-		public String getText() {
-			return text;
-		}
-	}
-
 
 
 }

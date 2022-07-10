@@ -62,8 +62,8 @@ public class Scheme extends MultiRoleControllable {
 	/** 包含学生做题信息等内容 */
 	private List<CatalogInfo> catalogs;
 
-	/** 管理权限 **/
-	private Boolean manageable;
+    /** 是否可写 */
+    private Boolean isWritable;
 
 	/** 完成题目数 */
 	private Integer passNum;

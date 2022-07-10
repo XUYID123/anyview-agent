@@ -30,14 +30,25 @@ public class ScoreTable implements AnyviewEntity {
 	/** 综合分 */
 	private Float score;
 
-	/** 卷面分 */
-	private Float paperScore;
+	/**
+	 * 编程分
+	 */
+	private Float programScore;
 
-	/** 态度分 */
-	private Float attitudeScore;
+	/**
+	 * 练习分
+	 */
+	private Float practiceScore;
 
-	/** 态度分比例 */
-	private Integer proportion = 30;
+	/**
+	 * 练习分比重
+	 */
+	private Integer practiceProportion = 0;
+
+	/**
+	 * 过程分比重
+	 */
+	private Integer processProportion = 30;
 
 	/** 排名 */
 	private Integer rank = 0;
@@ -70,9 +81,9 @@ public class ScoreTable implements AnyviewEntity {
 	@JsonIgnore
 	private Boolean enabled;
 
-	private Integer manualPaperScore;
+	private Integer manualProgramScore;
 
-	private Integer manualAttitudeScore;
+	private Integer manualPracticeScore;
 
 
 	public ScoreTable(Long sid, Long vid, Long cid) {
@@ -82,15 +93,15 @@ public class ScoreTable implements AnyviewEntity {
 		this.isCommitted = 0;
 	}
 
-	public ScoreTable(Long sid, Long vid, Long cid, float score, float paperScore, float attitudeScore,
+	public ScoreTable(Long sid, Long vid, Long cid, float score, float programScore, float practiceScore,
 					  int rank, int passNum, Long totalTime, int correctFlag, String updater, Date updateTime,
 					  String creater, Date createTime, boolean enabled) {
 		this.sid = sid;
 		this.vid = vid;
 		this.cid = cid;
 		this.score = score;
-		this.paperScore = paperScore;
-		this.attitudeScore = attitudeScore;
+		this.programScore = programScore;
+		this.practiceScore = practiceScore;
 		this.rank = rank;
 		this.passNum = passNum;
 		this.totalTime = totalTime;

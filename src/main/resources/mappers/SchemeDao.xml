@@ -14,11 +14,10 @@
         <result property="status" column="Status"/>
         <result property="updatedDate" column="UpdateTime"/>
         <result property="createdDate" column="CreateTime"/>
-
         <result property="courseName" column="CourseName"/>
         <result property="collegeName" column="CeName"/>
         <result property="schoolName" column="UnName"/>
-
+        <result property="term" column="Term"/>
         <result property="idOfCreatedBy" column="CreatePersonId"/>
         <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
         <result property="idOfUpdatedBy" column="UpdatePersonId"/>
@@ -31,6 +30,8 @@
         <result property="totalChapterNum" column="totalChapterNum"/>
         <result property="totalExerciseNum" column="totalExerciseNum"/>
         <result property="classId" column="classId"/>
+        <result property="createdBy" column="creator"></result>
+        <result property="updatedBy" column="updater"></result>
     </resultMap>
 
     <sql id="base_column">
@@ -198,7 +199,6 @@
         AND college.Enabled = 1
         AND school.Enabled = 1
         AND course.Enabled = 1
-
         <if test="name != null and name != ''">
             AND scheme.VName LIKE CONCAT('%',#{name},'%')
         </if>
@@ -453,6 +453,66 @@
         </if>
         AND course.Enabled = 1
         AND course.CeID = #{collegeId}
+    </select>
+
+    <select id="findHomeworkListAtMostThisTermByTeacher" resultMap="SchemeResultMap">
+        SELECT
+        scheme.VID,
+        scheme.VName,
+        scheme.Status,
+        scheme.UpdateTime,
+        ca.ID courseArrangeId,
+        ca.Term,
+        course.CourseID,
+        course.CourseName,
+        school.UnName,
+        college.CeName
+        FROM course_arrange ca
+        INNER JOIN scheme_course_arrange sca ON ca.ID = sca.CTCID
+        INNER JOIN schemetable scheme ON sca.VID = scheme.VID
+        INNER JOIN coursetable course ON scheme.CourseID = course.CourseID
+        INNER JOIN collegetable college ON course.CeID = college.CeID
+        INNER JOIN universitytable school on college.UnID = school.UnID
+        WHERE scheme.Enabled = 1
+        AND scheme.Kind = 0
+        AND ca.Enabled = 1
+        AND ca.TID = #{teacherId}
+        AND ca.Term &lt;= #{thisTerm}
+        <if test="search != null and search != ''">
+            AND (course.CourseName LIKE CONCAT("%",#{search},"%")
+            OR scheme.VName LIKE CONCAT("%",#{search},"%"))
+        </if>
+        GROUP BY ca.Term, scheme.VID
+    </select>
+
+    <select id="findHomeworkListByTeacher" resultMap="SchemeResultMap">
+        SELECT
+        scheme.VID,
+        scheme.VName,
+        scheme.Status,
+        scheme.UpdateTime,
+        ca.ID courseArrangeId,
+        ca.Term,
+        course.CourseID,
+        course.CourseName,
+        school.UnName,
+        college.CeName
+        FROM course_arrange ca
+        INNER JOIN scheme_course_arrange sca ON ca.ID = sca.CTCID
+        INNER JOIN schemetable scheme ON sca.VID = scheme.VID
+        INNER JOIN coursetable course ON scheme.CourseID = course.CourseID
+        INNER JOIN collegetable college ON course.CeID = college.CeID
+        INNER JOIN universitytable school on college.UnID = school.UnID
+        WHERE scheme.Enabled = 1
+        AND scheme.Kind = 0
+        AND ca.Enabled = 1
+        AND ca.TID = #{teacherId}
+        AND ca.Term = #{term}
+        <if test="search != null and search != ''">
+            AND (course.CourseName LIKE CONCAT("%",#{search},"%")
+            OR scheme.VName LIKE CONCAT("%",#{search},"%"))
+        </if>
+        GROUP BY ca.Term, scheme.VID
     </select>
 
     <select id="findQuestionTypeById" resultType="java.lang.Integer">

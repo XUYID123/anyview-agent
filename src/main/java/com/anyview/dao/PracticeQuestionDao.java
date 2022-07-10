@@ -65,6 +65,13 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
     Integer findType(@Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
+     * 根据exerciseId查找相应的练习题题目
+     * @param exerciseId 练习题答案id
+     * @return 练习题题目
+     */
+    PracticeQuestion findByExerciseId(@Param("exerciseId") Long exerciseId);
+
+    /**
      * 设置练习题为一道不属于该题库的空练习题
      * @param practiceQuestionId 练习题id
      */

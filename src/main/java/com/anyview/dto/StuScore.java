@@ -47,10 +47,10 @@ public class StuScore {
     private Integer runErrorCount = 0;
     /* 分数 */
     private Float score = 0F;
-    /* 卷面分 */
-    private Float pageScore = 0F;
-    /* 态度分 */
-    private Float attitudeScore = 0F;
+    /* 质量分 */
+    private Float qualityScore = 0F;
+    /* 过程分 */
+    private Float processScore = 0F;
     /* 已完成题数 eg:19/25 */
     private String passNum;
 
@@ -75,12 +75,22 @@ public class StuScore {
     private String LogIPAndIP;
     /* 章节完成情况 格式：章-14/16 */
     private List<String> chapters;
-    /* 是否可修改 0-否 1-是 当scoreTable为人工评卷面分 则不可修改小题卷面分 */
-    private int pageReadOnly = 1;
-    /* 是否可修改 0-否 1-是 当scoreTable为人工评态度分 则不可修改小题态度分 */
-    private int attitudeReadOnly = 1;
+    /* 是否可修改 0-否 1-是  */
+    private int qualityReadOnly = 1;
+    /* 是否可修改 0-否 1-是  */
+    private int processReadOnly = 1;
 
-    public StuScore(Long sid, Long vid, Long cid, String className, String username, String name, String sex, Float score, Float paperScore, Float attitudeScore, String passNum, Long totalTime, Integer compRightCount, Integer compErrorCount, Integer runRightCount, Integer runErrorCount, List<String> chapters, int pageReadOnly, int attitudeReadOnly) {
+    /**
+     * 编程分
+     */
+    private Float programScore;
+
+    /**
+     * 练习分
+     */
+    private Float practiceScore;
+
+    public StuScore(Long sid, Long vid, Long cid, String className, String username, String name, String sex, Float score, Float qualityScore, Float processScore, String passNum, Long totalTime, Integer compRightCount, Integer compErrorCount, Integer runRightCount, Integer runErrorCount, List<String> chapters, int qualityReadOnly, int processReadOnly) {
         this.sid = sid;
         this.vid = vid;
         this.cid = cid;
@@ -93,12 +103,12 @@ public class StuScore {
         this.runRightCount = runRightCount;
         this.runErrorCount = runErrorCount;
         this.score = score;
-        this.pageScore = paperScore;
-        this.attitudeScore = attitudeScore;
+        this.qualityScore = qualityScore;
+        this.processScore = processScore;
         this.passNum = passNum;
         this.totalTime = totalTime;
         this.chapters = chapters;
-        this.pageReadOnly = pageReadOnly;
-        this.attitudeReadOnly = attitudeReadOnly;
+        this.qualityReadOnly = qualityReadOnly;
+        this.processReadOnly = processReadOnly;
     }
 }

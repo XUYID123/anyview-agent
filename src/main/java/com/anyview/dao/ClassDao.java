@@ -95,6 +95,31 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
     int getCountByCollegeId(@Param("collegeId") Long collegeId);
 
 	/**
+	 * 指定教师、作业表、学期下的全部相关班级列表
+	 * @param teacherId 教师id
+	 * @param schemeId 作业表id
+	 * @param term 学期
+	 * @param search 模糊查询：班级名
+	 * @param allButNotAtMost 为true有效。全部不超过term的学期
+	 * @return 班级列表
+	 */
+    List<ClassEntity> classListOfScheme(@Param("teacherId") Long teacherId,
+										@Param("schemeId") Long schemeId,
+										@Param("term") String term,
+										@Param("search") String search,
+										@Param("allButNotAtMost") boolean allButNotAtMost);
+
+	/**
+	 * 作业表编排相关班级
+	 * @param term
+	 * @param teacherId
+	 * @param courseId
+	 * @param schemeId
+	 * @return
+	 */
+    List<ClassEntity> findListByHomeworkArrange(@Param("term") String term, @Param("teacherId") Long teacherId, @Param("courseId") Long courseId, @Param("schemeId") Long schemeId);
+
+    /**
 	 * 通过教师id和课程id查找班级列表
 	 * @param teacherId 教师id
 	 * @param courseId 课程id

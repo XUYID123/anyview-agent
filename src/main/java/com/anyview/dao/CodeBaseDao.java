@@ -36,6 +36,10 @@ public interface CodeBaseDao extends BaseDao<Long, CodeBase> {
      void updateAll(List<CodeBase> codeBases);
 
 
+
+
+
+
     /**
      * 根据题目id获取此道题目所有的代码库版本
      * @param pid

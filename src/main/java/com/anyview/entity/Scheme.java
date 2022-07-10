@@ -77,6 +77,11 @@ public class Scheme extends MultiRoleControllable {
 	/** 班级id(用于处理学生在多个班级下，各班级关联相同作业表) */
 	private Long classId;
 
+	/**
+	 * 当被安排到课程时的学期
+	 */
+	private String term;
+
 	/**该作业表是否有新评语，*/
 	private Integer newCommentNum;
 

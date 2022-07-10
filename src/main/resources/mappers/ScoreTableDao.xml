@@ -332,8 +332,10 @@
         SUM(IFNULL(exercise.AccumTime,0)) AS totalTime,
         SUM(IF(exercise.ExerciseStatus=2,1,0)) AS passNumInt,
         COUNT(*) AS allNumInt,
-        score.programScore AS qualityScore,
-        score.practiceScore AS processScore,
+        SUM(exercise.qualityScore) AS qualityScore,
+        SUM(exercise.processScore) AS processScore,
+        score.programScore AS programScore,
+        score.practiceScore AS practiceScore,
         score.Score AS score
         from scoretable score
         inner join studenttable student on score.SID = student.SID
@@ -420,7 +422,7 @@
     </select>
 
     <select id="findProcessProportion" resultType="java.lang.Integer">
-        select DISTINCT practiceProportion
+        select DISTINCT processProportion
         from scoretable
         WHERE Enabled = 1
           AND VID = #{schemeId}

@@ -13,7 +13,6 @@ import com.anyview.dto.PracticeQuestionListDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.exam.constants.PracticeConstants;
-import com.anyview.entity.*;
 import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;

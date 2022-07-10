@@ -46,7 +46,7 @@ public class SchemeController {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         // 通过课程id获取相应的作业表
         Map<String, Object> params = new HashMap<>(4);
-        params.put("type", SchemeEnum.typeEnum.EXAM.getValue());
+        params.put("type", SchemeEnum.typeEnum.exam.getValue());
         params.put("courseId", courseId);
         params.put("status", 1);
         params.put("startTime", AnyviewSystemUtil.getStartCurrentTermTime());
@@ -86,7 +86,7 @@ public class SchemeController {
         Scheme scheme = schemeService.find(vId);
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         if(scheme != null) {
-            scheme.setManageable(Objects.equals(scheme.getIdOfCreatedBy(), currentUser.getId()));
+            scheme.setIsWritable(Objects.equals(scheme.getIdOfCreatedBy(), currentUser.getId()));
         }
         return ResultDto.buildSuccessData(scheme);
     }
@@ -101,7 +101,7 @@ public class SchemeController {
     public ResultDto<Scheme> addScheme(Scheme scheme, Long[] questionIds, Float[] quesionScores,
                                        @RequestHeader("token") String token) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        scheme.setType(SchemeEnum.typeEnum.EXAM.getValue());
+        scheme.setType(SchemeEnum.typeEnum.exam.getValue());
         //测验表为编程题
         scheme.setQuestionType(QuestionEnum.questionKind.CODE_QUESTION.getValue());
         scheme.setUpdatedUserData(currentUser);
@@ -132,7 +132,7 @@ public class SchemeController {
         Map<String, Object> params = new HashMap<>(5);
         params.put("user", currentUser);
         params.put("name", name);
-        params.put("type", SchemeEnum.typeEnum.EXAM.getValue());
+        params.put("type", SchemeEnum.typeEnum.exam.getValue());
         params.put("courseId", courseId);
         params.put("status", 1);
         Scheme scheme = schemeService.find(params);

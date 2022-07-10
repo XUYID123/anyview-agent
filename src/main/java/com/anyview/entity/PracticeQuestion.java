@@ -1,12 +1,10 @@
 package com.anyview.entity;
 
 import com.anyview.entity.base.MultiRoleControllable;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.swing.text.AbstractDocument;
 import java.util.List;
 
 /**
@@ -49,6 +47,7 @@ public class PracticeQuestion extends MultiRoleControllable {
     /** 选项 **/
     private List<OptionSelect> optionSelects;
 
-    /** 是否可提交附件 */
-    private Boolean canSubmitArchive;
+    /** 是否可以上传附件 0-否 1-是 **/
+    private Integer canSubmitArchive;
+
 }

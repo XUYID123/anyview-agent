@@ -130,6 +130,14 @@ public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
     List<String> termListByCollegeId(@Param("collegeId") Long collegeId);
 
 	/**
+	 * 指定教师下，有作业表的课程安排的学期列表
+	 * @param teacherId 教师id
+	 * @param thisTerm 当前学期。为null时查询全部学期，不为null时查询不超过本学期
+	 * @return 升序的学期列表
+	 */
+    List<String> termListOfHomeworkByTeacher(@Param("teacherId") Long teacherId, @Param("thisTerm") String thisTerm);
+
+    /**
 	 * 学生获取作业表相关班级
 	 * @param term 学期
 	 * @param courseId 课程

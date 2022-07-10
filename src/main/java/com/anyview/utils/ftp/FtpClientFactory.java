@@ -59,15 +59,21 @@ public class FtpClientFactory implements PooledObjectFactory<FTPClient> {
      * 销毁连接，当连接池空闲数量达到上限时，调用销毁连接方法
      */
     @Override
-    public void destroyObject(PooledObject<FTPClient> pooledObject)  {
+    public void destroyObject(PooledObject<FTPClient> pooledObject) {
         FTPClient ftpClient = pooledObject.getObject();
         try {
-            ftpClient.logout();
             if (ftpClient.isConnected()) {
-                ftpClient.disconnect();
+                ftpClient.logout();
             }
         } catch (IOException e) {
             log.warn("无法销毁ftp连接",e);
+        } finally {
+            try {
+                ftpClient.disconnect();
+                log.info("ftp连接已关闭");
+            } catch (IOException e) {
+                log.warn("无法销毁ftp连接",e);
+            }
         }
     }
 
@@ -89,7 +95,6 @@ public class FtpClientFactory implements PooledObjectFactory<FTPClient> {
     @Override
     public void activateObject(PooledObject<FTPClient> pooledObject) throws Exception {
         FTPClient ftpClient = pooledObject.getObject();
-        System.out.println(ftpAddress +  ftpPort + ftpUsername + ftpPassword);
         ftpClient.connect(ftpAddress, ftpPort);
         ftpClient.login(ftpUsername, ftpPassword);
         ftpClient.setControlEncoding(ftpEncoding);

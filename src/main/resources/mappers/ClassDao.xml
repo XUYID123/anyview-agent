@@ -313,6 +313,52 @@
 		AND major.college_id = #{collegeId}
 	</select>
 
+	<select id="classListOfScheme" resultMap="ClassEntityResultMap">
+		SELECT class.CID, class.Cname
+		FROM classtable class
+		INNER JOIN course_arrange ca ON class.CID = ca.CID
+		INNER JOIN scheme_course_arrange sca ON ca.ID = sca.CTCID
+		WHERE class.Enabled = 1
+		AND ca.Enabled = 1
+		<if test="teacherId != null">
+			AND ca.TID = #{teacherId}
+		</if>
+		AND sca.VID = #{schemeId}
+		<if test="search != null and search != ''">
+			AND class.Cname LIKE CONCAT("%",#{search},"#")
+		</if>
+		<choose>
+			<when test="allButNotAtMost == true">
+				AND ca.Term &lt;= #{term}
+			</when>
+			<otherwise>
+				AND ca.Term = #{term}
+			</otherwise>
+		</choose>
+		ORDER BY class.Cname
+	</select>
+
+    <select id="findListByHomeworkArrange" resultMap="ClassEntityResultMap">
+		select c.*
+		from course_arrange ca
+		inner join scheme_course_arrange sca on ca.ID = sca.CTCID
+		inner join classtable c on ca.CID = c.CID
+		where ca.Enabled = 1 and c.Enabled = 1
+		<if test="term != null and term != ''">
+			and ca.Term = #{term}
+		</if>
+		<if test="teacherId != null">
+			and ca.TID = #{teacherId}
+		</if>
+		<if test="courseId != null">
+			and ca.CourseID = #{courseId}
+		</if>
+		<if test="schemeId != null">
+			and sca.VID = #{schemeId}
+		</if>
+		group by c.CID
+	</select>
+
 	<!-- List<ClassSelectDto> findByTeacherIdAndCourseId(Long teacherId, Long courseId, String term); -->
     <select id="findByTeacherIdAndCourseId" resultMap="classSelectMap">
 		SELECT c.`CID`, c.`Cname`

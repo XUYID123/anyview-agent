@@ -201,6 +201,9 @@
             <if test="name != null and name != ''">
                 AND name = #{name}
             </if>
+            <if test="canSubmitArchive != null">
+                AND can_submit_archive = #{canSubmitArchive}
+            </if>
             <if test="idOfCreatedBy != null">
                 AND CreatePersonId = #{idOfCreatedBy}
             </if>
@@ -302,6 +305,9 @@
         <if test="name != null and name != ''">
             AND p.name LIKE CONCAT('%', #{name}, '%')
         </if>
+        <if test="canSubmitArchive != null">
+            AND p.can_submit_archive = #{canSubmitArchive}
+        </if>
         <if test="idOfCreatedBy != null">
             AND p.CreatePersonId = #{idOfCreatedBy}
         </if>
@@ -343,6 +349,18 @@
         LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
         WHERE pcq.lab_question_id = #{labQuestionId}
         AND pq.Enabled = 1
+    </select>
+
+    <!-- PracticeQuestion findByExerciseId(Long exerciseId); -->
+    <select id="findByExerciseId" resultMap="practiceQuestionMap">
+        SELECT pq.* FROM practice_content pc
+        LEFT JOIN practice_question_exercise pqe
+        ON pc.id = pqe.practice_content_id
+        LEFT JOIN practice_question pq
+        ON pc.practice_question_id = pq.id
+        WHERE pq.Enabled = 1
+        AND pqe.Enabled = 1
+        AND pqe.id = #{exerciseId}
     </select>
 
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">

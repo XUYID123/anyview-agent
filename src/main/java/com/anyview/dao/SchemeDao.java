@@ -2,7 +2,6 @@ package com.anyview.dao;
 
 import com.anyview.entity.Scheme;
 import org.apache.ibatis.annotations.Param;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 import java.util.Map;
@@ -52,7 +51,7 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	/**
 	 * 根据学生id获取编程题作业表
 	 * @param studentId 学生id
-	 * @return :
+	 * @return
 	 */
 	List<Scheme> findCodeSchemesOfHomeworkByStudentId(@Param("studentId") Long studentId);
 
@@ -65,8 +64,8 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 
 	/**
 	 * 根据学校id、学期、课程id、公开方式获取作业表
-	 * @param param :
-	 * @return :
+	 * @param param
+	 * @return
 	 */
 	List<Scheme> findSchemeByUnIdAndCourseIdAndTerm(Map<String,Object> param);
 
@@ -75,7 +74,7 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	 * @param schemeIds 作业表id
 	 * @param schemeName 模糊查询: 作业表名
 	 * @param enabled 是否有效
-	 * @return :
+	 * @return
 	 */
     List<Scheme> findListBySchemeIdsAndSchemeName(@Param("schemeIds") List<Long> schemeIds,
 											@Param("schemeName") String schemeName,
@@ -83,8 +82,8 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 
 	/**
 	 * 获取学院全部的作业表
-	 * @param collegeId :
-	 * @return :
+	 * @param collegeId
+	 * @return
 	 */
 	List<Scheme> findSchemesOfHomeWorkByCollegeId(@Param("collegeId") Long collegeId);
 
@@ -112,4 +111,22 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	int findQuestionTypeById(@Param("id") Long id);
 
 
+
+	/**
+	 * 指定教师下，有课程编排的、不超过当前学期的全部作业表列表
+	 * @param teacherId 教师id
+	 * @param thisTerm 当前学期
+	 * @param search 模糊查询：课程名，作业表名
+	 * @return 作业表列表
+	 */
+    List<Scheme> findHomeworkListAtMostThisTermByTeacher(@Param("teacherId") Long teacherId, @Param("thisTerm") String thisTerm, @Param("search") String search);
+
+	/**
+	 * 指定教师、学期下，有课程编排的全部作业列表
+	 * @param teacherId 教师id
+	 * @param term 当前学期
+	 * @param search 模糊查询：课程名，作业表名
+	 * @return 作业表列表
+	 */
+	List<Scheme> findHomeworkListByTeacher(@Param("teacherId") Long teacherId, @Param("term") String term, @Param("search") String search);
 }

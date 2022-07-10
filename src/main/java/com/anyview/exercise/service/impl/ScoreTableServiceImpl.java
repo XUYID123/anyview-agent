@@ -24,6 +24,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.BeanUtils;
@@ -283,8 +285,20 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
                 "运行正确次数", "运行错误次数", "在线时长", "总完成题数",
                 "质量分(" + (100 - processProportion) + "%)", "过程分(" + processProportion + "%)",
                 "编程分(" + (100 - practiceProportion) + "%)", "作业分(" + practiceProportion + "%)", "综合分"};
+        String statement = "初始设置:\n" +
+                "1. 编程分 = 质量分 * 70% + 过程分 * 30%\n" +
+                "2. 综合分 = 编程分 * 100% + 作业分 * 0%\n" +
+                "如果有必要, 请自行调整各项比例, 并在Excel中自行设置公式重新计算.";
         XSSFSheet sheet = workbook.createSheet("成绩表");
-        Row row = sheet.createRow(0);
+
+        // 设置 前置说明
+        CellRangeAddress cellAddresses = new CellRangeAddress(0, 3, 0, headCell.length - 1);
+        sheet.addMergedRegion(cellAddresses);
+        XSSFCell cell1 = sheet.createRow(0).createCell(0);
+        cell1.setCellValue(statement);
+
+        // 设置头
+        Row row = sheet.createRow(4);
         Font font = workbook.createFont();
         CellStyle style = workbook.createCellStyle();
         // 居中
@@ -299,7 +313,7 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             cell.setCellStyle(style);
         }
         for (int i = 0; i < list.size(); i++) {
-            row = sheet.createRow(i + 1);
+            row = sheet.createRow(i + 5);
             StuScore stuScore = list.get(i);
             // 序号
             row.createCell((short) 0).setCellValue(i + 1);

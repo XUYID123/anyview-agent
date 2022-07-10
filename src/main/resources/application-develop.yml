@@ -13,9 +13,9 @@ spring:
     sentinel:
       master: mymaster
       nodes:
-        - 127.0.0.1:25661
-        - 127.0.0.1:25662
-        - 127.0.0.1:25663
+        - 172.17.0.1:25661
+        - 172.17.0.1:25662
+        - 172.17.0.1:25663
       password: ANYview123456.*.
     jedis: # 或lettuce
       pool:

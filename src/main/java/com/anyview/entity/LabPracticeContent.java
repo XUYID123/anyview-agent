@@ -26,7 +26,7 @@ public class LabPracticeContent {
     private Long practiceQuestionId;
 
     /** 最大分值 **/
-    private Integer point;
+    private Double point;
 
     /* 非数据库字段 */
 

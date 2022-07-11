@@ -45,6 +45,7 @@ public class LabQuestionBankUtilTest {
         managerUser.setRoleId(-1L);
         managerUser.setId(1L);
     }
+
     @Test
     public void testGetQuestionsFromMultipartFile() throws IOException {
         SchemeApplicationHelper.setCurrentUserInfo(managerUser);

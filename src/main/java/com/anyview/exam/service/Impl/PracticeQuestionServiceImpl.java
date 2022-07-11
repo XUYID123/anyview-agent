@@ -12,7 +12,6 @@ import com.anyview.dto.PracticeQuestionInfo;
 import com.anyview.dto.PracticeQuestionListDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
-import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -109,9 +108,9 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
         Integer type = practiceQuestionDao.findType(e.getPracticeQuestionId());
         if (Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(type)) {
             // 填空题初始化
-            pqe.setExerciseContent(PracticeConstants.EMPTY_EXERCISE_CONTENT);
+            pqe.setExerciseContent(PracticeEnum.EMPTY_EXERCISE_CONTENT);
         } else {
-            pqe.setExerciseContent(PracticeConstants.EMPTY_OPTION_CONTENT);
+            pqe.setExerciseContent(PracticeEnum.EMPTY_OPTION_CONTENT);
         }
         pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
         pqe.setSubmitTime(null);

@@ -47,6 +47,15 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
      */
     ResultDto<?> getLabPracticeExercises(UserInfo user, Long labExerciseId);
 
+
+    /**
+     * 获取单道实验题中练习题答案
+     * @param user        用户
+     * @param questionId  练习题题目id
+     * @return 练习题答案
+     */
+    ResultDto<?> getLabPracticeExercisesForOne(UserInfo user, Long questionId);
+
     /**
      * 获取一个实验题所有关联的练习题题目
      * @param user           指定获取用户

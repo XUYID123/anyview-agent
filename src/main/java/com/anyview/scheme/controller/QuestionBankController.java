@@ -6,13 +6,11 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.service.AnalyseResultService;
 import com.anyview.scheme.service.QuestionBankService;
-import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.analyse.AnalyseResult;
 import com.anyview.scheme.service.analyse.AnalyseTask;
 import com.anyview.scheme.service.analyse.AnalyseTaskPool;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.github.pagehelper.PageInfo;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,7 +28,6 @@ public class QuestionBankController {
 
 	@Resource
 	private QuestionBankService questionBankService;
-
 	@Resource
 	private AnalyseResultService analyseResultService;
 

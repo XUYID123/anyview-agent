@@ -108,7 +108,12 @@ public class FileServiceImpl implements FileService {
         String time = format.format(new Date());
         //获取文件后缀名
         String extension = FilenameUtils.getExtension(filename);
-        String realityName = SchemeFileUtil.getFileName("." + extension);
+        String realityName;
+        if ("".equals(extension)) {
+            realityName = SchemeFileUtil.getFileName();
+        } else {
+            realityName = SchemeFileUtil.getFileName("." + extension);
+        }
         ftpUtil.uploadFile(realityName,"/" +time,inputStream);
         return readUrl + time + "/" + realityName;
     }

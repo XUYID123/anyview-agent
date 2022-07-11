@@ -45,5 +45,5 @@ public abstract class AbstractFileAndXmlProcessor<T> implements FileAndXmlProces
     public abstract void makeXml(T question, List<FileDto> fileDtos);
 
     @Override
-    public abstract List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries);
+    public abstract List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries,String questionFolderName);
 }

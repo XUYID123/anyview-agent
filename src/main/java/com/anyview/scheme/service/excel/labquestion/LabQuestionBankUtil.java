@@ -16,6 +16,14 @@ import java.util.zip.ZipFile;
 
 /**
  * 使用zip形式添加实验题库时的解析
+ * 实验题压缩包格式
+ *  DS08ES
+ *      - DS08ES01
+ *          - Src_DS08ES01  //存储源码
+ *          - Quiz_DSO8ES01  //存储题目侧边的信息
+ *          - Attr_DS08ES01 //存储题目基本信息
+ *      - DS08ES02
+ *      ......
  * @author fzw
  * @date 2022-05-25 21:00
  */
@@ -24,6 +32,7 @@ public class LabQuestionBankUtil {
     private final QuestionBank questionBank;
     private final File zip;
     private ZipFile zipFile;
+    /** 当前解析的题目的名称，会根据解析题目的进度改变 */
     private String questionFolderName;
     private List<Long> schoolIds;
 
@@ -47,7 +56,8 @@ public class LabQuestionBankUtil {
      */
     private List<LabQuestionDto> getQuestionsFromMultipartFile() throws IOException {
         try {
-            transformFileToZipFile();
+            //把zip文件装换成zipFile对象
+            zipFile = new ZipFile(Objects.requireNonNull(zip), Charset.forName("gbk"));
             return getQuestionsFromZipFile();
         } finally {
             if (zipFile != null) {
@@ -56,12 +66,8 @@ public class LabQuestionBankUtil {
         }
     }
 
-    /**
-     * 把zip文件装换成zipFile对象
-     */
-    private void transformFileToZipFile() throws IOException {
-        zipFile = new ZipFile(Objects.requireNonNull(zip), Charset.forName("gbk"));
-    }
+
+
 
 
     /**
@@ -94,32 +100,33 @@ public class LabQuestionBankUtil {
 
     /**
      * 根据zipEntries中的attrs文件，和程序文件生成question对象
+     * 从zipEntries中的Attr_{题目文件名称}文件获取题目基本信息
+     * 从Src_{题目名称}中获取编程文件信息
+     * 从Quiz_{题目名称}中获取侧边信息
      */
     private LabQuestionDto getQuestionFromZipEntries(List<ZipEntry> zipEntries) throws IOException {
         //从zipEntries中的attr文件中获取question
         LabQuestionDto labQuestion = getQuestionAfterAnalysingTheExcel(zipEntries);
-
+        //检测word文件，并添加到labQuestion
+        ZipEntry wordZipEntry = null;
+        for (ZipEntry zipEntry : zipEntries) {
+            if (ZipFileUtil.isTargetFileByEntry(zipEntry,"Quiz_" + questionFolderName+".docx")) {
+                wordZipEntry = zipEntry;
+            }
+        }
+        if (Objects.isNull(wordZipEntry)){
+            throw new RuntimeException("["+questionFolderName + "]文件中不含[Quiz_" + questionFolderName + ".docx]文件");
+        }
         //检测编程文件和 生成xml字符串
         FileAndXmlProcessor<LabQuestionDto> fileAndXmlProcessor ;
         fileAndXmlProcessor = LabFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(labQuestion.getLanguage());
-        zipEntries = fileAndXmlProcessor.firstFilterForZip(zipEntries);
+        zipEntries = fileAndXmlProcessor.firstFilterForZip(zipEntries,questionFolderName);
         List<FileDto> fileDtos = fileAndXmlProcessor.checkAndGetValidFileDtos(zipEntries, zipFile, questionFolderName);
         fileAndXmlProcessor.makeXml(labQuestion,fileDtos);
 
-        //检测word文件，并添加到labQuestion
-        boolean flag = false;
-        for (ZipEntry zipEntry : zipEntries) {
-            if (zipEntry.getName().matches("((?!/).)*/所有题目\\.docx")) {
-                System.out.println(zipEntry.getName());
-                LabWordFileUtil labWordFileUtil = new LabWordFileUtil();
-                labWordFileUtil.parseWord(zipFile.getInputStream(zipEntry),labQuestion,questionBank,schoolIds);
-                flag = true;
-                break;
-            }
-        }
-        if (!flag) {
-            throw new RuntimeException("["+questionFolderName + "]文件中不含所有题目.dock");
-        }
+        //解析word
+        LabWordFileUtil.parse(zipFile.getInputStream(wordZipEntry),labQuestion,questionBank,schoolIds);
+
         return labQuestion;
     }
 
@@ -140,17 +147,19 @@ public class LabQuestionBankUtil {
     }
 
     /**
-     * 从attr文件中获取question
+     * 从zipEntries中的Attr_{题目文件名称}文件获取题目基本信息
      */
     private LabQuestionDto getQuestionAfterAnalysingTheExcel(List<ZipEntry> zipEntries) throws IOException {
         for (ZipEntry zipEntry : zipEntries) {
             //通过attr文件生成question对象
-            if (isAttrExcel(zipEntry)) {
+            boolean isAttrExcel = ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr_"+ questionFolderName + ".xlsx") ||
+                    ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr_"+ questionFolderName + ".xls");
+            if (isAttrExcel) {
                 return LabQuestionExcelAnalyseUtil.invoke(zipFile.getInputStream(zipEntry),questionFolderName);
             }
         }
 
-        throw new RuntimeException("["+ questionFolderName + "]文件夹中缺少Attr.xls(x)文件");
+        throw new RuntimeException("["+ questionFolderName + "]文件夹中缺少Attr_"+questionFolderName+".xls(x)文件");
     }
 
     /**
@@ -174,8 +183,4 @@ public class LabQuestionBankUtil {
         }
     }
 
-    private boolean isAttrExcel(ZipEntry zipEntry) {
-        return ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr.xlsx") ||
-                ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr.xls");
-    }
 }

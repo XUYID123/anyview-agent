@@ -79,7 +79,7 @@ public class PracticeQuestionServiceImplTest {
 
         practiceQuestion.setQuestionStem("题干");
         practiceQuestion.setDifficulty(5);
-        practiceQuestion.setCanSubmitArchive(true);
+        practiceQuestion.setCanSubmitArchive(1);
         practiceQuestion.setRemark("简介");
         practiceQuestion.setUpdatedUserData(managerUser);
         practiceQuestion.setCreatedUserData(managerUser);

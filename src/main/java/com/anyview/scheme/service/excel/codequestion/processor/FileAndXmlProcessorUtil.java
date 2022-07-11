@@ -1,5 +1,6 @@
 package com.anyview.scheme.service.excel.codequestion.processor;
 
+import com.anyview.entity.Question;
 import com.anyview.scheme.util.filter.FileAndXmlProcessor;
 import com.anyview.scheme.service.excel.codequestion.processor.CodeCFileAndXmlProcessor;
 import com.anyview.scheme.service.excel.codequestion.processor.CodePythonFileAndXmlProcessor;
@@ -34,7 +35,7 @@ public class FileAndXmlProcessorUtil {
      * @param language
      * @return
      */
-    public static FileAndXmlProcessor checkLanguageAndGetXmlMaker(Integer language) {
+    public static FileAndXmlProcessor<Question> checkLanguageAndGetXmlMaker(Integer language) {
         StringBuilder errorTip = new StringBuilder();
         XmlMaker[] xmlMakers = XmlMaker.values();
 

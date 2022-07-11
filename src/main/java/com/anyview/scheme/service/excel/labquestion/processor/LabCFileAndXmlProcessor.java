@@ -21,6 +21,7 @@ import java.util.zip.ZipEntry;
  * @date 2020/11/20-21:55
  */
 public class LabCFileAndXmlProcessor extends AbstractFileAndXmlProcessor<LabQuestionDto> {
+    private String questionFolderName;
 
     {
         Map<String,Boolean> fileTypeToContentType = new HashMap<>(3);
@@ -49,16 +50,15 @@ public class LabCFileAndXmlProcessor extends AbstractFileAndXmlProcessor<LabQues
      * 初次zip文件过滤
      * 其余位置的文件全部过滤
      *  -------最外层 第0层
-     *      |---第1层的文件都保留
+     *      |---Src_{题目名称}
+     *          |--第2层文件
      */
     @Override
-    public List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries) {
-        int targetDepth = 1;
-
+    public List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries,String questionFolderName) {
         return zipEntries.stream().
                 filter(zipEntry ->
                         ZipFileUtil.isFile(zipEntry)
-                                && ZipFileUtil.isTargetDepth(zipEntry,targetDepth)).
+                                && zipEntry.getName().matches(questionFolderName + "/Src_" + questionFolderName+"/.*")).
                 collect(Collectors.toList());
     }
 

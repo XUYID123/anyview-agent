@@ -335,7 +335,7 @@ public class FileAndXmlProcessingUtil {
             }
         }
         if (errorMessage.length() != 0) {
-            throw new RuntimeException("[" + questionName + "]中缺乏以下文件:\n" + errorMessage.toString());
+            throw new RuntimeException("[" + questionName + "]中的[Src_"+questionName+"]文件下缺乏以下文件:\n" + errorMessage.toString());
         }
     }
 

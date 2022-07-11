@@ -13,7 +13,7 @@ public class LabFileAndXmlProcessorUtil {
 
 
     /**
-     * 根据语言获取对应策略类
+     * 根据语言获取不通的processor
      */
     public static FileAndXmlProcessor<LabQuestionDto> checkLanguageAndGetXmlMaker(Integer language) {
         if (language.equals(VisualTypeEnum.languageEnum.C.getVaule())) {

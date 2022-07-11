@@ -62,7 +62,7 @@ public class SchemeContentController {
     /**
      * 添加题目到作业表
      */
-    @PostMapping("/lab" + CommonOperation.OPERATE)
+    @PostMapping("/labquestion" + CommonOperation.OPERATE)
     public ResultDto<?> labContentInsert(
             Long schemeId,
             @RequestParam(value = "questionIds") List<Long> questionIds
@@ -78,7 +78,7 @@ public class SchemeContentController {
     /**
      * 从作业表中删除题目
      */
-    @DeleteMapping("/lab" +CommonOperation.OPERATE)
+    @DeleteMapping("/labquestion" +CommonOperation.OPERATE)
     public ResultDto<?> labContentDelete(
             Long schemeId,
             @RequestParam(value = "questionIds")List<Long> questionIds

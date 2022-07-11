@@ -29,16 +29,16 @@ public interface FileAndXmlProcessor<T> {
      * 检查文件并获取
      * @param zipEntries 一个题目文件夹下的所有文件对应的zipEntry
      * @param zipFile 用于获取zipEntry对应的inputStream
-     * @param questionName 题库名称
+     * @param questionFolderName 题目文件名称，用于报错
      */
-    List<FileDto> checkAndGetValidFileDtos(List<ZipEntry> zipEntries, ZipFile zipFile, String questionName);
+    List<FileDto> checkAndGetValidFileDtos(List<ZipEntry> zipEntries, ZipFile zipFile, String questionFolderName);
 
     /**
      * 在添加题目或修改题目时检查文件
      * @param fileDtos 添加或修改题目时检查文件
-     * @param questionName 题库名称
+     * @param questionFolderName 题目文件名称，用于报错
      */
-    List<FileDto> checkAndGetValidFileDtos(List<FileDto> fileDtos, String questionName);
+    List<FileDto> checkAndGetValidFileDtos(List<FileDto> fileDtos, String questionFolderName);
 
     /**
      * 获取流对应生成的字符串
@@ -64,5 +64,5 @@ public interface FileAndXmlProcessor<T> {
      * 获取该语言的zip过滤机制
      * @return
      */
-    List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries);
+    List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries,String questionFolderName);
 }

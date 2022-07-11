@@ -36,7 +36,6 @@ public class QuestionController {
 
     @Resource
     private QuestionService questionService;
-
     @Resource
     private QuestionBankService questionBankService;
 

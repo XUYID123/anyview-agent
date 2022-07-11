@@ -49,6 +49,6 @@ public class PracticeQuestionDto extends PracticeQuestion {
     private Long labQuestionId;
 
     /** 实验题中练习题的分数 */
-    private Integer point;
+    private Double point;
 
 }

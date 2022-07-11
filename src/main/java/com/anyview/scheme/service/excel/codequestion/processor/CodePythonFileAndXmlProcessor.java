@@ -56,7 +56,7 @@ public class CodePythonFileAndXmlProcessor extends AbstractFileAndXmlProcessor<Q
      *          |--该文件夹的文件都保留
      */
     @Override
-    public List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries) {
+    public List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries,String questionFolderName) {
         String allowFolderName = "__pycache__";
         return zipEntries.stream().
                 filter(zipEntry ->

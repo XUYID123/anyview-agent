@@ -3,6 +3,7 @@ package com.anyview.scheme.service.excel.codequestion;
 import com.anyview.dto.FileDto;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
+import com.anyview.scheme.model.dto.QuestionDto;
 import com.anyview.scheme.service.excel.codequestion.processor.FileAndXmlProcessorUtil;
 import com.anyview.scheme.util.filter.FileAndXmlProcessor;
 import com.anyview.scheme.util.ZipFileUtil;
@@ -127,11 +128,11 @@ public class CodeQuestionBankUtil {
         Question question = getQuestionAfterAnalysingTheExcel(zipEntries);
 
         //检测文件 和 生成xml字符串
-        FileAndXmlProcessor fileAndXmlProcessor ;
+        FileAndXmlProcessor<Question> fileAndXmlProcessor ;
         fileAndXmlProcessor = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage());
 
 
-        zipEntries = fileAndXmlProcessor.firstFilterForZip(zipEntries);
+        zipEntries = fileAndXmlProcessor.firstFilterForZip(zipEntries,questionFolderName);
         List<FileDto> fileDtos = fileAndXmlProcessor.checkAndGetValidFileDtos(zipEntries, zipFile, questionFolderName);
         fileAndXmlProcessor.makeXml(question,fileDtos);
 

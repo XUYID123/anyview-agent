@@ -55,7 +55,7 @@ public class CodeCFileAndXmlProcessor extends AbstractFileAndXmlProcessor<Questi
      *      |---第1层的文件都保留
      */
     @Override
-    public List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries) {
+    public List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries,String questionFolderName) {
         int targetDepth = 1;
 
         return zipEntries.stream().

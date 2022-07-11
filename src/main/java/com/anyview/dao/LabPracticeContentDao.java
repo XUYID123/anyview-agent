@@ -63,4 +63,12 @@ public interface LabPracticeContentDao {
      */
     Integer deleteByLabQuestionIdAndPracticeQuestionId(@Param("labQuestionId") Long labQuestionId,@Param("practiceQuestionId") Long practiceQuestionId);
 
+    /**
+     * 检查是否包含该练习题
+     * @param schemeIds  作业表id集合
+     * @param questionId 练习题id
+     * @return 0-否
+     */
+    Integer checkIfHasQuestion(@Param("schemeIds") List<Long> schemeIds, @Param("questionId") Long questionId);
+
 }

@@ -5,10 +5,7 @@ import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
-import com.anyview.exam.service.ClassService;
-import com.anyview.exam.service.FileService;
-import com.anyview.exam.service.PracticeExerciseService;
-import com.anyview.exam.service.PracticeQuestionService;
+import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -81,6 +78,9 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
     @Resource
     private FileInformationDao fileInformationDao;
+
+    @Resource
+    private SchemeService schemeService;
 
     @Override
     @PostConstruct
@@ -328,6 +328,19 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Override
     public ResultDto<?> getLabPracticeExercisesForOne(UserInfo user, Long questionId) {
         PracticeQuestionExercise exercise = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(user.getId(), questionId);
+        // 内部鉴权, 判断学生是否有权限获取该exercise
+        List<ClassEntity> classEntities = classService.findByStudentId(user.getId());
+        List<Long> schemeIds = new ArrayList<>();
+        for (ClassEntity classEntity : classEntities) {
+            // 查找对应的题目表
+            List<Scheme> schemes = schemeService.findByClassId(classEntity.getId());
+            schemeIds.addAll(schemes.stream().map(Scheme::getId).collect(Collectors.toList()));
+        }
+        Integer check = labPracticeContentDao.checkIfHasQuestion(schemeIds, questionId);
+        if (check == null || check == 0) {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.NOT_PERMISSION.getCode(), "无权限访问该练习题");
+        }
+        // 懒加载初始化
         if (exercise == null) {
             exercise = initLabPracticeExercise(questionId, user);
         }

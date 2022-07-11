@@ -5,7 +5,6 @@ import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
-import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.service.ClassService;
 import com.anyview.exam.service.FileService;
 import com.anyview.exam.service.PracticeExerciseService;
@@ -128,7 +127,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 practiceListDto.setPointSum(e.getPoint() + practiceListDto.getPointSum());
                 PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeContentId(id, e.getId());
                 if (pqe != null && pqe.getExerciseContent() != null) {
-                    if (!PracticeConstants.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent()) && !PracticeConstants.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
+                    if (!PracticeEnum.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent()) && !PracticeEnum.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
                         completeNum.getAndIncrement();
                     }
                 }

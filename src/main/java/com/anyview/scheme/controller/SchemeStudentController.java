@@ -58,7 +58,7 @@ public class SchemeStudentController {
     }
 
     /**
-     * 单个编程题作业表答案获取
+     * 单个编程题答题具体信息获取，内容+学生答案
      * @param exerciseId 作业表id
      */
     @GetMapping("/list/student/{exerciseId}")
@@ -68,7 +68,7 @@ public class SchemeStudentController {
     }
 
     /**
-     * 单个实验题具体信息获取
+     * 单个实验题答题具体信息获取，内容+学生答案
      * @param exerciseId exerciseId
      */
     @GetMapping("/list/student/lab/{exerciseId}")

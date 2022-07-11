@@ -45,8 +45,8 @@ public interface SchemeService extends BaseService<Long, Scheme> {
 	List<Scheme> findByCourseArrangeId(Long courseArrangeId);
 
     /**
-     * 获取学生答案
-     * @param exerciseId 答案id
+     * 获取学生exercise
+     * @param exerciseId 获取学生exerciseid
      * @return 学生答案的json
      * @throws DocumentException :
      */

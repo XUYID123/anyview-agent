@@ -141,12 +141,13 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             //获取题目答案
             Question question = questionService.find(exercise.getPid());
             //配置响应
+            jsonObject.put("questionId",exercise.getPid());
             jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());
             jsonObject.put("doc", question.getSubject());
             jsonObject.put("language", question.getLanguage());
             // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
             if (exercise.getContent() == null) {
-                //从题目模板中获取
+                //从题目模板中获取，由于python类型答案右前缀后缀，这里去除
                 String studentAnswer = question.getStuAnswer().replaceAll("[\\w\\W]*####AV_DisplayArea_BEGIN:?\\d*-*\n?", "");
                 studentAnswer = studentAnswer.replaceAll("\n?####AV_DisplayArea_END[\\w\\W]*", "");
                 //保存到数据库
@@ -167,6 +168,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             //获取题目答案
             LabQuestionDto question = labQuestionService.findLabQuestionDto(exercise.getQuestionId());
             //配置响应
+            jsonObject.put("questionId",exercise.getQuestionId());
             jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());
             jsonObject.put("subject", question.getSubject());
             jsonObject.put("beforeClass",question.getBeforeClass());

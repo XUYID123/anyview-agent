@@ -50,6 +50,12 @@ public class LabPracticeController {
         return practiceExerciseService.getLabPracticeExercises(user, leId);
     }
 
+    @GetMapping("/get/exercise/one/{questionId}")
+    public ResultDto<?> getForOne(@PathVariable("questionId") Long questionId) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        return practiceExerciseService.getLabPracticeExercisesForOne(user, questionId);
+    }
+
     /**
      * get questions for a lab question(for student & teacher).
      * @param lqId the id for a lab question.
@@ -62,9 +68,9 @@ public class LabPracticeController {
     }
 
     /**
-     * get submitted answers with solutions for a lab question(for teacher).
+     * get submitted answers with solutions for a lab exercise(for teacher).
      * @param  studentId 想获取对应学生id的数据.
-     * @param  exerciseId the id for a lab question.
+     * @param  exerciseId the id for a lab exercise.
      * @return some practice exercises submitted, may be null
      */
     @GetMapping("/get/exercise/tea/{studentId}/{exerciseId}")

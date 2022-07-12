@@ -2,6 +2,7 @@ package com.anyview.gdb.utils.debugger.core;
 
 import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
@@ -210,7 +211,19 @@ public abstract class CodeHandler {
      * @param breakPointOrWatchpointFormat 断点或观察点信息
      * @return Socket信息
      */
-    public abstract SocketMsg<Map<String, Object>> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
+    public SocketMsg<Map<String, Object>> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat){
+        throw new UnsupportedOperationException("setWatchPoint");
+    }
+
+    /**
+     * 设定观察点给gdb，将设定完后返回的信息保存到SocketMsg并返回
+     *
+     * @param watchPointInfo 观察点信息
+     * @return Socket信息
+     */
+    public SocketMsg<Map<String, Object>> setWatchPointLab(WatchPointInfo watchPointInfo){
+        throw new UnsupportedOperationException("setWatchPointLab");
+    }
 
     /**
      * 获取进程中指定变量的信息，返回给前端

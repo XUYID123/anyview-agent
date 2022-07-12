@@ -3,11 +3,11 @@ package com.anyview.gdb.utils.debugger.GDB;
 import com.alibaba.fastjson.JSON;
 import com.anyview.gdb.utils.debugger.GDB.utils.Gdb;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
-import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.gdb.utils.debugger.core.dto.SocketMsg;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.PointChangeInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
@@ -734,12 +734,12 @@ public class GdbLabCodeHandler extends CodeHandler {
 
 
     @Override
-    public SocketMsg<Map<String, Object>> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat) {
+    public SocketMsg<Map<String, Object>> setWatchPointLab(WatchPointInfo watchPointInfo) {
         SocketMsg<Map<String, Object>> socketMsg = new SocketMsg<>(SocketMsgEnum.SetWatchPointRes.getType());
 
         if (p_debug != null && p_debug.isAlive()) {
             try {
-                Map<String, Object> wpMap = gdb.setWatchPoint(breakPointOrWatchpointFormat.getAddPoints(), breakPointOrWatchpointFormat.getDelPoints());
+                Map<String, Object> wpMap = gdb.setWatchPoint(watchPointInfo.getAddPoints(), watchPointInfo.getDelPoints());
                 socketMsg.setContent(wpMap);
             } catch (IOException e) {
                 //e.printStackTrace();

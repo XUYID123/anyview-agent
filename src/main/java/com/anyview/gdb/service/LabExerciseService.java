@@ -58,4 +58,10 @@ public interface LabExerciseService {
      */
     ResultDto<?> updateDetailLabExercise(LabExercise labExercise);
 
+    /**
+     * 保存观察点
+     * @param labExercise lab作业信息
+     * @return 统一返回
+     */
+    ResultDto<Void> saveWatchPoint(LabExercise labExercise);
 }

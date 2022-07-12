@@ -4,21 +4,17 @@ import com.alibaba.fastjson.JSON;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dao.CodeContentDao;
 import com.anyview.dto.ResultDto;
-import com.anyview.entity.CodeContent;
-import com.anyview.entity.LabExercise;
-import com.anyview.entity.LabQuestion;
-import com.anyview.entity.Visualization;
-import com.anyview.gdb.dto.CodeInfo;
+import com.anyview.entity.*;
 import com.anyview.gdb.service.LabDebugService;
 import com.anyview.gdb.service.LabExerciseService;
 import com.anyview.gdb.service.LabQuestIonService;
 import com.anyview.gdb.service.VisualService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
-import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.PointChangeInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
@@ -26,7 +22,6 @@ import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.QuitDebugInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -175,8 +170,19 @@ public class LabDebugServiceImpl implements LabDebugService {
     }
 
     @Override
-    public ResultDto<?> executeSetWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat) {
-        return null;
+    public ResultDto<?> executeSetWatchPoint(WatchPointInfo watchPointInfo) {
+        boolean isTeacher = watchPointInfo.isTeacher();
+        if (!isTeacher) {
+            Long labExerciseId = watchPointInfo.getLabExerciseId();
+            LabExercise labExercise = labExerciseService.getExercise(labExerciseId);
+            String watchPoints = labExercise.getWatchPoints();
+            String addedWatchPoints = watchPointInfo.getAddPoints().trim();
+            String deletedWatchPoints = watchPointInfo.getDelPoints().trim();
+
+            labExercise.setWatchPoints(JSON.toJSONString(changeWatchPoint(watchPoints,addedWatchPoints,deletedWatchPoints)));
+            labExerciseService.saveWatchPoint(labExercise);
+        }
+        return ResultDto.buildSuccessData(getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).setWatchPointLab(watchPointInfo).getContent());
     }
 
     private void saveBreakPoints(BreakPointInfo breakPointInfo){

@@ -34,13 +34,13 @@ public class LabExerciseController {
     }
 
     /**
-     * 获取练习通过的代码
+     * 获取练习的代码
      * @param labExerciseId 练习id
      * @return ResultDto
      */
     @GetMapping("/getCode")
     @XdbControllerLog(description = "用户请求获取已通过代码操作")
-    public ResultDto<?> getPastCode(Long labExerciseId) {
+    public ResultDto<?> getCode(Long labExerciseId) {
         return labExerciseService.getCode(labExerciseId);
     }
 

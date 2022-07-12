@@ -4,7 +4,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.LabDebugService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
-import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
@@ -74,14 +74,14 @@ public class LabDebugController {
 
     /**
      * 增加或删除观察点
-     * @param breakPointOrWatchpointFormat 观察点信息
+     * @param watchPointInfo 观察点信息
      * @return ResultDto
      */
     @PostMapping("/setWatchPoint")
     @XdbControllerLog(description = "用户请求修改观察点操作")
-    public ResultDto<?> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat){
-        breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
-        return labDebugService.executeSetWatchPoint(breakPointOrWatchpointFormat);
+    public ResultDto<?> setWatchPoint(WatchPointInfo watchPointInfo){
+        watchPointInfo.setTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        return labDebugService.executeSetWatchPoint(watchPointInfo);
     }
 
     /**

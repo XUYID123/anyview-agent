@@ -94,4 +94,10 @@ public class LabExerciseServiceImpl implements LabExerciseService {
     public ResultDto<?> updateDetailLabExercise(LabExercise labExercise) {
         return null;
     }
+
+    @Override
+    public ResultDto<Void> saveWatchPoint(LabExercise labExercise) {
+        labExerciseDao.saveWatchPoints(labExercise);
+        return ResultDto.buildSuccessResult();
+    }
 }

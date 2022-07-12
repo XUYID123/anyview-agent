@@ -3,6 +3,7 @@ package com.anyview.gdb.utils.debugger.GDB.utils;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.enums.WokeTypeEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
 
@@ -64,6 +65,10 @@ public class Gdb {
     private List<VisualData> visualData;
     private List<String> freedAddresses;
 
+    /**
+     * 作业类型
+     */
+    private WokeTypeEnum wokeTypeEnum;
 
     //进入check函数的次数
     private Integer checkNumber=0;
@@ -960,10 +965,10 @@ public class Gdb {
                 }
                 //停在check函数
                 else {
+                    freedAddresses = new ArrayList<>();
                     //if (function.contains("check_exec_printf")) {
                     // todo 判断结果 需要分离
 //                    judgeResult();
-                    freedAddresses = new ArrayList<>();
 //                    if (status.contains("Repeat") && order == errorOrder) {//已运行完最后一个错误数据组，因为在  judgeResult已经获取了下一组错误数据
 //                        //如果还是相等，说明已经没有下一组数据了
 //                        quit();

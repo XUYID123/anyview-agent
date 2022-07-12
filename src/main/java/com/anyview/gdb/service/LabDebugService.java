@@ -2,6 +2,7 @@ package com.anyview.gdb.service;
 
 import com.anyview.dto.ResultDto;
 import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
@@ -55,9 +56,9 @@ public interface LabDebugService {
 
     /**
      * 执行设置观察点
-     * @param breakPointOrWatchpointFormat 断点或观察点信息
+     * @param watchPointInfo 观察点信息
      * @return 统一返回
      */
-    ResultDto<?> executeSetWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
+    ResultDto<?> executeSetWatchPoint(WatchPointInfo watchPointInfo);
 
 }

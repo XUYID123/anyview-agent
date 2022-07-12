@@ -270,4 +270,11 @@
           AND student_id = #{sId}
     </select>
 
+    <update id="saveWatchPoints">
+        UPDATE t_lab_exercise
+        SET
+            watchpoints = #{watchpoints}
+        WHERE id = #{id}
+    </update>
+
 </mapper>

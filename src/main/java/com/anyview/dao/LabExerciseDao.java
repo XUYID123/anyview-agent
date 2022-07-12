@@ -45,6 +45,10 @@ public interface LabExerciseDao extends BaseDao<Long, LabExercise> {
     Integer countNewCommentByVs(@Param("vId") Long vId,
                                 @Param("sId") Long sId);
 
-
-
+    /**
+     * 保存观察点
+     * @param labExercise labExercise信息
+     * @return 改变行数
+     */
+    int saveWatchPoints(LabExercise labExercise);
 }

@@ -121,7 +121,7 @@ public class ScoreTableController {
         }
         if (AUTO_TYPE_ALL.equals(type)) {
             exerciseService.setToAuto(schemeId, classId);
-            scoreTableService.setProgramToAuto(schemeId, classId);
+            scoreTableService.setProgramToAuto(schemeId, classId); 
         }
         return scoreTableService.programScoreCount(currentUser.getId(), term, courseId, schemeId, classId)
                 ? ResultDto.buildSuccessMessage("计算完成")

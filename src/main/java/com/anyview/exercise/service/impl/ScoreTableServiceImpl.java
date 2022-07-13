@@ -193,6 +193,8 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             // 平均分
             Exercise exercise = list.get(0);
             scoreTableDao.updateProgramScoreByStuSchemeClass(sid, exercise.getVid(), exercise.getCid(), scoreSum / list.size());
+            // 更新标志
+            scoreTableDao.updateManualProgramScore(null, sid, exercise.getVid(), exercise.getCid(), 0);
         }
         return true;
     }

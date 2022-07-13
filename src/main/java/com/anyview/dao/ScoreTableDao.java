@@ -166,6 +166,28 @@ public interface ScoreTableDao extends BaseDao<Long, ScoreTable>{
     long updateManualPracticeScoreToNull(@Param("scoreId") Long scoreId);
 
     /**
+     * 更新编程分标志
+     * @param id
+     * @param sid
+     * @param vid
+     * @param cid
+     * @param manual
+     * @return
+     */
+    long updateManualProgramScore(Long id, Long sid, Long vid, Long cid, Integer manual);
+
+    /**
+     * 更新练习分标志
+     * @param id
+     * @param sid
+     * @param vid
+     * @param cid
+     * @param manual
+     * @return
+     */
+    long updateManualPracticeScore(Long id, Long sid, Long vid, Long cid, Integer manual);
+
+    /**
      * 获取练习分占比
      * @param schemeId
      * @param classId

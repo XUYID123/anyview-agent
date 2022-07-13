@@ -684,14 +684,44 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     @Override
     public long updateScore(Long eid, Float score, Integer type) {
         Exercise exercise = exerciseDao.find(eid);
+        Map<String, Object> param = new HashMap<>();
+        param.put(ScoreTableDao.PARAM_SID, exercise.getSid());
+        param.put(ScoreTableDao.PARAM_VID, exercise.getVid());
+        param.put(ScoreTableDao.PARAM_CID, exercise.getCid());
+        List<ScoreTable> scoreTables = scoreTableDao.findByParams(param);
+        if (scoreTables.size() < 1) {
+            throw new RuntimeException("分数比缺失");
+        }
+        int count = schemeContentTableDao.getCountBySchemeId(exercise.getVid());
+        ScoreTable scoreTable = scoreTables.get(0);
+        Float programScore = scoreTable.getProgramScore();
+        Integer ps = scoreTable.getPracticeProportion();
+        Integer pe = scoreTable.getProcessProportion();
         // 质量分
         if (type == 1 && parseIfNull(exercise.getManualQualityScore(),0) != 2) {
+            float newExeScore = (exercise.getProcessScore() * pe + score * (100 - pe)) / 100;
+            // 相关分数
+            float newProgram = (programScore * count - exercise.getScore() + newExeScore) / count;
+            float newScore = (newProgram * (100 - ps) + scoreTable.getPracticeScore() * ps) / 100;
+            scoreTable.setProgramScore(newProgram);
+            scoreTable.setScore(newScore);
+            scoreTableDao.update(scoreTable);
+
             exercise.setQualityScore(score);
+            exercise.setScore(newExeScore);
             exercise.setManualQualityScore(1);
             return update(exercise);
         } else if (type == 2 && parseIfNull(exercise.getManualProcessScore(), 0) != 2) {
+            float newExeScore = (score * pe + exercise.getQualityScore() * (100 - pe)) / 100;
+            // 相关分数
+            float newProgram = (programScore * count - exercise.getScore() + newExeScore) / count;
+            float newScore = (newProgram * (100 - ps) + scoreTable.getPracticeScore() * ps) / 100;
+            scoreTable.setProgramScore(newProgram);
+            scoreTable.setScore(newScore);
+            scoreTableDao.update(scoreTable);
             // 过程分
             exercise.setProcessScore(score);
+            exercise.setScore(newExeScore);
             exercise.setManualProcessScore(1);
             return update(exercise);
         }

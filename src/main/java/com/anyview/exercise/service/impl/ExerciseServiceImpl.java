@@ -14,6 +14,7 @@ import com.anyview.exercise.service.SchemeService;
 import com.anyview.exercise.service.score.AutoScore;
 import com.anyview.exercise.service.constant.CommentStatusConstant;
 import com.anyview.exercise.service.constant.XmlTagConstant;
+import com.anyview.exercise.service.score.ExerciseGrader;
 import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.exercise.util.PageUtil;
 import com.anyview.exercise.util.SortComparator;
@@ -271,8 +272,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             log.info("学期{}教师{}作业表{}班级{}题目{}没有做题数据", term, teacherId, schemeId, classId, problemId);
             throw new DataSimpleException("该题目没有数据");
         }
-        // 对这道题进行自动评分并异步更新
-        autoScoreAsyncUpdate(exercises, schemeId, classId);
+        // 对这道题进行自动评分
+        autoScoreUpdate(exercises, schemeId, classId);
         Map<Long, Student> studentMap = students.stream()
                 // 筛选
                 .filter(s -> search == null || "".equals(search) || (s.getUsername().contains(search) || s.getName().contains(search)))
@@ -339,6 +340,26 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 exerciseDao.updateAllScore(exercise.getEid(), exercise.getProcessScore(), exercise.getQualityScore(), exercise.getScore());
             }
         });
+    }
+
+    @Override
+    public void autoScoreUpdate(List<Exercise> exercises, Long schemeId, Long classId) {
+        Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
+        HashMap<String, Long> param = new HashMap<>();
+        param.put(ScoreTableDao.PARAM_VID, schemeId);
+        param.put(ScoreTableDao.PARAM_CID, classId);
+        List<ScoreTable> scoreTables = scoreTableDao.findByParams(param);
+        if (scoreTables == null || scoreTables.size() <= 0) {
+            log.info("作业表{}班级{}没有分数表", schemeId, classId);
+            throw new DataSimpleException("该班级、作业表没有分数表");
+        }
+        List<Exercise> needUpdate = new LinkedList<>();
+        for (List<Exercise> list : proExeMap.values()) {
+            needUpdate.addAll(ExerciseGrader.setup(list).score(list));
+        }
+        for (Exercise exercise : needUpdate) {
+            exerciseDao.updateAllScore(exercise.getEid(), exercise.getProcessScore(), exercise.getQualityScore(), exercise.getScore());
+        }
     }
 
     @Override
@@ -430,7 +451,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             if (classExercises == null || classExercises.size() <= 0) {
                 continue;
             }
-            autoScoreAsyncUpdate(classExercises, schemeId, classId);
+            autoScoreUpdate(classExercises, schemeId, classId);
             exercises.addAll(classExercises);
         }
         for (Exercise exercise : exercises) {
@@ -480,8 +501,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 log.info("班级{}作业表{}没有做题数据", classId, schemeId);
                 exercises = Collections.emptyList();
             }
-            // 自动评分并异步更新
-            autoScoreAsyncUpdate(exercises, schemeId, classId);
+            // 自动评分
+            autoScoreUpdate(exercises, schemeId, classId);
             Map<Long, List<Exercise>> stuExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getSid));
             // 每个学生
             for (Student student : students) {

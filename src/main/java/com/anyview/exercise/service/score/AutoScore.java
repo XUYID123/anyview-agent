@@ -430,7 +430,7 @@ public class AutoScore {
                     ? pastProcessHighestScore
                     : moreSmallMoreHighAlgorithm(atMax, atMin, exercise.getAccumTime(), pastProcessHighestScore, pastProcessLowestScore)) * 3;
 
-            qualityScore /= 11;
+            qualityScore /= 5;
             if (exercise.getQualityScore() == null || Math.abs(qualityScore - exercise.getQualityScore()) >= accuracy) {
                 // 放入更新集合
                 needUpdates.putIfAbsent(exercise.getEid(), exercise);

@@ -177,8 +177,8 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             log.info("作业表{}班级{}没有做题数据", schemeId, classId);
             throw new DataSimpleException("该班级没有做题数据");
         }
-        // 自动评分并异步更新做题数据
-        exerciseService.autoScoreAsyncUpdate(exercises, schemeId, classId);
+        // 自动评分
+        exerciseService.autoScoreUpdate(exercises, schemeId, classId);
         // 成绩表编程分更新
         autoCountProgram(exercises);
         scoreTableDao.scoreCount(schemeId, classId);
@@ -266,7 +266,7 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             log.info("作业表{}班级{}没有做题数据", schemeId, classId);
             throw new DataSimpleException("该作业表该班级没有做题数据");
         }
-        exerciseService.autoScoreAsyncUpdate(exercises, schemeId, classId);
+        exerciseService.autoScoreUpdate(exercises, schemeId, classId);
         autoCountProgram(exercises);
         scoreTableDao.scoreCount(schemeId, classId);
         return true;

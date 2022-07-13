@@ -216,6 +216,14 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
     void autoScoreAsyncUpdate(List<Exercise> exercises, Long schemeId, Long classId);
 
     /**
+     * 单个班级，全部题目/某题目做题数据自动评分并更新
+     * @param exercises
+     * @param schemeId
+     * @param classId
+     */
+    void autoScoreUpdate(List<Exercise> exercises, Long schemeId, Long classId);
+
+    /**
      * 设置某作业帮全班的做题数据为自动评分，包括质量分、过程分
      * @param schemeId
      * @param classId

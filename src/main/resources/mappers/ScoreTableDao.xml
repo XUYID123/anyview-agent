@@ -289,6 +289,26 @@
         where ID = #{scoreId}
     </update>
 
+    <update id="updateManualProgramScore">
+        UPDATE scoretable
+        SET ManualProgramScore = #{manual}
+        WHERE Enabled = 1
+        <if test="id != null">AND ID = #{id}</if>
+        <if test="sid != null">AND SID = #{sid}</if>
+        <if test="vid != null">AND VID = #{vid}</if>
+        <if test="cid != null">AND CID = #{cid}</if>
+    </update>
+
+    <update id="updateManualPracticeScore">
+        UPDATE scoretable
+        SET ManualPracticeScore = #{manual}
+        WHERE Enabled = 1
+        <if test="id != null"> AND ID = #{id} </if>
+        <if test="sid != null"> AND SID = #{sid} </if>
+        <if test="vid != null"> AND VID = #{vid} </if>
+        <if test="cid != null"> AND CID = #{cid} </if>
+    </update>
+
     <select id="find" resultMap="ScoreTableResult">
         select score.*
         from ScoreTable as score

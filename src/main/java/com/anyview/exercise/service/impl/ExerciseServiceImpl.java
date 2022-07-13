@@ -353,9 +353,10 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             log.info("作业表{}班级{}没有分数表", schemeId, classId);
             throw new DataSimpleException("该班级、作业表没有分数表");
         }
+        Integer proportion = scoreTables.get(0).getProcessProportion();
         List<Exercise> needUpdate = new LinkedList<>();
         for (List<Exercise> list : proExeMap.values()) {
-            needUpdate.addAll(ExerciseGrader.setup(list).score(list));
+            needUpdate.addAll(ExerciseGrader.setup(list).setProcessProportion(proportion).score(list));
         }
         for (Exercise exercise : needUpdate) {
             exerciseDao.updateAllScore(exercise.getEid(), exercise.getProcessScore(), exercise.getQualityScore(), exercise.getScore());

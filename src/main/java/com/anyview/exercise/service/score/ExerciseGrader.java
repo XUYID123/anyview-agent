@@ -105,6 +105,13 @@ public class ExerciseGrader {
         return needUpdate;
     }
 
+    public ExerciseGrader setProcessProportion(int proportion) {
+        if (proportion >= 0 && proportion <= 100) {
+            this.processProportion = proportion;
+        }
+        return this;
+    }
+
     private List<Exercise> scorePass(List<Exercise> list) {
         // 质量分暂时使用过程分的评分标准
         List<Exercise> needUpdate = new LinkedList<>();

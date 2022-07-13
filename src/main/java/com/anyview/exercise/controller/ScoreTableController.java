@@ -368,8 +368,10 @@ public class ScoreTableController {
         }
         XSSFWorkbook workbook = scoreTableService.exportToExcel(currentUser.getId(), term, courseId, schemeId, classId);
         String fileName = ExcelUtil.createXlsxFileName();
-        response.setContentType("application/octet-stream");
+//        response.setContentType("application/octet-stream");
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8");
         response.setHeader("Content-disposition", "attachment;filename=" + fileName);
+        response.setCharacterEncoding("utf-8");
         try {
             response.flushBuffer();
             ServletOutputStream outputStream = response.getOutputStream();

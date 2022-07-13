@@ -187,14 +187,35 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
 
     private boolean autoCountProgram(List<Exercise> exercises) {
         Map<Long, List<Exercise>> stuExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getSid));
+        Map<String, Object> param = new HashMap<>();
         for (Long sid : stuExeMap.keySet()) {
             List<Exercise> list = stuExeMap.get(sid);
-            float scoreSum = Double.valueOf(list.stream().mapToDouble(Exercise::getScore).sum()).floatValue();
-            // 平均分
             Exercise exercise = list.get(0);
-            scoreTableDao.updateProgramScoreByStuSchemeClass(sid, exercise.getVid(), exercise.getCid(), scoreSum / list.size());
+
+            param.put(ScoreTableDao.PARAM_SID, exercise.getSid());
+            param.put(ScoreTableDao.PARAM_VID, exercise.getVid());
+            param.put(ScoreTableDao.PARAM_CID, exercise.getCid());
+            List<ScoreTable> scoreTables = scoreTableDao.findByParams(param);
+            if (scoreTables.size() < 1) {
+                throw new RuntimeException("分数表缺失");
+            }
+            ScoreTable scoreTable = scoreTables.get(0);
+
+            if (ExerciseHelper.parseIfNull(scoreTable.getManualProgramScore(), 0) != 0) {
+                continue;
+            }
+
             // 更新标志
-            scoreTableDao.updateManualProgramScore(null, sid, exercise.getVid(), exercise.getCid(), 0);
+            if (scoreTable.getManualProgramScore() == null) {
+                scoreTableDao.updateManualProgramScore(null, sid, exercise.getVid(), exercise.getCid(), 0);
+            }
+
+            // 平均分
+            float score = Double.valueOf(list.stream().mapToDouble(Exercise::getScore).sum()).floatValue() / list.size();
+            if (Math.abs(score - scoreTable.getScore()) < 0.1) {
+                continue;
+            }
+            scoreTableDao.updateProgramScoreByStuSchemeClass(sid, exercise.getVid(), exercise.getCid(), score);
         }
         return true;
     }

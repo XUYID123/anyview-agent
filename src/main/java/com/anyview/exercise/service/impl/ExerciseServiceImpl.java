@@ -647,10 +647,17 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             }
             StuExerciseDetail dto = new StuExerciseDetail();
             BeanUtils.copyProperties(exercise, dto);
-            dto.setScore(exercise.getScore());
             dto.setEContent(exercise.getContent() == null ? null : XmlUtil.getContent(exercise.getContent(), "econtent"));
             dto.setEComment(exercise.getComment() == null ? null : XmlUtil.getContent(exercise.getComment(), "ecomment"));
             dto.setErrorOrder(parseErrorOrder(exercise.getErrorOrder()));
+            BeanUtils.copyProperties(question, dto);
+            dto.setQuestionId(question.getId());
+            dto.setChapter("第" + question.getChapter() + "章");
+            dto.setQuestionName(question.getName());
+            dto.setMemo(question.getRemark());
+            dto.setStdAnswer(null);
+
+            dto.setScore(exercise.getScore());
 
             if (Objects.nonNull(teacherId)) {
                 // 2：score table被手动评分后，每道题的分数不可修改
@@ -666,12 +673,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 dto.setQualityReadOnly(0);
                 dto.setProcessReadOnly(0);
             }
-            BeanUtils.copyProperties(question, dto);
-            dto.setQuestionId(question.getId());
-            dto.setChapter("第" + question.getChapter() + "章");
-            dto.setQuestionName(question.getName());
-            dto.setMemo(question.getRemark());
-            dto.setStdAnswer(null);
+
             dtos.add(dto);
         }
         dtos.sort(new SortComparator(StuExerciseDetail.class, sortPropertyName, sortRule, "questionName"));

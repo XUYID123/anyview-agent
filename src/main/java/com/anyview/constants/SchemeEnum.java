@@ -8,8 +8,8 @@ public class SchemeEnum {
 	public enum statusEnum {
 
         /** 作业表状态 */
-		STOP("停用", 0),
-		START("启用", 1);
+		stop("停用", 0),
+		start("启用", 1);
 
 		private String text;
 		private int value;

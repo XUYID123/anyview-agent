@@ -172,7 +172,7 @@
 			commentStatus=#{commentStatus},
 		</if>
 		<if test="exerciseStatus != null">
-			ExerciseStatus=#{exerciseStatus}
+			ExerciseStatus=#{exerciseStatus},
 		</if>
 		<if test="maximumSimilarity != null">
 			maximum_similarity =#{maximumSimilarity}

@@ -289,6 +289,26 @@
         where ID = #{scoreId}
     </update>
 
+    <update id="updateManualProgramScore">
+        UPDATE scoretable
+        SET ManualProgramScore = #{manual}
+        WHERE Enabled = 1
+        <if test="id != null">AND ID = #{id}</if>
+        <if test="sid != null">AND SID = #{sid}</if>
+        <if test="vid != null">AND VID = #{vid}</if>
+        <if test="cid != null">AND CID = #{cid}</if>
+    </update>
+
+    <update id="updateManualPracticeScore">
+        UPDATE scoretable
+        SET ManualPracticeScore = #{manual}
+        WHERE Enabled = 1
+        <if test="id != null"> AND ID = #{id} </if>
+        <if test="sid != null"> AND SID = #{sid} </if>
+        <if test="vid != null"> AND VID = #{vid} </if>
+        <if test="cid != null"> AND CID = #{cid} </if>
+    </update>
+
     <select id="find" resultMap="ScoreTableResult">
         select score.*
         from ScoreTable as score
@@ -332,8 +352,10 @@
         SUM(IFNULL(exercise.AccumTime,0)) AS totalTime,
         SUM(IF(exercise.ExerciseStatus=2,1,0)) AS passNumInt,
         COUNT(*) AS allNumInt,
-        score.programScore AS qualityScore,
-        score.practiceScore AS processScore,
+        SUM(exercise.qualityScore) AS qualityScore,
+        SUM(exercise.processScore) AS processScore,
+        score.programScore AS programScore,
+        score.practiceScore AS practiceScore,
         score.Score AS score
         from scoretable score
         inner join studenttable student on score.SID = student.SID
@@ -420,7 +442,7 @@
     </select>
 
     <select id="findProcessProportion" resultType="java.lang.Integer">
-        select DISTINCT practiceProportion
+        select DISTINCT processProportion
         from scoretable
         WHERE Enabled = 1
           AND VID = #{schemeId}

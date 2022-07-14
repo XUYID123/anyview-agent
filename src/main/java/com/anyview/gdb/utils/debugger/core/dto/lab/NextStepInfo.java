@@ -13,6 +13,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class NextStepInfo {
     private String cmd;
-    private Integer labExerciseId;
+    private Long labExerciseId;
     private Boolean isTeacher;
 }

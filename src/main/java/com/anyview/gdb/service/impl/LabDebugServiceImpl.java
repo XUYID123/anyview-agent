@@ -30,6 +30,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.anyview.gdb.constant.DebugConstants.COMMA;
+import static com.anyview.gdb.constant.DebugConstants.DataConstants.*;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerByIdNotNull;
 
@@ -59,7 +60,7 @@ public class LabDebugServiceImpl implements LabDebugService {
     LabQuestIonService labQuestionService;
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public ResultDto<?> executeStartDebug(DebugInfo debugInfo) {
         LabExercise labExercise = labExerciseService.getExercise(debugInfo.getLabExerciseId());
         // 获取作业答案中的观测点
@@ -75,80 +76,30 @@ public class LabDebugServiceImpl implements LabDebugService {
         }
         Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).startDebugLab(debugInfo, visualData, watchPointList);
         // data.Exception ?
-//        if (!debugInfo.getIsTeacher()) {
-//            setLabExerciseBreakPoint(labExercise, debugInfo.getBreakPointInfo());
-//            labExerciseService.updateDetailLabExercise(labExercise);
-//        }
-        return ResultDto.buildSuccessData(wrapData(true, new HashMap<>(), data));
-    }
-
-    /**
-     * 观察点转换格式
-     * @param watchPoints 观察点
-     * @return list String 格式
-     */
-    private List<String> formatWatchPointList(String watchPoints){
-        List<String> watchPointList = new ArrayList<>();
-        if (watchPoints != null && !GdbApplicationHelper.getCurrentUserInfo().isTeacher()) {
-            Map<String, String> watchpoints = JSON.toJavaObject(JSON.parseObject(watchPoints), Map.class);
-            for (int i = 1; i < watchpoints.size() + 1; i++) {
-                watchPointList.add(watchpoints.get(String.valueOf(i)));
-            }
+        if (!debugInfo.getIsTeacher()) {
+            setLabExerciseBreakPoint(labExercise, debugInfo.getBreakPointInfo());
+            labExerciseService.updateDetailLabExercise(labExercise);
         }
-        return watchPointList;
-    }
-
-    /**
-     * 设置断点
-     * @param labExercise labExercise
-     * @param updateBreakPointInfo 更新后的断点信息
-     */
-    private void setLabExerciseBreakPoint(LabExercise labExercise, List<CodingFileInfo> updateBreakPointInfo){
-        List<CodeContent> codeContentList = labExercise.getCodeContentList();
-        for (CodeContent codeContent : codeContentList) {
-            for (CodingFileInfo codingFileInfo : updateBreakPointInfo) {
-                if(codeContent.getPath().equals(codingFileInfo.getPath())){
-                    codeContent.setBreakPoint(JSON.toJSONString(codingFileInfo.getBreakPoints().split(COMMA)));
-                    updateBreakPointInfo.remove(codingFileInfo);
-                }
-            }
-        }
+        return ResultDto.buildSuccessData(wrapData(new HashMap<>(), data));
     }
 
     @Override
     public ResultDto<?> executeNextStep(NextStepInfo nextStepInfo) {
         String cmd = nextStepInfo.getCmd();
-        boolean isTeacher = nextStepInfo.getIsTeacher();
         Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).nextStepLab(cmd);
-        if(!data.isNeedInput()) {
-            if (data.isEnd() && !isTeacher) {
-                //todo save
-//                LabExercise labExercise = labExerciseService.getExercise(nextStepInfo.getLabExerciseId());
-//                exerciseService.saveRecord(data, exercise);
-            }
-        }
         Map<String, Object> dtoMap = new HashMap<>();
-        return ResultDto.buildSuccessData(wrapData(true, dtoMap, data));
+        return ResultDto.buildSuccessData(wrapData(dtoMap, data));
     }
 
     @Override
     public ResultDto<?> executeQuitDebug(QuitDebugInfo quitDebugInfo) {
-        Integer labExerciseId = quitDebugInfo.getLabExerciseId();
-        boolean isTeacher = quitDebugInfo.getIsTeacher();
         CodeHandler codeHandler = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
         if (codeHandler == null) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
         // 直接调用
-        Data data = codeHandler.quitDebugLab();
-        if (!isTeacher) {
-            // todo save
-//            codeHandler.setRandomSeedAndErrorOrder(data);
-//            Exercise exercise = exerciseService.getExercise(exerciseId);
-//            exerciseService.setRandom(data, exercise);
-//            exerciseService.saveRecord(data, exercise);
-        }
+        codeHandler.quitDebugLab();
         return ResultDto.buildSuccessResult();
     }
 
@@ -164,13 +115,14 @@ public class LabDebugServiceImpl implements LabDebugService {
     @Override
     public ResultDto<?> getBreakpoints(Long labExerciseId) {
         List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId);
-        List<BreakPointVo> breakPointVos = codeContentList.stream()
-                .map(codeContent -> {
-                    return new BreakPointVo(
+        List<BreakPointVo> breakPointVos = codeContentList
+                .stream()
+                .map(codeContent ->
+                        new BreakPointVo(
                             codeContent.getPath(),
                             codeContent.getBreakPoint().split(COMMA)
-                    );
-                })
+                        )
+                )
                 .collect(Collectors.toList());
         return ResultDto.buildSuccessData(breakPointVos);
     }
@@ -246,23 +198,21 @@ public class LabDebugServiceImpl implements LabDebugService {
 
     /**
      * 打包运行数据
-     * @param debug debug标志位
      * @param dtoMap 数据Map
      * @param data 运行数据
      * @return 数据Map
      */
-    public Map<String, Object> wrapData(boolean debug, Map<String, Object> dtoMap, Data data) {
-        dtoMap.put("end", data.isEnd());
-        dtoMap.put("output", data.getOutput());
-        dtoMap.put("exception", data.getException());
-        dtoMap.put("errorOrder", data.getErrorOrder());
-        dtoMap.put("needInput", data.isNeedInput());
-        dtoMap.put("order", data.getOrder());
+    public Map<String, Object> wrapData(Map<String, Object> dtoMap, Data data) {
+        dtoMap.put(END, data.isEnd());
+        dtoMap.put(OUTPUT, data.getOutput());
+        dtoMap.put(EXCEPTION, data.getException());
+        dtoMap.put(NEED_INPUT, data.isNeedInput());
+        dtoMap.put(ORDER, data.getOrder());
 
-        dtoMap.put("backtrace", data.getBackTrace());
-        dtoMap.put("lineNum", data.getLineNum());
-        dtoMap.put("variables", data.getVariables());
-        dtoMap.put("watchPoint", data.getWatchPoint());
+        dtoMap.put(BACKTRACE, data.getBackTrace());
+        dtoMap.put(LINE_NUM, data.getLineNum());
+        dtoMap.put(VARIABLES, data.getVariables());
+        dtoMap.put(WATCH_POINT, data.getWatchPoint());
 
         return dtoMap;
     }
@@ -309,5 +259,38 @@ public class LabDebugServiceImpl implements LabDebugService {
             watchpoints.put(String.valueOf(watchpoints.size() + 1), addedWatchPoints);
         }
         return watchpoints;
+    }
+
+    /**
+     * 观察点转换格式
+     * @param watchPoints 观察点
+     * @return list String 格式
+     */
+    private List<String> formatWatchPointList(String watchPoints){
+        List<String> watchPointList = new ArrayList<>();
+        if (watchPoints != null && !GdbApplicationHelper.getCurrentUserInfo().isTeacher()) {
+            Map<String, String> watchpoints = JSON.toJavaObject(JSON.parseObject(watchPoints), Map.class);
+            for (int i = 1; i < watchpoints.size() + 1; i++) {
+                watchPointList.add(watchpoints.get(String.valueOf(i)));
+            }
+        }
+        return watchPointList;
+    }
+
+    /**
+     * 设置断点
+     * @param labExercise labExercise
+     * @param updateBreakPointInfo 更新后的断点信息
+     */
+    private void setLabExerciseBreakPoint(LabExercise labExercise, List<CodingFileInfo> updateBreakPointInfo){
+        List<CodeContent> codeContentList = labExercise.getCodeContentList();
+        for (CodeContent codeContent : codeContentList) {
+            for (CodingFileInfo codingFileInfo : updateBreakPointInfo) {
+                if(codeContent.getPath().equals(codingFileInfo.getPath())){
+                    codeContent.setBreakPoint(JSON.toJSONString(codingFileInfo.getBreakPoints().split(COMMA)));
+                    updateBreakPointInfo.remove(codingFileInfo);
+                }
+            }
+        }
     }
 }

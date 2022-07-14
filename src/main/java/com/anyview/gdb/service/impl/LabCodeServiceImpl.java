@@ -1,10 +1,8 @@
 package com.anyview.gdb.service.impl;
 
-import com.alibaba.fastjson.JSON;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.CodeContent;
-import com.anyview.entity.Exercise;
 import com.anyview.entity.LabExercise;
 import com.anyview.entity.LabQuestion;
 import com.anyview.gdb.service.LabCodeService;
@@ -14,7 +12,6 @@ import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
-import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
@@ -28,7 +25,7 @@ import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
-import static com.anyview.gdb.constant.DebugConstants.ExeInputConstants.RUN;
+import static com.anyview.gdb.constant.DebugConstants.DataConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.RESULT;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
@@ -111,7 +108,7 @@ public class LabCodeServiceImpl implements LabCodeService {
             labExerciseService.saveRunResult(data, labExercise);
         }
         dtoMap.put(PASS, passed);
-        return ResultDto.buildSuccessData(wrapLabData(false, dtoMap, data));
+        return ResultDto.buildSuccessData(wrapData(dtoMap, data));
     }
 
     /**
@@ -133,30 +130,11 @@ public class LabCodeServiceImpl implements LabCodeService {
     @Override
     public ResultDto<?> executeExeInput(ExeInputInfo exeInputInfo) {
         Long labExerciseId = exeInputInfo.getLabExerciseId();
-//        Exercise exercise = exerciseService.getExercise(exerciseId);
         String inputStr = exeInputInfo.getInputStr();
         boolean isTeacher = exeInputInfo.getIsTeacher();
-
         Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).exeInput(inputStr);
-//        if (data.isEnd() && !isTeacher) {
-//            exerciseService.setRandom(data, exercise);
-//            exerciseService.saveRecord(data, exercise);
-//        }
-        Map<String, Object> dtoMap;
-//        if (data.getStatus().contains(RUN)||data.getStatus().contains("run")||data.getStatus().contains("RepeatStart")) {
-//            boolean endedExam = exerciseService.isEndedExam(exercise);
-//            exerciseService.saveRunResult(data, isTeacher, exercise, JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class), endedExam);
-//            dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
-//            boolean passed = exercise.getFirstPastCode() != null;
-//            dtoMap.put(PASS, passed);
-//            return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
-//        }
-//        if (data.isEnd() && !isTeacher) {
-//            exerciseService.setRandom(data, exercise);
-//            exerciseService.saveRecord(data, exercise);
-//        }
-        dtoMap = new HashMap<>();
-        return ResultDto.buildSuccessData(wrapLabData(false, dtoMap, data));
+        Map<String, Object> dtoMap = new HashMap<>();
+        return ResultDto.buildSuccessData(wrapData(dtoMap, data));
     }
 
     @Override
@@ -177,18 +155,23 @@ public class LabCodeServiceImpl implements LabCodeService {
         compileInfo.setContent(labQuestion.getQuestionContent());
     }
 
-    public Map<String, Object> wrapLabData(boolean debug, Map<String, Object> dtoMap, Data data) {
-        dtoMap.put("end", data.isEnd());
-        dtoMap.put("output", data.getOutput());
-        dtoMap.put("exception", data.getException());
-//        dtoMap.put("errorOrder", data.getErrorOrder());
-        dtoMap.put("needInput", data.isNeedInput());
-        dtoMap.put("order", data.getOrder());
+    /**
+     * 打包运行数据
+     * @param dtoMap 数据Map
+     * @param data 运行数据
+     * @return 数据Map
+     */
+    public Map<String, Object> wrapData(Map<String, Object> dtoMap, Data data) {
+        dtoMap.put(END, data.isEnd());
+        dtoMap.put(OUTPUT, data.getOutput());
+        dtoMap.put(EXCEPTION, data.getException());
+        dtoMap.put(NEED_INPUT, data.isNeedInput());
+        dtoMap.put(ORDER, data.getOrder());
 
-        dtoMap.put("backtrace", data.getBackTrace());
-        dtoMap.put("lineNum", data.getLineNum());
-        dtoMap.put("variables", data.getVariables());
-        dtoMap.put("watchPoint", data.getWatchPoint());
+        dtoMap.put(BACKTRACE, data.getBackTrace());
+        dtoMap.put(LINE_NUM, data.getLineNum());
+        dtoMap.put(VARIABLES, data.getVariables());
+        dtoMap.put(WATCH_POINT, data.getWatchPoint());
 
         return dtoMap;
     }

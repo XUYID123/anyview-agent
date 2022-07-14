@@ -32,7 +32,7 @@ public class GlobalExceptionHandler {
      * @return ResultDto.buildSimpleErrorMessage(exception.getMessage())
      */
     @ExceptionHandler(DataSimpleException.class)
-    public ResultDto<?> dataSimpleExceptionhandler(DataSimpleException exception) {
+    public ResultDto<?> dataSimpleExceptionHandler(DataSimpleException exception) {
         log.error("数据异常：{},{}",exception.getClass().getName(), exception.getMessage());
         exception.printStackTrace();
         return ResultDto.buildSimpleErrorMessage(exception.getMessage());

@@ -7,15 +7,18 @@ import com.anyview.exercise.service.ClassAndStudentService;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.CourseArrangeAndSchemeDao;
 import com.anyview.dao.CourseArrangeDao;
+import com.anyview.exercise.service.CommonService;
 import com.anyview.entity.CourseArrange;
 import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.exercise.service.CourseArrangeAndSchemeService;
 import com.anyview.exercise.service.CourseArrangeService;
+import com.anyview.exercise.service.SchemeContentTableService;
 import com.anyview.exercise.service.SchemeService;
 import com.anyview.exercise.util.PageUtil;
 import com.anyview.exercise.util.SortComparator;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.AnyviewSystemUtil;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +31,12 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
 
     @Autowired
     private SchemeDao schemeDao;
+
+    @Autowired
+    private CommonService commonService;
+
+    @Autowired
+    private SchemeContentTableService schemeContentTableService;
 
     @Autowired
     private ClassAndStudentService classAndStudentService;
@@ -70,6 +79,25 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     }
 
     @Override
+    public AnyviewPageInfo<Scheme> homeworkListOfTeacher(Long teacherId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        List<Scheme> schemes;
+        // 全部学期，不超过当前学期
+        if (term == null) {
+            schemes = schemeDao.findHomeworkListAtMostThisTermByTeacher(teacherId, AnyviewSystemUtil.getThisTerm(), search);
+        } else {
+            // 指定学期
+            schemes = schemeDao.findHomeworkListByTeacher(teacherId, term, search);
+        }
+        // 题数
+        for (Scheme scheme : schemes) {
+            long count = schemeContentTableService.getCountByVid(scheme.getId());
+            scheme.setQuestionCount(count);
+        }
+        schemes.sort(new SortComparator(Scheme.class, sortPropertyName, sortRule, "courseName"));
+        return PageUtil.toPage(schemes, pageNumber, pageSize);
+    }
+
+    @Override
     public List<Scheme> findByStu(Long stuId, Long courseId, String term) {
         List<CourseArrange> courseArranges = courseArrangeDao.findListBySidCourseIdTerm(stuId, courseId, term);
         return findList(courseArranges);
@@ -99,7 +127,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         for (Long schemeId : schemeIds) {
             Scheme scheme = schemeDao.find(schemeId);
             // 作业表
-            if (scheme.getType().equals(SchemeEnum.typeEnum.WORKING.getValue())) {
+            if (scheme.getType().equals(SchemeEnum.typeEnum.working.getValue())) {
                 schemes.add(scheme);
             }
         }

@@ -1,10 +1,12 @@
 package com.anyview.exercise.service.impl;
 
+import com.anyview.constants.EnumConstants;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.SchemeContentTable;
 import com.anyview.exercise.service.CommonService;
 import com.anyview.exercise.util.XmlUtil;
 import com.anyview.utils.AnyviewSystemUtil;
+import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.dom4j.DocumentHelper;
@@ -47,11 +49,11 @@ public class CommonServiceImpl implements CommonService {
     public String getTerm(String term) {
         if ("全部学期".equals(term)) {
             return null;
-        } else if (Objects.isNull(term) || term.length() <= 0) {
-            return AnyviewSystemUtil.getThisTerm();
-        } else {
-            return term;
         }
+        if (Objects.isNull(term) || term.length() <= 0) {
+            return AnyviewSystemUtil.getThisTerm();
+        }
+        return term;
     }
 
     @Override
@@ -92,5 +94,19 @@ public class CommonServiceImpl implements CommonService {
             return null;
         }
         return nextTerm(nowTerm);
+    }
+
+    @Override
+    public boolean isPermissionNotLessThanTeacher(String token) {
+        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
+        return !EnumConstants.authorityEnum.student.getValue().equals(roleId);
+    }
+
+    @Override
+    public boolean isPermissionNotLessThanSchoolManager(String token) {
+        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
+        boolean isSchool = EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId);
+        boolean isSuper = EnumConstants.authorityEnum.superManager.getValue().equals(roleId);
+        return isSchool || isSuper;
     }
 }

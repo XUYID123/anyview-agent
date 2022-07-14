@@ -5,14 +5,12 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 /**
  * 线程池配置
- * @Author hwy
- * @Date 2021/4/23
+ * @author hwy
+ * @date 2021/4/23
  */
 
 @Configuration
@@ -56,6 +54,12 @@ public class AsyncConfig {
     @Bean("codeBaseExecutor")
     public  ThreadPoolExecutor  rabbitMqExcutor(){
         ThreadPoolExecutor executor = new ThreadPoolExecutor(core/2,(core/2+1),10, TimeUnit.SECONDS,new LinkedBlockingQueue<>(100),new ThreadPoolExecutor.CallerRunsPolicy());
+        return executor;
+    }
+
+    @Bean("batchInspectionExecutor")
+    public  ThreadPoolExecutor executor(){
+        ThreadPoolExecutor executor = new ThreadPoolExecutor(8,9,10, TimeUnit.SECONDS,new LinkedBlockingQueue<>(100),new ThreadPoolExecutor.CallerRunsPolicy());
         return executor;
     }
 }

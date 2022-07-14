@@ -20,12 +20,14 @@ import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.QuitDebugInfo;
+import com.anyview.gdb.vo.BreakPointVo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.anyview.gdb.constant.DebugConstants.COMMA;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
@@ -161,7 +163,16 @@ public class LabDebugServiceImpl implements LabDebugService {
 
     @Override
     public ResultDto<?> getBreakpoints(Long labExerciseId) {
-        return null;
+        List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId);
+        List<BreakPointVo> breakPointVos = codeContentList.stream()
+                .map(codeContent -> {
+                    return new BreakPointVo(
+                            codeContent.getPath(),
+                            codeContent.getBreakPoint().split(COMMA)
+                    );
+                })
+                .collect(Collectors.toList());
+        return ResultDto.buildSuccessData(breakPointVos);
     }
 
     @Override

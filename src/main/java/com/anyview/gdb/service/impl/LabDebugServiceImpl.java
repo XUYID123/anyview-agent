@@ -177,7 +177,7 @@ public class LabDebugServiceImpl implements LabDebugService {
 
     @Override
     public ResultDto<?> executeGetFollowVariate(String name) {
-        return null;
+        return ResultDto.buildSuccessData(getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).getFollowVariate(name).getContent());
     }
 
     @Override

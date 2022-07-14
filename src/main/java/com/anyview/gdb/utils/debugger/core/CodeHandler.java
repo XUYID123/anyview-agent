@@ -233,6 +233,8 @@ public abstract class CodeHandler {
      */
     public abstract SocketMsg<?> getFollowVariate(String name);
 
+
+    // todo 需要分离
     /**
      * 设置随机数种子和未通过测试数据
      *
@@ -243,6 +245,7 @@ public abstract class CodeHandler {
         throw new UnsupportedOperationException();
     }
 
+    // TODO需要分离
     /**
      * 设置随机数种子和未通过测试数据
      *
@@ -252,6 +255,7 @@ public abstract class CodeHandler {
         throw new UnsupportedOperationException("setRandomSeedAndErrorOrder");
     }
 
+    // TODO 需要分离
     /**
      * 清除随机数种子和未通过测试数据
      */
@@ -259,6 +263,7 @@ public abstract class CodeHandler {
         throw new UnsupportedOperationException("clearRandomSeedAndErrorOrder");
     }
 
+    // TODO 需要分离
     /**
      * @param order 测试数据
      * @param action 操作类型

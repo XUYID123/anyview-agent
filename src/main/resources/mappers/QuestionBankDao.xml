@@ -206,14 +206,14 @@
         lib.*
         ,course.name AS system_course_name
         ,(
-            CASE lib.kind
-            WHEN 1 THEN
-            COUNT(p.PID)
-            WHEN 2 THEN
-            COUNT(pq.id)
-            ELSE
-            COUNT(lq.id)
-            END
+        CASE lib.kind
+        WHEN 1 THEN
+        COUNT(DISTINCT p.PID)
+        WHEN 2 THEN
+        COUNT(DISTINCT pq.id)
+        ELSE
+        COUNT(DISTINCT lq.id)
+        END
         )  AS questionCount
         ,GROUP_CONCAT(DISTINCT u.UnName) AS specific_schools
         ,IFNULL(m1.NAME, t1.TName) AS CreatePerson
@@ -225,7 +225,6 @@
         LEFT JOIN practice_question      AS pq      ON (pq.question_lib_id = lib.LID AND pq.Enabled = 1)
         LEFT JOIN problemlib_university  AS pu      ON lib.LID = pu.lid
         LEFT JOIN universitytable        AS u       ON pu.uid = u.UnID
-        <!--获取创建者名称的外连接-->
         LEFT JOIN managertable 			AS m1 		ON lib.CreatePersonRoleId IN (-1, 1) AND m1.MID = lib.CreatePersonId
         LEFT JOIN managertable 			AS m2 		ON lib.UpdatePersonRoleId IN (-1, 1) AND m2.MID = lib.UpdatePersonId
         LEFT JOIN teachertable 			AS t1 		ON lib.CreatePersonRoleId = 0 AND t1.TID = lib.CreatePersonId

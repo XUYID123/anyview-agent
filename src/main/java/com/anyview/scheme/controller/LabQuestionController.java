@@ -1,6 +1,7 @@
 package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
+import com.anyview.dto.FileDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.LabQuestion;
 import com.anyview.scheme.model.dto.LabQuestionDto;
@@ -15,9 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 实验题controller
@@ -130,6 +129,19 @@ public class LabQuestionController {
             params.put("schemeId", schemeId);
         }
         return ResultDto.buildSuccessData(labQuestionService.findPageAnother(pageNumber, pageSize, params));
+    }
+
+
+    /**
+     * 获取file对应的信息 名称 大小 以及对应的内容
+     * @param language 编程语言
+     */
+    @PostMapping("/getFilesValue")
+    public ResultDto<List<FileDto>> getFileValue(@RequestParam("language") Integer language,
+                                                 @RequestParam("file") List<MultipartFile> files,
+                                                 @RequestParam("lastUpdateDate") List<Date> lastUpdateDate) {
+        List<FileDto> fileDtos = labQuestionService.getFileDtoFromFileAccordingToLanguage(files,lastUpdateDate,language);
+        return ResultDto.buildSuccessData(fileDtos);
     }
 
 

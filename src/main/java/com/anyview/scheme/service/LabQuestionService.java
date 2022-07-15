@@ -1,5 +1,6 @@
 package com.anyview.scheme.service;
 
+import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.LabQuestion;
 import com.anyview.entity.PracticeQuestion;
@@ -13,6 +14,7 @@ import com.github.pagehelper.PageInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -89,5 +91,14 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
      * @return 实验题关联的下一个练习题名称
      */
     String getPracticeQuestionNextName(String labQuestionName);
+
+    /**
+     * 根据语言类型获取对应的文件内容
+     * @param multipartFiles 文件
+     * @param language 语言类型
+     * @param lastUpdateDates 该文件最近更新时间
+     * @return :
+     */
+    List<FileDto> getFileDtoFromFileAccordingToLanguage(List<MultipartFile> multipartFiles, List<Date> lastUpdateDates, Integer language);
 
 }

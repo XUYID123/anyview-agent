@@ -2,10 +2,7 @@ package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.dao.*;
-import com.anyview.dto.AnyviewPageInfo;
-import com.anyview.dto.AnyviewPageable;
-import com.anyview.dto.FileDto;
-import com.anyview.dto.UserInfo;
+import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
@@ -13,6 +10,7 @@ import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.LabQuestionService;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.service.QuestionBankService;
+import com.anyview.scheme.service.excel.codequestion.processor.FileAndXmlProcessorUtil;
 import com.anyview.scheme.service.excel.labquestion.LabQuestionExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.labquestion.processor.LabFileAndXmlProcessorUtil;
 import com.anyview.scheme.util.PublicUtil;
@@ -164,7 +162,8 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         if (findQuestion != null && !findQuestion.getId().equals(questionId)) {
             throw new RuntimeException("该题库已存在名为["+labQuestion.getName()+"]的题目");
         }
-        //todo:这里需要判断实验题的practice是否合法
+        //检验删除没有关联的练习题，并检验练习题是否合法
+
         //更新或添加实验题
         if (labQuestion.getId() != null) {
             labQuestion.setUpdatedUserData(userInfo);
@@ -505,6 +504,29 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             }
         }
         return labQuestionName + "P"+ String.format("%04d", max+1);
+    }
+
+
+    @Override
+    public List<FileDto> getFileDtoFromFileAccordingToLanguage(List<MultipartFile> multipartFiles,List<Date> lastUpdateDates, Integer language) {
+        try {
+            //文件数组判断
+            if (multipartFiles.size() == 0) {
+                throw new RuntimeException("文件内容长度为空");
+            }
+            List<FileDto> fileDtos = new LinkedList<>();
+            FileAndXmlProcessor<LabQuestionDto> fileAndXmlProcessor = LabFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(language);
+            for (int i = 0; i < multipartFiles.size(); i++) {
+                fileDtos.add(fileAndXmlProcessor.getFileValue(
+                        multipartFiles.get(i).getOriginalFilename(),
+                        lastUpdateDates.get(i),
+                        multipartFiles.get(i).getInputStream()));
+            }
+            return fileDtos;
+        } catch (IOException e) {
+            log.error("ERROR", e);
+            throw new RuntimeException("系统异常");
+        }
     }
 
 }

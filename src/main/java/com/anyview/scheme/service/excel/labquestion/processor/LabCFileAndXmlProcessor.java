@@ -17,11 +17,10 @@ import java.util.zip.ZipEntry;
 
 
 /**
- * @author dada fzw
- * @date 2020/11/20-21:55
+ * @author fzw
+ * @date 2022/05/20-21:55
  */
 public class LabCFileAndXmlProcessor extends AbstractFileAndXmlProcessor<LabQuestionDto> {
-    private String questionFolderName;
 
     {
         Map<String,Boolean> fileTypeToContentType = new HashMap<>(3);

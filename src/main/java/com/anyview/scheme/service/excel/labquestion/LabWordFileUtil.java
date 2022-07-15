@@ -139,6 +139,7 @@ public class LabWordFileUtil {
             labQuestionDto.getPracticeQuestions().add(practiceQuestion);
             //添加标签
             html = matcher.replaceFirst("<button id = p_"+practiceQuestion.getId()+">" + practiceQuestion.getRemark() + "</button>");
+            matcher = pattern.matcher(html);
         }
         return html;
     }

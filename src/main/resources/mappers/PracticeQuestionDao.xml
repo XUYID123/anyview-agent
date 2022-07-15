@@ -439,7 +439,7 @@
     </update>
 
     <update id="delete">
-        UPDATE practice_question SET Enabled = 0 ,PName = CONCAT(name,'(',id,')') WHERE id = #{id}
+        UPDATE practice_question SET Enabled = 0 ,`name` = CONCAT(name,'(',id,')') WHERE id = #{id}
     </update>
 
     <update id="updateName">

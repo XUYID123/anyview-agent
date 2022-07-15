@@ -108,7 +108,8 @@ public class WebsocketServer {
         } else {
             redisUtil.incr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         }
-        session.setMaxIdleTimeout(30*1000);
+        // 12小时连接
+        session.setMaxIdleTimeout(24L * RedisConstants.TOKEN_LIVE_TIME);
         // 学生上线，给教师端发信息
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
             ExamSocketMsg<?> examSocketMsg = new ExamSocketMsg<>();
@@ -297,7 +298,7 @@ public class WebsocketServer {
             Map<Long, Session> longSessionMap = userSessions.get(e);
             longSessionMap.keySet().forEach(ks -> {
                 // 设置让其自动超时
-                longSessionMap.get(ks).setMaxIdleTimeout(5000);
+                longSessionMap.get(ks).setMaxIdleTimeout(RedisConstants.FLUSH_CLEAN_SESSION_TIME);
             });
         });
     }

@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -107,6 +108,7 @@ public class WebsocketServer {
         } else {
             redisUtil.incr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         }
+        session.setMaxIdleTimeout(30*1000);
         // 学生上线，给教师端发信息
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
             ExamSocketMsg<?> examSocketMsg = new ExamSocketMsg<>();
@@ -227,7 +229,6 @@ public class WebsocketServer {
         }
         log.warn("用户id:{}，角色id:{}, 在同一页面停滞时间过长", userId, roleId);
         // 给前端发条信息提示一下，如果没有回应直接关闭session
-        expSession.setMaxIdleTimeout(2);
         Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.expTokenLive.getType());
         if(method!=null){
             ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,null, websocketServer);
@@ -272,7 +273,6 @@ public class WebsocketServer {
         } catch (IOException e) {
             log.error("websocket发送消息:{} 失败,{}",message, e.getMessage());
         }
-
     }
 
     /**
@@ -291,5 +291,14 @@ public class WebsocketServer {
         }
     }
 
-
+    public static synchronized void cleanSession() {
+        Set<Long> keySet = userSessions.keySet();
+        keySet.forEach(e -> {
+            Map<Long, Session> longSessionMap = userSessions.get(e);
+            longSessionMap.keySet().forEach(ks -> {
+                // 设置让其自动超时
+                longSessionMap.get(ks).setMaxIdleTimeout(5000);
+            });
+        });
+    }
 }

@@ -31,20 +31,8 @@ public class CleanTask {
     @Resource
     private RedisUtil redisUtil;
 
-    @Resource
-    private PracticeService practiceService;
-
-    @Resource
-    private TeacherService teacherService;
-
-    @Resource
-    private ExamWebSocketMessageHandler webSocketMessageHandler;
-
-    @Resource
-    private ExamPlanService examPlanService;
-
     /**
-     * 清理残余session
+     * 集中清理延期事件-online time check
      */
     @XxlJob("cleanUpJobHandler")
     public void cleanUpResidual(){
@@ -82,6 +70,14 @@ public class CleanTask {
             }
         });
         log.info("任务'cleanUpResidual'执行完成");
+    }
+
+    /**
+     * 清理残余session
+     */
+    @XxlJob("cleanUpSessionJobHandler")
+    public void cleanSession() {
+        WebsocketServer.cleanSession();
     }
 
     /**

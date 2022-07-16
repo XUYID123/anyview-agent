@@ -1,0 +1,193 @@
+package com.anyview.user.controller;
+
+import com.anyview.dto.ResultDto;
+import com.anyview.dto.User;
+import com.anyview.entity.Manager;
+import com.anyview.entity.Student;
+import com.anyview.user.service.*;
+import com.anyview.user.utils.AnyviewSecurityUtil;
+import com.anyview.user.utils.ApplicationHelper;
+import com.anyview.user.utils.RedisStrongUtil;
+import com.anyview.utils.AnyviewSystemUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.mail.MessagingException;
+import javax.servlet.http.HttpServletRequest;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.Objects;
+
+import static com.anyview.constants.UserEnum.StateEnum.NORMAL;
+import static com.anyview.user.global.constant.UserConstants.UPDATE_PWD_CHECK_CODE;
+
+/**
+ * login module
+ *
+ * @author pyc
+ */
+@RestController
+public class UserController {
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private StudentService studentService;
+
+    @Autowired
+    private ClassService classService;
+
+    @Autowired
+    private ManagerService managerService;
+
+    @Autowired
+    private AutoClassHandler autoClassHandler;
+
+    @Autowired
+    private SchoolService schoolService;
+
+
+    /**
+     * 获取邮箱
+     */
+    @GetMapping("email")
+    public ResultDto<?> checkEmail(){
+        User currentUser = ApplicationHelper.getCurrentUserEntity();
+        String email = userService.getEmailIfAbsent(currentUser);
+        if(email == null || "".equals(email)){
+            return ResultDto.buildSimpleErrorMessage("未设置邮箱");
+        }
+        return ResultDto.buildSuccessData(email);
+    }
+
+    /**
+     * 注册时，根据发送验证码给用户
+     */
+    @GetMapping("sendAuthCode")
+    public ResultDto<?> send(String email) throws MessagingException {
+        ApplicationHelper.sendAuthCode(email);
+        return ResultDto.buildSuccessMessage("验证码将在一分钟内发送到你所注册的邮箱，请到你所注册的邮箱查收验证码！");
+    }
+
+    /**
+     * 用户修改密码，发送邮箱验证码给用户
+     * @return 成功结果
+     * @throws MessagingException 邮箱服务异常
+     */
+    @GetMapping("sendForUpdateAuthPwd")
+    public ResultDto<?> sendForUpdateAuthPwd() throws MessagingException {
+        // 从数据库中获取当前请求的用户对象
+        User currentUser = ApplicationHelper.getCurrentUserEntity();
+        if(currentUser.getEmail() == null){
+            return ResultDto.buildSuccessData("用户未绑定邮箱");
+        }
+        // 如果已经发送过了验证码
+        if(RedisStrongUtil.get(currentUser.getEmail() + UPDATE_PWD_CHECK_CODE) != null){
+            return ResultDto.buildSimpleErrorMessage("已经发送验证码到绑定邮箱！请接收");
+        }
+        ApplicationHelper.sendForUpdateAuthPwd(currentUser.getEmail());
+        return ResultDto.buildSuccessMessage("验证码将在一分钟内发送至绑定邮箱！请接收");
+    }
+
+    /**
+     * 判断该邮箱是否已经被注册
+     * @param email
+     * @return
+     */
+    @GetMapping("isRegistered")
+    public ResultDto<?> isRegistered(String email){
+        return ResultDto.buildSuccessData(studentService.find("username",email)==null?false:true);
+    }
+
+    /**
+     * 游客注册
+     */
+    @PostMapping("/register")
+    public ResultDto<?> register(String password, String email, String name, String sex,String authCode) throws Exception{
+        //如果验证码错误
+        if(!authCode.equals(RedisStrongUtil.get(email))){
+            return ResultDto.buildSimpleErrorMessage("验证码错误！");
+        }
+        Manager superManager=managerService.find("username","admin");
+        //解密
+        password = AnyviewSecurityUtil.decrypt(password);
+        Student student = new Student(name, email, null, email, sex, NORMAL.getValue(),schoolService.find("name","游客大学").getId());
+        student.setCreatedDate(new Date());
+        student.setUpdatedDate(new Date());
+        student.setIdOfCreatedBy(superManager.getId());
+        student.setIdOfUpdatedBy(superManager.getId());
+        student.setRoleIdOfCreatedBy(superManager.getRoleId());
+        student.setRoleIdOfUpdatedBy(superManager.getRoleId());
+        String courseName="体验课程";
+		Long classId = autoClassHandler.getClassId(courseName);
+
+		studentService.insert(student,Arrays.asList(classId));
+		student.setPassword(AnyviewSystemUtil.encodePassword(Objects.requireNonNull(student.getId())+password));
+		studentService.update(student);
+		return ResultDto.buildSuccessData("注册成功");
+    }
+
+    /**
+     * 登录模块
+     *
+     * @param request
+     * @param roleId
+     * @param schoolId
+     * @param username
+     * @param password 加密后的密码
+     * @param debug    测试的时候用
+     * @return
+     */
+    @PostMapping("/login")
+    public ResultDto<?> anyviewLogin(
+            HttpServletRequest request,
+            Long roleId,
+            Long schoolId,
+            String username,
+            String password,
+            String debug
+    ) throws Exception {
+        if (debug == null) {
+            // 先把密码解密
+            password = AnyviewSecurityUtil.decrypt(password);
+        }
+        return userService.login(roleId,schoolId,username,password,request);
+    }
+
+    /**
+     * 用户退出/注销
+     *
+     * @return
+     */
+    @RequestMapping("/logout")
+    public ResultDto<?> anyviewLogout() {
+        userService.logout();
+
+        return ResultDto.buildSuccessMessage("已退出");
+    }
+
+    /**
+     * 获取rsa密钥
+     *
+     * @return
+     */
+    @GetMapping("/rsa")
+    public ResultDto<?> getRsaKey() {
+        return ResultDto.buildSuccessData(AnyviewSecurityUtil.PUBLIC_KEY);
+    }
+
+    /**
+     * 获取系统当前学期
+     *
+     * @return
+     */
+    @GetMapping("/term")
+    public ResultDto<?> getThisTerm() {
+        return ResultDto.buildSuccessData(AnyviewSystemUtil.getThisTerm());
+    }
+
+}

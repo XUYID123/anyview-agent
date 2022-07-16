@@ -1,0 +1,67 @@
+# server
+server:
+  port: 9001
+
+# spring
+spring:
+  application:
+    name: user-service
+  # profile
+  profiles:
+    active: dev-res  # dev | product
+
+  # datesource
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    type: com.alibaba.druid.pool.DruidDataSource
+  # spring mail
+  mail:
+    #protocol: smtp
+    #default-encoding: utf-8
+    host: smtp.qq.com
+    port: 587
+    username: ad_progview@foxmail.com
+    password: yksonngelgcmbhha
+    properties:
+      mail.smtp.socketFactory.class: javax.net.ssl.SSLSocketFactory
+  # 控制器返回json
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    default-property-inclusion: non_null
+    time-zone: Asia/Shanghai
+  # 文件上传相关
+  servlet:
+    multipart:
+      resolve-lazily: false
+      max-file-size: 1024MB
+      max-request-size: 1024MB
+
+# mybatis
+mybatis:
+  mapper-locations:
+    - classpath*:mappers/*.xml
+    #- classpath*:user-mappers/*.xml #extension
+  type-aliases-package: com.anyview.entity
+
+# mybatis pagehelper
+pagehelper:
+  helper-dialect: mysql
+  offsetAsPageNum: true
+  rowBoundsWithCount: true
+  reasonable: true
+  support-methods-arguments: true
+
+# dao包debug
+logging:
+  level:
+    com.anyview.dao: debug
+
+default-password:
+  manager: zz123+
+  teacher: zz123+
+  student: aa123+
+
+template-classpath:
+  student-excel: 1.8 学生信息导入模版(重构)20201015.xls
+  system-school-excel: 1.2.1 导入学校名单模版.xlsx

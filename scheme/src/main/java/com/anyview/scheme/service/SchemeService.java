@@ -1,0 +1,55 @@
+package com.anyview.scheme.service;
+
+import com.alibaba.fastjson.JSONObject;
+import com.anyview.entity.Scheme;
+import com.anyview.service.BaseService;
+import org.dom4j.DocumentException;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public interface SchemeService extends BaseService<Long, Scheme> {
+
+	/**
+	 * 根据学生id获取作业表
+	 * @param studentId 学生id
+	 * @return 首页用于展示的作业表
+	 */
+	List<Scheme> listSchemesOfHomeWorkByStudentId(Long studentId);
+
+	/**
+	 * 根据id列表获取作业表
+	 * @param schemeIds id列表
+	 * @return :
+	 */
+	List<Scheme> getSchemesByIds(List<Long> schemeIds);
+
+	/**
+	 * 根据班级id找作业表List
+	 * @param classId :
+	 * @return :
+	 */
+    List<Scheme> findByClassId(Long classId);
+
+	/**
+	 * 根据课程编排id找作业表
+	 * @param courseArrangeId :
+	 * @return :
+	 */
+	List<Scheme> findByCourseArrangeId(Long courseArrangeId);
+
+    /**
+     * 获取学生答案
+     * @param exerciseId 答案id
+     * @return 学生答案的json
+     * @throws DocumentException :
+     */
+	JSONObject getExercise(Long exerciseId) throws DocumentException;
+
+
+
+    List<Scheme> findByParams(Map<String,Object> params);
+
+
+}

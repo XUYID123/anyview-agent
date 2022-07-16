@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:mysql://anyview.gdut.edu.cn:10010/anyview_system?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    password: mp123456*.*
+
+  redis:
+    host: 172.31.0.34
+    port: 9008
+    password: ANYview123456.*.
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: anyview.gdut.edu.cn:9527
+        
+#配置常量
+detection:
+  path: /var/anyview/detection-file/
+  location: file:/var/anyview/

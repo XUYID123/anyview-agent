@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.StudentDao">
+
+	<!-- 统一映射ResultMap -->
+	<resultMap id="StudentResultMap" type="com.anyview.entity.Student">
+		<id property="id" column="SID"/>
+		<result property="sex" column="Ssex"/>
+		<result property="state" column="State"/>
+		<result property="username" column="Sno"/>
+		<result property="enabled" column="Enabled"/>
+		<result property="password" column="SPsw"/>
+		<result property="name" column="SName"/>
+		<result property="schoolId" column="UnID"/>
+		<result property="email" column="EMAIL"/>
+
+		<result property="createdDate" column="CreateTime"/>
+		<result property="updatedDate" column="UpdateTime"/>
+		<result property="createdBy" column="Creater"/>
+		<result property="updatedBy" column="Updater"/>
+		<result property="idOfCreatedBy" column="CreatePersonId"/>
+		<result property="idOfUpdatedBy" column="UpdatePersonId"/>
+		<result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
+		<result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
+
+		<result property="loginStatus" column="LoginStatus"/>
+		<result property="lastLoginIp" column="LAST_LOGIN_IP"/>
+		<result property="lastLoginDate" column="LAST_LOGIN_DATE"/>
+
+		<result property="schoolName" column="schoolName"/>
+		<result property="collegeName" column="collegeName"/>
+		<result property="majorName" column="majorName"/>
+		<result property="className" column="className"/>
+		<result property="onlineTime" column="onlineTime"/>
+
+	</resultMap>
+
+	<select id="find" resultMap="StudentResultMap">
+		SELECT student.*
+		FROM studenttable				AS student
+		WHERE student.SID = #{id}
+	</select>
+
+	<!-- 2020/11/21 ignore字段 用于在批量导入学生信息的时候用 -->
+	<insert id="insert" parameterType="com.anyview.entity.Student" useGeneratedKeys="true" keyProperty="id">
+		INSERT IGNORE INTO studenttable
+		(Ssex		,State		,Sno		,SPsw		,SName	,UnID		,EMAIL
+		,CreateTime
+		,CreatePersonId,CreatePersonRoleId
+		,UpdateTime
+		,UpdatePersonId,UpdatePersonRoleId
+		)
+		VALUES
+		(#{sex}		,#{state}	,#{username},#{password},#{name},#{schoolId},#{email}
+		,#{createdDate}
+		,#{idOfCreatedBy}, #{roleIdOfCreatedBy}
+		,#{updatedDate}
+		,#{idOfUpdatedBy}, #{roleIdOfUpdatedBy}
+		)
+	</insert>
+
+	<update id="update" parameterType="com.anyview.entity.Student">
+		UPDATE studenttable
+		<set>
+			<if test="id != null">
+				SID = #{id},
+			</if>
+			<if test="sex != null and sex != ''">
+				Ssex = #{sex},
+			</if>
+			<if test="state != null">
+				State = #{state},
+			</if>
+			<if test="username != null and username != ''">
+				Sno = #{username},
+			</if>
+			<if test="password != null and password != ''">
+				SPsw = #{password},
+			</if>
+			<if test="name != null and name != ''">
+				SName = #{name},
+			</if>
+			<if test="schoolId != null">
+				UnID = #{schoolId},
+			</if>
+			<if test="isLocked != null">
+				IS_LOCKED = #{isLocked},
+			</if>
+			<if test="lockedDate != null">
+				LOCKED_DATE = #{lockedDate},
+			</if>
+			<if test="loginFailureCount != null">
+				LOGIN_FAILURE_COUNT = #{loginFailureCount},
+			</if>
+			<if test="lastLoginDate != null">
+				LAST_LOGIN_DATE = #{lastLoginDate},
+			</if>
+			<if test="lastLoginIp != null">
+				LAST_LOGIN_IP = #{lastLoginIp},
+			</if>
+			<if test="loginStatus != null">
+				LoginStatus = #{loginStatus},
+			</if>
+			<if test="email != null">
+				EMAIL = #{email},
+			</if>
+			<if test="updatedDate != null">
+				UpdateTime =#{updatedDate},
+			</if>
+			<if test="idOfUpdatedBy != null">
+				UpdatePersonId = #{idOfUpdatedBy},
+			</if>
+			<if test="roleIdOfUpdatedBy != null">
+				UpdatePersonRoleId = #{roleIdOfUpdatedBy},
+			</if>
+			<if test="onlineTime != null">
+				onlineTime = #{onlineTime},
+			</if>
+		</set>
+		WHERE SID = #{id}
+	</update>
+
+	<update id="delete" parameterType="java.lang.Long">
+		UPDATE studenttable
+		SET Enabled = 0
+		WHERE SID = #{id}
+	</update>
+
+	<!-- 学生登录会用到 -->
+	<select id="findByParams" resultMap="StudentResultMap">
+		SELECT
+			student.*,
+			GROUP_CONCAT(
+			DISTINCT CONCAT(class.Cname, IF(class.Enabled = 0 , '(已删除)' , ''))
+			) 	AS className,
+			GROUP_CONCAT(
+			DISTINCT CONCAT(major.major_name, IF(major.Enabled = 0 , '(已删除)' , '') )
+			) 	AS majorName,
+			GROUP_CONCAT(
+			DISTINCT CONCAT(college.CeName, IF(college.Enabled = 0 , '(已删除)' , ''))
+			) 	AS collegeName,
+			CONCAT(school.UnName, IF(school.Enabled = 0 , '(已删除)' , '')) AS schoolName
+		FROM studenttable				AS student
+		LEFT JOIN class_studenttable 	AS cs 		ON cs.SID = student.SID
+		LEFT JOIN classtable 			AS class 	ON class.CID = cs.CID
+		LEFT JOIN major 				AS major 	ON major.id = class.MID
+		LEFT JOIN collegetable 			AS college 	ON college.CeID = major.college_id
+		<!-- 注意 , 使用的是student的UnID -->
+		LEFT JOIN universitytable 		AS school 	ON student.UnID = school.UnID
+		<where>
+			<if test="useEnabled != false">
+				AND student.Enabled = 1
+			</if>
+			<if test="id != null">
+				AND student.SID = #{id}
+			</if>
+			<if test="username != null and username != ''">
+				AND student.Sno = #{username}
+			</if>
+			<if test="email != null and email != ''">
+				AND student.EMAIL = #{email}
+			</if>
+			<if test="sex != null and sex != ''">
+				AND student.Ssex = #{sex}
+			</if>
+			<if test="state != null and state != ''">
+				AND student.State = #{state}
+			</if>
+			<if test="name != null and name != ''">
+				AND student.SName = #{name}
+			</if>
+			<if test="isLocked != null">
+				AND student.IS_LOCKED = #{isLocked}
+			</if>
+			<!-- 注意 , 使用的是student的UnID -->
+			<if test="schoolId != null">
+				AND student.UnID = #{schoolId}
+			</if>
+		</where>
+		GROUP BY student.SID
+	</select>
+
+	<!-- 将需要排序的属性名转为对应的列 -->
+	<sql id="order_column">
+		<choose>
+			<when test="sortPropertyName == 'id'">SID</when>
+			<when test="sortPropertyName == 'username'">Sno</when>
+			<when test="sortPropertyName == 'name'">SName</when>
+			<when test="sortPropertyName == 'sex'">Ssex</when>
+			<when test="sortPropertyName == 'state'">State</when>
+			<when test="sortPropertyName == 'email'">EMAIL</when>
+			<when test="sortPropertyName == 'lastLoginIp'">LAST_LOGIN_IP</when>
+			<when test="sortPropertyName == 'lastLoginDate'">LAST_LOGIN_DATE</when>
+			<when test="sortPropertyName == 'updatedBy'">Updater</when>
+			<when test="sortPropertyName == 'updatedDate'">UpdateTime</when>
+			<when test="sortPropertyName == 'loginStatus'">LoginStatus</when>
+			<!-- 非实体属性排序的设置 -->
+			<when test="sortPropertyName == 'schoolName'">schoolName</when>
+			<when test="sortPropertyName == 'collegeName'">collegeName</when>
+			<when test="sortPropertyName == 'majorName'">majorName</when>
+			<when test="sortPropertyName == 'className'">className</when>
+			<when test="sortPropertyName == 'onlineTime'">onlineTime</when>
+			<otherwise>SID</otherwise>
+		</choose>
+	</sql>
+
+	<!-- 排序规则 -->
+	<sql id="order_rule">
+		<choose>
+			<when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+			<when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+			<otherwise>ASC</otherwise>
+		</choose>
+	</sql>
+
+	<select id="findByPage" resultMap="StudentResultMap">
+		SELECT
+			student.*,
+			GROUP_CONCAT(
+				DISTINCT CONCAT(class.Cname, IF(class.Enabled = 0 , '(已删除)' , ''))
+			) 	AS className,
+			GROUP_CONCAT(
+				DISTINCT CONCAT(major.major_name, IF(major.Enabled = 0 , '(已删除)' , '') )
+			) 	AS majorName,
+			GROUP_CONCAT(
+				DISTINCT CONCAT(college.CeName, IF(college.Enabled = 0 , '(已删除)' , ''))
+			) 	AS collegeName,
+			CONCAT(school.UnName, IF(school.Enabled = 0 , '(已删除)' , '')) AS schoolName,
+		    IFNULL(m1.NAME, t1.TName) AS Creater,
+			IFNULL(m2.NAME, t2.TName) AS Updater
+		FROM studenttable 				AS student
+		LEFT JOIN managertable 			AS m1 		ON student.CreatePersonRoleId IN (-1, 1) AND m1.MID = student.CreatePersonId
+		LEFT JOIN managertable 			AS m2 		ON student.UpdatePersonRoleId IN (-1, 1) AND m2.MID = student.UpdatePersonId
+		LEFT JOIN teachertable 			AS t1 		ON student.CreatePersonRoleId = 0 AND t1.TID = student.CreatePersonId
+		LEFT JOIN teachertable 			AS t2 		ON student.UpdatePersonRoleId = 0 AND t2.TID = student.UpdatePersonId
+		LEFT JOIN class_studenttable 	AS cs 		ON cs.SID = student.SID
+		LEFT JOIN classtable 			AS class 	ON class.CID = cs.CID
+		LEFT JOIN major 				AS major 	ON major.id = class.MID
+		LEFT JOIN collegetable 			AS college 	ON college.CeID = major.college_id
+		<!-- 注意 , 使用的是student的UnID -->
+		LEFT JOIN universitytable 		AS school 	ON student.UnID = school.UnID
+		WHERE student.Enabled = 1
+		<!-- 下面6个为搜索框参数 -->
+		<if test="username != null and username != ''">
+			AND student.Sno 		LIKE CONCAT('%',#{username},'%')
+		</if>
+		<if test="name != null and name != ''">
+			AND student.SName 		LIKE CONCAT('%',#{name},'%')
+		</if>
+		<if test="className != null and className != ''">
+			AND class.Cname 		LIKE CONCAT('%',#{className},'%')
+		</if>
+		<if test="majorName != null and majorName != ''">
+			AND major.major_name 	LIKE CONCAT('%',#{majorName},'%')
+		</if>
+		<if test="collegeName != null and collegeName != ''">
+			AND college.CeName 		LIKE CONCAT('%',#{collegeName},'%')
+		</if>
+		<if test="schoolName != null and schoolName != ''">
+			AND school.UnName 		LIKE CONCAT('%',#{schoolName},'%')
+		</if>
+		<!-- 校级管理员 : 查看本学校 -->
+		<if test="schoolId != null">
+			AND student.UnID = #{schoolId}
+		</if>
+		<!-- 教师 : 查看教的班级/学生 : 查看自己所在的班级 -->
+		<if test="classIds != null and classIds.size() > 0">
+	  		AND class.CID IN (<foreach collection="classIds" item="item" separator=","> #{item}</foreach>)
+		</if>
+		GROUP BY student.SID
+		<!-- 排序 -->
+		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+	</select>
+
+	<select id="findStudentExercisesByClassId" resultType="com.anyview.dto.StudentExercise">
+		select classtable.CID           classId,
+			   classtable.Cname         className,
+			   studenttable.SID         id,
+			   studenttable.SName       name,
+			   studenttable.Sno         sno,
+			   studenttable.LoginStatus loginStatus
+		from studenttable,
+			 Class_studenttable,
+			 classtable
+		where studenttable.SID = Class_studenttable.SID
+		  and Class_studenttable.CID = classtable.CID
+		  AND classtable.cid = #{cId}
+		  and studenttable.Enabled = 1
+		order by classtable.Cname, studenttable.Sno
+	</select>
+
+	<select id="findByClassId" resultMap="StudentResultMap">
+		SELECT s.*
+		FROM studenttable AS s
+		 INNER JOIN class_studenttable AS cs ON cs.SID = s.SID
+		 INNER JOIN classtable AS c ON c.CID = cs.CID
+		WHERE c.Enabled = 1 AND s.Enabled = 1
+		  AND c.CID = #{classId}
+	</select>
+
+
+	<select id="findByExerciseId" parameterType="long" resultMap="StudentResultMap">
+		SELECT
+			student.*,
+			GROUP_CONCAT(
+					DISTINCT CONCAT(class.Cname, IF(class.Enabled = 0 , '(已删除)' , ''))
+				) 	AS className,
+			GROUP_CONCAT(
+					DISTINCT CONCAT(major.major_name, IF(major.Enabled = 0 , '(已删除)' , '') )
+				) 	AS majorName,
+			GROUP_CONCAT(
+					DISTINCT CONCAT(college.CeName, IF(college.Enabled = 0 , '(已删除)' , ''))
+				) 	AS collegeName,
+			CONCAT(school.UnName, IF(school.Enabled = 0 , '(已删除)' , '')) AS schoolName
+		FROM exercisetable AS exercise
+				 LEFT JOIN studenttable AS student ON student.SID = exercise.SID
+				 LEFT JOIN class_studenttable 	AS cs 		ON cs.SID = student.SID
+				 LEFT JOIN classtable 			AS class 	ON class.CID = cs.CID
+				 LEFT JOIN major 				AS major 	ON major.id = class.MID
+				 LEFT JOIN collegetable 			AS college 	ON college.CeID = major.college_id
+				 LEFT JOIN universitytable 		AS school 	ON student.UnID = school.UnID
+		WHERE exercise.EID = #{eId}
+	</select>
+
+	<select id="findClassBySid" parameterType="long" resultType="long">
+		select CID from class_studenttable where SID = #{sId}
+	</select>
+
+	<select id="getStudentById" parameterType="Long" resultMap="StudentResultMap">
+		select * from studenttable where SID=#{sid} AND Enabled=1
+	</select>
+
+    <update id="updateStudentLoginState" parameterType="Long">
+		update studenttable set LoginStatus = 0 where SID=#{sid}
+	</update>
+
+	<update id="setLogin" parameterType="long">
+		update studenttable set LoginStatus=1 where SID=#{sid}
+	</update>
+
+	<update id="updateOnlineTimeByStudentId">
+		update studenttable set onlineTime=onlineTime + #{onlineTime} where SID=#{studentId}
+	</update>
+
+	<select id="sumOnlineTimeByClassId" resultType="java.lang.Integer">
+		SELECT IFNULL(SUM(onlineTime),0)   <!-- 没有学生时，sum()结果为null，返回0防止空指针异常 -->
+		FROM studenttable student
+		INNER JOIN class_studenttable cs ON student.SID = cs.SID
+		WHERE cs.CID = #{classId}
+		AND student.Enabled = 1
+	</select>
+
+	<select id="getCountBySchoolId" resultType="int">
+		SELECT COUNT(DISTINCT cs.SID)
+		FROM class_studenttable cs
+		INNER JOIN classtable class ON class.CID = cs.CID
+		INNER JOIN course_arrange ca ON class.CID = ca.CID
+		INNER JOIN major ON class.MID = major.id
+		INNER JOIN collegetable college ON major.college_id = college.CeID
+		WHERE class.Enabled = 1
+		  AND ca.Enabled = 1
+		  AND major.Enabled = 1
+		  AND college.Enabled = 1
+		  AND college.UnID = #{schoolId}
+	</select>
+
+	<select id="getCountByCollegeId" resultType="int">
+		SELECT COUNT(DISTINCT cs.SID)
+		FROM class_studenttable cs
+		INNER JOIN classtable class ON class.CID = cs.CID
+		INNER JOIN course_arrange ca ON class.CID = ca.CID
+		INNER JOIN major ON class.MID = major.id
+		WHERE class.Enabled = 1
+		  AND ca.Enabled = 1
+		  AND major.Enabled = 1
+		  AND major.college_id = #{collegeId}
+	</select>
+
+	<!-- List<Long> selectAllStudentIdByClassId(Long classId); -->
+	<select id="selectAllStudentIdByClassId" resultType="java.lang.Long">
+		SELECT s.`SID`
+		FROM `studenttable` s
+		LEFT JOIN `class_studenttable` cs
+		ON s.`SID` = cs.`SID`
+		WHERE cs.`CID` = #{classId}
+		AND s.`Enabled` = 1
+	</select>
+
+</mapper>

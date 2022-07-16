@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.SchemeDao">
+
+    <!-- 统一映射ResultMap -->
+    <resultMap type="com.anyview.entity.Scheme" id="SchemeResultMap">
+        <id property="id" column="VID"/>
+        <result property="name" column="VName"/>
+        <result property="type" column="Kind"/>
+        <result property="courseId" column="CourseID"/>
+        <result property="publicLevel" column="Visit"/>
+        <result property="status" column="Status"/>
+        <result property="updatedDate" column="UpdateTime"/>
+        <result property="createdDate" column="CreateTime"/>
+
+        <result property="courseName" column="CourseName"/>
+        <result property="collegeName" column="CeName"/>
+        <result property="schoolName" column="UnName"/>
+
+        <result property="createPersonId" column="CreatePersonId"/>
+        <result property="createPersonRoleId" column="CreatePersonRoleId"/>
+        <result property="updatePersonId" column="UpdatePersonId"/>
+        <result property="updatePersonRoleId" column="UpdatePersonRoleId"/>
+        <result property="enabled" column="Enabled"/>
+
+        <result property="questionCount" column="questionCount"/>
+        <result property="schoolId" column="UnID"/>
+
+        <result property="totalChapterNum" column="totalChapterNum"/>
+        <result property="totalExerciseNum" column="totalExerciseNum"/>
+        <result property="classId" column="classId"/>
+        <result property="createdBy" column="creator"></result>
+        <result property="updatedBy" column="updater"></result>
+    </resultMap>
+
+    <sql id="base_column">
+		VName
+		,Kind
+		,CourseID
+		,Visit
+		,Status
+		,CreateTime
+		,UpdateTime
+		,CreatePersonId
+		,CreatePersonRoleId
+		,UpdatePersonId
+		,UpdatePersonRoleId
+	</sql>
+
+    <sql id="values_column">
+		#{name}
+		,#{type}
+		,#{courseId}
+		,#{publicLevel}
+		,#{status}
+		,#{createdDate}
+		,#{updatedDate}
+		,#{createPersonId}
+		,#{createPersonRoleId}
+		,#{updatePersonId}
+		,#{updatePersonRoleId}
+	</sql>
+
+    <sql id="set_column">
+        <if test="name != null and name != ''">
+            VName = #{name},
+        </if>
+        <if test="type != null">
+            Kind = #{type},
+        </if>
+        <if test="courseId != null ">
+            CourseID = #{courseId},
+        </if>
+        <if test="publicLevel != null">
+            Visit = #{publicLevel},
+        </if>
+        <if test="status != null">
+            Status = #{status},
+        </if>
+        <if test="updatedDate != null">
+            UpdateTime = #{updatedDate},
+        </if>
+        <if test="createPersonId != null and createPersonId > 0">
+            CreatePersonId = #{createPersonId},
+        </if>
+        <if test="createPersonRoleId != null">
+            CreatePersonRoleId = #{createPersonRoleId},
+        </if>
+        <if test="updatePersonId != null and updatePersonId > 0">
+            UpdatePersonId = #{updatePersonId},
+        </if>
+        <if test="updatePersonRoleId != null">
+            UpdatePersonRoleId = #{updatePersonRoleId},
+        </if>
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO schemetable
+        (<include refid="base_column"/>)
+        VALUES
+        (<include refid="values_column"/>)
+    </insert>
+
+    <update id="update">
+        UPDATE schemetable
+        <set>
+            <include refid="set_column"/>
+        </set>
+        WHERE VID = #{id}
+    </update>
+
+    <select id="find" resultMap="SchemeResultMap">
+        SELECT
+        scheme.*,
+        college.CeName,
+        school.UnName,
+        course.CourseName,
+        <!-- count函数只会计算非NULL的行数 -->
+        COUNT(NULLIF(sc.Enabled, 0)) AS questionCount
+        FROM schemetable AS scheme
+        INNER JOIN CourseTable AS course ON course.CourseID = scheme.CourseID
+        INNER JOIN CollegeTable AS college ON college.CeID = course.CeID
+        INNER JOIN UniversityTable AS school ON school.UnID = college.UnID
+        LEFT JOIN schemecontenttable AS sc ON sc.VID = scheme.VID
+        LEFT JOIN problemtable AS p ON p.PID = sc.PID
+        WHERE scheme.VID = #{id}
+        AND scheme.Enabled = 1
+        AND college.Enabled = 1
+        AND school.Enabled = 1
+        AND course.Enabled = 1
+        GROUP BY scheme.VID
+    </select>
+
+    <!-- 设置排序对应 -->
+    <sql id="order_column">
+        <choose>
+            <when test="sortPropertyName == 'name'">scheme.VName</when>
+            <when test="sortPropertyName == 'type'">scheme.Kind</when>
+            <when test="sortPropertyName == 'publicLevel'">scheme.Visit</when>
+            <when test="sortPropertyName == 'status'">scheme.Status</when>
+            <when test="sortPropertyName == 'updatedBy'">scheme.table_updater</when>
+            <when test="sortPropertyName == 'updatedDate'">scheme.UpdateTime</when>
+
+            <when test="sortPropertyName == 'courseName'">CourseName</when>
+            <when test="sortPropertyName == 'collegeName'">CeName</when>
+            <when test="sortPropertyName == 'schoolName'">UnName</when>
+            <when test="sortPropertyName == 'questionCount'">questionCount</when>
+            <otherwise>scheme.UpdateTime</otherwise>
+        </choose>
+    </sql>
+
+    <!-- 排序规则 -->
+    <sql id="order_rule">
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>DESC</otherwise>
+        </choose>
+    </sql>
+
+    <select id="findByPage" resultMap="SchemeResultMap">
+        SELECT
+        scheme.*,
+        college.CeName,
+        school.UnName,
+        school.UnID,
+        course.CourseName,
+        <!-- count函数只会计算非NULL的行数 -->
+        COUNT(NULLIF(sc.Enabled, 0)) AS questionCount,
+        IFNULL(t1.TName,m1.Name) AS creator,
+        IFNULL(t2.TName,m2.Name) AS updater
+        FROM schemetable AS scheme
+        INNER JOIN CourseTable AS course ON course.CourseID = scheme.CourseID
+        INNER JOIN CollegeTable AS college ON college.CeID = course.CeID
+        INNER JOIN UniversityTable AS school ON school.UnID = college.UnID
+        LEFT JOIN schemecontenttable AS sc ON sc.VID = scheme.VID
+        LEFT JOIN teachertable AS t1 ON scheme.CreatePersonRoleId = 0 AND t1.TID=scheme.CreatePersonId
+        LEFT JOIN managertable AS m1 ON (scheme.CreatePersonRoleId = 1 OR scheme.CreatePersonRoleId = -1) AND
+        m1.MID = scheme.CreatePersonId
+        LEFT JOIN teachertable AS t2 ON scheme.UpdatePersonRoleId = 0 AND t2.TID=scheme.UpdatePersonId
+        LEFT JOIN managertable AS m2 ON (scheme.UpdatePersonRoleId = 1 OR scheme.UpdatePersonRoleId = -1) AND
+        m2.MID = scheme.UpdatePersonId
+        WHERE scheme.Kind = 0
+        AND scheme.Enabled = 1
+        AND college.Enabled = 1
+        AND school.Enabled = 1
+        AND course.Enabled = 1
+        <if test="name != null and name != ''">
+            AND scheme.VName LIKE CONCAT('%',#{name},'%')
+        </if>
+        <if test="courseName != null and courseName != ''">
+            AND course.CourseName LIKE CONCAT('%',#{courseName},'%')
+        </if>
+        <if test="collegeName != null and collegeName != ''">
+            AND college.CeName LIKE CONCAT("%",#{collegeName},"%")
+        </if>
+        <if test="schoolName != null and schoolName != ''">
+            AND school.UnName LIKE CONCAT("%",#{schoolName},"%")
+        </if>
+        <if test="roleId != null">
+            AND (
+            scheme.Visit = 2
+            OR (scheme.Visit = 1 AND school.UnID = #{schoolId})
+            OR (scheme.Visit = 0 AND scheme.CreatePersonRoleId = #{roleId} AND scheme.CreatePersonId = #{userId})
+            OR (#{roleId} = -1)
+            )
+        </if>
+        <if test="courseId != null and courseId > 0">
+            AND scheme.CourseID = #{courseId}
+        </if>
+        GROUP BY scheme.VID
+        ORDER BY
+        <include refid="order_column"/>
+        <include refid="order_rule"/>
+    </select>
+
+    <update id="delete">
+		UPDATE schemetable
+		SET Enabled = 0
+		WHERE VID = #{id}
+	</update>
+
+    <select id="findByParams" resultMap="SchemeResultMap">
+        SELECT
+        scheme.*,
+        school.UnID,
+        course.CourseName
+        FROM schemetable AS scheme
+        LEFT JOIN coursetable AS course ON course.CourseID = scheme.CourseID
+        LEFT JOIN course_arrange AS ctc ON ctc.CourseID = scheme.CourseID
+        INNER JOIN collegetable AS college ON college.CeID = course.CeID
+        INNER JOIN universitytable AS school ON school.UnID = college.UnID
+        WHERE scheme.Enabled = 1
+        <if test="ids != null">
+            AND scheme.VID IN (<foreach collection="ids" item="item" separator=",">#{item}</foreach>)
+        </if>
+        <if test="name != null and name != ''">
+            AND scheme.VName = #{name}
+        </if>
+        <if test="type != null and type != ''">
+            AND scheme.Kind = #{type}
+        </if>
+        <if test="courseId != null">
+            AND scheme.CourseID = #{courseId}
+        </if>
+        <if test="publicLevel != null">
+            AND scheme.Visit = #{publicLevel}
+        </if>
+        <if test="status != null and status != ''">
+            AND scheme.Status = #{status}
+        </if>
+        <if test="collegeId != null">
+            AND college.CeID = #{collegeId}
+        </if>
+        <if test="schoolId != null">
+            AND school.UnID = #{schoolId}
+        </if>
+        <if test="user != null">
+            AND scheme.CreatePersonId = #{user.id}
+            AND scheme.CreatePersonRoleId = #{user.roleId}
+        </if>
+        <if test="startTime !=null and startTime != '' and endTime !=null and endTime != ''" >
+            AND scheme.CreateTime BETWEEN #{startTime} AND #{endTime}
+        </if>
+        GROUP BY scheme.VID
+    </select>
+
+    <select id="findByClassId" resultMap="SchemeResultMap">
+		SELECT scheme.*
+		FROM schemetable 					AS scheme
+		INNER JOIN scheme_course_arrange 	AS ccs 		ON ccs.VID = scheme.VID
+		INNER JOIN classtable 				AS class 	ON ccs.CID = class.CID
+		WHERE scheme.Enabled = 1
+		AND class.CID = #{classId}
+	</select>
+
+    <select id="findSchemesOfHomeworkByCourseArrangeId" resultMap="SchemeResultMap">
+		SELECT s.*
+		FROM schemetable 					AS s
+	 	INNER JOIN scheme_course_arrange 	AS sc 	ON sc.VID = s.VID
+	 	INNER JOIN course_arrange 			AS ca 	ON sc.CTCID = ca.ID
+		WHERE s.Enabled = 1
+		  AND s.Kind = 0
+		  AND s.Status = 1
+		  AND ca.ID = #{courseArrangeId}
+	</select>
+
+    <select id="findNumOfVid" resultType="int">
+        SELECT COUNT(PID) AS questionCount
+        FROM schemetable
+        INNER JOIN schemecontenttable ON schemecontenttable.VID = schemetable.VID
+        WHERE schemetable.Enabled = 1
+        <if test="vid !=null">
+            AND schemetable.VID = #{vid}
+        </if>
+    </select>
+
+    <select id="simpleFind" resultMap="SchemeResultMap">
+		SELECT * FROM schemetable WHERE Enabled = 1 AND VID = #{vid}
+	</select>
+
+    <select id="findSchemesOfHomeworkBySchemeIds" resultMap="SchemeResultMap">
+        SELECT
+        s.*
+        ,e.CID AS classId
+        ,e.SID
+        ,course.CourseName
+        ,COUNT(DISTINCT p.chapter) AS totalChapterNum
+        ,COUNT(DISTINCT e.EID) AS totalExerciseNum
+        FROM schemetable AS s
+        LEFT JOIN schemecontenttable AS sc ON s.VID = sc.VID
+        LEFT JOIN exercisetable AS e ON e.VID = s.VID
+        LEFT JOIN problemtable AS p ON e.PID = p.PID
+        LEFT JOIN coursetable AS course ON course.CourseID = s.CourseID
+        WHERE s.Kind = 0
+        AND s.Enabled = 1
+        AND s.Status = 1
+        AND e.Enabled = 1
+        AND p.Enabled = 1
+        <if test="studentId != null">
+            AND e.SID = #{studentId}
+        </if>
+        GROUP BY s.VID,e.CID
+    </select>
+
+    <select id="findSchemeByUnIdAndCourseIdAndTerm" resultMap="SchemeResultMap">
+        SELECT scheme.*
+        FROM scheme_course_arrange sca
+        INNER JOIN course_arrange ca ON ca.ID = sca.CTCID
+        INNER JOIN schemetable scheme ON scheme.VID = sca.VID
+        INNER JOIN teachertable teacher ON teacher.TID = ca.TID
+        WHERE ca.Enabled = 1 AND scheme.Enabled = 1 AND scheme.Kind = 0
+          AND scheme.Status = 1 AND teacher.Enabled = 1
+          <if test="unId != null">
+              AND teacher.UnID = #{unId}
+          </if>
+          <if test="term != null and term != ''">
+              AND ca.Term LIKE CONCAT("%",#{term},"%")
+          </if>
+          <if test="courseId != null">
+              AND ca.CourseID = #{courseId}
+          </if>
+          <if test="updatedBy != null and updatedBy != ''">
+              AND scheme.updatedBy LIKE CONCAT("%",#{updatedBy},"%")
+          </if>
+          <if test="schemeName != null and schemeName != ''">
+              AND scheme.VName LIKE CONCAT("%",#{schemeName},"%")
+          </if>
+          <if test="visit != null">
+              AND scheme.Visit = #{visit}
+          </if>
+        GROUP BY scheme.VID
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
+
+    <select id="findListBySchemeIdsAndSchemeName" resultMap="SchemeResultMap">
+        SELECT *
+        FROM schemetable
+        <where>
+            <if test="schemeIds != null and schemeIds.size() > 0">
+                AND VID IN
+                <foreach collection="schemeIds" item="schemeId" open="(" separator="," close=")">
+                    #{schemeId}
+                </foreach>
+            </if>
+            <if test="schemeName != null and schemeName != ''">
+                VName LIKE CONCAT("%",#{schemeName},"%")
+            </if>
+            <if test="enabled != false">
+                AND Enabled = 1
+            </if>
+        </where>
+    </select>
+
+    <select id="findSchemesOfHomeWorkByCollegeId" resultMap="SchemeResultMap">
+        SELECT s.*
+        FROM schemetable s
+        INNER JOIN scheme_course_arrange sca ON sca.VID = s.VID
+        INNER JOIN course_arrange ca ON ca.ID = sca.CTCID
+        INNER JOIN coursetable c ON c.CourseID = ca.CourseID
+        WHERE s.Enabled = 1
+        AND s.Status = 1
+        AND s.Kind = 0
+        AND ca.Enabled = 1
+        AND c.Enabled = 1
+        AND c.CeID = #{collegeId}
+        GROUP BY s.VID
+    </select>
+
+    <select id="getCountBySchoolId" resultType="int">
+        SELECT COUNT(DISTINCT sca.VID)
+        FROM scheme_course_arrange sca
+        INNER JOIN course_arrange ca ON sca.CTCID = ca.ID AND sca.CID = ca.CID
+        INNER JOIN schemetable scheme ON sca.VID = scheme.VID
+        INNER JOIN coursetable course on ca.CourseID = course.CourseID and scheme.CourseID = course.CourseID
+        INNER JOIN collegetable college on course.CeID = college.CeID
+        WHERE ca.Enabled = 1
+        AND scheme.Enabled = 1
+        <if test="type != null">
+            AND scheme.Kind = #{type}
+        </if>
+        AND course.Enabled = 1
+        AND college.Enabled = 1
+        AND college.UnID = #{schoolId}
+    </select>
+
+    <select id="getCountByCollegeId" resultType="int">
+        SELECT COUNT(DISTINCT sca.VID)
+        FROM scheme_course_arrange sca
+        INNER JOIN course_arrange ca ON sca.CTCID = ca.ID AND sca.CID = ca.CID
+        INNER JOIN schemetable scheme ON sca.VID = scheme.VID
+        INNER JOIN coursetable course on ca.CourseID = course.CourseID and scheme.CourseID = course.CourseID
+        WHERE ca.Enabled = 1
+        AND scheme.Enabled = 1
+        <if test="type != null">
+            AND scheme.Kind = #{type}
+        </if>
+        AND course.Enabled = 1
+        AND course.CeID = #{collegeId}
+    </select>
+
+
+</mapper>

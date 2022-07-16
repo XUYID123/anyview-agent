@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.SectionDao">
+	<resultMap type="com.anyview.entity.Section" id="SectionResultMap">
+		<id property="id" column="id"/>
+		<result property="number" column="number"/>
+		<result property="name" column="name"/>
+		<result property="chapterId" column="chapter_id"/>
+		<result property="summarize" column="summarize"/>
+		<result property="anotherName" column="another_name"/>
+		<result property="requiredOfMastery" column="required_of_mastery"/>
+		<result property="degreeOfDifficulty" column="degree_of_difficulty"/>
+		<result property="remark" column="remark"/>
+	</resultMap>
+
+
+	<sql id="base_column">
+		id,number,name,chapter_id,summarize,another_name,required_of_mastery,degree_of_difficulty,remark
+	</sql>
+
+	<sql id="base_value_column">
+		#{id},
+		#{number},
+		#{name},
+		#{chapterId},
+		#{summarize},
+		#{anotherName},
+		#{requiredOfMastery},
+		#{degreeOfDifficulty},
+		#{remark}
+	</sql>
+
+	<sql id="item_base_value_column">
+		#{item.id},
+		#{item.number},
+		#{item.name},
+		#{item.chapterId},
+		#{item.summarize},
+		#{item.anotherName},
+		#{item.requiredOfMastery},
+		#{item.degreeOfDifficulty},
+		#{item.remark}
+	</sql>
+
+
+
+	<sql id="set_column">
+			number = #{number},
+			name = #{name},
+			chapter_id = #{chapterId},
+			summarize = #{summarize},
+			another_name = #{anotherName},
+			required_of_mastery = #{requiredOfMastery},
+			degree_of_difficulty = #{degreeOfDifficulty},
+			remark = #{remark}
+	</sql>
+
+	<insert id="insert" useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO section
+		(<include refid="base_column"/>)
+		VALUES
+		(<include refid="base_value_column"/>)
+	</insert>
+
+
+	<select id="findByChapterId" parameterType="Long" resultMap="SectionResultMap">
+		SELECT
+		<include refid="base_column"/>
+		FROM section
+		WHERE chapter_id = #{chapterId}
+	</select>
+
+	<select id="findByParams" resultMap="SectionResultMap">
+		SELECT
+		<include refid="base_column"/>
+		FROM section
+        <where>
+		<if test="id != null">
+			AND section.id = #{id}
+		</if>
+		<if test="number != null ">
+			AND section.number = #{number}
+		</if>
+		<if test="chapterId != null">
+			AND section.chapter_id = #{chapterId}
+		</if>
+		</where>
+	</select>
+
+	<!-- 更新节知识点 -->
+	<update id="update" parameterType="com.anyview.entity.Section">
+		UPDATE section
+		SET <include refid="set_column"/>
+		WHERE id = #{id}
+	</update>
+
+	<!--通过知识点集合id找到对应节-->
+	<select id="findBySystemCourseId" resultMap="SectionResultMap">
+		SELECT
+		s.id,
+		s.number,
+		s.name,
+		s.chapter_id,
+		s.summarize,
+		s.another_name,
+		s.required_of_mastery,
+		s.degree_of_difficulty,
+		s.remark
+		FROM section AS s
+		INNER JOIN chapter AS c ON c.id = s.chapter_id
+		INNER JOIN system_course AS sc ON sc.id = c.system_course_id
+		WHERE sc.id = #{systemCourseId}
+	</select>
+
+    <select id="findChapterIdBySectionId" resultType="java.lang.Long">
+        SELECT chapter_id FROM section WHERE id = #{sectionId}
+    </select>
+
+    <select id="findSectionIdByChapterId" resultType="java.lang.Long">
+        SELECT id FROM section  WHERE chapter_id = #{chapterId}
+    </select>
+
+	<delete id="delete">
+		DELETE FROM section
+		WHERE id = #{id}
+	</delete>
+</mapper>

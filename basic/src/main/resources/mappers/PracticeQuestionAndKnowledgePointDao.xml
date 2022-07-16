@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.anyview.dao.PracticeQuestionAndKnowledgePointDao">
+
+    <delete id="delete">
+        DELETE FROM practice_question_knowledge_point
+        WHERE
+        practice_question_id = #{practiceQuestionId}
+        AND
+        knowledege_point_id = #{knowledgePointId}
+    </delete>
+
+    <delete id="deleteByPracticeQuestionId">
+        DELETE FROM practice_question_knowledge_point
+        WHERE
+        practice_question_id = #{practiceQuestionId}
+    </delete>
+
+    <insert id="insert">
+        INSERT INTO practice_question_knowledge_point
+        (practice_question_id, knowledge_point_id, weight)
+        VALUE
+        (#{practiceQuestionId}, #{knowledgePointId},#{weight})
+    </insert>
+
+    <insert id="insertList">
+        INSERT INTO practice_question_knowledge_point
+        (practice_question_id, knowledge_point_id,weight)
+        VALUE
+        <foreach collection="knowledgePoints" item="item" separator=",">
+            (#{practiceQuestionId}, #{item.id}, #{item.weight})
+        </foreach>
+    </insert>
+
+
+    <select id="getKnowledgePointNameByPracticeQuestionId" resultType="java.lang.String">
+        SELECT name FROM knowledge_point AS k, practice_question_knowledge_point AS pk
+        WHERE pk.knowledge_point_id = k.id
+        AND pk.practice_question_id = #{practiceQuestionId}
+    </select>
+
+    <select id="getKnowledgePointIdByPracticeQuestionId" resultType="java.lang.Long">
+        SELECT knowledge_point_id FROM practice_question_knowledge_point
+        WHERE practice_question_id = #{practiceQuestionId}
+    </select>
+</mapper>

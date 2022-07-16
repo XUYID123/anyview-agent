@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.CourseArrangeAndSchemeDao">
+
+	<!-- scheme_course_arrange -->
+	<resultMap id="CourseArrangeAndSchemeResultMap" type="com.anyview.entity.CourseArrangeAndScheme">
+		<id property="id" column="ID"/>
+		<result property="classId" column="CID"/>
+		<result property="courseArrangeId" column="CTCID"/>
+		<result property="schemeId" column="VID"/>
+	</resultMap>
+
+	<resultMap id="CourseArrangeAndSchemeResultMap1" type="com.anyview.entity.CourseArrangeAndScheme">
+		<id property="id" column="ID"/>
+		<result property="classId" column="CID"/>
+		<result property="courseArrangeId" column="CTCID"/>
+		<result property="schemeId" column="VID"/>
+		<result property="courseId" column="CourseID"/>
+		<result property="teacherId" column="TID" />
+		<result property="enabled" column="Enabled" />
+	</resultMap>
+
+	<resultMap id="CourseArrangeAndSchemeWithSchemeResultMap" type="com.anyview.entity.CourseArrangeAndScheme">
+		<id property="id" column="ID"/>
+		<result property="classId" column="CID"/>
+		<result property="courseArrangeId" column="CTCID"/>
+		<result property="schemeId" column="VID"/>
+		<!--course_arrange table-->
+		<result property="courseId" column="CourseID"/>
+		<result property="teacherId" column="TID" />
+		<result property="enabled" column="Enabled" />
+		<association property="course" javaType="com.anyview.entity.Course" columnPrefix="C_">
+			<id property="id" column="CourseID"/>
+			<result property="name" column="CourseName"/>
+		</association>
+		<!--scheme table-->
+		<association property="scheme" javaType="com.anyview.entity.Scheme" columnPrefix="S_">
+			<id property="id" column="VID"/>
+			<result property="name" column="VName"/>
+			<result property="courseId" column="CourseID"/>
+			<result property="type" column="Kind"/>
+			<result property="status" column="Status"/>
+			<result property="publicLevel" column="Visit"/>
+			<result property="createdDate" column="CreateTime"/>
+			<result property="updatedDate" column="UpdateTime"/>
+
+			<result property="enabled" column="Enabled"/>
+			<result property="createPersonRoleId" column="CreatePersonRoleId"/>
+			<result property="createPersonId" column="CreatePersonId"/>
+		</association>
+	</resultMap>
+
+	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+	<sql id="base_column">
+		ID
+		,CID
+		,CTCID
+		,VID
+		,CourseID
+	</sql>
+	<!--排序规则-->
+	<sql id="order_rule">
+		<choose>
+			<when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+			<when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+			<otherwise>DESC</otherwise>
+		</choose>
+	</sql>
+	<sql id="base_value_column">
+		#{id}
+		,#{classId}
+		,#{courseArrangeId}
+		,#{schemeId}
+	</sql>
+
+	<sql id="set_column">
+		<if test="id != null">
+			ID = #{id},
+		</if>
+		<if test="courseArrangeId != null">
+			CTCID = #{courseArrangeId},
+		</if>
+		<if test="schemeId != null">
+			VID = #{schemeId},
+		</if>
+	</sql>
+
+	<select id="find" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT *
+		FROM scheme_course_arrange
+		WHERE ID = #{id}
+	</select>
+
+	<select id="findByTidAndTerm" resultMap="CourseArrangeAndSchemeResultMap1">
+		SELECT s.*,c.CourseID
+		FROM scheme_course_arrange AS s
+		INNER JOIN course_arrange AS c ON s.CTCID = c.ID
+		INNER JOIN schemetable AS st ON s.VID = st.VID
+		WHERE c.Enabled = 1 AND st.Enabled = 1 AND st.Kind = 0 AND st.Status = 1
+		AND c.TID = #{teacherId}
+		<if test="term != null and term != ''">
+			<!-- 模糊查询，业务层对term操作 -->
+			AND c.Term LIKE #{term}
+		</if>
+	</select>
+
+	<select id="findByTid" resultMap="CourseArrangeAndSchemeWithSchemeResultMap">
+		SELECT 	sca.*, ca.CourseID,ca.TID,ca.Enabled,
+
+			c.CourseID AS C_CourseID,
+			c.CourseName AS C_CourseName,
+
+			s.VID AS S_VID,
+			s.VName AS S_VName,
+			s.CourseID AS S_CourseID,
+			s.Kind AS S_Kind,
+			s.Status AS S_Status,
+			s.Visit AS S_Visit,
+			s.CreateTime AS S_CreateTime,
+			s.UpdateTime AS S_UpdateTime,
+			s.Enabled AS S_Enabled,
+			s.CreatePersonRoleId AS S_CreatePersonRoleId,
+			s.CreatePersonId AS S_CreatePersonId
+		FROM scheme_course_arrange AS sca
+		INNER JOIN course_arrange AS ca ON sca.CTCID = ca.ID
+		INNER JOIN coursetable AS c ON ca.CourseID = c.CourseID
+		INNER JOIN schemetable AS s ON sca.VID = s.VID
+		WHERE ca.Enabled = 1 AND s.Enabled = 1 AND s.Status = 1 AND s.Kind = 0
+		AND ca.TID = #{teacherId}
+		<if test="term != null and term != ''">
+			AND ca.Term = #{term}
+		</if>
+	</select>
+
+	<!-- 使用insert ignore语句, 插入时不会发生duplicate异常(也就是确保不会插入重复的CID-VID) -->
+	<insert id="insert" parameterType="com.anyview.entity.CourseArrangeAndScheme">
+		INSERT IGNORE INTO scheme_course_arrange
+			(CID, CTCID, VID)
+		VALUES (#{classId}, #{courseArrangeId}, #{schemeId})
+	</insert>
+
+	<update id="delete" parameterType="java.lang.Long">
+		DELETE FROM scheme_course_arrange
+		WHERE ID = #{id}
+	</update>
+
+	<select id="findByParams" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT *
+		FROM scheme_course_arrange
+		<where>
+			<if test="id != null">
+				AND ID = #{id}
+			</if>
+			<if test="courseArrangeId != null">
+				AND CTCID = #{courseArrangeId}
+			</if>
+			<if test="schemeId != null">
+				AND VID = #{schemeId}
+			</if>
+			<if test="classId != null">
+				AND CID = #{classId}
+			</if>
+			<if test="classIds != null and classIds.size() > 0">
+				AND CID IN (<foreach collection="classIds" item="item" separator=",">#{item}</foreach>)
+			</if>
+		</where>
+	</select>
+	<select id="findBySchemeId" resultMap="CourseArrangeAndSchemeResultMap">
+		select *
+		from scheme_course_arrange
+		where VID=#{schemeId}
+	</select>
+
+	<select id="findByTidAndVid" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT sca.*
+		FROM scheme_course_arrange AS sca
+		INNER JOIN course_arrange AS ca ON ca.ID = sca.CTCID
+		WHERE VID = #{VID}  AND  TID = #{TID}
+	</select>
+
+	<select id="findAllClassIdsBySchemeIdAndSchoolId" resultType="java.lang.Long">
+		SELECT ca.CID
+		FROM course_arrange ca
+		INNER JOIN scheme_course_arrange sca ON sca.CTCID = ca.ID
+		INNER JOIN classtable class ON ca.CID = class.CID
+		INNER JOIN major ON major.id = class.MID
+		INNER JOIN collegetable college ON college.CeID = major.college_id
+		WHERE ca.Enabled = 1
+		AND class.Enabled = 1
+		<if test="schemeId != null">
+			AND sca.VID = #{schemeId}
+		</if>
+		<if test="schoolId != null">
+			AND college.UnID = #{schoolId}
+		</if>
+	</select>
+
+    <select id="findListByCourseArrangeIds" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT *
+		FROM scheme_course_arrange
+		<where>
+			<if test="courseArrangeIds != null and courseArrangeIds.size() > 0">
+				AND CTCID IN
+				<foreach collection="courseArrangeIds" item="CTCID" open="(" separator="," close=")">
+					#{CTCID}
+				</foreach>
+			</if>
+		</where>
+	</select>
+
+    <select id="findListByCollegeId" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT sca.ID, sca.CTCID, sca.VID, sca.CID
+	    FROM scheme_course_arrange sca
+		INNER JOIN course_arrange ca on sca.CTCID = ca.ID
+	    INNER JOIN coursetable c on ca.CourseID = c.CourseID
+		INNER JOIN schemetable s on sca.VID = s.VID
+		WHERE s.Enabled = 1
+		AND ca.Enabled = 1
+		AND c.Enabled = 1
+		AND s.Status = 1
+		AND s.Kind = 0
+		AND c.CeID = #{collegeId}
+	</select>
+
+	<select id="findListOfHomeworkBySchoolIdAndTermInterval" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT sca.*
+		FROM scheme_course_arrange sca
+		INNER JOIN schemetable scheme ON sca.VID = scheme.VID
+		INNER JOIN coursetable course ON scheme.CourseID = course.CourseID
+		INNER JOIN collegetable course_college ON course.CeID = course_college.CeID
+		INNER JOIN course_arrange ca ON sca.CTCID = ca.ID
+		INNER JOIN teachertable teacher ON teacher.TID = ca.TID
+		INNER JOIN classtable class ON class.CID = sca.CID
+		INNER JOIN major ON major.id = class.MID
+		INNER JOIN collegetable class_college ON class_college.CeID = major.college_id
+		WHERE ca.Enabled = 1
+		AND scheme.Enabled = 1
+		AND scheme.Kind = 0
+		AND course.Enabled = 1
+		AND course_college.Enabled = 1
+		AND course_college.UnID = #{schoolId}
+		AND teacher.Enabled = 1
+		AND teacher.UnID = #{schoolId}
+		AND class.Enabled = 1
+		AND major.Enabled = 1
+		AND class_college.Enabled = 1
+		AND class_college.UnID = #{schoolId}
+		<if test="startTerm != null and startTerm != ''">
+			AND ca.Term &gt;= #{startTerm}
+		</if>
+		<if test="endTerm != null and endTerm != ''">
+			AND ca.Term &lt;= #{endTerm}
+		</if>
+	</select>
+
+    <select id="findListOfHomeworkByCollegeIdAndTermInterval" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT sca.*
+		FROM scheme_course_arrange sca
+		INNER JOIN schemetable scheme ON sca.VID = scheme.VID
+		INNER JOIN coursetable scheme_course ON scheme.CourseID = scheme_course.CourseID
+		INNER JOIN course_arrange ca ON sca.CTCID = ca.ID
+		INNER JOIN coursetable ca_course ON ca_course.CourseID = ca.CourseID
+		INNER JOIN teachertable teacher ON teacher.TID = ca.TID
+		INNER JOIN classtable class ON class.CID = sca.CID
+		INNER JOIN major ON major.id = class.MID
+		WHERE ca.Enabled = 1
+		AND scheme.Enabled = 1
+		AND scheme.Kind = 0
+		AND scheme_course.Enabled = 1
+		<!-- 满足条件：教师、课程、作业表有其一是这个学院的就满足 -->
+		AND (
+			teacher.CID = #{collegeId}
+			OR ca_course.CeID = #{collegeId}
+			OR scheme_course.CeID = #{collegeId}
+		)
+		AND major.college_id = #{collegeId}
+		AND teacher.Enabled = 1
+		AND class.Enabled = 1
+		AND major.Enabled = 1
+		<if test="startTerm != null and startTerm != ''">
+			AND ca.Term &gt;= #{startTerm}
+		</if>
+		<if test="endTerm != null and endTerm != ''">
+			AND ca.Term &lt;= #{endTerm}
+		</if>
+	</select>
+
+	<select id="findByCourseArrangeAndScheme" resultMap="CourseArrangeAndSchemeResultMap">
+		select sca.*
+		from course_arrange ca
+		inner join scheme_course_arrange sca on ca.ID = sca.CTCID
+		where ca.Enabled = 1
+		<if test="teacherId != null">
+			AND ca.TID = #{teacherId}
+		</if>
+		<if test="courseId != null">
+			AND ca.CourseID = #{courseId}
+		</if>
+		<if test="term != null and term != ''">
+			AND ca.Term = #{term}
+		</if>
+		<if test="schemeId != null">
+			AND sca.VID = #{schemeId}
+		</if>
+	</select>
+
+    <select id="findHomeworkArrange" resultMap="CourseArrangeAndSchemeResultMap1">
+		select
+		sca.*,
+		ca.CourseID,
+		ca.TID,
+		ca.Enabled
+		from course_arrange ca
+		inner join scheme_course_arrange sca on ca.ID = sca.CTCID
+		inner join schemetable s on sca.VID = s.VID
+		where ca.Enabled = 1 AND s.Enabled = 1
+		AND s.Kind = 0 <!-- 作业表 -->
+		<if test="teacherId != null">
+			and ca.TID = #{teacherId}
+		</if>
+		<if test="courseId != null">
+			and ca.CourseID = #{courseId}
+		</if>
+		<if test="term != null and term != ''">
+			and ca.Term = #{term}
+		</if>
+		<if test="schemeId != null">
+			and sca.VID = #{schemeId}
+		</if>
+	</select>
+
+    <select id="findListByStuId" resultMap="CourseArrangeAndSchemeResultMap">
+		SELECT sca.*
+		FROM course_arrange ca
+		INNER JOIN scheme_course_arrange sca ON ca.ID = sca.CTCID
+		INNER JOIN schemetable s ON sca.VID = s.VID
+		INNER JOIN class_studenttable cs ON ca.CID = cs.CID
+		INNER JOIN classtable c ON ca.CID = c.CID
+		WHERE ca.Enabled = 1
+		AND s.Enabled = 1
+		AND s.Kind = 0
+		AND s.Status = 1
+		AND c.Enabled = 1
+		AND cs.SID = #{studentId}
+	</select>
+
+</mapper> 

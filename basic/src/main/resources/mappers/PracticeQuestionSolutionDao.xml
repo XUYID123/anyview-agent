@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.anyview.dao.PracticeQuestionSolutionDao">
+
+
+    <resultMap id="practiceQuestionSolutionMap" type="com.anyview.entity.PracticeQuestionSolution">
+        <id property="id" column="id"/>
+        <result property="solutionContent" column="solution_content"/>
+        <result property="optionSolutionJson" column="option_solution"/>
+        <result property="practiceQuestionId" column="practice_question_id"/>
+    </resultMap>
+
+    <sql id="base_column">
+        solution_content,option_solution,practice_question_id
+    </sql>
+
+    <sql id="base_value_column">
+        #{solutionContent},
+        #{optionSolutionJson},
+        #{practiceQuestionId}
+    </sql>
+
+
+    <select id="find" resultMap="practiceQuestionSolutionMap">
+        SELECT
+        <include refid="base_column"/>
+        FROM practice_question_solution
+        WHERE id = #{id}
+    </select>
+
+    <delete id="delete">
+        DELETE
+        FROM practice_question_solution
+        WHERE id = #{id}
+    </delete>
+
+    <select id="findByParams" resultMap="practiceQuestionSolutionMap">
+        SELECT
+        <include refid="base_column"/>
+        FROM practice_question_solution
+        <where>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="solutionContent != null">
+                AND solution_content = #{solutionContent}
+            </if>
+            <if test="practiceQuestionId != null">
+                AND practice_question_id = #{practiceQuestionId}
+            </if>
+        </where>
+    </select>
+
+    <select id="findByPage" resultMap="practiceQuestionSolutionMap">
+        SELECT
+        <include refid="base_column"/>
+        FROM practice_question_solution
+        <where>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="solutionContent != null">
+                AND solution_content LIKE CONCAT("%",#{solutionContent},"%")
+            </if>
+            <if test="practiceQuestionId != null">
+                AND practice_question_id = #{practiceQuestionId}
+            </if>
+        </where>
+    </select>
+
+    <select id="findIdByPracticeQuestionId" resultType="java.lang.Long">
+        SELECT id
+        FROM practice_question_solution
+        WHERE practice_question_id = #{practiceQuestionId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
+        INSERT
+        INTO practice_question_solution
+        (solution_content,option_solution,practice_question_id)
+        VALUE
+        (#{solutionContent},#{optionSolutionJson},#{practiceQuestionId})
+    </insert>
+
+    <update id="update">
+        UPDATE practice_question_solution
+        <set>
+            <if test = "solutionContent != null">
+                solution_content = #{solutionContent},
+            </if>
+            <if test = "optionSolutionJson != null and optionSolutionJson != ''">
+                option_solution = #{optionSolutionJson},
+            </if>
+            <if test = "practiceQuestionId != null">
+                practice_question_id = #{practiceQuestionId}
+            </if>
+        </set>
+        WHERE
+        id = #{id}
+    </update>
+
+</mapper>

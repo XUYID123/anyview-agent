@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.VisualizationDao">
+    <resultMap id="VisualMapper" type="com.anyview.entity.Visualization">
+        <result column="ID" property="id"></result>
+        <result column="language_id" property="languageId"></result>
+        <result column="type" property="type"></result>
+        <result column="data" property="data"></result>
+        <result column="pointer" property="pointer"></result>
+        <result column="size_name" property="sizeName"></result>
+        <result column="type_name" property="typeName"></result>
+        <result column="comment" property="comment"></result>
+    </resultMap>
+
+    <select id="find" parameterType="int" resultMap="VisualMapper">
+        SELECT * FROM visual_datastructure WHERE ID=#{id}
+    </select>
+
+
+
+    <select id="findByParams" parameterType="map" resultMap="VisualMapper">
+        SELECT * FROM visual_datastructure WHERE 1=1
+        <if test="id!=null">
+            AND ID=#{id}
+        </if>
+        <if test="languageId!=null">
+            AND language_id=#{languageId}
+        </if>
+        <if test="type!=null">
+            AND type=#{type}
+        </if>
+        <if test="data!=null">
+            AND data=#{data}
+        </if>
+        <if test="pointer!=null">
+            AND pointer=#{pointer}
+        </if>
+        <if test="sizeName!=null">
+            AND size_name=#{sizeName}
+        </if>
+        <if test="typeName!=null">
+            AND type_name=#{typeName}
+        </if>
+        <if test="comment!=null">
+            AND comment=#{comment}
+        </if>
+    </select>
+
+    <select id="findByPage" resultMap="VisualMapper" parameterType="map">
+       SELECT * FROM visual_datastructure WHERE 1=1
+        <if test="languageId!=null">
+            AND language_id=#{languageId}
+        </if>
+        <if test="type!=null">
+            AND type LIKE "%"#{type}"%"
+        </if>
+        ORDER BY type
+        <if test="method!=null">
+            ${method}
+        </if>
+        <if test="method==null">
+            ASC
+        </if>
+    </select>
+
+
+    <insert id="insert">
+        INSERT INTO visual_datastructure  VALUES (null,#{visual.type},#{visual.data},#{visual.pointer},#{visual.languageId},#{visual.sizeName},#{visual.typeName},#{visual.comment});
+    </insert>
+
+    <update id="update">
+        UPDATE visual_datastructure SET type=#{visual.type},data=#{visual.data},pointer=#{visual.pointer},size_name=#{visual.sizeName},type_name=#{visual.typeName},comment=#{visual.comment} WHERE ID=#{visual.id}
+    </update>
+
+
+    <delete id="delete" parameterType="int">
+       DELETE FROM visual_datastructure WHERE ID=#{id}
+    </delete>
+
+
+    <insert id="insertAll" parameterType="list">
+        INSERT INTO visual_datastructure(ID,type,data,pointer,language_id,size_name,type_name,comment) VALUES
+        <foreach collection="list" item="visual"  separator=",">
+            (
+            null,#{visual.type},#{visual.data},#{visual.pointer},#{visual.languageId},#{visual.sizeName},#{visual.typeName},#{visual.comment}
+            )
+        </foreach>
+    </insert>
+
+
+    <select id="getAll" resultMap="VisualMapper">
+        SELECT  * FROM visual_datastructure;
+    </select>
+
+
+</mapper>

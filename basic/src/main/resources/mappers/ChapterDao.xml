@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.ChapterDao">
+	<resultMap type="com.anyview.entity.Chapter" id="ChapterResultMap">
+		<id property="id" column="id"/>
+		<result property="number" column="number"/>
+		<result property="name" column="name"/>
+		<result property="systemCourseId" column="system_course_id"/>
+		<result property="summarize" column="summarize"/>
+		<result property="anotherName" column="another_name"/>
+		<result property="requiredOfMastery"
+				column="required_of_mastery"/>
+		<result property="degreeOfDifficulty"
+				column="degree_of_difficulty"/>
+		<result property="remark" column="remark"/>
+	</resultMap>
+
+	<sql id="base_column">
+		id,number,name,system_course_id,summarize,another_name,required_of_mastery,degree_of_difficulty,remark
+	</sql>
+
+	<sql id="base_value_column">
+		#{id},
+		#{number},
+		#{name},
+		#{systemCourseId},
+		#{summarize},
+		#{anotherName},
+		#{requiredOfMastery},
+		#{degreeOfDifficulty},
+		#{remark}
+	</sql>
+
+	<sql id="item_base_value_column">
+		#{item.id},
+		#{item.number},
+		#{item.name},
+		#{item.systemCourseId},
+		#{item.summarize},
+		#{item.anotherName},
+		#{item.requiredOfMastery},
+		#{item.degreeOfDifficulty},
+		#{item.remark}
+	</sql>
+
+	<sql id="set_column">
+			number = #{number},
+		    name = #{name},
+			system_course_id = #{systemCourseId},
+			summarize = #{summarize},
+			another_name = #{anotherName},
+			required_of_mastery = #{requiredOfMastery},
+			degree_of_difficulty = #{degreeOfDifficulty},
+			remark = #{remark}
+	</sql>
+
+
+	<insert id="insert" useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO chapter
+		(
+		<include refid="base_column"/>
+		)
+		VALUES
+		(
+		<include refid="base_value_column"/>
+		)
+	</insert>
+
+
+	<!--根据number，systemCourseId查取chapter，主要是用于查重-->
+   <select id="findByParams" resultMap="ChapterResultMap">
+       SELECT
+	   <include refid="base_column"/>
+	   FROM chapter
+	  <where>
+	   <if test="id != null">
+		   AND chapter.id = #{id}
+	   </if>
+	   <if test="number != null ">
+		   AND chapter.number = #{number}
+	   </if>
+	   <if test="systemCourseId != null">
+		   AND chapter.system_course_id = #{systemCourseId}
+	   </if>
+	   <if test = "name != null">
+           AND chapter.name LIKE CONCAT('%',#{name},'%')
+       </if>
+	   </where>
+   </select>
+
+    <select id="findBySystemCourseId" resultMap="ChapterResultMap">
+        SELECT
+        <include refid="base_column"/>
+        FROM chapter
+        WHERE chapter.system_course_id = #{systemCourseId}
+    </select>
+
+	<!-- 更新章知识点 -->
+	<update id="update" parameterType="com.anyview.entity.Chapter">
+		UPDATE chapter
+		SET <include refid="set_column"/>
+		WHERE id = #{id}
+	</update>
+
+
+	<select id="find" resultMap="ChapterResultMap">
+		SELECT
+		<include refid="base_column"/>
+		FROM chapter
+		WHERE id = #{id}
+	</select>
+
+    <select id="findNumberById" resultType="java.lang.String">
+        SELECT number FROM chapter WHERE id = #{id}
+    </select>
+
+</mapper>
+  

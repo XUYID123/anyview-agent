@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+
+<mapper namespace="com.anyview.dao.CodeBaseDao">
+    <resultMap id="CodeBaseResultMap" type="com.anyview.entity.CodeBase">
+        <id property="id" column="id"/>
+        <result property="lid" column="lid"/>
+        <result property="pid" column="pid"/>
+        <result property="version" column="version"/>
+        <result property="code" column="code"/>
+        <result property="weight" column="weight"/>
+        <result property="sameSimilarityVersion" column="same_similarity_version"/>
+        <result property="mostSimilarityVersion" column="most_similarity_version"/>
+        <result property="mostSimilarity" column="most_similarity"/>
+        <result property="enable" column="enable"/>
+    </resultMap>
+
+    <sql id="basic_column">
+        id, lid,pid,version,code,weight,most_similarity_version,most_similarity,same_similarity_version,enable
+    </sql>
+    
+    <sql id="basic_value_column">
+        #{id},
+        #{lid},
+        #{pid},
+        #{version},
+        #{code},
+        #{weight},
+        #{mostSimilarityVersion},
+        #{mostSimilarity},
+        #{sameSimilarityVersion},
+        #{enable}
+    </sql>
+
+    <sql id="insert_value_column">
+      #{codeBase.id},
+      #{codeBase.lid},
+      #{codeBase.pid},
+      #{codeBase.version},
+      #{codeBase.code},
+      #{codeBase.weight},
+      #{codeBase.mostSimilarityVersion},
+      #{codeBase.mostSimilarity},
+      #{codeBase.sameSimilarityVersion},
+      #{codeBase.enable}
+    </sql>
+
+    <sql id="insert_common_value-column">
+        #{id},
+        #{lid},
+        #{pid},
+        #{version},
+        #{code},
+        #{weight},
+        #{mostSimilarityVersion},
+        #{mostSimilarity},
+        #{sameSimilarityVersion},
+        #{enable}
+    </sql>
+    <sql id="order_rule">
+     <choose>
+         <when test="sortRule=='asc' or sortRule=='ASC'">ASC</when>
+         <when test="sortRule=='desc' or sortRule=='DESC'">DESC </when>
+         <otherwise>ASC </otherwise>
+     </choose>
+    </sql>
+
+    <sql id="order_column">
+        <choose>
+            <when test="sortRuleName=='version'">version</when>
+            <when test="sortRuleName=='weight'">weight</when>
+            <when test="sortRuleName='enable'">enable</when>
+        </choose>
+    </sql>
+
+    <sql id="set_column">
+        <if test="enable!=null">
+            enable=#{enable},
+        </if>
+        <if test="mostSimilarityVersion!=null">
+            most_similarity_version=#{mostSimilarityVersion},
+        </if>
+        <if test="mostSimilarity!=null">
+            most_similarity=#{mostSimilarity},
+        </if>
+        <if test="sameSimilarityVersion!=null">
+            same_similarity_version=#{sameSimilarityVersion},
+        </if>
+        <if test="weight!=null">
+            weight=#{weight},
+        </if>
+    </sql>
+
+    <sql id="set_column_all">
+        <if test="codeBase.enable != null">
+            enable = #{codeBase.enable},
+        </if>
+        <if test="codeBase.mostSimilarityVersion!=null">
+            most_similarity_version= #{codeBase.mostSimilarityVersion},
+        </if>
+        <if test="codeBase.mostSimilarity!=null">
+            most_similarity=#{codeBase.mostSimilarity},
+        </if>
+        <if test="codeBase.sameSimilarityVersion!=null">
+            same_similarity_version=#{codeBase.sameSimilarityVersion},
+        </if>
+        <if test="codeBase.weight!=null">
+            weight=#{codeBase.weight},
+        </if>
+    </sql>
+
+    <select id="findByParams" resultMap="CodeBaseResultMap">
+        SELECT <include refid="basic_column"/> FROM code_base
+        WHERE 1=1
+        <if test="id!=null ">
+            AND id=#{id}
+        </if>
+        <if test="lid!=null ">
+            AND lid=#{lid}
+        </if>
+        <if test="pid!=null">
+            AND pid=#{pid}
+        </if>
+        <if test="version!=null">
+            AND version=#{version}
+        </if>
+        <if test="code!=null and code!=''">
+            AND code=#{value}
+        </if>
+        <if test="weight!=null">
+            AND weight=#{weight}
+        </if>
+        <if test="enable!=null">
+            AND enable=#{enable}
+        </if>
+        <if test="mostSimilarityVersion!=null">
+            AND most_similarity_version=#{mostSimilarityVersion}
+        </if>
+        <if test="mostSimilarity!=null">
+            AND most_similarity=#{mostSimilarity}
+        </if>
+        <if test="sameSimilarityVersion!=null">
+            AND same_similarity_version=#{sameSimilarityVersion}
+        </if>
+        ORDER BY
+        <include refid="order_column"/>
+        <include refid="order_rule"/>
+    </select>
+
+    <insert id="insertAll" parameterType="list">
+        INSERT  INTO  `code_base`(<include refid="basic_column"></include>)
+        VALUES
+        <foreach collection="list" item="codeBase" separator=",">
+            (
+            <include refid="insert_value_column"></include>
+            )
+        </foreach>
+    </insert>
+
+
+    <insert id="insert" parameterType="com.anyview.entity.CodeBase">
+        INSERT INTO code_base(<include refid="basic_column"/>)
+        VALUES
+        (
+        <include refid="insert_common_value-column"/>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.anyview.entity.CodeBase">
+        UPDATE code_base
+        <set>
+            <include refid="set_column"/>
+        </set>
+        WHERE id=#{id}
+    </update>
+
+  <select id="getByVersion" resultMap="CodeBaseResultMap"  parameterType="long">
+      SELECT <include refid="basic_column"/>
+      FROM code_base
+      WHERE version=#{eid}
+  </select>
+
+
+    <delete id="delete" >
+     delete  from  code_base
+    </delete>
+
+    <update id="updateAll" parameterType="list">
+        <foreach collection="list" item="codeBase" open="" close="" separator=";">
+         UPDATE  code_base
+            <set>
+                <include refid="set_column_all"/>
+            </set>
+            WHERE id=#{codeBase.id}
+        </foreach>
+    </update>
+
+
+    <select id="getAllByPid" resultMap="CodeBaseResultMap">
+        SELECT  <include refid="basic_column"/>
+        FROM code_base
+        WHERE pid=#{pid}
+    </select>
+
+
+    <select id="getAllByLidAndPid" resultMap="CodeBaseResultMap" >
+        SELECT <include refid="basic_column"/>
+        FROM code_base
+        WHERE pid=#{pid}
+        AND lid=#{lid}
+    </select>
+
+</mapper>

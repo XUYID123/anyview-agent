@@ -1,0 +1,57 @@
+package com.anyview.entity;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 学生答案
+ * @author fzw
+ * @date 2021-11-03 20:26
+ */
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class PracticeQuestionExercise implements AnyviewEntity {
+
+    private Long id;
+
+    private Long studentId;
+
+    /** 练习内容id */
+    private Long practiceContentId;
+
+    /** 答案 - 使用json传递 */
+    private String exerciseContent;
+
+    /** 该题得分 */
+    private Integer score;
+
+    /** 提交时间 */
+    private Date submitTime;
+
+    /** 标记是否已批改: 0-未批改 1-已批改 **/
+    private Integer isCorrect;
+
+    /** 批改时间 **/
+    private Date correctTime;
+
+    private Boolean enabled = true;
+
+    /* =========== 以下为非数据库字段 ============ */
+
+    /**
+     * 练习内容
+     * 具体包括：所属练习id、所属练习题id、该题最大分值
+     */
+    private PracticeContent practiceContent;
+
+    /** 该练习题携带的附件，一个练习题可以携带多个附件 **/
+    private List<FileWithExerciseAttachment> fileWithExerciseAttachments;
+
+}

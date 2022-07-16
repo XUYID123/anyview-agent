@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.SystemCourseDao">
+
+	<resultMap type="com.anyview.entity.SystemCourse" id="SystemCourseResultMap">
+		<id property="id" column="id"/>
+		<result property="name" column="name"/>
+	</resultMap>
+
+	<sql id="base_value_column">
+		#{id},
+		#{name}
+	</sql>
+
+	<sql id="base_column">
+		id,name
+	</sql>
+
+	<sql id="set_column">
+		<if test="name != null and name != '' ">
+			name = #{name}
+		</if>
+	</sql>
+
+	<sql id="order_column" >
+		<choose>
+			<when test="sortPropertyName == id">id</when>
+			<when test="sortPropertyName == name">name</when>
+			<otherwise>id</otherwise>
+		</choose>
+	</sql>
+	
+	<sql id="order_rule" >
+		<choose>
+			<when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+			<when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+			<otherwise>ASC</otherwise>
+		</choose>
+	</sql>
+
+	<insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+		INSERT INTO system_course
+		(name)
+		VALUES
+		(#{name})
+	</insert>
+
+	<update id="update" parameterType="com.anyview.entity.SystemCourse">
+		UPDATE system_course
+		SET <include refid="set_column"/>
+		WHERE id = #{id}
+	</update>
+
+	<delete id="delete" parameterType="java.lang.Long">
+		DELETE
+		FROM system_course
+		WHERE id = #{id}
+	</delete>
+
+	<select id="find" parameterType="java.lang.Long" resultMap="SystemCourseResultMap">
+		SELECT <include refid="base_column"/>
+		FROM system_course
+		WHERE id=#{primary_key}
+	</select>
+
+	<select id="findByParams" resultMap="SystemCourseResultMap">
+		SELECT *
+		FROM system_course				AS sc
+		INNER JOIN course_systemcourse 	AS relation	ON relation.scid = sc.id
+		INNER JOIN coursetable	 		AS course 	ON course.CourseID = relation.cid
+		WHERE course.Enabled = 1
+		<if test="courseId != null">
+			AND course.CourseID = #{courseId}
+		</if>
+		GROUP BY sc.id
+	</select>
+
+	<select id="findByPage" resultMap="SystemCourseResultMap">
+		SELECT *
+		FROM system_course
+		order by  <include refid="order_column"></include> <include refid="order_rule"></include>
+	</select>
+
+
+
+</mapper>

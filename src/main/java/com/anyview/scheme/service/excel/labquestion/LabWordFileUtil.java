@@ -71,6 +71,10 @@ public class LabWordFileUtil {
             beforeClassStr = parsePracticeQuestions(beforeClassStr);
             onClassStr = parsePracticeQuestions(onClassStr);
             afterClassStr = parsePracticeQuestions(afterClassStr);
+            labQuestionDto.setSubject(subjectStr);
+            labQuestionDto.setBeforeClass(beforeClassStr);
+            labQuestionDto.setOnClass(onClassStr);
+            labQuestionDto.setAfterClass(afterClassStr);
             //检验选择题分数是否合法
             float sum = 0F;
             for (PracticeQuestionDto practiceQuestionDto : labQuestionDto.getPracticeQuestions()) {
@@ -79,13 +83,9 @@ public class LabWordFileUtil {
             if (sum != 10000F) {
                 throw new RuntimeException("练习题分值之和不为100");
             }
-            //添加到labQuestionDto
-            labQuestionDto.setSubject(subjectStr);
-            labQuestionDto.setBeforeClass(beforeClassStr);
-            labQuestionDto.setOnClass(onClassStr);
-            labQuestionDto.setAfterClass(afterClassStr);
         }catch (Exception e) {
             log.warn("解析实验题["+labQuestionDto.getName()+"]word文件异常",e);
+            throw new RuntimeException("解析实验题["+labQuestionDto.getName()+"]word文件异常:"+e.getMessage());
         }finally {
             try {
                 inputStream.close();

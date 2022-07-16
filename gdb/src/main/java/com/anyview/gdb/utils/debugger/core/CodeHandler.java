@@ -1,0 +1,286 @@
+package com.anyview.gdb.utils.debugger.core;
+
+import com.anyview.gdb.utils.debugger.GDB.GdbCodeHandler;
+import com.anyview.gdb.utils.debugger.PDB.PdbCodeHandler;
+import com.anyview.gdb.utils.debugger.core.dto.*;
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.enums.LanguageEnum;
+import com.anyview.gdb.utils.debugger.core.utils.Killer;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * 用于gdb pdb等的基类
+ * @author
+ */
+@Slf4j
+public abstract class CodeHandler {
+    /** 题目文件路径 */
+    public static final String FILES_PATH = "/var/my_anyview1/linux_any/";
+    /** CodeHandler唯一标识 */
+    protected String id;
+
+    public long getRandomSeed() {
+        return randomSeed;
+    }
+
+    public Map<String, String> getErrorOrderMap() {
+        return errorOrderMap;
+    }
+
+    /** 随机数种子 */
+    protected long randomSeed = 0;
+    /** 题目内容id */
+    protected Integer eid;
+    /** 用户名 */
+    protected String username;
+    /** 错误数据 */
+    private Map<String, String> errorOrderMap=new HashMap<>();
+    /** 题目名 */
+    protected String questionName;
+    /** 用户代码内容 */
+    protected String studentCode;
+    /** 调试时标识符 */
+    protected boolean debugging;
+    /** handler最近使用时间戳 */
+    protected long handlerLastUsedTimeStamp;
+    /** 最新编译时间 */
+    protected long lastDebugDate;
+    /** 线程睡眠时间 */
+    protected final int sleepTime = 1000 * 10;
+    /** Handler最长存在时间 */
+    protected final static long HANDLER_OUTDATED_TIMESTAMP = TimeUnit.MINUTES.toMillis(40);
+    /** 调试线程最长存在时间 */
+    protected final static long DEBUG_OUTDATED_TIMESTAMP = TimeUnit.MINUTES.toMillis(30);
+
+    /**
+     * 开始编译
+     *
+     * @param compileFormat 编译数据结构
+     * @return
+     */
+    public abstract String compile(CompileFormat compileFormat);
+
+    /**
+     * 中断编译
+     */
+    public abstract void interruptCompile();
+
+    /**
+     * 开始运行
+     *
+     * @param runFormat 运行数据结构
+     * @return
+     */
+    public abstract Data runGroup(RunFormat runFormat);
+
+    /**
+     * 中断运行
+     */
+    public abstract void interruptRun();
+
+    /**
+     * 开始调试
+     *
+     * @param debugFormat 调试数据结构
+     * @param visualData  变量可视化数据表
+     * @param watchPoints 观察点
+     * @return 运行后的Data信息
+     */
+    public abstract Data startDebug(DebugFormat debugFormat, List<VisualData> visualData, List<String> watchPoints);
+
+    /**
+     * 调试——下一步
+     *
+     * @param cmd next\step\continue
+     * @return 运行后的Data信息
+     */
+    public abstract Data nextStep(String cmd);
+
+    /**
+     * 退出调试
+     *
+     * @return 运行后的Data信息
+     */
+    public abstract Data quitDebug();
+
+    /**
+     * 修改断点信息
+     *
+     * @param breakPointOrWatchpointFormat 断点数据结构
+     * @return Socket信息
+     */
+    public abstract SocketMsg changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
+
+    /**
+     * 设定观察点给gdb，将设定完后返回的信息保存到SocketMsg并返回
+     *
+     * @param breakPointOrWatchpointFormat
+     * @return Socket信息
+     */
+    public abstract SocketMsg<Map<String, Object>> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
+
+    /**
+     * 获取进程中指定变量的信息，返回给前端
+     *
+     * @param name 要查询的变量名
+     * @return Socket信息
+     */
+    public abstract SocketMsg getFollowVariate(String name);
+
+    /**
+     * 设置随机数种子和未通过测试数据
+     *
+     * @param randomSeed 随机数种子
+     * @param errorOrder 未通过测试数据
+     */
+    public abstract void setRandomSeedAndErrorOrder(long randomSeed, Map<String, String> errorOrder);
+
+    /**
+     * 设置随机数种子和未通过测试数据
+     *
+     * @param data 携带随机数种子和未通过测试数据的Data
+     */
+    public abstract void setRandomSeedAndErrorOrder(Data data);
+
+    /**
+     * 清除随机数种子和未通过测试数据
+     */
+    public abstract void clearRandomSeedAndErrorOrder();
+
+    /**
+     * @param order
+     * @param action
+     * @param errorOrder
+     * @return
+     */
+    public abstract Map<String, String> handleErrorOrder(String order, String action, Map<String, String> errorOrder);
+
+    /**
+     * 处理用户输入
+     *
+     * @param inputStr 用户输入的字符串
+     * @return 处理完成后的Data
+     */
+    public abstract Data exeInput(String inputStr);
+
+    /**
+     * 中断输入线程
+     */
+    public abstract void interruptInput();
+
+    /**
+     * 修改最后编译时间戳
+     *
+     * @param timeStamp 用于修改的时间戳
+     */
+    public abstract void changeLastDebugDate(long timeStamp);
+
+    /**
+     * 删除指定用户的题目文件目录
+     */
+    public void cleanFiles() {
+        log.info("正在清除[{}]文件和数据", id);
+        //删除该用户文件
+        String path = FILES_PATH + id + "/";
+        File filePath = new File(path);
+        try {
+            FileUtils.deleteDirectory(filePath);
+        } catch (IOException e) {
+            log.error("文件删除[{}]失败:", filePath.getName());
+            log.error("ERROR FOUND:", e);
+        }
+        Killer.KILLER_THREAD_POOL.submit(new Killer(id));
+        log.info("清除[{}]文件和数据完毕", id);
+    }
+
+    /**
+     * 确认Handler运行是否超时
+     *
+     * @return 超时返回true，反之为false
+     */
+    public abstract boolean isHandlerOutDated();
+
+    /**
+     * 确认编译是否超时，超时则释放编译资源
+     *
+     * @return 超时返回true，反之为false
+     */
+    public abstract boolean judgeDebugOutDatedAndReleaseDebug();
+
+    /**
+     * 确认Handler是否处于编译状态
+     *
+     * @return 处于编译状态返回true，反之为false
+     */
+    public abstract boolean isDebugging();
+
+    /**
+     * 通过语言id获取不同实现的CoedHandler
+     * @param languageId 语言id
+     * @param id id
+     * @return CodeHandler
+     */
+    public static CodeHandler getCodeHandlerByLanguageId(Integer languageId, String  id) {
+        String language = new LanguageEnum().getLanguageByValue(languageId);
+        switch (language) {
+            case "C":
+            case "C++":
+                return new GdbCodeHandler(id);
+            case "Python":
+                return new PdbCodeHandler(id);
+            case "Java":
+                return null;
+            case "JavaScript":
+                return null;
+            case "C#":
+                return null;
+            default:
+                return null;
+        }
+    }
+
+    public static CodeHandler getCodeHandlerByLanguageId(Integer languageId, String  id, String username){
+        CodeHandler codeHandler = getCodeHandlerByLanguageId(languageId, id);
+        if(codeHandler != null){
+            codeHandler.setUsername(username);
+        }
+        return codeHandler;
+    }
+
+    /**
+     * 清除linux_any中原有文件（用于重启使用）
+     */
+    public static void cleanAllFiles() {
+        log.info("正在清除所有用户题目文件和数据");
+        File filePath = new File(FILES_PATH);
+        try {
+            FileUtils.deleteDirectory(filePath);
+        } catch (IOException e) {
+            log.error("文件删除[{}]失败:", filePath.getName());
+            log.error("ERROR FOUND:", e);
+        }
+        log.info("清除所有用户题目文件和数据完毕");
+    }
+
+    public long getHandlerLastUsedTimeStamp() {
+        return handlerLastUsedTimeStamp;
+    }
+
+    public void setRandom(long randomSeed, Map<String, String> errorOrder) {
+        this.randomSeed=randomSeed;
+        errorOrder.remove("0");
+        this.errorOrderMap=errorOrder;
+    }
+
+    public void setUsername(String username){
+        this.username = username;
+    }
+}

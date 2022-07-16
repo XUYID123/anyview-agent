@@ -1,0 +1,103 @@
+package com.anyview.gdb.service.impl;
+
+import com.anyview.dao.CodeContentDao;
+import com.anyview.dao.LabExerciseDao;
+import com.anyview.dto.ResultDto;
+import com.anyview.entity.CodeContent;
+import com.anyview.entity.LabExercise;
+import com.anyview.gdb.dto.CodeInfo;
+import com.anyview.gdb.service.LabExerciseService;
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * @author ojj
+ */
+@Service
+public class LabExerciseServiceImpl implements LabExerciseService {
+
+    @Resource
+    LabExerciseDao labExerciseDao;
+
+    @Resource
+    CodeContentDao codeContentDao;
+
+    @Override
+    public ResultDto<List<CodeContent>> getCode(Long labExerciseId) {
+        return ResultDto.buildSuccessData(codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId));
+    }
+
+    @Override
+    public ResultDto<?> saveRunResult(Data data,LabExercise labExercise) {
+        return null;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Throwable.class)
+    public ResultDto<?> saveCode(Long labExerciseId, List<CodeInfo> codeInfo) {
+        List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId);
+        if(codeContentList.isEmpty()){
+            // 插入代码的逻辑
+            for (CodeInfo info : codeInfo) {
+                CodeContent codeContent = new CodeContent();
+                codeContent.setEContent(info.getCodeContent());
+                codeContent.setLabExerciseId(labExerciseId);
+                codeContent.setBreakPoint(info.getBreakPoint());
+                codeContent.setPath(info.getFileName());
+                codeContentList.add(codeContent);
+            }
+            for (CodeContent codeContent : codeContentList) {
+                if(codeContentDao.insert(codeContent) <= 0) {
+                    // 回滚
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                    return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                }
+            }
+        } else {
+            // 修改代码的逻辑
+            for (CodeInfo info : codeInfo) {
+                for(CodeContent content : codeContentList){
+                    content.setLabExerciseId(labExerciseId);
+                    if(content.getPath().equals(info.getFileName())){
+                        content.setEContent(info.getCodeContent());
+                        break;
+                    }
+                    if(codeContentDao.update(content) < 0){
+                        return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                    }
+                }
+            }
+        }
+        return ResultDto.buildSuccessResult();
+    }
+
+    @Override
+    public LabExercise getExercise(Long labExerciseId) {
+        return labExerciseDao.getExerciseByEid(labExerciseId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Throwable.class)
+    public LabExercise getDetailLabExercise(Long labExerciseId) {
+        List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId);
+        LabExercise labExercise = labExerciseDao.getExerciseByEid(labExerciseId);
+        labExercise.setCodeContentList(codeContentList);
+        return labExercise;
+    }
+
+    @Override
+    public ResultDto<?> updateDetailLabExercise(LabExercise labExercise) {
+        return null;
+    }
+
+    @Override
+    public ResultDto<Void> saveWatchPoint(LabExercise labExercise) {
+        labExerciseDao.saveWatchPoints(labExercise);
+        return ResultDto.buildSuccessResult();
+    }
+}

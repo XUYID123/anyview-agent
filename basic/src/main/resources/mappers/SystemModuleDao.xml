@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.SystemModuleDao">
+
+	<resultMap id="SystemModuleResultMap" type="com.anyview.entity.SystemModule">
+		<id property="id" column="id"/>
+		<result property="index" column="index"/>
+		<result property="name" column="module_name"/>
+		<result property="sort" column="sort"/>
+	</resultMap>
+
+	<select id="findByRoleId" resultMap="SystemModuleResultMap">
+		SELECT module.*
+		FROM system_module				AS module
+		INNER JOIN system_module_role 	AS module_role ON module_role.module_id = module.id
+		WHERE role_id = #{roleId}
+		ORDER BY module.sort
+	</select>
+
+</mapper>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.anyview.dao.PracticeQuestionAndSchoolDao">
+
+    <delete id="delete">
+        DELETE FROM practice_question_university
+        WHERE
+        practice_question_id = #{practiceQuestionId} AND university_id = #{schoolId}
+    </delete>
+
+
+    <delete id="deleteByPracticeQuestionId">
+        DELETE FROM practice_question_university
+        WHERE
+        practice_question_id = #{practiceQuestionId}
+    </delete>
+
+    <insert id="insert">
+        INSERT INTO practice_question_university
+        (practice_question_id,university_id)
+        VALUE
+        (#{practiceQuestionId}, #{schoolId})
+    </insert>
+
+    <insert id="inserts">
+        INSERT INTO practice_question_university
+        (practice_question_id,university_id)
+        VALUE
+        <foreach collection="schoolIds" item="schoolId" separator=",">
+            (#{practiceQuestionId},#{schoolId})
+        </foreach>
+    </insert>
+
+    <select id="getNameByPracticeQuestionId" resultType="java.lang.String">
+        SELECT UnName FROM universitytable, practice_question_university
+        WHERE university_id = UnId
+        AND practice_question_id = #{practiceQuestionId}
+    </select>
+
+    <select id="getIdByPracticeQuestionId" resultType="java.lang.Long">
+        SELECT university_id FROM practice_question_university
+        WHERE practice_question_id = #{practiceQuestionId}
+    </select>
+</mapper>

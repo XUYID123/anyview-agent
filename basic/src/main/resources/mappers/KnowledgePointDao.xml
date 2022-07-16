@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.KnowledgePointDao">
+
+	<resultMap type="com.anyview.entity.KnowledgePoint" id="KnowledgePointResultMap">
+		<id property="id" column="id"/>
+		<result property="number" column="number"/>
+		<result property="name" column="name"/>
+		<result property="sectionId" column="section_id"/>
+		<result property="definition" column="definition"/>
+		<result property="anotherName" column="another_name"/>
+		<result property="requiredOfMastery" column="required_of_mastery"/>
+		<result property="degreeOfDifficulty" column="degree_of_difficulty"/>
+		<result property="remark" column="remark"/>
+        <result property="chapterId" column="chapterId"/>
+        <result property="sectionId" column="sectionId"/>
+		<result property="courseName" column="courseName"/>
+		<result property="chapterName" column="chapterName"/>
+		<result property="sectionName" column="sectionName"/>
+        <result property="weight" column="weight"/>
+	</resultMap>
+
+    <!--设置一些公用的sql-->
+	<sql id="base_column">
+		id,number,name,section_id,definition,another_name,required_of_mastery,degree_of_difficulty,remark
+	</sql>
+
+	<sql id="base_value_column">
+		#{id},
+		#{number},
+		#{name},
+		#{sectionId},
+		#{definition},
+		#{anotherName},
+		#{requiredOfMastery},
+		#{degreeOfDifficulty},
+		#{remark}
+	</sql>
+
+	<sql id="set_column">
+		number = #{number},
+		name = #{name},
+		section_id = #{sectionId},
+		definition = #{definition},
+		another_name = #{anotherName},
+		required_of_mastery = #{requiredOfMastery},
+		degree_of_difficulty = #{degreeOfDifficulty},
+		remark = #{remark}
+	</sql>
+
+    <!--获取知识点的全部信息-->
+    <sql id = "select_knowledge_all_data">
+		SELECT
+			knowledge_point.id,
+			knowledge_point.name,
+			knowledge_point.number,
+			knowledge_point.definition,
+			knowledge_point.another_name,
+			knowledge_point.required_of_mastery,
+			knowledge_point.degree_of_difficulty,
+			knowledge_point.remark,
+			section.id AS sectionId,
+			chapter.id AS chapterId,
+			section.name AS sectionName,
+			chapter.name AS chapterName,
+			system_course.name AS courseName
+		FROM knowledge_point
+		INNER JOIN section ON section.id = knowledge_point.section_id
+		INNER JOIN chapter ON chapter.id = section.chapter_id
+		INNER JOIN system_course ON system_course.id = chapter.system_course_id
+    </sql>
+
+    <insert id = "insert"  useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO knowledge_point (<include refid="base_column"/>) VALUE (<include refid="base_value_column"/>)
+    </insert>
+
+	<delete id = "delete">
+        DELETE FROM knowledge_point WHERE id = #{id}
+    </delete>
+
+	<insert id="insertAll">
+		INSERT INTO knowledge_point
+		(<include refid="base_column"/>)
+		VALUES
+		<foreach collection="list" item="item" separator=",">
+			(
+				#{item.id},
+				#{item.number},
+				#{item.name},
+				#{item.sectionId},
+				#{item.definition},
+				#{item.anotherName},
+				#{item.requiredOfMastery},
+				#{item.degreeOfDifficulty},
+				#{item.remark}
+			)
+		</foreach>
+	</insert>
+
+	<select id="find" resultMap="KnowledgePointResultMap">
+		<include refid="select_knowledge_all_data"/>
+		<where>
+			knowledge_point.id = #{id}
+		</where>
+	</select>
+
+    <select id="findBySectionId" resultMap="KnowledgePointResultMap">
+        <include refid="select_knowledge_all_data"/>
+        <where>
+            knowledge_point.section_id = #{sectionId}
+        </where>
+    </select>
+
+    <!--根据章number查找改章下所有知识点-->
+    <select id="findByChapterNumbers" resultMap="KnowledgePointResultMap">
+        <include refid="select_knowledge_all_data"/>
+        WHERE chapter.number
+        <if test = "list == null or list.size == 0">
+            IS NULL
+        </if>
+        <if test = "list != null and list.size > 0">
+            IN
+            <foreach collection = "list" item = "item" separator = "," open = "(" close = ")">
+                #{item}
+            </foreach>
+        </if>
+
+    </select>
+
+    <!--根据章number查找该节下所有知识点-->
+    <select id="findBySectionNumbers" resultMap="KnowledgePointResultMap">
+        <include refid="select_knowledge_all_data"/>
+        WHERE section.number
+        <if test = "list == null or list.size == 0">
+            IS NULL
+        </if>
+        <if test = "list != null and list.size > 0">
+            IN
+            <foreach collection="list" item="item" separator="," open = "(" close = ")">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
+	<!--根据params获取知识点-->
+	<select id="findByParams" resultMap="KnowledgePointResultMap">
+		<include refid="select_knowledge_all_data"/>
+		<where>
+		<if test="id != null and id != ''">
+			AND knowledge_point.id = #{id}
+		</if>
+		<if test = "number != null and number != ''">
+			AND knowledge_point.number = #{number}
+		</if>
+		<if test = "numbers != null and numbers != ''">
+            AND knowledge_point.number IN (<foreach collection="numbers" item="item" separator=",">#{item}</foreach> )
+		</if>
+		<if test = "sectionId != null and sectionId != ''">
+			AND knowledge_point.section_id = #{sectionId}
+		</if>
+		<if test = "chapterId != null and chapterId != ''">
+		    AND `section`.chapter_id = #{chapterId}
+        </if>
+		<if test = "systemCourseId !=null and systemCourseId != ''">
+			AND system_course.id = #{systemCourseId}
+		</if>
+		<if test = "name != null and name != ''">
+		    AND knowledge_point.name #{name}
+        </if>
+        <if test = "courseName != null and courseName != ''">
+            AND system_course.name = #{courseName}
+        </if>
+        <if test = "chapterName != null and chapterName != ''" >
+            AND chapter.name = #{chapterName}
+        </if>
+        <if test = "sectionName != null and sectionName != ''">
+            AND section.name = #{sectionName}
+        </if>
+        <if test = "definition != null and definition != ''">
+            AND definition = #{definition}
+        </if>
+        <if test = "anotherName != null and anotherName != ''">
+            AND knoeledge_point.another_name = #{anotherName}
+        </if>
+        <if test = "requiredOfMastery != null and requiredOfMastery != ''">
+            AND required_of_mastery = #{requiredOfMastery}
+        </if>
+        <if test = "degreeOfDifficulty != null and degreeOfDifficulty != ''" >
+            AND degree_of_difficulty = #{degreeOfDifficulty}
+        </if>
+        <if test = "remark != null and remark != ''">
+            AND remark = #{remark}
+        </if>
+        <if test = "systemCourseId != null and systemCourseId != ''">
+            AND system_course.id = #{systemCourseId}
+        </if>
+		</where>
+	</select>
+
+    <select id="findByPage" resultMap="KnowledgePointResultMap">
+        <include refid="select_knowledge_all_data"/>
+        <where>
+            <if test="id != null and id != ''">
+                AND knowledge_point.id = #{id}
+            </if>
+            <if test = "number != null and number != ''">
+                AND knowledge_point.number LIKE CONCAT('%',#{number},'%')
+            </if>
+            <if test = "numbers != null and numbers != ''">
+                AND knowledge_point.number IN (<foreach collection="numbers" item="item" separator=",">#{item}</foreach> )
+            </if>
+            <if test = "sectionId != null and sectionId != ''">
+                AND knowledge_point.section_id = #{sectionId}
+            </if>
+            <if test = "chapterId != null and chapterId != ''">
+                AND `section`.chapter_id = #{chapterId}
+            </if>
+            <if test = "systemCourseId !=null and systemCourseId != ''">
+                AND system_course.id = #{systemCourseId}
+            </if>
+            <if test = "name != null and name != ''">
+                AND knowledge_point.name LIKE CONCAT('%',#{name},'%')
+            </if>
+            <if test = "courseName != null and courseName != ''">
+                AND system_course.name LIKE CONCAT('%',#{courseName},'%')
+            </if>
+            <if test = "chapterName != null and chapterName != ''" >
+                AND chapter.name LIKE CONCAT('%',#{chapterName},'%')
+            </if>
+            <if test = "sectionName != null and sectionName != ''">
+                AND section.name LIKE CONCAT('%',#{sectionName},'%')
+            </if>
+            <if test = "definition != null and definition != ''">
+                AND knowledge_point.definition = #{definition}
+            </if>
+            <if test = "anotherName != null and anotherName != ''">
+                AND knowledge_point.another_name LIKE CONCAT('%',#{anotherName},'%')
+            </if>
+            <if test = "requiredOfMastery != null and requiredOrMastery != ''">
+                AND knowledge_point.required_of_mastery = #{requiredOfMastery}
+            </if>
+            <if test = "degreeOfDifficulty != null and degreeOfDifficulty != ''" >
+                AND knowledge_point.degree_of_difficulty = #{degreeOfDifficulty}
+            </if>
+            <if test = "remark != null and remark != ''">
+                AND knowledge_point.remark LIKE CONCAT('%',#{remark},'%')
+            </if>
+            <if test = "systemCourseId != null and systemCourseId != ''">
+                AND system_course.id = #{systemCourseId}
+            </if>
+        </where>
+        <if test = "sortPropertyName != null and sortRule != null">
+            ORDER BY ${sortPropertyName} ${sortRule}
+        </if>
+    </select>
+	<!-- 更新知识点 -->
+	<update id="update" parameterType="com.anyview.entity.KnowledgePoint">
+		UPDATE knowledge_point
+		SET <include refid="set_column"/>
+		WHERE id = #{id}
+	</update>
+
+    <select id="findSectionIdByKnowledgePointId" resultType="java.lang.Long">
+        SELECT section_id FROM knowledge_point WHERE id = #{id}
+    </select>
+
+    <!--查找对应节下是否存在知识点-->
+    <select id="findKnowledgePointIdBySectionId" resultType="java.lang.Long">
+		SELECT id
+		FROM  knowledge_point
+		WHERE section_id = #{sectionId}
+	</select>
+
+
+
+    <select id="findIdByNumber" resultType="java.lang.Long">
+        SELECT id FROM knowledge_point WHERE number = #{number}
+    </select>
+
+    <select id="findBeforeLearnKnowledgePoint" resultMap="KnowledgePointResultMap">
+        <include refid="select_knowledge_all_data"/>
+        INNER JOIN knowledge_point_relation AS kr ON kr.before_learn_id = knowledge_point.id
+        WHERE kr.after_learn_id = #{id}
+    </select>
+
+    <select id="findAfterLearnKnowledgePoint" resultMap="KnowledgePointResultMap">
+        <include refid="select_knowledge_all_data"/>
+        INNER JOIN knowledge_point_relation AS kr ON kr.after_learn_id = knowledge_point.id
+        WHERE kr.before_learn_id = #{id}
+    </select>
+
+</mapper>

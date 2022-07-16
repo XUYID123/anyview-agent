@@ -1,0 +1,462 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace = "com.anyview.dao.PracticeQuestionDao">
+
+    <resultMap id="practiceQuestionMap" type = "com.anyview.entity.PracticeQuestion">
+        <id property="id" column="id"/>
+        <result property="difficulty" column="difficulty"/>
+        <result property="remark" column="remark"/>
+        <result property="chapter" column="chapter"/>
+        <result property="questionStem" column="question_stem"/>
+        <result property="type" column="type"/>
+        <result property="bankId" column="question_lib_id"/>
+        <result property="name" column="name"/>
+        <result property="publicLevel" column="public_level"/>
+        <result property="canSubmitArchive" column="can_submit_archive"/>
+        <result property="enabled" column="Enable"/>
+        <result property="createdDate" column="CreateTime"/>
+        <result property="idOfCreatedBy" column="CreatePersonId"/>
+        <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
+        <result property="updatedDate" column="UpdateTime"/>
+        <result property="idOfUpdatedBy" column="UpdatePersonId"/>
+        <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
+        <result property="updatedBy" column="UpdatePerson"/>
+        <result property="createdBy" column="CreatePerson"/>
+    </resultMap>
+
+    <sql id="base_column">
+        id,
+        difficulty,
+        remark,
+        chapter,
+        question_stem,
+        type,
+        public_level,
+        question_lib_id,
+        name,
+        can_submit_archive,
+        Enabled,
+        CreateTime,
+        CreatePersonId,
+        CreatePersonRoleId,
+        UpdateTime,
+        UpdatePersonId,
+        UpdatePersonRoleId
+    </sql>
+
+    <sql id="base_column_specify">
+        pq.id,
+        pq.difficulty,
+        pq.remark,
+        pq.chapter,
+        pq.question_stem,
+        pq.options,
+        pq.type,
+        pq.public_level,
+        pq.question_lib_id,
+        pq.name,
+        pq.can_submit_archive,
+        pq.Enabled,
+        pq.CreateTime,
+        pq.CreatePersonId,
+        pq.CreatePersonRoleId,
+        pq.UpdateTime,
+        pq.UpdatePersonId,
+        pq.UpdatePersonRoleId
+    </sql>
+
+    <sql id="base_value_column">
+        #{id},
+        #{difficulty},
+        #{remark},
+        #{chapter},
+        #{questionStem},
+        #{type},
+        #{publicLevel},
+        #{bankId},
+        #{name},
+        #{canSubmitArchive},
+        #{enabled},
+        #{createdDate},
+        #{idOfCreatedBy},
+        #{roleIdOfCreatedBy},
+        #{updatedDate},
+        #{idOfUpdatedBy},
+        #{roleIdOfUpdatedBy}
+    </sql>
+
+    <sql id="complex_select">
+        SELECT
+        p.id,
+        p.difficulty,
+        p.remark,
+        p.chapter,
+        p.question_stem,
+        p.type,
+        p.public_level,
+        p.question_lib_id,
+        p.name,
+        p.can_submit_archive,
+        p.Enabled,
+        p.CreateTime,
+        p.CreatePersonId,
+        p.CreatePersonRoleId,
+        p.UpdateTime,
+        p.UpdatePersonId,
+        p.UpdatePersonRoleId,
+        IFNULL(m1.NAME, t1.TName) AS CreatePerson,
+        IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+        FROM practice_question AS p
+        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+    </sql>
+
+    <!-- 排序相关-->
+    <sql id="order_column">
+        <choose>
+            <when test="sortPropertyName=='id' ">p.id</when>
+            <when test="sortPropertyName=='difficulty' ">p.difficulty</when>
+            <when test="sortPropertyName=='name' ">p.name</when>
+            <when test="sortPropertyName=='createdDate' ">p.CreateTime</when>
+            <when test="sortPropertyName=='updatedDate' ">p.UpdateTime</when>
+            <otherwise>p.name</otherwise>
+        </choose>
+    </sql>
+
+    <sql id="user_control">
+        <if test="user.roleId != null and user.roleId != -1">
+            <!-- 完全保密(0),公开特定学校(1),完全公开(2),本校公开(3)-->
+            <!-- 超级管理员(-1),校级管理员：(1),教师(0)-->
+            <!--
+                对于管理员和教师获取以下题库
+                1.所有公开的题库
+                2.自己创建的题目
+                3.所在学校中部分公开的题目
+            -->
+            AND (
+            <!--所有公开的题库-->
+            p.public_level = 2
+            <!--自己创建的题目-->
+            OR (
+            p.public_level = 0
+            AND p.CreatePersonId = #{user.id}
+            AND p.CreatePersonRoleId = #{user.roleId}
+            )
+            <!-- 对本校公开的学校 -->
+            OR (
+            (p.public_level = 1 OR p.public_level = 3)
+            <if test="user.schoolId != null">
+                AND u.university_id = #{user.schoolId}
+            </if>
+            )
+            )
+        </if>
+    </sql>
+
+    <sql id="order_rule">
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+    </sql>
+
+    <select id="find" resultMap="practiceQuestionMap">
+        <include refid="complex_select"/>
+        WHERE p.id = #{id} AND p.Enabled = 1
+    </select>
+
+    <!--等值查询-->
+    <select id="findByParams" resultMap="practiceQuestionMap">
+        SELECT
+        <include refid="base_column"/>
+        FROM practice_question
+        <where>
+            Enabled = 1
+            <if test="id != null and id != 0">
+                AND id = #{id}
+            </if>
+            <if test="difficulty != null">
+                AND difficulty = #{difficulty}
+            </if>
+            <if test="remark != null and remark != ''">
+                AND remark = #{remark}
+            </if>
+            <if test="chapter != null and chapter != 0">
+                AND chapter = #{chapter}
+            </if>
+            <if test="type != null">
+                AND type = #{type}
+            </if>
+            <if test="publicLevel != null">
+                AND public_level = #{publicLevel}
+            </if>
+            <if test="bankId != null and bankId != 0">
+                AND question_lib_id = #{bankId}
+            </if>
+            <if test="name != null and name != ''">
+                AND name = #{name}
+            </if>
+            <if test="canSubmitArchive != null">
+                AND can_submit_archive = #{canSubmitArchive}
+            </if>
+            <if test="idOfCreatedBy != null">
+                AND CreatePersonId = #{idOfCreatedBy}
+            </if>
+            <include refid="user_control"/>
+        </where>
+    </select>
+
+    <!--findByPage搜索栏上的查询-->
+    <select id="findByPage" resultMap="practiceQuestionMap">
+        <include refid="complex_select"/>
+        <where>
+            p.Enabled = 1
+            <if test="id != null and id != 0">
+                AND p.id = #{id}
+            </if>
+            <if test="difficulty != null">
+                AND p.difficulty = #{difficulty}
+            </if>
+            <if test="remark != null and remark != ''">
+                AND p.remark LIKE CONCAT('%', #{remark}, '%')
+            </if>
+            <if test="chapter != null and chapter != 0">
+                AND p.chapter = #{chapter}
+            </if>
+            <if test="type != null">
+                AND p.type = #{type}
+            </if>
+            <if test="publicLevel != null">
+                AND p.public_level = #{publicLevel}
+            </if>
+            <if test="bankId != null and bankId != 0">
+                AND p.question_lib_id = #{bankId}
+            </if>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="idOfCreatedBy != null">
+                AND p.CreatePersonId = #{idOfCreatedBy}
+            </if>
+            <include refid="user_control"/>
+        </where>
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
+
+    <select id="findIdByQuestionBankId" resultType="java.lang.Long">
+        SELECT id FROM practice_question WHERE question_lib_id = #{bankId} AND Enabled = 1
+    </select>
+
+    <!--不含有题干等信息-->
+    <select id="findSimplePracticeQuestionByPage" resultMap="practiceQuestionMap">
+        SELECT
+        p.id,
+        p.difficulty,
+        p.remark,
+        p.chapter,
+        p.type,
+        p.public_level,
+        p.question_lib_id,
+        p.name,
+        p.can_submit_archive,
+        p.Enabled,
+        p.CreateTime,
+        p.CreatePersonId,
+        p.CreatePersonRoleId,
+        p.UpdateTime,
+        p.UpdatePersonId,
+        p.UpdatePersonRoleId,
+        IFNULL(m1.NAME, t1.TName) AS CreatePerson,
+        IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+        FROM practice_question AS p
+        LEFT JOIN managertable 			AS m1 		ON p.CreatePersonRoleId IN (-1, 1) AND m1.MID = p.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+        LEFT JOIN practice_question_university u on p.id = u.practice_question_id
+        <where>
+        p.Enabled = 1
+        <if test="id != null and id != 0">
+            AND p.id = #{id}
+        </if>
+        <if test="difficulty != null">
+            AND p.difficulty = #{difficulty}
+        </if>
+        <if test="remark != null and remark != ''">
+            AND p.remark LIKE CONCAT('%', #{remark}, '%')
+        </if>
+        <if test="chapter != null and chapter != 0">
+            AND p.chapter = #{chapter}
+        </if>
+        <if test="type != null">
+            AND p.type = #{type}
+        </if>
+        <if test="publicLevel != null">
+            AND p.public_level = #{publicLevel}
+        </if>
+        <if test="bankId != null and bankId != 0">
+            AND p.question_lib_id = #{bankId}
+        </if>
+        <if test="name != null and name != ''">
+            AND p.name LIKE CONCAT('%', #{name}, '%')
+        </if>
+        <if test="canSubmitArchive != null">
+            AND p.can_submit_archive = #{canSubmitArchive}
+        </if>
+        <if test="idOfCreatedBy != null">
+            AND p.CreatePersonId = #{idOfCreatedBy}
+        </if>
+        <if test="roleIdOfCreatedBy != null">
+            AND p.CreatePersonRoleId = #{roleIdOfCreatedBy}
+        </if>
+        <include refid="user_control"/>
+        </where>
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
+
+    <select id="findNameByChapterAndQuestionBankId" resultType="java.lang.String">
+        SELECT name FROM practice_question WHERE chapter = #{chapter} AND question_lib_id = #{bankId} AND Enabled = 1
+    </select>
+
+    <select id="findBankId" resultType="java.lang.Long">
+        SELECT question_lib_id FROM practice_question WHERE id = #{id} AND Enabled = 1
+    </select>
+
+    <select id="findType" resultType="java.lang.Integer">
+        SELECT `type` FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
+    </select>
+
+    <select id="findNameById" resultType="java.lang.String">
+        SELECT `name` FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
+    </select>
+
+    <select id="findCreateDataById" resultMap="practiceQuestionMap">
+        SELECT CreateTime, CreatePersonId, CreatePersonRoleId FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
+    </select>
+
+    <select id="findNames" resultType="java.lang.String">
+        SELECT `name` FROM practice_question WHERE `name` LIKE CONCAT('%', #{name}, '%')
+    </select>
+
+    <!-- List<PracticeQuestion> findByLabLqId(Long labQuestionId) -->
+    <select id="findByLabLqId" resultMap="practiceQuestionMap">
+        SELECT <include refid="base_column_specify"/> FROM conn_lab_select_content_question pcq
+        LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
+        WHERE pcq.lab_question_id = #{labQuestionId}
+        AND pq.Enabled = 1
+    </select>
+
+    <!-- PracticeQuestion findByExerciseId(Long exerciseId); -->
+    <select id="findByExerciseId" resultMap="practiceQuestionMap">
+        SELECT pq.* FROM practice_content pc
+        LEFT JOIN practice_question_exercise pqe
+        ON pc.id = pqe.practice_content_id
+        LEFT JOIN practice_question pq
+        ON pc.practice_question_id = pq.id
+        WHERE pq.Enabled = 1
+        AND pqe.Enabled = 1
+        AND pqe.id = #{exerciseId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
+        INSERT INTO practice_question
+        (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)
+    </insert>
+
+    <insert id="insertAll" useGeneratedKeys="true"  keyProperty="id">
+        INSERT INTO practice_question
+        (<include refid="base_column"/>)VALUE
+        <foreach collection="list" item="item" separator = ",">
+            (#{item.id},
+            #{item.difficulty},
+            #{item.remark},
+            #{item.chapter},
+            #{item.questionStem},
+            #{item.type},
+            #{item.publicLevel},
+            #{item.bankId},
+            #{item.name},
+            #{item.canSubmitArchive},
+            #{item.enabled},
+            #{item.createdDate},
+            #{item.idOfCreatedBy},
+            #{item.roleIdOfCreatedBy},
+            #{item.updatedDate},
+            #{item.idOfUpdatedBy},
+            #{item.roleIdOfUpdatedBy})
+        </foreach>
+    </insert>
+
+    <update id="update">
+        UPDATE practice_question
+        <set>
+            <if test="difficulty != null">
+                difficulty = #{difficulty},
+            </if>
+            <if test="remark != null">
+                remark = #{remark},
+            </if>
+            <if test="chapter != null">
+                chapter = #{chapter},
+            </if>
+            <if test="questionStem != null">
+                question_stem = #{questionStem},
+            </if>
+            <if test="type != null">
+                type = #{type},
+            </if>
+            <if test="publicLevel != null">
+                public_level = #{publicLevel},
+            </if>
+            <if test="bankId != null">
+                question_lib_id = #{bankId},
+            </if>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="canSubmitArchive != null and canSubmitArchive != ''">
+                can_submit_archive = #{canSubmitArchive},
+            </if>
+            <if test="enabled != null">
+                Enabled = #{enabled},
+            </if>
+            <if test="updatedDate != null">
+                UpdateTime = #{updatedDate},
+            </if>
+            <if test="idOfUpdatedBy != null">
+                UpdatePersonId = #{idOfUpdatedBy},
+            </if>
+            <if test="roleIdOfUpdatedBy != null">
+                UpdatePersonRoleId = #{roleIdOfUpdatedBy}
+            </if>
+        </set>
+        WHERE id = #{id} AND Enabled = 1
+    </update>
+
+    <update id="delete">
+        UPDATE practice_question SET Enabled = 0 ,`name` = CONCAT(name,'(',id,')') WHERE id = #{id}
+    </update>
+
+    <update id="updateName">
+        UPDATE practice_question SET name = #{name} WHERE id = #{id} AND Enabled = 1
+    </update>
+
+    <update id="setBankIdNull">
+        UPDATE practice_question SET question_lib_id = NULL WHERE id = #{practiceQuestionId} AND Enabled = 1
+    </update>
+
+
+    <update id="deletes">
+        UPDATE practice_question
+        SET Enabled = 0 ,PName = CONCAT(name,'(',id,')')
+        WHERE
+        <foreach collection="practiceQuestionIds" item="practiceQuestionId" separator="or">
+            id = #{practiceQuestionId}
+        </foreach>
+    </update>
+</mapper>

@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.ManagerDao">
+
+	<resultMap id="SystemUserResultMap" type="com.anyview.entity.Manager">
+		<id property="id" column="MID"/>
+		<result property="username" column="MNo"/>
+		<result property="password" column="MPsw"/>
+		<result property="schoolId" column="UnID"/>
+		<result property="roleId" column="MIden"/>
+		<result property="enabled" column="Enabled"/>
+		<result property="createdDate" column="CreateTime"/>
+		<result property="updatedDate" column="UpdateTime"/>
+		<result property="updatedBy" column="Updater"/>
+		<result property="idOfUpdatedBy" column="updatePersonId"/>
+		<result property="schoolName" column="UnName"/>
+	</resultMap>
+
+	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+	<sql id="base_column">
+		MID
+		,MNo
+		,MPsw
+		,`NAME`
+		,EMAIL
+		,UnID
+		,LOCKED_DATE
+		,LOGIN_FAILURE_COUNT
+		,LAST_LOGIN_DATE
+		,LAST_LOGIN_IP
+		,CreateTime
+		,UpdateTime
+		,updatePersonId
+	</sql>
+
+	<sql id="base_value_column">
+		#{id}
+		,#{username}
+		,#{password}
+		,#{name}
+		,#{email}
+		,#{schoolId}
+		,#{lockedDate}
+		,#{loginFailureCount}
+		,#{lastLoginDate}
+		,#{lastLoginIp}
+		,#{createdDate}
+		,#{updatedDate}
+		,#{idOfUpdatedBy}
+	</sql>
+
+	<sql id="set_column">
+		<if test="id != null">
+			MID = #{id},
+		</if>
+		<if test="username != null and username != ''">
+			MNo = #{username},
+		</if>
+		<if test="password != null and password != ''">
+			MPsw = #{password},
+		</if>
+		<if test="name != null and name != ''">
+			NAME = #{name},
+		</if>
+		<if test="email != null and email != ''">
+			EMAIL = #{email},
+		</if>
+		<if test="schoolId != null">
+			UnID = #{schoolId},
+		</if>
+		<if test="enabled != null">
+			Enabled = #{enabled},
+		</if>
+		<if test="isLocked != null">
+			IS_LOCKED = #{isLocked},
+		</if>
+		<if test="lockedDate != null">
+			LOCKED_DATE = #{lockedDate},
+		</if>
+		<if test="loginFailureCount != null">
+			LOGIN_FAILURE_COUNT = #{loginFailureCount},
+		</if>
+		<if test="lastLoginDate != null">
+			LAST_LOGIN_DATE = #{lastLoginDate},
+		</if>
+		<if test="lastLoginIp != null">
+			LAST_LOGIN_IP = #{lastLoginIp},
+		</if>
+		<if test="createdDate != null">
+			CreateTime = #{createdDate},
+		</if>
+		<if test="updatedDate != null">
+			UpdateTime = #{updatedDate},
+		</if>
+		<if test="idOfUpdatedBy != null">
+			UpdatePersonId = #{idOfUpdatedBy},
+		</if>
+	</sql>
+
+	<select id="find" resultMap="SystemUserResultMap">
+		SELECT *
+		FROM managertable
+		WHERE Enabled = 1
+		  AND MID = #{id}
+	</select>
+
+	<insert id="insert" parameterType="com.anyview.entity.Manager" useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO managertable
+		(<include refid="base_column"/>)
+		VALUES
+		(<include refid="base_value_column"/>)
+	</insert>
+
+	<update id="update" parameterType="com.anyview.entity.Manager">
+		UPDATE managertable
+		<set>
+			<include refid="set_column"/>
+		</set>
+		WHERE MID = #{id}
+	</update>
+
+	<update id="delete" parameterType="java.lang.Long">
+		UPDATE managertable
+		SET Enabled = 0
+		WHERE MID = #{id}
+	</update>
+
+	<select id="findByParams" resultMap="SystemUserResultMap">
+		SELECT
+			manager.*,
+			CONCAT(school.UnName, IF(school.Enabled = 0 , '(已删除)', '')) AS UnName
+		FROM managertable manager
+		LEFT JOIN universitytable AS school ON manager.UnID = school.UnID
+		<where>
+			<if test="useEnabled != false">
+				AND manager.Enabled = 1
+			</if>
+			<if test="id != null">
+				AND manager.MID = #{id}
+			</if>
+			<if test="username != null and username != ''">
+				AND manager.MNo = #{username}
+			</if>
+			<if test="name != null and name != ''">
+				AND manager.`NAME` = #{name}
+			</if>
+			<if test="email != null and email != ''">
+				AND manager.EMAIL = #{email}
+			</if>
+			<if test="roleId != null">
+				AND manager.MIden = #{roleId}
+			</if>
+			<if test="schoolId != null">
+				AND manager.UnID = #{schoolId}
+			</if>
+		</where>
+
+	</select>
+
+	<!-- 将需要排序的属性名转为对应的列 -->
+	<sql id="order_column">
+		<choose>
+			<when test="sortPropertyName == 'id'">MID</when>
+			<when test="sortPropertyName == 'username'">MNo</when>
+			<when test="sortPropertyName == 'schoolName'">UnName</when>
+			<when test="sortPropertyName == 'createdDate'">CreateTime</when>
+			<when test="sortPropertyName == 'updatedDate'">UpdateTime</when>
+			<when test="sortPropertyName == 'updatedBy'">Updater</when>
+			<otherwise>MID</otherwise>
+		</choose>
+	</sql>
+
+	<!-- 排序规则 -->
+	<sql id="order_rule">
+		<choose>
+			<when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+			<when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+			<otherwise>ASC</otherwise>
+		</choose>
+	</sql>
+
+	<select id="findByPage" resultMap="SystemUserResultMap">
+		SELECT
+			manager.*,
+			school.UnID,
+			school.UnName,
+			m.NAME AS Updater
+		FROM managertable 			AS manager
+		INNER JOIN universitytable 	AS school 	ON manager.UnID = school.UnID
+		LEFT JOIN managertable 			AS m 		ON m.MID = manager.updatePersonId
+		WHERE manager.Enabled = 1
+		AND school.Enabled = 1
+		AND manager.MIden = 1 <!-- 查询校级管理员 -->
+		<if test="username != null and username != ''">
+			AND manager.MNo LIKE CONCAT('%',#{username},'%')
+		</if>
+		<if test="name != null and name != ''">
+			AND manager.NAME LIKE CONCAT('%',#{name},'%')
+		</if>
+		<if test="schoolName != null and schoolName != ''">
+			AND school.UnName LIKE CONCAT('%',#{schoolName},'%')
+		</if>
+		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+	</select>
+
+
+	<!-- List<Long> findByClassId(Long classId, String term); -->
+	<select id="findByClassId" resultType="java.lang.Long">
+		SELECT m.`MID`
+		FROM `managertable` m
+		LEFT JOIN `teachertable` t
+		ON m.`UnID` = t.`UnID`
+		LEFT JOIN `course_arrange` ca
+		ON t.`TID` = ca.`TID`
+		WHERE m.`Enabled` = 1
+		AND t.`Enabled` = 1
+		AND ca.`Enabled` = 1
+		AND ca.`CID` = #{classId}
+		AND ca.`term` = #{term}
+		AND m.`MIden` = 1
+	</select>
+
+	<!-- List<Long> findSuperAdminIds(); -->
+	<select id="findSuperAdminIds" resultType="java.lang.Long">
+		SELECT m.`MID`
+		FROM `managertable` m
+		WHERE m.`Enabled` = 1
+		AND m.`MIden` = -1
+	</select>
+
+    <select id="findSchoolIdByManagerId" resultType="java.lang.Long">
+        SELECT UnID
+        FROM managertable
+        WHERE MID = #{id}
+    </select>
+
+</mapper>

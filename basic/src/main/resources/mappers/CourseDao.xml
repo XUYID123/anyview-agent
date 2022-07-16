@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.CourseDao">
+
+	<resultMap id="CourseResultMap" type="com.anyview.entity.Course">
+		<id property="id" column="CourseID"/>
+		<result property="name" column="CourseName"/>
+		<result property="collegeId" column="CeID"/>
+		<result property="enabled" column="Enabled"/>
+
+		<result property="createdDate" column="CreateTime"/>
+		<result property="updatedDate" column="UpdateTime"/>
+		<result property="createdBy" column="Creater"/>
+		<result property="updatedBy" column="Updater"/>
+		<result property="idOfCreatedBy" column="CreatePersonId"/>
+		<result property="idOfUpdatedBy" column="UpdatePersonId"/>
+
+		<result property="collegeName" column="CeName"/>
+		<result property="schoolName" column="UnName"/>
+		<result property="systemCourseName" column="systemCourseName"/>
+	</resultMap>
+
+	<sql id="base_column">
+		CourseID
+		,CourseName
+		,CeID
+		,Enabled
+		,CreateTime
+		,UpdateTime
+		,CreatePersonId
+		,UpdatePersonId
+	</sql>
+
+	<sql id="base_value_column">
+		#{id}
+		,#{name}
+		,#{collegeId}
+		,#{enabled}
+		,#{createdDate}
+		,#{updatedDate}
+		,#{idOfCreatedBy}
+		,#{idOfUpdatedBy}
+	</sql>
+
+	<sql id="set_column">
+		<if test="name != null">
+			CourseName = #{name},
+		</if>
+		<if test="collegeId != null">
+			CeID = #{collegeId},
+		</if>
+		<if test="idOfUpdatedBy != null">
+			UpdatePersonId = #{idOfUpdatedBy},
+		</if>
+		<if test="updatedDate != null">
+			UpdateTime = #{updatedDate},
+		</if>
+		<if test="idOfCreatedBy != null">
+			CreatePersonId = #{idOfCreatedBy},
+		</if>
+		<if test="createdDate != null ">
+			CreateTime = #{createdDate},
+		</if>
+	</sql>
+
+	<!-- 设置排序对应 -->
+	<sql id="order_column">
+		<choose>
+			<when test="sortPropertyName == 'id'">CourseID</when>
+			<when test="sortPropertyName == 'name'">CourseName</when>
+			<when test="sortPropertyName == 'updatedBy'">Updater</when>
+			<when test="sortPropertyName == 'updatedDate'">UpdateTime</when>
+			<when test="sortPropertyName == 'createdBy'">Creater</when>
+			<when test="sortPropertyName == 'createdDate'">CreateTime</when>
+
+			<when test="sortPropertyName == 'collegeName'">CeName</when>
+			<when test="sortPropertyName == 'schoolName'">UnName</when>
+			<otherwise>CourseID</otherwise>
+		</choose>
+	</sql>
+
+	<!-- 排序规则 -->
+	<sql id="order_rule">
+		<choose>
+			<when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+			<when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+			<otherwise>ASC</otherwise>
+		</choose>
+	</sql>
+
+	<select id="findByPage" resultMap="CourseResultMap">
+		SELECT
+			course.*,
+			CONCAT(college.CeName , IF(college.Enabled = 0 , '(已删除)' , '') ) 	AS 	CeName,
+			CONCAT(school.UnName , IF(school.Enabled = 0 , '(已删除)' , '')	)	AS	UnName,
+			m1.NAME AS Creater,
+		    m2.NAME AS Updater,
+			GROUP_CONCAT(sc.`name` SEPARATOR ',')  AS systemCourseName
+		FROM coursetable			AS course
+		INNER JOIN collegetable 	AS college 	ON college.CeID = course.CeID
+		INNER JOIN universitytable 	AS school 	ON school.UnID = college.UnID
+		INNER JOIN managertable 	AS m1 		ON m1.MID = course.CreatePersonId
+		INNER JOIN managertable 	AS m2 		ON m2.MID = course.UpdatePersonId
+		LEFT JOIN course_systemcourse as cs 	ON cs.cid = course.CourseID
+		LEFT JOIN system_course 	AS sc 		ON sc.id = cs.scid
+		WHERE course.Enabled = 1
+		<!-- 以下为搜索框内容 -->
+		<if test="name != null and name != ''">
+			AND course.CourseName 	LIKE CONCAT('%',#{name},'%')
+		</if>
+		<if test="collegeName != null and collegeName != ''">
+			AND college.CeName 		LIKE CONCAT('%',#{collegeName},'%')
+		</if>
+		<if test="schoolName != null and schoolName != ''">
+			AND school.UnName 		LIKE CONCAT('%',#{schoolName},'%')
+		</if>
+		<if test="schoolIds != null and schoolIds.size() > 0">
+			AND school.UnID IN (<foreach collection="schoolIds" item="item" separator=",">#{item}</foreach>)
+		</if>
+		<if test="collegeIds != null and collegeIds.size() > 0">
+			AND college.CeID IN (<foreach collection="collegeIds" item="item" separator=",">#{item}</foreach>)
+		</if>
+		<!-- 排序 -->
+		GROUP BY course.`CourseID`
+		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+	</select>
+
+	<insert id="insert" useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO coursetable
+		(<include refid="base_column"/>)
+		VALUES
+		(<include refid="base_value_column"/>)
+	</insert>
+
+	<update id="update">
+		UPDATE coursetable
+		<set>
+			<include refid="set_column"/>
+		</set>
+		WHERE CourseID = #{id}
+	</update>
+
+	<delete id="delete" >
+		DELETE FROM coursetable
+		WHERE CourseID = #{id}
+	</delete>
+
+	<select id="find" resultMap="CourseResultMap">
+		SELECT *
+		FROM coursetable
+		WHERE CourseID = #{id}
+	</select>
+
+	<select id="findByParams" resultMap="CourseResultMap">
+		SELECT
+			course.*,
+			college.CeName,
+			school.UnName
+		FROM coursetable			AS course
+		INNER JOIN collegetable 	AS college 	ON college.CeID = course.CeID
+		INNER JOIN universitytable 	AS school 	ON school.UnID = college.UnID
+		<where>
+			<if test="useEnabled != false">
+				AND course.Enabled = 1
+			</if>
+			<if test="id != null">
+				AND course.CourseID = #{id}
+			</if>
+			<if test="name != null and name != ''">
+				AND course.CourseName = #{name}
+			</if>
+			<if test="schoolId != null">
+				AND	school.UnID = #{schoolId}
+			</if>
+			<if test="collegeId != null">
+				AND college.CeID = #{collegeId}
+			</if>
+		</where>
+	</select>
+
+	<select id="findByClassId" resultMap="CourseResultMap">
+		SELECT
+			coursetable.*
+		FROM coursetable INNER JOIN course_arrange
+		WHERE coursetable.CourseID = course_arrange.CourseID
+		AND course_arrange.CID = #{classId} AND coursetable.Enabled = 1
+		AND course_arrange.Enabled = 1
+	</select>
+
+    <select id="findListByCourseIDs" resultMap="CourseResultMap">
+		SELECT *
+		FROM coursetable
+		<where>
+			<if test="courseIds != null and courseIds.size() > 0">
+				AND CourseID IN
+				<foreach collection="courseIds" item="courseId" open="(" separator="," close=")">
+					#{courseId}
+				</foreach>
+			</if>
+			<if test="enabled != false">
+				AND Enabled = 1
+			</if>
+		</where>
+	</select>
+
+	<select id="findListByCeID" resultMap="CourseResultMap">
+		SELECT *
+		FROM coursetable
+		<where>
+			<if test="collegeId != null">
+				AND CeID = #{collegeId}
+			</if>
+			<if test="courseName != null and courseName != ''">
+				AND CourseName LIKE CONCAT("%", #{courseName}, "%")
+			</if>
+			<if test="enabled != false">
+				AND Enabled = 1
+			</if>
+		</where>
+	</select>
+
+	<select id="findHasHomeworksByTea" resultMap="CourseResultMap">
+		select c.*
+		from course_arrange ca
+		inner join scheme_course_arrange sca on ca.ID = sca.CTCID
+		inner join schemetable s on sca.VID = s.VID
+		inner join coursetable c on ca.CourseID = c.CourseID
+		where c.Enabled = 1 AND ca.Enabled = 1 AND s.Enabled = 1
+		AND s.Kind = 0 <!-- 作业表 -->
+		<if test="teacherId != null">
+			AND ca.TID = #{teacherId}
+		</if>
+		<if test="term != null and term != ''">
+			AND ca.Term = #{term}
+		</if>
+		GROUP BY c.CourseID
+	</select>
+
+	<!-- List<CourseSelectDto> findCourseIdNameByTeacherId(Long teacherId, String term); -->
+	<select id="findCourseIdNameByTeacherId" resultType="com.anyview.dto.CourseSelectDto">
+		SELECT c.`CourseID`, c.`CourseName`
+		FROM coursetable c
+		LEFT JOIN course_arrange ca
+		ON c.CourseID = ca.CourseID
+		WHERE c.Enabled = 1
+	    AND ca.TID = #{teacherId}
+		AND ca.`term` = #{term}
+		GROUP BY c.`CourseID`
+	</select>
+
+	<!-- List<CourseSelectDto> findAllCourseIdName(Integer schoolId, String term); -->
+	<select id="findAllCourseIdName" resultType="com.anyview.dto.CourseSelectDto">
+		SELECT c.`CourseID`, c.`CourseName`
+		FROM `coursetable` c
+		LEFT JOIN course_arrange ca
+		ON c.CourseID = ca.CourseID
+		LEFT JOIN teachertable t
+		ON ca.TID = t.TID
+		WHERE c.Enabled = 1
+		AND t.UnID = #{schoolId}
+		AND ca.term = #{term}
+		GROUP BY c.`CourseID`
+	</select>
+
+	<!-- List<Long> findCourseWithHasPractice(Long studentId, String term); -->
+    <select id="findCourseWithHasPractice" resultType="java.lang.Long">
+		SELECT DISTINCT p.`course_id`
+		FROM `practice` p
+		LEFT JOIN `practice_classtable` pc
+		ON p.`id` = pc.`practice_id`
+		LEFT JOIN `class_studenttable` cs
+		ON pc.`class_id` = cs.`CID`
+		LEFT JOIN `course_arrange` ca
+		ON cs.`CID` = ca.`CID`
+		WHERE p.`Enabled` = 1
+		AND ca.`CourseID` = p.`course_id`
+		<if test="term != null">
+			AND ca.`Term` LIKE #{term}
+		</if>
+		AND cs.`SID` = #{studentId}
+	</select>
+</mapper>

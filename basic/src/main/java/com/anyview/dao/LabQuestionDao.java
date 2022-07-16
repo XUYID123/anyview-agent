@@ -1,0 +1,54 @@
+package com.anyview.dao;
+
+import com.anyview.entity.LabQuestion;
+import com.anyview.entity.Question;
+
+import java.util.List;
+import java.util.Map;
+
+
+/**
+ * 实验题目dao
+ * @author fzw
+ * @date 2022-05-09 16:47
+ */
+public interface LabQuestionDao extends BaseDao<Long, LabQuestion> {
+
+    /**
+     * 添加题目进去作业表时，题目列表查询
+     * 只需要获取指定数目信息：
+     *  题目id，题目名称，章节，难度，简介，题库名称
+     * @param params: 作业表名称或题库名称
+     * @return : 题目列表
+     */
+    List<LabQuestion> findByPageAnother(Map<String, Object> params);
+
+    /**
+     * 通过schemeid获取改作业表内的实验题目
+     * @param schemeId  :
+     * @return 该schemeId关联的实验题
+     */
+    List<LabQuestion> findBySchemeId(Long schemeId);
+
+    /**
+     * 根据schemeId获取scheme关联的题目
+     * @param schemeId  schemeId
+     * @return 实验题id
+     */
+    List<Long> findIdBySchemeId(Long schemeId);
+
+    /**
+     * 获取简单实验题列表
+     * @param params  :
+     * @return ids
+     */
+    List<LabQuestion> findSimpleLabQuestionByPage( Map<String, Object> params);
+
+    /**
+     * 通过实验题id获取公开级别
+     * @param id ：实验题id
+     * @return :公开级别
+     */
+    Integer findPublicLevelById(Long id);
+
+}

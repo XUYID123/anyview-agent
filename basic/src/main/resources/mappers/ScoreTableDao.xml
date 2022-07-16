@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.ScoreTableDao">
+    <resultMap type="com.anyview.entity.ScoreTable"
+               id="ScoreTableResult">
+        <id property="id" column="ID"/>
+        <result property="sid" column="SID"/>
+        <result property="cid" column="CID"/>
+        <result property="vid" column="VID"/>
+        <result property="score" column="Score"/>
+        <result property="programScore" column="programScore"/>
+        <result property="practiceScore" column="practiceScore"/>
+        <result property="rank" column="Rank"/>
+        <result property="practiceProportion" column="practiceProportion"/>
+        <result property="processProportion" column="processProportion"/>
+        <result property="passNum" column="PassNum"/>
+        <result property="totalTime" column="TotalTime"/>
+        <result property="correctFlag" column="CorrectFlag"/>
+        <result property="enabled" column="Enabled"/>
+        <result property="manualProgramScore" column="ManualProgramScore"/>
+        <result property="manualPracticeScore" column="ManualPracticeScore"/>
+        <result property="isCommitted" column="Commited"/>
+    </resultMap>
+    <sql id="set_column">
+        <if test="sid != null">
+            SID = #{sid},
+        </if>
+        <if test="vid != null ">
+            VID = #{vid},
+        </if>
+        <if test="cid != null">
+            CID = #{cid},
+        </if>
+        <if test="score != null">
+            Score = #{score},
+        </if>
+        <if test="rank != null">
+            `Rank` = #{rank},
+        </if>
+        <if test="passNum != null">
+            PassNum = #{passNum},
+        </if>
+        <if test="totalTime != null">
+            TotalTime = #{totalTime},
+        </if>
+        <if test="correctFlag != null">
+            CorrectFlag = #{correctFlag},
+        </if>
+        <if test="updater != null">
+            Updater = #{updater},
+        </if>
+        <if test="practiceScore != null">
+            practiceScore = #{practiceScore},
+        </if>
+        <if test="programScore != null">
+            programScore = #{programScore},
+        </if>
+        <if test="passNum != null">
+            PassNum = #{passNum},
+        </if>
+        <if test="manualProgramScore != null">
+            ManualProgramScore = #{manualProgramScore},
+        </if>
+        <if test="manualPracticeScore != null">
+            ManualPracticeScore = #{manualPracticeScore},
+        </if>
+        <if test="practiceProportion != null">
+            practiceProportion = #{practiceProportion},
+        </if>
+        <if test="processProportion != null">
+            processProportion = #{processProportion},
+        </if>
+        <if test="isCommitted != null">
+            Commited = #{isCommitted},
+        </if>
+        UpdateTime = #{updateTime},
+        Updater = #{updater}
+    </sql>
+    <sql id="base_column">
+        SID,
+        CID,
+        VID,
+        Score,
+        PassNum,
+        TotalTime,
+        CorrectFlag,
+        UpdateTime,
+        Updater,
+        Creater,
+        CreateTime,
+        Enabled,
+        programScore,
+		practiceScore,
+        ManualProgramScore,
+        ManualPracticeScore,
+        Commited
+    </sql>
+    <sql id="base_value">
+        #{sid},
+        #{cid},
+        #{vid},
+        #{score},
+        #{passNum},
+        #{totalTime},
+        <if test="correctFlag == null" >
+            0,
+        </if>
+        <if test="correctFlag != null">
+            #{correctFlag},
+        </if>
+        #{updateTime},
+        #{updater},
+        #{creater},
+        #{createTime},
+        1,
+        #{programScore},
+        #{practiceScore},
+        #{manualProgramScore},
+        #{manualPracticeScore},
+        #{isCommitted}
+    </sql>
+
+    <insert id="insert">
+        insert into ScoreTable (<include refid="base_column"/>)
+        values (<include refid="base_value"/>)
+    </insert>
+
+    <insert id="insertAll">
+        insert into scoretable
+        (
+            SID,
+            CID,
+            VID,
+            PassNum,
+            TotalTime,
+            CorrectFlag,
+            Enabled
+        )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.sid},
+                #{item.cid},
+                #{item.vid},
+                #{item.passNum},
+                #{item.totalTime},
+                #{item.correctFlag},
+                1
+            )
+        </foreach>
+    </insert>
+
+    <select id="findByPage" parameterType="com.anyview.entity.ScoreTable"
+            resultMap="ScoreTableResult">
+        select s.*, ctc.* from ScoreTable s
+        inner join course_arrange ctc on ctc.CID = s.CID
+        inner join studenttable as student on student.SID = s.SID
+        <where>
+            s.Enabled=1 and ctc.Enabled=1  and student.Enabled = 1
+            <if test="vid != null">
+                and s.VID = #{vid}
+            </if>
+            <if test="cid != null">
+                and s.CID=#{cid}
+            </if>
+            <if test="teacherId != null">
+                and ctc.TID = #{teacherId}
+            </if>
+        </where>
+    </select>
+
+    <update id="update" parameterType="com.anyview.entity.ScoreTable">
+        update ScoreTable set
+        <include refid="set_column"/>
+        where ID = #{id}
+    </update>
+
+    <update id="updatePracticeProportion">
+        update scoretable
+        set practiceProportion = #{proportion}
+        where CID = #{classId}
+        AND VID = #{schemeId}
+        AND Enabled = 1
+    </update>
+
+    <update id="updateProcessProportion">
+        update scoretable
+        set processProportion = #{proportion}
+        where CID = #{classId}
+          AND VID = #{schemeId}
+          AND Enabled = 1
+    </update>
+
+    <update id="updateProgramScore">
+        update scoretable
+        set programScore = #{score},
+            ManualProgramScore = 1,
+            score = (IFNULL(practiceScore,0) * practiceProportion + #{score} * (100 - practiceProportion)) / 100
+        where ID = #{scoreId}
+    </update>
+
+    <update id="updatePracticeScore">
+        update scoretable
+        set practiceScore = #{score},
+            ManualPracticeScore = 1,
+            score = (#{score} * practiceProportion + IFNULL(programScore,0) * (100 - practiceProportion)) / 100
+        where ID = #{scoreId}
+    </update>
+
+    <update id="scoreCount">
+        update scoretable
+        set score = (IFNULL(practiceScore,0) * practiceProportion + IFNULL(programScore,0) * (100 - practiceProportion)) / 100
+        where VID = #{schemeId}
+        AND CID = #{classId}
+        AND Enabled = 1
+
+    </update>
+
+    <update id="setAllScoreToZero">
+        update scoretable
+        set practiceScore = 0, programScore = 0, score = 0, ManualProgramScore = null, ManualPracticeScore = null
+        where VID = #{schemeId}
+        AND CID = #{classId}
+        AND Enabled = 1
+    </update>
+
+    <update id="setAutoProgramScoreToZero">
+        update scoretable
+        set programScore = 0, ManualProgramScore = 1
+        where VID = #{schemeId}
+        AND CID = #{classId}
+        AND IFNULL(ManualProgramScore,0) = 0
+        AND Enabled = 1
+    </update>
+
+    <update id="setAutoPracticeScoreToZero">
+        update scoretable
+        set practiceScore = 0, ManualPracticeScore = 1
+        where VID = #{schemeId}
+          AND CID = #{classId}
+          AND IFNULL(ManualPracticeScore,0) = 0
+          AND Enabled = 1
+    </update>
+
+    <update id="updateProgramScoreByStuSchemeClass">
+        update scoretable
+        set programScore = #{score}
+        where SID = #{studentId}
+        AND VID = #{schemeId}
+        AND CID = #{classId}
+    </update>
+
+    <update id="setProgramToAuto">
+        update scoretable
+        set
+            ManualProgramScore = 0
+        where Enabled = 1
+        <if test="schemeId != null">
+            and VID = #{schemeId}
+        </if>
+        <if test="classId != null">
+            and CID = #{classId}
+        </if>
+    </update>
+
+    <update id="setPracticeToAuto">
+        update scoretable
+        set
+            ManualPracticeScore = 0
+        where Enabled = 1
+        <if test="schemeId != null">
+            and VID = #{schemeId}
+        </if>
+        <if test="classId != null">
+            and CID = #{classId}
+        </if>
+    </update>
+
+    <update id="updateManualProgramScoreToNull">
+        update scoretable
+        set ManualProgramScore = null
+        where ID = #{scoreId}
+    </update>
+
+    <update id="updateManualPracticeScoreToNull">
+        update scoretable
+        set ManualPracticeScore = null
+        where ID = #{scoreId}
+    </update>
+
+    <update id="updateManualProgramScore">
+        UPDATE scoretable
+        SET ManualProgramScore = #{manual}
+        WHERE Enabled = 1
+        <if test="id != null">AND ID = #{id}</if>
+        <if test="sid != null">AND SID = #{sid}</if>
+        <if test="vid != null">AND VID = #{vid}</if>
+        <if test="cid != null">AND CID = #{cid}</if>
+    </update>
+
+    <update id="updateManualPracticeScore">
+        UPDATE scoretable
+        SET ManualPracticeScore = #{manual}
+        WHERE Enabled = 1
+        <if test="id != null"> AND ID = #{id} </if>
+        <if test="sid != null"> AND SID = #{sid} </if>
+        <if test="vid != null"> AND VID = #{vid} </if>
+        <if test="cid != null"> AND CID = #{cid} </if>
+    </update>
+
+    <select id="find" resultMap="ScoreTableResult">
+        select score.*
+        from ScoreTable as score
+        inner join studenttable as student on student.SID = score.SID
+        where score.Enabled = 1 and student.Enabled = 1
+        and score.ID = #{id}
+    </select>
+
+    <!--	com.anyview.entity.ScoreTable-->
+    <select id="findByParams" resultMap="ScoreTableResult">
+        select score.*
+        from ScoreTable as score
+        <!-- 连接学生，只查未删除的学生的分数表 -->
+        inner join studenttable as student on student.SID = score.SID
+        where score.Enabled = 1 and student.Enabled = 1
+        <if test="id != null">
+            and score.ID=#{id}
+        </if>
+        <if test="vid != null">
+            and score.VID=#{vid}
+        </if>
+        <if test="cid != null">
+            and score.CID=#{cid}
+        </if>
+        <if test="sid != null">
+            and score.SID = #{sid}
+        </if>
+    </select>
+
+    <select id="findStuScoreListBySchemeCourseArrange" resultType="com.anyview.dto.StuScore">
+        select
+        class.Cname AS className,
+        student.SID AS sid,
+        student.Sno AS username,
+        student.SName AS name,
+        student.Ssex AS sex,
+        SUM(exercise.CmpRightCount) AS compRightCount,
+        SUM(exercise.CmpErrorCount) AS compErrorCount,
+        SUM(exercise.RunRightCount) AS runRightCount,
+        SUM(exercise.RunErrCount) AS runErrorCount,
+        SUM(IFNULL(exercise.AccumTime,0)) AS totalTime,
+        SUM(IF(exercise.ExerciseStatus=2,1,0)) AS passNumInt,
+        COUNT(*) AS allNumInt,
+        SUM(exercise.qualityScore) AS qualityScore,
+        SUM(exercise.processScore) AS processScore,
+        score.programScore AS programScore,
+        score.practiceScore AS practiceScore,
+        score.Score AS score
+        from scoretable score
+        inner join studenttable student on score.SID = student.SID
+        inner join classtable class on score.CID = class.CID
+        inner join scheme_course_arrange sca on score.CID = sca.CID AND score.VID = sca.VID
+        inner join course_arrange ca on sca.CTCID = ca.ID AND ca.CID = score.CID
+        inner join exercisetable exercise on score.CID = exercise.CID AND score.VID = exercise.VID AND score.SID = exercise.SID
+        WHERE score.Enabled = 1
+        AND student.Enabled = 1
+        AND class.Enabled = 1
+        AND ca.Enabled = 1
+        AND exercise.Enabled = 1
+        AND ca.TID = #{teacherId}
+        AND ca.Term = #{term}
+        AND ca.CourseID = #{courseId}
+        AND score.VID = #{schemeId}
+        AND sca.VID = #{schemeId}
+        AND exercise.VID = #{schemeId}
+        AND score.CID = #{classId}
+        AND class.CID = #{classId}
+        AND sca.CID = #{classId}
+        AND ca.CID = #{classId}
+        AND exercise.CID = #{classId}
+        <if test="search != null and search != ''">
+            AND (class.Cname LIKE CONCAT("%",#{search},"%")
+                OR student.Sno LIKE CONCAT("%",#{search},"%")
+                OR student.Sname LIKE CONCAT("%",#{search},"%"))
+        </if>
+        GROUP BY score.ID
+    </select>
+
+    <select id="getPracticeProportion" resultType="java.lang.Integer">
+        select DISTINCT score.practiceProportion
+        from scoretable score
+        inner join studenttable student on score.SID = student.SID
+        inner join classtable class on score.CID = class.CID
+        inner join scheme_course_arrange sca on score.CID = sca.CID AND score.VID = sca.VID
+        inner join course_arrange ca on sca.CTCID = ca.ID AND ca.CID = score.CID
+        WHERE score.Enabled = 1
+          AND student.Enabled = 1
+          AND class.Enabled = 1
+          AND ca.Enabled = 1
+          AND ca.TID = #{teacherId}
+          AND ca.Term = #{term}
+          AND ca.CourseID = #{courseId}
+          AND score.VID = #{schemeId}
+          AND sca.VID = #{schemeId}
+          AND score.CID = #{classId}
+          AND class.CID = #{classId}
+          AND sca.CID = #{classId}
+          AND ca.CID = #{classId}
+        GROUP BY score.ID
+    </select>
+
+    <select id="getProcessProportion" resultType="java.lang.Integer">
+        select DISTINCT score.processProportion
+        from scoretable score
+        inner join studenttable student on score.SID = student.SID
+        inner join classtable class on score.CID = class.CID
+        inner join scheme_course_arrange sca on score.CID = sca.CID AND score.VID = sca.VID
+        inner join course_arrange ca on sca.CTCID = ca.ID AND ca.CID = score.CID
+        WHERE score.Enabled = 1
+          AND student.Enabled = 1
+          AND class.Enabled = 1
+          AND ca.Enabled = 1
+          AND ca.TID = #{teacherId}
+          AND ca.Term = #{term}
+          AND ca.CourseID = #{courseId}
+          AND score.VID = #{schemeId}
+          AND sca.VID = #{schemeId}
+          AND score.CID = #{classId}
+          AND class.CID = #{classId}
+          AND sca.CID = #{classId}
+          AND ca.CID = #{classId}
+        GROUP BY score.ID
+    </select>
+
+    <select id="findPracticeProportion" resultType="java.lang.Integer">
+        select DISTINCT practiceProportion
+        from scoretable
+        WHERE Enabled = 1
+          AND VID = #{schemeId}
+          AND CID = #{classId}
+    </select>
+
+    <select id="findProcessProportion" resultType="java.lang.Integer">
+        select DISTINCT processProportion
+        from scoretable
+        WHERE Enabled = 1
+          AND VID = #{schemeId}
+          AND CID = #{classId}
+    </select>
+
+</mapper>

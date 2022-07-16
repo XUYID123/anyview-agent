@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.ClassAndStudentDao">
+
+	<resultMap id="ClassAndStudentResultMap" type="com.anyview.entity.ClassAndStudent">
+		<id property="id" column="ID"/>
+		<result property="cid" column="CID"/>
+		<result property="sid" column="SID"/>
+	</resultMap>
+
+	<sql id="set_column">
+		<if test="id != null">
+			ID = #{id},
+		</if>
+		<if test="cid != null">
+			CID = #{cid},
+		</if>
+		<if test="sid != null">
+			SID = #{sid},
+		</if>
+	</sql>
+
+	<select id="find" resultMap="ClassAndStudentResultMap">
+		SELECT ID,CID,SID
+		FROM class_studenttable
+		WHERE ID = #{id}
+	</select>
+
+
+	<insert id="insert" parameterType="com.anyview.entity.ClassAndStudent">
+		INSERT IGNORE INTO class_studenttable
+		(ID,CID,SID)
+		VALUES 
+		(#{id},#{cid},#{sid})
+	</insert>
+
+	<insert id="insertAll">
+		INSERT IGNORE INTO class_studenttable
+		(ID,CID,SID)
+		VALUES
+	   	<foreach collection="list" item="item" separator=",">
+		   (#{item.id},#{item.cid},#{item.sid})
+	   	</foreach>
+	</insert>
+
+	<update id="update" parameterType="com.anyview.entity.ClassAndStudent">
+		UPDATE class_studenttable
+		<set>
+			<include refid="set_column"/>
+		</set>
+		WHERE ID = #{id}
+	</update>
+
+	<delete id="delete" parameterType="long">
+		DELETE FROM class_studenttable
+		WHERE ID = #{id}
+	</delete>
+
+	<select id="findByParams" resultMap="ClassAndStudentResultMap">
+		SELECT ID,CID,SID
+		FROM class_studenttable
+		<where>
+			<if test="id != null">
+				AND class_studenttable.ID = #{id}
+			</if>
+			<if test="cid != null ">
+				AND class_studenttable.CID = #{cid}
+			</if>
+			<if test="sid != null">
+				AND class_studenttable.SID = #{sid}
+			</if>
+		</where>
+	</select>
+
+	<!-- 根据班级cid返回班级学生数目 -->
+	<select id="howManyStudents" resultType="int">
+		SELECT COUNT(*)
+		FROM class_studenttable AS cs
+		INNER JOIN studenttable AS s
+		ON cs.SID = s.SID
+		where Enabled = 1 AND CID = #{cid}
+	</select>
+
+    <select id="findListByClassIds" resultMap="ClassAndStudentResultMap">
+		SELECT *
+		FROM class_studenttable
+		<where>
+			<if test="classIds != null and classIds.size() > 0">
+				AND CID IN
+				<foreach collection="classIds" item="classId" open="(" separator="," close=")">
+					#{classId}
+				</foreach>
+			</if>
+		</where>
+	</select>
+
+</mapper>

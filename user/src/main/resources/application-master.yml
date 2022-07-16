@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: jdbc:mysql://anyview.gdut.edu.cn:10010/anyview_system?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    password: mp123456*.*
+    druid:
+      initial-size: 10
+      min-idle: 10
+      max-active: 17 #最大连接数
+      remove-abandoned: true #下面两个参数意为1分钟内数据库连接未释放则强制收回
+      remove-abandoned-timeout: 60
+      log-abandoned: true
+
+  redis:
+    host: 172.31.0.34
+    port: 9008
+    password: ANYview123456.*.
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: anyview.gdut.edu.cn:9527

@@ -7,7 +7,7 @@ spring:
     name: exercise-service
 
   profiles:
-    active: dev-sq2
+    active: dev-res
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root

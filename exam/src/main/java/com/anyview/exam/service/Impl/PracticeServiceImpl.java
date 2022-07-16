@@ -1,0 +1,1066 @@
+package com.anyview.exam.service.Impl;
+
+import com.anyview.constants.EnumConstants;
+import com.anyview.constants.OperateMessage;
+import com.anyview.constants.PracticeEnum;
+import com.anyview.constants.SchemeEnum;
+import com.anyview.dao.*;
+import com.anyview.dto.*;
+import com.anyview.entity.*;
+import com.anyview.exam.constants.PracticeConstants;
+import com.anyview.exam.constants.RedisConstants;
+import com.anyview.exam.service.*;
+import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.exam.util.RedisUtil;
+import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.AnyviewSystemUtil;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.pagehelper.PageInfo;
+import lombok.extern.slf4j.Slf4j;
+import org.bouncycastle.util.Strings;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
+import java.time.Duration;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * @author zxd
+ * @date 2021-11-13 16:35
+ **/
+@Service
+@Slf4j
+public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> implements PracticeService {
+
+    @Resource
+    private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
+
+    @Resource
+    private MqMessageService mqMessageService;
+
+    @Resource
+    private PracticeDao practiceDao;
+
+    @Resource
+    private PracticeContentDao practiceContentDao;
+
+    @Resource
+    private PracticeExerciseDao practiceExerciseDao;
+
+    @Resource
+    private ClassService classService;
+
+    @Resource
+    private RedisUtil redisUtil;
+
+    @Resource
+    private StudentDao studentDao;
+
+    @Resource
+    private PracticeExerciseScoreDao practiceExerciseScoreDao;
+
+    @Resource
+    private PracticeQuestionService practiceQuestionService;
+
+    @Resource
+    private CourseDao courseDao;
+
+    @Override
+    @PostConstruct
+    protected void setBaseDao() {
+        this.baseDao = practiceDao;
+    }
+
+    /**
+     * 分页查找练习列表
+     * @param pageable 分页的东西,包装成一个对象
+     * @return 分页的练习列表
+     */
+    @Override
+    public PageInfo<Practice> findByPage(AnyviewPageable pageable) {
+        PageInfo<Practice> practicePageInfo = super.findByPage(pageable);
+        practicePageInfo.getList().forEach(e -> {
+            e.setClassEntities(classService.getByPracticeId(e.getId()));
+        });
+        return practicePageInfo;
+    }
+
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public ResultDto<?> addPractice(Practice practice) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Date currentTime = new Date();
+
+        practice.setUpdatedDate(currentTime);
+        practice.setIdOfUpdatedBy(user.getId());
+        practice.setRoleIdOfUpdatedBy(user.getRoleId());
+        practice.setCreatedDate(currentTime);
+        practice.setIdOfCreatedBy(user.getId());
+        practice.setRoleIdOfCreatedBy(user.getRoleId());
+        practice.setModifyTime(new Date());
+
+        if (checkNameIsSimilar(practice, 0)) {
+            return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
+        }
+        if(practice.getPracticeContents() == null || practice.getPracticeContents().size() == 0) {
+            return ResultDto.buildSimpleErrorMessage("请至少添加一道题目！");
+        }
+        // 防止恶意数据
+        practice.setStatus(PracticeEnum.PracticeStatusEnum.notStarted.getValue());
+        practice.setBeginTime(null);
+        practice.setFinishTime(null);
+        practice.setDuration(null);
+        practice.setSubmitNumber(0);
+        practice.setQuestionNumber(practice.getPracticeContents().size());
+
+        Long insert = practiceDao.insert(practice);
+        if(insert > 0){
+            // 插入班级联系
+            practiceDao.insertPracticeClass(practice.getId(), practice.getClassIds());
+            practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
+            // 插入题目联系
+            practiceContentDao.insert(practice.getPracticeContents());
+            return ResultDto.buildSuccessMessage("添加练习:'" + practice.getName() + "'成功！");
+        }
+        return ResultDto.buildSimpleErrorMessage("添加练习:'" + practice.getName() + "'失败！");
+    }
+
+    /**
+     * 更新练习，包括修改班级关系、课程编排关系和题目关系
+     * 新增已进行的练习也可以修改
+     * @param practice 练习实体
+     */
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public ResultDto<?> updatePractice(Practice practice) {
+        Practice oldPractice = getOnePractice(practice.getId());
+        boolean isFinished = false;
+        if(oldPractice == null){
+            return ResultDto.buildSimpleErrorMessage("找不到该练习!");
+        }
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Date currentTime = new Date();
+        practice.setUpdatedDate(currentTime);
+        practice.setIdOfUpdatedBy(user.getId());
+        practice.setRoleIdOfUpdatedBy(user.getRoleId());
+        // 练习名查重
+        if(!practice.getName().equals(oldPractice.getName())){
+            oldPractice.setName(practice.getName());
+            if (checkNameIsSimilar(oldPractice, 1)) {
+                return ResultDto.buildSimpleErrorMessage("该练习名已存在，请重新输入！");
+            }
+            Practice changeName = new Practice();
+            changeName.setId(practice.getId());
+            changeName.setName(practice.getName());
+            changeName.setUpdatedDate(currentTime);
+            changeName.setIdOfUpdatedBy(user.getId());
+            changeName.setRoleIdOfUpdatedBy(user.getRoleId());
+            changeName.setStatus(-1);
+            practiceDao.update(changeName);
+        }
+        if(practice.getPracticeContents() == null || practice.getPracticeContents().size() == 0) {
+            return ResultDto.buildSimpleErrorMessage("请至少添加一道题目！");
+        }
+        if(PracticeEnum.PracticeStatusEnum.end.getValue().equals(oldPractice.getStatus())){
+            isFinished = true;
+        }
+        if(PracticeEnum.PracticeStatusEnum.starting.getValue().equals(oldPractice.getStatus())){
+            log.info("已进行的练习:'{}'将被修改", practice.getId());
+        }
+        // 旧的题目id数组。用于判断是否需要新增
+        List<Long> oldPracticeQuestionIds = new ArrayList<>();
+        // 新的题目id数组.用于判断是否需要删除题目
+        List<Long> newPracticeQuestionIds = new ArrayList<>();
+        // 映射修改和删除
+        Map<Long, PracticeContent> maybeNeedModifyMap = new HashMap<>(5);
+        // 需要新增的题目
+        List<PracticeContent> needAddList = new ArrayList<>();
+        // 旧的班级
+        List<Long> oldClassIds = new ArrayList<>();
+        // 需要新增的班级
+        List<Long> newClassIds = new ArrayList<>();
+        List<PracticeContent> oldPracticeContents = practiceContentDao.selectByPracticeId(practice.getId());
+        oldPracticeContents.forEach(e -> {
+            oldPracticeQuestionIds.add(e.getPracticeQuestionId());
+            maybeNeedModifyMap.put(e.getPracticeQuestionId(), e);
+        });
+        // update in 6.19 老师说已结束的练习延长后还可以修改题目分数
+        if(oldPractice.getCanModify() == 0 || isFinished){
+            log.info("已结束过的练习将被修改:'{}'", oldPractice.getId());
+            practice.getPracticeContents().forEach(e -> {
+                PracticeContent practiceContent = maybeNeedModifyMap.get(e.getPracticeQuestionId());
+                // 如果不同则修改
+                if(!practiceContent.getPoint().equals(e.getPoint()) || practiceContent.getOrder() == null || !practiceContent.getOrder().equals(e.getOrder())){
+                    PracticeContent needModify = new PracticeContent();
+                    needModify.setId(practiceContent.getId());
+                    needModify.setPoint(e.getPoint());
+                    needModify.setOrder(e.getOrder());
+                    practiceContentDao.update(needModify);
+                    log.info("修改练习:'{}'修改题目:'{}'", practice.getId(), e.getPracticeQuestionId());
+                }
+            });
+            return ResultDto.buildSuccessMessage("已结束的练习修改题目分数成功！");
+        }
+        // 防止修改
+        practice.setDuration(null);
+        practice.setStatus(-1);
+        practice.setBeginTime(null);
+        practice.setFinishTime(null);
+
+        List<ClassSelectDto> oldClassSelectList = classService.getByPracticeId(practice.getId());
+        oldClassSelectList.forEach(e -> oldClassIds.add(e.getClassId()));
+        practice.getClassIds().forEach(e -> {
+            if(!oldClassIds.contains(e)){
+                // 不存在的才需要新增
+                newClassIds.add(e);
+            }
+        });
+        // 更新修改时间
+        practice.setModifyTime(new Date());
+        // !!!关于班级，考虑与修改题目一样的思路
+        List<Long> needDeleteClassIdsList = subList(oldClassIds, practice.getClassIds());
+        // 删除班级的放在了最后边
+        // 插入新的班级关系
+        if(newClassIds.size() > 0){
+            List<PracticeExerciseScore> practiceExerciseScores = new ArrayList<>();
+            practiceDao.insertPracticeClass(practice.getId(), newClassIds);
+            log.info("===补充初始化班级:'{}'学生练习'{}'分数表===", newClassIds, practice.getId());
+            for (Long newClassId : newClassIds) {
+                practiceExerciseScores.addAll(initScoreTable(practice.getId(), newClassId));
+            }
+            // 批量插入分数表
+            boolean isSuccess =  practiceExerciseScoreDao.insertBatchExerciseScore(practiceExerciseScores) > 0;
+            if (isSuccess) {
+                log.info("===补充初始化班级:'{}'学生练习'{}'分数表完成！===", newClassIds, practice.getId());
+            } else {
+                log.error("===补充初始化班级:'{}'学生练习'{}'分数表失败！===", newClassIds, practice.getId());
+            }
+        }
+
+        practice.getPracticeContents().forEach(e -> {
+            e.setPracticeId(practice.getId());
+            /*  修改题目思路
+                以新接受到的题目id数组A作为基本，对原有的题目id数组B的联系作修改
+                    ⅰ. 对于A中有，B没有的（差集）
+                      1. 是新增的
+                        a. 新增
+                    ⅱ. 对于A中有的，B中也有的（未修改任何地方或已经修改过题目，不做更改）(交集)
+                    ⅲ. 对于A中没有的，B中有的（差集）
+                      1. 是删除的
+                        a. 删除
+             */
+            // i.1.a 新增集合new-old，这里可以直接不包含的就是新增的
+            if(!oldPracticeQuestionIds.contains(e.getPracticeQuestionId())){
+                needAddList.add(e);
+                log.info("修改练习:'{}'添加题目:'{}'", practice.getId(), e.getPracticeQuestionId());
+            } else {
+                // DONE: 已经存在的（交集），查看是否需要更新point
+                // 获取旧的, 重新查库
+                PracticeContent practiceContent = maybeNeedModifyMap.get(e.getPracticeQuestionId());
+                // 如果不同则修改
+                if(!practiceContent.getPoint().equals(e.getPoint()) || practiceContent.getOrder() == null || !practiceContent.getOrder().equals(e.getOrder())){
+                    PracticeContent needModify = new PracticeContent();
+                    needModify.setId(practiceContent.getId());
+                    needModify.setPoint(e.getPoint());
+                    needModify.setOrder(e.getOrder());
+                    practiceContentDao.update(needModify);
+                    log.info("修改练习:'{}'修改题目:'{}'", practice.getId(), e.getPracticeQuestionId());
+                }
+            }
+            newPracticeQuestionIds.add(e.getPracticeQuestionId());
+        });
+        // 获取差集 B-A
+        List<Long> needDeleteList = subList(oldPracticeQuestionIds, newPracticeQuestionIds);
+        // 删除需要删除的题目联系(删除)
+        needDeleteList.forEach(e -> {
+            practiceContentDao.delete(e, practice.getId());
+            PracticeContent practiceContent = maybeNeedModifyMap.get(e);
+            // 删除学生答案
+            practiceExerciseDao.deleteByPracticeContentId(practiceContent.getId());
+            // 练习还未结束，暂时没有出分，因此不需要去修改分数
+            // DONE: 此处并没考虑练习结束，然后被延时修改 为进行中，再修改练习（或许可以标记，已结束过的练习即使是被延时还是怎样的，都不允许再次修改练习）
+            log.info("修改练习:'{}'删除题目:'{}'", practice.getId(), e);
+        });
+        // 插入新的题目联系(新增)
+        if(needAddList.size() != 0){
+            practiceContentDao.insert(needAddList);
+        }
+
+        // 删除需要删除的班级关系
+        List<PracticeContent> newPracticeContents = practiceContentDao.selectByPracticeId(practice.getId());
+        for (PracticeContent practiceContent : newPracticeContents) {
+            for (Long aClassId : needDeleteClassIdsList) {
+                practiceDao.deletePracticeClass(practice.getId(), aClassId);
+                // 同时还需要将该学生的练习答案一并删除
+                practiceExerciseDao.deleteByPracticeClassId(practiceContent.getId(), aClassId);
+            }
+        }
+        // 删除分数表
+        for (Long aClassId : needDeleteClassIdsList) {
+            List<Long> studentIds = studentDao.selectAllStudentIdByClassId(aClassId);
+            studentIds.forEach(e -> {
+                practiceExerciseScoreDao.deleteByStudentIdAndPracticeId(practice.getId(), e);
+            });
+        }
+
+        Integer questionNumber = getQuestionNumber(practice.getId());
+        // 重置题目数
+        practice.setQuestionNumber(questionNumber);
+        log.info("练习:'{}'被修改, 操作人:'{}'", practice.getId(), user.getId());
+        return update(practice) > 0 ? ResultDto.buildSuccessMessage("修改练习:'" + practice.getName() + "'成功!")
+                : ResultDto.buildSimpleErrorMessage("修改练习:'" + practice.getName() + "'失败，请联系相关管理员!");
+    }
+
+    /**
+     * 差集(基于常规解法）优化解法 适用于中等数据量
+     * 求List1中有的但是List2中没有的元素
+     * 空间换时间降低时间复杂度
+     * 时间复杂度O(Max(list1.size(),list2.size()))
+     */
+    private List<Long> subList(List<Long> list1, List<Long> list2) {
+        //空间换时间 降低时间复杂度
+        Map<Long, Long> tempMap = new HashMap<>();
+        for(Long str:list2){
+            tempMap.put(str,str);
+        }
+        //LinkedList 频繁添加删除 也可以ArrayList容量初始化为List1.size(),防止数据量过大时频繁扩容以及数组复制
+        List<Long> resList = new LinkedList<>();
+        for(Long str:list1){
+            if(!tempMap.containsKey(str)){
+                resList.add(str);
+            }
+        }
+        return resList;
+    }
+
+    /**
+     * 有人交卷时自增提交人数
+     * @param practiceId 练习id
+     */
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public void incrSubmitNumber(Long practiceId) {
+        practiceDao.increSubmitNumber(practiceId);
+    }
+
+    /**
+     * 获取某练习的题目数
+     * @param practiceId 练习id
+     * @return 某练习的题目数
+     */
+    @Override
+    public Integer getQuestionNumber(Long practiceId) {
+        return practiceDao.selectQuestionNumber(practiceId);
+    }
+
+    /**
+     * 当前学期，单个教师对于同一个班级的练习名不可重复
+     * @param practice 练习实体
+     * @param num      存在数量
+     * @return if not exist return true else return false
+     */
+    @Override
+    public boolean checkNameIsSimilar(Practice practice, Integer num) {
+        Map<String, Object> param = new HashMap<>(3);
+        param.put("name", practice.getName());
+        param.put("createPersonId", practice.getIdOfCreatedBy());
+        param.put("createPersonRoleId", practice.getRoleIdOfCreatedBy());
+        // 添加练习只能是为当前学期课程编排添加
+        param.put("term", AnyviewSystemUtil.getThisTerm());
+        List<Practice> byParams = practiceDao.findByCheckNameSimilar(param);
+        // 添加练习的练习名查重不允许有相同名的练习存在
+        if(num == 0){
+            return byParams.size() > num;
+        }
+        // modify
+        if(byParams.size() == 1){
+            return byParams.get(0).getId().equals(practice.getId());
+        }
+        return false;
+    }
+
+    @Override
+    public List<Practice> findByParams(Map<String, ?> params) {
+        List<Practice> practices = practiceDao.findByParams(params);
+        if(practices.size() == 0){
+            return practices;
+        }
+        practices.forEach(e -> {
+            e.setClassEntities(classService.getByPracticeId(e.getId()));
+        });
+        return practices;
+    }
+
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public ResultDto<?> deletePractice(Long id, Boolean isDeleteStarting) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Date currentTime = new Date();
+        Practice practice = getOnePractice(id);
+
+        if(practice == null){
+            return ResultDto.buildSimpleErrorMessage("找不到该练习！");
+        }
+        if(!isDeleteStarting && !PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
+            return ResultDto.buildSimpleErrorMessage("已进行的练习无法被删除！");
+        }
+        Map<String, Object> params = new HashMap<>(4);
+        params.put("id", id);
+        params.put("updatedDate", currentTime);
+        params.put("idOfUpdatedBy", user.getId());
+        params.put("roleIdOfUpdatedBy", user.getRoleId());
+        log.info("练习:'{}'被删除, 操作人:'{}'", practice.getId(), user.getId());
+        return practiceDao.deletePractice(params) > 0 ? ResultDto.buildSuccessMessage("删除练习'" + practice.getName() + "'成功!")
+                : ResultDto.buildSimpleErrorMessage("删除练习'" + practice.getName() + "'失败，请联系相关管理员!");
+    }
+
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public ResultDto<?> publishPractice(Practice practice){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Practice oldPractice = getOnePractice(practice.getId());
+        if(oldPractice == null){
+            return ResultDto.buildSimpleErrorMessage("未找到该练习!");
+        }
+        if(!PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(oldPractice.getStatus())){
+            return ResultDto.buildSimpleErrorMessage("已进行的练习无法再次发布!");
+        }
+        oldPractice.setPracticeContents(practiceContentDao.selectByPracticeId(oldPractice.getId()));
+        if(oldPractice.getPracticeContents() == null || oldPractice.getPracticeContents().size() == 0) {
+            return ResultDto.buildSimpleErrorMessage("请至少添加一道题目！");
+        }
+        Date currentTime = new Date();
+        if(practice.getFinishTime().before(currentTime)){
+            return ResultDto.buildSimpleErrorMessage("练习截止时间不得晚于当前时间!");
+        }
+        // 计算练习持续时长
+        Duration between = Duration.between(currentTime.toInstant(), practice.getFinishTime().toInstant());
+        oldPractice.setDuration((int) between.toMinutes());
+        // 练习开始时间
+        oldPractice.setBeginTime(currentTime);
+        // 练习结束时间
+        oldPractice.setFinishTime(practice.getFinishTime());
+        oldPractice.setStatus(PracticeEnum.PracticeStatusEnum.starting.getValue());
+        oldPractice.setIdOfUpdatedBy(user.getId());
+        oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
+        oldPractice.setUpdatedDate(currentTime);
+        // 记录一下结束通知事件
+        redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
+        // 发送延迟通知
+        mqMessageService.sendMessageToDelayExchangeForPractice(new Long(between.toMillis()).intValue(), practice.getId().toString());
+        log.info("练习:'{}'被发布, 操作人:'{}'", practice.getId(), user.getId());
+        // 初始化分数表
+        createScoreTable(practice.getId());
+        return update(oldPractice) > 0 ? ResultDto.buildSuccessMessage("发布练习:'" + oldPractice.getName() + "'成功！")
+                : ResultDto.buildSimpleErrorMessage("发布练习:'" + oldPractice.getName() + "'失败, 请联系相关管理员!");
+    }
+
+    /**
+     * 手动结束练习
+     * @param practiceId 练习id
+     * @return 成功 > 0
+     */
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public ResultDto<?> finishPractice(Long practiceId) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Practice practice = getOnePractice(practiceId);
+
+        if(practice == null){
+            return ResultDto.buildSimpleErrorMessage("未找到该练习!");
+        }
+
+        if(!PracticeEnum.PracticeStatusEnum.starting.getValue().equals(practice.getStatus())){
+            return ResultDto.buildSimpleErrorMessage("该练习未开始或已结束!");
+        }
+
+        Date currentTime = new Date();
+        practice.setCanModify(0);
+        // 练习结束时间
+        practice.setFinishTime(currentTime);
+        // 计算练习时长
+        Duration between = Duration.between(practice.getBeginTime().toInstant(), practice.getFinishTime().toInstant());
+        practice.setDuration((int) between.toMinutes());
+        practice.setStatus(PracticeEnum.PracticeStatusEnum.end.getValue());
+
+        practice.setIdOfUpdatedBy(user.getId());
+        practice.setRoleIdOfUpdatedBy(user.getRoleId());
+        practice.setUpdatedDate(currentTime);
+        // 手动结束的话就不用再记录了，直接删除
+        redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practiceId);
+        log.info("练习:'{}'被手动结束, 操作人:'{}'", practice.getId(), user.getId());
+        if(update(practice) > 0){
+            autoEvaluatePractice(practiceId);
+            return ResultDto.buildSuccessMessage("结束练习:'" + practice.getName() + "'成功!");
+        }
+        return ResultDto.buildSimpleErrorMessage("结束练习:'" + practice.getName() + "'失败，请联系相关管理员！");
+    }
+
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public ResultDto<?> delayPractice(Practice practice) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Practice oldPractice = getOnePractice(practice.getId());
+        Date currentTime = new Date();
+        int time = 0;
+        if(oldPractice == null){
+            return ResultDto.buildSimpleErrorMessage("练习不存在!");
+        }
+        if(PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(oldPractice.getStatus())){
+            return ResultDto.buildSimpleErrorMessage("练习未开始!");
+        }
+        if(practice.getFinishTime().before(currentTime)){
+            return ResultDto.buildSimpleErrorMessage("练习截止时间不得晚于当前时间!");
+        }
+        Duration nowBetween = Duration.between(currentTime.toInstant(), practice.getFinishTime().toInstant());
+        oldPractice.setUpdatedDate(currentTime);
+        oldPractice.setIdOfUpdatedBy(user.getId());
+        oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
+        if(PracticeEnum.PracticeStatusEnum.starting.getValue().equals(oldPractice.getStatus())){
+            // 更改练习截至时间，计算练习持续时长
+            Duration oldBetween = Duration.between(oldPractice.getBeginTime().toInstant(), oldPractice.getFinishTime().toInstant());
+            Duration between = Duration.between(oldPractice.getBeginTime().toInstant(), practice.getFinishTime().toInstant());
+            time = ((int)between.toMinutes() - (int)oldBetween.toMinutes());
+            oldPractice.setDuration(oldPractice.getDuration() + time);
+
+        }else if(PracticeEnum.PracticeStatusEnum.end.getValue().equals(oldPractice.getStatus())){
+            // 重新修改为进行中
+            oldPractice.setStatus(PracticeEnum.PracticeStatusEnum.starting.getValue());
+            time = ((int)nowBetween.toMinutes());
+            oldPractice.setDuration(oldPractice.getDuration() + time);
+        }
+        // 先删除
+        redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId());
+        // 再插入
+        redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
+        // 发送延迟通知
+        mqMessageService.sendMessageToDelayExchangeForPractice(new Long(nowBetween.toMillis()).intValue(), practice.getId().toString());
+
+        if(time < 0){
+            time = 0;
+        }
+        oldPractice.setFinishTime(practice.getFinishTime());
+        log.info("练习:'{}'被手动延时'{}'分钟, 操作人:{}'", practice.getId(), time, user.getId());
+        return update(oldPractice) > 0 ? ResultDto.buildSuccessMessage("练习延长'" + time +"'分钟!")
+                : ResultDto.buildSimpleErrorMessage("延长练习失败, 请联系相关管理员!");
+    }
+
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public void changeStatusToFinish(Long practiceId) {
+        Practice practice = find(practiceId);
+        if(practice != null && !PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
+            // change practice status
+            practice.setStatus(PracticeEnum.PracticeStatusEnum.end.getValue());
+            practice.setUpdatedDate(new Date());
+            practice.setCanModify(0);
+            update(practice);
+            log.info("练习:'{}'已结束, 最后操作人:'{}'", practice.getId(), practice.getIdOfUpdatedBy());
+        }
+    }
+
+    /**
+     * 更新练习分数
+     * @param practiceScoreDto 包含批改数据的传输对象
+     * @return resultDto
+     */
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public ResultDto<?> updatePracticeScore(PracticeScoreDto practiceScoreDto) {
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        PracticeQuestionExercise practiceExercise = getPracticeQuestionExerciseForExerciseId(practiceScoreDto.getStudentId()
+                , practiceScoreDto.getPracticeContentId());
+        // 缺交练习，这种情况和测验缺考差不多
+        if(practiceExercise == null){
+            return ResultDto.buildSimpleErrorMessage("该学生缺交练习，无法赋分!");
+        }
+        // 分值小于0或超过题目最大分值
+        if(practiceScoreDto.getScore() < 0 || practiceScoreDto.getScore() > practiceExercise.getPracticeContent().getPoint()){
+            return ResultDto.buildSimpleErrorMessage("评分失败，所赋分值不合理!");
+        }
+        PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(
+                practiceExercise.getPracticeContent().getPracticeId(),
+                practiceScoreDto.getStudentId());
+        // 已批改的话先把原有批改分值减去
+        if(PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(practiceExercise.getIsCorrect())){
+            exerciseScore.setScore(exerciseScore.getScore() - practiceExercise.getScore());
+        }
+        practiceExercise.setScore(practiceScoreDto.getScore());
+        practiceExercise.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.correct.getValue());
+        practiceExercise.setCorrectTime(new Date());
+        // 修改总分数记录
+        exerciseScore.setScore(exerciseScore.getScore() + practiceScoreDto.getScore());
+        exerciseScore.setUpdatedDate(new Date());
+        exerciseScore.setIdOfUpdatedBy(user.getId());
+        exerciseScore.setRoleIdOfUpdatedBy(user.getRoleId());
+        practiceExerciseScoreDao.updateScore(exerciseScore);
+        boolean isCorrectSuccessfully = practiceExerciseDao.updateEvaluateResult(practiceExercise);
+        if(isCorrectSuccessfully){
+            log.info("修改学生'{}':题目'{}'为'{}'分成功！", practiceScoreDto.getStudentId()
+                    , practiceExercise.getPracticeContent().getPracticeQuestionId()
+                    , practiceExercise.getScore());
+            return ResultDto.buildSuccessMessage("修改成功！");
+        }
+        return ResultDto.buildSimpleErrorMessage("修改失败，请联系管理员！");
+    }
+
+    /**
+     * practice || class
+     * || studentData
+     * -> score || exercise
+     * @param practiceId        练习id
+     * @param sortPropertyName  排序字段
+     * @param sortRule          asc/desc
+     * @return resultDto
+     */
+    @Override
+    public ResultDto<?> getCorrectList(Long practiceId, String sortPropertyName, String sortRule) {
+
+        Map<String, Object> result = new HashMap<>(2);
+        Practice practice = getOnePractice(practiceId);
+        if(practice == null){
+            return ResultDto.buildSimpleErrorMessage("找不到该练习!");
+        }
+        practice.setCourseName(courseDao.find(practice.getCourseId()).getName());
+        // 学生的做题数据
+        List<PracticeStudentCorrect> studentDataList = new ArrayList<>();
+        // practice data (contains class data)
+        for (ClassSelectDto aClass : practice.getClassEntities()) {
+            List<Student> students = studentDao.findByClassId(aClass.getClassId());
+            students.forEach(e -> {
+                // student data (contain score and exercise)
+                PracticeExerciseScore practiceExerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), e.getId());
+                if (practiceExerciseScore == null){
+                    practiceExerciseScore = new PracticeExerciseScore();
+                }
+                List<PracticeQuestionExercise> practiceQuestionExercises = getPracticeQuestionExerciseList(practice.getId(), e.getId());
+                int completeNum = 0;
+                for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
+                    if (pqe != null && pqe.getExerciseContent() != null){
+                        if (!PracticeConstants.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent()) && !PracticeConstants.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
+                            completeNum++;
+                        }
+                    }
+                }
+                practiceQuestionExercises.sort((o1, o2) -> {
+                    if (o1.getPracticeContent().getOrder() != null && o2.getPracticeContent() != null){
+                        return o1.getPracticeContent().getOrder() - o2.getPracticeContent().getOrder();
+                    }
+                    return 0;
+                });
+                // 封装成要展示的table
+                PracticeStudentCorrect practiceStudentCorrect = new PracticeStudentCorrect(e.getId(), aClass.getClassId(), aClass.getClassName(), e.getUsername(), e.getName(),
+                        e.getSex(), practiceExerciseScore, completeNum, practiceQuestionExercises);
+
+                if (!studentDataList.contains(practiceStudentCorrect)){
+                    studentDataList.add(practiceStudentCorrect);
+                }
+            });
+        }
+        List<PracticeQuestionListDto> practiceQuestionList = practiceQuestionService.getById(practiceId, false).getPracticeQuestionList();
+        // add solution
+        for (PracticeQuestionListDto practiceQuestionListDto : practiceQuestionList) {
+            practiceQuestionListDto.setType(practiceQuestionListDto.getPracticeQuestion().getType());
+            practiceQuestionService.addSolution(practiceQuestionListDto, practiceQuestionListDto.getPracticeQuestion().getId());
+        }
+        result.put("questionList", practiceQuestionList);
+        result.put("studentDataList", studentDataList);
+        // 排序
+        if (sortPropertyName != null){
+            // 顺序为true。逆序为false
+            boolean flag = !"DESC".equals(Strings.toUpperCase(sortRule));
+
+            // 指定字段排序
+            switch (sortPropertyName){
+                // 根据班级名排序 ？这有什么好排序的
+                case "className":{
+                    result.put("studentDataList", studentDataList.stream()
+                            .sorted((o1, o2) -> flag ?
+                                    o1.getClassName().compareTo(o2.getClassName())
+                                  : o2.getClassName().compareTo(o1.getClassName()))
+                            .collect(Collectors.toList()));
+                    break;
+                }
+                // 根据学号排序
+                case "studentNo":{
+                    result.put("studentDataList", studentDataList.stream()
+                            .sorted((o1, o2) -> flag ?
+                                    o1.getStudentNo().compareTo(o2.getStudentNo())
+                                    : o2.getStudentNo().compareTo(o1.getStudentNo()))
+                            .collect(Collectors.toList()));
+                    break;
+
+                }
+                // 根据学生姓名排序
+                case "studentName":{
+                    result.put("studentDataList", studentDataList.stream()
+                            .sorted((o1, o2) -> flag ?
+                                    o1.getStudentName().compareTo(o2.getStudentName())
+                                    : o2.getStudentName().compareTo(o1.getStudentName()))
+                            .collect(Collectors.toList()));
+                    break;
+                }
+                // 根据完成题目数排序
+                case "completeNumber":{
+                    result.put("studentDataList", studentDataList.stream()
+                            .sorted(new Comparator<PracticeStudentCorrect>() {
+                                @Override
+                                public int compare(PracticeStudentCorrect o1, PracticeStudentCorrect o2) {
+                                    if (flag){
+                                        return o1.getCompleteNum() - o2.getCompleteNum();
+                                    }
+                                    return o2.getCompleteNum() - o1.getCompleteNum();
+                                }
+                            })
+                            .collect(Collectors.toList()));
+                    break;
+                }
+                // 根据总分排序
+                case "score":{
+                    result.put("studentDataList", studentDataList.stream()
+                            .sorted(new Comparator<PracticeStudentCorrect>() {
+                                @Override
+                                public int compare(PracticeStudentCorrect o1, PracticeStudentCorrect o2) {
+                                    if (o1.getPracticeExerciseScore().getScore() == null){
+                                        return flag ? -1 : 1;
+                                    } else if(o2.getPracticeExerciseScore().getScore() == null){
+                                        return flag ? 1 : -1;
+                                    }
+
+                                    if (flag){
+                                        return o1.getPracticeExerciseScore().getScore() - o2.getPracticeExerciseScore().getScore();
+                                    }
+                                    return o2.getPracticeExerciseScore().getScore() - o1.getPracticeExerciseScore().getScore();
+                                }
+                            })
+                            .collect(Collectors.toList()));
+                    break;
+                }
+                // 默认就不处理呗
+                default:{
+                    break;
+                }
+            }
+            // 如果是要排序某个题的分值不能直接switch, 得单独抽出来比较整个长度
+            if(StringUtils.startsWithIgnoreCase(sortPropertyName, "question:")){
+                // 截取question: 共九个字符
+                int questionIndex = Integer.parseInt(sortPropertyName.substring(9));
+                questionIndex--;
+                // 第一个题就是1，第二个就是2 以此类推
+                int finalQuestionIndex = questionIndex;
+                result.put("studentDataList", studentDataList.stream()
+                        .sorted(new Comparator<PracticeStudentCorrect>() {
+                            @Override
+                            public int compare(PracticeStudentCorrect o1, PracticeStudentCorrect o2) {
+                                // 需要注意有一些是没有Exercises的
+                                if (o1.getPracticeQuestionExercises() == null || o1.getPracticeQuestionExercises().size() == 0 || o1.getPracticeQuestionExercises().size() <= finalQuestionIndex || o1.getPracticeQuestionExercises().get(finalQuestionIndex).getExerciseContent() == null){
+                                    return flag ? -1 : 1;
+                                } else if (o2.getPracticeQuestionExercises() == null || o2.getPracticeQuestionExercises().size() == 0|| o2.getPracticeQuestionExercises().size() <= finalQuestionIndex || o2.getPracticeQuestionExercises().get(finalQuestionIndex).getExerciseContent() == null){
+                                    return flag ? 1 : -1;
+                                }
+                                if (flag){
+                                    return o1.getPracticeQuestionExercises().get(finalQuestionIndex).getScore() - o2.getPracticeQuestionExercises().get(finalQuestionIndex).getScore();
+                                }
+                                return o2.getPracticeQuestionExercises().get(finalQuestionIndex).getScore() - o1.getPracticeQuestionExercises().get(finalQuestionIndex).getScore();
+                            }
+                        })
+                        .collect(Collectors.toList()));
+            }
+        }
+        result.put("practice", practice);
+        return ResultDto.buildSuccessResult(OperateMessage.OPERATE_SUCCESS, result);
+    }
+
+    private List<PracticeQuestionExercise> getPracticeQuestionExerciseList(Long practiceId, Long studentId){
+        List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(practiceId, studentId);
+        for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
+            if(pqe != null){
+                pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+            }
+        }
+        return practiceQuestionExercises;
+    }
+
+    private PracticeQuestionExercise getPracticeQuestionExerciseForExerciseId(Long studentId, Long practiceContentId){
+        PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeContentId(studentId, practiceContentId);
+        if(pqe != null){
+            pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+        }
+        return pqe;
+    }
+
+    /**
+     * 获取单个练习
+     * @param practiceId 练习id
+     * @return 练习
+     */
+    private Practice getOnePractice(Long practiceId){
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        Practice practice = getPracticeWithoutCheck(practiceId);
+        if(user.getRoleId().equals(EnumConstants.authorityEnum.teacher.getValue())){
+            if(practice != null && !user.getId().equals(practice.getIdOfCreatedBy())){
+                return null;
+            }
+        }
+        return practice;
+    }
+
+    /**
+     * 不带验证获取单个练习
+     * @param practiceId 练习id
+     * @return 练习
+     */
+    @Override
+    public Practice getPracticeWithoutCheck(Long practiceId){
+        Map<String, Object> map = new HashMap<>(1);
+        map.put("id", practiceId);
+        List<Practice> practices = this.findByParams(map);
+        if(practices == null || practices.size() == 0){
+            return null;
+        }
+        return practices.get(0);
+    }
+
+    @Override
+    public Practice find(Long aLong) {
+        Practice practice = super.find(aLong);
+        practice.setClassEntities(classService.getByPracticeId(practice.getId()));
+        return practice;
+    }
+
+    /**
+     * 初始化学生练习分数表
+     * @param practiceId 练习id
+     */
+    private void createScoreTable(Long practiceId){
+        log.info("===初始化学生练习'{}'分数表===", practiceId);
+        List<ClassSelectDto> classSelects = classService.getByPracticeId(practiceId);
+        List<PracticeExerciseScore> practiceExerciseScores = new ArrayList<>();
+        classSelects.forEach(e -> {
+            practiceExerciseScores.addAll(initScoreTable(practiceId, e.getClassId()));
+        });
+        // 批量插入分数表
+        boolean isSuccess =  practiceExerciseScoreDao.insertBatchExerciseScore(practiceExerciseScores) > 0;
+        if (isSuccess) {
+            log.info("===初始化学生练习'{}'分数表完成！===", practiceId);
+        } else {
+            log.warn("===初始化学生练习'{}'分数表失败！===", practiceId);
+        }
+    }
+
+    /**
+     * 初始化一个班级某次练习的分数表
+     * @param practiceId 练习作业id
+     * @param classId    班级id
+     * @return 分数表的列表
+     */
+    private List<PracticeExerciseScore> initScoreTable(Long practiceId, Long classId){
+        // DONE: 多个班级存在同一个人时，一个人会有多个分数表
+        List<PracticeExerciseScore> practiceExerciseScores = new ArrayList<>();
+        List<Long> studentIds = studentDao.selectAllStudentIdByClassId(classId);
+        studentIds.forEach(e -> {
+            PracticeExerciseScore exerciseScore = new PracticeExerciseScore(e, practiceId, 0, 0, 0);
+            exerciseScore.setIsSubmit(PracticeEnum.ExerciseSubmitEnum.notSubmit.getValue());
+            exerciseScore.setCreatedDate(new Date());
+            exerciseScore.setUpdatedDate(new Date());
+            exerciseScore.setIdOfCreatedBy(e);
+            exerciseScore.setIdOfUpdatedBy(e);
+            exerciseScore.setRoleIdOfCreatedBy(EnumConstants.authorityEnum.student.getValue());
+            exerciseScore.setRoleIdOfUpdatedBy(EnumConstants.authorityEnum.student.getValue());
+            exerciseScore.setEnabled(true);
+            practiceExerciseScores.add(exerciseScore);
+        });
+        return practiceExerciseScores;
+    }
+
+    /**
+     * 自动批改练习（选择题）
+     * @param practiceId 练习id
+     * @return 是否成功
+     */
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public boolean autoEvaluatePractice(Long practiceId) {
+        // TODO: 使用线程池优化？？
+        ObjectMapper objectMapper = new ObjectMapper();
+        // 存储正确答案
+        Map<Long, List<Boolean>> solutionsMap = new HashMap<>(5);
+        // 获取练习
+        Practice practice = getPracticeWithoutCheck(practiceId);
+        if(practice == null || !PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
+            return false;
+        }
+        // 获取练习的问题
+        List<PracticeQuestionListDto> questionList = practiceQuestionService.getById(practiceId, true).getPracticeQuestionList();
+        // 获取正确答案
+        questionList.forEach(e -> {
+            PracticeQuestion practiceQuestion = e.getPracticeQuestion();
+            // 过滤掉选择题以外的题目
+            if(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue() != practiceQuestion.getType()){
+                Map<String, Object> params = Collections.singletonMap("practiceQuestionId", practiceQuestion.getId());
+                List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
+                if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
+                    PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
+                    if (practiceQuestionSolution.getOptionSolutionJson() != null) {
+                        try {
+                            solutionsMap.put(practiceQuestion.getId(),objectMapper.readValue(practiceQuestionSolution.getOptionSolutionJson(), List.class));
+                        } catch (JsonProcessingException ex) {
+                            log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionSolutionJson:{}"
+                                    , practiceQuestion.getId()
+                                    , practiceQuestionSolution.getOptionSolutionJson());
+                        }
+                    }
+                }
+            }
+        });
+        // 是选择题的练习题id
+        Set<Long> keySet = solutionsMap.keySet();
+        // 获取参与练习的班级id集合
+        List<ClassSelectDto> classes = classService.getByPracticeId(practice.getId());
+        for (ClassSelectDto aClass : classes) {
+            // 获取所有学生id
+            List<Long> studentIds = studentDao.selectAllStudentIdByClassId(aClass.getClassId());
+            studentIds.forEach(id -> {
+                List<PracticeQuestionExercise> exercises = getPracticeQuestionExerciseList(practiceId, id);
+                PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, id);
+                // TODO: 防止缺考者
+                if(exercises != null && exercises.size() > 0){
+                    exercises.forEach(exercise -> {
+                        // 遍历检查答案的循环变量
+                        int i = 0;
+                        // 如果是选择题, 遍历查看是否正确并给分
+                        if(exercise != null && keySet.contains(exercise.getPracticeContent().getPracticeQuestionId())){
+                            // 学生答案的json形式
+                            String exerciseContent = exercise.getExerciseContent();
+                            List<Boolean> studentSolutions = null;
+                            try {
+                                if (exerciseContent != null && !"".equals(exerciseContent)){
+                                    // 将json string转为object
+                                    studentSolutions = objectMapper.readValue(exerciseContent, List.class);
+                                }
+                            } catch (JsonProcessingException ex) {
+                                log.warn(">> json格式转换obj失败！ > exerciseId:{} > optionSolutionJson:{}"
+                                        , exercise.getId()
+                                        , exerciseContent);
+                            }
+                            List<Boolean> solutions = solutionsMap.get(exercise.getPracticeContent().getPracticeQuestionId());
+                            if(studentSolutions != null){
+                                for (i = 0; i < solutions.size() && i < studentSolutions.size(); i++) {
+                                    if(!solutions.get(i).equals(studentSolutions.get(i))){
+                                        break;
+                                    }
+                                }
+                            }
+                            // 已批改的重新批改
+                            if(PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(exercise.getIsCorrect())){
+                                exerciseScore.setScore(exerciseScore.getScore() - exercise.getScore());
+                            }
+                            // 全对给满分, 少选漏选错选通通0分
+                            if(i == solutions.size()){
+                                exercise.setScore(exercise.getPracticeContent().getPoint());
+                                exerciseScore.setScore(exerciseScore.getScore() + exercise.getScore());
+                            }
+                            // 一律设置为批改过
+                            exercise.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.correct.getValue());
+                            exercise.setCorrectTime(new Date());
+                            practiceExerciseDao.updateEvaluateResult(exercise);
+                        }
+                    });
+                }
+                // 修改总分数表
+                exerciseScore.setUpdatedDate(new Date());
+                practiceExerciseScoreDao.updateScore(exerciseScore);
+            });
+        }
+        return true;
+    }
+
+    /**
+     * 整理需要导出的数据
+     * @param practiceCorrectExcelDataDtoList 可获取的信息
+     * @return 返回整理好的数据
+     */
+    @Override
+    public List<Map<String, Object>> solveExcelData(List<ExamCorrectExcelDataDto> practiceCorrectExcelDataDtoList) {
+        // 先根据班级id获取学生数据，再结合学生数据和练习id去获取分数表，封装即可
+        // 班级名、学号、学生姓名、各个练习名、各学生的练习分数
+        // 每个班级分一个sheet
+        List<Map<String, Object>> res = Collections.synchronizedList(new ArrayList<>(2));
+
+        List<Long> classIds = new ArrayList<>();
+        // 获取班级
+        for (ExamCorrectExcelDataDto dataDto : practiceCorrectExcelDataDtoList) {
+            dataDto.getClassIds().forEach(e -> {
+                if (!classIds.contains(e)) {
+                    classIds.add(e);
+                }
+            });
+        }
+        // 按班级来分装数据
+        for (Long e : classIds) {
+            Map<String, Object> trueRes = new HashMap<>(1);
+            Map<Long, String> practiceName = new HashMap<>(2);
+            Map<Long, PracticeCorrectDto> studentData = new HashMap<>(50);
+            ClassEntity classEntity = classService.find(e);
+            List<Student> students = studentDao.findByClassId(e);
+            students.forEach(s -> {
+                if (!studentData.containsKey(s.getId())){
+                    List<String> className = new ArrayList<>();
+                    className.add(classEntity.getName());
+                    // 初始化info
+                    PracticeCorrectDto pcd = new PracticeCorrectDto();
+                    pcd.setStudentNo(s.getUsername());
+                    pcd.setStudentName(s.getName());
+                    pcd.setClassName(className);
+                    pcd.setScore(new HashMap<>(1));
+                    studentData.put(s.getId(), pcd);
+                } else {
+                    // 有的话要检查一下是否有班级名没加到里面
+                    PracticeCorrectDto pcd = studentData.get(s.getId());
+                    if (!pcd.getClassName().contains(classEntity.getName())){
+                        pcd.getClassName().add(classEntity.getName());
+                    }
+                    studentData.put(s.getId(), pcd);
+                }
+                // 封装分数
+                for (ExamCorrectExcelDataDto dataDto : practiceCorrectExcelDataDtoList) {
+                    if (!dataDto.getClassIds().contains(e)){
+                        continue;
+                    }
+                    Long epId = dataDto.getEpId();
+                    // 结合学生数据和练习id去获取分数表
+                    PracticeExerciseScore pes = practiceExerciseScoreDao.findByPracticeIdAndStudentId(epId, s.getId());
+                    PracticeCorrectDto pcd = studentData.get(s.getId());
+                    Map<Long, Integer> score = pcd.getScore();
+                    if (!score.containsKey(epId)) {
+                        // 还有什么情况是缺失分数表或是分数的？
+                        if (pes == null || pes.getScore() == null){
+                            score.put(epId, 0);
+                        } else {
+                            score.put(epId, pes.getScore());
+                        }
+                    }
+                    studentData.put(s.getId(), pcd);
+                }
+            });
+            // 封装练习名
+            for (ExamCorrectExcelDataDto dataDto : practiceCorrectExcelDataDtoList) {
+                if (!dataDto.getClassIds().contains(e)) {
+                    continue;
+                }
+                Long epId = dataDto.getEpId();
+                practiceName.put(epId, getPracticeWithoutCheck(epId).getName());
+            }
+            trueRes.put("practiceName", practiceName);
+            trueRes.put("studentData", studentData);
+            trueRes.put("className", classEntity.getName());
+            res.add(trueRes);
+        }
+        return res;
+    }
+}

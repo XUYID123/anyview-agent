@@ -1,0 +1,1069 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.ExerciseDao">
+
+	<!-- 批改作业学生做题列表使用 -->
+	<resultMap id="exerciseResultMap" type="com.anyview.entity.Exercise">
+		<id property="eid" column="EID"/>
+		<result property="sid" column="SID"/>
+		<result property="vid" column="VID"/>
+		<result property="score" column="Score"/>
+		<result property="qualityScore" column="qualityScore"/>
+		<result property="processScore" column="processScore"/>
+		<result property="pid" column="PID"/>
+		<result property="cid" column="CID"/>
+		<result property="cmpCount" column="CmpCount"/>
+		<result property="firstPastCode" column="firstPastCode" />
+		<result property="lastPastCode" column="lastPastCode" />
+		<result property="accumTime" column="AccumTime"/>
+		<result property="kind" column="Kind"/>
+		<result property="content" column="EContent"/>
+		<result property="lastPastTime" column="LastTime"/>
+		<result property="random" column="random"/>
+		<result property="errorDataCount" column="ErrorDataCount"/>
+		<result property="rightDataCount" column="RightDataCount"/>
+		<result property="randomUpdateTime" column="randomUpdateTime"/>
+		<result property="comment" column="EComment"/>
+		<result property="cmpErrorCount" column="CmpErrorCount"/>
+		<result property="cmpRightCount" column="CmpRightCount"/>
+		<result property="firstPastTime" column="FirstPastTime"/>
+		<result property="enabled" column="Enabled"/>
+		<result property="examCode" column="examCode"/>
+		<result property="errorOrder" column="errorOrder"/>
+		<result property="runErrCount" column="RunErrCount"/>
+		<result property="runRightCount" column="RunRightCount"/>
+		<result property="manualQualityScore" column="ManualQualityScore"/>
+		<result property="breakpoints" column="breakpoints"/>
+		<result property="watchpoints" column="watchpoints"/>
+		<result property="exceptionCount" column="ExceptionCount"/>
+		<result property="manualProcessScore" column="ManualProcessScore"/>
+		<result property="exerciseStatus" column="ExerciseStatus"/>
+		<result property="name" column="SName"/>
+		<result property="username" column="Sno"/>
+		<result property="className" column="Cname"/>
+		<result property="sex" column="Ssex"/>
+		<result property="maximumSimilarity" column="maximum_similarity"/>
+    </resultMap>
+
+    <!-- 带有题目的做题数据映射 -->
+    <resultMap id="proExerciseMap" type="com.anyview.dto.StuExerciseDetail">
+        <id property="eid" column="EID"/>
+        <result property="chapter" column="chapter"/>
+        <result property="questionId" column="PID"/>
+        <result property="questionName" column="PName"/>
+        <result property="memo" column="PMemo"/>
+        <result property="difficulty" column="Degree"/>
+        <result property="cmpRightCount" column="CmpRightCount"/>
+        <result property="cmpErrorCount" column="CmpErrorCount"/>
+        <result property="runRightCount" column="RunRightCount"/>
+        <result property="runErrCount" column="RunErrCount"/>
+        <result property="accumTime" column="AccumTime"/>
+        <result property="firstPastTime" column="FirstPastTime"/>
+        <result property="qualityScore" column="qualityScore"/>
+        <result property="processScore" column="processScore"/>
+        <!-- xxxReadOnly 和 ManualXxxScore 意义不同，只是赋值，需在服务层转化 -->
+        <result property="qualityReadOnly" column="ManualQualityScore"/>
+        <result property="processReadOnly" column="ManualProcessScore"/>
+
+        <result property="pSubject" column="subject"/>
+        <result property="stdAnswer" column="std_answer"/>
+        <result property="eContent" column="EContent"/>
+        <result property="eComment" column="EComment"/>
+        <result property="errorOrder" column="errorOrder"/>
+    </resultMap>
+
+    <sql id="codeBase_basic_column">
+      EID,firstPastCode,FirstPastTime
+    </sql>
+
+    <!-- 定义可重用的WHERE SQL公共代码段，可以包含在其他语句中 -->
+    <sql id="where_column">
+        <if test="eid != null and eid!=''">
+            AND EXERCISETABLE.EID = #{eid}
+        </if>
+        <if test="sid != null and sid!=''">
+            AND EXERCISETABLE.SID = #{sid}
+        </if>
+        <if test="vid != null and vid != ''">
+            AND EXERCISETABLE.VID = #{vid}
+        </if>
+        <if test="pid != null and pid!=''">
+            AND EXERCISETABLE.PID = #{pid}
+        </if>
+        <if test="cid != null and cid != ''">
+            AND EXERCISETABLE.CID = #{cid}
+        </if>
+        <if test="kind != null and kind!=''">
+            AND EXERCISETABLE.Kind = #{kind}
+        </if>
+        <if test="errorOrder != null and errorOrder!=''">
+            AND EXERCISETABLE.errorOrder = #{errorOrder}
+        </if>
+        <if test="content != null and content != ''">
+            AND EXERCISETABLE.EContent = #{content}
+        </if>
+        <if test="comment != null and comment != ''">
+            AND EXERCISETABLE.EComment = #{comment}
+        </if>
+        <if test="commentStatus != null">
+            AND EXERCISETABLE.commentStatus = #{commentStatus}
+        </if>
+        <if test="examCode != null and examCode != ''">
+            AND EXERCISETABLE.examCode = #{examCode}
+        </if>
+		<if test="manualQualityScore != null and manualQualityScore != ''">
+			AND EXERCISETABLE.ManualQualityScore = #{manualQualityScore}
+		</if>
+		<if test="manualProcessScore != null and manualProcessScore != ''">
+			AND EXERCISETABLE.ManualProcessScore = #{manualProcessScore}
+		</if>
+    </sql>
+
+	<sql id="set_column">
+		<if test="sid != null">
+			SID = #{sid},
+		</if>
+		<if test="vid != null">
+			VID = #{vid},
+		</if>
+		<if test="pid != null">
+			PID = #{pid},
+		</if>
+		<if test="cid != null">
+			CID = #{cid},
+		</if>
+		<if test="kind != null">
+			Kind = #{kind},
+		</if>
+		<if test="content != null and content != ''">
+			EContent = #{content},
+		</if>
+		<if test="comment != null and comment != ''">
+			EComment = #{comment},
+		</if>
+		<if test="accumTime != null and accumTime != ''">
+			AccumTime = #{accumTime},
+		</if>
+		<if test="score != null">
+			Score = #{score},
+		</if>
+		<if test="qualityScore != null">
+			qualityScore = #{qualityScore},
+		</if>
+		<if test="processScore != null">
+			processScore = #{processScore},
+		</if>
+		<if test="examCode != null">
+			examCode = #{examCode},
+		</if>
+		<if test="errorOrder != null">
+			errorOrder = #{errorOrder},
+		</if>
+		<if test="manualQualityScore != null">
+			ManualQualityScore = #{manualQualityScore},
+		</if>
+		<if test="manualProcessScore != null">
+			ManualProcessScore = #{manualProcessScore},
+		</if>
+		<if test="commentStatus != null">
+			commentStatus=#{commentStatus},
+		</if>
+		<if test="exerciseStatus != null">
+			ExerciseStatus=#{exerciseStatus},
+		</if>
+		<if test="maximumSimilarity != null">
+			maximum_similarity =#{maximumSimilarity}
+		</if>
+	</sql>
+
+	<sql id="order_column">
+		<choose>
+			<when test="sortPropertyName == 'eid'">exercise.EID</when>
+			<when test="sortPropertyName == 'sid'">exercise.SID</when>
+			<when test="sortPropertyName == 'vid'">exercise.VID</when>
+			<when test="sortPropertyName == 'pid'">exercise.PID</when>
+			<when test="sortPropertyName == 'cid'">exercise.CID</when>
+			<when test="sortPropertyName == 'accumTime'">exercise.AccumTime</when>
+			<when test="sortPropertyName == 'score'">exercise.Score</when>
+			<when test="sortPropertyName == 'qualityScore'">exercise.qualityScore</when>
+			<when test="sortPropertyName == 'processScore'">exercise.processScore</when>
+			<when test="sortPropertyName == 'runErrCount'">exercise.RunErrCount</when>
+			<when test="sortPropertyName == 'cmpRightCount'">exercise.CmpRightCount</when>
+			<when test="sortPropertyName == 'cmpErrorCount'">exercise.CmpErrorCount</when>
+			<when test="sortPropertyName == 'runRightCount'">exercise.RunRightCount</when>
+			<!-- 学生信息 -->
+			<when test="sortPropertyName == 'className'">Cname</when>
+			<when test="sortPropertyName == 'username'">Sno</when>
+			<when test="sortPropertyName == 'name'">Sname</when>
+			<when test="sortPropertyName == 'sex'">Ssex</when>
+			<!-- 题目信息 -->
+			<when test="sortPropertyName == 'VPName'">VPName</when>
+			<when test="sortPropertyName == 'subject'">problem.PMemo</when>
+			<when test="sortPropertyName == 'difficulty'">problem.Degree</when>
+			<!-- 平均值 -->
+			<when test="sortPropertyName == 'passNum'">passNum</when>
+			<when test="sortPropertyName == 'compRightAvg'">compRightAvg</when>
+			<when test="sortPropertyName == 'compErrorAvg'">compErrorAvg</when>
+			<when test="sortPropertyName == 'runRightAvg'">runRightAvg</when>
+			<when test="sortPropertyName == 'runErrorAvg'">runErrorAvg</when>
+			<when test="sortPropertyName == 'accumTimeAvg'">accumTimeAvg</when>
+			<when test="sortPropertyName == 'allCompRightAvg'">allCompRightAvg</when>
+			<when test="sortPropertyName == 'allCompErrorAvg'">allCompErrorAvg</when>
+			<when test="sortPropertyName == 'allRunRightAvg'">allRunRightAvg</when>
+			<when test="sortPropertyName == 'allRunErrorAvg'">allRunErrorAvg</when>
+			<when test="sortPropertyName == 'allAccumTimeAvg'">allAccumTimeAvg</when>
+			<otherwise>exercise.EID</otherwise>
+		</choose>
+	</sql>
+
+    <sql id="order_rule">
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+    </sql>
+
+	<select id="simpleFindByVPC" resultMap="exerciseResultMap">
+		SELECT  et.*
+		FROM exercisetable AS et
+		INNER JOIN studenttable AS st ON st.SID = et.SID
+		<!-- 未删除的学生，未删除的做题数据 -->
+		WHERE et.Enabled = 1 AND st.Enabled = 1
+		AND et.VID = #{vId}
+		AND et.PID IN
+		<foreach item="pId" index="index" collection="pIds" open="("
+				 separator="," close=")">
+			#{pId}
+		</foreach>
+		AND et.CID IN
+		<foreach item="cId" index="index" collection="cIds" open="("
+				 separator="," close=")">
+			#{cId}
+		</foreach>
+		GROUP BY et.EID
+	</select>
+
+	<!--关联studenttable，class_studenttable，classtable-->
+	<select id="findByVPC" resultMap="exerciseResultMap">
+		SELECT  exercise.*,
+		student.SName,
+		student.Ssex,
+		student.Sno,  <!-- 学号 -->
+		class.Cname
+		FROM exercisetable AS exercise
+		LEFT JOIN studenttable AS student ON student.SID = exercise.SID
+		LEFT JOIN classtable AS class ON class.CID = exercise.CID
+		WHERE exercise.Enabled = 1 AND student.Enabled = 1
+		AND exercise.VID = #{vId}
+		AND exercise.PID = #{pId}
+		AND exercise.CID IN
+		<foreach item="cId" index="index" collection="cIds" open="("
+				 separator="," close=")">
+			#{cId}
+		</foreach>
+		<if test="search != null and search != ''">
+			AND (
+			class.Cname LIKE CONCAT("%"+#{search}+"%")
+			OR student.Sno LIKE CONCAT("%"+#{search}+"%")
+			OR student.Sname LIKE CONCAT("%"+#{search}+"%")
+			)
+		</if>
+		ORDER BY <include refid="order_column"/>
+
+		<include refid="order_rule"/>
+	</select>
+
+	<select id="countExercisesByQuestionIdOrBankId" resultType="java.lang.Integer">
+		SELECT
+		COUNT(*)
+		FROM exercisetable AS et
+		LEFT JOIN problemtable p on et.PID = p.PID
+		LEFT JOIN problemlibtable lib on p.LID = lib.LID
+		<where>
+			<if test="bankId != null">
+				AND lib.LID = #{bankId}
+			</if>
+			<if test="questionId != null">
+				AND p.PID = #{questionId}
+			</if>
+		</where>
+	</select>
+
+
+	<update id="saveExercise">
+		update exercisetable
+		set EContent=#{eContent},
+		    LastTime=#{lastTime}
+		where EID=#{eid}
+	</update>
+
+	<update id="updateCmpTimesDao">
+		update exercisetable
+		set CmpCount=#{cmpCount},
+		    CmpRightCount=#{cmpRightCount},
+		    CmpErrorCount=#{cmpErrorCount}
+		where EID=#{eid}
+	</update>
+
+	<select id="getExercise" resultMap="exerciseResultMap">
+		select *
+		from exercisetable
+		where PID=#{pid}
+		  and VID=#{vid}
+		  and SID=#{sid}
+	</select>
+
+	<select id="getExerciseContent" parameterType="long" resultMap="exerciseResultMap">
+		select *
+		from exercisetable
+		where EID=#{eid}
+	</select>
+
+	<select id="getStuExerciseCount" resultType="Integer">
+		select count(*)
+		from exercisetable
+		where SID=#{sid}
+	</select>
+
+	<!--20190907 add  -->
+	<update id="saveExercise1">
+        update exercisetable
+		set econtent=#{content},
+			cmpcount=#{cmpCount},
+		    lastTime=now(),
+		    runErrCount=#{runErrCount},
+		    cmpRightCount=#{cmpRightCount},
+		    cmpErrorCount=#{cmpErrorCount},
+		    kind=#{kind},
+		    accumTime=#{accumTime},
+		    firstPastTime=#{firstPastTime},
+		    runRightCount=#{runRightCount},
+		    rightDataCount=#{rightDataCount},
+		    errorDataCount=#{errorDataCount},
+		    exceptionCount=#{exceptionCount},
+		    exerciseStatus=#{exerciseStatus}
+        where eId= #{eid}
+	</update>
+
+    <update id="update">
+        UPDATE exercisetable
+        <set>
+            <include refid="set_column"/>
+        </set>
+        WHERE EID = #{eid}
+    </update>
+
+    <select id="find" resultMap="exerciseResultMap">
+        SELECT *
+        FROM exercisetable
+        WHERE EID = #{eid}
+    </select>
+
+    <!-- 一行exercise表示一个学生在某个班级做某道作业表的某道题目的做题数据 -->
+    <insert id="insert" parameterType="com.anyview.entity.Exercise">
+        INSERT
+        IGNORE INTO exercisetable
+		(SID, CID, VID, PID, EContent, Enabled, ManualQualityScore, ManualProcessScore, ExerciseStatus, CreateTime, maximum_similarity)
+		VALUES
+		(
+        #{sid} ,
+        #{cid} ,
+        #{vid} ,
+        #{pid} ,
+        #{content} ,
+        1,
+        0,
+        0,
+        0,
+        #{createTime}
+        )
+    </insert>
+
+    <!-- 一行exercise表示一个学生在某个班级做某道作业表的某道题目的做题数据 -->
+    <insert id="insertAll" parameterType="java.util.ArrayList">
+        INSERT IGNORE INTO exercisetable
+        (SID, CID, VID, PID, EContent, Enabled, ManualQualityScore, ManualProcessScore, ExerciseStatus, CreateTime)
+        VALUES
+        <foreach collection="list" index="index" separator="," item="exercise" close=";">
+            (#{exercise.sid} ,#{exercise.cid} ,#{exercise.vid} ,#{exercise.pid} ,#{exercise.content} ,1,0,0,0, #{exercise.createTime})
+        </foreach>
+    </insert>
+
+    <select id="findByParams" resultMap="exerciseResultMap">
+        SELECT et.*
+        FROM exercisetable AS et
+        INNER JOIN studenttable AS st ON st.SID = et.SID
+        <where>
+            st.Enabled = 1
+            <if test="useEnabled == true">
+                AND et.Enabled = 1
+            </if>
+            <if test="eid != null and eid !=''">
+                AND et.EID = #{eid}
+            </if>
+            <if test="pid != null and pid !=''">
+                AND et.PID = #{pid}
+            </if>
+            <if test="vid != null">
+                AND et.VID = #{vid}
+            </if>
+            <if test="sid != null">
+                AND et.SID = #{sid}
+            </if>
+            <if test="cid != null">
+                AND et.CID = #{cid}
+            </if>
+            <if test="exerciseStatus != null">
+                AND et.ExerciseStatus = #{exerciseStatus}
+            </if>
+        </where>
+    </select>
+
+    <delete id="delete">
+        update exercisetable
+        set Enabled = 0
+        WHERE EID = #{eid}
+    </delete>
+
+    <update id="updateProcessScore">
+		UPDATE exercisetable
+		SET processScore = #{processScore}
+		WHERE EID = #{eid}
+	</update>
+
+	<update id="updateQualityScore">
+		UPDATE exercisetable
+		SET qualityScore = #{qualityScore}
+		WHERE EID = #{eid}
+	</update>
+
+    <update id="setAllScoreToZero">
+		UPDATE exercisetable
+		set processScore = 0, qualityScore = 0, Score = 0, ManualQualityScore = 1, ManualProcessScore = 1
+		WHERE VID = #{schemeId} AND CID = #{classId}
+	</update>
+
+	<update id="setAutoProcessScoreToZero">
+		update exercisetable
+		set processScore = 0
+		where VID = #{schemeId}
+		  and CID = #{classId}
+		  and IFNULL(ManualProcessScore,0) = 0
+		  and Enabled = 1
+	</update>
+
+	<update id="setAutoQualityScoreToZero">
+		update exercisetable
+		set qualityScore = 0
+		where VID = #{schemeId}
+		  and CID = #{classId}
+		  and IFNULL(ManualQualityScore,0) = 0
+		  and Enabled = 1
+	</update>
+
+	<update id="updateScore">
+		update exercisetable exercise
+		set Score = (
+		    select (IFNULL(exercise.qualityScore,0) * (100 - processProportion) + IFNULL(exercise.processScore,0) * processProportion) / 100
+		    from scoretable score
+		    where score.SID = exercise.SID
+		    AND score.VID = exercise.VID
+			AND score.CID = exercise.CID
+			)
+		where VID = #{schemeId}
+		and CID = #{classId}
+		and SID = #{studentId}
+		and Enabled = 1
+	</update>
+
+	<update id="updateProcessScoreByVCS">
+		update exercisetable
+		set processScore = #{processScore}
+		where SID = #{studentId}
+		and VID = #{schemeId}
+		and CID = #{classId}
+	</update>
+
+	<update id="updateQualityScoreByVCS">
+		update exercisetable
+		set qualityScore = #{qualityScore}
+		where SID = #{studentId}
+		  and VID = #{schemeId}
+		  and CID = #{classId}
+	</update>
+
+	<update id="updateManualProcessScore">
+		update exercisetable
+		set ManualProcessScore = #{manualProcessScore}
+		where SID = #{studentId}
+		  and VID = #{schemeId}
+		  and CID = #{classId}
+	</update>
+
+	<update id="updateManualQualityScore">
+		update exercisetable
+		set ManualQualityScore = #{manualQualityScore}
+		where SID = #{studentId}
+		  and VID = #{schemeId}
+		  and CID = #{classId}
+	</update>
+
+    <update id="updateAllScore">
+		update exercisetable
+		set processScore = #{processScore},
+			qualityScore = #{qualityScore},
+			score = #{score}
+		where EID = #{eid}
+	</update>
+
+    <update id="setToAuto">
+		update exercisetable
+		set
+		    ManualQualityScore = 0,
+		    ManualProcessScore = 0
+		where Enabled = 1
+		<if test="schemeId != null">
+			and VID = #{schemeId}
+		</if>
+		<if test="classId != null">
+			and CID = #{classId}
+		</if>
+	</update>
+
+    <select id="findListBySchemeIdAndClassIds" resultMap="exerciseResultMap">
+		SELECT *
+		FROM exercisetable
+		<where>
+			<if test="schemeId != null">
+				AND VID = #{schemeId}
+			</if>
+			<if test="classIds != null and classIds.size() > 0">
+				AND CID IN
+				<foreach collection="classIds" item="classId" separator="," open="(" close=")">
+					#{classId}
+				</foreach>
+			</if>
+			<if test="enabled != false">
+				AND Enabled = 1
+			</if>
+		</where>
+	</select>
+
+    <select id="getExerciseByEid" parameterType="INTEGER" resultMap="exerciseResultMap">
+        select *
+        from exercisetable
+        where EID = #{eid}
+    </select>
+
+    <select id="getExerciseByEidMaster" parameterType="INTEGER" resultMap="exerciseResultMap">
+        select *
+        from exercisetable_master
+        where EID = #{eid}
+    </select>
+
+    <update id="saveRandom">
+        update exercisetable
+        set random=#{random},
+            errorOrder=#{errorOrder},
+            randomUpdateTime=#{randomUpdateTime}
+        where EID = #{eid}
+    </update>
+
+    <update id="savePastCode">
+        update exercisetable
+        set firstPastCode=#{firstPastCode},
+            lastPastCode=#{lastPastCode},
+            examCode=#{examCode}
+        where EID = #{eid}
+    </update>
+
+    <update id="savePoints">
+        update exercisetable
+        set breakpoints=#{breakpoints},
+            watchpoints=#{watchpoints}
+        where EID = #{eid}
+    </update>
+
+    <update id="updateStatus">
+        update exercisetable
+        set ExerciseStatus=0
+        where SID = #{sid}
+          and ExerciseStatus = 1
+    </update>
+
+    <update id="saveExam">
+        update exercisetable
+        set examCode=content
+        where EID = #{eid}
+    </update>
+
+    <select id="findListByVPsCs" resultMap="exerciseResultMap">
+        SELECT * FROM exercisetable
+        WHERE VID = #{vid}
+        AND CID IN
+        <foreach collection="cids" item="cid" separator="," open="(" close=")">#{cid}</foreach>
+        AND PID IN
+        <foreach collection="pids" item="pid" separator="," open="(" close=")">#{pid}</foreach>
+    </select>
+
+    <select id="countPassExerciseNum" resultType="java.lang.Integer">
+        SELECT COUNT(EID)
+        FROM exercisetable
+        WHERE Enabled = 1
+          AND !ISNULL(FirstPastTime)
+          AND SID = #{studentId}
+          AND VID = #{schemeId}
+          AND CID = #{classId}
+    </select>
+
+    <select id="getAvgDateOrderByProblemId" resultType="com.anyview.dto.SchemeDetailDto">
+        SELECT
+        exercise.PID,
+        exercise.VID,
+        problem.PName VPName,
+        problem.PMemo subject,
+        problem.Degree difficulty,
+        <!-- 计算已通过的平均值 -->
+        COUNT(IF(exercise.ExerciseStatus=2,exercise.EID,NULL)) passNum,
+        AVG(IF(exercise.ExerciseStatus=2,exercise.CmpRightCount,NULL)) compRightAvg,
+        AVG(IF(exercise.ExerciseStatus=2,exercise.CmpErrorCount,NULL)) compErrorAvg,
+        AVG(IF(exercise.ExerciseStatus=2,exercise.RunRightCount,NULL)) runRightAvg,
+        AVG(IF(exercise.ExerciseStatus=2,exercise.RunErrCount,NULL)) runErrorAvg,
+        AVG(IF(exercise.ExerciseStatus=2,exercise.AccumTime,NULL)) accumTimeAvg,
+        <!-- 计算全部的平均值 -->
+        AVG(exercise.CmpRightCount) allCompRightAvg,
+        AVG(exercise.CmpErrorCount) allCompErrorAvg,
+        AVG(exercise.RunRightCount) allRunRightAvg,
+        AVG(exercise.CmpRightCount) allRunErrorAvg,
+        AVG(exercise.AccumTime) allAccumTimeAvg
+        FROM exercisetable exercise
+        INNER JOIN studenttable student ON exercise.SID = student.SID
+        INNER JOIN problemtable problem ON problem.PID = exercise.PID
+        WHERE exercise.Enabled = 1
+        AND student.Enabled = 1
+        <if test="schemeId != null">
+            AND exercise.VID = #{schemeId}
+        </if>
+        <if test="classIds != null and classIds.size > 0">
+            AND exercise.CID IN
+            <foreach collection="classIds" item="cid" open="(" separator="," close=")">
+                #{cid}
+            </foreach>
+        </if>
+        <if test="problemIds != null and problemIds.size > 0">
+            AND exercise.PID IN
+            <foreach collection="problemIds" item="pid" open="(" separator="," close=")">
+                #{pid}
+            </foreach>
+        </if>
+        <if test="search != null and search != ''">
+            AND (problem.PName LIKE CONCAT("%",#{search},"%") OR problem.PMemo LIKE CONCAT("%",#{search},"%"))
+        </if>
+        GROUP BY exercise.PID
+        ORDER BY
+        <include refid="order_column"/>
+        <include refid="order_rule"/>
+    </select>
+
+    <select id="countPassBySchemeIdAndClassId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM exercisetable
+        WHERE
+        Enabled = 1
+        AND ExerciseStatus = 2
+        <if test="schemeId != null">
+            AND VID = #{schemeId}
+        </if>
+        <if test="classId != null">
+            AND CID = #{classId}
+        </if>
+    </select>
+
+	<select id="problemDataAvgBySchemeAndTerm" resultType="java.util.HashMap">
+		SELECT
+		COUNT(IF(exercise.ExerciseStatus=2,exercise.EID,NULL)) passNum,
+		AVG(IFNULL(exercise.CmpRightCount,0)) compRightAvg,
+		AVG(IFNULL(exercise.CmpErrorCount,0)) compErrorAvg,
+		AVG(IFNULL(exercise.RunRightCount,0)) runRightAvg,
+		AVG(IFNULL(exercise.RunErrCount,0)) runErrorAvg,
+		AVG(IFNULL(exercise.AccumTime,0)) accumTimeAvg
+		FROM exercisetable exercise
+		INNER JOIN schemetable scheme ON exercise.VID = scheme.VID
+		INNER JOIN scheme_course_arrange sca ON scheme.VID = sca.VID
+		INNER JOIN course_arrange ca ON sca.CTCID = ca.ID
+		WHERE exercise.Enabled = 1
+		<if test="teacherId != null">
+			AND ca.TID = #{teacherId}
+		</if>
+		AND sca.VID = #{schemeId}
+		AND exercise.PID = #{problemId}
+		<if test="passed == true">
+			AND exercise.ExerciseStatus = 2
+		</if>
+		<choose>
+			<when test="allButAtMost == true">
+				AND ca.Term &lt;= #{term}
+			</when>
+			<otherwise>
+				AND ca.Term = #{term}
+			</otherwise>
+		</choose>
+	</select>
+
+	<select id="studentDataOfClassByScheme" resultType="java.util.Map">
+		SELECT
+		exercise.CID AS classId,
+		exercise.SID AS studentId,
+		class.Cname AS className,
+		student.Sno AS username,
+		student.SName AS name,
+		student.Ssex AS sex,
+		AVG(IFNULL(exercise.qualityScore,0)) AS qualityScore,
+		AVG(IFNULL(exercise.processScore,0)) AS processScore,
+		SUM(IFNULL(exercise.AccumTime,0)) AS accumTime,
+		SUM(IF(exercise.ExerciseStatus=2,1,0)) AS passNum
+		FROM exercisetable exercise
+		INNER JOIN classtable class ON exercise.CID = class.CID
+		INNER JOIN studenttable student ON exercise.SID = student.SID
+		INNER JOIN schemetable scheme ON exercise.VID = scheme.VID
+		INNER JOIN scheme_course_arrange sca ON scheme.VID = sca.VID
+		INNER JOIN course_arrange ca ON sca.CTCID = ca.ID
+		WHERE exercise.Enabled = 1
+		AND scheme.Enabled = 1
+		AND ca.Enabled = 1
+		AND class.Enabled = 1
+		AND student.Enabled = 1
+		<if test="teacherId != null">
+			AND ca.TID = #{teacherId}
+		</if>
+		AND exercise.VID = #{schemeId}
+		AND scheme.VID = #{schemeId}
+		AND sca.VID = #{schemeId}
+		AND ca.CID = #{classId}
+		AND exercise.CID = #{classId}
+		AND class.CID = #{classId}
+		<if test="term != null and term != ''">
+			<choose>
+				<when test="allButAtMost == true">
+					AND ca.Term &lt;= #{term}
+				</when>
+				<otherwise>
+					AND ca.Term = #{term}
+				</otherwise>
+			</choose>
+		</if>
+		GROUP BY exercise.SID
+	</select>
+
+    <select id="passCountPerProblem" resultType="java.util.Map">
+		SELECT
+		exercise.PID,
+		SUM(IF(exercise.ExerciseStatus=2,1,0)) AS passNum,
+		problem.chapter
+		FROM exercisetable exercise
+		INNER JOIN problemtable problem ON problem.PID = exercise.PID
+		INNER JOIN schemetable scheme ON scheme.VID = exercise.VID
+		INNER JOIN scheme_course_arrange sca ON sca.VID = scheme.VID
+		INNER JOIN course_arrange ca ON ca.ID = sca.CTCID
+		WHERE exercise.Enabled = 1
+		  AND scheme.Enabled = 1
+		  AND ca.Enabled = 1
+		  AND exercise.VID = #{schemeId}
+		  AND scheme.VID = #{schemeId}
+		  AND sca.VID = #{schemeId}
+		  AND exercise.CID = #{classId}
+		  AND sca.CID = #{classId}
+		  AND ca.CID = #{classId}
+		<if test="teacherId != null">
+			AND ca.TID = #{teacherId}
+		</if>
+		<if test="term != null and term != ''">
+			AND ca.Term = #{term}
+		</if>
+		<if test="studentId">
+			AND exercise.SID = #{studentId}
+		</if>
+		GROUP BY exercise.PID
+	</select>
+
+	<select id="studentDataByVC" resultType="java.util.Map">
+		SELECT
+		exercise.CID AS classId,
+		exercise.SID AS studentId,
+		class.Cname AS className,
+		student.Sno AS username,
+		student.SName AS name,
+		student.Ssex AS sex,
+		AVG(IFNULL(exercise.qualityScore,0)) AS qualityScore,
+		AVG(IFNULL(exercise.processScore,0)) AS processScore,
+		SUM(IFNULL(exercise.AccumTime,0)) AS accumTime,
+		SUM(IF(exercise.ExerciseStatus=2,1,0)) AS passNum
+		FROM exercisetable exercise
+		INNER JOIN classtable class ON exercise.CID = class.CID
+		INNER JOIN studenttable student ON exercise.SID = student.SID
+		INNER JOIN schemetable scheme ON exercise.VID = scheme.VID
+		INNER JOIN scheme_course_arrange sca ON scheme.VID = sca.VID
+		INNER JOIN course_arrange ca ON sca.CTCID = ca.ID
+		WHERE exercise.Enabled = 1
+		AND scheme.Enabled = 1
+		AND ca.Enabled = 1
+		AND class.Enabled = 1
+		AND student.Enabled = 1
+		AND exercise.VID = #{schemeId}
+		AND scheme.VID = #{schemeId}
+		AND sca.VID = #{schemeId}
+		AND ca.CID = #{classId}
+		AND exercise.CID = #{classId}
+		AND class.CID = #{classId}
+		GROUP BY exercise.SID
+	</select>
+
+	<select id="problemDataListOfStudent" resultType="com.anyview.dto.StuExerciseDetail">
+		SELECT
+		exercise.EID AS eid,
+		problem.PID AS questionId,
+		CONCAT('第',problem.chapter,'章') AS chapter,
+		problem.PName AS questionName,
+		problem.PMemo AS memo,
+		problem.Degree AS difficulty,
+		exercise.CmpRightCount AS cmpRightCount,
+		exercise.CmpErrorCount AS cmpErrorCount,
+		exercise.RunRightCount AS runRightCount,
+		exercise.RunErrCount AS runErrCount,
+		exercise.AccumTime AS accumTime,
+		exercise.FirstPastTime AS firstPastTime,
+		IFNULL(exercise.qualityScore,0) AS qualityScore,
+		IFNULL(exercise.processScore,0) AS processScore,
+		IFNULL(exercise.ManualQualityScore,0) AS qualityReadOnly,
+		IFNULL(exercise.ManualProcessScore,0) AS processReadOnly
+		FROM exercisetable exercise
+		INNER JOIN problemtable problem ON exercise.PID = problem.PID
+		INNER JOIN schemetable scheme ON exercise.VID = scheme.VID
+		INNER JOIN scheme_course_arrange sca ON scheme.VID = sca.VID
+		INNER JOIN course_arrange ca ON sca.CTCID = ca.ID
+		WHERE exercise.Enabled = 1
+		AND problem.Enabled = 1
+		AND scheme.Enabled = 1
+		AND ca.Enabled = 1
+		<if test="teacherId != null">
+			AND ca.TID = #{teacherId}
+		</if>
+		AND exercise.VID = #{schemeId}
+		AND scheme.VID = #{schemeId}
+		AND sca.VID = #{schemeId}
+		AND exercise.CID = #{classId}
+		AND ca.CID = #{classId}
+		AND sca.CID = #{classId}
+		AND exercise.SID = #{studentId}
+		<if test="term != null and term != ''">
+			AND ca.Term = #{term}
+		</if>
+		<if test="search != null and search != ''">
+			AND (CONCAT('第',problem.chapter,'章') LIKE CONCAT('%',#{search},'%')
+			    OR problem.PName LIKE CONCAT('%',#{search},'%')
+			    OR problem.Pmemo CONCAT('%',#{search},'%'))
+		</if>
+	</select>
+
+	<select id="problemDataAvgByVCP" resultType="java.util.Map">
+		SELECT
+		COUNT(IF(ExerciseStatus=2,EID,NULL)) passNum,
+		AVG(IFNULL(CmpRightCount,0)) compRightAvg,
+		AVG(IFNULL(CmpErrorCount,0)) compErrorAvg,
+		AVG(IFNULL(RunRightCount,0)) runRightAvg,
+		AVG(IFNULL(RunErrCount,0)) runErrorAvg,
+		AVG(IFNULL(AccumTime,0)) accumTimeAvg
+		FROM exercisetable
+		WHERE Enabled = 1
+		AND VID = #{schemeId}
+		AND CID = #{classId}
+		AND PID = #{problemId}
+		<if test="passed == true">
+			AND ExerciseStatus = 2
+		</if>
+	</select>
+
+    <select id="simpleFindList" resultMap="exerciseResultMap">
+		select e.*
+		from course_arrange ca
+		inner join scheme_course_arrange sca on ca.ID = sca.CTCID
+		inner join exercisetable e on ca.CID = e.CID AND sca.VID = e.VID
+		where ca.Enabled = 1 and e.Enabled = 1
+		<if test="term != null and term != ''">
+			and ca.Term = #{term}
+		</if>
+		<if test="teacherId != null">
+			and ca.TID = #{teacherId}
+		</if>
+		<if test="courseId != null">
+			and ca.CourseID = #{courseId}
+		</if>
+		<if test="studentId != null">
+			and e.SID = #{studentId}
+		</if>
+		<if test="classId != null">
+			and ca.CID = #{classId}
+		</if>
+		<if test="schemeId != null">
+			and sca.VID = #{schemeId}
+		</if>
+		<if test="problemId != null">
+			and e.PID = #{problemId}
+		</if>
+		group by e.EID
+	</select>
+
+	<select id="findProExercises" resultMap="proExerciseMap">
+		select
+		p.PID,
+		p.chapter,
+		p.PName,
+		p.PMemo,
+		p.Degree,
+		e.EID,
+		e.CmpRightCount,
+		e.CmpErrorCount,
+		e.RunRightCount,
+		e.RunErrCount,
+		e.AccumTime,
+		e.FirstPastTime,
+		e.qualityScore,
+		e.processScore,
+		e.ManualQualityScore,
+		e.ManualProcessScore,
+		p.subject,
+		p.std_answer,
+		e.EContent,
+		e.EComment,
+		e.errorOrder
+		from exercisetable e
+		inner join problemtable p on e.PID = p.PID
+		where e.Enabled = 1
+		<include refid="where_column"/>
+		<if test="search != null and search != ''">
+			AND (
+			p.chapter LIKE CONCAT('%', #{search}, '%')
+			OR p.PName LIKE CONCAT('%', #{search}, '%')
+			OR p.PMemo LIKE CONCAT('%', #{search}, '%')
+			)
+		</if>
+	</select>
+
+    <select id="listExciseWithCommentByCsv" resultType="com.anyview.entity.Exercise">
+        SELECT *
+        FROM exercisetable
+        WHERE Enabled = 1
+          AND SID = #{sId}
+          AND CID = #{cId}
+          AND VID = #{vId}
+          AND commentStatus = #{commentStatus}
+    </select>
+
+    <select id="countNewCommentByVs" resultType="java.lang.Integer">
+        SELECT COUNT(EID)
+        FROM exercisetable
+        WHERE VID = #{vId}
+          AND commentStatus = 0
+          AND SID = #{sId}
+    </select>
+
+    <select id="findForChangeTime" resultMap="exerciseResultMap">
+        SELECT EID, accumTime
+        FROM exercisetable
+        WHERE Enabled = 1
+        AND EID = #{eid}
+    </select>
+
+    <update id="updateExerciseTime">
+        update exercisetable
+        set AccumTime = #{accumTime}
+        WHERE EID = #{eid}
+    </update>
+
+    <update id="updateTheMostSimilarity">
+        UPDATE  exercisetable
+        SET maximum_similarity = #{mostSimilarity}
+        WHERE EID = #{eid}
+    </update>
+
+    <update id="updateTheMostSimilarityMaster">
+        UPDATE  exercisetable_master
+        SET maximum_similarity = #{mostSimilarity}
+        WHERE EID = #{eid}
+    </update>
+
+    <select id="getAllByPid" resultMap="exerciseResultMap">
+        SELECT  <include refid="codeBase_basic_column"/>
+        FROM exercisetable
+        WHERE pid=#{pid}
+    </select>
+
+    <select id="getAllByPidMaster" resultMap="exerciseResultMap">
+        SELECT  <include refid="codeBase_basic_column"/>
+        FROM exercisetable_master
+        WHERE pid=#{pid}
+    </select>
+
+
+    <select id="getAllPid" resultType="integer">
+        SELECT DISTINCT(pid)
+        FROM exercisetable
+        ORDER BY pid;
+    </select>
+
+
+
+    <select id="getAllPidMaster" resultType="integer">
+        SELECT DISTINCT(pid)
+        FROM exercisetable_master
+        ORDER BY pid;
+    </select>
+
+
+    <select id="getAllEid" resultMap="exerciseResultMap">
+        SELECT EID,maximum_similarity
+        FROM exercisetable
+    </select>
+
+    <update id="init">
+        UPDATE exercisetable
+        SET maximum_similarity = -1
+        WHERE  EID = #{eid}
+    </update>
+
+    <select id="getAll" resultMap="exerciseResultMap">
+        SELECT  EID,maximum_similarity
+        FROM exercisetable
+        WHERE PID = #{pid}
+    </select>
+
+    <select id="geta" resultMap="exerciseResultMap">
+        SELECT EID,maximum_similarity
+        from exercisetable
+        where maximum_similarity >= 0
+    </select>
+
+
+    <select id="getAllExercises"  resultMap="exerciseResultMap">
+        SELECT EID,PID,maximum_similarity
+        FROM exercisetable
+    </select>
+
+    <select id="getAllByPid2" resultMap="exerciseResultMap">
+        SELECT  EID,PID,firstPastCode,FirstPastTime
+        FROM exercisetable
+        WHERE pid=#{pid}
+    </select>
+
+
+    <select id="getAllExerciseMaster" resultMap="exerciseResultMap">
+        SELECT EID
+        FROM exercisetable_master
+        WHERE maximum_similarity > -1
+    </select>
+
+</mapper>

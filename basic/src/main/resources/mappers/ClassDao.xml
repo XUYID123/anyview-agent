@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+		PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.ClassDao">
+
+	<resultMap id="ClassEntityResultMap" type="com.anyview.entity.ClassEntity">
+		<id property="id" column="CID"/>
+		<result property="name" column="Cname"/>
+		<result property="year" column="StartYear"/>
+		<result property="majorId" column="MID"/>
+
+		<result property="createdBy" column="CreatePerson"/>
+		<result property="createdDate" column="CreateTime"/>
+		<result property="updatedBy" column="UpdatePerson"/>
+		<result property="updatedDate" column="UpdateTime"/>
+		<result property="enabled" column="Enabled"/>
+		<result property="idOfCreatedBy" column="CreatePersonId"/>
+		<result property="idOfUpdatedBy" column="UpdatePersonId"/>
+
+		<result property="majorName" column="major_name"/>
+		<result property="collegeName" column="CeName"/>
+		<result property="schoolName" column="UnName"/>
+		<result property="studentCount" column="studentCount"/>
+	</resultMap>
+
+	<resultMap id="classSelectMap" type="com.anyview.dto.ClassSelectDto">
+		<id property="classId" column="CID" jdbcType="BIGINT"/>
+		<result property="className" column="CName" jdbcType="VARCHAR"/>
+	</resultMap>
+
+	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+	<sql id="base_column">
+		CID
+		,Cname
+		,MID
+		,StartYear
+		,CreatePersonId
+		,CreateTime
+		,UpdatePersonId
+		,UpdateTime
+		,Enabled
+	</sql>
+
+	<sql id="base_value_column">
+		#{id}
+		,#{name}
+		,#{majorId}
+		,#{year}
+		,#{idOfCreatedBy}
+		,#{createdDate}
+		,#{idOfUpdatedBy}
+		,#{updatedDate}
+		,#{enabled}
+	</sql>
+
+	<sql id="set_column">
+		<if test="id != null">
+			CID = #{id},
+		</if>
+		<if test="name != null">
+			Cname = #{name},
+		</if>
+		<if test="majorId != null">
+			MID = #{majorId},
+		</if>
+		<if test="year != null">
+			StartYear = #{year},
+		</if>
+		<if test="idOfCreatedBy != null">
+			CreatePersonId = #{idOfCreatedBy},
+		</if>
+		<if test="createdDate != null">
+			CreateTime = #{createdDate},
+		</if>
+		<if test="idOfUpdatedBy != null">
+			UpdatePersonId = #{idOfUpdatedBy},
+		</if>
+		<if test="updatedDate != null">
+			UpdateTime = #{updatedDate},
+		</if>
+	</sql>
+
+	<select id="find" resultMap="ClassEntityResultMap">
+		SELECT *
+		FROM classtable
+		WHERE CID = #{id}
+	</select>
+
+	<insert id="insert" parameterType="com.anyview.entity.ClassEntity" useGeneratedKeys="true" keyProperty="id">
+		INSERT INTO classtable
+		(<include refid="base_column"/>)
+		VALUES
+		(<include refid="base_value_column"/>)
+	</insert>
+
+	<update id="update" parameterType="com.anyview.entity.ClassEntity">
+		UPDATE classtable
+		<set>
+			<include refid="set_column"/>
+		</set>
+		WHERE CID = #{id}
+	</update>
+
+	<update id="delete" parameterType="java.lang.Long">
+		UPDATE classtable
+		SET Enabled = 0
+		WHERE CID = #{id}
+	</update>
+
+	<select id="findByParams" resultMap="ClassEntityResultMap">
+		SELECT
+			class.*,
+			major.major_name,
+			college.CeName,
+			school.UnName
+		FROM classtable				AS class
+		INNER JOIN major 			AS major	ON major.id = class.MID
+		INNER JOIN collegetable 	AS college 	ON college.CeID = major.college_id
+		INNER JOIN universitytable 	AS school 	ON school.UnID = college.UnID
+		<where>
+			<if test="useEnabled != false">
+				AND class.Enabled = 1
+			</if>
+			<if test="name != null">
+				AND class.Cname = #{name}
+			</if>
+			<if test="year != null ">
+				AND class.StartYear = #{year}
+			</if>
+			<if test="majorId != null">
+				AND major.id = #{majorId}
+			</if>
+			<if test="collegeId != null">
+				AND college.CeID = #{collegeId}
+			</if>
+			<if test="schoolId != null">
+				AND school.UnID = #{schoolId}
+			</if>
+		</where>
+	</select>
+
+	<!-- 将需要排序的属性名转为对应的列,用于findByPage -->
+	<sql id="order_column">
+		<choose>
+			<when test="sortPropertyName == 'id'">CID</when>
+			<when test="sortPropertyName == 'className'">Cname</when>
+			<when test="sortPropertyName == 'year'">StartYear</when>
+			<when test="sortPropertyName == 'createdBy'">CreatePerson</when>
+			<when test="sortPropertyName == 'createdDate'">CreateTime</when>
+			<when test="sortPropertyName == 'updatedBy'">UpdatePerson</when>
+			<when test="sortPropertyName == 'updatedDate'">UpdateTime</when>
+			<!-- 以下是非实体属性(非ClassEntity的属性)的对应 -->
+			<when test="sortPropertyName == 'schoolName'">school.UnName</when>
+			<when test="sortPropertyName == 'collegeName'">college.CeName</when>
+			<when test="sortPropertyName == 'majorName'">major.major_name</when>
+			<otherwise>Cname</otherwise>
+		</choose>
+	</sql>
+
+	<!-- 排序规则 -->
+	<sql id="order_rule">
+		<choose>
+			<when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+			<when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+			<otherwise>ASC</otherwise>
+		</choose>
+		<!-- 年级排序的情况下,按班级名称升序排 -->
+		<if test="sortPropertyName == 'year'">,Cname ASC</if>
+	</sql>
+
+	<select id="findByPage" resultMap="ClassEntityResultMap">
+		SELECT
+			class.*,
+			CONCAT(major.major_name, IF(major.Enabled = 0 , '(已删除)' , '')) 	AS 	major_name,
+			CONCAT(college.CeName, IF(college.Enabled = 0 , '(已删除)' , '') ) 	AS 	CeName,
+			CONCAT(school.UnName, IF(school.Enabled = 0 , '(已删除)' , '')	)	AS	UnName,
+			<!-- count函数只会计算非NULL的行数 -->
+			COUNT(NULLIF(student.Enabled, 0)) AS studentCount,
+			m1.NAME AS CreatePerson,
+			m2.NAME AS UpdatePerson
+		FROM classtable 				AS class
+		INNER JOIN major 				AS major 	ON major.id = class.MID
+		INNER JOIN collegetable 		AS college 	ON college.CeID = major.college_id
+		INNER JOIN universitytable 		AS school 	ON school.UnID = college.UnID
+		INNER JOIN managertable 		AS m1 		ON m1.MID = class.CreatePersonId
+		INNER JOIN managertable 		AS m2 		ON m2.MID = class.UpdatePersonId
+		LEFT JOIN class_studenttable 	AS cs 		ON class.CID = cs.CID
+		LEFT JOIN studenttable 			AS student 	ON cs.SID = student.SID
+		WHERE class.Enabled = 1
+		<!-- 下面5个是搜索框内容 -->
+		<if test="schoolName != null and schoolName != ''">
+			AND school.UnName 		LIKE CONCAT('%',#{schoolName},'%')
+		</if>
+		<if test="collegeName != null and collegeName != ''">
+			AND college.CeName 		LIKE CONCAT('%',#{collegeName},'%')
+		</if>
+		<if test="majorName != null and majorName != ''">
+			AND major.major_name 	LIKE CONCAT('%',#{majorName},'%')
+		</if>
+		<if test="name != null and name != ''">
+			AND class.Cname 		LIKE CONCAT('%',#{name},'%')
+		</if>
+		<if test="year != null and year != ''">
+			AND class.StartYear 	LIKE CONCAT('%',#{year},'%')
+		</if>
+		<!-- 通过专业id数组筛选班级 -->
+		<if test="majorIds != null and majorIds.size() > 0">
+			AND major.id IN (<foreach collection="majorIds" separator="," item="item">#{item}</foreach>)
+		</if>
+		<if test="schoolId != null">
+			AND school.UnID = #{schoolId}
+		</if>
+		<if test="classIds != null and classIds.size() > 0">
+			AND class.CID IN (<foreach collection="classIds" separator="," item="item">#{item}</foreach>)
+		</if>
+		GROUP BY class.CID
+		ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+	</select>
+
+	<select id="findTeachClassByTeacherIdAndTerm" resultMap="ClassEntityResultMap">
+		SELECT class.*
+		FROM course_arrange 	AS ca
+		INNER JOIN classtable 			AS class ON class.CID = ca.CID
+		WHERE class.Enabled = 1
+		AND ca.Enabled = 1
+		AND ca.TID = #{teacherId}
+		<if test="term != null and term !=''">
+			AND ca.Term = #{term}
+		</if>
+		<!-- 一名老师可能同时担任同一个班级的多门课程(不进行分组的话,会查出重复数据) -->
+		GROUP BY ca.TID, ca.CID
+	</select>
+
+	<select id="findByStudentId" resultMap="ClassEntityResultMap">
+		SELECT c.*
+		FROM classtable 				AS c
+		INNER JOIN class_studenttable 	AS cs 	ON cs.CID = c.CID
+		INNER JOIN studenttable 		AS s 	ON s.SID = cs.SID
+		WHERE c.Enabled = 1
+		AND s.SID = #{id}
+	</select>
+
+
+	<select id="findClassByManagerId" resultMap="ClassEntityResultMap">
+		SELECT *
+		FROM classtable AS class
+		INNER JOIN course_arrange AS ca ON ca.CID=class.CID
+		INNER JOIN major ON major.id = class.MID
+		INNER JOIN collegetable ON collegetable.CeID = major.college_id
+		INNER JOIN managertable ON managertable.UnID = collegetable.UnID
+		WHERE managertable.MID = #{managerId}
+	    <if test="term != null and term !=''">
+			AND ca.Term = #{term}
+		</if>
+	  	AND class.Enabled = 1
+		GROUP BY ca.CID
+	</select>
+
+	<select id="findBySchemeId" resultType="java.lang.Long">
+		select CID from scheme_course_arrange where VID=#{schemeId}
+	</select>
+
+	<select id="findByExerciseId" resultMap="ClassEntityResultMap" parameterType="java.lang.Long">
+		SELECT * FROM classtable
+		    LEFT JOIN exercisetable ON exercisetable.`CID` = classtable.`CID`
+		WHERE exercisetable.`EID` = #{eId}
+	</select>
+
+	<select id="findByExamPlanId" resultMap="ClassEntityResultMap" parameterType="java.lang.Long">
+		SELECT * FROM classtable INNER JOIN examplan_classtable
+		ON examplan_classtable.class_CID = classtable.CID
+		WHERE examplan_classtable.examplan_EPID = #{epId}
+	</select>
+
+	<select id="findListByIds" parameterType="java.util.List" resultMap="ClassEntityResultMap">
+		select
+		<include refid="base_column" />
+		from CLASSTABLE where Enabled=1 and CID in
+		<foreach collection="ids" item="id" index="index" open="(" close=")" separator=",">
+			#{id}
+		</foreach>
+	</select>
+
+    <select id="findListByClassIdsAndClassName" resultMap="ClassEntityResultMap">
+		SELECT *
+		FROM classtable
+		<where>
+			<if test="classIds != null and classIds.size() > 0">
+				AND CID IN
+				<foreach collection="classIds" item="classId" open="(" separator="," close=")">
+					#{classId}
+				</foreach>
+			</if>
+			<if test="className != null and className != ''">
+				AND Cname LIKE CONCAT("%",#{className},"%")
+			</if>
+			<if test="enabled != false">
+				AND Enabled = 1
+			</if>
+		</where>
+	</select>
+
+	<select id="getCountByCollegeId" resultType="int">
+		SELECT COUNT(DISTINCT class.CID)
+		FROM classtable class
+		INNER JOIN course_arrange ca ON class.CID = ca.CID
+		INNER JOIN major ON class.MID = major.id
+		WHERE class.Enabled = 1
+		AND ca.Enabled = 1
+		AND major.Enabled = 1
+		AND major.college_id = #{collegeId}
+	</select>
+
+	<select id="classListOfScheme" resultMap="ClassEntityResultMap">
+		SELECT class.CID, class.Cname
+		FROM classtable class
+		INNER JOIN course_arrange ca ON class.CID = ca.CID
+		INNER JOIN scheme_course_arrange sca ON ca.ID = sca.CTCID
+		WHERE class.Enabled = 1
+		AND ca.Enabled = 1
+		<if test="teacherId != null">
+			AND ca.TID = #{teacherId}
+		</if>
+		AND sca.VID = #{schemeId}
+		<if test="search != null and search != ''">
+			AND class.Cname LIKE CONCAT("%",#{search},"#")
+		</if>
+		<choose>
+			<when test="allButNotAtMost == true">
+				AND ca.Term &lt;= #{term}
+			</when>
+			<otherwise>
+				AND ca.Term = #{term}
+			</otherwise>
+		</choose>
+		ORDER BY class.Cname
+	</select>
+
+    <select id="findListByHomeworkArrange" resultMap="ClassEntityResultMap">
+		select c.*
+		from course_arrange ca
+		inner join scheme_course_arrange sca on ca.ID = sca.CTCID
+		inner join classtable c on ca.CID = c.CID
+		where ca.Enabled = 1 and c.Enabled = 1
+		<if test="term != null and term != ''">
+			and ca.Term = #{term}
+		</if>
+		<if test="teacherId != null">
+			and ca.TID = #{teacherId}
+		</if>
+		<if test="courseId != null">
+			and ca.CourseID = #{courseId}
+		</if>
+		<if test="schemeId != null">
+			and sca.VID = #{schemeId}
+		</if>
+		group by c.CID
+	</select>
+
+	<!-- List<ClassSelectDto> findByTeacherIdAndCourseId(Long teacherId, Long courseId, String term); -->
+    <select id="findByTeacherIdAndCourseId" resultMap="classSelectMap">
+		SELECT c.`CID`, c.`Cname`
+		FROM `classtable` c
+		LEFT JOIN course_arrange ca
+		ON c.CID = ca.CID
+		WHERE ca.Enabled = 1
+		AND c.Enabled = 1
+		AND ca.CourseID = #{courseId}
+		AND ca.`TID` = #{teacherId}
+		AND ca.`term` = #{term}
+		GROUP BY c.`CID`
+	</select>
+
+	<!-- List<ClassSelectDto> findBySchoolIdAndCourseId(Integer schoolId, Long courseId, String term); -->
+	<select id="findBySchoolIdAndCourseId" resultMap="classSelectMap">
+		SELECT c.`CID`, c.`Cname`
+		FROM `classtable` c
+		LEFT JOIN `course_arrange` ca
+		ON c.`CID` = ca.`CID`
+		LEFT JOIN `teachertable` t
+		ON ca.`TID` = t.`TID`
+		WHERE c.Enabled = 1
+		AND ca.Enabled = 1
+		AND T.UnID = #{schoolId}
+		AND ca.`CourseID` = #{courseId}
+		AND ca.`term` = #{term}
+		GROUP BY c.`CID`
+	</select>
+
+	<!-- List<ClassSelectDto> findByPracticeId(Long practiceId); -->
+    <select id="findByPracticeId" resultType="com.anyview.dto.ClassSelectDto">
+		SELECT c.`CID` AS classId, c.`Cname` AS className
+		FROM `classtable` c
+		LEFT JOIN `practice_classtable` pc
+		ON pc.`class_id` = c.`CID`
+		WHERE pc.`practice_id` = #{practiceId}
+	</select>
+
+	<select id="getClassNameByCid" resultType="string">
+           SELECT Cname
+           FROM classtable
+           WHERE CID = #{cid}
+	</select>
+</mapper>

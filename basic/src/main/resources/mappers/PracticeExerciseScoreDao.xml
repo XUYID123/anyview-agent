@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.PracticeExerciseScoreDao">
+
+    <resultMap id="scoreMap" type="com.anyview.entity.PracticeExerciseScore">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="studentId" column="student_id" jdbcType="BIGINT"/>
+        <result property="practiceId" column="practice_id" jdbcType="BIGINT"/>
+        <result property="score" column="score" jdbcType="INTEGER"/>
+        <result property="submitNumber" column="submit_number" jdbcType="INTEGER"/>
+        <result property="submitTime" column="submit_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="isSubmit" column="is_submit" jdbcType="INTEGER"/>
+        <result property="createdDate" column="create_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="idOfCreatedBy" column="create_person_id" jdbcType="BIGINT"/>
+        <result property="roleIdOfCreatedBy" column="create_person_role_id" jdbcType="INTEGER"/>
+        <result property="updatedDate" column="update_time" jdbcType="DATETIMEOFFSET"/>
+        <result property="idOfUpdatedBy" column="update_person_id" jdbcType="BIGINT"/>
+        <result property="roleIdOfUpdatedBy" column="update_person_role_id" jdbcType="INTEGER"/>
+        <result property="enabled" column="enabled" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="insert_score_basic_column">
+        id,
+        student_id,
+        practice_id,
+        score,
+        submit_number,
+        submit_time,
+        is_submit,
+        create_time,
+        create_person_id,
+        create_person_role_id,
+        update_time,
+        update_person_id,
+        update_person_role_id,
+        enabled
+    </sql>
+
+    <sql id="score_basic_value">
+        #{item.id},
+        #{item.studentId},
+        #{item.practiceId},
+        #{item.score},
+        #{item.submitNumber},
+        #{item.submitTime},
+        #{item.isSubmit},
+        #{item.createdDate},
+        #{item.idOfCreatedBy},
+        #{item.roleIdOfCreatedBy},
+        #{item.updatedDate},
+        #{item.idOfUpdatedBy},
+        #{item.roleIdOfUpdatedBy},
+        #{item.enabled}
+    </sql>
+
+    <!-- Long insertBatchExerciseScore(List<PracticeExerciseScore> practiceExerciseScores); -->
+    <insert id="insertBatchExerciseScore" useGeneratedKeys="true" keyProperty="id">
+        INSERT IGNORE INTO `practice_exercise_score`
+        (<include refid="insert_score_basic_column"/>)VALUES
+        <foreach collection="practiceExerciseScores"  separator="," item="item">
+        (<include refid="score_basic_value"/>)
+        </foreach>
+    </insert>
+
+    <!-- Long increSubmitNumber(PracticeExerciseScore practiceExerciseScore); -->
+    <update id="increSubmitNumber">
+        UPDATE `practice_exercise_score` pes
+        SET pes.`submit_number` = pes.`submit_number` + 1,
+            pes.`is_submit` = 1,
+            pes.`submit_time` = #{submitTime},
+            pes.`update_time` = #{updatedDate},
+            pes.`update_person_id` = #{idOfUpdatedBy},
+            pes.`update_person_role_id` = #{roleIdOfUpdatedBy}
+        WHERE pes.`id` = #{id}
+        AND pes.`enabled` = 1
+    </update>
+
+    <!-- Long updateScore(PracticeExerciseScore practiceExerciseScore); -->
+    <update id="updateScore">
+        UPDATE `practice_exercise_score` pes
+        SET pes.`score` = #{score},
+            pes.`update_time` = #{updatedDate},
+            pes.`update_person_id` = #{idOfUpdatedBy},
+            pes.`update_person_role_id` = #{roleIdOfUpdatedBy}
+        WHERE pes.`id` = #{id}
+        AND pes.`enabled` = 1
+    </update>
+
+    <!-- void deleteByStudentIdAndPracticeId(Long practiceId, Long studentId); -->
+    <update id="deleteByStudentIdAndPracticeId">
+        UPDATE `practice_exercise_score` pes
+        SET pes.`enabled` = 0
+        WHERE `practice_id` = #{practiceId}
+        AND `student_id` = #{studentId}
+    </update>
+
+    <update id="signSubmit">
+        UPDATE `practice_exercise_score` pes
+        SET pes.is_submit = 1
+        WHERE id = #{id}
+    </update>
+
+    <select id="find" resultMap="scoreMap">
+        SELECT *
+        FROM practice_exercise_score
+        WHERE enabled = 1
+        AND id = #{id}
+    </select>
+
+    <!-- 暂时不用通用等值查找的方法 -->
+    <select id="findByPracticeIdAndStudentId" resultMap="scoreMap">
+        SELECT *
+        FROM practice_exercise_score
+        WHERE enabled = 1
+        AND practice_id = #{practiceId}
+        AND student_id = #{studentId}
+        LIMIT 1
+    </select>
+
+
+</mapper>

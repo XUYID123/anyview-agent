@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+		"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.QuestionAndKnowledgePointDao">
+
+	<resultMap id="RelationResultMap" type="com.anyview.entity.QuestionAndKnowledgePoint">
+		<id property="id" column="id"/>
+		<result property="pid" column="pid"/>
+		<result property="kid" column="kid"/>
+		<result property="weight" column="weight"/>
+	</resultMap>
+
+	<sql id="base_column">
+		id
+		,pid
+		,kid
+		,weight
+	</sql>
+
+	<sql id="base_value_column">
+		#{id},
+		#{pid},
+		#{kid},
+		#{weight}
+	</sql>
+
+	<insert id="insert">
+		INSERT INTO problem_knowledge_point
+		(<include refid="base_column"/>)
+		VALUES
+		(<include refid="base_value_column"/>)
+	</insert>
+
+	<delete id="delete">
+		DELETE
+		FROM problem_knowledge_point
+		WHERE id = #{relationId}
+	</delete>
+
+	<delete id="deleteByPid">
+		DELETE
+		FROM problem_knowledge_point
+		WHERE pid = #{pid}
+	</delete>
+
+	<select id="findByParams" resultMap="RelationResultMap">
+		SELECT
+		<include refid="base_column"/>
+		FROM problem_knowledge_point
+		<where>
+			<if test="kid != null">
+				kid = #{kid}
+			</if>
+			<if test="pid != null">
+				AND pid = #{pid}
+			</if>
+		</where>
+	</select>
+
+
+    <!--获取指定知识点被引用数量-->
+    <select id="countRelationNum" resultType="java.lang.Integer">
+		SELECT COUNT(pid) FROM problem_knowledge_point  WHERE  problem_knowledge_point.kid = #{id}
+	</select>
+
+    <select id="findKnowledgePointIdByQuestionId">
+        SELECT kid FROM problem_knowledge_point WHERE pid = #{questionId}
+    </select>
+
+</mapper>

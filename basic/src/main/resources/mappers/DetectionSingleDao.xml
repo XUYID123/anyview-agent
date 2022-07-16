@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.DetectionSingleDao">
+
+    <resultMap id="singleResultMap" type="com.anyview.entity.DetectionSingle">
+        <id property="id" column="ID"/>
+        <result property="createId" column="createID"/>
+        <result property="createTime" column="createTime"/>
+        <result property="fileName" column="fileName"/>
+        <result property="pName" column="PName"/>
+        <result property="similarity" column="similarity"/>
+        <result property="count" column="count"/>
+        <result property="avg" column="avg"/>
+        <result property="cluster" column="cluster"/>
+        <result property="status" column="status"/>
+        <result property="isClearing" column="isClearing"/>
+        <result property="isDetecting" column="isDetecting"/>
+    </resultMap>
+
+    <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+    <sql id="base_column">
+        ID, createID, createTime, fileName, PName, similarity, count, avg, cluster
+    </sql>
+
+    <sql id="base_value_column">
+        #{id},#{createId},#{createTime},#{fileName},#{pName},#{similarity},#{count},#{avg},#{cluster}
+    </sql>
+
+    <insert id="insert" parameterType="com.anyview.entity.DetectionSingle">
+        INSERT INTO detection_single (<include refid="base_column"/>)
+        VALUES (<include refid="base_value_column"/>)
+    </insert>
+
+    <delete id="delete" parameterType="java.lang.String">
+        DELETE FROM detection_single
+        WHERE ID = #{id}
+    </delete>
+
+    <update id="clear" parameterType="java.lang.String">
+        UPDATE detection_single
+        SET status = 0
+        WHERE ID = #{id}
+    </update>
+
+    <update id="isClearing" parameterType="java.lang.String">
+        UPDATE detection_single
+        SET isClearing = 1
+        WHERE ID = #{id}
+    </update>
+
+    <update id="isDetecting" parameterType="java.lang.String">
+        UPDATE detection_single
+        SET isDetecting = 0
+        WHERE ID = #{id}
+    </update>
+
+    <update id="updateData" parameterType="com.anyview.entity.DetectionSingle">
+        UPDATE detection_single
+        SET similarity = #{similarity}, count = #{count}, avg = #{avg}, cluster = #{cluster}
+        WHERE ID = #{id}
+    </update>
+
+    <select id="findByCreateId" resultMap="singleResultMap">
+        SELECT *
+        FROM detection_single
+        WHERE createID = #{createId}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="isClearing != null">
+            AND isClearing = #{isClearing}
+        </if>
+    </select>
+
+</mapper>

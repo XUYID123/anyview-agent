@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.QuestionBankDao">
+
+    <resultMap id="QuestionBankResultMap" type="com.anyview.entity.QuestionBank">
+        <id property="id" column="LID"/>
+        <result property="name" column="LName"/>
+        <result property="schoolId" column="UnID"/>
+        <result property="systemCourseId" column="system_course_id"/>
+        <result property="systemCourseName" column="system_course_name"/>
+        <result property="publicLevel" column="public_level"/>
+        <result property="specificSchools" column="specific_schools"/>
+
+        <result property="idOfCreatedBy" column="CreatePersonId"/>
+        <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
+        <result property="createdBy" column="CreatePerson"/>
+        <result property="createdDate" column="CreateTime"/>
+
+        <result property="updatedBy" column="UpdatePerson"/>
+        <result property="idOfUpdatedBy" column="UpdatePersonId"/>
+        <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
+        <result property="updatedDate" column="UpdateTime"/>
+        <result property="enabled" column="Enabled"/>
+        <result property="kind" column="kind"/>
+
+        <result property="questionCount" column="questionCount"/>
+        <result property="schoolIdsString" column="schoolIds"/>
+    </resultMap>
+
+    <!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
+    <sql id="base_column">
+		LID
+		,LName
+		,UnID
+		,system_course_id
+		,public_level
+		,CreatePersonId
+		,CreatePersonRoleId
+		,CreateTime
+		,UpdatePersonId
+		,UpdatePersonRoleId
+		,UpdateTime
+		,Enabled
+		,kind
+	</sql>
+
+    <sql id="base_value_column">
+		#{id}
+		,#{name}
+		,#{schoolId}
+		,#{systemCourseId}
+		,#{publicLevel}
+		,#{idOfCreatedBy}
+		,#{roleIdOfCreatedBy}
+		,#{createdDate}
+		,#{idOfUpdatedBy}
+		,#{roleIdOfUpdatedBy}
+		,#{updatedDate}
+		,#{enabled}
+		,#{kind}
+	</sql>
+
+    <sql id="set_column">
+        <if test="name != null and name != ''">
+            LName = #{name},
+        </if>
+        <if test="schoolId != null">
+            UnID = #{schoolId},
+        </if>
+        <if test="systemCourseId != null">
+            system_course_id = #{systemCourseId},
+        </if>
+        <if test="publicLevel != null">
+            public_level = #{publicLevel},
+        </if>
+        <if test="idOfUpdatedBy != null and idOfUpdatedBy >0">
+            UpdatePersonId = #{idOfUpdatedBy},
+        </if>
+        <if test="roleIdOfUpdatedBy != null ">
+            UpdatePersonRoleId = #{roleIdOfUpdatedBy},
+        </if>
+        <if test="updatedDate != null">
+            UpdateTime = #{updatedDate},
+        </if>
+        <if test="kind != null">
+            kind = #{kind}
+        </if>
+    </sql>
+
+    <insert id="insert" parameterType="com.anyview.entity.QuestionBank" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO problemlibtable
+        (<include refid="base_column"/>)
+        VALUES
+        (<include refid="base_value_column"/>)
+    </insert>
+
+    <update id="update" parameterType="com.anyview.entity.QuestionBank">
+        UPDATE problemlibtable
+        <set>
+            <include refid="set_column"/>
+        </set>
+        WHERE LID = #{id}
+    </update>
+
+    <delete id="delete">
+        UPDATE problemlibtable
+        SET
+        Enabled = 0,
+        <!--使该数据相对无效的同时，修改题库名称为"原名称(Lid)" 避免后续重名现象-->
+        LName = CONCAT(LName,'(',LID,')')
+        WHERE LID = #{id}
+    </delete>
+
+    <!-- 将需要排序的属性名转为对应的列 -->
+    <sql id="order_column">
+        <choose>
+            <when test="sortPropertyName == 'id'">lib.LID</when>
+            <when test="sortPropertyName == 'name'">lib.LName</when>
+            <when test="sortPropertyName == 'systemCourseName'">system_course_name</when>
+            <when test="sortPropertyName == 'publicLevel'">lib.public_level</when>
+            <when test="sortPropertyName == 'createdBy'">CreatePerson</when>
+            <when test="sortPropertyName == 'createdDate'">lib.CreateTime</when>
+            <when test="sortPropertyName == 'updatedBy'">UpdatePerson</when>
+            <when test="sortPropertyName == 'updatedDate'">lib.UpdateTime</when>
+
+            <when test="sortPropertyName == 'questionCount'">questionCount</when>
+            <otherwise>lib.UpdateTime</otherwise>
+        </choose>
+    </sql>
+
+    <!-- 排序规则 -->
+    <sql id="order_rule">
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>DESC</otherwise>
+        </choose>
+    </sql>
+
+    <select id="find" resultMap="QuestionBankResultMap">
+		SELECT
+		lib.*
+		,course.name AS system_course_name
+        ,IF(COUNT(p.PName) > COUNT(pq.id), COUNT(p.PName), COUNT(pq.id)) questionCount
+		,GROUP_CONCAT(DISTINCT u.UnName) AS specific_schools
+		,GROUP_CONCAT(DISTINCT u.UnID) AS schoolIds
+		FROM problemlibtable 	AS lib
+        LEFT JOIN system_course 	AS course 	ON lib.system_course_id = course.id
+		LEFT JOIN problemtable 	AS p 		ON p.LID = lib.LID
+		LEFT JOIN practice_question AS pq ON (pq.question_lib_id = lib.LID AND pq.Enabled = 1)
+		LEFT JOIN problemlib_university pu on lib.LID = pu.lid
+ 		LEFT JOIN universitytable u on pu.uid = u.UnID
+		WHERE lib.LID = #{id}
+		GROUP BY lib.LID
+	</select>
+
+    <select id="findByParams" resultMap="QuestionBankResultMap">
+        SELECT *
+        FROM problemlibtable
+        <where>
+            <if test="useEnabled != false">
+                AND Enabled = 1
+            </if>
+            <if test="name != null and name != ''">
+                AND LName = #{name}
+            </if>
+            <if test="schoolId != null">
+                AND UnID = #{schoolId}
+            </if>
+            <if test="systemCourseId != null">
+                AND system_course_id = #{system_course_id}
+            </if>
+            <if test="publicLevel != null">
+                AND public_level = #{publicLevel}
+            </if>
+            <if test="idOfCreatedBy != null and idOfCreatedBy >0">
+                AND CreatePersonId = #{idOfCreatedBy}
+            </if>
+            <if test="roleIdOfCreatedBy != null ">
+                AND CreatePersonRoleId = #{roleIdOfCreatedBy}
+            </if>
+            <if test="createdBy != null">
+                AND CreatePerson = #{createdBy}
+            </if>
+            <if test="createdDate != null">
+                AND CreateTime = #{createdDate}
+            </if>
+            <if test="updatedBy != null">
+                AND UpdatePerson = #{updatedBy}
+            </if>
+            <if test="updatedDate != null">
+                AND UpdateTime = #{updatedDate}
+            </if>
+            <if test="kind != null">
+                AND kind = #{kind}
+            </if>
+        </where>
+    </select>
+
+    <!-- 基础搜索内容 -->
+    <select id="findByPage" resultMap="QuestionBankResultMap">
+        SELECT
+        lib.*
+        ,course.name AS system_course_name
+        ,IF(COUNT(p.PName) > COUNT(pq.id), COUNT(p.PName), COUNT(pq.id)) questionCount
+        ,GROUP_CONCAT(DISTINCT u.UnName) AS specific_schools
+        ,IFNULL(m1.NAME, t1.TName) AS CreatePerson
+        ,IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+        FROM problemlibtable 	AS lib
+        INNER JOIN system_course 	AS course 	ON lib.system_course_id = course.id
+        LEFT JOIN problemtable 	AS p 		ON (p.LID = lib.LID AND p.Enabled = 1)
+        LEFT JOIN practice_question AS pq ON (pq.question_lib_id = lib.LID AND pq.Enabled = 1)
+        LEFT JOIN problemlib_university pu ON lib.LID = pu.lid
+        LEFT JOIN universitytable u ON pu.uid = u.UnID
+        <!--获取创建者名称的外连接-->
+        LEFT JOIN managertable 			AS m1 		ON lib.CreatePersonRoleId IN (-1, 1) AND m1.MID = lib.CreatePersonId
+        LEFT JOIN managertable 			AS m2 		ON lib.UpdatePersonRoleId IN (-1, 1) AND m2.MID = lib.UpdatePersonId
+        LEFT JOIN teachertable 			AS t1 		ON lib.CreatePersonRoleId = 0 AND t1.TID = lib.CreatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON lib.UpdatePersonRoleId = 0 AND t2.TID = lib.UpdatePersonId
+        <where>
+            lib.Enabled = 1
+            <!-- 下面是搜索框的东西 -->
+            <if test="systemCourseName != null and systemCourseName != ''">
+                AND course.name 	LIKE CONCAT('%',#{systemCourseName},'%')
+            </if>
+            <if test="name != null and name != ''">
+                AND lib.LName 			LIKE CONCAT('%',#{name},'%')
+            </if>
+            <if test="kind != null">
+                AND lib.kind = #{kind}
+            </if>
+            <!-- 对超管以外其他角色(管理员,教师)进行展示题目的筛选和排序 -->
+            <if test="user.roleId != null and user.roleId != -1">
+                <!-- 完全保密(0),公开特定学校(1),完全公开(2),本校公开(3)-->
+                <!-- 超级管理员(-1),校级管理员：(1),教师(0)-->
+                <!--
+                    对于管理员和教师获取以下题库
+                    1.所有公开的题库
+                    2.自己创建的题目
+                    3.所在学校中部分公开的题目
+                -->
+                AND (
+                <!--所有公开的题库-->
+                lib.public_level = 2
+                <!--自己创建的题目-->
+                OR (lib.public_level = 0
+                AND lib.CreatePersonId = #{user.id}
+                AND lib.CreatePersonRoleId = #{user.roleId}
+                )
+                <!-- 对本校公开的学校 -->
+                OR ((lib.public_level = 1 OR lib.public_level = 3)
+                <if test="user.schoolId != null">
+                    AND u.UnID = #{user.schoolId}
+                </if>
+                )
+                <!--管理员可以获取本学校中所有老师的题库 -->
+                <if test="roleId == 1">
+                    OR(lib.CreatePersonRoleId = 0
+                    AND u.UnID = #{user.schoolId}
+                    )
+                </if>
+                )
+            </if>
+        </where>
+        GROUP BY lib.LID
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
+
+</mapper> 

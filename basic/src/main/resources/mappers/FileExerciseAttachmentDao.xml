@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.FileExerciseAttachmentDao">
+
+    <resultMap id="fileInfoMap" type="com.anyview.entity.FileInformation">
+        <id property="id" column="file_info_id" jdbcType="BIGINT"/>
+        <result property="name" column="name"/>
+        <result property="realityName" column="reality_name"/>
+        <result property="readFrequency" column="read_frequency"/>
+        <result property="recentReadTime" column="recent_read_time"/>
+        <result property="createdDate" column="CreateTime"/>
+        <result property="idOfCreatedBy" column="CreatePersonId"/>
+        <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
+    </resultMap>
+
+    <!-- void insertWithPracticeExerciseId(Long archiveId, Long exerciseId); -->
+    <insert id="insertWithPracticeExerciseId">
+        INSERT INTO `file_exercise_attachment`
+        (practice_exercise_id, file_info_id) VALUE
+        (#{exerciseId}, #{archiveId})
+    </insert>
+
+    <!-- void insertWithContentId(Long archiveId, Long contentId, Long studentId); -->
+    <insert id="insertWithContentId">
+        INSERT INTO `file_exercise_attachment`
+            (`content_id`, `student_id`, `file_info_id`) VALUE
+            (#{contentId}, #{studentId}, #{archiveId})
+    </insert>
+
+    <!-- void deleteByFileInfoId(Long fileInfoId); -->
+    <delete id="deleteByFileInfoId">
+        DELETE FROM file_exercise_attachment
+        WHERE file_info_id = #{fileInfoId}
+    </delete>
+
+    <!-- List<FileWithExerciseAttachment> searchArchiveIdByPracticeId(Long practiceId, Long studentId); -->
+<!--    <select id="searchArchiveIdByPracticeId" resultMap="fileInfoMap">-->
+<!--        SELECT fea.practice_exercise_id, fi.name, fi.reality_name, fi.read_frequency, fi.CreateTime,-->
+<!--               fi.CreatePersonId, fi.CreatePersonRoleId, fi.recent_read_time FROM file_information fi-->
+<!--        LEFT JOIN file_exercise_attachment fea ON fi.id = fea.file_info_id-->
+<!--        WHERE fea.practice_exercise_id in (SELECT practice_exercise_id FROM practice_content pc-->
+<!--                LEFT JOIN practice_question_exercise pqe-->
+<!--                ON pc.id = pqe.practice_content_id-->
+<!--                LEFT JOIN practice p on pc.practice_id = p.id-->
+<!--                WHERE pqe.Enabled = 1-->
+<!--                AND pc.practice_id = #{practiceId}-->
+<!--                AND pqe.student_id = #{studentId})-->
+<!--        GROUP BY fea.practice_exercise_id-->
+<!--    </select>-->
+
+    <!-- List<FileWithExerciseAttachment> searchArchiveByExerciseId(Long exerciseId); -->
+    <select id="searchArchiveByExerciseId" resultMap="fileInfoMap">
+        SELECT fi.id, fi.name, fi.reality_name, fi.read_frequency, fi.CreateTime,
+               fi.CreatePersonId, fi.CreatePersonRoleId, fi.recent_read_time FROM file_information fi
+        LEFT JOIN file_exercise_attachment fea ON fi.id  = fea.file_info_id
+        WHERE fea.practice_exercise_id = #{exerciseId}
+    </select>
+
+    <!-- List<FileInformation> findForContentId(Long contentId, Long studentId); -->
+    <select id="findForContentId" resultMap="fileInfoMap">
+        SELECT fi.id, fi.name, fi.reality_name, fi.read_frequency, fi.CreateTime,
+        fi.CreatePersonId, fi.CreatePersonRoleId, fi.recent_read_time FROM file_information fi
+        LEFT JOIN file_exercise_attachment fea ON fi.id  = fea.file_info_id
+        WHERE fea.content_id = #{contentId}
+        AND fea.student_id = #{studentId}
+    </select>
+
+
+</mapper>

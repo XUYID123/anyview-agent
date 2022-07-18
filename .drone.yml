@@ -27,9 +27,13 @@ steps:
       - name: deps
         path: /java
     commands:
+      - echo prepare-backend-pom
       - mvn clean install -Dskiptests || exit -1
-      - cd ../basic
+      - echo finish
+      - cd basic
+      - echo prepare-basic
       - mvn clean install -Dskiptests || exit -1
+      - echo finish
       - cd ..
     when:
       event:

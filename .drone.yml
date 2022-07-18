@@ -142,7 +142,7 @@ steps:
             "text":" test \n "
           }
         }
-      depends_on: [ deploy ]
+    depends_on: [ deploy ]
 #
 #---
 #kind: pipeline

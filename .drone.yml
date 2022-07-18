@@ -69,6 +69,7 @@ steps:
         path: /java
     commands:
       - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
+      - apk add --update curl
       - curl --user lcf:zz123+ --upload-file /java/exam.jar https://dsvision.net/git/api/packages/Anyview/anyview-backend/latest/exam.jar
 
   - name: docker-package

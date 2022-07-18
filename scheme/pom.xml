@@ -9,7 +9,6 @@
 	</parent>
 
 	<artifactId>scheme</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
 	<name>scheme</name>
 	<description>scheme_module</description>
 

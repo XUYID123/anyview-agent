@@ -1,0 +1,250 @@
+---
+kind: pipeline
+type: docker
+name: test
+
+platform:
+  os: linux
+  arch: amd64
+
+trigger:
+  event:
+    - push
+    - tag
+    - pull_request
+
+volumes:
+  - name: deps
+    temp: {}
+
+steps:
+  # todo: find how to clone single module
+    # prepare and compile
+  - name: prepare-backend-pom
+    image: maven:3.8-openjdk-8
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+    commands:
+      - mvn clean install -Dskiptests || exit -1
+      - cd ../basic
+      - mvn clean install -Dskiptests || exit -1
+      - cd ..
+    when:
+      event:
+        - push # 当代码 push 时才重新编译
+
+    # build
+  - name: build
+    image: maven:3.8-openjdk-8
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+    commands:
+      - cd exam
+      - mvn test
+      - mvn clean package
+      - cp ./target/exam-1.0.jar /java/exam.jar
+      - cp Dockerfile /java/Dockerfile
+    when:
+      event:
+        - push # 当代码 push 时才重新编译
+
+  - name: package-upload
+    image: alphine
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+    commands:
+      - curl --user lcf:zz123+ --upload-file /java/exam.jar https://dsvision.net/git/api/packages/Anyview/anyview-backend/latest/exam.jar
+
+  - name: docker-package
+    image: plugins/docker
+    volumes:
+      - name: deps
+        path: /java
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/exam
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: /java/Dockerfile
+        #      auto_tag: true # 自动打tag
+      # 也可以用下面这个手动指定
+      tags:
+        - latest
+  #    when:
+  #      event: push
+  #      branch: master
+
+  - name: deploy
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_develop
+      username:
+        from_secret: ssh_username_develop
+      password:
+        from_secret: ssh_password_develop
+      port:
+        from_secret: ssh_port_develop
+      command_timeout: 2m
+      script:
+        - echo ----------准备部署----------
+        - echo >>>>打包备份
+        - docker pull harbor.anyview.fun:442/anyview-backend/exam:latest
+        - echo ----------开始部署----------
+        - echo >>>>将jar包放入容器启动
+        - curl --user lcf:zz123+ https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/latest/exam.jar --output /data/bk/exam.jar
+        - echo ----------部署成功----------
+
+  - name: send
+    image: plugins/webhook
+    settings:
+      urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
+      content_type: application/json
+      template: |
+        {
+          "msg_type":"text",
+          "content":{
+            "repo": "{{ repo.name }}",
+            "build-status": "{{ build.status }}",
+            "package-upload-status": "{{ package-upload.status }}",
+            "docker-package-status": "{{ docker-package.status }}",
+            "deploy-status": "{{ deploy.status }}",
+            "text":" test \n "
+          }
+        }
+#
+#---
+#kind: pipeline
+#type: docker
+#name: testing
+#
+#platform:
+#  os: linux
+#  arch: amd64
+#
+#depends_on:
+#  - prepare
+#
+#trigger:
+#  event:
+#    - push
+#    - tag
+#    - pull_request
+#
+#
+#services:
+#  - name: mysql
+#    image: mysql:5.7
+#    pull: always
+#    environment:
+#      MYSQL_ALLOW_EMPTY_PASSWORD: yes
+#      MYSQL_DATABASE: test
+#
+#steps:
+#  - name: test
+#    image: maven:3-jdk-8
+#    commands:
+#      - mvn install -DskipTests=true -Dmaven.javadoc.skip=true -B -V
+#      - mvn test -B
+#
+#  - name: fetch-tags
+#    image: docker:git
+#    pull: always
+#    commands:
+#      - git config --global --add safe.directory /drone/src
+#      - git fetch --tags --force
+#    when:
+#      event:
+#        exclude:
+#          - pull_request
+#
+#
+#---
+#kind: pipeline
+#name: release-version
+#
+#platform:
+#  os: linux
+#  arch: amd64
+#
+#workspace:
+#  base: /source
+#  path: /
+#
+#trigger:
+#  event:
+#    - tag
+#
+#depends_on:
+#  - testing
+#
+#volumes:
+#  - name: deps
+#    temp: {}
+#
+#load:
+#steps:
+#  - name: fetch-tags
+#    image: docker:git
+#    pull: always
+#    commands:
+#      - git config --global --add safe.directory /drone/src
+#      - git fetch --tags --force
+#
+#---
+#kind: pipeline
+#type: docker
+#name: notifications
+#
+#platform:
+#  os: linux
+#  arch: arm64
+#
+#clone:
+#  disable: true
+#
+#trigger:
+#  branch:
+#    - main
+#    - "release/*"
+#  event:
+#    - push
+#    - tag
+#  status:
+#    - success
+#    - failure
+#
+#depends_on:
+#  - testing-amd64
+#  - testing-arm64
+#  - release-version
+#  - release-latest
+#  - docker-linux-amd64-release
+#  - docker-linux-arm64-release
+#  - docker-linux-amd64-release-version
+#  - docker-linux-arm64-release-version
+#  - docker-linux-amd64-release-branch
+#  - docker-linux-arm64-release-branch
+#  - docker-manifest
+#  - docker-manifest-version
+#  - docs
+#
+#steps:
+#  - name: discord
+#    image: appleboy/drone-discord:1.2.4
+#    pull: always
+#    settings:
+#      message: "{{#success build.status}} ✅  Build #{{build.number}} of `{{repo.name}}` succeeded.\n\n📝 Commit by {{commit.author}} on `{{commit.branch}}`:\n``` {{commit.message}} ```\n\n🌐 {{ build.link }} {{else}} ❌  Build #{{build.number}} of `{{repo.name}}` failed.\n\n📝 Commit by {{commit.author}} on `{{commit.branch}}`:\n``` {{commit.message}} ```\n\n🌐 {{ build.link }} {{/success}}\n"
+#      webhook_id:
+#        from_secret: discord_webhook_id
+#      webhook_token:
+#        from_secret: discord_webhook_token

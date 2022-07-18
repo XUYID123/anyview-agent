@@ -10,7 +10,6 @@
 		<version>1.0</version>
 	</parent>
 	<artifactId>user</artifactId>
-	<version>1.0</version>
 	<name>user</name>
 	<description>user_module</description>
 	<dependencies>

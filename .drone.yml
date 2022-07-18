@@ -54,9 +54,6 @@ steps:
       - mvn clean package
       - cp ./target/exam-1.0.jar /java/exam.jar
       - cp Dockerfile /java/Dockerfile
-    when:
-      event:
-        - push # 当代码 push 时才重新编译
 
   - name: package-upload
     image: alpine

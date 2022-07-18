@@ -62,13 +62,27 @@ steps:
   - name: package-upload
     image: alpine
     pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
     commands:
       - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
       - apk add --update curl
       - echo "61.174.243.15 dsvision.net" >> /etc/hosts
       - curl --user lcf:zz123+ --upload-file /java/exam.jar https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.0.4/exam.jar
       - echo ${DRONE_TAG##v}
-    depends_on: [ build ]
+#    depends_on: [ build ]
+
+  - name: prepare-docker-package
+    image: alpine
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+    commands:
+      - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
+      - cp /java/exam.jar /drone/src/exam.jar
+      - cp /java/Dockerfile /drone/src/Dockerfile
 
   - name: docker-package
     image: plugins/docker
@@ -86,7 +100,7 @@ steps:
       # 也可以用下面这个手动指定
       tags:
         - latest
-    depends_on: [ build ]
+#    depends_on: [ build ]
   #    when:
   #      event: push
   #      branch: master

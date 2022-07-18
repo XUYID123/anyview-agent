@@ -66,7 +66,8 @@ steps:
       - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
       - apk add --update curl
       - echo "61.174.243.15 dsvision.net" >> /etc/hosts
-      - tar zcvf exam.jar.tar.gz /java/exam.jar # 注意这里，jar文件上传后无法进行下载
+      - cd /java
+      - tar zcvf exam.jar.tar.gz exam.jar # 注意这里，jar文件上传后无法进行下载
       - curl --user lcf:zz123+ --upload-file /java/exam.jar.tar.gz https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.1.0/exam.jar.tar.gz
     depends_on: [ build ]
 

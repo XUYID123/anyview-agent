@@ -6,6 +6,9 @@ platform:
   os: linux
   arch: amd64
 
+workspace:
+  path: /drone/src
+
 trigger:
   event:
     - push
@@ -53,6 +56,7 @@ steps:
       - cd exam
       - mvn clean package
       - cp ./target/exam-1.0.jar /java/exam.jar
+      - mv ./target/exam-1.0.jar ../exam.jar
       - cp Dockerfile /java/Dockerfile
 
   - name: package-upload
@@ -69,6 +73,7 @@ steps:
 
   - name: docker-package
     image: plugins/docker
+    # 如果这里用挂载，会导致 Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
     volumes:
       - name: deps
         path: /java

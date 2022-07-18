@@ -70,13 +70,12 @@ steps:
       - apk add --update curl
       - echo "61.174.243.15 dsvision.net" >> /etc/hosts
       - curl --user lcf:zz123+ --upload-file /java/exam.jar https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.0.3/exam.jar
+    depends_on:
+      - build
 
   - name: docker-package
     image: plugins/docker
     # 如果这里用挂载，会导致 Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
-    volumes:
-      - name: deps
-        path: /java
     settings:
       registry: harbor.anyview.fun:442
       repo: harbor.anyview.fun:442/anyview-backend/exam
@@ -85,11 +84,13 @@ steps:
       insecure: true
       password:
         from_secret: harbor_password
-      dockerfile: /java/Dockerfile
+      dockerfile: Dockerfile
         #      auto_tag: true # 自动打tag
       # 也可以用下面这个手动指定
       tags:
         - latest
+    depends_on:
+      - build
   #    when:
   #      event: push
   #      branch: master

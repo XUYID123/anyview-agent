@@ -1,4 +1,3 @@
----
 kind: pipeline
 type: docker
 name: test
@@ -16,6 +15,9 @@ trigger:
 volumes:
   - name: deps
     temp: {}
+  - name: maven-cache
+    host:
+      path: /root/docker/maven/cache
 
 steps:
   # todo: find how to clone single module
@@ -26,6 +28,8 @@ steps:
     volumes:
       - name: deps
         path: /java
+      - name: maven-cache
+        path: /root/.m2
     commands:
       - echo prepare-backend-pom
       - mvn clean install -Dskiptests || exit -1
@@ -46,6 +50,8 @@ steps:
     volumes:
       - name: deps
         path: /java
+      - name: maven-cache
+        path: /root/.m2
     commands:
       - cd exam
       - mvn test

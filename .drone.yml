@@ -68,8 +68,7 @@ steps:
       - echo "61.174.243.15 dsvision.net" >> /etc/hosts
       - curl --user lcf:zz123+ --upload-file /java/exam.jar https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.0.4/exam.jar
       - echo ${DRONE_TAG##v}
-    depends_on:
-      - build
+    depends_on: [ build ]
 
   - name: docker-package
     image: plugins/docker
@@ -87,8 +86,7 @@ steps:
       # 也可以用下面这个手动指定
       tags:
         - latest
-    depends_on:
-      - build
+    depends_on: [ build ]
   #    when:
   #      event: push
   #      branch: master
@@ -107,12 +105,13 @@ steps:
       command_timeout: 2m
       script:
         - echo ----------准备部署----------
-        - echo >>>>打包备份
+        - echo ">>>>打包备份"
         - docker pull harbor.anyview.fun:442/anyview-backend/exam:latest
         - echo ----------开始部署----------
-        - echo >>>>将jar包放入容器启动
+        - echo ">>>>将jar包放入容器启动"
         - curl --user lcf:zz123+ https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/latest/exam.jar --output /data/bk/exam.jar
         - echo ----------部署成功----------
+    depends_on: [ docker-package ]
 
   - name: send
     image: plugins/webhook

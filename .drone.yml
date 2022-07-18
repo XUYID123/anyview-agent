@@ -54,7 +54,6 @@ steps:
         path: /root/.m2
     commands:
       - cd exam
-      - mvn test
       - mvn clean package
       - cp ./target/exam-1.0.jar /java/exam.jar
       - cp Dockerfile /java/Dockerfile
@@ -63,12 +62,13 @@ steps:
         - push # 当代码 push 时才重新编译
 
   - name: package-upload
-    image: alphine
+    image: alpine
     pull: if-not-exists
     volumes:
       - name: deps
         path: /java
     commands:
+      - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
       - curl --user lcf:zz123+ --upload-file /java/exam.jar https://dsvision.net/git/api/packages/Anyview/anyview-backend/latest/exam.jar
 
   - name: docker-package

@@ -101,7 +101,7 @@ steps:
         - docker pull harbor.anyview.fun:442/anyview-backend/exam:latest
         - echo ----------开始部署----------
         - echo >>>>将jar包放入容器启动
-        -
+        - curl --user lcf:zz123+ https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/latest/exam.jar --output /data/bk/exam.jar
         - echo ----------部署成功----------
 
   - name: send

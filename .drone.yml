@@ -6,9 +6,6 @@ platform:
   os: linux
   arch: amd64
 
-workspace:
-  path: /drone/src
-
 trigger:
   event:
     - push
@@ -56,7 +53,6 @@ steps:
       - cd exam
       - mvn clean package
       - cp ./target/exam-1.0.jar /java/exam.jar
-      - mv ./target/exam-1.0.jar ../exam.jar
       - cp Dockerfile /java/Dockerfile
 
   - name: package-upload
@@ -71,7 +67,7 @@ steps:
       - echo "61.174.243.15 dsvision.net" >> /etc/hosts
       - curl --user lcf:zz123+ --upload-file /java/exam.jar https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.0.4/exam.jar
       - echo ${DRONE_TAG##v}
-#    depends_on: [ build ]
+    depends_on: [ build ]
 
   - name: prepare-docker-package
     image: alpine
@@ -83,6 +79,7 @@ steps:
       - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
       - cp /java/exam.jar /drone/src/exam.jar
       - cp /java/Dockerfile /drone/src/Dockerfile
+    depends_on: [ build ]
 
   - name: docker-package
     image: plugins/docker
@@ -100,7 +97,7 @@ steps:
       # 也可以用下面这个手动指定
       tags:
         - latest
-#    depends_on: [ build ]
+    depends_on: [ prepare-docker-package ]
   #    when:
   #      event: push
   #      branch: master
@@ -125,7 +122,7 @@ steps:
         - echo ">>>>将jar包放入容器启动"
         - curl --user lcf:zz123+ https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/latest/exam.jar --output /data/bk/exam.jar
         - echo ----------部署成功----------
-    depends_on: [ docker-package ]
+    depends_on: [ docker-package, package-upload ]
 
   - name: send
     image: plugins/webhook
@@ -144,6 +141,7 @@ steps:
             "text":" test \n "
           }
         }
+      depends_on: [ docker-package ]
 #
 #---
 #kind: pipeline

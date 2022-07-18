@@ -66,7 +66,8 @@ steps:
       - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
       - apk add --update curl
       - echo "61.174.243.15 dsvision.net" >> /etc/hosts
-      - curl --user lcf:zz123+ --upload-file /java/exam.jar https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.1.1/exam.jar
+      - tar zcvf exam.jar.tar.gz /java/exam.jar # 注意这里，jar文件上传后无法进行下载
+      - curl --user lcf:zz123+ --upload-file /java/exam.jar.tar.gz https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.1.0/exam.jar.tar.gz
     depends_on: [ build ]
 
   - name: prepare-docker-package
@@ -115,12 +116,16 @@ steps:
         from_secret: ssh_port_develop
       command_timeout: 2m
       script:
+        - echo ----------暂停容器----------
+        - docker rmi -f `docker images | grep anyview-backend/exam | awk '{print $1}'`
         - echo ----------准备部署----------
         - echo ">>>>打包备份"
         - docker pull harbor.anyview.fun:442/anyview-backend/exam:latest
         - echo ----------开始部署----------
         - echo ">>>>将jar包放入容器启动"
-        - curl --user lcf:zz123+ --output /data/bk/exam.jar https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.1.1/exam.jar
+        - curl --user lcf:zz123+ --output /data/bk/exam.jar.tar.gz https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.1.0/exam.jar.tar.gz
+        - cd /data/bk
+        - tar zxvfm exam.jar.tar.gz
         - echo ----------部署成功----------
     depends_on: [ docker-package, package-upload ]
 

@@ -20,7 +20,7 @@ volumes:
       path: /root/docker/maven/cache
 
 steps:
-  # todo: find how to clone single module
+    # todo: find how to clone single module
     # prepare and compile
   - name: prepare-backend-pom
     image: maven:3.8-openjdk-8
@@ -39,9 +39,6 @@ steps:
       - mvn clean install -Dskiptests || exit -1
       - echo finish
       - cd ..
-    when:
-      event:
-        - push # 当代码 push 时才重新编译
 
     # build
   - name: build

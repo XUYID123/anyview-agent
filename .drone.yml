@@ -342,7 +342,7 @@ steps:
     # ===============================send===============================
     # ===============================send===============================
     # ===============================send===============================
-  - name: send
+  - name: send-success
     image: plugins/webhook
     settings:
       urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
@@ -359,7 +359,7 @@ steps:
       status:
         - success
 
-  - name: send
+  - name: send-failure
     image: plugins/webhook
     settings:
       urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b

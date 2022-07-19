@@ -163,6 +163,7 @@ public class GdbCodeHandler extends CodeHandler {
                     cmdList.add("-w");
                     cmdList.add("-g");
                     cmdList.add("-o");
+                    cmdList.add("-no-pie");
                     cmdList.add("Dx");
 
                     ProcessBuilder processBuilder = new ProcessBuilder(cmdList);

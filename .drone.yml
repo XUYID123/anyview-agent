@@ -162,7 +162,7 @@ steps:
     pull: if-not-exists
     volumes:
       - name: deps
-        path: /java-exam
+        path: /java
     commands:
       - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
       # exam

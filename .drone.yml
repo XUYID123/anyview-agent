@@ -168,33 +168,33 @@ steps:
       # exam
       - cd /drone/src
       - mkdir exam_tmp
-      - cp /java/exam.jar /drone/src/exam_tmp/exam.jar
-      - cp /java/Dockerfile-exam /drone/src/Dockerfile-exam
+      - mv /java/exam.jar /drone/src/exam_tmp/exam.jar
+      - mv /java/Dockerfile-exam /drone/src/exam_tmp/Dockerfile-exam
       # user
       - cd /drone/src
       - mkdir user_tmp
-      - cp /java/user.jar /drone/src/user_tmp/user.jar
-      - cp /java/Dockerfile-user /drone/src/Dockerfile-user
+      - mv /java/user.jar /drone/src/user_tmp/user.jar
+      - mv /java/Dockerfile-user /drone/src/user_tmp/Dockerfile-user
       # exercise
       - cd /drone/src
       - mkdir exercise_tmp
-      - cp /java/exercise.jar /drone/src/exercise_tmp/exercise.jar
-      - cp /java/Dockerfile-exercise /drone/src/Dockerfile-exercise
+      - mv /java/exercise.jar /drone/src/exercise_tmp/exercise.jar
+      - mv /java/Dockerfile-exercise /drone/src/exercise_tmp/Dockerfile-exercise
       # gateway
       - cd /drone/src
       - mkdir gateway_tmp
-      - cp /java/gateway.jar /drone/src/gateway_tmp/gateway.jar
-      - cp /java/Dockerfile-gateway /drone/src/Dockerfile-gateway
+      - mv /java/gateway.jar /drone/src/gateway_tmp/gateway.jar
+      - mv /java/Dockerfile-gateway /drone/src/gateway_tmp/Dockerfile-gateway
       # gdb
       - cd /drone/src
       - mkdir gdb_tmp
-      - cp /java/gdb.jar /drone/src/gdb_tmp/gdb.jar
-      - cp /java/Dockerfile-gdb /drone/src/Dockerfile-gdb
+      - mv /java/gdb.jar /drone/src/gdb_tmp/gdb.jar
+      - mv /java/Dockerfile-gdb /drone/src/gdb_tmp/Dockerfile-gdb
       # scheme
       - cd /drone/src
       - mkdir scheme_tmp
-      - cp /java/scheme.jar /drone/src/scheme_tmp/scheme.jar
-      - cp /java/Dockerfile-scheme /drone/src/Dockerfile-scheme
+      - mv /java/scheme.jar /drone/src/scheme_tmp/scheme.jar
+      - mv /java/Dockerfile-scheme /drone/src/scheme_tmp/Dockerfile-scheme
     depends_on: [ build-exam, build-user, build-exercise, build-gateway, build-gdb, build-scheme ]
 #    when:
 #      event:

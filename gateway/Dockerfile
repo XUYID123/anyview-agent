@@ -1,5 +1,5 @@
 # 该镜像需要依赖的基础镜像
-FROM openjdk:8-jdk-alpine AS be_gateway
+FROM harbor.anyview.fun:442/library/openjdk8:latest AS be_gateway
 # 指定维护者名称
 MAINTAINER LvChengFeng 1694585033@qq.com
 

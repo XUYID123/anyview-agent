@@ -1,5 +1,5 @@
 # 该镜像需要依赖的基础镜像
-FROM openjdk:8-jdk-alpine AS be_exam
+FROM harbor.anyview.fun:442/library/openjdk8:latest AS be_exam
 # 指定维护者名称
 MAINTAINER LvChengFeng 1694585033@qq.com
 

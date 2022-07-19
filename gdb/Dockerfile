@@ -1,4 +1,4 @@
-FROM openjdk:8-jdk-alpine AS be_gdb
+FROM harbor.anyview.fun:442/library/openjdk8:latest AS be_gdb
 # 指定维护者名称
 MAINTAINER LvChengFeng 1694585033@qq.com
 # 创建工作目录，修改alpine源为中科大的源，安装必要工具

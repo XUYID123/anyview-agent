@@ -1,7 +1,12 @@
 # 该镜像需要依赖的基础镜像
-FROM openjdk:8-jdk-alpine AS be_user
+FROM harbor.anyview.fun:442/library/openjdk8:latest AS be_user
 # 指定维护者名称
 MAINTAINER LvChengFeng 1694585033@qq.com
+
+RUN apk add tzdata \
+    && cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
+    && echo "Asia/Shanghai" > /etc/timezone \
+    && apk del tzdata
 
 ADD ./user.jar /app/user.jar
 COPY ./start.sh /app/start.sh

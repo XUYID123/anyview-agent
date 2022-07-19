@@ -16,5 +16,6 @@ RUN mkdir -p /var/my_anyview1 \
 ADD ./gdb.jar /var/my_anyview1/gdb.jar
 # 声明服务运行在9005端口
 EXPOSE 9005
+EXPOSE 5005
 # 执行命令
-CMD ["java","-jar","/var/my_anyview1/gdb.jar", "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005","--spring.profiles.active=develop"]
+CMD ["java","-Xdebug","-Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=5005","-jar","/var/my_anyview1/gdb.jar","--spring.profiles.active=develop"]

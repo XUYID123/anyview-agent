@@ -10,6 +10,7 @@
         <version>2.3.4.RELEASE</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
+    <!-- todo: 暂时不整多模块合并打包，不利于流水线生产 -->
     <groupId>com.anyview</groupId>
     <artifactId>backend</artifactId>
     <version>1.0</version>

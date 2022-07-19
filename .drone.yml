@@ -1,6 +1,6 @@
 kind: pipeline
 type: docker
-name: test
+name: backend-pipeline
 
 platform:
   os: linux
@@ -15,10 +15,11 @@ trigger:
 volumes:
   - name: deps
     temp: {}
-  - name: maven-cache
+  - name: maven-cache # todo: 包管理
     host:
       path: /root/docker/maven/cache
 
+# todo: test
 steps:
     # todo: find how to clone single module
     # prepare and compile
@@ -26,8 +27,6 @@ steps:
     image: maven:3.8-openjdk-8
     pull: if-not-exists
     volumes:
-      - name: deps
-        path: /java
       - name: maven-cache
         path: /root/.m2
     commands:
@@ -40,8 +39,11 @@ steps:
       - echo finish
       - cd ..
 
-    # build
-  - name: build
+    # ===============================build===============================
+    # ===============================build===============================
+    # ===============================build===============================
+    # build-exam
+  - name: build-exam
     image: maven:3.8-openjdk-8
     pull: if-not-exists
     volumes:
@@ -53,37 +55,144 @@ steps:
       - cd exam
       - mvn clean package
       - cp ./target/exam-1.0.jar /java/exam.jar
-      - cp Dockerfile /java/Dockerfile
+      - cp Dockerfile /java/Dockerfile-exam
     depends_on: [ prepare-backend-pom ]
 
-  - name: package-upload
-    image: alpine
+    # build-user
+  - name: build-user
+    image: maven:3.8-openjdk-8
     pull: if-not-exists
     volumes:
       - name: deps
         path: /java
+      - name: maven-cache
+        path: /root/.m2
     commands:
-      - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
-      - apk add --update curl
-      - echo "61.174.243.15 dsvision.net" >> /etc/hosts
-      - cd /java
-      - tar zcvf exam.jar.tar.gz exam.jar # 注意这里，jar文件上传后无法进行下载
-      - curl --user lcf:zz123+ --upload-file /java/exam.jar.tar.gz https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.1.0/exam.jar.tar.gz
-    depends_on: [ build ]
+      - cd user
+      - mvn clean package
+      - cp ./target/user-1.0.jar /java/user.jar
+      - cp Dockerfile /java/Dockerfile-user
+    depends_on: [ prepare-backend-pom ]
 
+    # build-exercise
+  - name: build-exercise
+    image: maven:3.8-openjdk-8
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+      - name: maven-cache
+        path: /root/.m2
+    commands:
+      - cd exercise
+      - mvn clean package
+      - cp ./target/exercise-1.0.jar /java/exercise.jar
+      - cp Dockerfile /java/Dockerfile-exercise
+    depends_on: [ prepare-backend-pom ]
+
+    # build-gateway
+  - name: build-gateway
+    image: maven:3.8-openjdk-8
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+      - name: maven-cache
+        path: /root/.m2
+    commands:
+      - cd gateway
+      - mvn clean package
+      - cp ./target/gateway-1.0.jar /java/gateway.jar
+      - cp Dockerfile /java/Dockerfile-gateway
+    depends_on: [ prepare-backend-pom ]
+
+    # build-gdb
+  - name: build-gdb
+    image: maven:3.8-openjdk-8
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+      - name: maven-cache
+        path: /root/.m2
+    commands:
+      - cd gdb
+      - mvn clean package
+      - cp ./target/gdb-1.0.jar /java/gdb.jar
+      - cp Dockerfile /java/Dockerfile-gdb
+    depends_on: [ prepare-backend-pom ]
+
+    # build-scheme
+  - name: build-scheme
+    image: maven:3.8-openjdk-8
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+      - name: maven-cache
+        path: /root/.m2
+    commands:
+      - cd scheme
+      - mvn clean package
+      - cp ./target/scheme-1.0.jar /java/scheme.jar
+      - cp Dockerfile /java/Dockerfile-scheme
+    depends_on: [ prepare-backend-pom ]
+
+#  todo: 包管理
+#  - name: package-upload
+#    image: alpine
+#    pull: if-not-exists
+#    volumes:
+#      - name: deps
+#        path: /java
+#    commands:
+#      - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
+#      - apk add --update curl
+#      - echo "61.174.243.15 dsvision.net" >> /etc/hosts
+#      - cd /java
+#      - tar zcvf exam.jar.tar.gz exam.jar # 注意这里，jar文件上传后无法进行下载
+#      - curl --user lcf:zz123+ --upload-file /java/exam.jar.tar.gz https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.1.0/exam.jar.tar.gz
+#    depends_on: [ build ]
+
+    # ===============================prepare-docker-package===============================
+    # ===============================prepare-docker-package===============================
+    # ===============================prepare-docker-package===============================
   - name: prepare-docker-package
     image: alpine
     pull: if-not-exists
     volumes:
       - name: deps
-        path: /java
+        path: /java-exam
     commands:
       - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
+      # exam
       - cp /java/exam.jar /drone/src/exam.jar
-      - cp /java/Dockerfile /drone/src/Dockerfile
-    depends_on: [ build ]
+      - cp /java/Dockerfile-exam /drone/src/Dockerfile-exam
+      # user
+      - cp /java/user.jar /drone/src/user.jar
+      - cp /java/Dockerfile-user /drone/src/Dockerfile-user
+      # exercise
+      - cp /java/exercise.jar /drone/src/exercise.jar
+      - cp /java/Dockerfile-exercise /drone/src/Dockerfile-exercise
+      # gateway
+      - cp /java/gateway.jar /drone/src/gateway.jar
+      - cp /java/Dockerfile-gateway /drone/src/Dockerfile-gateway
+      # gdb
+      - cp /java/gdb.jar /drone/src/gdb.jar
+      - cp /java/Dockerfile-gdb /drone/src/Dockerfile-gdb
+      # scheme
+      - cp /java/scheme.jar /drone/src/scheme.jar
+      - cp /java/Dockerfile-scheme /drone/src/Dockerfile-scheme
+    depends_on: [ build-exam, build-user, build-exercise, build-gateway, build-gdb, build-scheme ]
+#    when:
+#      event:
+#        - merge
 
-  - name: docker-package
+    # ===============================docker-package===============================
+    # ===============================docker-package===============================
+    # ===============================docker-package===============================
+
+  - name: docker-package-exam
     image: plugins/docker
     # 如果这里用挂载，会导致 Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
     settings:
@@ -94,16 +203,107 @@ steps:
       insecure: true
       password:
         from_secret: harbor_password
-      dockerfile: Dockerfile
-        #      auto_tag: true # 自动打tag
-      # 也可以用下面这个手动指定
+      dockerfile: Dockerfile-exam
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
-  #    when:
-  #      event: push
-  #      branch: master
+#    when:
+#      event:
+#        - merge
 
+  - name: docker-package-user
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/user
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: Dockerfile-user
+      tags:
+        - latest
+    depends_on: [ prepare-docker-package ]
+#    when:
+#      event:
+#        - merge
+
+  - name: docker-package-exercise
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/exercise
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: Dockerfile-exercise
+      tags:
+        - latest
+    depends_on: [ prepare-docker-package ]
+#    when:
+#      event:
+#        - merge
+
+  - name: docker-package-gateway
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/gateway
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: Dockerfile-gateway
+      tags:
+        - latest
+    depends_on: [ prepare-docker-package ]
+#    when:
+#      event:
+#        - merge
+
+  - name: docker-package-scheme
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/scheme
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: /Dockerfile-scheme
+      tags:
+        - latest
+    depends_on: [ prepare-docker-package ]
+#    when:
+#      event:
+#        - merge
+
+  - name: docker-package-gdb
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/gdb
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: Dockerfile-gdb
+      tags:
+        - latest
+    depends_on: [ prepare-docker-package ]
+#    when:
+#      event:
+#        - merge
+
+    # ===============================deploy===============================
+    # ===============================deploy===============================
+    # ===============================deploy===============================
   - name: deploy
     image: appleboy/drone-ssh
     settings:
@@ -118,17 +318,46 @@ steps:
       command_timeout: 2m
       script:
         - echo ----------暂停容器----------
-        - docker rmi -f `docker images | grep anyview-backend/exam | awk '{print $1}'`
+#        - docker stop fe_all && docker start fe_maintain
+        - docker rmi -f `docker images | grep anyview-backend | awk '{print $1}'`
         - echo ----------准备部署----------
         - echo ">>>>打包备份"
         - docker pull harbor.anyview.fun:442/anyview-backend/exam:latest
+        - docker pull harbor.anyview.fun:442/anyview-backend/user:latest
+        - docker pull harbor.anyview.fun:442/anyview-backend/exercise:latest
+        - docker pull harbor.anyview.fun:442/anyview-backend/gdb:latest
+        - docker pull harbor.anyview.fun:442/anyview-backend/gateway:latest
+        - docker pull harbor.anyview.fun:442/anyview-backend/scheme:latest
         - echo ----------开始部署----------
-        - echo ">>>>将jar包放入容器启动"
-        - curl --user lcf:zz123+ --output /data/bk/exam.jar.tar.gz https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.1.0/exam.jar.tar.gz
-        - cd /data/bk
-        - tar zxvfm exam.jar.tar.gz
+        # todo: docker run
         - echo ----------部署成功----------
-    depends_on: [ docker-package, package-upload ]
+    depends_on:
+      - docker-package-exam
+      - docker-package-user
+      - docker-package-exercise
+      - docker-package-gateway
+      - docker-package-gdb
+      - docker-package-scheme
+
+    # ===============================send===============================
+    # ===============================send===============================
+    # ===============================send===============================
+  - name: send
+    image: plugins/webhook
+    settings:
+      urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
+      content_type: application/json
+      template: |
+        {
+          "msg_type":"text",
+          "content":{
+            "text":" 部署成功 \n "
+          }
+        }
+    depends_on: [ deploy ]
+    when:
+      status:
+        - success
 
   - name: send
     image: plugins/webhook
@@ -139,15 +368,16 @@ steps:
         {
           "msg_type":"text",
           "content":{
-            "repo": "{{ repo.name }}",
-            "build-status": "{{ build.status }}",
-            "package-upload-status": "{{ package-upload.status }}",
-            "docker-package-status": "{{ docker-package.status }}",
-            "deploy-status": "{{ deploy.status }}",
-            "text":" test \n "
+            "text":" 部署失败 \n "
           }
         }
     depends_on: [ deploy ]
+    when:
+      status:
+        - failure
+
+    # todo: rollback
+
 #
 #---
 #kind: pipeline

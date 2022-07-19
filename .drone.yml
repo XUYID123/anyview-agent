@@ -166,22 +166,34 @@ steps:
     commands:
       - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
       # exam
-      - cp /java/exam.jar /drone/src/exam.jar
+      - cd /drone/src
+      - mkdir exam_tmp
+      - cp /java/exam.jar /drone/src/exam_tmp/exam.jar
       - cp /java/Dockerfile-exam /drone/src/Dockerfile-exam
       # user
-      - cp /java/user.jar /drone/src/user.jar
+      - cd /drone/src
+      - mkdir user_tmp
+      - cp /java/user.jar /drone/src/user_tmp/user.jar
       - cp /java/Dockerfile-user /drone/src/Dockerfile-user
       # exercise
-      - cp /java/exercise.jar /drone/src/exercise.jar
+      - cd /drone/src
+      - mkdir exercise_tmp
+      - cp /java/exercise.jar /drone/src/exercise_tmp/exercise.jar
       - cp /java/Dockerfile-exercise /drone/src/Dockerfile-exercise
       # gateway
-      - cp /java/gateway.jar /drone/src/gateway.jar
+      - cd /drone/src
+      - mkdir gateway_tmp
+      - cp /java/gateway.jar /drone/src/gateway_tmp/gateway.jar
       - cp /java/Dockerfile-gateway /drone/src/Dockerfile-gateway
       # gdb
-      - cp /java/gdb.jar /drone/src/gdb.jar
+      - cd /drone/src
+      - mkdir gdb_tmp
+      - cp /java/gdb.jar /drone/src/gdb_tmp/gdb.jar
       - cp /java/Dockerfile-gdb /drone/src/Dockerfile-gdb
       # scheme
-      - cp /java/scheme.jar /drone/src/scheme.jar
+      - cd /drone/src
+      - mkdir scheme_tmp
+      - cp /java/scheme.jar /drone/src/scheme_tmp/scheme.jar
       - cp /java/Dockerfile-scheme /drone/src/Dockerfile-scheme
     depends_on: [ build-exam, build-user, build-exercise, build-gateway, build-gdb, build-scheme ]
 #    when:
@@ -203,7 +215,8 @@ steps:
       insecure: true
       password:
         from_secret: harbor_password
-      dockerfile: Dockerfile-exam
+      dockerfile: exam_tmp/Dockerfile-exam
+      context: exam_tmp
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
@@ -219,9 +232,10 @@ steps:
       use_cache: true
       username: lcf
       insecure: true
+      dockerfile: user_tmp/Dockerfile-user
+      context: user_tmp
       password:
         from_secret: harbor_password
-      dockerfile: Dockerfile-user
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
@@ -239,7 +253,8 @@ steps:
       insecure: true
       password:
         from_secret: harbor_password
-      dockerfile: Dockerfile-exercise
+      dockerfile: exercise_tmp/Dockerfile-exercise
+      context: exercise_tmp
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
@@ -257,7 +272,8 @@ steps:
       insecure: true
       password:
         from_secret: harbor_password
-      dockerfile: Dockerfile-gateway
+      dockerfile: gateway_tmp/Dockerfile-gateway
+      context: gateway_tmp
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
@@ -275,7 +291,8 @@ steps:
       insecure: true
       password:
         from_secret: harbor_password
-      dockerfile: /Dockerfile-scheme
+      dockerfile: scheme_tmp/Dockerfile-scheme
+      context: scheme_tmp
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
@@ -293,7 +310,8 @@ steps:
       insecure: true
       password:
         from_secret: harbor_password
-      dockerfile: Dockerfile-gdb
+      dockerfile: gdb_tmp/Dockerfile-gdb
+      context: gdb_tmp
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
@@ -318,7 +336,7 @@ steps:
       command_timeout: 2m
       script:
         - echo ----------暂停容器----------
-#        - docker stop fe_all && docker start fe_maintain
+        - docker stop fe_all && docker start fe_maintain
         - docker rmi -f `docker images | grep anyview-backend | awk '{print $1}'`
         - echo ----------准备部署----------
         - echo ">>>>打包备份"
@@ -331,6 +349,7 @@ steps:
         - echo ----------开始部署----------
         # todo: docker run
         - echo ----------部署成功----------
+        - docker stop fe_maintain && docker start fe_all
     depends_on:
       - docker-package-exam
       - docker-package-user

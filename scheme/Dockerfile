@@ -5,6 +5,8 @@ MAINTAINER LvChengFeng 1694585033@qq.com
 # 将targer目录下的jar包复制到docker容器/home/springboot目录下面目录下面
 ADD ./scheme.jar /app/scheme.jar
 # 声明服务运行在9004端口
+VOLUME ["/app"]
+EXPOSE 5004
 EXPOSE 9004
 # 执行命令
-CMD ["java","-jar","/app/scheme.jar", "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005","--spring.profiles.active=develop"]
+CMD ["nohup","java","-Xdebug","-Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=5004","-jar","/app/scheme.jar","--spring.profiles.active=develop", "> logs.txt 2>&1 &"]

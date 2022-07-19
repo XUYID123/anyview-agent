@@ -15,6 +15,7 @@ RUN mkdir -p /var/my_anyview1 \
 # 将targer目录下的jar包复制到docker容器/home/springboot目录下面目录下面
 ADD ./gdb.jar /var/my_anyview1/gdb.jar
 # 声明服务运行在9005端口
+VOLUME ["/var/my_anyview1"]
 EXPOSE 9005
 EXPOSE 5005
 # 执行命令

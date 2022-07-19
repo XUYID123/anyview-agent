@@ -337,6 +337,7 @@ steps:
       script:
         - echo ----------暂停容器----------
         - docker stop fe_all && docker start fe_maintain
+        - docker rm -f `docker ps -a | grep anyview-backend | awk '{print $1}'`
         - docker rmi -f `docker images | grep anyview-backend | awk '{print $1}'`
         - echo ----------准备部署----------
         - echo ">>>>打包备份"
@@ -348,6 +349,12 @@ steps:
         - docker pull harbor.anyview.fun:442/anyview-backend/scheme:latest
         - echo ----------开始部署----------
         # todo: docker run
+        - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/app harbor.anyview.fun:442/anyview-backend/exam:latest
+        - docker run --name=be_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/app harbor.anyview.fun:442/anyview-backend/user:latest
+        - docker run --name=be_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/app harbor.anyview.fun:442/anyview-backend/gateway:latest
+        - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/app harbor.anyview.fun:442/anyview-backend/scheme:latest
+        - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/app harbor.anyview.fun:442/anyview-backend/exercise:latest
+        - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 harbor.anyview.fun:442/anyview-backend/gdb
         - echo ----------部署成功----------
         - docker stop fe_maintain && docker start fe_all
     depends_on:

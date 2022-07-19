@@ -20,6 +20,6 @@ EXPOSE 9005
 EXPOSE 5005
 
 RUN chmod +x /var/my_anyview1/start.sh \
-    && chmod +x /var/my_anyview1/gdb.jar \
+    && chmod +x /var/my_anyview1/gdb.jar
 # 执行命令
 ENTRYPOINT ["sh", "/var/my_anyview1/start.sh"]

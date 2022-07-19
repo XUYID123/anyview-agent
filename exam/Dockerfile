@@ -11,6 +11,6 @@ EXPOSE 5002
 EXPOSE 9002
 
 RUN chmod +x /app/start.sh \
-    && chmod +x /app/exam.jar \
+    && chmod +x /app/exam.jar
 # 执行命令
 ENTRYPOINT ["sh", "/app/start.sh"]

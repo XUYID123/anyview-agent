@@ -56,6 +56,7 @@ steps:
       - mvn clean package
       - cp ./target/exam-1.0.jar /java/exam.jar
       - cp Dockerfile /java/Dockerfile-exam
+      - cp start.sh /java/start-exam.sh
     depends_on: [ prepare-backend-pom ]
 
     # build-user
@@ -71,6 +72,7 @@ steps:
       - cd user
       - mvn clean package
       - cp ./target/user-1.0.jar /java/user.jar
+      - cp start.sh /java/start-user.sh
       - cp Dockerfile /java/Dockerfile-user
     depends_on: [ prepare-backend-pom ]
 
@@ -87,6 +89,7 @@ steps:
       - cd exercise
       - mvn clean package
       - cp ./target/exercise-1.0.jar /java/exercise.jar
+      - cp start.sh /java/start-exercise.sh
       - cp Dockerfile /java/Dockerfile-exercise
     depends_on: [ prepare-backend-pom ]
 
@@ -103,6 +106,7 @@ steps:
       - cd gateway
       - mvn clean package
       - cp ./target/gateway-1.0.jar /java/gateway.jar
+      - cp start.sh /java/start-gateway.sh
       - cp Dockerfile /java/Dockerfile-gateway
     depends_on: [ prepare-backend-pom ]
 
@@ -119,6 +123,7 @@ steps:
       - cd gdb
       - mvn clean package
       - cp ./target/gdb-1.0.jar /java/gdb.jar
+      - cp start.sh /java/start-gdb.sh
       - cp Dockerfile /java/Dockerfile-gdb
     depends_on: [ prepare-backend-pom ]
 
@@ -135,6 +140,7 @@ steps:
       - cd scheme
       - mvn clean package
       - cp ./target/scheme-1.0.jar /java/scheme.jar
+      - cp start.sh /java/start-scheme.sh
       - cp Dockerfile /java/Dockerfile-scheme
     depends_on: [ prepare-backend-pom ]
 
@@ -170,31 +176,37 @@ steps:
       - mkdir exam_tmp
       - mv /java/exam.jar /drone/src/exam_tmp/exam.jar
       - mv /java/Dockerfile-exam /drone/src/exam_tmp/Dockerfile-exam
+      - mv /java/start-exam.sh /drone/src/exam_tmp/start.sh
       # user
       - cd /drone/src
       - mkdir user_tmp
       - mv /java/user.jar /drone/src/user_tmp/user.jar
       - mv /java/Dockerfile-user /drone/src/user_tmp/Dockerfile-user
+      - mv /java/start-user.sh /drone/src/user_tmp/start.sh
       # exercise
       - cd /drone/src
       - mkdir exercise_tmp
       - mv /java/exercise.jar /drone/src/exercise_tmp/exercise.jar
       - mv /java/Dockerfile-exercise /drone/src/exercise_tmp/Dockerfile-exercise
+      - mv /java/start-exercise.sh /drone/src/exercise_tmp/start.sh
       # gateway
       - cd /drone/src
       - mkdir gateway_tmp
       - mv /java/gateway.jar /drone/src/gateway_tmp/gateway.jar
       - mv /java/Dockerfile-gateway /drone/src/gateway_tmp/Dockerfile-gateway
+      - mv /java/start-gateway.sh /drone/src/gateway_tmp/start.sh
       # gdb
       - cd /drone/src
       - mkdir gdb_tmp
       - mv /java/gdb.jar /drone/src/gdb_tmp/gdb.jar
       - mv /java/Dockerfile-gdb /drone/src/gdb_tmp/Dockerfile-gdb
+      - mv /java/start-gdb.sh /drone/src/gdb_tmp/start.sh
       # scheme
       - cd /drone/src
       - mkdir scheme_tmp
       - mv /java/scheme.jar /drone/src/scheme_tmp/scheme.jar
       - mv /java/Dockerfile-scheme /drone/src/scheme_tmp/Dockerfile-scheme
+      - mv /java/start-scheme.sh /drone/src/scheme_tmp/start.sh
     depends_on: [ build-exam, build-user, build-exercise, build-gateway, build-gdb, build-scheme ]
 #    when:
 #      event:
@@ -350,10 +362,10 @@ steps:
         - echo ----------开始部署----------
         # todo: docker run
         - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/app harbor.anyview.fun:442/anyview-backend/exam:latest
-        - docker run --name=be_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/app harbor.anyview.fun:442/anyview-backend/user:latest
-        - docker run --name=be_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/app harbor.anyview.fun:442/anyview-backend/gateway:latest
-        - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/app harbor.anyview.fun:442/anyview-backend/scheme:latest
-        - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/app harbor.anyview.fun:442/anyview-backend/exercise:latest
+        - docker run --name=be_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:latest
+        - docker run --name=be_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:latest
+        - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:latest
+        - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:latest
         - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 harbor.anyview.fun:442/anyview-backend/gdb
         - echo ----------部署成功----------
         - docker stop fe_maintain && docker start fe_all

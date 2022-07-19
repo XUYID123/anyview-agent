@@ -2,11 +2,15 @@
 FROM openjdk:8-jdk-alpine AS be_scheme
 # 指定维护者名称
 MAINTAINER LvChengFeng 1694585033@qq.com
-# 将targer目录下的jar包复制到docker容器/home/springboot目录下面目录下面
+
 ADD ./scheme.jar /app/scheme.jar
-# 声明服务运行在9004端口
+COPY ./start.sh /app/start.sh
+# 声明服务运行在9002端口
 VOLUME ["/app"]
 EXPOSE 5004
 EXPOSE 9004
+
+RUN chmod +x /app/start.sh \
+    && chmod +x /app/scheme.jar \
 # 执行命令
-CMD ["nohup","java","-Xdebug","-Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=5004","-jar","/app/scheme.jar","--spring.profiles.active=develop", "> logs.txt 2>&1 &"]
+ENTRYPOINT ["sh", "/app/start.sh"]

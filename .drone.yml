@@ -232,9 +232,9 @@ steps:
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
-#    when:
-#      event:
-#        - merge
+    when:
+      branch:
+        - develop
 
   - name: docker-package-user
     image: plugins/docker
@@ -251,9 +251,9 @@ steps:
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
-#    when:
-#      event:
-#        - merge
+    when:
+      branch:
+        - develop
 
   - name: docker-package-exercise
     image: plugins/docker
@@ -270,9 +270,9 @@ steps:
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
-#    when:
-#      event:
-#        - merge
+    when:
+      branch:
+        - develop
 
   - name: docker-package-gateway
     image: plugins/docker
@@ -289,9 +289,9 @@ steps:
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
-#    when:
-#      event:
-#        - merge
+    when:
+      branch:
+        - develop
 
   - name: docker-package-scheme
     image: plugins/docker
@@ -308,9 +308,9 @@ steps:
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
-#    when:
-#      event:
-#        - merge
+    when:
+      branch:
+        - develop
 
   - name: docker-package-gdb
     image: plugins/docker
@@ -327,9 +327,9 @@ steps:
       tags:
         - latest
     depends_on: [ prepare-docker-package ]
-#    when:
-#      event:
-#        - merge
+    when:
+      branch:
+        - develop
 
     # ===============================deploy===============================
     # ===============================deploy===============================

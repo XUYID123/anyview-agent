@@ -208,9 +208,11 @@ steps:
       - mv /java/Dockerfile-scheme /drone/src/scheme_tmp/Dockerfile-scheme
       - mv /java/start-scheme.sh /drone/src/scheme_tmp/start.sh
     depends_on: [ build-exam, build-user, build-exercise, build-gateway, build-gdb, build-scheme ]
-#    when:
-#      event:
-#        - merge
+    when:
+      branch:
+        - develop
+      event:
+        - push
 
     # ===============================docker-package===============================
     # ===============================docker-package===============================

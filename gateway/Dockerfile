@@ -3,7 +3,7 @@ FROM harbor.anyview.fun:442/library/openjdk8:latest AS be_gateway
 # 指定维护者名称
 MAINTAINER LvChengFeng 1694585033@qq.com
 
-ADD ./gateway.jar /app/gateway.jar
+COPY ./gateway.jar /app/gateway.jar
 COPY ./start.sh /app/start.sh
 # 声明服务运行在9000端口
 VOLUME ["/app"]

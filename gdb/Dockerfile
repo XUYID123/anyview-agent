@@ -14,7 +14,7 @@ RUN mkdir -p /app \
 
 COPY ./gdb.jar /app/gdb.jar
 COPY ./start.sh /app/start.sh
-# 声明服务运行在9002端口
+# 声明服务运行在9005端口
 VOLUME ["/app"]
 EXPOSE 9005
 EXPOSE 5005

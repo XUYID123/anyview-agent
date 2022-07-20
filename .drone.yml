@@ -376,6 +376,9 @@ steps:
       - docker-package-gateway
       - docker-package-gdb
       - docker-package-scheme
+    when:
+      branch:
+        - develop
 
     # ===============================send===============================
     # ===============================send===============================

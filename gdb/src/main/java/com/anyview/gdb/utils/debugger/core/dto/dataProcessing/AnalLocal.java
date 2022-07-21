@@ -208,7 +208,7 @@ public class AnalLocal {
                 //备注
                 String comments = null;
                 if(v.getComment()!=null)
-                    //comments = JSON.toJavaObject(JSON.parseObject(visualization.getComment()), String.class);
+                //comments = JSON.toJavaObject(JSON.parseObject(visualization.getComment()), String.class);
                 {
                     comments = v.getComment();
                 }
@@ -367,7 +367,7 @@ public class AnalLocal {
                                 var.setInnerObj(var.getInnerObj());
                             }
                             else {
-                              var.setInnerObj(((Variate) var.getInnerObj()).getInnerObj());}
+                                var.setInnerObj(((Variate) var.getInnerObj()).getInnerObj());}
                         } catch (ClassCastException e) {
                             StringWriter errors = new StringWriter();
                             e.printStackTrace(new PrintWriter(errors));

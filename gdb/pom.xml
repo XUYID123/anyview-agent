@@ -10,7 +10,6 @@
 
     <artifactId>gdb</artifactId>
     <packaging>jar</packaging>
-    <version>0.0.1-SNAPSHOT</version>
     <name>gdb</name>
     <description>gdb_module</description>
 

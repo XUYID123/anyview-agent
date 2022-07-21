@@ -61,12 +61,12 @@ public class CodeBaseController {
         for (Integer eid : eids) {
             eidList.add(eid);
         }
-        return   codeBaseService.getMostSimilarityStudents(eidList);
+        return codeBaseService.getMostSimilarityStudents(eidList);
     }
 
     @PutMapping("/completeResult")
     public ResultDto<?>  completeResult(){
-        return  codeBaseService.completeResult();
+        return codeBaseService.completeResult();
     }
 
     @GetMapping("test")

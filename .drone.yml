@@ -357,7 +357,8 @@ steps:
       host: 222.200.96.48
       port: 50022
       username: jsjxy-hjf
-      password: huang76$$
+      password:
+        from_secret: ssh_password_master
       command_timeout: 15m
       script:
         - echo ----------暂停容器----------

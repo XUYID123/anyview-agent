@@ -367,7 +367,7 @@ steps:
       username:
         from_secret: ssh_username_master
       key_path: /root/drone_rsa
-      key: 140214@Drone
+      passphrase: 140214@Drone
       command_timeout: 15m
       script:
         - echo ----------暂停容器----------

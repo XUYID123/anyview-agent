@@ -393,11 +393,11 @@ steps:
       - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
       - echo ----------部署成功----------
       - docker stop fe_maintain && docker start fe_all
-    when:
-      branch:
-        - master
-      event:
-        - push
+#    when:
+#      branch:
+#        - master
+#      event:
+#        - push
 
 ---
 kind: pipeline

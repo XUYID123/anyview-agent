@@ -359,7 +359,7 @@ steps:
         from_secret: ssh_password_master
       port:
         from_secret: ssh_port_master
-      command_timeout: 2m
+      command_timeout: 15m
       script:
         - echo ----------暂停容器----------
         - docker stop fe_all && docker start fe_maintain

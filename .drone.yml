@@ -367,7 +367,7 @@ steps:
         - docker rmi -f `docker images | grep anyview-backend | awk '{print $1}'`
         - echo ----------准备部署----------
         - echo ">>>>打包备份"
-        - docker pull harbor.anyview.fun:442/anyview-backend/exam:latest
+        - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.1.1
         - docker pull harbor.anyview.fun:442/anyview-backend/user:1.1.1
         - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.1.1
         - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.1.1

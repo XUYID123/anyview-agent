@@ -23,129 +23,147 @@ volumes:
 steps:
   # prepare and compile
   # todo: find how to clone single module
-  - name: prepare-backend-pom
-    image: maven:3.8-openjdk-8
-    pull: if-not-exists
-    volumes:
-      - name: maven-cache
-        path: /root/.m2
-    commands:
-      - echo prepare-backend-pom
-      - mvn clean install -Dskiptests || exit -1
-      - echo finish
-      - cd basic
-      - echo prepare-basic
-      - mvn clean install -Dskiptests || exit -1
-      - echo finish
-      - cd ..
-
-    # ===============================build===============================
-    # ===============================build===============================
-    # ===============================build===============================
-    # build-exam
-  - name: build-exam
-    image: maven:3.8-openjdk-8
-    pull: if-not-exists
-    volumes:
-      - name: deps
-        path: /java
-      - name: maven-cache
-        path: /root/.m2
-    commands:
-      - cd exam
-      - mvn clean package
-      - cp ./target/exam-1.0.jar /java/exam.jar
-      - cp Dockerfile /java/Dockerfile-exam
-      - cp start.sh /java/start-exam.sh
-    depends_on: [ prepare-backend-pom ]
-
-    # build-user
-  - name: build-user
-    image: maven:3.8-openjdk-8
-    pull: if-not-exists
-    volumes:
-      - name: deps
-        path: /java
-      - name: maven-cache
-        path: /root/.m2
-    commands:
-      - cd user
-      - mvn clean package
-      - cp ./target/user-1.0.jar /java/user.jar
-      - cp start.sh /java/start-user.sh
-      - cp Dockerfile /java/Dockerfile-user
-    depends_on: [ prepare-backend-pom ]
-
-    # build-exercise
-  - name: build-exercise
-    image: maven:3.8-openjdk-8
-    pull: if-not-exists
-    volumes:
-      - name: deps
-        path: /java
-      - name: maven-cache
-        path: /root/.m2
-    commands:
-      - cd exercise
-      - mvn clean package
-      - cp ./target/exercise-1.0.jar /java/exercise.jar
-      - cp start.sh /java/start-exercise.sh
-      - cp Dockerfile /java/Dockerfile-exercise
-    depends_on: [ prepare-backend-pom ]
-
-    # build-gateway
-  - name: build-gateway
-    image: maven:3.8-openjdk-8
-    pull: if-not-exists
-    volumes:
-      - name: deps
-        path: /java
-      - name: maven-cache
-        path: /root/.m2
-    commands:
-      - cd gateway
-      - mvn clean package
-      - cp ./target/gateway-1.0.jar /java/gateway.jar
-      - cp start.sh /java/start-gateway.sh
-      - cp Dockerfile /java/Dockerfile-gateway
-    depends_on: [ prepare-backend-pom ]
-
-    # build-gdb
-  - name: build-gdb
-    image: maven:3.8-openjdk-8
-    pull: if-not-exists
-    volumes:
-      - name: deps
-        path: /java
-      - name: maven-cache
-        path: /root/.m2
-    commands:
-      - cd gdb
-      - mvn clean package
-      - cp ./target/gdb-1.0.jar /java/gdb.jar
-      - cp start.sh /java/start-gdb.sh
-      - cp Dockerfile /java/Dockerfile-gdb
-    depends_on: [ prepare-backend-pom ]
-
-    # build-scheme
-  - name: build-scheme
-    image: maven:3.8-openjdk-8
-    pull: if-not-exists
-    volumes:
-      - name: deps
-        path: /java
-      - name: maven-cache
-        path: /root/.m2
-    commands:
-      - cd scheme
-      - mvn clean package
-      - cp ./target/scheme-1.0.jar /java/scheme.jar
-      - cp start.sh /java/start-scheme.sh
-      - cp Dockerfile /java/Dockerfile-scheme
-    depends_on: [ prepare-backend-pom ]
-
-#  todo: 包管理
-#  - name: package-upload
+#  - name: prepare-backend-pom
+#    image: maven:3.8-openjdk-8
+#    pull: if-not-exists
+#    volumes:
+#      - name: maven-cache
+#        path: /root/.m2
+#    commands:
+#      - echo prepare-backend-pom
+#      - mvn clean install -Dskiptests || exit -1
+#      - echo finish
+#      - cd basic
+#      - echo prepare-basic
+#      - mvn clean install -Dskiptests || exit -1
+#      - echo finish
+#      - cd ..
+#
+#    # ===============================build===============================
+#    # ===============================build===============================
+#    # ===============================build===============================
+#    # build-exam
+#  - name: build-exam
+#    image: maven:3.8-openjdk-8
+#    pull: if-not-exists
+#    volumes:
+#      - name: deps
+#        path: /java
+#      - name: maven-cache
+#        path: /root/.m2
+#    commands:
+#      - cd exam
+#      - mvn clean package
+#      - cp ./target/exam-1.0.jar /java/exam.jar
+#      - cp Dockerfile /java/Dockerfile-exam
+#      - cp start.sh /java/start-exam.sh
+#    depends_on: [ prepare-backend-pom ]
+#
+#    # build-user
+#  - name: build-user
+#    image: maven:3.8-openjdk-8
+#    pull: if-not-exists
+#    volumes:
+#      - name: deps
+#        path: /java
+#      - name: maven-cache
+#        path: /root/.m2
+#    commands:
+#      - cd user
+#      - mvn clean package
+#      - cp ./target/user-1.0.jar /java/user.jar
+#      - cp start.sh /java/start-user.sh
+#      - cp Dockerfile /java/Dockerfile-user
+#    depends_on: [ prepare-backend-pom ]
+#
+#    # build-exercise
+#  - name: build-exercise
+#    image: maven:3.8-openjdk-8
+#    pull: if-not-exists
+#    volumes:
+#      - name: deps
+#        path: /java
+#      - name: maven-cache
+#        path: /root/.m2
+#    commands:
+#      - cd exercise
+#      - mvn clean package
+#      - cp ./target/exercise-1.0.jar /java/exercise.jar
+#      - cp start.sh /java/start-exercise.sh
+#      - cp Dockerfile /java/Dockerfile-exercise
+#    depends_on: [ prepare-backend-pom ]
+#
+#    # build-gateway
+#  - name: build-gateway
+#    image: maven:3.8-openjdk-8
+#    pull: if-not-exists
+#    volumes:
+#      - name: deps
+#        path: /java
+#      - name: maven-cache
+#        path: /root/.m2
+#    commands:
+#      - cd gateway
+#      - mvn clean package
+#      - cp ./target/gateway-1.0.jar /java/gateway.jar
+#      - cp start.sh /java/start-gateway.sh
+#      - cp Dockerfile /java/Dockerfile-gateway
+#    depends_on: [ prepare-backend-pom ]
+#
+#    # build-gdb
+#  - name: build-gdb
+#    image: maven:3.8-openjdk-8
+#    pull: if-not-exists
+#    volumes:
+#      - name: deps
+#        path: /java
+#      - name: maven-cache
+#        path: /root/.m2
+#    commands:
+#      - cd gdb
+#      - mvn clean package
+#      - cp ./target/gdb-1.0.jar /java/gdb.jar
+#      - cp start.sh /java/start-gdb.sh
+#      - cp Dockerfile /java/Dockerfile-gdb
+#    depends_on: [ prepare-backend-pom ]
+#
+#    # build-scheme
+#  - name: build-scheme
+#    image: maven:3.8-openjdk-8
+#    pull: if-not-exists
+#    volumes:
+#      - name: deps
+#        path: /java
+#      - name: maven-cache
+#        path: /root/.m2
+#    commands:
+#      - cd scheme
+#      - mvn clean package
+#      - cp ./target/scheme-1.0.jar /java/scheme.jar
+#      - cp start.sh /java/start-scheme.sh
+#      - cp Dockerfile /java/Dockerfile-scheme
+#    depends_on: [ prepare-backend-pom ]
+#
+##  todo: 包管理
+##  - name: package-upload
+##    image: alpine
+##    pull: if-not-exists
+##    volumes:
+##      - name: deps
+##        path: /java
+##    commands:
+##      - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
+##      - apk add --update curl
+##      - echo "61.174.243.15 dsvision.net" >> /etc/hosts
+##      - cd /java
+##      - tar zcvf exam.jar.tar.gz exam.jar # 注意这里，jar文件上传后无法进行下载
+##      - curl --user lcf:zz123+ --upload-file /java/exam.jar.tar.gz https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.1.0/exam.jar.tar.gz
+##    depends_on: [ build ]
+#
+#    # ===============================prepare-docker-package===============================
+#    # ===============================prepare-docker-package===============================
+#    # ===============================prepare-docker-package===============================
+#  - name: prepare-docker-package
 #    image: alpine
 #    pull: if-not-exists
 #    volumes:
@@ -153,197 +171,179 @@ steps:
 #        path: /java
 #    commands:
 #      - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
-#      - apk add --update curl
-#      - echo "61.174.243.15 dsvision.net" >> /etc/hosts
-#      - cd /java
-#      - tar zcvf exam.jar.tar.gz exam.jar # 注意这里，jar文件上传后无法进行下载
-#      - curl --user lcf:zz123+ --upload-file /java/exam.jar.tar.gz https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.1.0/exam.jar.tar.gz
-#    depends_on: [ build ]
-
-    # ===============================prepare-docker-package===============================
-    # ===============================prepare-docker-package===============================
-    # ===============================prepare-docker-package===============================
-  - name: prepare-docker-package
-    image: alpine
-    pull: if-not-exists
-    volumes:
-      - name: deps
-        path: /java
-    commands:
-      - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
-      # exam
-      - cd /drone/src
-      - mkdir exam_tmp
-      - mv /java/exam.jar /drone/src/exam_tmp/exam.jar
-      - mv /java/Dockerfile-exam /drone/src/exam_tmp/Dockerfile-exam
-      - mv /java/start-exam.sh /drone/src/exam_tmp/start.sh
-      # user
-      - cd /drone/src
-      - mkdir user_tmp
-      - mv /java/user.jar /drone/src/user_tmp/user.jar
-      - mv /java/Dockerfile-user /drone/src/user_tmp/Dockerfile-user
-      - mv /java/start-user.sh /drone/src/user_tmp/start.sh
-      # exercise
-      - cd /drone/src
-      - mkdir exercise_tmp
-      - mv /java/exercise.jar /drone/src/exercise_tmp/exercise.jar
-      - mv /java/Dockerfile-exercise /drone/src/exercise_tmp/Dockerfile-exercise
-      - mv /java/start-exercise.sh /drone/src/exercise_tmp/start.sh
-      # gateway
-      - cd /drone/src
-      - mkdir gateway_tmp
-      - mv /java/gateway.jar /drone/src/gateway_tmp/gateway.jar
-      - mv /java/Dockerfile-gateway /drone/src/gateway_tmp/Dockerfile-gateway
-      - mv /java/start-gateway.sh /drone/src/gateway_tmp/start.sh
-      # gdb
-      - cd /drone/src
-      - mkdir gdb_tmp
-      - mv /java/gdb.jar /drone/src/gdb_tmp/gdb.jar
-      - mv /java/Dockerfile-gdb /drone/src/gdb_tmp/Dockerfile-gdb
-      - mv /java/start-gdb.sh /drone/src/gdb_tmp/start.sh
-      # scheme
-      - cd /drone/src
-      - mkdir scheme_tmp
-      - mv /java/scheme.jar /drone/src/scheme_tmp/scheme.jar
-      - mv /java/Dockerfile-scheme /drone/src/scheme_tmp/Dockerfile-scheme
-      - mv /java/start-scheme.sh /drone/src/scheme_tmp/start.sh
-    depends_on: [ build-exam, build-user, build-exercise, build-gateway, build-gdb, build-scheme ]
-    when:
-      branch:
-        - master
-      event:
-        - push
-
-    # ===============================docker-package===============================
-    # ===============================docker-package===============================
-    # ===============================docker-package===============================
-
-  - name: docker-package-exam
-    image: plugins/docker
-    # 如果这里用挂载，会导致 Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
-    settings:
-      registry: harbor.anyview.fun:442
-      repo: harbor.anyview.fun:442/anyview-backend/exam
-      use_cache: true
-      username: lcf
-      insecure: true
-      password:
-        from_secret: harbor_password
-      dockerfile: exam_tmp/Dockerfile-exam
-      context: exam_tmp
-      tags:
-        - 1.0.0
-    depends_on: [ prepare-docker-package ]
-    when:
-      branch:
-        - master
-      event:
-        - push
-
-  - name: docker-package-user
-    image: plugins/docker
-    settings:
-      registry: harbor.anyview.fun:442
-      repo: harbor.anyview.fun:442/anyview-backend/user
-      use_cache: true
-      username: lcf
-      insecure: true
-      dockerfile: user_tmp/Dockerfile-user
-      context: user_tmp
-      password:
-        from_secret: harbor_password
-      tags:
-        - 1.0.0
-    depends_on: [ prepare-docker-package ]
-    when:
-      branch:
-        - master
-      event:
-        - push
-
-  - name: docker-package-exercise
-    image: plugins/docker
-    settings:
-      registry: harbor.anyview.fun:442
-      repo: harbor.anyview.fun:442/anyview-backend/exercise
-      use_cache: true
-      username: lcf
-      insecure: true
-      password:
-        from_secret: harbor_password
-      dockerfile: exercise_tmp/Dockerfile-exercise
-      context: exercise_tmp
-      tags:
-        - 1.0.0
-    depends_on: [ prepare-docker-package ]
-    when:
-      branch:
-        - master
-      event:
-        - push
-
-  - name: docker-package-gateway
-    image: plugins/docker
-    settings:
-      registry: harbor.anyview.fun:442
-      repo: harbor.anyview.fun:442/anyview-backend/gateway
-      use_cache: true
-      username: lcf
-      insecure: true
-      password:
-        from_secret: harbor_password
-      dockerfile: gateway_tmp/Dockerfile-gateway
-      context: gateway_tmp
-      tags:
-        - 1.0.0
-    depends_on: [ prepare-docker-package ]
-    when:
-      branch:
-        - master
-      event:
-        - push
-
-  - name: docker-package-scheme
-    image: plugins/docker
-    settings:
-      registry: harbor.anyview.fun:442
-      repo: harbor.anyview.fun:442/anyview-backend/scheme
-      use_cache: true
-      username: lcf
-      insecure: true
-      password:
-        from_secret: harbor_password
-      dockerfile: scheme_tmp/Dockerfile-scheme
-      context: scheme_tmp
-      tags:
-        - 1.0.0
-    depends_on: [ prepare-docker-package ]
-    when:
-      branch:
-        - master
-      event:
-        - push
-
-  - name: docker-package-gdb
-    image: plugins/docker
-    settings:
-      registry: harbor.anyview.fun:442
-      repo: harbor.anyview.fun:442/anyview-backend/gdb
-      use_cache: true
-      username: lcf
-      insecure: true
-      password:
-        from_secret: harbor_password
-      dockerfile: gdb_tmp/Dockerfile-gdb
-      context: gdb_tmp
-      tags:
-        - 1.0.0
-    depends_on: [ prepare-docker-package ]
-    when:
-      branch:
-        - master
-      event:
-        - push
+#      # exam
+#      - cd /drone/src
+#      - mkdir exam_tmp
+#      - mv /java/exam.jar /drone/src/exam_tmp/exam.jar
+#      - mv /java/Dockerfile-exam /drone/src/exam_tmp/Dockerfile-exam
+#      - mv /java/start-exam.sh /drone/src/exam_tmp/start.sh
+#      # user
+#      - cd /drone/src
+#      - mkdir user_tmp
+#      - mv /java/user.jar /drone/src/user_tmp/user.jar
+#      - mv /java/Dockerfile-user /drone/src/user_tmp/Dockerfile-user
+#      - mv /java/start-user.sh /drone/src/user_tmp/start.sh
+#      # exercise
+#      - cd /drone/src
+#      - mkdir exercise_tmp
+#      - mv /java/exercise.jar /drone/src/exercise_tmp/exercise.jar
+#      - mv /java/Dockerfile-exercise /drone/src/exercise_tmp/Dockerfile-exercise
+#      - mv /java/start-exercise.sh /drone/src/exercise_tmp/start.sh
+#      # gateway
+#      - cd /drone/src
+#      - mkdir gateway_tmp
+#      - mv /java/gateway.jar /drone/src/gateway_tmp/gateway.jar
+#      - mv /java/Dockerfile-gateway /drone/src/gateway_tmp/Dockerfile-gateway
+#      - mv /java/start-gateway.sh /drone/src/gateway_tmp/start.sh
+#      # gdb
+#      - cd /drone/src
+#      - mkdir gdb_tmp
+#      - mv /java/gdb.jar /drone/src/gdb_tmp/gdb.jar
+#      - mv /java/Dockerfile-gdb /drone/src/gdb_tmp/Dockerfile-gdb
+#      - mv /java/start-gdb.sh /drone/src/gdb_tmp/start.sh
+#      # scheme
+#      - cd /drone/src
+#      - mkdir scheme_tmp
+#      - mv /java/scheme.jar /drone/src/scheme_tmp/scheme.jar
+#      - mv /java/Dockerfile-scheme /drone/src/scheme_tmp/Dockerfile-scheme
+#      - mv /java/start-scheme.sh /drone/src/scheme_tmp/start.sh
+#    depends_on: [ build-exam, build-user, build-exercise, build-gateway, build-gdb, build-scheme ]
+#    when:
+#      branch:
+#        - master
+#      event:
+#        - push
+#
+#    # ===============================docker-package===============================
+#    # ===============================docker-package===============================
+#    # ===============================docker-package===============================
+#
+#  - name: docker-package-exam
+#    image: plugins/docker
+#    # 如果这里用挂载，会导致 Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+#    settings:
+#      registry: harbor.anyview.fun:442
+#      repo: harbor.anyview.fun:442/anyview-backend/exam
+#      use_cache: true
+#      username: lcf
+#      insecure: true
+#      password:
+#        from_secret: harbor_password
+#      dockerfile: exam_tmp/Dockerfile-exam
+#      context: exam_tmp
+#      tags:
+#        - 1.0.0
+#    depends_on: [ prepare-docker-package ]
+#    when:
+#      branch:
+#        - master
+#      event:
+#        - push
+#
+#  - name: docker-package-user
+#    image: plugins/docker
+#    settings:
+#      registry: harbor.anyview.fun:442
+#      repo: harbor.anyview.fun:442/anyview-backend/user
+#      use_cache: true
+#      username: lcf
+#      insecure: true
+#      dockerfile: user_tmp/Dockerfile-user
+#      context: user_tmp
+#      password:
+#        from_secret: harbor_password
+#      tags:
+#        - 1.0.0
+#    depends_on: [ prepare-docker-package ]
+#    when:
+#      branch:
+#        - master
+#      event:
+#        - push
+#
+#  - name: docker-package-exercise
+#    image: plugins/docker
+#    settings:
+#      registry: harbor.anyview.fun:442
+#      repo: harbor.anyview.fun:442/anyview-backend/exercise
+#      use_cache: true
+#      username: lcf
+#      insecure: true
+#      password:
+#        from_secret: harbor_password
+#      dockerfile: exercise_tmp/Dockerfile-exercise
+#      context: exercise_tmp
+#      tags:
+#        - 1.0.0
+#    depends_on: [ prepare-docker-package ]
+#    when:
+#      branch:
+#        - master
+#      event:
+#        - push
+#
+#  - name: docker-package-gateway
+#    image: plugins/docker
+#    settings:
+#      registry: harbor.anyview.fun:442
+#      repo: harbor.anyview.fun:442/anyview-backend/gateway
+#      use_cache: true
+#      username: lcf
+#      insecure: true
+#      password:
+#        from_secret: harbor_password
+#      dockerfile: gateway_tmp/Dockerfile-gateway
+#      context: gateway_tmp
+#      tags:
+#        - 1.0.0
+#    depends_on: [ prepare-docker-package ]
+#    when:
+#      branch:
+#        - master
+#      event:
+#        - push
+#
+#  - name: docker-package-scheme
+#    image: plugins/docker
+#    settings:
+#      registry: harbor.anyview.fun:442
+#      repo: harbor.anyview.fun:442/anyview-backend/scheme
+#      use_cache: true
+#      username: lcf
+#      insecure: true
+#      password:
+#        from_secret: harbor_password
+#      dockerfile: scheme_tmp/Dockerfile-scheme
+#      context: scheme_tmp
+#      tags:
+#        - 1.0.0
+#    depends_on: [ prepare-docker-package ]
+#    when:
+#      branch:
+#        - master
+#      event:
+#        - push
+#
+#  - name: docker-package-gdb
+#    image: plugins/docker
+#    settings:
+#      registry: harbor.anyview.fun:442
+#      repo: harbor.anyview.fun:442/anyview-backend/gdb
+#      use_cache: true
+#      username: lcf
+#      insecure: true
+#      password:
+#        from_secret: harbor_password
+#      dockerfile: gdb_tmp/Dockerfile-gdb
+#      context: gdb_tmp
+#      tags:
+#        - 1.0.0
+#    depends_on: [ prepare-docker-package ]
+#    when:
+#      branch:
+#        - master
+#      event:
+#        - push
 
     # ===============================deploy===============================
     # ===============================deploy===============================
@@ -364,7 +364,7 @@ steps:
         - echo ----------暂停容器----------
         - docker stop fe_all && docker start fe_maintain
         - docker rm -f `docker ps -a | grep anyview-backend | awk '{print $1}'`
-        - docker rmi -f `docker images | grep anyview-backend | awk '{print $1}'`
+        - docker rmi -f `docker images | grep anyview-backend | awk '{print $3}'`
         - echo ----------准备部署----------
         - echo ">>>>打包备份"
         - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.0.0
@@ -381,16 +381,16 @@ steps:
         - docker run --name=be_gateway_test --restart=always -di -p 8080:9000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
         - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
         - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
-        - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb
+        - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
         - echo ----------部署成功----------
         - docker stop fe_maintain && docker start fe_all
-    depends_on:
-      - docker-package-exam
-      - docker-package-user
-      - docker-package-exercise
-      - docker-package-gateway
-      - docker-package-gdb
-      - docker-package-scheme
+#    depends_on:
+#      - docker-package-exam
+#      - docker-package-user
+#      - docker-package-exercise
+#      - docker-package-gateway
+#      - docker-package-gdb
+#      - docker-package-scheme
     when:
       branch:
         - master

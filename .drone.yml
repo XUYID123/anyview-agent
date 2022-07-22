@@ -354,22 +354,19 @@ steps:
   - name: deploy
     image: appleboy/drone-ssh
     settings:
-      host:
-        from_secret: ssh_host_master
-      port:
-        from_secret: ssh_port_master
-      username:
-        from_secret: ssh_username_master
+      host: 172.31.0.34
+      port: 22
+      username: root
       password:
         from_secret: ssh_password_master
-#      proxy_host:
-#        from_secret: ssh_host_master
-#      proxy_username:
-#        from_secret: ssh_username_master
-#      proxy_port:
-#        from_secret: ssh_port_master
-#      proxy_password:
-#        from_secret: ssh_password_master
+      proxy_host:
+        from_secret: ssh_host_master
+      proxy_username:
+        from_secret: ssh_username_master
+      proxy_port:
+        from_secret: ssh_port_master
+      proxy_password:
+        from_secret: ssh_password_master
       command_timeout: 15m
       script:
         - echo ----------暂停容器----------

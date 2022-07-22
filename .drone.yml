@@ -19,6 +19,9 @@ volumes:
     host:
       path: /root/docker/maven/cache
 
+clone:
+  disable: true
+
 # todo: test
 steps:
   # prepare and compile
@@ -352,21 +355,21 @@ steps:
     image: appleboy/drone-ssh
     settings:
       host:
-        from_secret: ssh_host_master_real
+        from_secret: ssh_host_master
       port:
-        from_secret: ssh_port_master_real
+        from_secret: ssh_port_master
       username:
-        from_secret: ssh_username_master_real
+        from_secret: ssh_username_master
       password:
         from_secret: ssh_password_master
-      proxy_host:
-        from_secret: ssh_host_master
-      proxy_username:
-        from_secret: ssh_username_master
-      proxy_port:
-        from_secret: ssh_port_master
-      proxy_password:
-        from_secret: ssh_password_master
+#      proxy_host:
+#        from_secret: ssh_host_master
+#      proxy_username:
+#        from_secret: ssh_username_master
+#      proxy_port:
+#        from_secret: ssh_port_master
+#      proxy_password:
+#        from_secret: ssh_password_master
       command_timeout: 15m
       script:
         - echo ----------暂停容器----------

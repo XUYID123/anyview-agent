@@ -20,7 +20,7 @@ volumes:
       path: /root/docker/maven/cache
   - name: ssh_key
     host:
-      path: /home/drone/.ssh/id_rsa
+      path: /var/drone/.ssh/drone_rsa
 
 clone:
   disable: true

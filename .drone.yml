@@ -432,7 +432,6 @@ steps:
     when:
       status:
         - failure
-
     # todo: rollback
 
 #
@@ -544,21 +543,10 @@ steps:
 #  - release-latest
 #  - docker-linux-amd64-release
 #  - docker-linux-arm64-release
-#  - docker-linux-amd64-release-version
 #  - docker-linux-arm64-release-version
+#  - docker-linux-amd64-release-version
 #  - docker-linux-amd64-release-branch
 #  - docker-linux-arm64-release-branch
 #  - docker-manifest
 #  - docker-manifest-version
 #  - docs
-#
-#steps:
-#  - name: discord
-#    image: appleboy/drone-discord:1.2.4
-#    pull: always
-#    settings:
-#      message: "{{#success build.status}} ✅  Build #{{build.number}} of `{{repo.name}}` succeeded.\n\n📝 Commit by {{commit.author}} on `{{commit.branch}}`:\n``` {{commit.message}} ```\n\n🌐 {{ build.link }} {{else}} ❌  Build #{{build.number}} of `{{repo.name}}` failed.\n\n📝 Commit by {{commit.author}} on `{{commit.branch}}`:\n``` {{commit.message}} ```\n\n🌐 {{ build.link }} {{/success}}\n"
-#      webhook_id:
-#        from_secret: discord_webhook_id
-#      webhook_token:
-#        from_secret: discord_webhook_token

@@ -351,13 +351,13 @@ steps:
   - name: deploy
     image: appleboy/drone-ssh
     settings:
-      host:
+      proxy_host:
         from_secret: ssh_host_master
-      username:
+      proxy_username:
         from_secret: ssh_username_master
-      password:
+      proxy_password:
         from_secret: ssh_password_master
-      port:
+      proxy_port:
         from_secret: ssh_port_master
       command_timeout: 15m
       script:

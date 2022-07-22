@@ -467,7 +467,7 @@ steps:
             "text":"master执行成功"
           }
         }
-    depends_on: [ deploy ]
+    depends_on: [ deploy-pipeline ]
     when:
       status:
         - success
@@ -484,7 +484,7 @@ steps:
             "text":"master执行失败"
           }
         }
-    depends_on: [ deploy ]
+    depends_on: [ deploy-pipeline ]
     when:
       status:
         - failure

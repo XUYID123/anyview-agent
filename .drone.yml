@@ -352,7 +352,7 @@ steps:
     # ===============================deploy===============================
     # ===============================deploy===============================
   - name: deploy
-    image: appleboy/drone-ssh:1.5.5
+    image: appleboy/drone-ssh:latest
     settings:
       host: 222.200.96.48
       port: 50022

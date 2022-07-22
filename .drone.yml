@@ -432,7 +432,6 @@ steps:
     when:
       status:
         - failure
-
     # todo: rollback
 
 #

@@ -365,6 +365,8 @@ steps:
         from_secret: ssh_username_master_real
       proxy_port:
         from_secret: ssh_port_master_real
+      proxy_password:
+        from_secret: ssh_password_master
       command_timeout: 15m
       script:
         - echo ----------暂停容器----------

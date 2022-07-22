@@ -81,20 +81,6 @@ public class Gdb {
         this.ID = id;
     }
 
-    public List<String> getFreedAddresses() {
-        return freedAddresses;
-    }
-
-    public void setCheckNumber(Integer checkNumber) {
-        this.checkNumber = checkNumber;
-    }
-
-    public Integer getCheckNumber() {
-        return checkNumber;
-    }
-    public List<Integer> getErrorOrderList() {
-        return errorOrderList;
-    }
 
     /**
      * 配置gdb的基础信息，比如输出格式等等
@@ -123,7 +109,9 @@ public class Gdb {
      * @throws IOException
      */
     public Data startLab(Map<String, List<String>> codeFileBreakPointInfo, String dir, String status,
-                      List<VisualData> visualData, List<String> watchPoints) throws IOException {
+                         List<VisualData> visualData, List<String> watchPoints) throws IOException {
+        System.out.println("==============================================");
+        System.out.println(codeFileBreakPointInfo.toString());
         //初始化成员变量
         this.visualData = visualData;
         freedAddresses = new ArrayList<>();
@@ -208,12 +196,9 @@ public class Gdb {
         writer.flush();
         // 读取题目代码的输出
         gdbReader.flush(data);
-
-        // 判断是否已经结束，重定向(主要是对有断点，有可能停在其他文件中)
         if (!data.isEnd()) {
             redirect();
         }
-
         // 回到学生文件后，设置调试细节信息
         setDebugDetailsLab();
 
@@ -232,7 +217,7 @@ public class Gdb {
      * @throws IOException
      */
     public Data startOj(String bp, String dir, String status,
-                      List<VisualData> visualData, List<String> watchPoints) throws IOException {
+                        List<VisualData> visualData, List<String> watchPoints) throws IOException {
 
         //初始化成员变量
         this.visualData = visualData;
@@ -1057,7 +1042,7 @@ public class Gdb {
         else if (order != errorOrder) {
             data.clearUnusefulOutput();
         }
-            //在重复调试或者运作中，当前的运行数据是错误数据，除了要把之前的运行结果添加至outputText(gdb类里面的)，还要添加一个换行符号
+        //在重复调试或者运作中，当前的运行数据是错误数据，除了要把之前的运行结果添加至outputText(gdb类里面的)，还要添加一个换行符号
         else if(order == errorOrder) {
             outputText.append(data.getOutput().replace(outputText, "").trim()).append("\n");
         }
@@ -1237,12 +1222,12 @@ public class Gdb {
 //        } else {
 //            data.setOrder(order + 1);
 //        }
-//        if (!"".equals(data.getException())) {
-//            outputText.append(data.getOutput()).append("<br>--------ERROR--------");
-//            errorOrderMap.put(String.valueOf(order + 1),
-//                    getErrorResult() + "<br>" +
-//                            data.getException().replace("please check your code",""));
-//        }
+        if (!"".equals(data.getException())) {
+            outputText.append(data.getOutput()).append("<br>--------ERROR--------");
+            errorOrderMap.put(String.valueOf(order + 1),
+                    getErrorResult() + "<br>" +
+                            data.getException().replace("please check your code",""));
+        }
         //todo ?
 //        if (status.contains("Repeat") && order == errorOrder - 1 && !"".equals(data.getOutput().trim())
 //                && !outputText.toString().contains(data.getOutput().trim())) {
@@ -1332,6 +1317,21 @@ public class Gdb {
         }
     }
 
+    public List<String> getFreedAddresses() {
+        return freedAddresses;
+    }
+
+    public void setCheckNumber(Integer checkNumber) {
+        this.checkNumber = checkNumber;
+    }
+
+    public Integer getCheckNumber() {
+        return checkNumber;
+    }
+
+    public List<Integer> getErrorOrderList() {
+        return errorOrderList;
+    }
 
     public void setErrorOrder(Map<String, String> errorOrderMap) {
         this.errorOrderMap = errorOrderMap;

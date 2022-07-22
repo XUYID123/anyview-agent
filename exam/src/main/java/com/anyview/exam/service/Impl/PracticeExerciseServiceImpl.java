@@ -442,7 +442,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (solutions != null && i == solutions.size()) {
             LabPracticeContent lpc = labPracticeContentDao.findByPracticeQuestionId(pqe.getPracticeQuestionId());
             if (lpc != null) {
-                score = lpc.getPoint();
+                score = lpc.getPoint().intValue();
             }
         }
         return score;

@@ -93,21 +93,24 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
             user = JwtUtil.getCurrentUser(body);
             if (user.isStudent() && !accessControlService.isCurrentUser(user, JwtUtil.getIssuedAt(body).getTime())) {
                 //当前旧token的用户已经再次登陆，此token失效
+                log.warn("用户:'{}',角色:'{}',token失效'{}'", user.getId(), user.getRoleId(), request.getPath());
                 throw new InvalidException(ResultCodeEnum.IDENTITY_INVALID.getMessage());
-            }
-            // 刷新一下可滞留时间(重新存储延迟事件、并向延迟队列发送定时提醒消息)
-            if (user.isStudent()) {
-                if (!redisUtil.zSetRemove(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId())) {
-                    redisUtil.zSet(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId(), System.currentTimeMillis() + StringConstant.TOKEN_LIVE_TIME);
-                    mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(StringConstant.TOKEN_LIVE_TIME, user.getRoleId() + "_" + user.getId());
-                }
             }
             //进行具体到接口的鉴权
             if (accessControlService.hadApiAccess(user.getRoleId(), getAccessPath(elements))
                     || accessControlService.hadAccess(user.getRoleId(), getAccessPath(elements))) {
-                //放行
+                // 放行
+                // 刷新一下可滞留时间(重新存储延迟事件、并向延迟队列发送定时提醒消息)
+                if (user.isStudent()) {
+                    if (!redisUtil.zSetRemove(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId())) {
+                        redisUtil.zSet(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId(), System.currentTimeMillis() + StringConstant.TOKEN_LIVE_TIME);
+                        mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(StringConstant.TOKEN_LIVE_TIME, user.getRoleId() + "_" + user.getId());
+                    }
+                }
+                log.info("用户:'{}',角色:'{}',访问接口放行'{}'", user.getId(), user.getRoleId(), request.getPath());
                 return chain.filter(exchange);
             } else {
+                log.warn("用户:'{}',角色:'{}',访问接口权限不足'{}'", user.getId(), user.getRoleId(), request.getPath());
                 throw new ValidatorException("用户：" + user.getName() + "的权限不足！无法访问：" + path);
             }
         }

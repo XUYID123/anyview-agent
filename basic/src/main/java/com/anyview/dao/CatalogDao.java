@@ -6,11 +6,6 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 import java.util.Map;
 
-
-/**
- * 学生做题目录获取
- * @author fzw
- */
 public interface CatalogDao extends BaseDao<Long,CatalogInfo>{
 
     /**

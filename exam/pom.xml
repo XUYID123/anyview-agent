@@ -9,7 +9,6 @@
     </parent>
 
     <artifactId>exam</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
     <name>exam</name>
     <description>exam_module</description>
 

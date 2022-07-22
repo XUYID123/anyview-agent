@@ -352,20 +352,19 @@ steps:
     image: appleboy/drone-ssh
     settings:
       host:
-        from_secret: ssh_host_master_real
+        from_secret: ssh_host_master
       port:
-        from_secret: ssh_host_port_real
-      username: root
+        from_secret: ssh_port_master
+      username:
+        from_secret: ssh_username_master
       password:
         from_secret: ssh_password_master
       proxy_host:
-        from_secret: ssh_host_master
+        from_secret: ssh_host_master_real
       proxy_username:
-        from_secret: ssh_username_master
-      proxy_password:
-        from_secret: ssh_password_master
+        from_secret: ssh_username_master_real
       proxy_port:
-        from_secret: ssh_port_master
+        from_secret: ssh_port_master_real
       command_timeout: 15m
       script:
         - echo ----------暂停容器----------

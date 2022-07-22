@@ -351,6 +351,10 @@ steps:
   - name: deploy
     image: appleboy/drone-ssh
     settings:
+      host:
+        from_secret: ssh_host_master_real
+      port:
+        from_secret: ssh_host_port_real
       proxy_host:
         from_secret: ssh_host_master
       proxy_username:

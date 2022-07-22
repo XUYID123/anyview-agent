@@ -21,8 +21,8 @@ volumes:
 
 # todo: test
 steps:
-    # todo: find how to clone single module
-    # prepare and compile
+  # prepare and compile
+  # todo: find how to clone single module
   - name: prepare-backend-pom
     image: maven:3.8-openjdk-8
     pull: if-not-exists
@@ -211,6 +211,8 @@ steps:
     when:
       branch:
         - develop
+      event:
+        - push
 
     # ===============================docker-package===============================
     # ===============================docker-package===============================
@@ -235,6 +237,8 @@ steps:
     when:
       branch:
         - develop
+      event:
+        - push
 
   - name: docker-package-user
     image: plugins/docker
@@ -254,6 +258,8 @@ steps:
     when:
       branch:
         - develop
+      event:
+        - push
 
   - name: docker-package-exercise
     image: plugins/docker
@@ -273,6 +279,8 @@ steps:
     when:
       branch:
         - develop
+      event:
+        - push
 
   - name: docker-package-gateway
     image: plugins/docker
@@ -292,6 +300,8 @@ steps:
     when:
       branch:
         - develop
+      event:
+        - push
 
   - name: docker-package-scheme
     image: plugins/docker
@@ -311,6 +321,8 @@ steps:
     when:
       branch:
         - develop
+      event:
+        - push
 
   - name: docker-package-gdb
     image: plugins/docker
@@ -330,6 +342,8 @@ steps:
     when:
       branch:
         - develop
+      event:
+        - push
 
     # ===============================deploy===============================
     # ===============================deploy===============================
@@ -379,6 +393,8 @@ steps:
     when:
       branch:
         - develop
+      event:
+        - push
 
     # ===============================send===============================
     # ===============================send===============================
@@ -392,7 +408,7 @@ steps:
         {
           "msg_type":"text",
           "content":{
-            "text":" 部署成功 \n "
+            "text":"develop执行成功"
           }
         }
     depends_on: [ deploy ]
@@ -409,7 +425,7 @@ steps:
         {
           "msg_type":"text",
           "content":{
-            "text":" 部署失败 \n "
+            "text":"develop执行失败"
           }
         }
     depends_on: [ deploy ]

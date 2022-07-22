@@ -375,12 +375,12 @@ steps:
         - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.1.1
         - echo ----------开始部署----------
         # done: docker run
-        - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.1.1
-        - docker run --name=be_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.1.1
-        - docker run --name=be_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.1.1
-        - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.1.1
-        - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.1.1
-        - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.1.1
+#        - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.1.1
+#        - docker run --name=be_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.1.1
+#        - docker run --name=be_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.1.1
+#        - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.1.1
+#        - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.1.1
+#        - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.1.1
         - echo ----------部署成功----------
         - docker start fe_all
     depends_on:

@@ -360,7 +360,7 @@ steps:
       password:
         from_secret: ssh_password_master
       proxy_host: 222.200.96.48
-      proxy_port: 22
+      proxy_port: 50022
       proxy_password:
         from_secret: ssh_password_master
       proxy_username: jsjxy-hjf

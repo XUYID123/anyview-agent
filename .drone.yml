@@ -348,90 +348,101 @@ steps:
 #      event:
 #        - push
 
-    # ===============================deploy===============================
-    # ===============================deploy===============================
-    # ===============================deploy===============================
+---
+kind: pipeline
+type: exec
+name: deploy-pipeline
+
+platform:
+  os: linux
+  arch: amd64
+
+clone:
+  disable: true
+
+depends_on:
+  - backend-pipeline
+
+# ===============================deploy===============================
+# ===============================deploy===============================
+# ===============================deploy===============================
+
+steps:
   - name: deploy
-    image: appleboy/drone-ssh:latest
+    commands:
+      - echo ----------暂停容器----------
+      - docker stop fe_all && docker start fe_maintain
+      - docker rm -f `docker ps -a | grep anyview-backend | awk '{print $1}'`
+      - docker rmi -f `docker images | grep anyview-backend | awk '{print $3}'`
+      - echo ----------准备部署----------
+      - echo ">>>>打包备份"
+      - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.0.0
+      - docker pull harbor.anyview.fun:442/anyview-backend/user:1.0.0
+      - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
+      - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
+      - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
+      - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
+      - echo ----------开始部署----------
+      # done: docker run
+      # 堡垒机的不开启远程调试
+      - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 8892:8892 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.0.0
+      - docker run --name=be_user_test --restart=always -di -p 9001:9001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.0.0
+      - docker run --name=be_gateway_test --restart=always -di -p 8080:9000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
+      - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
+      - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
+      - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
+      - echo ----------部署成功----------
+      - docker stop fe_maintain && docker start fe_all
+    when:
+      branch:
+        - master
+      event:
+        - push
+
+---
+kind: pipeline
+type: docker
+name: notify-pipeline
+
+depends_on:
+  - deploy-pipeline
+# ===============================send===============================
+# ===============================send===============================
+# ===============================send===============================
+
+steps:
+  - name: send-success
+    image: plugins/webhook
     settings:
-      host: 127.0.0.1
-      port: 22
-      username: jsjxy-hjf
-      password:
-        from_secret: ssh_password_master
-      proxy_host: 222.200.96.48
-      proxy_port: 50022
-      proxy_password:
-        from_secret: ssh_password_master
-      proxy_username: jsjxy-hjf
-      command_timeout: 15m
-      script:
-        - echo ----------暂停容器----------
-        - docker stop fe_all && docker start fe_maintain
-        - docker rm -f `docker ps -a | grep anyview-backend | awk '{print $1}'`
-        - docker rmi -f `docker images | grep anyview-backend | awk '{print $3}'`
-        - echo ----------准备部署----------
-        - echo ">>>>打包备份"
-        - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.0.0
-        - docker pull harbor.anyview.fun:442/anyview-backend/user:1.0.0
-        - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
-        - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
-        - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
-        - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
-        - echo ----------开始部署----------
-        # done: docker run
-        # 堡垒机的不开启远程调试
-        - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 8892:8892 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.0.0
-        - docker run --name=be_user_test --restart=always -di -p 9001:9001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.0.0
-        - docker run --name=be_gateway_test --restart=always -di -p 8080:9000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
-        - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
-        - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
-        - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
-        - echo ----------部署成功----------
-        - docker stop fe_maintain && docker start fe_all
-#    depends_on:
-#      - docker-package-exam
-#      - docker-package-user
-#      - docker-package-exercise
-#      - docker-package-gateway
-#      - docker-package-gdb
-#      - docker-package-scheme
+      urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
+      content_type: application/json
+      template: |
+        {
+          "msg_type":"text",
+          "content":{
+            "text":"master执行成功"
+          }
+        }
+    depends_on: [ deploy ]
+    when:
+      status:
+        - success
 
-    # ===============================send===============================
-    # ===============================send===============================
-    # ===============================send===============================
-#  - name: send-success
-#    image: plugins/webhook
-#    settings:
-#      urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
-#      content_type: application/json
-#      template: |
-#        {
-#          "msg_type":"text",
-#          "content":{
-#            "text":"master执行成功"
-#          }
-#        }
-#    depends_on: [ deploy ]
-#    when:
-#      status:
-#        - success
-#
-#  - name: send-failure
-#    image: plugins/webhook
-#    settings:
-#      urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
-#      content_type: application/json
-#      template: |
-#        {
-#          "msg_type":"text",
-#          "content":{
-#            "text":"master执行失败"
-#          }
-#        }
-#    depends_on: [ deploy ]
-#    when:
-#      status:
-#        - failure
+  - name: send-failure
+    image: plugins/webhook
+    settings:
+      urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
+      content_type: application/json
+      template: |
+        {
+          "msg_type":"text",
+          "content":{
+            "text":"master执行失败"
+          }
+        }
+    depends_on: [ deploy ]
+    when:
+      status:
+        - failure
 
-    # todo: rollback
+# todo: rollback

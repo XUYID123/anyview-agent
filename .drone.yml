@@ -376,6 +376,7 @@ steps:
       - docker rmi -f `docker images | grep anyview-backend | awk '{print $3}'`
       - echo ----------准备部署----------
       - echo ">>>>打包备份"
+      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
       - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.0.0
       - docker pull harbor.anyview.fun:442/anyview-backend/user:1.0.0
       - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.0.0

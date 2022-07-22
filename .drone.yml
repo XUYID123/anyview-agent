@@ -384,8 +384,8 @@ steps:
       - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
       - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
       - echo ----------开始部署----------
-      # done: docker run
       # 堡垒机的不开启远程调试
+      # done: docker run
       - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 8892:8892 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.0.0
       - docker run --name=be_user_test --restart=always -di -p 9001:9001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.0.0
       - docker run --name=be_gateway_test --restart=always -di -p 8080:9000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.0.0

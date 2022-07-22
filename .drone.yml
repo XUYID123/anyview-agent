@@ -354,9 +354,9 @@ steps:
   - name: deploy
     image: appleboy/drone-ssh:latest
     settings:
-      host: 127.0.0.1
+      host: 172.31.0.34
       port: 22
-      username: jsjxy-hjf
+      username: root
       password:
         from_secret: ssh_password_master
       proxy_host: 222.200.96.48

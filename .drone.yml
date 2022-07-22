@@ -354,8 +354,10 @@ steps:
   - name: deploy
     image: appleboy/drone-ssh
     settings:
-      host: 172.31.0.34
-      port: 22
+      host:
+        from_secret: ssh_host_master
+      port:
+        from_secret: ssh_port_master
       username:
         from_secret: ssh_username_master
       password:

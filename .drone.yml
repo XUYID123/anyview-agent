@@ -356,7 +356,7 @@ steps:
     settings:
       host: 127.0.0.1
       port: 22
-      username: root
+      username: jsjxy-hjf
       password:
         from_secret: ssh_password_master
       proxy_host: 222.200.96.48

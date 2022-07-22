@@ -368,38 +368,81 @@ depends_on:
 # ===============================deploy===============================
 
 steps:
-  - name: deploy
+  - name: prepare-deploy-exam
     commands:
       - echo ----------暂停容器----------
       - docker stop fe_all && docker start fe_maintain
       - docker rm -f `docker ps -a | grep anyview-backend | awk '{print $1}'`
       - docker rmi -f `docker images | grep anyview-backend | awk '{print $3}'`
-      - echo ----------准备部署----------
-      - echo ">>>>打包备份"
-      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
-      - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.0.0
-      - docker pull harbor.anyview.fun:442/anyview-backend/user:1.0.0
-      - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
-      - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
-      - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
-      - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
+      - echo ----------准备部署-拉取镜像----------
       - echo ----------开始部署----------
       # 堡垒机的不开启远程调试
       # done: docker run
-      - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 8892:8892 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.0.0
-      - docker run --name=be_user_test --restart=always -di -p 9001:9001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.0.0
-      - docker run --name=be_gateway_test --restart=always -di -p 8080:9000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
-      - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
-      - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
-      - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
-      - echo ----------部署成功----------
-      - docker stop fe_maintain && docker start fe_all
 #    when:
 #      branch:
 #        - master
 #      event:
 #        - push
 
+  - name: deploy-exam
+    commands:
+      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
+      - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.0.0
+      - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 8892:8892 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.0.0
+    depends_on:
+      - prepare-deploy-exam
+
+  - name: deploy-user
+    commands:
+      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
+      - docker pull harbor.anyview.fun:442/anyview-backend/user:1.0.0
+      - docker run --name=be_user_test --restart=always -di -p 9001:9001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.0.0
+    depends_on:
+      - prepare-deploy-exam
+
+  - name: deploy-exercise
+    commands:
+      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
+      - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
+      - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
+    depends_on:
+      - prepare-deploy-exam
+
+  - name: deploy-gdb
+    commands:
+      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
+      - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
+      - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
+    depends_on:
+      - prepare-deploy-exam
+
+  - name: deploy-gateway
+    commands:
+      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
+      - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
+      - docker run --name=be_gateway_test --restart=always -di -p 8080:9000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
+    depends_on:
+      - prepare-deploy-exam
+
+  - name: deploy-scheme
+    commands:
+      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
+      - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
+      - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
+    depends_on:
+      - prepare-deploy-exam
+
+  - name: deploy-finish
+    commands:
+      - echo ----------部署成功----------
+      - docker stop fe_maintain && docker start fe_all
+    depends_on:
+      - deploy-exam
+      - deploy-user
+      - deploy-exercise
+      - deploy-gateway
+      - deploy-gdb
+      - deploy-scheme
 ---
 kind: pipeline
 type: docker

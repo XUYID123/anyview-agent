@@ -359,8 +359,7 @@ steps:
       username: root
       password:
         from_secret: ssh_password_master
-      proxy_host:
-        from_secret: ssh_host_master
+      proxy_host: anyview.gdut.edu.cn
       proxy_username:
         from_secret: ssh_username_master
       proxy_port:

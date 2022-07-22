@@ -358,14 +358,6 @@ steps:
       port: 50022
       username: jsjxy-hjf
       password: huang76$$
-      proxy_host: 222.200.96.48
-#        from_secret: ssh_password_master
-      proxy_port: 50022
-#        from_secret: ssh_port_master
-      proxy_username: jsjxy-hjf
-#        from_secret: ssh_username_master
-      proxy_password: huang76$$
-#        from_secret: ssh_password_master
       command_timeout: 15m
       script:
         - echo ----------暂停容器----------
@@ -402,38 +394,38 @@ steps:
     # ===============================send===============================
     # ===============================send===============================
     # ===============================send===============================
-  - name: send-success
-    image: plugins/webhook
-    settings:
-      urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
-      content_type: application/json
-      template: |
-        {
-          "msg_type":"text",
-          "content":{
-            "text":"master执行成功"
-          }
-        }
-    depends_on: [ deploy ]
-    when:
-      status:
-        - success
-
-  - name: send-failure
-    image: plugins/webhook
-    settings:
-      urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
-      content_type: application/json
-      template: |
-        {
-          "msg_type":"text",
-          "content":{
-            "text":"master执行失败"
-          }
-        }
-    depends_on: [ deploy ]
-    when:
-      status:
-        - failure
+#  - name: send-success
+#    image: plugins/webhook
+#    settings:
+#      urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
+#      content_type: application/json
+#      template: |
+#        {
+#          "msg_type":"text",
+#          "content":{
+#            "text":"master执行成功"
+#          }
+#        }
+#    depends_on: [ deploy ]
+#    when:
+#      status:
+#        - success
+#
+#  - name: send-failure
+#    image: plugins/webhook
+#    settings:
+#      urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
+#      content_type: application/json
+#      template: |
+#        {
+#          "msg_type":"text",
+#          "content":{
+#            "text":"master执行失败"
+#          }
+#        }
+#    depends_on: [ deploy ]
+#    when:
+#      status:
+#        - failure
 
     # todo: rollback

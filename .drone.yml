@@ -19,9 +19,6 @@ volumes:
     host:
       path: /root/docker/maven/cache
 
-clone:
-  disable: true
-
 # todo: test
 steps:
   # prepare and compile
@@ -484,6 +481,9 @@ kind: pipeline
 type: docker
 name: notify-pipeline
 
+clone:
+  disable: true
+
 depends_on:
   - deploy-pipeline
 # ===============================send===============================
@@ -503,7 +503,6 @@ steps:
             "text":"master执行成功"
           }
         }
-    depends_on: [ deploy-pipeline ]
     when:
       status:
         - success
@@ -520,7 +519,6 @@ steps:
             "text":"master执行失败"
           }
         }
-    depends_on: [ deploy-pipeline ]
     when:
       status:
         - failure

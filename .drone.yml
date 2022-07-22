@@ -358,13 +358,13 @@ steps:
       port: 50022
       username: jsjxy-hjf
       password: huang76$$
-#      proxy_host:
+      proxy_host: 222.200.96.48
 #        from_secret: ssh_password_master
-#      proxy_port:
+      proxy_port: 50022
 #        from_secret: ssh_port_master
-#      proxy_username:
+      proxy_username: jsjxy-hjf
 #        from_secret: ssh_username_master
-#      proxy_password:
+      proxy_password: huang76$$
 #        from_secret: ssh_password_master
       command_timeout: 15m
       script:

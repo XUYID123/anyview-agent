@@ -18,9 +18,6 @@ volumes:
   - name: maven-cache # todo: 包管理
     host:
       path: /root/docker/maven/cache
-  - name: ssh_key
-    host:
-      path: /var/drone/.ssh/drone_rsa
 
 clone:
   disable: true
@@ -356,9 +353,6 @@ steps:
     # ===============================deploy===============================
   - name: deploy
     image: appleboy/drone-ssh
-    volumes:
-      - name: ssh_key
-        path: /root/drone_rsa
     settings:
       host:
         from_secret: ssh_host_master
@@ -366,8 +360,8 @@ steps:
         from_secret: ssh_port_master
       username:
         from_secret: ssh_username_master
-      key_path: /root/drone_rsa
-      passphrase: 140214@Drone
+      password:
+        from_secret: ssh_password_master
       command_timeout: 15m
       script:
         - echo ----------暂停容器----------

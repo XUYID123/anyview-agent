@@ -998,7 +998,7 @@ public class AnyviewCParser extends Parser {
 					if (!(1 >= _localctx._p)) throw new FailedPredicateException(this, "1 >= $_p");
 					setState(490); match(Comma);
 					setState(491); capture();
-					setState(493);
+					setState(494);
 					switch ( getInterpreter().adaptivePredict(_input,13,_ctx) ) {
 					case 1:
 						{

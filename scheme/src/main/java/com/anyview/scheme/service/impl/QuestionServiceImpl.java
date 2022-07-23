@@ -113,7 +113,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 			Collections.sort(files);
 			question.setFiles(files);
 		} catch (DocumentException e) {
-            log.error("ERROR", e);
+			log.error("ERROR", e);
 			throw new RuntimeException("系统解析文件异常");
 		}
 
@@ -153,10 +153,10 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		try {
 			//解析获取文件
 			Question question = ExcelAnalyseUtil.invoke(multipartFile.getInputStream());
-            //判断与前端传递的语言是否相同
-            if (language != null && !language.equals(question.getLanguage())) {
-                throw new RuntimeException("不允许导入不同的编程语言的Excel");
-            }
+			//判断与前端传递的语言是否相同
+			if (language != null && !language.equals(question.getLanguage())) {
+				throw new RuntimeException("不允许导入不同的编程语言的Excel");
+			}
 			//查找该题目对应知识点的具体内容
 			List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
 			List<KnowledgePoint> knowledgePointListWithConcreteContent = new LinkedList<>();
@@ -176,7 +176,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 			question.setKnowledgePointList(knowledgePointListWithConcreteContent);
 			return question;
 		} catch (IOException e) {
-            log.error("ERROR", e);
+			log.error("ERROR", e);
 			throw new RuntimeException("获取excel中题目信息出现系统异常");
 		}
 	}
@@ -185,7 +185,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	public void saveQuestion(List<Long> schoolIds, UserInfo userInfo, List<FileDto> fileDtos, Question question) {
 		Long questionId = question.getId();
 		//无论更新还是添加都需要赋值的信息
-        question.setUpdatedUserData(userInfo);
+		question.setUpdatedUserData(userInfo);
 		question.setPublicLevel(publicUtil.getRealPublicLevel(question.getPublicLevel(),schoolIds));
 		//获取文件dto 生成xml字符串
 		FileAndXmlProcessor xmlMaker = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage());
@@ -207,7 +207,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 			questionDao.update(question);
 			delAndInsRelBetweenSchoolAndQuestion(question,schoolIds);
 		} else {
-		//添加题目时 题目id为null 若为部分公开则再添加关系
+			//添加题目时 题目id为null 若为部分公开则再添加关系
 			//只有添加时才需赋值的信息
 			question.setCreatedUserData(userInfo);
 			questionDao.insert(question);
@@ -338,13 +338,13 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		return new AnyviewPageInfo<>(questionDao.findByVIDAndPname(params));
 	}
 
-    @Override
-    public List<QuestionListDto> listByKnowledgePoint(Long knowledgePointId) {
-        UserInfo user = SchemeApplicationHelper.getCurrentUserInfo();
-        DozerBeanMapper mapper = new DozerBeanMapper();
-        List<Question> questions = questionDao.listByKnowledgePointId(user, knowledgePointId);
-        return questions.stream().map(x->mapper.map(x,QuestionListDto.class)).collect(Collectors.toList());
-    }
+	@Override
+	public List<QuestionListDto> listByKnowledgePoint(Long knowledgePointId) {
+		UserInfo user = SchemeApplicationHelper.getCurrentUserInfo();
+		DozerBeanMapper mapper = new DozerBeanMapper();
+		List<Question> questions = questionDao.listByKnowledgePointId(user, knowledgePointId);
+		return questions.stream().map(x->mapper.map(x,QuestionListDto.class)).collect(Collectors.toList());
+	}
 
 
 	@Override
@@ -352,10 +352,10 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		return  questionDao.getProblemKind(pid);
 	}
 
-    @Override
-    public String getTemplateByExerciseId(Long exerciseId) {
-        return questionDao.getStudentAnswerTemplateByExerciseId(exerciseId);
-    }
+	@Override
+	public String getTemplateByExerciseId(Long exerciseId) {
+		return questionDao.getStudentAnswerTemplateByExerciseId(exerciseId);
+	}
 
 
 
@@ -389,12 +389,12 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		QuestionAndKnowledgePoint questionAndKnowledgePoint = new QuestionAndKnowledgePoint();
 
 		//判断知识点是否合理
-        knowledgePointIsExist(question);
+		knowledgePointIsExist(question);
 		//遍历知识点集合
 		List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
 		for (KnowledgePoint knowledgePoint : knowledgePointList) {
 			//根据知识点number获取知识点的id
-            Map<String, String> map = Collections.singletonMap("number", knowledgePoint.getNumber());
+			Map<String, String> map = Collections.singletonMap("number", knowledgePoint.getNumber());
 			KnowledgePoint findKnowledge = knowledgePointDao.findByParams(map).get(0);
 			//设置中间表内容
 			questionAndKnowledgePoint.setKid(findKnowledge.getId());
@@ -405,29 +405,29 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		}
 	}
 
-    /**
-     * 用于判断知识点是否都是存在于数据库中，且名称对应
-     */
+	/**
+	 * 用于判断知识点是否都是存在于数据库中，且名称对应
+	 */
 	private void knowledgePointIsExist (Question question) {
-	    boolean flag = true;
-	    StringBuilder massage = new StringBuilder();
-        //判断知识点集合是否存在
-        List<KnowledgePoint> knowledgePoints = question.getKnowledgePointList();
-        //判断是否存在的知识点集合
-        for (KnowledgePoint knowledgePoint : knowledgePoints) {
-            List<KnowledgePoint> points = knowledgePointDao.findByParams(Collections.singletonMap("number", knowledgePoint.getNumber()));
-            if (points.size() <= 0) {
-                //知识点不存在则添加信息
-                massage.append("找不到题目[").
-                        append(question.getName()).
-                        append("]number为[").
-                        append(knowledgePoint.getNumber()).
-                        append("]的知识点\n");
-                flag = false;
-            }
-        }
-        if (!flag) {
-            throw new RuntimeException(massage.toString());
-        }
-    }
+		boolean flag = true;
+		StringBuilder massage = new StringBuilder();
+		//判断知识点集合是否存在
+		List<KnowledgePoint> knowledgePoints = question.getKnowledgePointList();
+		//判断是否存在的知识点集合
+		for (KnowledgePoint knowledgePoint : knowledgePoints) {
+			List<KnowledgePoint> points = knowledgePointDao.findByParams(Collections.singletonMap("number", knowledgePoint.getNumber()));
+			if (points.size() <= 0) {
+				//知识点不存在则添加信息
+				massage.append("找不到题目[").
+						append(question.getName()).
+						append("]number为[").
+						append(knowledgePoint.getNumber()).
+						append("]的知识点\n");
+				flag = false;
+			}
+		}
+		if (!flag) {
+			throw new RuntimeException(massage.toString());
+		}
+	}
 }

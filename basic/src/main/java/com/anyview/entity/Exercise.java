@@ -181,6 +181,7 @@ public class Exercise implements AnyviewEntity {
 
     private int exceptionCount;
 
+
     public Exercise() {
         createTime = new Date();
     }

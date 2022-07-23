@@ -263,6 +263,7 @@
 		GROUP BY c.`CourseID`
 	</select>
 
+
 	<!-- List<Long> findCourseWithHasPractice(Long studentId, String term); -->
     <select id="findCourseWithHasPractice" resultType="java.lang.Long">
 		SELECT DISTINCT p.`course_id`

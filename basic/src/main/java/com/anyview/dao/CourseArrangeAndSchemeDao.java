@@ -22,7 +22,7 @@ public interface CourseArrangeAndSchemeDao extends BaseDao<Long,CourseArrangeAnd
 
 	String PARAM_CTC_ID = "courseArrangeId";
 
-	List<CourseArrangeAndScheme> findByTidAndTerm(Map<String,Object> map);
+	List<CourseArrangeAndScheme> findByTidAndTerm(Map<String, Object> map);
 
 	/**
 	 * 列表
@@ -31,7 +31,7 @@ public interface CourseArrangeAndSchemeDao extends BaseDao<Long,CourseArrangeAnd
 	 */
 	List<CourseArrangeAndScheme> findBySchemeId(Long schemeId);
 
-	List<CourseArrangeAndScheme> findByTidAndVid(Map<String,Object> map);
+	List<CourseArrangeAndScheme> findByTidAndVid(Map<String, Object> map);
 
     List<CourseArrangeAndScheme> findByTid(@Param("teacherId") Long teacherId, @Param("term") String term);
 

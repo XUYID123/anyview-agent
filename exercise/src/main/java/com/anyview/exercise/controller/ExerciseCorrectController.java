@@ -547,12 +547,12 @@ public class ExerciseCorrectController {
      */
     @GetMapping("/stu/visualChart/stuDetail")
     public ResultDto<?> visualStuDetailByStu(@RequestHeader("token") String token,
-                                        Long teacherId,
-                                        Long courseId,
-                                        @RequestParam String term,
-                                        @RequestParam Long schemeId,
-                                        Long classId,
-                                        Long studentId
+                                             Long teacherId,
+                                             Long courseId,
+                                             @RequestParam String term,
+                                             @RequestParam Long schemeId,
+                                             Long classId,
+                                             Long studentId
     ){
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         if (currentUser.isStudent()) {
@@ -577,13 +577,13 @@ public class ExerciseCorrectController {
      */
     @GetMapping("/stu/visualChart/stuChapter")
     public ResultDto<?> visualStuChapterByStu(@RequestHeader("token") String token,
-                                         Long teacherId,
-                                         Long courseId,
-                                         @RequestParam String term,
-                                         @RequestParam Long schemeId,
-                                         Long classId,
-                                         Long studentId,
-                                         @RequestParam Integer chapter
+                                              Long teacherId,
+                                              Long courseId,
+                                              @RequestParam String term,
+                                              @RequestParam Long schemeId,
+                                              Long classId,
+                                              Long studentId,
+                                              @RequestParam Integer chapter
     ){
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         if (currentUser.isStudent()) {

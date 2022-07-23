@@ -40,7 +40,7 @@ public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
 	 * @param param
 	 * @return
 	 */
-	List<CourseArrange> findListBySchoolIdAndTerm(Map<String,Object> param);
+	List<CourseArrange> findListBySchoolIdAndTerm(Map<String, Object> param);
 
 	/**
 	 * 根据学生id获取课程编排

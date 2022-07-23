@@ -11,7 +11,6 @@ import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import org.dom4j.DocumentException;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,12 +35,6 @@ public class ExerciseServiceImpl implements ExerciseService {
 
     @Resource
     private QuestionService questionService;
-
-    @Resource
-    private  RabbitTemplate rabbitTemplate;
-
-
-
 
 
     @Autowired
@@ -212,16 +205,9 @@ public class ExerciseServiceImpl implements ExerciseService {
                 String studentAnswer = exercise.getContent();
                 if (exercise.getFirstPastCode() == null) {
                     exercise.setFirstPastCode(studentAnswer);
-                    exercise.setLastPastCode(studentAnswer);
-                    savePastCode(exercise);
-                    HashMap<String,Integer> map = new HashMap<>();
-                    map.put("eid",exercise.getEid().intValue());
-                    rabbitTemplate.convertAndSend("direct.exchange","codeBase.Routing",map);
-                }else {
-                    exercise.setLastPastCode(studentAnswer);
-                    savePastCode(exercise);
                 }
-
+                exercise.setLastPastCode(studentAnswer);
+                savePastCode(exercise);
 
                 if (!endedExam) {
                     exercise.setExerciseStatus(2);

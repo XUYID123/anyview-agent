@@ -2,411 +2,302 @@ package com.anyview.exercise.controller;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.dto.ResultDto;
-import com.anyview.dto.StuScore;
+import com.anyview.dto.SchemeDetailDto;
 import com.anyview.dto.UserInfo;
-import com.anyview.entity.*;
-import com.anyview.exercise.service.*;
-import com.anyview.exercise.util.ExcelUtil;
+import com.anyview.exercise.service.CommonService;
+import com.anyview.exercise.service.CourseArrangeService;
+import com.anyview.exercise.service.ExerciseService;
+import com.anyview.exercise.service.StatisticsService;
 import com.anyview.exercise.util.ExerciseHelper;
+import com.anyview.exercise.util.PageUtil;
+import com.anyview.exercise.util.SortComparator;
+import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.hssf.usermodel.*;
-import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.ServletOutputStream;
-import javax.servlet.http.HttpServletResponse;
-import java.io.*;
-import java.text.SimpleDateFormat;
-import java.util.*;
-import java.util.stream.Collectors;
-
-import static com.anyview.exercise.util.ExerciseHelper.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
+ * 数据统计控制层
  * @author xql
- * @description 综合评分
+ * @date 2021.5.23
  */
-@Slf4j
 @RestController
-@RequestMapping("/scoreTable")
+@RequestMapping("/statistics")
 public class ScoreTableController {
 
     @Autowired
-    private ScoreTableService scoreTableService;
+    private StatisticsService statisticsService;
 
     @Autowired
-    private ExerciseService exerciseService;
+    private CommonService commonService;
 
     /**
-     * 编程分自动评分类型选择
-     */
-    private static final String AUTO_TYPE_AUTO = "auto";
-
-    private static final String AUTO_TYPE_ALL = "all";
-
-    public static final Map<String, Integer> process = new HashMap<>();
-
-    /**
-     * @param seed 唯一键 想要查询进度的键
+     * 重新进行全部的数据统计
+     * @param seed 进度查询种子
      * @return
-     * @description 一键计算进度查询
      */
-    @GetMapping("/countProcess")
-    public ResultDto<?> countProcess(String seed) {
-        return ResultDto.buildSuccessData(process.get(seed));
+    @PostMapping("/reset")
+    public ResultDto<?> resetAll(@RequestHeader("token") String token, @RequestParam(required = false) String seed) {
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
+            return ExerciseHelper.notPermission();
+        }
+        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
+        if (EnumConstants.authorityEnum.superManager.getValue().equals(roleId)) {
+            statisticsService.statisticsAllSchools(seed);
+        }
+        if (EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
+            statisticsService.statisticsOneSchool(JwtUtil.getCurrentUser(token).getSchoolId(), seed);
+        }
+        return ResultDto.buildSuccessResult();
     }
 
-    // 选择项分散在Course、Scheme、Class控制层
+    @GetMapping("/latestTime")
+    public ResultDto<?> latestResetTime(@RequestHeader("token") String token) {
+        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
+        if (EnumConstants.authorityEnum.superManager.getValue().equals(roleId)) {
+            return ResultDto.buildSuccessData(statisticsService.resetDate(null));
+        }
+        if (EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
+            return ResultDto.buildSuccessData(statisticsService.resetDate(JwtUtil.getCurrentUser(token).getSchoolId()));
+        }
+        return ExerciseHelper.notPermission();
+    }
 
     /**
-     * 指定学期、课程、作业表、班级的学生成绩表
-     *
-     * @param token
-     * @param term             学期
-     * @param courseId         课程id
-     * @param schemeId         作业表id
-     * @param classId          班级id
-     * @param search           模糊查询：班级、学号、姓名
+     * 各个学校的数据统计列表
+     * @param schoolName 模糊查询: 学校名
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
+     * @param sortPropertyName 排序的依据字段名
+     * @param sortRule 排序规则：ASC或DESC或null（默认升序ASC）
+     * @param pageNumber 分页的页码。null是不分页
+     * @param pageSize 分页的每页大小
+     * @return 各个学校的数据统计列表
+     */
+    @GetMapping("/list-school")
+    public ResultDto<?> listOfSchoolStatistics(@RequestHeader("token") String token,
+                                               String startTerm,
+                                               String endTerm,
+                                               String schoolName,
+                                               String sortPropertyName,
+                                               String sortRule,
+                                               Integer pageNumber,
+                                               Integer pageSize
+    ) {
+        // 权限判断，仅超管访问此方法
+        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
+        if (!EnumConstants.authorityEnum.superManager.getValue().equals(roleId)) {
+            return ExerciseHelper.notPermission();
+        }
+        if ("".equals(startTerm) || "".equals(endTerm)) {
+            startTerm = endTerm = null;
+        }
+        return ResultDto.buildSuccessData(statisticsService.listOfSchoolStatistics(
+                startTerm, endTerm, schoolName, sortPropertyName, sortRule, pageNumber, pageSize));
+    }
+
+    /**
+     * 学期选择列表
+     * @param schoolId
+     * @param collegeId
+     * @param courseId
+     * @param teacherId
+     * @param schemeId
+     * @return
+     */
+    @GetMapping("/list-term")
+    public ResultDto<?> listOfTerms(@RequestHeader("token") String token, Long schoolId, Long collegeId, Long courseId, Long teacherId, Long schemeId) {
+        if (schoolId != null) {
+            return ResultDto.buildSuccessData(statisticsService.termsListOfSchool(schoolId));
+        }
+        if (collegeId != null) {
+            return ResultDto.buildSuccessData(statisticsService.termsListOfCollege(collegeId));
+        }
+        if (courseId != null) {
+            return ResultDto.buildSuccessData(statisticsService.termsListOfCourse(courseId));
+        }
+        if (teacherId != null) {
+            return ResultDto.buildSuccessData(statisticsService.termsListOfTeacher(teacherId));
+        }
+        if (schemeId != null) {
+            return ResultDto.buildSuccessData(statisticsService.termsListOfScheme(schemeId));
+        }
+        return ResultDto.buildSuccessData(statisticsService.termsListOfAllSchool());
+    }
+
+    /**
+     * 指定学校下, 各个学院的数据统计列表
+     * @param schoolId 学校id，超管传参
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
+     * @param collegeName 模糊查询，学院名
      * @param sortPropertyName
      * @param sortRule
      * @param pageNumber
      * @param pageSize
      * @return
      */
-    @GetMapping("/list/student-data")
-    public ResultDto<?> studentDataListOfScheme(@RequestHeader("token") String token,
-                                                @RequestParam String term,
-                                                @RequestParam Long courseId,
-                                                @RequestParam Long schemeId,
-                                                @RequestParam Long classId,
-                                                String search,
+    @GetMapping("/list-college")
+    public ResultDto<?> listOfCollegeStatistics(@RequestHeader("token") String token,
+                                                @RequestParam Long schoolId,
+                                                @RequestParam String startTerm,
+                                                @RequestParam String endTerm,
+                                                String collegeName,
                                                 String sortPropertyName,
                                                 String sortRule,
                                                 Integer pageNumber,
                                                 Integer pageSize
     ) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(currentUser.getRoleId())) {
+        // 仅超管和校级管理访问
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
-        return ResultDto.buildSuccessData(scoreTableService.studentDataListOfScheme(currentUser.getId(), term, courseId, schemeId, classId, search, sortPropertyName, sortRule, pageNumber, pageSize));
+        return ResultDto.buildSuccessData(statisticsService.listOfCollegeStatistics(
+                schoolId, startTerm, endTerm, collegeName, sortPropertyName, sortRule, pageNumber, pageSize));
+    }
+
+    @GetMapping("/list-teacher")
+    public ResultDto<?> listOfTeachers(@RequestHeader("token") String token,
+                                       @RequestParam Long collegeId,
+                                       @RequestParam(required = false) String startTerm,
+                                       @RequestParam(required = false) String endTerm
+    ) {
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
+            return ExerciseHelper.notPermission();
+        }
+        return ResultDto.buildSuccessData(statisticsService.listOfTeachers(collegeId, startTerm, endTerm));
+    }
+
+    @GetMapping("/list-course")
+    public ResultDto<?> listOfCourses(@RequestHeader("token") String token,
+                                      @RequestParam Long collegeId,
+                                      @RequestParam(required = false) String startTerm,
+                                      @RequestParam(required = false) String endTerm
+    ) {
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
+            return ExerciseHelper.notPermission();
+        }
+        return ResultDto.buildSuccessData(statisticsService.listOfCourses(collegeId, startTerm, endTerm));
+    }
+
+    @GetMapping("/list-scheme")
+    public ResultDto<?> listOfSchemes(@RequestHeader("token") String token,
+                                      @RequestParam Long collegeId,
+                                      @RequestParam(required = false) String startTerm,
+                                      @RequestParam(required = false) String endTerm
+    ) {
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
+            return ExerciseHelper.notPermission();
+        }
+        return ResultDto.buildSuccessData(statisticsService.listOfSchemes(collegeId, startTerm, endTerm));
     }
 
     /**
-     * 一键计算编程分
-     * 自动
-     * 全部（覆盖）
-     *
-     * @param token
-     * @param term     学期
+     * 指定教师的作业表数据统计列表
+     * @param teacherId 教师id
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
+     * @param search 模糊查询: 课程名, 作业表名, 班级名
+     * @param sortPropertyName
+     * @param sortRule
+     * @param pageNumber
+     * @param pageSize
+     * @return
+     */
+    @GetMapping("/list-scheme-teacher")
+    public ResultDto<?> listOfSchemeCourseArrangeStatisticsByTeacherId(@RequestHeader("token") String token,
+                                                                       @RequestParam Long teacherId,
+                                                                       @RequestParam String startTerm,
+                                                                       @RequestParam String endTerm,
+                                                                       String search,
+                                                                       String sortPropertyName,
+                                                                       String sortRule,
+                                                                       Integer pageNumber,
+                                                                       Integer pageSize
+    ) {
+        // 仅超管和校级管理访问
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
+            return ExerciseHelper.notPermission();
+        }
+        if (null == startTerm || startTerm.length() <= 0 || null == endTerm || endTerm.length() <= 0) {
+            startTerm = endTerm = AnyviewSystemUtil.getThisTerm();
+        }
+        return ResultDto.buildSuccessData(statisticsService.listOfSchemeCourseArrangeStatisticsByTeacherId(teacherId,
+                startTerm, endTerm, search, sortPropertyName, sortRule, pageNumber, pageSize));
+    }
+
+    /**
+     * 指定课程下的作业表数据列表
      * @param courseId 课程id
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
+     * @param search 模糊查询: 作业表名, 班级名
+     * @param sortPropertyName
+     * @param sortRule
+     * @param pageNumber
+     * @param pageSize
+     * @return
+     */
+    @GetMapping("/list-scheme-course")
+    public ResultDto<?> listOfSchemeCourseArrangeStatisticsByCourseId(@RequestHeader("token") String token,
+                                                                      @RequestParam Long courseId,
+                                                                      @RequestParam String startTerm,
+                                                                      @RequestParam String endTerm,
+                                                                      String search,
+                                                                      String sortPropertyName,
+                                                                      String sortRule,
+                                                                      Integer pageNumber,
+                                                                      Integer pageSize
+    ) {
+        // 仅超管和校级管理访问
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
+            return ExerciseHelper.notPermission();
+        }
+        if (null == startTerm || startTerm.length() <= 0 || null == endTerm || endTerm.length() <= 0) {
+            startTerm = endTerm = AnyviewSystemUtil.getThisTerm();
+        }
+        return ResultDto.buildSuccessData(statisticsService.listOfSchemeCourseArrangeStatisticsByCourseId(courseId,
+                startTerm, endTerm, search, sortPropertyName, sortRule, pageNumber, pageSize));
+    }
+
+    /**
+     * 列表, 指定作业表下的相关班级数据
      * @param schemeId 作业表id
-     * @param classId  班级id
+     * @param startTerm 开始学期
+     * @param endTerm 结束学期
+     * @param search 模糊查询: 班级名, 课程名
+     * @param sortPropertyName
+     * @param sortRule
+     * @param pageNumber
+     * @param pageSize
      * @return
      */
-    @PostMapping("/count/programScore/{type}")
-    public ResultDto<?> programScoreCount(@RequestHeader("token") String token,
-                                          @RequestParam String term,
-                                          @RequestParam Long courseId,
-                                          @RequestParam Long schemeId,
-                                          @RequestParam Long classId,
-                                          @PathVariable("type") String type
+    @GetMapping("/list-class")
+    public ResultDto<?> listOfSchemeCourseArrangeStatisticsBySchemeId(@RequestHeader("token") String token,
+                                                                      @RequestParam Long schemeId,
+                                                                      @RequestParam String startTerm,
+                                                                      @RequestParam String endTerm,
+                                                                      String search,
+                                                                      String sortPropertyName,
+                                                                      String sortRule,
+                                                                      Integer pageNumber,
+                                                                      Integer pageSize
     ) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(currentUser.getRoleId())) {
+        // 仅超管和校级管理访问
+        if (!commonService.isPermissionNotLessThanSchoolManager(token)) {
             return ExerciseHelper.notPermission();
         }
-        if (AUTO_TYPE_ALL.equals(type)) {
-            exerciseService.setToAuto(schemeId, classId);
-            scoreTableService.setProgramToAuto(schemeId, classId); 
+        if (null == startTerm || startTerm.length() <= 0 || null == endTerm || endTerm.length() <= 0) {
+            startTerm = endTerm = AnyviewSystemUtil.getThisTerm();
         }
-        return scoreTableService.programScoreCount(currentUser.getId(), term, courseId, schemeId, classId)
-                ? ResultDto.buildSuccessMessage("计算完成")
-                : ResultDto.buildSimpleErrorMessage("计算失败");
-    }
-
-    /**
-     * 一键计算练习分
-     *
-     * @param token
-     * @param term     学期
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param classId  班级id
-     * @return
-     */
-    @PostMapping("/count/practiceScore/{type}")
-    public ResultDto<?> practiceScoreCount(@RequestHeader("token") String token,
-                                           @RequestParam String term,
-                                           @RequestParam Long courseId,
-                                           @RequestParam Long schemeId,
-                                           @RequestParam Long classId,
-                                           @PathVariable("type") String type
-    ) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(currentUser.getRoleId())) {
-            return ExerciseHelper.notPermission();
-        }
-        if (AUTO_TYPE_ALL.equals(type)) {
-            scoreTableService.setPracticeToAuto(schemeId, classId);
-        }
-        return scoreTableService.practiceScoreCount(currentUser.getId(), term, courseId, schemeId, classId)
-                ? ResultDto.buildSuccessMessage("计算完成")
-                : ResultDto.buildSimpleErrorMessage("计算失败");
-    }
-
-    /**
-     * 一键计算综合分
-     *
-     * @param token
-     * @param term     学期
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param classId  班级id
-     * @return
-     */
-    @PostMapping("/count/score")
-    public ResultDto<?> scoreCount(@RequestHeader("token") String token,
-                                   @RequestParam String term,
-                                   @RequestParam Long courseId,
-                                   @RequestParam Long schemeId,
-                                   @RequestParam Long classId
-    ) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(currentUser.getRoleId())) {
-            return ExerciseHelper.notPermission();
-        }
-        return scoreTableService.scoreCount(currentUser.getId(), term, courseId, schemeId, classId)
-                ? ResultDto.buildSuccessMessage("计算完成")
-                : ResultDto.buildSimpleErrorMessage("计算失败");
-    }
-
-    /**
-     * 清空分数表的自动评分，并设置为手动评分
-     *
-     * @param token
-     * @param term     学期
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param classId  班级id
-     * @return
-     */
-    @PostMapping("/clear/autoScore")
-    public ResultDto<?> clearAutoScore(@RequestHeader("token") String token,
-                                       @RequestParam String term,
-                                       @RequestParam Long courseId,
-                                       @RequestParam Long schemeId,
-                                       @RequestParam Long classId
-    ) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(currentUser.getRoleId())) {
-            return ExerciseHelper.notPermission();
-        }
-        return scoreTableService.clearAutoScore(currentUser.getId(), term, courseId, schemeId, classId)
-                ? ResultDto.buildSuccessMessage("清空完成")
-                : ResultDto.buildSimpleErrorMessage("清空失败");
-    }
-
-    /**
-     * 清空分数表和做题数据的全部分数，并设置为手动评分
-     *
-     * @param token
-     * @param term     学期
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param classId  班级id
-     * @return
-     */
-    @PostMapping("/clear/allScore")
-    public ResultDto<?> clearAllScore(@RequestHeader("token") String token,
-                                      @RequestParam String term,
-                                      @RequestParam Long courseId,
-                                      @RequestParam Long schemeId,
-                                      @RequestParam Long classId
-    ) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(currentUser.getRoleId())) {
-            return ExerciseHelper.notPermission();
-        }
-        return scoreTableService.clearAllScore(currentUser.getId(), term, courseId, schemeId, classId)
-                ? ResultDto.buildSuccessMessage("清空完成")
-                : ResultDto.buildSimpleErrorMessage("清空失败");
-    }
-
-    /**
-     * 更新编程分
-     *
-     * @param token
-     * @param scoreId
-     * @param score
-     * @return
-     */
-    @PostMapping("/update/programScore")
-    public ResultDto<?> updateProgramScore(@RequestHeader("token") String token, @RequestParam Long scoreId, @RequestParam Float score) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(currentUser.getRoleId())) {
-            return ExerciseHelper.notPermission();
-        }
-        return scoreTableService.updateProgramScore(scoreId, score)
-                ? ResultDto.buildSuccessMessage("更新成功")
-                : ResultDto.buildSimpleErrorMessage("更新失败");
-    }
-
-    /**
-     * 更新练习分
-     *
-     * @param token
-     * @param scoreId
-     * @param score
-     * @return
-     */
-    @PostMapping("/update/PracticeScore")
-    public ResultDto<?> updatePracticeScore(@RequestHeader("token") String token, @RequestParam Long scoreId, @RequestParam Float score) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(currentUser.getRoleId())) {
-            return ExerciseHelper.notPermission();
-        }
-        return scoreTableService.updatePracticeScore(scoreId, score)
-                ? ResultDto.buildSuccessMessage("更新成功")
-                : ResultDto.buildSimpleErrorMessage("更新失败");
-    }
-
-    /**
-     * 获取练习分占比
-     * @param schemeId
-     * @param classId
-     * @return
-     */
-    @GetMapping("/practice-proportion/get")
-    public ResultDto<Integer> getPracticeProportion(Long schemeId, Long classId) {
-        return ResultDto.buildSuccessData(scoreTableService.getPracticeProportion(schemeId, classId));
-    }
-
-    /**
-     * 获取过程分占比
-     * @param schemeId
-     * @param classId
-     * @return
-     */
-    @GetMapping("/process-proportion/get")
-    public ResultDto<Integer> getProcessProportion(Long schemeId, Long classId) {
-        return ResultDto.buildSuccessData(scoreTableService.getProcessProportion(schemeId, classId));
-    }
-
-    /**
-     * 更新练习分比重
-     *
-     * @param token
-     * @param schemeId
-     * @param classId
-     * @param proportion
-     * @return
-     */
-    @PostMapping("/update/practice-proportion")
-    public ResultDto<?> updatePracticeProportion(@RequestHeader("token") String token,
-                                                 @RequestParam Long schemeId,
-                                                 @RequestParam Long classId,
-                                                 @RequestParam Integer proportion
-    ) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(currentUser.getRoleId())) {
-            return ExerciseHelper.notPermission();
-        }
-        return scoreTableService.updatePracticeProportion(schemeId, classId, proportion)
-                ? ResultDto.buildSuccessMessage("更新成功")
-                : ResultDto.buildSimpleErrorMessage("更新失败");
-    }
-
-    /**
-     * 更新过程分比重
-     *
-     * @param token
-     * @param schemeId
-     * @param classId
-     * @param proportion
-     * @return
-     */
-    @PostMapping("/update/process-proportion")
-    public ResultDto<?> updateProcessProportion(@RequestHeader("token") String token,
-                                                @RequestParam Long schemeId,
-                                                @RequestParam Long classId,
-                                                @RequestParam Integer proportion
-    ) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(currentUser.getRoleId())) {
-            return ExerciseHelper.notPermission();
-        }
-        return scoreTableService.updateProcessProportion(schemeId, classId, proportion)
-                ? ResultDto.buildSuccessMessage("更新成功")
-                : ResultDto.buildSimpleErrorMessage("更新失败");
-    }
-
-    /**
-     * 导出excel
-     *
-     * @param token
-     * @param term
-     * @param courseId
-     * @param schemeId
-     * @param classId
-     * @param response
-     */
-    @GetMapping("/excel")
-    public void exportToExcel(@RequestHeader("token") String token,
-                              @RequestParam String term,
-                              @RequestParam Long courseId,
-                              @RequestParam Long schemeId,
-                              @RequestParam Long classId,
-                              HttpServletResponse response
-    ) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(currentUser.getRoleId())) {
-            throw new RuntimeException("不是教师");
-        }
-        XSSFWorkbook workbook = scoreTableService.exportToExcel(currentUser.getId(), term, courseId, schemeId, classId);
-        String fileName = ExcelUtil.createXlsxFileName();
-//        response.setContentType("application/octet-stream");
-        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8");
-        response.setHeader("Content-disposition", "attachment;filename=" + fileName);
-        response.setCharacterEncoding("utf-8");
-        try {
-            response.flushBuffer();
-            ServletOutputStream outputStream = response.getOutputStream();
-            workbook.write(outputStream);
-            outputStream.flush();
-            outputStream.close();
-            workbook.close();
-        } catch (IOException e) {
-            log.error("成绩Excel导出异常: {}", e.getMessage());
-            throw new RuntimeException("成绩Excel导出异常");
-        }
-    }
-
-    /**
-     * @param vid
-     * @param cid
-     * @return
-     * @description 生成班级成绩正态分布图
-     */
-    @GetMapping("/visualChart")
-    public ResultDto<Map<String, Object>> visualChart(@RequestHeader("token") String token, Long vid, Long cid) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(currentUser.getRoleId())) {
-            throw new RuntimeException("不是教师");
-        }
-        return ResultDto.buildSuccessData(scoreTableService.visualChart(vid, cid));
-    }
-
-    // 自动生成文件名，后缀为：.xls
-    public synchronized String createFileName() {
-        java.util.Date dt = new java.util.Date(System.currentTimeMillis());
-        SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMddHHmmssSSS");
-        String fileName = fmt.format(dt);
-        fileName = fileName + ".xls";
-        return fileName;
+        return ResultDto.buildSuccessData(statisticsService.listOfSchemeCourseArrangeStatisticsBySchemeId(schemeId,
+                startTerm, endTerm, search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
 
 }

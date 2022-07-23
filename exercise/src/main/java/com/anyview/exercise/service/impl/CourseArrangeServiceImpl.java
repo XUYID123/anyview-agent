@@ -47,11 +47,11 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
             return res;
         }
         return termList.stream()
-                       // 筛选不大于当前学期的
-                       .filter(term -> currentTerm.compareTo(term) >= 0)
-                       // 降序
-                       .sorted(Comparator.reverseOrder())
-                       .collect(Collectors.toList());
+                // 筛选不大于当前学期的
+                .filter(term -> currentTerm.compareTo(term) >= 0)
+                // 降序
+                .sorted(Comparator.reverseOrder())
+                .collect(Collectors.toList());
     }
 
     @Override

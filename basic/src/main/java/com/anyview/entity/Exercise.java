@@ -138,11 +138,10 @@ public class Exercise implements AnyviewEntity {
      */
     private Integer manualQualityScore;
 
-    /**
-     * 质量分自动评分：0/null自动，1手动
-     */
+    /** 质量分自动评分：0/null自动，1手动 **/
     private Integer manualProcessScore;
 
+    /** 0-未开始 1-进行中 2-已通过 **/
     private Integer exerciseStatus;
 
     // 通过率
@@ -181,6 +180,7 @@ public class Exercise implements AnyviewEntity {
     private String watchpoints;
 
     private int exceptionCount;
+
 
     public Exercise() {
         createTime = new Date();

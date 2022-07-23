@@ -75,6 +75,7 @@ public interface StudentDao extends BaseDao<Long, Student>{
 	 */
 	int getCountByCollegeId(@Param("collegeId") Long collegeId);
 
+
 	/**
 	 * 根据班级id查出该班下所有学生的id，返回id集合
 	 * @param classId 班级id

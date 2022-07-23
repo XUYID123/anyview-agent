@@ -82,6 +82,7 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
                 }
                 return chain.filter(exchange);
             }
+
             UserInfo user;
             //获取请求头的token
             List<String> tokens = request.getHeaders().get(StringConstant.STRING_TOKEN);

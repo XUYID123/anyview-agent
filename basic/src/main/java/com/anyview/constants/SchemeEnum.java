@@ -150,6 +150,9 @@ public class SchemeEnum {
     }
 
     public enum questionKind {
+		/**
+		 * 题目类型
+		 */
         PROGRAM_QUESTION("编程题", 1),
         PRACTICE_QUESTION("练习题", 2);
         private int value;

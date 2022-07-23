@@ -108,6 +108,7 @@ public class SentinelConfiguration {
             );
         }
 
+
         //针对在 Sentinel 中定义的 API 分组（RESOURCE_MODE_CUSTOM_API_NAME）
         rules.add(new GatewayFlowRule("user_api_one")
                 .setResourceMode(SentinelGatewayConstants.RESOURCE_MODE_CUSTOM_API_NAME)
@@ -133,6 +134,7 @@ public class SentinelConfiguration {
                     add(new ApiPathPredicateItem().setPattern("/user-service/sendAuthCode")
                             .setMatchStrategy(SentinelGatewayConstants.URL_MATCH_STRATEGY_PREFIX));
                 }});
+
 
         //将小组通知给sentinel
         definitions.add(api1);

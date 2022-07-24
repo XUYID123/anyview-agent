@@ -194,9 +194,6 @@ public class Gdb {
         writer.flush();
         // 读取题目代码的输出
         gdbReader.flush(data);
-        if (!data.isEnd()) {
-            redirect();
-        }
         // 回到学生文件后，设置调试细节信息
         setDebugDetailsLab();
 

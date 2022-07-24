@@ -419,6 +419,29 @@ steps:
       event:
         - push
 
+  - name: deploy-exam
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.1.1
+        - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.1.1
+    depends_on:
+      - pre-deploy
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
   - name: deploy-user
     image: appleboy/drone-ssh
     settings:

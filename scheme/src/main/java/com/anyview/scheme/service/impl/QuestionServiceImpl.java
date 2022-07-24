@@ -321,16 +321,6 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		return new PageInfo<>(questionList);
 	}
 
-	@Override
-	public PageInfo<Question> findByVIDAndPname(Integer pageNumber,Integer pageSize,Map<String, Object> params) {
-		//创建对象时已经检查了是否分页安全
-		AnyviewPageable anyviewPageable=new AnyviewPageable(pageNumber,pageSize,params);
-
-		PageHelper.startPage(pageNumber,pageSize);
-
-		return new AnyviewPageInfo<>(questionDao.findByVIDAndPname(params));
-	}
-
     @Override
     public List<QuestionListDto> listByKnowledgePoint(Long knowledgePointId) {
         UserInfo user = SchemeApplicationHelper.getCurrentUserInfo();

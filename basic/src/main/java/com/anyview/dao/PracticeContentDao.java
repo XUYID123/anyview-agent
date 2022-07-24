@@ -41,7 +41,7 @@ public interface PracticeContentDao{
      * @param practiceQuestionId 题目id
      * @param practiceId         作业id
      */
-    void delete(@Param("practiceQuestionId") Long practiceQuestionId,@Param("practiceId") Long practiceId);
+    void delete(@Param("practiceQuestionId") Long practiceQuestionId, @Param("practiceId") Long practiceId);
 
     /**
      * 查找某个练习的练习内容

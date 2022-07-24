@@ -28,9 +28,9 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 	 * @return
 	 */
 	List<ClassEntity> findTeachClassByTeacherIdAndTerm(
-			@Param("teacherId") Long teacherId,
-			@Param("term") String term
-	);
+            @Param("teacherId") Long teacherId,
+            @Param("term") String term
+    );
 
 	/**
 	 * 找到这个学生的所有班级
@@ -84,8 +84,8 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 	 * @return
 	 */
     List<ClassEntity> findListByClassIdsAndClassName(@Param("classIds") List<Long> classIds,
-													 @Param("className") String className,
-													 @Param("enabled") boolean enabled);
+                                                     @Param("className") String className,
+                                                     @Param("enabled") boolean enabled);
 
 	/**
 	 * 获取指定学院下的全部有被课程安排关联的班级数目
@@ -104,10 +104,10 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 	 * @return 班级列表
 	 */
     List<ClassEntity> classListOfScheme(@Param("teacherId") Long teacherId,
-										@Param("schemeId") Long schemeId,
-										@Param("term") String term,
-										@Param("search") String search,
-										@Param("allButNotAtMost") boolean allButNotAtMost);
+                                        @Param("schemeId") Long schemeId,
+                                        @Param("term") String term,
+                                        @Param("search") String search,
+                                        @Param("allButNotAtMost") boolean allButNotAtMost);
 
 	/**
 	 * 作业表编排相关班级
@@ -127,8 +127,8 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 	 * @return 班级列表
 	 */
 	List<ClassSelectDto> findByTeacherIdAndCourseId(@Param("teacherId") Long teacherId,
-													@Param("courseId") Long courseId,
-													@Param("term") String term);
+                                                    @Param("courseId") Long courseId,
+                                                    @Param("term") String term);
 
 	/**
 	 * 通过学校id和课程id查找当前学期可选班级
@@ -138,8 +138,8 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 	 * @return 可选班级列表
 	 */
 	List<ClassSelectDto> findBySchoolIdAndCourseId(@Param("schoolId") Integer schoolId,
-												   @Param("courseId") Long courseId,
-												   @Param("term") String term);
+                                                   @Param("courseId") Long courseId,
+                                                   @Param("term") String term);
 
 	/**
 	 * 根据练习id获取关联班级

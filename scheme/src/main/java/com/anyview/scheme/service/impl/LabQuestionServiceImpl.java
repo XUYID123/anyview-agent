@@ -164,6 +164,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         }
         //检验删除没有关联的练习题，并检验练习题是否合法
 
+        //
         //更新或添加实验题
         if (labQuestion.getId() != null) {
             labQuestion.setUpdatedUserData(userInfo);
@@ -220,9 +221,8 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
                     return true;
                 }
             }
-            //只有添加时才需赋值的信息
-            questionDto.setCreatedUserData(userInfo);
 
+            questionDto.setCreatedUserData(userInfo);
             //找不到同名的题目则过滤 并添加入数据库的列表中去
             DozerBeanMapper mapper = new DozerBeanMapper();
             LabQuestion labQuestion = mapper.map(questionDto,LabQuestion.class);
@@ -266,6 +266,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
                 List<LabPracticeContent> labPracticeContents = question.getPracticeQuestions().stream().
                         map(p -> {
                             LabPracticeContent labPracticeContent = new LabPracticeContent();
+                            labPracticeContent.setLabQuestionId(question.getId());
                             labPracticeContent.setPracticeQuestionId(p.getId());
                             labPracticeContent.setPoint(p.getPoint());
                             labPracticeContent.setOrder(index.getAndIncrement());
@@ -395,7 +396,9 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         //判断知识点是否合理
         knowledgePointService.knowledgePointsIsExist(knowledgePoints);
         //添加知识点关系
-        labQuestionAndKnowledgePointDao.insertList(labQuestionId,knowledgePoints);
+        if (knowledgePoints.size() > 0 ){
+            labQuestionAndKnowledgePointDao.insertList(labQuestionId,knowledgePoints);
+        }
     }
 
     /**

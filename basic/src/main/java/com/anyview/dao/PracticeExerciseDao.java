@@ -106,7 +106,7 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      * @param practiceContentId 练习内容id
      * @param exerciseContent 学生答案
      */
-    void updateExerciseByPracticeContentId(@Param("practiceContentId") Long practiceContentId,@Param("exerciseContent") String exerciseContent);
+    void updateExerciseByPracticeContentId(@Param("practiceContentId") Long practiceContentId, @Param("exerciseContent") String exerciseContent);
 
     /**
      * TODO: 优化

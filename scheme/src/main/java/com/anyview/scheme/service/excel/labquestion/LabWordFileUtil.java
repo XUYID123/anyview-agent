@@ -55,7 +55,7 @@ public class LabWordFileUtil {
         this.schoolIds = schoolIds;
         DocumentConverter converter = new DocumentConverter()
                 .imageConverter(image -> {
-                    String src = fileService.saveFile(image.getInputStream(),"实验题文件.mp4");
+                    String src = fileService.saveFile(image.getInputStream(),"实验题文件.jpg");
                     Map<String, String> attributes = new HashMap<>();
                     attributes.put("src", src);
                     return attributes;

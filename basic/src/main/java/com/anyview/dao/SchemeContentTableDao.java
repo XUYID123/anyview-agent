@@ -36,23 +36,23 @@ public interface SchemeContentTableDao extends BaseDao<Long, SchemeContentTable>
      * @param schemeId ：
      * @param questionId ：
      */
-	void deleteSchemeContentTableByVidAndPid(Long schemeId,Long questionId);
+	void deleteSchemeContentTableByVidAndPid(Long schemeId, Long questionId);
 
 	List<SchemeContentTable> getSchemeContentList(
-			@Param("Vid") int Vid,
-			@Param("Pid") int Pid
-	);
+            @Param("Vid") int Vid,
+            @Param("Pid") int Pid
+    );
 
 	List<SchemeContentTable> findByVID(
-			@Param("VID") long VID,
-			@Param("sortPropertyName") String s,
-			@Param("sortRule") String r
-	);
+            @Param("VID") long VID,
+            @Param("sortPropertyName") String s,
+            @Param("sortRule") String r
+    );
 
 	int updateScoreById(
-			@Param("id") int id,
-			@Param("score") float score
-	);
+            @Param("id") int id,
+            @Param("score") float score
+    );
 
 	List<Long> findPIDListByVID(long VID);
 
@@ -76,10 +76,10 @@ public interface SchemeContentTableDao extends BaseDao<Long, SchemeContentTable>
      * @return 更新条数
      */
 	Long updateByVidAndPid(
-			Long pid,
-			Long vid,
-			Float score
-	);
+            Long pid,
+            Long vid,
+            Float score
+    );
 
 	/**
 	 * 根据题目id或题库id查询测试数量
@@ -88,7 +88,7 @@ public interface SchemeContentTableDao extends BaseDao<Long, SchemeContentTable>
 	 * @return ：
 	 */
 	Integer countSchemeByQuestionIdOrBankId(@Param("questionId") Long questionId,
-										   @Param("bankId") Long bankId);
+                                            @Param("bankId") Long bankId);
 
 	/**
 	 * 获取指定作业表的题数

@@ -125,9 +125,7 @@ public class LabQuestionController {
         params.put("sortRule", sortRule);
         params.put("questionBankName", questionBankName);
         params.put("schemeName", schemeName);
-        if (questionBankName != null && !"".equals(questionBankName)) {
-            params.put("schemeId", schemeId);
-        }
+        params.put("schemeId", schemeId);
         return ResultDto.buildSuccessData(labQuestionService.findPageAnother(pageNumber, pageSize, params));
     }
 

@@ -3,17 +3,22 @@ package com.anyview.scheme.controller;
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Scheme;
+import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeContentService;
 import com.anyview.scheme.service.SchemeService;
+import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * @author dada
+ * 作业表内容管理
+ * @author dada fzw
  */
 @RestController
 @RequestMapping("/schemeContent")
@@ -25,8 +30,9 @@ public class SchemeContentController {
     private SchemeService schemeService;
     @Resource
     private LabSchemeContentService labSchemeContentService;
+
     /**
-     * 添加题目到作业表
+     * 添加编程题目到作业表
      */
     @PostMapping(CommonOperation.OPERATE)
     public ResultDto<?> codeContentInsert(
@@ -44,7 +50,7 @@ public class SchemeContentController {
     }
 
     /**
-     * 从作业表中删除题目
+     * 从作业表中删除编程题目
      */
     @DeleteMapping(CommonOperation.OPERATE)
     public ResultDto<?> codeContentDelete(
@@ -60,10 +66,35 @@ public class SchemeContentController {
     }
 
     /**
-     * 添加题目到作业表
+     * 查询某张编程题作业表内所有的题目
+     */
+    @GetMapping(CommonOperation.LIST)
+    public ResultDto<?>listCodeSchemeContent(
+            @RequestParam("schemeId") Long schemeId,
+            String questionName,
+            String sortPropertyName,
+            String sortRule,
+            @RequestParam("pageNumber") Integer pageNumber,
+            @RequestParam("pageSize") Integer pageSize
+    ) {
+        Map<String, Object> params = new HashMap<>();
+        //作业表id
+        params.put("schemeId", schemeId);
+        //搜索框参数
+        params.put("questionName", questionName);
+        //排序参数
+        params.put("sortPropertyName", sortPropertyName);
+        params.put("sortRule", sortRule);
+
+        return ResultDto.buildSuccessData(schemeContentService.findCodeSchemeContent(pageNumber, pageSize, params));
+    }
+
+
+    /**
+     * 添加实验题目到作业表
      */
     @PostMapping("/labquestion" + CommonOperation.OPERATE)
-    public ResultDto<?> labContentInsert(
+    public ResultDto<String> labContentInsert(
             Long schemeId,
             @RequestParam(value = "questionIds") List<Long> questionIds
     ) {
@@ -76,7 +107,7 @@ public class SchemeContentController {
     }
 
     /**
-     * 从作业表中删除题目
+     * 从作业表中删除实验题目
      */
     @DeleteMapping("/labquestion" +CommonOperation.OPERATE)
     public ResultDto<?> labContentDelete(
@@ -90,4 +121,29 @@ public class SchemeContentController {
         schemeService.update(scheme);
         return ResultDto.buildSuccessMessage("删除成功");
     }
+
+    /**
+     * 查询某张编程题作业表内所有的题目
+     */
+    @GetMapping("/labquestion"+ CommonOperation.LIST)
+    public ResultDto<?>listLabSchemeContent(
+            @RequestParam("schemeId") Long schemeId,
+            String questionName,
+            String sortPropertyName,
+            String sortRule,
+            @RequestParam("pageNumber") Integer pageNumber,
+            @RequestParam("pageSize") Integer pageSize
+    ) {
+        Map<String, Object> params = new HashMap<>();
+        //作业表id
+        params.put("schemeId", schemeId);
+        //搜索框参数
+        params.put("questionName", questionName);
+        //排序参数
+        params.put("sortPropertyName", sortPropertyName);
+        params.put("sortRule", sortRule);
+
+        return ResultDto.buildSuccessData(labSchemeContentService.findLabSchemeContent(pageNumber, pageSize, params));
+    }
+
 }

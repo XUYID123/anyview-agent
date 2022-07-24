@@ -70,7 +70,7 @@ public interface KnowledgePointRelationDao {
      * @param newBeforeLearnId : 新的先修知识点id
      * @return :更新行数
      */
-    int updateBeforeLearn(@Param("id")Long id, @Param("oldBeforeLearnId")Long oldBeforeLearnId, @Param("newBeforeLearnId") Long newBeforeLearnId);
+    int updateBeforeLearn(@Param("id") Long id, @Param("oldBeforeLearnId") Long oldBeforeLearnId, @Param("newBeforeLearnId") Long newBeforeLearnId);
 
     /**
      * 修改知识点的后修关系
@@ -87,7 +87,7 @@ public interface KnowledgePointRelationDao {
      * @param beforeLearnIds :
      * @return :
      */
-    int insertBeforeLearns(@Param("id")Long id, @Param("beforeLearnIds")List<Long> beforeLearnIds);
+    int insertBeforeLearns(@Param("id") Long id, @Param("beforeLearnIds") List<Long> beforeLearnIds);
 
     /**
      * 添加知识点的后修关系
@@ -95,7 +95,7 @@ public interface KnowledgePointRelationDao {
      * @param afterLearnIds :
      * @return :
      */
-    int insertAfterLearns(@Param("id")Long id, @Param("afterLearnIds") List<Long> afterLearnIds);
+    int insertAfterLearns(@Param("id") Long id, @Param("afterLearnIds") List<Long> afterLearnIds);
 
     /**
      * 判断计算afterLearnId存在于数据库中的数量
@@ -103,7 +103,7 @@ public interface KnowledgePointRelationDao {
      * @param afterLearnIds ：
      * @return ：
      */
-    int countAfterLearns(@Param("id")Long id,@Param("afterLearnIds") List<Long> afterLearnIds);
+    int countAfterLearns(@Param("id") Long id, @Param("afterLearnIds") List<Long> afterLearnIds);
 
     /**
      * 断计算beforeLearnId存在于数据库中的数量
@@ -111,5 +111,5 @@ public interface KnowledgePointRelationDao {
      * @param beforeLearnIds :
      * @return ：
      */
-    int countBeforeLearns(@Param("id") Long id,@Param("beforeLearnIds") List<Long> beforeLearnIds);
+    int countBeforeLearns(@Param("id") Long id, @Param("beforeLearnIds") List<Long> beforeLearnIds);
 }

@@ -71,7 +71,7 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
      * @param params :
      * @return :
      */
-    PageInfo<LabQuestion> findPageAnother(Integer pageNumber,Integer pageSize,  Map<String, Object> params);
+    PageInfo<LabQuestion> findPageAnother(Integer pageNumber, Integer pageSize, Map<String, Object> params);
 
 
     /**
@@ -83,7 +83,7 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
      * @return :
      */
     PageInfo<LabQuestionDto> findSimpleLabQuestionByPage(Integer pageNumber,
-                                                              Integer pageSize, Map<String, Object> params);
+                                                         Integer pageSize, Map<String, Object> params);
 
     /**
      * 获取实验题下的练习题的下一个名称

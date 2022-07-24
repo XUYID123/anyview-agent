@@ -35,10 +35,10 @@ public interface CatalogService extends BaseService<Long, CatalogInfo> {
 	 * @return 虚拟作业表信息
 	 */
     List<Map<String, Object>> getCatalogs(
-			Long schemeId,
-			Long sid,
-			Long classId
-	);
+            Long schemeId,
+            Long sid,
+            Long classId
+    );
 
 
 

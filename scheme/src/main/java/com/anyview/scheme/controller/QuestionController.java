@@ -144,29 +144,7 @@ public class QuestionController {
         return ResultDto.buildSuccessData(fileDtos);
     }
 
-    /**
-     * 查询某张作业表的题目，接口分类在schemeContent上才对
-     */
-    @GetMapping("/homework" + CommonOperation.LIST + "FromScheme")
-    public ResultDto<?> listBySchemeId(
-            @RequestParam("schemeId") Long schemeId,
-            String questionName,
-            String sortPropertyName,
-            String sortRule,
-            @RequestParam("pageNumber") Integer pageNumber,
-            @RequestParam("pageSize") Integer pageSize
-    ) {
-        Map<String, Object> params = new HashMap<>();
-        //作业表id
-        params.put("schemeId", schemeId);
-        //搜索框参数
-        params.put("questionName", questionName);
-        //排序参数
-        params.put("sortPropertyName", sortPropertyName);
-        params.put("sortRule", sortRule);
 
-        return ResultDto.buildSuccessData(questionService.findByVIDAndPname(pageNumber, pageSize, params));
-    }
 
     /**
      * 添加题目进去作业表时，题目列表查询
@@ -192,9 +170,7 @@ public class QuestionController {
         params.put("sortPropertyName", sortPropertyName);
         params.put("sortRule", sortRule);
         //作业表id
-        if (questionBankName != null && !"".equals(questionBankName)) {
-            params.put("schemeId", schemeId);
-        }
+        params.put("schemeId", schemeId);
         return ResultDto.buildSuccessData(questionService.findPageAnother(pageNumber, pageSize, params));
     }
 

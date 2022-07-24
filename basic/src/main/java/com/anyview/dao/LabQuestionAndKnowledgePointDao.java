@@ -44,7 +44,7 @@ public interface LabQuestionAndKnowledgePointDao {
      * @param knowledgePoints: 多个知识点
      * @return : 增加数量
      */
-    int insertList(@Param("labQuestionId") Long lId,@Param("knowledgePoints") List<KnowledgePoint> knowledgePoints);
+    int insertList(@Param("labQuestionId") Long lId, @Param("knowledgePoints") List<KnowledgePoint> knowledgePoints);
 
     /**
      * 通过实验题id来获取该实验题关联的知识点集合名称

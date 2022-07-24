@@ -84,7 +84,7 @@ public interface QuestionService extends BaseService<Long, Question> {
                                        Integer pageSize,
                                        Map<String, Object> params);
 
-	PageInfo<Question> findByVIDAndPname(Integer pageNumber,Integer pageSize,Map<String, Object> params);
+
 
     /**
      * 根据知识点id来获取该知识点所含有的题目

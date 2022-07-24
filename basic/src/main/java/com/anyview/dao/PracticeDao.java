@@ -52,7 +52,7 @@ public interface PracticeDao extends BaseDao<Long, Practice> {
      * @param params 删除练习
      * @return 删除成功 > 0
      */
-    Long deletePractice(Map<String, ?>params);
+    Long deletePractice(Map<String, ?> params);
 
     /**
      * 等值查询，搜索同名练习

@@ -21,7 +21,7 @@ public interface PracticeQuestionAndKnowledgePointDao {
      * @return :
      */
     int delete(@Param("practiceQuestionId") Long practiceQuestionId,
-               @Param("knowledgePointId") Long knowledgePointId,@Param("weight") Float weight);
+               @Param("knowledgePointId") Long knowledgePointId, @Param("weight") Float weight);
 
     /**
      * 根据练习题id来删除关系

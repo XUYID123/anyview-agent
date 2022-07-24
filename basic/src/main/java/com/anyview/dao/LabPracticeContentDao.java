@@ -61,7 +61,7 @@ public interface LabPracticeContentDao {
      * @param practiceQuestionId 练习题id
      * @return 删除实验题和练习题关系
      */
-    Integer deleteByLabQuestionIdAndPracticeQuestionId(@Param("labQuestionId") Long labQuestionId,@Param("practiceQuestionId") Long practiceQuestionId);
+    Integer deleteByLabQuestionIdAndPracticeQuestionId(@Param("labQuestionId") Long labQuestionId, @Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
      * 检查是否包含该练习题

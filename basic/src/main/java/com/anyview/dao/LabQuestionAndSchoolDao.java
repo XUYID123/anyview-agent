@@ -33,7 +33,7 @@ public interface LabQuestionAndSchoolDao {
      * @param schoolId: 学校id
      * @return : 增加数量
      */
-    int insert(@Param("labQuestionId") Long lId,@Param("schoolId") Long schoolId);
+    int insert(@Param("labQuestionId") Long lId, @Param("schoolId") Long schoolId);
 
     /**
      * 添加多个实验题-学校关系
@@ -41,7 +41,7 @@ public interface LabQuestionAndSchoolDao {
      * @param schoolIds : 多个学校id
      * @return : 增加数量
      */
-    int inserts(@Param("labQuestionId") Long lId,@Param("schoolIds") List<Long> schoolIds);
+    int inserts(@Param("labQuestionId") Long lId, @Param("schoolIds") List<Long> schoolIds);
 
     /**
      * 根据实验题id来获取对该实验题公开的学校名称

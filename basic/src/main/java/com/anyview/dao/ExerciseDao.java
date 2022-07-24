@@ -52,7 +52,7 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      * @return 作业表新评语数量
      */
     Integer countNewCommentByVs(@Param("vId") Long vId,
-                             @Param("sId") Long sId);
+                                @Param("sId") Long sId);
 
     /**
      * 查询某班级某学生某作业表有教师批注的数据
@@ -167,11 +167,11 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 	 * @return map集合
 	 */
     Map<String, Object> problemDataAvgBySchemeAndTerm(@Param("teacherId") Long teacherId,
-													  @Param("schemeId") Long schemeId,
-													  @Param("term") String term,
-													  @Param("problemId") Long problemId,
-													  @Param("passed") Boolean passed,
-													  @Param("allButAtMost") Boolean allButAtMost);
+                                                      @Param("schemeId") Long schemeId,
+                                                      @Param("term") String term,
+                                                      @Param("problemId") Long problemId,
+                                                      @Param("passed") Boolean passed,
+                                                      @Param("allButAtMost") Boolean allButAtMost);
 
 	/**
 	 * 更新过程分
@@ -197,10 +197,10 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 	 * @return 每个map都有：题目id，通过人数，章节
 	 */
     List<Map<String, Object>> passCountPerProblem(@Param("teacherId") Long teacherId,
-												  @Param("schemeId") Long schemeId,
-												  @Param("term") String term,
-												  @Param("classId") Long classId,
-												  @Param("studentId") Long studentId);
+                                                  @Param("schemeId") Long schemeId,
+                                                  @Param("term") String term,
+                                                  @Param("classId") Long classId,
+                                                  @Param("studentId") Long studentId);
 
 	/**
 	 * 指定教师、作业表、学期下的某些班级的平均数据
@@ -212,10 +212,10 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 	 * @return 平均态度分、平均卷面分、平均在线时长、平均完成题数
 	 */
     List<Map<String, Object>> studentDataOfClassByScheme(@Param("teacherId") Long teacherId,
-											 @Param("schemeId") Long schemeId,
-											 @Param("classId") Long classId,
-											 @Param("term") String term,
-											 @Param("allButAtMost") Boolean allButAtMost);
+                                                         @Param("schemeId") Long schemeId,
+                                                         @Param("classId") Long classId,
+                                                         @Param("term") String term,
+                                                         @Param("allButAtMost") Boolean allButAtMost);
 
 	/**
 	 * 指定作业表下的某些班级的平均数据
@@ -236,11 +236,11 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 	 * @return StuExerciseDetail列表
 	 */
     List<StuExerciseDetail> problemDataListOfStudent(@Param("teacherId") Long teacherId,
-													 @Param("schemeId") Long schemeId,
-													 @Param("classId") Long classId,
-													 @Param("studentId") Long studentId,
-													 @Param("term") String term,
-													 @Param("search") String search);
+                                                     @Param("schemeId") Long schemeId,
+                                                     @Param("classId") Long classId,
+                                                     @Param("studentId") Long studentId,
+                                                     @Param("term") String term,
+                                                     @Param("search") String search);
 
 	/**
 	 * 将所有分数设置为0，将是否自动评分标志设为自动评分
@@ -390,9 +390,9 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      */
     List<Exercise> getAllByPidMaster(@Param("pid") Integer pid);
 
-    List<Exercise> getAllByPid( @Param("pid") Integer pid);
+    List<Exercise> getAllByPid(@Param("pid") Integer pid);
 
-    List<Exercise> getAllByPid2( @Param("pid") Integer pid);
+    List<Exercise> getAllByPid2(@Param("pid") Integer pid);
 
     /**
      * 获取exercise的所有pid
@@ -405,9 +405,9 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      *
      * @param eid  exercise的主键
      */
-    void updateTheMostSimilarity(@Param("eid") Long eid,@Param("mostSimilarity") Long mostSimilarity);
+    void updateTheMostSimilarity(@Param("eid") Long eid, @Param("mostSimilarity") Long mostSimilarity);
 
-    void updateTheMostSimilarityMaster(@Param("eid") Long eid,@Param("mostSimilarity") Long mostSimilarity);
+    void updateTheMostSimilarityMaster(@Param("eid") Long eid, @Param("mostSimilarity") Long mostSimilarity);
 
     /**
      * 获取所有exercise的最高相似度

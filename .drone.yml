@@ -384,7 +384,7 @@ steps:
       mount: [ '/drone/docker' ]
     volumes:
       - name: image-cache
-        path: /cacge
+        path: /cache
     depends_on:
       - docker-package-exam
       - docker-package-user

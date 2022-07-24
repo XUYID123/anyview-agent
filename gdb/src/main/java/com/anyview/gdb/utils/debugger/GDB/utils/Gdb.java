@@ -109,9 +109,7 @@ public class Gdb {
      * @throws IOException
      */
     public Data startLab(Map<String, List<String>> codeFileBreakPointInfo, String dir, String status,
-                         List<VisualData> visualData, List<String> watchPoints) throws IOException {
-        System.out.println("==============================================");
-        System.out.println(codeFileBreakPointInfo.toString());
+                      List<VisualData> visualData, List<String> watchPoints) throws IOException {
         //初始化成员变量
         this.visualData = visualData;
         freedAddresses = new ArrayList<>();
@@ -217,7 +215,7 @@ public class Gdb {
      * @throws IOException
      */
     public Data startOj(String bp, String dir, String status,
-                        List<VisualData> visualData, List<String> watchPoints) throws IOException {
+                      List<VisualData> visualData, List<String> watchPoints) throws IOException {
 
         //初始化成员变量
         this.visualData = visualData;
@@ -1042,7 +1040,7 @@ public class Gdb {
         else if (order != errorOrder) {
             data.clearUnusefulOutput();
         }
-        //在重复调试或者运作中，当前的运行数据是错误数据，除了要把之前的运行结果添加至outputText(gdb类里面的)，还要添加一个换行符号
+            //在重复调试或者运作中，当前的运行数据是错误数据，除了要把之前的运行结果添加至outputText(gdb类里面的)，还要添加一个换行符号
         else if(order == errorOrder) {
             outputText.append(data.getOutput().replace(outputText, "").trim()).append("\n");
         }

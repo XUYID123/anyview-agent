@@ -90,7 +90,9 @@ public class GdbLabCodeHandler extends CodeHandler {
         Map<String, String> files;
         File filePath = new File(path);
         if (!filePath.exists()) {
-            filePath.mkdirs();
+            if(!filePath.mkdirs()){
+                log.info("创建EXE文件失败");
+            }
         }
 
         //下面这个循环相当于复制这道题目的所有文件到用户对应eid的文件夹里面去。

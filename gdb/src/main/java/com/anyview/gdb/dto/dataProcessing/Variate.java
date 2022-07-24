@@ -6,29 +6,18 @@ import java.io.Serializable;
  * 局部变量存储结构
  */
 public class Variate<T> implements Serializable {
-    /**
-     * 变量名称
-     */
-    private String name = "";
-    /**
-     * 变量类型
-     */
-    private String type = "";
-    /**
-     * 变量的值（简单类型的值或复杂对象的地址）
-     */
-    private String value = "";
-    /**
-     * 变量的值所指向的复杂对象
-     */
-    private T innerObj = null;
-    /**
-     * 变量是否为引用变量
-     * 0为非引用变量
-     * 1为引用变量
-     * 2也为引用变量，说明此时第二次解析此变量以及子变量
-     */
-    private Integer isCite=0;
+
+    private String name = "";//变量名称
+
+    private String type = "";//变量类型
+
+    private String value = "";//变量的值（简单类型的值或复杂对象的地址）
+
+    private T innerObj = null;//变量的值所指向的复杂对象
+
+
+    private Integer isCite=0;//变量是否为引用变量，0为非引用变量，1为引用变量
+                             //2也为引用变量，说明此时第二次解析此变量以及子变量
 
     public Integer getIsCite() {
         return isCite;

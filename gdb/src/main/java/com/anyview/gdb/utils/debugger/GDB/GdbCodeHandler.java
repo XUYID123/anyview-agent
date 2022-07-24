@@ -172,7 +172,6 @@ public class GdbCodeHandler extends CodeHandler {
                     cmdList.add("-O0");
                     cmdList.add("-w");
                     cmdList.add("-g");
-                    cmdList.add("-no-pie");
                     cmdList.add("-o");
                     cmdList.add("Dx");
 
@@ -486,26 +485,26 @@ public class GdbCodeHandler extends CodeHandler {
                     break;
                 case WORK_TYPE_OJ:
                     debugThread = new Thread(() -> {
-                        try {
-                            debugging = true;
-                            changeLastDebugDate(System.currentTimeMillis());
-                            if (errorOrder != null && !errorOrder.isEmpty()) {
-                                Map<String, String> errorOrderCopy = new HashMap<>(errorOrder);
-                                data.set(gdb.repeat(bp, path, "RepeatDebug", randomSeed,
-                                        errorOrderCopy, visualData, watchPoints));
-                            } else {
-                                data.set(gdb.startOj(bp, path, "Debug", visualData, watchPoints));
-                            }
-                            if (timer.isAlive()) {
-                                timer.interrupt();
-                            }
-
-                        } catch (IOException e) {
-                            StringWriter errors = new StringWriter();
-                            e.printStackTrace(new PrintWriter(errors));
-                            log.error("DebugThread Exception: {}", errors);
+                    try {
+                        debugging = true;
+                        changeLastDebugDate(System.currentTimeMillis());
+                        if (errorOrder != null && !errorOrder.isEmpty()) {
+                            Map<String, String> errorOrderCopy = new HashMap<>(errorOrder);
+                            data.set(gdb.repeat(bp, path, "RepeatDebug", randomSeed,
+                                    errorOrderCopy, visualData, watchPoints));
+                        } else {
+                            data.set(gdb.startOj(bp, path, "Debug", visualData, watchPoints));
                         }
-                    });
+                        if (timer.isAlive()) {
+                            timer.interrupt();
+                        }
+
+                    } catch (IOException e) {
+                        StringWriter errors = new StringWriter();
+                        e.printStackTrace(new PrintWriter(errors));
+                        log.error("DebugThread Exception: {}", errors);
+                    }
+                   });
                     break;
                 default:
                     debugThread = new Thread(() -> {

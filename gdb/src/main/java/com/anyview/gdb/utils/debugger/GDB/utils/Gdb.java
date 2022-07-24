@@ -184,8 +184,8 @@ public class Gdb {
 
         writer.write("p anyview_main\n");
         writer.flush();
-
-//        // 确认这道题目的开始函数名
+// TODO 确认anyvie_mian(入口函数)的逻辑后删除相关逻辑
+//        确认这道题目的开始函数名
 //        anyview_main = !"".equals(gdbReader.read(data).trim());
         // 改变断点信息
         changeBreakPoints(codeFileBreakPointInfo,"add");
@@ -732,6 +732,7 @@ public class Gdb {
         }
 
         List<String> backTrace = Arrays.asList(bts);
+        // TODO anyview_main函数确认作用后删除
 //        if (!anyview_main) {
 //            backTrace = backTrace.subList(0, backTrace.size() - 1);
 //        }
@@ -1200,9 +1201,10 @@ public class Gdb {
             //解析局部遍历
             analLocal.getLocal(visualData);
             List<String> bts = getBackTrace(true);
-//            if (bts.get(bts.size() - 1).contains("execute")) {
-//                bts = bts.subList(0, bts.size() - 1);
-//            }
+            // TODO bts注释
+            if (bts.get(bts.size() - 1).contains("execute")) {
+                bts = bts.subList(0, bts.size() - 1);
+            }
             data.setBackTrace(bts);
             setWPValue();
         }

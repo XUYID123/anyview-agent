@@ -181,6 +181,7 @@ public class GdbLabCodeHandler extends CodeHandler {
                 cmdList.add("-O0");
                 cmdList.add("-w");
                 cmdList.add("-g");
+                cmdList.add("-no-pie");
                 cmdList.add("-o");
                 cmdList.add("Dx");
 

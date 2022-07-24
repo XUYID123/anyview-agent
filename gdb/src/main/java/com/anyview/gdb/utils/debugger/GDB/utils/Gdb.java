@@ -184,9 +184,9 @@ public class Gdb {
 
         writer.write("p anyview_main\n");
         writer.flush();
-
-        // 确认这道题目的开始函数名
-        anyview_main = !"".equals(gdbReader.read(data).trim());
+// TODO 确认anyvie_mian(入口函数)的逻辑后删除相关逻辑
+//        确认这道题目的开始函数名
+//        anyview_main = !"".equals(gdbReader.read(data).trim());
         // 改变断点信息
         changeBreakPoints(codeFileBreakPointInfo,"add");
         // 开始运行
@@ -314,8 +314,8 @@ public class Gdb {
         writer.write("p anyview_main\n");
         writer.flush();
 
-        //确认这道题目的开始函数名
-        anyview_main = !"".equals(gdbReader.read(data).trim());
+//        //确认这道题目的开始函数名
+//        anyview_main = !"".equals(gdbReader.read(data).trim());
 
         //用户断点,调试的时候只有是当前运行是错误数据才会打断点
         if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1)) {
@@ -732,9 +732,10 @@ public class Gdb {
         }
 
         List<String> backTrace = Arrays.asList(bts);
-        if (!anyview_main) {
-            backTrace = backTrace.subList(0, backTrace.size() - 1);
-        }
+        // TODO anyview_main函数确认作用后删除
+//        if (!anyview_main) {
+//            backTrace = backTrace.subList(0, backTrace.size() - 1);
+//        }
 
         return backTrace;
     }
@@ -1200,6 +1201,7 @@ public class Gdb {
             //解析局部遍历
             analLocal.getLocal(visualData);
             List<String> bts = getBackTrace(true);
+            // TODO bts注释
             if (bts.get(bts.size() - 1).contains("execute")) {
                 bts = bts.subList(0, bts.size() - 1);
             }

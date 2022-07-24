@@ -223,7 +223,7 @@ steps:
     pull: if-not-exists
     volumes:
       - name: image-cache
-        path: /cache
+        path: /drone/src/docker
     settings:
       restore: true
       mount: [ './docker' ]
@@ -252,7 +252,7 @@ steps:
         from_secret: harbor_password
       dockerfile: exam_tmp/Dockerfile-exam
       context: exam_tmp
-      storage_path: /drone/docker
+      storage_path: /drone/src/docker
       tags:
         - 1.1.1
     depends_on: [ restore-cache ]
@@ -274,7 +274,7 @@ steps:
       context: user_tmp
       password:
         from_secret: harbor_password
-      storage_path: /drone/docker
+      storage_path: /drone/src/docker
       tags:
         - 1.1.1
     depends_on: [ restore-cache ]
@@ -296,7 +296,7 @@ steps:
         from_secret: harbor_password
       dockerfile: exercise_tmp/Dockerfile-exercise
       context: exercise_tmp
-      storage_path: /drone/docker
+      storage_path: /drone/src/docker
       tags:
         - 1.1.1
     depends_on: [ restore-cache ]
@@ -318,7 +318,7 @@ steps:
         from_secret: harbor_password
       dockerfile: gateway_tmp/Dockerfile-gateway
       context: gateway_tmp
-      storage_path: /drone/docker
+      storage_path: /drone/src/docker
       tags:
         - 1.1.1
     depends_on: [ restore-cache ]
@@ -340,7 +340,7 @@ steps:
         from_secret: harbor_password
       dockerfile: scheme_tmp/Dockerfile-scheme
       context: scheme_tmp
-      storage_path: /drone/docker
+      storage_path: /drone/src/docker
       tags:
         - 1.1.1
     depends_on: [ restore-cache ]
@@ -362,7 +362,7 @@ steps:
         from_secret: harbor_password
       dockerfile: gdb_tmp/Dockerfile-gdb
       context: gdb_tmp
-      storage_path: /drone/docker
+      storage_path: /drone/src/docker
       tags:
         - 1.1.1
     depends_on: [ restore-cache ]
@@ -384,7 +384,7 @@ steps:
       mount: [ './docker' ]
     volumes:
       - name: image-cache
-        path: /cache
+        path: /drone/src/docker
     depends_on:
       - docker-package-exam
       - docker-package-user

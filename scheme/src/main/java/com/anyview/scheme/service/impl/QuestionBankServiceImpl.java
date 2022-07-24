@@ -312,7 +312,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             schoolIds.add(Long.parseLong(s));
         }
         //判断是否可写
-        questionBank.setIsWritable(publicUtil.canWriter(questionBank, userInfo.getSchoolId()));
+        questionBank.setIsWritable(publicUtil.canWriter(questionBank, questionBank.getSchoolId()));
         questionBank.setSchoolIds(schoolIds);
         return questionBank;
     }

@@ -32,7 +32,7 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @param params :
      * @return :
      */
-    List<PracticeQuestion> findSimplePracticeQuestionByPage( Map<String, Object> params);
+    List<PracticeQuestion> findSimplePracticeQuestionByPage(Map<String, Object> params);
 
     /**
      * 模糊搜索名称
@@ -47,7 +47,7 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @param bankId :
      * @return :
      */
-    List<String> findNameByChapterAndQuestionBankId(@Param("chapter") Integer chapter,@Param("bankId") Long bankId);
+    List<String> findNameByChapterAndQuestionBankId(@Param("chapter") Integer chapter, @Param("bankId") Long bankId);
 
     /**
      * 更新练习题编号
@@ -55,7 +55,7 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @param id：练习题id
      * @return ：
      */
-    Integer updateName(@Param("name")String name,@Param("id") Long id);
+    Integer updateName(@Param("name") String name, @Param("id") Long id);
 
     /**
      * 根据练习题id获取该练习题类型

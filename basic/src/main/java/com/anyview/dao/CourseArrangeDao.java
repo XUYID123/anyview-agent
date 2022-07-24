@@ -40,7 +40,7 @@ public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
 	 * @param param
 	 * @return
 	 */
-	List<CourseArrange> findListBySchoolIdAndTerm(Map<String,Object> param);
+	List<CourseArrange> findListBySchoolIdAndTerm(Map<String, Object> param);
 
 	/**
 	 * 根据学生id获取课程编排
@@ -58,9 +58,9 @@ public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
 	 * @return
 	 */
 	List<CourseArrange> findList(@Param(PARAM_TEACHER_ID) Long teacherId,
-								 @Param("search") String search,
-								 @Param("startTerm") String startTerm,
-								 @Param("endTerm") String endTerm);
+                                 @Param("search") String search,
+                                 @Param("startTerm") String startTerm,
+                                 @Param("endTerm") String endTerm);
 
 	/**
 	 * 课程安排列表
@@ -71,9 +71,9 @@ public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
 	 * @return
 	 */
     List<CourseArrange> findListByCollegeId(@Param("collegeId") Long collegeId,
-											@Param("search") String courseName,
-											@Param("startTerm") String startTerm,
-											@Param("endTerm") String endTerm);
+                                            @Param("search") String courseName,
+                                            @Param("startTerm") String startTerm,
+                                            @Param("endTerm") String endTerm);
 
 	/**
 	 * 列表
@@ -83,8 +83,8 @@ public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
 	 * @return
 	 */
     List<CourseArrange> findListByCourseArrangeIdsAndTerm(@Param("caIds") List<Long> caIds,
-												@Param("term") String term,
-												@Param("enabled") boolean enabled);
+                                                          @Param("term") String term,
+                                                          @Param("enabled") boolean enabled);
 
 	/**
 	 * 列表
@@ -94,8 +94,8 @@ public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
 	 * @return
 	 */
     List<CourseArrange> findListByCourseIdAndTerm(@Param("courseId") Long courseId,
-												  @Param("term") String term,
-												  @Param("enabled") boolean enabled);
+                                                  @Param("term") String term,
+                                                  @Param("enabled") boolean enabled);
 
 	/**
 	 * 列表
@@ -105,8 +105,8 @@ public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
 	 * @return
 	 */
 	List<CourseArrange> findListByTeacherIdAndTerm(@Param("teacherId") Long teacherId,
-												   @Param("term") String term,
-												   @Param("enabled") boolean enabled);
+                                                   @Param("term") String term,
+                                                   @Param("enabled") boolean enabled);
 
 	/**
 	 * 获取数量。指定学院下全部被安排的课程的数量

@@ -558,12 +558,13 @@
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
 
-    <select id="findByVIDAndPname" resultMap="QuestionResultMap">
+    <select id="findBySchemeIdAndQuestionName" resultMap="QuestionResultMap">
         SELECT
         p.PID
         ,p.PName
         ,p.chapter
         ,p.Degree
+        ,p.PMemo
         ,p.subject
         <!-- schemeContentTable -->
         ,sc.Score
@@ -649,10 +650,6 @@
         ORDER BY kp.weight DESC
     </select>
 
-    <select id="getAll" resultMap="QuestionResultMap">
-        SELECT <include refid="base_column"/>
-        FROM problemtable
-    </select>
 
     <select id="getLidByPid" resultType="int" parameterType="int">
         SELECT LID

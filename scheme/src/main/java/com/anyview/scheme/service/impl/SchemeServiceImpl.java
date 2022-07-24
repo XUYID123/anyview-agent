@@ -60,6 +60,14 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
 
 
     @Override
+    public Scheme find(Long schemeId){
+        Scheme scheme = super.find(schemeId);
+        boolean isWritable = publicUtil.canWriter(scheme,scheme.getSchoolId());
+        scheme.setIsWritable(isWritable);
+        return scheme;
+    }
+
+    @Override
     public List<Scheme> listSchemesOfHomeWorkByStudentId(Long studentId) {
         List<CourseArrange> courseArranges = courseArrangeDao.listCourseArrangeByStudentId(studentId);
         //获取codeScheme和labScheme
@@ -236,4 +244,6 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         }
         return schemePageInfo;
     }
+
+
 }

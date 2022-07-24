@@ -61,6 +61,12 @@ public class LabQuestion extends MultiRoleControllable {
     /** 所有关联的scheme名称 */
     private String schemeNames;
 
+    /** 知识点名称 */
+    private String knowledgePointNames;
+
+    /** schemecontent中题目分数 */
+    private Float score;
+
     /** 是否被选中 */
     private Boolean selected;
 

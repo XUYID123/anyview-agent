@@ -64,5 +64,5 @@ public interface FileAndXmlProcessor<T> {
      * 获取该语言的zip过滤机制
      * @return
      */
-    List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries,String questionFolderName);
+    List<ZipEntry> firstFilterForZip(List<ZipEntry> zipEntries, String questionFolderName);
 }

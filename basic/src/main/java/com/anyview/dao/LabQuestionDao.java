@@ -42,7 +42,7 @@ public interface LabQuestionDao extends BaseDao<Long, LabQuestion> {
      * @param params  :
      * @return ids
      */
-    List<LabQuestion> findSimpleLabQuestionByPage( Map<String, Object> params);
+    List<LabQuestion> findSimpleLabQuestionByPage(Map<String, Object> params);
 
     /**
      * 通过实验题id获取公开级别
@@ -50,5 +50,14 @@ public interface LabQuestionDao extends BaseDao<Long, LabQuestion> {
      * @return :公开级别
      */
     Integer findPublicLevelById(Long id);
+
+
+    /**
+     * 根据作业表名称和题目名称获取题目列表
+     * 在获取编程作业表的题目列表中用到
+     * @param params schemeId 和 questionName
+     * @return :
+     */
+    List<LabQuestion> findBySchemeIdAndQuestionName(Map<String, Object> params);
 
 }

@@ -1,7 +1,11 @@
 package com.anyview.dao;
 
 import com.anyview.entity.LabSchemeContent;
+import com.anyview.entity.Question;
 import com.anyview.entity.SchemeContentTable;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * 实验题的schemeContentDao
@@ -29,5 +33,6 @@ public interface LabSchemeContentDao extends BaseDao<Long, LabSchemeContent> {
      * @param schemeId ： 作业表id
      * @param questionId ：实验题id
      */
-    void deleteBySchemeIdAndQuestionId(Long schemeId,Long questionId);
+    void deleteBySchemeIdAndQuestionId(Long schemeId, Long questionId);
+
 }

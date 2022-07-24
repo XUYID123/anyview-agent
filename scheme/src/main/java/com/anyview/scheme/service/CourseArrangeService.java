@@ -43,9 +43,9 @@ public interface CourseArrangeService extends BaseService<Long, CourseArrange> {
 	 * @return
 	 */
 	CourseArrange findByUniqueKey(
-			@Param("classId") Long classId,
-			@Param("courseId") Long courseId
-	);
+            @Param("classId") Long classId,
+            @Param("courseId") Long courseId
+    );
 
 	/**
 	 * 获取详细的数据
@@ -60,8 +60,8 @@ public interface CourseArrangeService extends BaseService<Long, CourseArrange> {
 	 * @param schemeIds
 	 */
 	void insert(
-			List<CourseArrange> courseArrangeList,
-			Set<Long> schemeIds
-	);
+            List<CourseArrange> courseArrangeList,
+            Set<Long> schemeIds
+    );
 
 }

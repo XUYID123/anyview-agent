@@ -17,7 +17,10 @@ volumes:
     temp: {}
   - name: maven-cache # todo: 包管理
     host:
-      path: /root/docker/maven/cache
+      path: /data/cache/maven
+  - name: image_cache # 镜像缓存
+    host:
+      path: /data/cache/image
 
 # todo: test
 steps:
@@ -214,9 +217,27 @@ steps:
       event:
         - push
 
-    # ===============================docker-package===============================
-    # ===============================docker-package===============================
-    # ===============================docker-package===============================
+  # 缓存镜像构建缓存, 需要管理员开启 trust 选项才能使用 volumes
+  - name: restore-cache
+    image: drillster/drone-volume-cache
+    pull: if-not-exists
+    volumes:
+      - name: image-cache
+        path: /cache
+    settings:
+      restore: true
+      mount: [ '/drone/docker' ]
+    depends_on:
+      - prepare-docker-package
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+# ===============================docker-package===============================
+# ===============================docker-package===============================
+# ===============================docker-package===============================
 
   - name: docker-package-exam
     image: plugins/docker
@@ -231,9 +252,10 @@ steps:
         from_secret: harbor_password
       dockerfile: exam_tmp/Dockerfile-exam
       context: exam_tmp
+      storage_path: /drone/docker
       tags:
         - 1.1.1
-    depends_on: [ prepare-docker-package ]
+    depends_on: [ restore-cache ]
     when:
       branch:
         - dev-res
@@ -252,9 +274,10 @@ steps:
       context: user_tmp
       password:
         from_secret: harbor_password
+      storage_path: /drone/docker
       tags:
         - 1.1.1
-    depends_on: [ prepare-docker-package ]
+    depends_on: [ restore-cache ]
     when:
       branch:
         - dev-res
@@ -273,9 +296,10 @@ steps:
         from_secret: harbor_password
       dockerfile: exercise_tmp/Dockerfile-exercise
       context: exercise_tmp
+      storage_path: /drone/docker
       tags:
         - 1.1.1
-    depends_on: [ prepare-docker-package ]
+    depends_on: [ restore-cache ]
     when:
       branch:
         - dev-res
@@ -294,9 +318,10 @@ steps:
         from_secret: harbor_password
       dockerfile: gateway_tmp/Dockerfile-gateway
       context: gateway_tmp
+      storage_path: /drone/docker
       tags:
         - 1.1.1
-    depends_on: [ prepare-docker-package ]
+    depends_on: [ restore-cache ]
     when:
       branch:
         - dev-res
@@ -315,9 +340,10 @@ steps:
         from_secret: harbor_password
       dockerfile: scheme_tmp/Dockerfile-scheme
       context: scheme_tmp
+      storage_path: /drone/docker
       tags:
         - 1.1.1
-    depends_on: [ prepare-docker-package ]
+    depends_on: [ restore-cache ]
     when:
       branch:
         - dev-res
@@ -336,9 +362,10 @@ steps:
         from_secret: harbor_password
       dockerfile: gdb_tmp/Dockerfile-gdb
       context: gdb_tmp
+      storage_path: /drone/docker
       tags:
         - 1.1.1
-    depends_on: [ prepare-docker-package ]
+    depends_on: [ restore-cache ]
     when:
       branch:
         - dev-res
@@ -348,6 +375,29 @@ steps:
     # ===============================deploy===============================
     # ===============================deploy===============================
     # ===============================deploy===============================
+
+  # 缓存镜像构建缓存
+  - name: rebuild-cache
+    image: drillster/drone-volume-cache
+    settings:
+      rebuild: true
+      mount: [ '/drone/docker' ]
+    volumes:
+      - name: image-cache
+        path: /cacge
+    depends_on:
+      - docker-package-exam
+      - docker-package-user
+      - docker-package-exercise
+      - docker-package-gateway
+      - docker-package-gdb
+      - docker-package-scheme
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
   - name: deploy
     image: appleboy/drone-ssh
     settings:
@@ -384,12 +434,7 @@ steps:
         - echo ----------部署成功----------
         - docker start fe_all
     depends_on:
-      - docker-package-exam
-      - docker-package-user
-      - docker-package-exercise
-      - docker-package-gateway
-      - docker-package-gdb
-      - docker-package-scheme
+      - rebuild-cache
     when:
       branch:
         - dev-res

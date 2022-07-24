@@ -229,6 +229,11 @@ steps:
       mount: [ '/drone/docker' ]
     depends_on:
       - prepare-docker-package
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
 
 # ===============================docker-package===============================
 # ===============================docker-package===============================
@@ -387,6 +392,11 @@ steps:
       - docker-package-gateway
       - docker-package-gdb
       - docker-package-scheme
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
 
   - name: deploy
     image: appleboy/drone-ssh

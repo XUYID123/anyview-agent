@@ -277,7 +277,7 @@ steps:
       storage_path: /drone/src/docker
       tags:
         - 1.1.1
-    depends_on: [ restore-cache ]
+    depends_on: [ docker-package-exam ]
     when:
       branch:
         - dev-res
@@ -299,7 +299,7 @@ steps:
       storage_path: /drone/src/docker
       tags:
         - 1.1.1
-    depends_on: [ restore-cache ]
+    depends_on: [ docker-package-user ]
     when:
       branch:
         - dev-res
@@ -321,7 +321,7 @@ steps:
       storage_path: /drone/src/docker
       tags:
         - 1.1.1
-    depends_on: [ restore-cache ]
+    depends_on: [ docker-package-exercise ]
     when:
       branch:
         - dev-res
@@ -343,7 +343,7 @@ steps:
       storage_path: /drone/src/docker
       tags:
         - 1.1.1
-    depends_on: [ restore-cache ]
+    depends_on: [ docker-package-gateway ]
     when:
       branch:
         - dev-res
@@ -365,7 +365,7 @@ steps:
       storage_path: /drone/src/docker
       tags:
         - 1.1.1
-    depends_on: [ restore-cache ]
+    depends_on: [ docker-package-scheme ]
     when:
       branch:
         - dev-res
@@ -386,12 +386,7 @@ steps:
       - name: image-cache
         path: /drone/src/docker
     depends_on:
-      - docker-package-exam
-      - docker-package-user
-      - docker-package-exercise
-      - docker-package-gateway
       - docker-package-gdb
-      - docker-package-scheme
     when:
       branch:
         - dev-res

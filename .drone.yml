@@ -393,7 +393,7 @@ steps:
       event:
         - push
 
-  - name: deploy
+  - name: pre-deploy
     image: appleboy/drone-ssh
     settings:
       host:
@@ -411,25 +411,151 @@ steps:
         - docker rm -f `docker ps -a | grep anyview-backend | awk '{print $1}'`
         - docker rmi -f `docker images | grep anyview-backend | awk '{print $3}'`
         - echo ----------准备部署----------
-        - echo ">>>>打包备份"
-        - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.1.1
+    depends_on:
+      - rebuild-cache
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: deploy-user
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
         - docker pull harbor.anyview.fun:442/anyview-backend/user:1.1.1
-        - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.1.1
-        - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.1.1
-        - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.1.1
-        - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.1.1
-        - echo ----------开始部署----------
-        # done: docker run
-        - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.1.1
         - docker run --name=be_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.1.1
-        - docker run --name=be_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.1.1
-        - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.1.1
+    depends_on:
+      - pre-deploy
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: deploy-exercise
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.1.1
         - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.1.1
+    depends_on:
+      - pre-deploy
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: deploy-gdb
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.1.1
         - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.1.1
+    depends_on:
+      - pre-deploy
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: deploy-gateway
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.1.1
+        - docker run --name=be_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.1.1
+    depends_on:
+      - pre-deploy
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: deploy-scheme
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.1.1
+        - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.1.1
+    depends_on:
+      - pre-deploy
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: post-deploy
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
         - echo ----------部署成功----------
         - docker start fe_all
     depends_on:
-      - rebuild-cache
+      - deploy-exam
+      - deploy-user
+      - deploy-exercise
+      - deploy-gdb
+      - deploy-scheme
+      - deploy-gateway
     when:
       branch:
         - dev-res
@@ -451,7 +577,7 @@ steps:
             "text":"dev-res执行成功"
           }
         }
-    depends_on: [ deploy ]
+    depends_on: [ post-deploy ]
     when:
       status:
         - success
@@ -468,7 +594,7 @@ steps:
             "text":"dev-res执行失败"
           }
         }
-    depends_on: [ deploy ]
+    depends_on: [ post-deploy ]
     when:
       status:
         - failure

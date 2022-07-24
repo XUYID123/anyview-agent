@@ -18,7 +18,7 @@ volumes:
   - name: maven-cache # todo: 包管理
     host:
       path: /data/cache/maven
-  - name: image_cache # 镜像缓存
+  - name: image-cache # 镜像缓存
     host:
       path: /data/cache/image
 

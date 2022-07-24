@@ -226,7 +226,7 @@ steps:
         path: /cache
     settings:
       restore: true
-      mount: [ '/drone/docker' ]
+      mount: [ './docker' ]
     depends_on:
       - prepare-docker-package
     when:
@@ -381,7 +381,7 @@ steps:
     image: drillster/drone-volume-cache
     settings:
       rebuild: true
-      mount: [ '/drone/docker' ]
+      mount: [ './docker' ]
     volumes:
       - name: image-cache
         path: /cache

@@ -120,6 +120,7 @@
         scheme.*,
         college.CeName,
         school.UnName,
+        school.UnID,
         course.CourseName,
         <!-- count函数只会计算非NULL的行数 -->
         COUNT(NULLIF(sc.Enabled, 0)) AS questionCount

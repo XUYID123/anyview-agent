@@ -1,13 +1,21 @@
 package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.QuestionEnum;
+import com.anyview.dao.QuestionDao;
 import com.anyview.dao.SchemeContentTableDao;
 import com.anyview.dao.SchemeDao;
+import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.dto.AnyviewPageable;
+import com.anyview.entity.Question;
 import com.anyview.entity.Scheme;
 import com.anyview.entity.SchemeContentTable;
+import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.service.*;
+import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,11 +23,11 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author jingshanccc
- * @description:
- * @create: 2019-03-18 23:20
+ * @date 2019-03-18 23:20
  */
 @Service
 @Transactional
@@ -37,6 +45,10 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
     @Resource
     private SchemeService schemeService;
+    @Resource
+    private QuestionDao questionDao;
+    @Resource
+    private PublicUtil publicUtil;
 
     @Override
     @PostConstruct
@@ -106,34 +118,15 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
         }
 
     }
-    /*
-     * @Description: 按章节题目名排序(升序)
-     * @param schemeId 作业表id
-     * @return: 作业表内容
-     */
-/*    @Override
-    public List<SchemeContentTable> getSortedContentBySchemeId(Long schemeId) {
 
-        Specification<SchemeContentTable> specification = new Specification<SchemeContentTable>() {
-            @Override
-            public Predicate toPredicate(Root<SchemeContentTable> root, CriteriaQuery<?> query, CriteriaBuilder criteriaBuilder) {
-                List<Predicate> conditionList = new ArrayList<>();
-                conditionList.add(criteriaBuilder.equal((root.get("status")), 1));
-                conditionList.add(criteriaBuilder.and(criteriaBuilder.equal((root.get("schemeId")), schemeId)));
+    @Override
+    public PageInfo<Question> findCodeSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+        //创建对象时已经检查了是否分页安全
+        AnyviewPageable anyviewPageable=new AnyviewPageable(pageNumber,pageSize,params);
 
-                Predicate[] pre = new Predicate[conditionList.size()];
-                //conditionList.toArray(pre);
-                query.where(conditionList.toArray(pre));
-                query.orderBy(criteriaBuilder.asc(root.get("VChapName")), criteriaBuilder.asc(root.get("VPName")));
-                return null;
-            }
-        };
+        PageHelper.startPage(pageNumber,pageSize);
+        return new AnyviewPageInfo<>(questionDao.findBySchemeIdAndQuestionName(params));
+    }
 
-        return schemeContentRepository.findAll(specification);
-    }*/
 
-//    @Override
-//    public List<Map<Integer, String>> getSchemeContentList(Integer schemeId) {
-//        return schemeContentTableDao.getSchemeContentList(schemeId);
-//    }
 }

@@ -29,8 +29,9 @@
         <result property="updatedDate" column="UpdateTime" />
         <result property="enabled" column="Enabled" />
 
-        <result property="questionBankName" column="LName"/>
+        <result property="questionBankName" column="questionBankName"/>
         <result property="schemeNames" column="schemeNames"/>
+        <result property="score" column="Score"/>
 
     </resultMap>
 
@@ -416,4 +417,35 @@
         name = CONCAT(name,'(',id,')')
         WHERE id = #{id}
     </delete>
+
+    <select id="findBySchemeIdAndQuestionName" resultMap="LabQuestionResultMap">
+        SELECT
+        p.id
+        ,p.name
+        ,p.chapter
+        ,p.difficulty
+        ,p.remark
+        ,p.subject
+        <!-- schemeContentTable -->
+        ,sc.Score
+        <!-- knowledge_point -->
+        ,GROUP_CONCAT(kp.name) AS knowledgePointNames
+        <!-- problemlibtable -->
+        ,lib.LName AS questionBankName
+        FROM t_lab_question AS p
+        LEFT JOIN t_lab_scheme_content AS sc ON sc.question_id = p.id
+        LEFT JOIN schemetable AS s ON s.VID = sc.scheme_id
+        LEFT JOIN t_lab_question_knowledge_point AS pkp ON pkp.lab_question_id=p.id
+        LEFT JOIN knowledge_point AS kp ON kp.id=pkp.knowledge_point_id
+        LEFT JOIN problemlibtable AS lib ON lib.LID = p.bank_id
+        WHERE p.Enabled = 1
+        AND sc.Enabled = 1
+        AND s.VID = #{schemeId}
+        <if test="questionName != null and questionName != ''">
+            AND p.name LIKE CONCAT('%',#{questionName},'%')
+        </if>
+        GROUP BY p.id
+        <!-- 排序设置,即使不在map中设置sortPropertyName和sortRule,也不会报错 -->
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
+    </select>
 </mapper>

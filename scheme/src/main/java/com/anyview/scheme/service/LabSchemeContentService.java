@@ -1,9 +1,13 @@
 package com.anyview.scheme.service;
 
+import com.anyview.entity.LabQuestion;
 import com.anyview.entity.LabSchemeContent;
+import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.service.BaseService;
+import com.github.pagehelper.PageInfo;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 实验作业表内容的service
@@ -27,5 +31,14 @@ public interface LabSchemeContentService extends BaseService<Long, LabSchemeCont
      * @param questionIdList 题目ids
      */
     void deleteAll(Long schemeId, List<Long> questionIdList);
+
+    /**
+     * 获取实验题作业表题目列表
+     * @param pageNumber :
+     * @param pageSize :
+     * @param params :
+     * @return 作业表已选题目列表
+     */
+    PageInfo<LabQuestion> findLabSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params);
 
 }

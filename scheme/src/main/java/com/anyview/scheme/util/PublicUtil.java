@@ -56,6 +56,8 @@ public class PublicUtil {
 
     /**
      * 检验该线程用户是否可以写该权限控制的对象
+     * @param object ：
+     * @param schoolId : 该object所属学校id
      */
     public boolean canWriter(MultiRoleControllable object, Long schoolId) {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();

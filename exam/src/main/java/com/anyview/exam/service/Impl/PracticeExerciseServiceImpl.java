@@ -178,6 +178,9 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             e.setScore(0);
             e.setSubmitTime(currentTime);
             e.setId(dir.get(e.getPracticeContentId()));
+            if (e.getExerciseContent() == null) {
+                e.setExerciseContent("");
+            }
             practiceExerciseDao.updatePracticeExercise(e);
         });
 
@@ -294,6 +297,9 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         pqe.setIsCorrect(isSelect ? PracticeEnum.ExerciseCorrectEnum.correct.getValue() : PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
         pqe.setScore(score);
         pqe.setSubmitTime(currentTime);
+        if (pqe.getExerciseContent() == null) {
+            pqe.setExerciseContent("");
+        }
         practiceExerciseDao.updatePracticeExercise(pqe);
         return ResultDto.buildSuccessMessage("提交成功！");
     }
@@ -442,6 +448,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (solutions != null && i == solutions.size()) {
             LabPracticeContent lpc = labPracticeContentDao.findByPracticeQuestionId(pqe.getPracticeQuestionId());
             if (lpc != null) {
+                // 暂时
                 score = lpc.getPoint().intValue();
             }
         }

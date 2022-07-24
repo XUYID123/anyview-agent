@@ -383,9 +383,6 @@ public class Gdb {
 
         data.setLineNum(lastLineNum);
 
-        if (!data.isEnd()) {
-            redirect();
-        }
         setDebugDetailsLab();
 
         return data;

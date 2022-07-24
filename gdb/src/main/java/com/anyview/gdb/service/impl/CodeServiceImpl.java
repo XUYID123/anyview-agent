@@ -57,7 +57,7 @@ public class CodeServiceImpl implements CodeService {
     @Override
     public ResultDto<?> executeInitDebugger(InitInfo initInfo) {
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();
-        cleanCodeHandler(codeHandlerId);
+//        cleanCodeHandler(codeHandlerId);
         CodeHandler codeHandler = createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
         putCodeHandler(codeHandlerId, codeHandler);
         return ResultDto.buildSuccessResult();

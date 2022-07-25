@@ -205,8 +205,6 @@ public class GdbLabCodeHandler extends CodeHandler {
                     if ((index = l.indexOf("In function")) != -1) {
                         l = l.substring(index);
                         //todo 此处为删除文件名位置
-                    } else if ((index = l.indexOf("Stu.cpp")) != -1) {
-                        l = l.substring(index + 8);
                     }
                     if (l.contains("error:")) {
                         l = "<i;psbn&class=\"el-icon-error\"></i>" + l;

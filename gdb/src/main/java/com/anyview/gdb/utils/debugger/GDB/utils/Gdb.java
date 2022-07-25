@@ -1269,11 +1269,12 @@ public class Gdb {
         dealOutput();
         data.setP(p);
 
-        if (data.isEnd()) {
-            data.setOrder(order);
-        } else {
-            data.setOrder(order + 1);
-        }
+        // todo 待删除信息
+//        if (data.isEnd()) {
+//            data.setOrder(order);
+//        } else {
+//            data.setOrder(order + 1);
+//        }
         if (!"".equals(data.getException())) {
             outputText.append(data.getOutput()).append("<br>--------ERROR--------");
             errorOrderMap.put(String.valueOf(order + 1),
@@ -1282,13 +1283,17 @@ public class Gdb {
         }
 
 
+// todo 待删除代码
+//        if (status.contains("Repeat") && order == errorOrder - 1 && !"".equals(data.getOutput().trim())
+//                && !outputText.toString().contains(data.getOutput().trim())) {
+//            outputText.append(data.getOutput());
+//        }
+//
+//        if (!status.contains("Repeat") && !outputText.toString().contains(data.getOutput().trim())) {
+//            outputText.append(data.getOutput());
+//        }
 
-        if (status.contains("Repeat") && order == errorOrder - 1 && !"".equals(data.getOutput().trim())
-                && !outputText.toString().contains(data.getOutput().trim())) {
-            outputText.append(data.getOutput());
-        }
-
-        if (!status.contains("Repeat") && !outputText.toString().contains(data.getOutput().trim())) {
+        if (!outputText.toString().contains(data.getOutput().trim())) {
             outputText.append(data.getOutput());
         }
 

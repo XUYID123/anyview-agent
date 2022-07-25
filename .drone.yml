@@ -730,8 +730,8 @@ steps:
 #  - testing-arm64
 #  - release-version
 #  - release-latest
-#  - docker-linux-arm64-release
 #  - docker-linux-amd64-release
+#  - docker-linux-arm64-release
 #  - docker-linux-arm64-release-version
 #  - docker-linux-amd64-release-version
 #  - docker-linux-amd64-release-branch

@@ -280,18 +280,14 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
 
     @Override
     public Long updateInPractice(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
-        Long id = null;
-        List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(practiceQuestionDto.getId());
         // 获取旧题目的类型
-        Long oldPracticeQuestionId = practiceQuestionDto.getId();
         Integer oldType = practiceQuestionDao.findType(practiceQuestionDto.getId());
-        // 设置公开等级
+        // 设置公开级别并更新
         practiceQuestionDto.setPublicLevel(EnumConstants.publiclevelEnum.secrecy.getValue());
         updateOrInsert(practiceQuestionDto);
-        id = practiceQuestionDto.getId();
         // 更新练习内容和学生答案
-        updatePracticeContentAndExercise(practiceQuestionDto, practiceContents, oldPracticeQuestionId, oldType);
-        return id;
+        updatePracticeContentAndExercise(practiceQuestionDto, oldType);
+        return practiceQuestionDto.getId();
     }
 
 
@@ -336,25 +332,19 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
      * 更新练习内容和学生答案
      * DONE: 根据接口修改传参值
      */
-    void updatePracticeContentAndExercise(PracticeQuestionDto practiceQuestion, List<PracticeContent> practiceContents, Long oldPracticeQuestionId, Integer oldType) {
+    public void updatePracticeContentAndExercise(PracticeQuestionDto practiceQuestion, Integer oldType) {
+        List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(practiceQuestion.getId());
         for (PracticeContent practiceContent : practiceContents) {
-            if (practiceContent.getPracticeId().equals(practiceQuestion.getPracticeId())
-                    && practiceContent.getPracticeQuestionId().equals(oldPracticeQuestionId)) {
-                //更新练习内容id
-                practiceContentDao.update(practiceContent);
-                //更新学生答案
-                if (!practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
-                    // 如果练习题不是填空题，那么更新所有的练习题的作业答案为初始值
-                    // TODO: 待定--注意这里分数也要初始化，还有练习状态等
-                    String exerciseJson = Arrays.toString(new boolean[practiceQuestion.getOptionSelects().size()]);
-                    practiceExerciseDao.updateExerciseByPracticeContentId(practiceContent.getId(), exerciseJson);
-                }
-                if (!oldType.equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())
-                        && practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
-                    // 如果之前是填空题，现在不是填空题，需要把学生答案置空
-                    practiceExerciseDao.updateExerciseByPracticeContentId(practiceContent.getId(), "");
-                }
-
+            //更新学生答案
+            if (!practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
+                // 如果练习题不是填空题，那么更新所有的练习题的作业答案为初始值
+                // TODO: 待定--注意这里分数也要初始化，还有练习状态等
+                String exerciseJson = Arrays.toString(new boolean[practiceQuestion.getOptionSelects().size()]);
+                practiceExerciseDao.updateExerciseByPracticeContentId(practiceContent.getId(), exerciseJson);
+            } else  if (!oldType.equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())
+                    && practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
+                // 如果之前是填空题，现在不是填空题，需要把学生答案置空
+                practiceExerciseDao.updateExerciseByPracticeContentId(practiceContent.getId(), "");
             }
         }
     }

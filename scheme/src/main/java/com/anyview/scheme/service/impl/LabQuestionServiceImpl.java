@@ -228,7 +228,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             LabQuestion labQuestion = mapper.map(questionDto,LabQuestion.class);
             labQuestionDao.insert(labQuestion);
             questionDto.setId(labQuestion.getId());
-            //添加word
+            //添加work
             insertQuestionWorks(questionDto);
             //若部分公开 则添加题目和大学的中间表关系
             if (Objects.requireNonNull(questionDto.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
@@ -276,8 +276,17 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             }
 
         }
-
         return updateNum;
+    }
+
+    /**
+     * 更新或添加练习题
+     * 实验题中含有则更新，不含有则添加，不在关联的练习题则删除
+     * 关于更新的练习题的改变，需要改变关联的做题数据
+     * @param labQuestionDto
+     */
+    public void updatePracticeQuestionsInLabQuestion(LabQuestionDto labQuestionDto) {
+
     }
 
     @Override

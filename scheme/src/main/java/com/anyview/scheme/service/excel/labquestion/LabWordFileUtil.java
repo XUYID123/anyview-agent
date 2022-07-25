@@ -31,58 +31,46 @@ import static com.anyview.scheme.provider.BeanProvider.*;
  */
 @Slf4j
 public class LabWordFileUtil {
-
-    private String beforeClassStr;
-    private String afterClassStr;
-    private String onClassStr;
-    private String subjectStr;
+    /** 图片名称 */
+    private final String imageName = "实验题图片.jpg";
+    /** 实验题中练习题总分 */
+    private final Integer pointSum = 100;
+    /** 练习题中number的格式 */
+    private final String beforeClassNumberRegex = "^YX(0[1-9]|[1-9][0-9])$";
+    private final String onClassNumberRegex = "^KT(0[1-9]|[1-9][0-9])$";
+    private final String afterClassNumberRegex = "^FX(0[1-9]|[1-9][0-9])$";
     /** 记录解析到的练习题数目 */
     private Integer practiceQuestionIndex = 1;
     private LabQuestionDto labQuestionDto;
-    private QuestionBank questionBank;
-    private List<Long> schoolIds;
+    /** 检验练习题编号是否重复 */
+    private Set<String> practiceQuestionNumberSet = new HashSet<>();
     /** 记录上下文 */
     private String proText;
 
-    public static void parse(InputStream inputStream, LabQuestionDto labQuestionDto, QuestionBank questionBank,List<Long> schoolIds) {
-        new LabWordFileUtil().parseWord(inputStream,labQuestionDto,questionBank,schoolIds);
+    /** 解析word 并添加到labQuestion中*/
+    public static void parse(InputStream inputStream, LabQuestionDto labQuestionDto) {
+        new LabWordFileUtil().parseWord(inputStream,labQuestionDto);
     }
 
-    /** 解析word文档，并添加到labQuestion中 */
-    private void parseWord(InputStream inputStream, LabQuestionDto labQuestionDto, QuestionBank questionBank,List<Long> schoolIds) {
-        this.labQuestionDto = labQuestionDto;
-        this.questionBank = questionBank;
-        this.schoolIds = schoolIds;
+    /** 解析html 并添加到labQuestion中*/
+    public static void parse(String html, LabQuestionDto labQuestionDto) {
+        new LabWordFileUtil().parseHtml(html,labQuestionDto);
+    }
+
+
+    private void parseWord(InputStream inputStream, LabQuestionDto labQuestionDto) {
         DocumentConverter converter = new DocumentConverter()
                 .imageConverter(image -> {
-                    String src = fileService.saveFile(image.getInputStream(),"实验题文件.jpg");
+                    String src = fileService.saveFile(image.getInputStream(),imageName);
                     Map<String, String> attributes = new HashMap<>();
                     attributes.put("src", src);
                     return attributes;
                 });
         try{
             Result<String> result = converter.convertToHtml(inputStream);
-            //解析出html
             String html = result.getValue();
-            //解析h1
-            parseH1(html);
-            //解析练习题
-            labQuestionDto.setPracticeQuestions(new ArrayList<>());
-            beforeClassStr = parsePracticeQuestions(beforeClassStr);
-            onClassStr = parsePracticeQuestions(onClassStr);
-            afterClassStr = parsePracticeQuestions(afterClassStr);
-            labQuestionDto.setSubject(subjectStr);
-            labQuestionDto.setBeforeClass(beforeClassStr);
-            labQuestionDto.setOnClass(onClassStr);
-            labQuestionDto.setAfterClass(afterClassStr);
-            //检验选择题分数是否合法
-            float sum = 0F;
-            for (PracticeQuestionDto practiceQuestionDto : labQuestionDto.getPracticeQuestions()) {
-                sum += practiceQuestionDto.getPoint() * 100;
-            }
-            if (sum != 10000F) {
-                throw new RuntimeException("练习题分值之和不为100");
-            }
+            //解析html
+            parseHtml(html,labQuestionDto);
         }catch (Exception e) {
             log.warn("解析实验题["+labQuestionDto.getName()+"]word文件异常",e);
             throw new RuntimeException("解析实验题["+labQuestionDto.getName()+"]word文件异常:"+e.getMessage());
@@ -95,32 +83,55 @@ public class LabWordFileUtil {
         }
     }
 
+    private void parseHtml(String html, LabQuestionDto labQuestionDto) {
+        this.labQuestionDto = labQuestionDto;
+        //解析出beforeClass,onClass,afterClass
+        parseH1(html);
+        //解析练习题
+        parsePracticeQuestions();
+    }
+
     /** 解析html中的所有h1，分配到beforeClass,onClass,afterClass*/
     private void parseH1(String html) {
         //解析一个h1到下一个h1
         String regex = "<h1>(((?!<h1>).)*)</h1>(((?!<h1>).)*)";
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(html);
-        String headRagex = "<h1>(((?!<h1>).)*)</h1>";
+        String headRegex = "<h1>(((?!<h1>).)*)</h1>";
         while (matcher.find()) {
-            if ("课前预习".equals(matcher.group(1).trim())) {
+            String title = matcher.group(1).trim();
+            if ("课前预习".equals(title)) {
                 //添加到beforeClass
-                beforeClassStr = matcher.group().replaceAll(headRagex,"");
+                labQuestionDto.setBeforeClass(matcher.group().replaceAll(headRegex,""));
             }
-            if ("课堂学习".equals(matcher.group(1).trim())) {
-                onClassStr = matcher.group().replaceAll(headRagex,"");
+            if ("课堂学习".equals(title)) {
+                labQuestionDto.setOnClass(matcher.group().replaceAll(headRegex,""));
             }
-            if ("课后复习".equals(matcher.group(1).trim())) {
-                afterClassStr = matcher.group().replaceAll(headRagex,"");
+            if ("课后复习".equals(title)) {
+                labQuestionDto.setAfterClass(matcher.group().replaceAll(headRegex,""));
             }
-            if ("实验目的".equals(matcher.group(1).trim())) {
-                subjectStr = matcher.group().replaceAll(headRagex,"");
+            if ("实验目的".equals(title)) {
+                labQuestionDto.setSubject(matcher.group().replaceAll(headRegex,""));
             }
         }
     }
 
-    /** 解析练习题<table><tr><td>*/
-    private String parsePracticeQuestions(String html)  {
+    private void parsePracticeQuestions() {
+        labQuestionDto.setPracticeQuestions(new ArrayList<>());
+        parsePracticeQuestions(labQuestionDto.getBeforeClass(),1);
+        parsePracticeQuestions(labQuestionDto.getOnClass(),2);
+        parsePracticeQuestions(labQuestionDto.getAfterClass(),3);
+        //检验选择题分数是否合法
+        float sum = 0F;
+        for (PracticeQuestionDto practiceQuestionDto : labQuestionDto.getPracticeQuestions()) {
+            sum += practiceQuestionDto.getPoint() * 100;
+        }
+        if (sum != pointSum * 100F) {
+            throw new RuntimeException("练习题分值之和不为["+pointSum+"]");
+        }
+    }
+    /** 解析练习题*/
+    private void parsePracticeQuestions(String html,Integer flag)  {
         //解析只有一个格子的表格,获取练习题
         String regex = "<h3>(((?!<h3>).)*)</h3><table>(((?!<table>).)*)</table>";
         Pattern pattern = Pattern.compile(regex);
@@ -130,22 +141,22 @@ public class LabWordFileUtil {
             proText = matcher.group(1);
             PracticeQuestionDto practiceQuestion;
             //解析练习题
-            practiceQuestion = parsePracticeQuestion(matcher.group().replaceAll("<h3>(((?!<h3>).)*)</h3>",""));
-            try {
-                insertInLabQuestion(practiceQuestion,labQuestionDto,questionBank,schoolIds);
-            } catch (Exception e) {
-                throw new RuntimeException("[" + proText + "]中" + e.getMessage());
-            }
+            practiceQuestion = parsePracticeQuestion(matcher.group().replaceAll("<h3>(((?!<h3>).)*)</h3>",""),flag);
+//            try {
+//                insertInLabQuestion(practiceQuestion,labQuestionDto,questionBank,schoolIds);
+//            } catch (Exception e) {
+//                throw new RuntimeException("[" + proText + "]中" + e.getMessage());
+//            }
             labQuestionDto.getPracticeQuestions().add(practiceQuestion);
-            //添加标签
-            html = matcher.replaceFirst("<button id = p_"+practiceQuestion.getId()+">" + practiceQuestion.getRemark() + "</button>");
-            matcher = pattern.matcher(html);
+//            //添加标签
+//            html = matcher.replaceFirst("<button id = p_"+practiceQuestion.getId()+">" + practiceQuestion.getRemark() + "</button>");
+//            matcher = pattern.matcher(html);
         }
-        return html;
     }
 
 
     /** 解析练习题
+     * \ 题目编号  \   \
      * \ 题目名称  \   \
      * \ 题型      \   \
      * \ 上传附件  \   \
@@ -153,10 +164,36 @@ public class LabWordFileUtil {
      * \ 题干      \   \
      * \  选择题或填空题答案\  \
      */
-    private PracticeQuestionDto parsePracticeQuestion(String html) {
+    private PracticeQuestionDto parsePracticeQuestion(String html,Integer flag) {
         PracticeQuestionDto practiceQuestion = new PracticeQuestionDto();
         Document doc = Jsoup.parse(html);
         Elements trList = doc.select("tr");
+        //编号
+        String number = trList.get(0).select("td").get(0).text();
+        switch (flag) {
+            case 1:
+                if (!number.matches(beforeClassNumberRegex)) {
+                    throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，课前预习题编号格式:[YX01-YX99]");
+                }
+                break;
+            case 2:
+                if (!number.matches(onClassNumberRegex)) {
+                    throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，课前预习题编号格式:[KT01-KT99]");
+                }
+                break;
+            case 3:
+                if (!number.matches(afterClassNumberRegex)) {
+                    throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，课前预习题编号格式:[FX01-FX99]");
+                }
+                break;
+            default:
+                throw new RuntimeException("系统错误");
+        }
+        if (practiceQuestionNumberSet.contains(number)) {
+            throw new RuntimeException("[" + proText + "]附近解析[练习题编号]["+ number +"]重复");
+        }
+        practiceQuestionNumberSet.add(number);
+        practiceQuestion.setName(labQuestionDto.getName() + "-" + number);
         //添加名称
         practiceQuestion.setRemark(trList.get(0).select("td").get(1).text());
         //类型
@@ -171,24 +208,24 @@ public class LabWordFileUtil {
             throw new RuntimeException("[" + proText + "]附近解析[题目类型]出错");
         }
         //是否上传附件
-        int canSubmitArchive = Integer.parseInt(trList.get(2).select("td").get(1).text());
+        int canSubmitArchive = Integer.parseInt(trList.get(3).select("td").get(1).text());
         if (canSubmitArchive==0 || canSubmitArchive == 1) {
             practiceQuestion.setCanSubmitArchive(canSubmitArchive);
         } else {
             throw new RuntimeException("[" + proText + "]附近解析[上传附件]出错");
         }
         //分值
-        double point =  Double.parseDouble(trList.get(3).select("td").get(1).text());
-        if (point > 100) {
-            throw new RuntimeException("[" + proText + "]附近[分值]范围不可超过100");
+        double point =  Double.parseDouble(trList.get(4).select("td").get(1).text());
+        if (point > pointSum) {
+            throw new RuntimeException("[" + proText + "]附近[分值]范围不可超过[" + pointSum +"]");
         }
         practiceQuestion.setPoint(point);
         //题干
-        practiceQuestion.setQuestionStem(trList.get(4).select("td").get(1).html());
+        practiceQuestion.setQuestionStem(trList.get(5).select("td").get(1).html());
         //选择题选项
         if (practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())
                 || practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue())) {
-            int index = 5;
+            int index = 6;
             //解析选择题
             List<OptionSelect> optionSelects = new ArrayList<>();
             List<Boolean> optionSolution = new ArrayList<>();
@@ -210,7 +247,7 @@ public class LabWordFileUtil {
             practiceQuestion.setOptionSelects(optionSelects);
         } else {
             //解析填空题答案
-            practiceQuestion.setSolutionContent(trList.get(5).select("td").get(1).html());
+            practiceQuestion.setSolutionContent(trList.get(6).select("td").get(1).html());
         }
         return practiceQuestion;
     }

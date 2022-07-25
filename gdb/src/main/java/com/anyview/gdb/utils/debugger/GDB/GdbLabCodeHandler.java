@@ -205,21 +205,22 @@ public class GdbLabCodeHandler extends CodeHandler {
 
                     int index;
                     if ((index = l.indexOf("In function")) != -1) {
-                        int FileInfoEndIndex = lsb.indexOf(":");
+                        int fileInfoEndIndex = lsb.indexOf(":");
                         lsb.insert(0,"<i;psbn&class=\"el-icon-error-function\">");
-                        lsb.insert(FileInfoEndIndex - 1,"</i>");
+                        lsb.insert(fileInfoEndIndex - 1,"</i>");
                         //todo 此处为删除文件名位置
                     }
                     if (l.contains("error:")) {
-                        int FileInfoEndIndex = lsb.indexOf(":");
+                        int fileInfoEndIndex = lsb.indexOf(":");
                         lsb.insert(0,"<i;psbn&class=\"el-icon-error-function\">");
-                        lsb.insert(FileInfoEndIndex - 1,"</i>");
-                        int lineInfoEndIndex = lsb.indexOf(":", FileInfoEndIndex);
-                        lsb.insert(FileInfoEndIndex,"<i;psbn&class=\"el-icon-error-line\">");
+                        lsb.insert(fileInfoEndIndex - 1,"</i>");
+                        int lineInfoEndIndex = lsb.indexOf(":", fileInfoEndIndex);
+                        lsb.insert(fileInfoEndIndex,"<i;psbn&class=\"el-icon-error-line\">");
                         lsb.insert(lineInfoEndIndex - 1,"</i>");
                         int charInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex);
                         lsb.insert(lineInfoEndIndex,"<i;psbn&class=\"el-icon-error-char\">");
                         lsb.insert(charInfoEndIndex - 1,"</i>");
+                        l = lsb.toString();
                         l = "<i;psbn&class=\"el-icon-error\"></i>" + l;
                     } else if (l.contains("note:")) {
                         l = "<i;psbn&class=\"el-icon-info\"></i>" + l;

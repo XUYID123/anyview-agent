@@ -201,12 +201,25 @@ public class GdbLabCodeHandler extends CodeHandler {
                 //对gdb编译结果的处理。具体规则可以自己去服务器手动运行gdb观察输出，对照着看。
                 StringBuilder s = new StringBuilder();
                 for (String l : lines) {
+                    StringBuilder lsb = new StringBuilder(l);
+
                     int index;
                     if ((index = l.indexOf("In function")) != -1) {
-                        l = l.substring(index);
+                        int FileInfoEndIndex = lsb.indexOf(":");
+                        lsb.insert(0,"<i;psbn&class=\"el-icon-error-function\">");
+                        lsb.insert(FileInfoEndIndex - 1,"</i>");
                         //todo 此处为删除文件名位置
                     }
                     if (l.contains("error:")) {
+                        int FileInfoEndIndex = lsb.indexOf(":");
+                        lsb.insert(0,"<i;psbn&class=\"el-icon-error-function\">");
+                        lsb.insert(FileInfoEndIndex - 1,"</i>");
+                        int lineInfoEndIndex = lsb.indexOf(":", FileInfoEndIndex);
+                        lsb.insert(FileInfoEndIndex,"<i;psbn&class=\"el-icon-error-line\">");
+                        lsb.insert(lineInfoEndIndex - 1,"</i>");
+                        int charInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex);
+                        lsb.insert(lineInfoEndIndex,"<i;psbn&class=\"el-icon-error-char\">");
+                        lsb.insert(charInfoEndIndex - 1,"</i>");
                         l = "<i;psbn&class=\"el-icon-error\"></i>" + l;
                     } else if (l.contains("note:")) {
                         l = "<i;psbn&class=\"el-icon-info\"></i>" + l;

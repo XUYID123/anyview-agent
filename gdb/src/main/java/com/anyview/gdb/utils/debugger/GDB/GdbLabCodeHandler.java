@@ -199,43 +199,39 @@ public class GdbLabCodeHandler extends CodeHandler {
                 }
 
                 //对gdb编译结果的处理。具体规则可以自己去服务器手动运行gdb观察输出，对照着看。
-                StringBuilder s = new StringBuilder();
+                StringBuilder sb = new StringBuilder();
                 for (String l : lines) {
                     StringBuilder lsb = new StringBuilder(l);
-
                     int index;
-                    if ((index = l.indexOf("In function")) != -1) {
+                    if ((index = lsb.indexOf("In function")) != -1) {
                         int fileInfoEndIndex = lsb.indexOf(":");
                         lsb.insert(0,"<i;psbn&class=\"el-icon-error-file\">");
                         lsb.insert(fileInfoEndIndex,"</i>");
-                        //todo 此处为删除文件名位置
                     }
-                    if (l.contains("error:")) {
+                    if (lsb.indexOf("error:") != -1) {
                         int fileInfoEndIndex = lsb.indexOf(":");
                         lsb.insert(fileInfoEndIndex,"</i>");
                         lsb.insert(0,"<i;psbn&class=\"el-icon-error-file\">");
                         fileInfoEndIndex = lsb.indexOf(":");
                         int lineInfoEndIndex = lsb.indexOf(":", fileInfoEndIndex + 1);
                         lsb.insert(lineInfoEndIndex,"</i>");
-                        lsb.insert(fileInfoEndIndex,"<i;psbn&class=\"el-icon-error-line\">");
+                        lsb.insert(fileInfoEndIndex + 1,"<i;psbn&class=\"el-icon-error-line\">");
                         lineInfoEndIndex = lsb.indexOf(":", fileInfoEndIndex + 1);
                         int indexInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex + 1);
                         lsb.insert(indexInfoEndIndex,"</i>");
-                        lsb.insert(lineInfoEndIndex,"<i;psbn&class=\"el-icon-error-index\">");
+                        lsb.insert(lineInfoEndIndex + 1,"<i;psbn&class=\"el-icon-error-index\">");
                         indexInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex + 1);
-                        l = lsb.toString();
-                        l = "<i;psbn&class=\"el-icon-error\"></i>" + l;
                     } else if (l.contains("note:")) {
-                        l = "<i;psbn&class=\"el-icon-info\"></i>" + l;
+                        lsb.insert(0,"<i;psbn&class=\"el-icon-info\"></i>");
                     }
-                    s.append(l).append("\n");
+                    sb.append(lsb).append("\n");
                 }
 
                 process.destroyForcibly();
                 reader.close();
 
                 //判断编译是否出错
-                String result = s.toString();
+                String result = sb.toString();
                 String gets = "warning: the `gets' function is dangerous and should not be used.";
                 if (result.contains(gets) || result.contains("error:")) {
                     result = "编译失败\n" + result.replace(gets, "error" + gets.substring(7));

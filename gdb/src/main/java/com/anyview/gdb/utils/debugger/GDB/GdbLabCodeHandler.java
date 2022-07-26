@@ -204,23 +204,24 @@ public class GdbLabCodeHandler extends CodeHandler {
                     StringBuilder lsb = new StringBuilder(l);
                     int index;
                     if ((index = lsb.indexOf("In function")) != -1) {
-                        int fileInfoEndIndex = lsb.indexOf(":");
-                        lsb.insert(0,"<i;psbn&class=\"el-icon-error-file\">");
-                        lsb.insert(fileInfoEndIndex,"</i>");
+                        int pathInfoEndIndex = lsb.indexOf(":");
+                        lsb.insert(pathInfoEndIndex,"</i>");
+                        lsb.insert(0,"<i;psbn&class=\"el-icon-info-path\">");
                     }
                     if (lsb.indexOf("error:") != -1) {
-                        int fileInfoEndIndex = lsb.indexOf(":");
-                        lsb.insert(fileInfoEndIndex,"</i>");
-                        lsb.insert(0,"<i;psbn&class=\"el-icon-error-file\">");
-                        fileInfoEndIndex = lsb.indexOf(":");
-                        int lineInfoEndIndex = lsb.indexOf(":", fileInfoEndIndex + 1);
+                        int pathInfoEndIndex = lsb.indexOf(":");
+                        lsb.insert(pathInfoEndIndex,"</i>");
+                        lsb.insert(0,"<i;psbn&class=\"el-icon-error-path\">");
+                        pathInfoEndIndex = lsb.indexOf(":");
+                        int lineInfoEndIndex = lsb.indexOf(":", pathInfoEndIndex + 1);
                         lsb.insert(lineInfoEndIndex,"</i>");
-                        lsb.insert(fileInfoEndIndex + 1,"<i;psbn&class=\"el-icon-error-line\">");
-                        lineInfoEndIndex = lsb.indexOf(":", fileInfoEndIndex + 1);
+                        lsb.insert(pathInfoEndIndex + 1,"<i;psbn&class=\"el-icon-error-line\">");
+                        lineInfoEndIndex = lsb.indexOf(":", pathInfoEndIndex + 1);
                         int indexInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex + 1);
                         lsb.insert(indexInfoEndIndex,"</i>");
                         lsb.insert(lineInfoEndIndex + 1,"<i;psbn&class=\"el-icon-error-index\">");
                         indexInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex + 1);
+                        lsb.insert(0,"<i;psbn&class=\"el-icon-error\"></i>");
                     } else if (l.contains("note:")) {
                         lsb.insert(0,"<i;psbn&class=\"el-icon-info\"></i>");
                     }

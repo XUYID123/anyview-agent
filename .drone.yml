@@ -240,19 +240,20 @@ steps:
     image: alpine
     pull: if-not-exists
     commands:
-      - cd docker
-      - mkdir exam
-      - mkdir user
-      - mkdir gdb
-      - mkdir exercise
-      - mkdir scheme
-      - mkdir gateway
-      - cp -r `find . -maxdepth 1 -type f` exam/
-      - cp -r `find . -maxdepth 1 -type f` user/
-      - cp -r `find . -maxdepth 1 -type f` gdb/
-      - cp -r `find . -maxdepth 1 -type f` exercise/
-      - cp -r `find . -maxdepth 1 -type f` scheme/
-      - cp -r `find . -maxdepth 1 -type f` gateway/
+      - ls -l
+#      - cd docker
+#      - mkdir exam
+#      - mkdir user
+#      - mkdir gdb
+#      - mkdir exercise
+#      - mkdir scheme
+#      - mkdir gateway
+#      - cp -r `find . -maxdepth 1 -type f` exam/
+#      - cp -r `find . -maxdepth 1 -type f` user/
+#      - cp -r `find . -maxdepth 1 -type f` gdb/
+#      - cp -r `find . -maxdepth 1 -type f` exercise/
+#      - cp -r `find . -maxdepth 1 -type f` scheme/
+#      - cp -r `find . -maxdepth 1 -type f` gateway/
     depends_on:
       - restore-cache
 
@@ -296,7 +297,7 @@ steps:
       context: user_tmp
       password:
         from_secret: harbor_password
-      storage_path: /drone/src/docker
+      storage_path: /drone/src/docker/user
       tags:
         - 1.1.1
     depends_on:
@@ -319,7 +320,7 @@ steps:
         from_secret: harbor_password
       dockerfile: exercise_tmp/Dockerfile-exercise
       context: exercise_tmp
-      storage_path: /drone/src/docker
+      storage_path: /drone/src/docker/exercise
       tags:
         - 1.1.1
     depends_on:
@@ -342,7 +343,7 @@ steps:
         from_secret: harbor_password
       dockerfile: gateway_tmp/Dockerfile-gateway
       context: gateway_tmp
-      storage_path: /drone/src/docker
+      storage_path: /drone/src/docker/gateway
       tags:
         - 1.1.1
     depends_on:
@@ -365,7 +366,7 @@ steps:
         from_secret: harbor_password
       dockerfile: scheme_tmp/Dockerfile-scheme
       context: scheme_tmp
-      storage_path: /drone/src/docker
+      storage_path: /drone/src/docker/scheme
       tags:
         - 1.1.1
     depends_on:
@@ -388,7 +389,7 @@ steps:
         from_secret: harbor_password
       dockerfile: gdb_tmp/Dockerfile-gdb
       context: gdb_tmp
-      storage_path: /drone/src/docker
+      storage_path: /drone/src/docker/gdb
       tags:
         - 1.1.1
     depends_on:
@@ -408,10 +409,11 @@ steps:
     image: drillster/drone-volume-cache
     settings:
       rebuild: true
-      mount: [ './docker' ]
+      mount:
+        - ./docker
     volumes:
       - name: image-cache
-        path: /drone/src/docker
+        path: /cache
     depends_on:
       - docker-package-exam
       - docker-package-user

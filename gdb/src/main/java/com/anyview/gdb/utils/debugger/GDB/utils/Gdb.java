@@ -51,6 +51,11 @@ public class Gdb {
 
     private String lineNum;//行号
 
+    /**
+     * 文件路径
+     */
+    private String path;
+
     private String status;
     private String cmd;
     private int errorOrder;
@@ -373,7 +378,7 @@ public class Gdb {
         gdbReader.flush(data);
 
         // 若断点设在循环条件处，下一次循环时会停两次，这里还不太懂
-        setLineNum();
+        setDebugCurrentIndexInfo();
         String newLineNum = data.getLineNum();
         if (newLineNum.equals(lastLineNum) && !"continue\n".equals(cmd)) {
             writer.write(cmd);
@@ -737,7 +742,29 @@ public class Gdb {
         return backTrace;
     }
 
+    /**
+     * 设置调试信息 文件路径 行数
+     * @throws IOException
+     */
+    private void setDebugCurrentIndexInfo() throws IOException {
+        if (!data.isEnd() && !data.isNeedInput()) {
+            List<String> bts = getBackTrace(false);
+            if (bts.size() > 0) {
+                String line = bts.get(0);
+                int lineIndex = line.lastIndexOf(":");
+                if (lineIndex != -1) {
+                    lineNum = line.substring(lineIndex + 1).trim();
+                }
+                int pathIndex = line.lastIndexOf(" ");
+                if (lineIndex != -1) {
+                    path = line.substring(lineIndex + 1, lineIndex).trim();
+                }
+            }
 
+            data.setLineNum(lineNum);
+            data.setPath(path);
+        }
+    }
 
     /**
      * 设置行号
@@ -1206,7 +1233,7 @@ public class Gdb {
             setWPValue();
         }
         //设置行号，更新一下GDB运行到哪一行
-        setLineNum();
+        setDebugCurrentIndexInfo();
         //处理获取的运行结果，删去不必要的信息
         dealOutput();
         data.setP(p);
@@ -1354,5 +1381,13 @@ public class Gdb {
 
     public int getErrorOrderIndex() {
         return errorOrder;
+    }
+
+    public String getPath() {
+        return path;
+    }
+
+    public void setPath(String path) {
+        this.path = path;
     }
 }

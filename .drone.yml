@@ -553,7 +553,8 @@ steps:
       script:
         - echo ----------暂停容器----------
         - docker stop fe_all
-        - docker rm -f `docker ps -a | grep anyview-backend | awk '{print $1}'`
+        - docker rm -f `docker ps -a | grep test | awk '{print $1}'`
+        - docker images|grep none|awk '{print $3}'|xargs docker rmi
         - echo ----------准备部署----------
         - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.1.1
         - docker run --name=be_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.1.1

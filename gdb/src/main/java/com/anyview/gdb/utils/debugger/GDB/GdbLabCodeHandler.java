@@ -206,20 +206,23 @@ public class GdbLabCodeHandler extends CodeHandler {
                     int index;
                     if ((index = l.indexOf("In function")) != -1) {
                         int fileInfoEndIndex = lsb.indexOf(":");
-                        lsb.insert(0,"<i;psbn&class=\"el-icon-error-function\">");
-                        lsb.insert(fileInfoEndIndex - 1,"</i>");
+                        lsb.insert(0,"<i;psbn&class=\"el-icon-error-file\">");
+                        lsb.insert(fileInfoEndIndex,"</i>");
                         //todo 此处为删除文件名位置
                     }
                     if (l.contains("error:")) {
                         int fileInfoEndIndex = lsb.indexOf(":");
-                        lsb.insert(fileInfoEndIndex - 1,"</i>");
-                        lsb.insert(0,"<i;psbn&class=\"el-icon-error-function\">");
+                        lsb.insert(fileInfoEndIndex,"</i>");
+                        lsb.insert(0,"<i;psbn&class=\"el-icon-error-file\">");
+                        fileInfoEndIndex = lsb.indexOf(":");
                         int lineInfoEndIndex = lsb.indexOf(":", fileInfoEndIndex - 1);
-                        lsb.insert(lineInfoEndIndex - 1,"</i>");
+                        lsb.insert(lineInfoEndIndex,"</i>");
                         lsb.insert(fileInfoEndIndex,"<i;psbn&class=\"el-icon-error-line\">");
-                        int charInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex - 1);
-                        lsb.insert(charInfoEndIndex - 1,"</i>");
-                        lsb.insert(lineInfoEndIndex,"<i;psbn&class=\"el-icon-error-char\">");
+                        lineInfoEndIndex = lsb.indexOf(":", fileInfoEndIndex - 1);
+                        int indexInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex - 1);
+                        lsb.insert(indexInfoEndIndex,"</i>");
+                        lsb.insert(lineInfoEndIndex,"<i;psbn&class=\"el-icon-error-index\">");
+                        indexInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex - 1);
                         l = lsb.toString();
                         l = "<i;psbn&class=\"el-icon-error\"></i>" + l;
                     } else if (l.contains("note:")) {

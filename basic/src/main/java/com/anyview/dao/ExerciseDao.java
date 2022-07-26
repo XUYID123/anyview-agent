@@ -204,5 +204,11 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      */
     List<Integer>getAllPid();
 
+    /**
+     * 改变
+     * @param eid
+     * @param mostSimilarity
+     */
+    void updateTheMostSimilarity(@Param("eid") Long eid,@Param("mostSimilarity") Long mostSimilarity);
 
 }

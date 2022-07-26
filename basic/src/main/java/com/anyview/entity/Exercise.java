@@ -153,6 +153,12 @@ public class Exercise implements AnyviewEntity {
 
     private String sex;
 
+
+    /**
+     * 最高相似度
+     */
+    private  Long  maximumSimilarity;
+
     private String firstPastCode;
 
     private String lastPastCode;

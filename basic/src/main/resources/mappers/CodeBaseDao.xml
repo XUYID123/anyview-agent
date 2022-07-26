@@ -21,7 +21,7 @@
     <sql id="basic_column">
         id, lid,pid,version,code,weight,most_similarity_version,most_similarity,same_similarity_version,enable
     </sql>
-    
+
     <sql id="basic_value_column">
         #{id},
         #{lid},
@@ -61,11 +61,11 @@
         #{enable}
     </sql>
     <sql id="order_rule">
-     <choose>
-         <when test="sortRule=='asc' or sortRule=='ASC'">ASC</when>
-         <when test="sortRule=='desc' or sortRule=='DESC'">DESC </when>
-         <otherwise>ASC </otherwise>
-     </choose>
+        <choose>
+            <when test="sortRule=='asc' or sortRule=='ASC'">ASC</when>
+            <when test="sortRule=='desc' or sortRule=='DESC'">DESC </when>
+            <otherwise>ASC </otherwise>
+        </choose>
     </sql>
 
     <sql id="order_column">
@@ -151,7 +151,7 @@
     </select>
 
     <insert id="insertAll" parameterType="list">
-        INSERT  INTO  `code_base`(<include refid="basic_column"></include>)
+        INSERT  INTO  `code_base_master`(<include refid="basic_column"></include>)
         VALUES
         <foreach collection="list" item="codeBase" separator=",">
             (
@@ -177,11 +177,17 @@
         WHERE id=#{id}
     </update>
 
-  <select id="getByVersion" resultMap="CodeBaseResultMap"  parameterType="long">
-      SELECT <include refid="basic_column"/>
-      FROM code_base
-      WHERE version=#{eid}
-  </select>
+    <select id="getByVersion" resultMap="CodeBaseResultMap"  parameterType="long">
+        SELECT <include refid="basic_column"/>
+        FROM code_base
+        WHERE version=#{eid}
+    </select>
+
+    <select id="getByVersionMaster" resultMap="CodeBaseResultMap"  parameterType="long">
+        SELECT <include refid="basic_column"/>
+        FROM code_base_master
+        WHERE version=#{eid}
+    </select>
 
 
     <delete id="delete" >
@@ -190,13 +196,14 @@
 
     <update id="updateAll" parameterType="list">
         <foreach collection="list" item="codeBase" open="" close="" separator=";">
-         UPDATE  code_base
+            UPDATE  code_base
             <set>
                 <include refid="set_column_all"/>
             </set>
             WHERE id=#{codeBase.id}
         </foreach>
     </update>
+
 
 
     <select id="getAllByPid" resultMap="CodeBaseResultMap">
@@ -211,6 +218,12 @@
         FROM code_base
         WHERE pid=#{pid}
         AND lid=#{lid}
+    </select>
+
+
+    <select id="getTest" resultMap="CodeBaseResultMap">
+        SELECT DISTINCT(pid)
+        FROM code_base
     </select>
 
 </mapper>

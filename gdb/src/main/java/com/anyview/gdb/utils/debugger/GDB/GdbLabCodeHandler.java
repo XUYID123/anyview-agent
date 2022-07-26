@@ -215,14 +215,14 @@ public class GdbLabCodeHandler extends CodeHandler {
                         lsb.insert(fileInfoEndIndex,"</i>");
                         lsb.insert(0,"<i;psbn&class=\"el-icon-error-file\">");
                         fileInfoEndIndex = lsb.indexOf(":");
-                        int lineInfoEndIndex = lsb.indexOf(":", fileInfoEndIndex);
+                        int lineInfoEndIndex = lsb.indexOf(":", fileInfoEndIndex + 1);
                         lsb.insert(lineInfoEndIndex,"</i>");
                         lsb.insert(fileInfoEndIndex,"<i;psbn&class=\"el-icon-error-line\">");
-                        lineInfoEndIndex = lsb.indexOf(":", fileInfoEndIndex);
-                        int indexInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex);
+                        lineInfoEndIndex = lsb.indexOf(":", fileInfoEndIndex + 1);
+                        int indexInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex + 1);
                         lsb.insert(indexInfoEndIndex,"</i>");
                         lsb.insert(lineInfoEndIndex,"<i;psbn&class=\"el-icon-error-index\">");
-                        indexInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex);
+                        indexInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex + 1);
                         l = lsb.toString();
                         l = "<i;psbn&class=\"el-icon-error\"></i>" + l;
                     } else if (l.contains("note:")) {

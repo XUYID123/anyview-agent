@@ -45,6 +45,7 @@
         <result property="username" column="Sno"/>
         <result property="className" column="Cname"/>
         <result property="sex" column="Ssex"/>
+        <result property="maximumSimilarity" column="maximum_similarity"/>
 
     </resultMap>
 
@@ -681,5 +682,11 @@
         FROM exercisetable
         ORDER BY pid;
     </select>
+
+    <update id="updateTheMostSimilarity">
+        UPDATE  exercisetable
+        SET maximum_similarity = #{mostSimilarity}
+        WHERE EID = #{eid}
+    </update>
 
 </mapper> 

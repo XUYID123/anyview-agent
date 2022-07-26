@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
-import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.*;
 
 /**
  * 线程池配置
@@ -19,7 +19,7 @@ public class AsyncConfig {
     private final int core = Runtime.getRuntime().availableProcessors();
 
     /**
-     * 固定大小的线程池（CPU密集型）
+     * 固定大小的线程池（CPU密集型，只使用1/2的资源）
      */
     @Bean(name = "fixedThreadExecutor")
     public AsyncTaskExecutor fixedThreadExecutor(){
@@ -49,4 +49,19 @@ public class AsyncConfig {
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
         return executor;
     }
+
+
+    @Bean("codeBaseExecutor")
+    public  ThreadPoolExecutor  rabbitMqExcutor(){
+        ThreadPoolExecutor executor = new ThreadPoolExecutor(core/2,(core/2+1),10, TimeUnit.SECONDS,new LinkedBlockingQueue<>(100),new ThreadPoolExecutor.CallerRunsPolicy());
+        return executor;
+    }
+
+    @Bean("batchInspectionExecutor")
+    public  ThreadPoolExecutor executor(){
+        ThreadPoolExecutor executor = new ThreadPoolExecutor(8,9,10, TimeUnit.SECONDS,new LinkedBlockingQueue<>(100),new ThreadPoolExecutor.CallerRunsPolicy());
+        return executor;
+    }
 }
+
+

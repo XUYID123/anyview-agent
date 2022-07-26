@@ -57,6 +57,7 @@ public class CatalogController {
             smallerCatalogInfo.put("pname", catalogInfo.getPName());
             smallerCatalogInfo.put("accumTime", catalogInfo.getAccumTime());
             smallerCatalogInfo.put("commentStatus", exercise.getCommentStatus());
+            smallerCatalogInfo.put("maximumSimilarity",exercise.getMaximumSimilarity());
             smallerCatalogInfo.put("comment", XmlUtil.getContent(exercise.getComment(), "ecomment"));
             smallerCatalogInfoList.add(smallerCatalogInfo);
         }

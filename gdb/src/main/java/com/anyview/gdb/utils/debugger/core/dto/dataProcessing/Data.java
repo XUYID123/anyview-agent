@@ -12,6 +12,11 @@ public class Data {
 
     private String lineNum = "";//行号
 
+    /**
+     * 文件路径
+     */
+    private String path = "";
+
     private List<Variable> variables = new ArrayList<>();//局部变量
 
     private StringBuilder output = new StringBuilder();//标准输出，只获取代码的输出，不获取gdb的输出
@@ -68,6 +73,14 @@ public class Data {
 
     public String getLineNum() {
         return lineNum;
+    }
+
+    public String getPath() {
+        return path;
+    }
+
+    public void setPath(String path) {
+        this.path = path;
     }
 
     public void setVariables(List<Variable> variables) {

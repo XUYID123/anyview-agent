@@ -406,7 +406,7 @@ steps:
       event:
         - push
 
-  - name: rebuild-cache
+  - name: deploy-exam
     image: appleboy/drone-ssh
     settings:
       host:

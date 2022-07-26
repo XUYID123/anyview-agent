@@ -211,29 +211,50 @@ steps:
       - mv /java/Dockerfile-scheme /drone/src/scheme_tmp/Dockerfile-scheme
       - mv /java/start-scheme.sh /drone/src/scheme_tmp/start.sh
     depends_on: [ build-exam, build-user, build-exercise, build-gateway, build-gdb, build-scheme ]
-    when:
-      branch:
-        - dev-res
-      event:
-        - push
+#    when:
+#      branch:
+#        - dev-res
+#      event:
+#        - push
 
   # 缓存镜像构建缓存, 需要管理员开启 trust 选项才能使用 volumes
   - name: restore-cache
     image: drillster/drone-volume-cache
     pull: if-not-exists
-    volumes:
-      - name: image-cache
-        path: /drone/src/docker
     settings:
       restore: true
-      mount: [ './docker' ]
+      mount:
+        - ./docker
+    volumes:
+      - name: image-cache
+        path: /cache
     depends_on:
       - prepare-docker-package
-    when:
-      branch:
-        - dev-res
-      event:
-        - push
+#    when:
+#      branch:
+#        - dev-res
+#      event:
+#        - push
+
+  - name: prepare-image-cache
+    image: alpine
+    pull: if-not-exists
+    commands:
+      - cd docker
+      - mkdir exam
+      - mkdir user
+      - mkdir gdb
+      - mkdir exercise
+      - mkdir scheme
+      - mkdir gateway
+      - cp -r `find . -maxdepth 1 -type f` exam/
+      - cp -r `find . -maxdepth 1 -type f` user/
+      - cp -r `find . -maxdepth 1 -type f` gdb/
+      - cp -r `find . -maxdepth 1 -type f` exercise/
+      - cp -r `find . -maxdepth 1 -type f` scheme/
+      - cp -r `find . -maxdepth 1 -type f` gateway/
+    depends_on:
+      - restore-cache
 
 # ===============================docker-package===============================
 # ===============================docker-package===============================
@@ -252,15 +273,16 @@ steps:
         from_secret: harbor_password
       dockerfile: exam_tmp/Dockerfile-exam
       context: exam_tmp
-      storage_path: /drone/src/docker
+      storage_path: /drone/src/docker/exam
       tags:
         - 1.1.1
-    depends_on: [ restore-cache ]
-    when:
-      branch:
-        - dev-res
-      event:
-        - push
+    depends_on:
+      - prepare-image-cache
+#    when:
+#      branch:
+#        - dev-res
+#      event:
+#        - push
 
   - name: docker-package-user
     image: plugins/docker
@@ -277,12 +299,13 @@ steps:
       storage_path: /drone/src/docker
       tags:
         - 1.1.1
-    depends_on: [ docker-package-exam ]
-    when:
-      branch:
-        - dev-res
-      event:
-        - push
+    depends_on:
+      - prepare-image-cache
+#    when:
+#      branch:
+#        - dev-res
+#      event:
+#        - push
 
   - name: docker-package-exercise
     image: plugins/docker
@@ -299,12 +322,13 @@ steps:
       storage_path: /drone/src/docker
       tags:
         - 1.1.1
-    depends_on: [ docker-package-user ]
-    when:
-      branch:
-        - dev-res
-      event:
-        - push
+    depends_on:
+      - prepare-image-cache
+#    when:
+#      branch:
+#        - dev-res
+#      event:
+#        - push
 
   - name: docker-package-gateway
     image: plugins/docker
@@ -321,12 +345,13 @@ steps:
       storage_path: /drone/src/docker
       tags:
         - 1.1.1
-    depends_on: [ docker-package-exercise ]
-    when:
-      branch:
-        - dev-res
-      event:
-        - push
+    depends_on:
+      - prepare-image-cache
+#    when:
+#      branch:
+#        - dev-res
+#      event:
+#        - push
 
   - name: docker-package-scheme
     image: plugins/docker
@@ -343,12 +368,13 @@ steps:
       storage_path: /drone/src/docker
       tags:
         - 1.1.1
-    depends_on: [ docker-package-gateway ]
-    when:
-      branch:
-        - dev-res
-      event:
-        - push
+    depends_on:
+      - prepare-image-cache
+#    when:
+#      branch:
+#        - dev-res
+#      event:
+#        - push
 
   - name: docker-package-gdb
     image: plugins/docker
@@ -365,12 +391,13 @@ steps:
       storage_path: /drone/src/docker
       tags:
         - 1.1.1
-    depends_on: [ docker-package-scheme ]
-    when:
-      branch:
-        - dev-res
-      event:
-        - push
+    depends_on:
+      - prepare-image-cache
+#    when:
+#      branch:
+#        - dev-res
+#      event:
+#        - push
 
     # ===============================deploy===============================
     # ===============================deploy===============================
@@ -386,12 +413,17 @@ steps:
       - name: image-cache
         path: /drone/src/docker
     depends_on:
+      - docker-package-exam
+      - docker-package-user
+      - docker-package-exercise
+      - docker-package-scheme
       - docker-package-gdb
-    when:
-      branch:
-        - dev-res
-      event:
-        - push
+      - docker-package-gateway
+#    when:
+#      branch:
+#        - dev-res
+#      event:
+#        - push
 
   - name: pre-deploy
     image: appleboy/drone-ssh

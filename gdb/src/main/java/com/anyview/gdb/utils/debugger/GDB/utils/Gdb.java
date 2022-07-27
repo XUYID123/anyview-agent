@@ -756,8 +756,8 @@ public class Gdb {
                     lineNum = line.substring(lineIndex + 1).trim();
                 }
                 int pathIndex = line.lastIndexOf(" ");
-                if (lineIndex != -1) {
-                    path = line.substring(lineIndex + 1, lineIndex).trim();
+                if (pathIndex != -1) {
+                    path = line.substring(pathIndex + 1, lineIndex).trim();
                 }
             }
 

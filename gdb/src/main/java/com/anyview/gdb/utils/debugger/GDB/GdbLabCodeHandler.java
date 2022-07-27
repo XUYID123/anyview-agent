@@ -206,21 +206,12 @@ public class GdbLabCodeHandler extends CodeHandler {
                     if ((index = lsb.indexOf("In function")) != -1) {
                         int pathInfoEndIndex = lsb.indexOf(":");
                         lsb.insert(pathInfoEndIndex,"</i>");
-                        lsb.insert(0,"<i;psbn&class=\"el-icon-info-path\">");
+                        lsb.insert(0,"<i;psbn&class=\"path\">");
                     }
                     if (lsb.indexOf("error:") != -1) {
                         int pathInfoEndIndex = lsb.indexOf(":");
                         lsb.insert(pathInfoEndIndex,"</i>");
-                        lsb.insert(0,"<i;psbn&class=\"el-icon-error-path\">");
-                        pathInfoEndIndex = lsb.indexOf(":");
-                        int lineInfoEndIndex = lsb.indexOf(":", pathInfoEndIndex + 1);
-                        lsb.insert(lineInfoEndIndex,"</i>");
-                        lsb.insert(pathInfoEndIndex + 1,"<i;psbn&class=\"el-icon-error-line\">");
-                        lineInfoEndIndex = lsb.indexOf(":", pathInfoEndIndex + 1);
-                        int indexInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex + 1);
-                        lsb.insert(indexInfoEndIndex,"</i>");
-                        lsb.insert(lineInfoEndIndex + 1,"<i;psbn&class=\"el-icon-error-index\">");
-                        indexInfoEndIndex = lsb.indexOf(":", lineInfoEndIndex + 1);
+                        lsb.insert(0,"<i;psbn&class=\"path\">");
                         lsb.insert(0,"<i;psbn&class=\"el-icon-error\"></i>");
                     } else if (l.contains("note:")) {
                         lsb.insert(0,"<i;psbn&class=\"el-icon-info\"></i>");

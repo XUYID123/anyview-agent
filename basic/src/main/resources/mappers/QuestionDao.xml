@@ -656,4 +656,10 @@
         WHERE E.PID = P.PID AND E.EID = #{exerciseId}
     </select>
 
+    <select id="getProblemKind" resultType="integer">
+        SELECT  Kind
+        FROM problemtable
+        WHERE PID = #{pid}
+    </select>
+
 </mapper>

@@ -10,7 +10,9 @@ import com.anyview.gdb.service.QuestionService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
+import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,7 @@ import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
  * @description:
  * @create: 2019-04-19 17:52
  */
+@Slf4j
 @Service
 public class ExerciseServiceImpl implements ExerciseService {
 
@@ -214,6 +217,7 @@ public class ExerciseServiceImpl implements ExerciseService {
                     HashMap<String,Integer> map = new HashMap<>();
                     map.put("eid",exercise.getEid().intValue());
                     rabbitTemplate.convertAndSend("direct.exchange","codeBase.Routing",map);
+                    log.info("发送的消息为：{}", map);
                 }else {
                     exercise.setLastPastCode(studentAnswer);
                     savePastCode(exercise);

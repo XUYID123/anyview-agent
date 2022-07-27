@@ -45,6 +45,7 @@ public abstract class DebugConstants {
         public static final String ORDER = "order";
         public static final String BACKTRACE = "backtrace";
         public static final String LINE_NUM = "lineNum";
+        public static final String PATH = "path";
         public static final String VARIABLES = "variables";
         public static final String WATCH_POINT = "watchPoint";
 

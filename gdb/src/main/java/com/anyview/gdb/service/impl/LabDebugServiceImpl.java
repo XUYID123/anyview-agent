@@ -208,7 +208,7 @@ public class LabDebugServiceImpl implements LabDebugService {
         dtoMap.put(EXCEPTION, data.getException());
         dtoMap.put(NEED_INPUT, data.isNeedInput());
         dtoMap.put(ORDER, data.getOrder());
-
+        dtoMap.put(PATH, data.getPath());
         dtoMap.put(BACKTRACE, data.getBackTrace());
         dtoMap.put(LINE_NUM, data.getLineNum());
         dtoMap.put(VARIABLES, data.getVariables());

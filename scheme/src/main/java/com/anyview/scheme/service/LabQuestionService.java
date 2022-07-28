@@ -46,7 +46,7 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
      * @param questions 要添加的实验题
      * @return 更新数目
      */
-     Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<LabQuestionDto> questions);
+     Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<LabQuestionDto> questions) throws JsonProcessingException;
 
     /**
      * 在实验题中添加practiceQuestion

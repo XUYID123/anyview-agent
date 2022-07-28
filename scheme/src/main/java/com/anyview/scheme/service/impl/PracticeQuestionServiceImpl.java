@@ -1,4 +1,5 @@
 package com.anyview.scheme.service.impl;
+import org.springframework.data.redis.core.RedisTemplate;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.FileEnum;
@@ -285,8 +286,8 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         // 设置公开级别并更新
         practiceQuestionDto.setPublicLevel(EnumConstants.publiclevelEnum.secrecy.getValue());
         updateOrInsert(practiceQuestionDto);
-        // 更新练习内容和学生答案
-        updatePracticeContentAndExercise(practiceQuestionDto, oldType);
+        // 更新学生答案
+        updatedExercise(practiceQuestionDto, oldType);
         return practiceQuestionDto.getId();
     }
 
@@ -332,7 +333,7 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
      * 更新练习内容和学生答案
      * DONE: 根据接口修改传参值
      */
-    public void updatePracticeContentAndExercise(PracticeQuestionDto practiceQuestion, Integer oldType) {
+    public void updatedExercise(PracticeQuestionDto practiceQuestion, Integer oldType) {
         List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(practiceQuestion.getId());
         for (PracticeContent practiceContent : practiceContents) {
             //更新学生答案

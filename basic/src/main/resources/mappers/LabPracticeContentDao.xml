@@ -67,4 +67,21 @@
     <delete id="deleteByLabQuestionIdAndPracticeQuestionId">
         DELETE FROM conn_lab_select_content_question WHERE lab_question_id = #{labQuestionId} AND practice_question_id = #{practiceQuestionId}
     </delete>
+    (id, `order`, lab_question_id, practice_question_id, point) VALUES
+
+    <update id="update">
+        UPDATE `conn_lab_select_content_question`
+        <set>
+            <if test="order != null">
+                `order` = #{labPracticeContent.order},
+            </if>
+            <if test="labQuestionId != null">
+                `lab_question_id` = #{labPracticeContent.labQuestionId},
+            </if>
+            <if test="point != null">
+                point = #{labPracticeContent.point},
+            </if>
+        </set>
+        WHERE practice_question_id = #{labPracticeContent.practiceQuestionId} AND Enabled = 1
+    </update>
 </mapper>

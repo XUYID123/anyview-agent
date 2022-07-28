@@ -39,8 +39,8 @@ public class LabWordFileUtil {
     private final String beforeClassNumberRegex = "^YX(0[1-9]|[1-9][0-9])$";
     private final String onClassNumberRegex = "^KT(0[1-9]|[1-9][0-9])$";
     private final String afterClassNumberRegex = "^FX(0[1-9]|[1-9][0-9])$";
-    /** 记录解析到的练习题数目 */
-    private Integer practiceQuestionIndex = 1;
+    /** 记录解析到的练习题的order */
+    private Integer practiceQuestionOrder = 1;
     private LabQuestionDto labQuestionDto;
     /** 检验练习题编号是否重复 */
     private Set<String> practiceQuestionNumberSet = new HashSet<>();
@@ -51,12 +51,6 @@ public class LabWordFileUtil {
     public static void parse(InputStream inputStream, LabQuestionDto labQuestionDto) {
         new LabWordFileUtil().parseWord(inputStream,labQuestionDto);
     }
-
-    /** 解析html 并添加到labQuestion中*/
-    public static void parse(String html, LabQuestionDto labQuestionDto) {
-        new LabWordFileUtil().parseHtml(html,labQuestionDto);
-    }
-
 
     private void parseWord(InputStream inputStream, LabQuestionDto labQuestionDto) {
         DocumentConverter converter = new DocumentConverter()
@@ -142,6 +136,9 @@ public class LabWordFileUtil {
             PracticeQuestionDto practiceQuestion;
             //解析练习题
             practiceQuestion = parsePracticeQuestion(matcher.group().replaceAll("<h3>(((?!<h3>).)*)</h3>",""),flag);
+            practiceQuestion.setOrder(practiceQuestionOrder);
+            practiceQuestionOrder++;
+
 //            try {
 //                insertInLabQuestion(practiceQuestion,labQuestionDto,questionBank,schoolIds);
 //            } catch (Exception e) {
@@ -277,22 +274,6 @@ public class LabWordFileUtil {
         }
         optionSelect.setContent(contentParts);
         return optionSelect;
-    }
-
-    private void insertInLabQuestion(PracticeQuestionDto practiceQuestionDto, LabQuestionDto labQuestion, QuestionBank questionBank,List<Long> schoolIds) throws JsonProcessingException {
-        //生成名称
-        String practiceQuestionName = labQuestion.getName()+ "_" + String.format("%04d",practiceQuestionIndex);
-        practiceQuestionIndex++;
-        practiceQuestionDto.setName(practiceQuestionName);
-        //添加必要信息
-        practiceQuestionDto.setBankId(questionBank.getId());
-        practiceQuestionDto.setChapter(labQuestion.getChapter());
-        practiceQuestionDto.setDifficulty(labQuestion.getDifficulty());
-        practiceQuestionDto.setPublicLevel(questionBank.getPublicLevel());
-        practiceQuestionDto.setSpecificSchoolIds(schoolIds);
-        //添加练习题
-        practiceQuestionService.updateOrInsert(practiceQuestionDto);
-
     }
 
 

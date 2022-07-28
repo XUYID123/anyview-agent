@@ -12,14 +12,14 @@ public interface QuestionAndSchoolDao {
 
     /**
      * 添加中间表内容
-     * @param questionId
-     * @param schoolIds
+     * @param questionId 题目id
+     * @param schoolIds 学校id
      */
     void insertRelBetweenQuestionAndSchool(@Param("questionId") Long questionId, @Param("schoolIds") List<Long> schoolIds);
 
     /**
      * 根据题目id删除中间表内容
-     * @param questionId
+     * @param questionId 题目id
      */
     void delRelBetweenQuestionAndSchoolByQid(@Param("questionId") Long questionId);
 }

@@ -51,6 +51,11 @@ public class Gdb {
 
     private String lineNum;//行号
 
+    /**
+     * 文件路径
+     */
+    private String path;
+
     private String status;
     private String cmd;
     private int errorOrder;
@@ -109,9 +114,7 @@ public class Gdb {
      * @throws IOException
      */
     public Data startLab(Map<String, List<String>> codeFileBreakPointInfo, String dir, String status,
-                         List<VisualData> visualData, List<String> watchPoints) throws IOException {
-        System.out.println("==============================================");
-        System.out.println(codeFileBreakPointInfo.toString());
+                      List<VisualData> visualData, List<String> watchPoints) throws IOException {
         //初始化成员变量
         this.visualData = visualData;
         freedAddresses = new ArrayList<>();
@@ -186,9 +189,9 @@ public class Gdb {
 
         writer.write("p anyview_main\n");
         writer.flush();
-
-        // 确认这道题目的开始函数名
-        anyview_main = !"".equals(gdbReader.read(data).trim());
+// TODO 确认anyvie_mian(入口函数)的逻辑后删除相关逻辑
+//        确认这道题目的开始函数名
+//        anyview_main = !"".equals(gdbReader.read(data).trim());
         // 改变断点信息
         changeBreakPoints(codeFileBreakPointInfo,"add");
         // 开始运行
@@ -196,9 +199,6 @@ public class Gdb {
         writer.flush();
         // 读取题目代码的输出
         gdbReader.flush(data);
-        if (!data.isEnd()) {
-            redirect();
-        }
         // 回到学生文件后，设置调试细节信息
         setDebugDetailsLab();
 
@@ -217,7 +217,7 @@ public class Gdb {
      * @throws IOException
      */
     public Data startOj(String bp, String dir, String status,
-                        List<VisualData> visualData, List<String> watchPoints) throws IOException {
+                      List<VisualData> visualData, List<String> watchPoints) throws IOException {
 
         //初始化成员变量
         this.visualData = visualData;
@@ -319,8 +319,8 @@ public class Gdb {
         writer.write("p anyview_main\n");
         writer.flush();
 
-        //确认这道题目的开始函数名
-        anyview_main = !"".equals(gdbReader.read(data).trim());
+//        //确认这道题目的开始函数名
+//        anyview_main = !"".equals(gdbReader.read(data).trim());
 
         //用户断点,调试的时候只有是当前运行是错误数据才会打断点
         if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1)) {
@@ -378,7 +378,7 @@ public class Gdb {
         gdbReader.flush(data);
 
         // 若断点设在循环条件处，下一次循环时会停两次，这里还不太懂
-        setLineNum();
+        setDebugCurrentIndexInfo();
         String newLineNum = data.getLineNum();
         if (newLineNum.equals(lastLineNum) && !"continue\n".equals(cmd)) {
             writer.write(cmd);
@@ -388,9 +388,6 @@ public class Gdb {
 
         data.setLineNum(lastLineNum);
 
-        if (!data.isEnd()) {
-            redirect();
-        }
         setDebugDetailsLab();
 
         return data;
@@ -737,14 +734,37 @@ public class Gdb {
         }
 
         List<String> backTrace = Arrays.asList(bts);
-        if (!anyview_main) {
-            backTrace = backTrace.subList(0, backTrace.size() - 1);
-        }
+        // TODO anyview_main函数确认作用后删除
+//        if (!anyview_main) {
+//            backTrace = backTrace.subList(0, backTrace.size() - 1);
+//        }
 
         return backTrace;
     }
 
+    /**
+     * 设置调试信息 文件路径 行数
+     * @throws IOException
+     */
+    private void setDebugCurrentIndexInfo() throws IOException {
+        if (!data.isEnd() && !data.isNeedInput()) {
+            List<String> bts = getBackTrace(false);
+            if (bts.size() > 0) {
+                String line = bts.get(0);
+                int lineIndex = line.lastIndexOf(":");
+                if (lineIndex != -1) {
+                    lineNum = line.substring(lineIndex + 1).trim();
+                }
+                int pathIndex = line.lastIndexOf(" ");
+                if (pathIndex != -1) {
+                    path = line.substring(pathIndex + 1, lineIndex).trim();
+                }
+            }
 
+            data.setLineNum(lineNum);
+            data.setPath(path);
+        }
+    }
 
     /**
      * 设置行号
@@ -1042,7 +1062,7 @@ public class Gdb {
         else if (order != errorOrder) {
             data.clearUnusefulOutput();
         }
-        //在重复调试或者运作中，当前的运行数据是错误数据，除了要把之前的运行结果添加至outputText(gdb类里面的)，还要添加一个换行符号
+            //在重复调试或者运作中，当前的运行数据是错误数据，除了要把之前的运行结果添加至outputText(gdb类里面的)，还要添加一个换行符号
         else if(order == errorOrder) {
             outputText.append(data.getOutput().replace(outputText, "").trim()).append("\n");
         }
@@ -1205,6 +1225,7 @@ public class Gdb {
             //解析局部遍历
             analLocal.getLocal(visualData);
             List<String> bts = getBackTrace(true);
+            // TODO bts注释
             if (bts.get(bts.size() - 1).contains("execute")) {
                 bts = bts.subList(0, bts.size() - 1);
             }
@@ -1212,7 +1233,7 @@ public class Gdb {
             setWPValue();
         }
         //设置行号，更新一下GDB运行到哪一行
-        setLineNum();
+        setDebugCurrentIndexInfo();
         //处理获取的运行结果，删去不必要的信息
         dealOutput();
         data.setP(p);
@@ -1275,11 +1296,12 @@ public class Gdb {
         dealOutput();
         data.setP(p);
 
-        if (data.isEnd()) {
-            data.setOrder(order);
-        } else {
-            data.setOrder(order + 1);
-        }
+        // todo 待删除信息
+//        if (data.isEnd()) {
+//            data.setOrder(order);
+//        } else {
+//            data.setOrder(order + 1);
+//        }
         if (!"".equals(data.getException())) {
             outputText.append(data.getOutput()).append("<br>--------ERROR--------");
             errorOrderMap.put(String.valueOf(order + 1),
@@ -1288,13 +1310,17 @@ public class Gdb {
         }
 
 
+// todo 待删除代码
+//        if (status.contains("Repeat") && order == errorOrder - 1 && !"".equals(data.getOutput().trim())
+//                && !outputText.toString().contains(data.getOutput().trim())) {
+//            outputText.append(data.getOutput());
+//        }
+//
+//        if (!status.contains("Repeat") && !outputText.toString().contains(data.getOutput().trim())) {
+//            outputText.append(data.getOutput());
+//        }
 
-        if (status.contains("Repeat") && order == errorOrder - 1 && !"".equals(data.getOutput().trim())
-                && !outputText.toString().contains(data.getOutput().trim())) {
-            outputText.append(data.getOutput());
-        }
-
-        if (!status.contains("Repeat") && !outputText.toString().contains(data.getOutput().trim())) {
+        if (!outputText.toString().contains(data.getOutput().trim())) {
             outputText.append(data.getOutput());
         }
 
@@ -1355,5 +1381,13 @@ public class Gdb {
 
     public int getErrorOrderIndex() {
         return errorOrder;
+    }
+
+    public String getPath() {
+        return path;
+    }
+
+    public void setPath(String path) {
+        this.path = path;
     }
 }

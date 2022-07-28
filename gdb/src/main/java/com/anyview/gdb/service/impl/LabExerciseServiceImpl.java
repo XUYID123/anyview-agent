@@ -77,8 +77,11 @@ public class LabExerciseServiceImpl implements LabExerciseService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public LabExercise getExercise(Long labExerciseId) {
-        return labExerciseDao.getExerciseByEid(labExerciseId);
+        LabExercise labExercise = labExerciseDao.getExerciseByEid(labExerciseId);
+        labExercise.setCodeContentList(codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId));
+        return labExercise;
     }
 
     @Override

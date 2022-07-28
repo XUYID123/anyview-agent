@@ -17,12 +17,12 @@ import com.anyview.scheme.service.excel.knowledgepoint.SectionSheetAnalysis;
 import com.anyview.scheme.util.SchemeFileUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -38,23 +38,23 @@ import java.util.stream.Collectors;
 
 public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse> implements SystemCourseService {
 
-	@Autowired
+	@Resource
 	private SystemCourseDao systemCourseDao;
-	@Autowired
+	@Resource
 	private ChapterService chapterService;
-	@Autowired
+	@Resource
 	private ChapterDao chapterDao;
-	@Autowired
+	@Resource
 	private SectionService sectionService;
-	@Autowired
+	@Resource
 	private SectionDao sectionDao;
-	@Autowired
+	@Resource
 	private KnowledgePointDao knowledgePointDao;
-	@Autowired
+	@Resource
 	private CourseAndSystemCourseDao courseAndSystemCourseDao;
-	@Autowired
+	@Resource
 	private KnowledgePointRelationDao knowledgePointRelationDao;
-	@Autowired
+	@Resource
 	private KnowledgePointService knowledgePointService;
 
 	@Override

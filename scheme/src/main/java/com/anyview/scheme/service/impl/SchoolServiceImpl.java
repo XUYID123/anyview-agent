@@ -4,10 +4,9 @@ import com.anyview.dao.SchoolDao;
 import com.anyview.entity.School;
 import com.anyview.scheme.service.SchoolService;
 import com.anyview.service.impl.BaseServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 
 /**
  * @author dada
@@ -16,7 +15,7 @@ import javax.annotation.PostConstruct;
 @Service
 public class SchoolServiceImpl extends BaseServiceImpl<Long, School> implements SchoolService {
 
-    @Autowired
+    @Resource
     private SchoolDao schoolDao;
 
     @Override

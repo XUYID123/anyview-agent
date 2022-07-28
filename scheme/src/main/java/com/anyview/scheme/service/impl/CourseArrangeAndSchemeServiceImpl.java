@@ -1,7 +1,6 @@
 package com.anyview.scheme.service.impl;
 
 import com.anyview.dao.CourseArrangeAndSchemeDao;
-import com.anyview.entity.ClassAndStudent;
 import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.scheme.service.ClassService;
 import com.anyview.scheme.service.CourseArrangeAndSchemeService;
@@ -9,8 +8,8 @@ import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -19,10 +18,10 @@ import java.util.List;
 @Transactional
 public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, CourseArrangeAndScheme> implements CourseArrangeAndSchemeService {
 
-	@Autowired
+	@Resource
 	private CourseArrangeAndSchemeDao courseArrangeAndSchemeDao;
 
-	@Autowired
+	@Resource
 	private ClassService classService;
 
 	@Override

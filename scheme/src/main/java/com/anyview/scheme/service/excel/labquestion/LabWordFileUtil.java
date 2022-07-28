@@ -171,16 +171,7 @@ public class LabWordFileUtil {
             practiceQuestion = parsePracticeQuestion(matcher.group(),flag);
             practiceQuestion.setOrder(practiceQuestionOrder);
             practiceQuestionOrder++;
-
-//            try {
-//                insertInLabQuestion(practiceQuestion,labQuestionDto,questionBank,schoolIds);
-//            } catch (Exception e) {
-//                throw new RuntimeException("[" + proText + "]中" + e.getMessage());
-//            }
             labQuestionDto.getPracticeQuestions().add(practiceQuestion);
-//            //添加标签
-//            html = matcher.replaceFirst("<button id = p_"+practiceQuestion.getId()+">" + practiceQuestion.getRemark() + "</button>");
-//            matcher = pattern.matcher(html);
         }
     }
 

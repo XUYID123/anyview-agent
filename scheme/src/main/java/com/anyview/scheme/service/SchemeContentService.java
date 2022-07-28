@@ -1,12 +1,9 @@
 package com.anyview.scheme.service;
 
-import com.alibaba.fastjson.JSONObject;
 import com.anyview.entity.Question;
 import com.anyview.entity.SchemeContentTable;
-import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
-
 import java.util.List;
 import java.util.Map;
 

@@ -1,12 +1,9 @@
 package com.anyview.scheme.service;
 
 import com.alibaba.fastjson.JSONObject;
-import com.anyview.constants.SchemeEnum;
 import com.anyview.entity.Scheme;
 import com.anyview.service.BaseService;
 import org.dom4j.DocumentException;
-
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 

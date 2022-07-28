@@ -105,8 +105,17 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      * 初始化练习内容的答案为某一个值
      * @param practiceContentId 练习内容id
      * @param exerciseContent 学生答案
+     * @return 更新数目
      */
-    void updateExerciseByPracticeContentId(@Param("practiceContentId") Long practiceContentId, @Param("exerciseContent") String exerciseContent);
+    Long updateExerciseByPracticeContentId(@Param("practiceContentId") Long practiceContentId, @Param("exerciseContent") String exerciseContent);
+
+    /**
+     * 初始化某个练习题关联的所有的做题数据
+     * @param practiceQuestionId 练习题id
+     * @param exerciseContent 学生答案
+     * @return 更新数目
+     */
+    Long updateExerciseByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId, @Param("exerciseContent") String exerciseContent);
 
     /**
      * TODO: 优化
@@ -163,6 +172,13 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      * @return 练习题答案
      */
     PracticeQuestionExercise findPracticeQuestionExerciseById(@Param("practiceExerciseId") Long practiceExerciseId);
+
+    /**
+     * 根据多个练习题id删除学生做题信息
+     * @param practiceQuestionIds 练习题id
+     * @return 删除的数目
+     */
+    Long deleteByPracticeQuestionIds(@Param("practiceQuestionIds") List<Long> practiceQuestionIds);
 
 
 }

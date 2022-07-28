@@ -85,6 +85,14 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
     String findNameById(@Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
+     * 根据多个练习题名称和实验题id获取该实验题中这些练习题名称对应id
+     * @param practiceQuestionNames 练习题名称
+     * @param labQuestionId 实验题id
+     * @return  练习题id
+     */
+    List<Long> findIdsByNamesAndLabQuestionId(@Param("practiceQuestionNames")List<String> practiceQuestionNames,@Param("labQuestionId") Long labQuestionId);
+
+    /**
      * 获取创建者信息，通过练习题id
      * @param practiceQuestionId :
      * @return :
@@ -99,10 +107,26 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
     List<PracticeQuestion> findByLabLqId(@Param("labQuestionId") Long labQuestionId);
 
     /**
+     * 根据实验题id获取关联的练习题number
+     * @param labQuestionId 实验题id
+     * @return 练习题number
+     */
+    List<String> findNamesByLabQuestionId(@Param("labQuestionId") Long labQuestionId);
+
+    /**
      * 删除多个练习题
      * @param practiceQuestionIds 多个练习题id
      * @return 删除个数
      */
     int deletes(@Param("practiceQuestionIds") List<Long> practiceQuestionIds);
+
+    /**
+     * 根据练习题名称和实验题id获取该实验题中练习题名称对应id
+     * @param name name
+     * @param labQuestionId labQuestionId
+     * @return :
+     */
+    Long findIdByNameAndLabQuestionId(@Param("name")String name,@Param("labQuestionId")Long labQuestionId);
+
 
 }

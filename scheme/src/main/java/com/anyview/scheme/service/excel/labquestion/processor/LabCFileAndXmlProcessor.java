@@ -1,13 +1,10 @@
 package com.anyview.scheme.service.excel.labquestion.processor;
 
 import com.anyview.dto.FileDto;
-import com.anyview.entity.LabQuestion;
-import com.anyview.entity.Question;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.util.ZipFileUtil;
 import com.anyview.scheme.util.filter.AbstractFileAndXmlProcessor;
 import com.anyview.scheme.util.filter.FileAndXmlProcessingUtil;
-import org.dom4j.DocumentException;
 
 import java.util.HashMap;
 import java.util.List;

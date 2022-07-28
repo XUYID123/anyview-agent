@@ -2,19 +2,12 @@ package com.anyview.scheme.service.analyse;
 
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.QuestionBank;
-import com.anyview.scheme.service.QuestionBankService;
-import com.anyview.scheme.util.SchemeFileUtil;
 import com.anyview.scheme.util.ZipFileUtil;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.File;
-import java.io.IOException;
-import java.nio.charset.Charset;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.*;
-import java.util.zip.ZipFile;
 
 /**
  * @author dada

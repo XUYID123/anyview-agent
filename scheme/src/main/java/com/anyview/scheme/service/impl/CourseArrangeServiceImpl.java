@@ -6,12 +6,12 @@ import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.entity.Scheme;
 import com.anyview.scheme.service.*;
 import com.anyview.service.impl.BaseServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -23,25 +23,25 @@ import java.util.stream.Collectors;
 @Transactional
 public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrange> implements CourseArrangeService {
 
-	@Autowired
+	@Resource
 	private CourseArrangeDao courseArrangeDao;
 
-	@Autowired
+	@Resource
 	private SchemeService schemeService;
 
-	@Autowired
+	@Resource
 	private QuestionService questionService;
 
-	@Autowired
+	@Resource
 	private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
 
-	@Autowired
+	@Resource
 	private ClassService classService;
 
-	@Autowired
+	@Resource
 	private TeacherService teacherService;
 
-	@Autowired
+	@Resource
 	private CourseService courseService;
 
 	@Override

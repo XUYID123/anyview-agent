@@ -11,7 +11,6 @@ import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -85,7 +84,7 @@ public class LabQuestionController {
      * @param labQuestionDto 接收的实验题
      */
     @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
-    public ResultDto insertQuestion(@RequestBody LabQuestionDto labQuestionDto) {
+    public ResultDto insertQuestion(@RequestBody LabQuestionDto labQuestionDto) throws JsonProcessingException {
         try {
             labQuestionService.saveQuestion(labQuestionDto);
         } catch (RuntimeException e) {

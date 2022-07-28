@@ -125,7 +125,7 @@ public class LabQuestionBankUtil {
         fileAndXmlProcessor.makeXml(labQuestion,fileDtos);
 
         //解析word
-        LabWordFileUtil.parse(zipFile.getInputStream(wordZipEntry),labQuestion,questionBank,schoolIds);
+        LabWordFileUtil.parse(zipFile.getInputStream(wordZipEntry),labQuestion);
 
         return labQuestion;
     }

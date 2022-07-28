@@ -1,6 +1,5 @@
 package com.anyview.scheme.service;
 
-import com.anyview.dto.UserInfo;
 import com.anyview.scheme.service.analyse.AnalyseResult;
 
 import java.util.List;

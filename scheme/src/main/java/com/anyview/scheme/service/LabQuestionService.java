@@ -37,7 +37,7 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
      * 更新或者添加实验题
      * @param labQuestionDto ：实验题
      */
-    void saveQuestion(LabQuestionDto labQuestionDto);
+    void saveQuestion(LabQuestionDto labQuestionDto) throws JsonProcessingException;
 
     /**
      * 保存多个实验题，在题库解析中会使用

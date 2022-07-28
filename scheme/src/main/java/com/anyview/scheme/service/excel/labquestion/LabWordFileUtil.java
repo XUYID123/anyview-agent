@@ -35,10 +35,6 @@ public class LabWordFileUtil {
     private final String imageName = "实验题图片.jpg";
     /** 实验题中练习题总分 */
     private final Integer pointSum = 100;
-    /** 练习题中number的格式 */
-    private final String beforeClassNumberRegex = "^YX(0[1-9]|[1-9][0-9])$";
-    private final String onClassNumberRegex = "^KT(0[1-9]|[1-9][0-9])$";
-    private final String afterClassNumberRegex = "^FX(0[1-9]|[1-9][0-9])$";
     /** 记录解析到的练习题的order */
     private Integer practiceQuestionOrder = 1;
     private LabQuestionDto labQuestionDto;
@@ -50,6 +46,13 @@ public class LabWordFileUtil {
     /** 解析word 并添加到labQuestion中*/
     public static void parse(InputStream inputStream, LabQuestionDto labQuestionDto) {
         new LabWordFileUtil().parseWord(inputStream,labQuestionDto);
+    }
+
+    /** 解析实验题中的beforeClass，onClass,afterClass的练习题*/
+    public static void parseWorks(LabQuestionDto labQuestionDto) {
+        LabWordFileUtil labWordFileUtil = new LabWordFileUtil();
+        labWordFileUtil.labQuestionDto = labQuestionDto;
+        labWordFileUtil.parsePracticeQuestions();
     }
 
     private void parseWord(InputStream inputStream, LabQuestionDto labQuestionDto) {
@@ -167,6 +170,9 @@ public class LabWordFileUtil {
         Elements trList = doc.select("tr");
         //编号
         String number = trList.get(0).select("td").get(0).text();
+        String beforeClassNumberRegex = "^YX(0[1-9]|[1-9][0-9])$";
+        String onClassNumberRegex = "^KT(0[1-9]|[1-9][0-9])$";
+        String afterClassNumberRegex = "^FX(0[1-9]|[1-9][0-9])$";
         switch (flag) {
             case 1:
                 if (!number.matches(beforeClassNumberRegex)) {

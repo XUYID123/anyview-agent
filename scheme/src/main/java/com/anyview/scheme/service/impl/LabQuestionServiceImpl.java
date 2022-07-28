@@ -13,6 +13,7 @@ import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.excel.codequestion.processor.FileAndXmlProcessorUtil;
 import com.anyview.scheme.service.excel.labquestion.LabQuestionExcelAnalyseUtil;
+import com.anyview.scheme.service.excel.labquestion.LabWordFileUtil;
 import com.anyview.scheme.service.excel.labquestion.processor.LabFileAndXmlProcessorUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
@@ -150,7 +151,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
     }
 
     @Override
-    public void saveQuestion(LabQuestionDto labQuestionDto) {
+    public void saveQuestion(LabQuestionDto labQuestionDto) throws JsonProcessingException {
         Long questionId = labQuestionDto.getId();
         //转换
         DozerBeanMapper mapper = new DozerBeanMapper();
@@ -172,23 +173,25 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         if (findQuestion != null && !findQuestion.getId().equals(questionId)) {
             throw new RuntimeException("该题库已存在名为["+labQuestion.getName()+"]的题目");
         }
-        //检验删除没有关联的练习题，并检验练习题是否合法
 
-        //
-        //更新或添加实验题
         if (labQuestion.getId() != null) {
+            //更新
             labQuestion.setUpdatedUserData(userInfo);
             labQuestionDao.update(labQuestion);
             labQuestionWorkDao.deleteByLabQuestionId(labQuestionDto.getId());
             insertQuestionWorks(labQuestionDto);
         } else {
+            //添加
             labQuestion.setUpdatedUserData(userInfo);
             labQuestion.setCreatedUserData(userInfo);
             labQuestionDao.insert(labQuestion);
             labQuestionDto.setId(labQuestion.getId());
             insertQuestionWorks(labQuestionDto);
-
         }
+        //解析并添加练习题
+        LabWordFileUtil.parseWorks(labQuestionDto);
+        QuestionBank questionBank = questionBankService.findDetailQuestionBank(labQuestionDto.getBankId());
+        updatePracticeQuestions(labQuestionDto,questionBank,questionBank.getSchoolIds());
         //更新题目学校关系
         updateSchoolAndQuestionRelation(labQuestion,labQuestionDto.getSchoolIds());
         //先删除该题目所对应的所有知识点关系后添加知识点

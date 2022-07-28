@@ -5,8 +5,6 @@ import com.anyview.constants.QuestionEnum;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import javafx.scene.LightBase;
 import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;

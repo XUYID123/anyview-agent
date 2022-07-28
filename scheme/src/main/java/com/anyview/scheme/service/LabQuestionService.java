@@ -1,17 +1,13 @@
 package com.anyview.scheme.service;
 
 import com.anyview.dto.FileDto;
-import com.anyview.dto.UserInfo;
 import com.anyview.entity.LabQuestion;
-import com.anyview.entity.PracticeQuestion;
-import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.service.BaseService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
-import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Date;

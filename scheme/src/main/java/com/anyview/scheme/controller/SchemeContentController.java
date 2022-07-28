@@ -3,14 +3,11 @@ package com.anyview.scheme.controller;
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Scheme;
-import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeContentService;
 import com.anyview.scheme.service.SchemeService;
-import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import org.springframework.web.bind.annotation.*;
-
 import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;

@@ -1,6 +1,5 @@
 package com.anyview.scheme.service.impl;
 
-import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.LabQuestionDao;
 import com.anyview.dao.LabSchemeContentDao;
@@ -9,22 +8,16 @@ import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.entity.LabQuestion;
 import com.anyview.entity.LabSchemeContent;
-import com.anyview.entity.Question;
 import com.anyview.entity.Scheme;
-import com.anyview.scheme.model.dto.LabQuestionDto;
-import com.anyview.scheme.service.ClassService;
 import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeService;
-import com.anyview.scheme.service.UserFeignService;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.HashMap;

@@ -2,10 +2,8 @@ package com.anyview.scheme.service;
 
 import com.anyview.entity.LabQuestion;
 import com.anyview.entity.LabSchemeContent;
-import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
-
 import java.util.List;
 import java.util.Map;
 

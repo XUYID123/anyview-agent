@@ -1,7 +1,6 @@
 package com.anyview.scheme.service.excel.labquestion.processor;
 
 import com.anyview.constants.VisualTypeEnum;
-import com.anyview.entity.LabQuestion;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.util.filter.FileAndXmlProcessor;
 

@@ -151,7 +151,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
             //检测题目重名问题
             checkRepeatCodeQuestionName(questions.stream().map(Question::getName).collect(Collectors.toList()));
             //并添加入数据库 并返回数据
-            return saveCodeQuestions(questionBank, schoolIds, userInfo, questions);
+            return saveCodeQuestions(questionBank, schoolIds, questions);
         }
         if (questionBank.getKind().equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())) {
             //解析实验题列表
@@ -217,7 +217,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
      * @param schoolIds 题目对应部分公开的大学id
      * @return 用于传给前端的字符串内容
      */
-    private String saveCodeQuestions(QuestionBank questionBank, List<Long> schoolIds, UserInfo userInfo,List<Question> questions) {
+    private String saveCodeQuestions(QuestionBank questionBank, List<Long> schoolIds,List<Question> questions) {
         Long updateNum = questionService.saveQuestions(questionBank,schoolIds,questions);
         return "题库导入成功，共导入"+questions.size() +"道题目（其中更新了"+ updateNum +"道题目）";
     }

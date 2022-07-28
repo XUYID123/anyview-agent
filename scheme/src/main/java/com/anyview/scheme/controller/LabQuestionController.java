@@ -84,7 +84,7 @@ public class LabQuestionController {
      * @param labQuestionDto 接收的实验题
      */
     @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
-    public ResultDto insertQuestion(@RequestBody LabQuestionDto labQuestionDto) {
+    public ResultDto insertQuestion(@RequestBody LabQuestionDto labQuestionDto) throws JsonProcessingException {
         try {
             labQuestionService.saveQuestion(labQuestionDto);
         } catch (RuntimeException e) {

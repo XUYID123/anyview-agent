@@ -6,6 +6,7 @@ import com.anyview.entity.*;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import javafx.scene.LightBase;
 import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -53,6 +54,37 @@ public class LabWordFileUtil {
         LabWordFileUtil labWordFileUtil = new LabWordFileUtil();
         labWordFileUtil.labQuestionDto = labQuestionDto;
         labWordFileUtil.parsePracticeQuestions();
+    }
+
+    /** 取代实验题中beforeClass，onClass,afterClass中练习题变为标签 */
+    public static void practiceQuestionLabelReplace(LabQuestionDto labQuestionDto) {
+        LabWordFileUtil labWordFileUtil = new LabWordFileUtil();
+        labQuestionDto.setBeforeClass(labWordFileUtil.practiceQuestionLabelReplace(labQuestionDto.getBeforeClass(),
+                labQuestionDto.getName(),labQuestionDto.getId()));
+        labQuestionDto.setOnClass(labWordFileUtil.practiceQuestionLabelReplace(labQuestionDto.getOnClass(),
+                labQuestionDto.getName(),labQuestionDto.getId()));
+        labQuestionDto.setAfterClass(labWordFileUtil.practiceQuestionLabelReplace(labQuestionDto.getAfterClass(),
+                labQuestionDto.getName(),labQuestionDto.getId()));
+
+    }
+
+    public String practiceQuestionLabelReplace(String html, String labQuestionName,Long labQuestionId) {
+        //解析只有一个格子的表格,获取练习题
+        String regex = "<h3>(((?!<h3>).)*)</h3><table>(((?!<table>).)*)</table>";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(html);
+        //遍历所有进行解析
+        while (matcher.find()) {
+            PracticeQuestionDto practiceQuestionDto = parsePracticeQuestionNumber(matcher.group(),labQuestionName);
+            //获取练习题id
+            Long practiceQuestionId = practiceQuestionDao.findIdByNameAndLabQuestionId(practiceQuestionDto.getName(),labQuestionId);
+            if (Objects.nonNull(practiceQuestionId)) {
+                //添加标签
+                html = matcher.replaceFirst("<button class = \"practice_question_button\"  id = \"p_"+practiceQuestionId +"\">" + practiceQuestionDto.getRemark() + "</button>");
+                matcher = pattern.matcher(html);
+            }
+        }
+        return html;
     }
 
     private void parseWord(InputStream inputStream, LabQuestionDto labQuestionDto) {
@@ -138,7 +170,7 @@ public class LabWordFileUtil {
             proText = matcher.group(1);
             PracticeQuestionDto practiceQuestion;
             //解析练习题
-            practiceQuestion = parsePracticeQuestion(matcher.group().replaceAll("<h3>(((?!<h3>).)*)</h3>",""),flag);
+            practiceQuestion = parsePracticeQuestion(matcher.group(),flag);
             practiceQuestion.setOrder(practiceQuestionOrder);
             practiceQuestionOrder++;
 
@@ -196,8 +228,8 @@ public class LabWordFileUtil {
             throw new RuntimeException("[" + proText + "]附近解析[练习题编号]["+ number +"]重复");
         }
         practiceQuestionNumberSet.add(number);
-        practiceQuestion.setName(labQuestionDto.getName() + "-" + number);
-        //添加名称
+        practiceQuestion.setName(getPracticeQuestionName(labQuestionDto.getName(),number));
+        //添加remark
         practiceQuestion.setRemark(trList.get(0).select("td").get(1).text());
         //类型
         Integer type = Integer.parseInt(trList.get(1).select("td").get(1).text());
@@ -253,6 +285,22 @@ public class LabWordFileUtil {
             practiceQuestion.setSolutionContent(trList.get(6).select("td").get(1).html());
         }
         return practiceQuestion;
+    }
+
+    private String getPracticeQuestionName(String labQuestionName, String practiceQuestionNumber) {
+        return labQuestionName + "-" + practiceQuestionNumber;
+    }
+
+    /** 解析练习题，仅仅解析出练习题的题内名称和remark */
+    private PracticeQuestionDto parsePracticeQuestionNumber(String practiceQuestionHtml,String labQuestionName) {
+        PracticeQuestionDto practiceQuestionDto = new PracticeQuestionDto();
+        Document doc = Jsoup.parse(practiceQuestionHtml);
+        Elements trList = doc.select("tr");
+        //编号
+        String number = trList.get(0).select("td").get(0).text();
+        practiceQuestionDto.setName(getPracticeQuestionName(labQuestionName,number));
+        practiceQuestionDto.setRemark(trList.get(0).select("td").get(1).text());
+        return practiceQuestionDto;
     }
 
     /** 解析一个选项 */

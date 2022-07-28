@@ -192,6 +192,12 @@
         WHERE pqe.id = #{id}
     </update>
 
+    <update id="updateExerciseByPracticeQuestionId">
+        UPDATE `practice_question_exercise`
+        SET `exercise_content` = #{exerciseContent}, `score` = 0, `is_correct` = 0
+        WHERE `practice_question_id` = #{practiceQuestionId}
+    </update>
+
     <select id="findByPage" resultMap="practiceMap">
         SELECT <include refid="practice_basic_column"/>
         FROM `practice` p
@@ -329,4 +335,13 @@
         WHERE pqe.`id` = #{practiceExerciseId}
     </select>
 
+    <delete id="deleteByPracticeQuestionIds">
+        UPDATE `practice_question_exercise` pqe
+        SET pqe.`Enabled` = 0
+        WHERE pqe.`Enabled` = 1
+        AND pqe.`practice_question_id` IN
+        <foreach collection="practiceQuestionIds" item="practiceQuestionId" open="(" close=")" separator=",">
+            #{practiceQuestionId}
+        </foreach>
+    </delete>
 </mapper>

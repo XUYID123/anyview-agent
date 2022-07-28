@@ -17,6 +17,7 @@ import com.anyview.scheme.service.excel.labquestion.LabQuestionBankUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -105,27 +106,60 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
                 return "添加成功";
             }
             //判断是否符合编程题库和和练习题库的规则，练习题库不需要添加zip
-            if (questionBank.getKind().equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())){
-                //获取题目列表
-                List<Question> questions = CodeQuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
-                //检测题目重名问题
-                checkRepeatCodeQuestionName(questions.stream().map(Question::getName).collect(Collectors.toList()));
-                //并添加入数据库 并返回数据
-                return saveCodeQuestions(questionBank, schoolIds, userInfo, questions);
-            }else if (questionBank.getKind().equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())){
-                 //解析实验题列表
-                List<LabQuestionDto> labQuestionDtos = LabQuestionBankUtil.getQuestionsFromMultipartFile(zip,questionBank,schoolIds);
-                checkRepeatCodeQuestionName(labQuestionDtos.stream().map(LabQuestionDto::getName).collect(Collectors.toList()));
-                return saveLabQuestions(questionBank,schoolIds,labQuestionDtos);
-            } else if ((questionBank.getKind().equals(QuestionEnum.questionKind.PRACTICE_QUESTION.getValue()))){
-                throw new RuntimeException("练习题库无需添加文件");
-            } else {
-                return "不支持该题库类型";
-            }
+            return parseZipAnsSaveQuestions(questionBank,zip,schoolIds,userInfo);
         } catch (IOException e) {
             log.error("ERROR", e);
             throw new RuntimeException("系统异常");
         }
+    }
+
+    @Override
+    public String updateQuestionBank(File zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds) {
+        try {
+            questionBank.setSchoolId(userInfo.getSchoolId());
+            Long questionBankId = questionBank.getId();
+            //判断是否允许保存题目 判断重名现象
+            judgeIfRepeatQuestionBankName(questionBank.getName(),questionBankId);
+            //根据schoolIds的长度修改题库中公开程度
+            questionBank.setPublicLevel(publicUtil.getRealPublicLevel(questionBank.getPublicLevel(),schoolIds));
+            questionBank.setUpdatedUserData(userInfo);
+            //题库类型不可改变
+            questionBank.setKind(null);
+            questionBankDao.update(questionBank);
+            //先删除该所有原先有的关联信息 再根据公开程度判断修改中间表信息
+            questionBankAndSchoolDao.deleteRelBetweenBankAndSchools(questionBankId);
+            //部分公开的时候添加单一关系
+            insertPublicSchool(questionBank, schoolIds,userInfo);
+            if (Objects.isNull(zip)) {
+                return "更新成功";
+            }
+
+            QuestionBank checkBank = questionBankDao.find(questionBank.getId());
+            //更新题目
+            return parseZipAnsSaveQuestions(checkBank,zip,schoolIds,userInfo);
+        } catch (IOException e) {
+            log.error("ERROR", e);
+            throw new RuntimeException("系统异常");
+        }
+    }
+
+    private String parseZipAnsSaveQuestions(QuestionBank questionBank,File zip,List<Long> schoolIds,UserInfo userInfo) throws IOException {
+        //更新题目
+        if(questionBank.getKind().equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())) {
+            //获取题目列表
+            List<Question> questions = CodeQuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
+            //检测题目重名问题
+            checkRepeatCodeQuestionName(questions.stream().map(Question::getName).collect(Collectors.toList()));
+            //并添加入数据库 并返回数据
+            return saveCodeQuestions(questionBank, schoolIds, questions);
+        }
+        if (questionBank.getKind().equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())) {
+            //解析实验题列表
+            List<LabQuestionDto> labQuestionDtos = LabQuestionBankUtil.getQuestionsFromMultipartFile(zip,questionBank,schoolIds);
+            checkRepeatCodeQuestionName(labQuestionDtos.stream().map(LabQuestionDto::getName).collect(Collectors.toList()));
+            return saveLabQuestions(questionBank,schoolIds,labQuestionDtos);
+        }
+        return "该题库类型无需添加压缩包";
     }
 
 
@@ -162,53 +196,6 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
         return count;
     }
 
-    @Override
-    public String updateQuestionBank(File zip, QuestionBank questionBank, UserInfo userInfo, List<Long> schoolIds) {
-        try {
-            questionBank.setSchoolId(userInfo.getSchoolId());
-            Long questionBankId = questionBank.getId();
-            //判断是否允许保存题目 判断重名现象
-            judgeIfRepeatQuestionBankName(questionBank.getName(),questionBankId);
-            //根据schoolIds的长度修改题库中公开程度
-            questionBank.setPublicLevel(publicUtil.getRealPublicLevel(questionBank.getPublicLevel(),schoolIds));
-            //设置题库中的一些基本信息
-            questionBank.setUpdatedUserData(userInfo);
-            //更新题库
-            questionBank.setKind(null);
-            questionBankDao.update(questionBank);
-            //先删除该所有原先有的关联信息 再根据公开程度判断修改中间表信息
-            questionBankAndSchoolDao.deleteRelBetweenBankAndSchools(questionBankId);
-            //部分公开的时候添加单一关系
-            insertPublicSchool(questionBank, schoolIds,userInfo);
-
-
-            if(Objects.nonNull(zip)) {
-                //更新题目
-                QuestionBank checkBank = questionBankDao.find(questionBank.getId());
-                if(checkBank.getKind().equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())) {
-                    //获取题目列表
-                    List<Question> questions = CodeQuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
-                    //检测题目重名问题
-                    checkRepeatCodeQuestionName(questions.stream().map(Question::getName).collect(Collectors.toList()));
-                    //并添加入数据库 并返回数据
-                    return saveCodeQuestions(questionBank, schoolIds, userInfo, questions);
-                }
-                if (checkBank.getKind().equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())) {
-                    //解析实验题列表
-                    List<LabQuestionDto> labQuestionDtos = LabQuestionBankUtil.getQuestionsFromMultipartFile(zip,questionBank,schoolIds);
-                    checkRepeatCodeQuestionName(labQuestionDtos.stream().map(LabQuestionDto::getName).collect(Collectors.toList()));
-                    return saveLabQuestions(questionBank,schoolIds,labQuestionDtos);
-                }
-            }
-
-
-            return "更新题库信息完毕";
-        } catch (IOException e) {
-            log.error("ERROR", e);
-            throw new RuntimeException("系统异常");
-        }
-    }
-
     void insertPublicSchool(QuestionBank questionBank,List<Long> schoolIds, UserInfo userInfo){
         Long questionBankId = questionBank.getId();
         //部分公开的时候添加单一关系
@@ -230,14 +217,14 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
      * @param schoolIds 题目对应部分公开的大学id
      * @return 用于传给前端的字符串内容
      */
-    private String saveCodeQuestions(QuestionBank questionBank, List<Long> schoolIds, UserInfo userInfo,List<Question> questions) {
+    private String saveCodeQuestions(QuestionBank questionBank, List<Long> schoolIds,List<Question> questions) {
         Long updateNum = questionService.saveQuestions(questionBank,schoolIds,questions);
         return "题库导入成功，共导入"+questions.size() +"道题目（其中更新了"+ updateNum +"道题目）";
     }
     /**
      * 保存实验题目
      */
-    private String saveLabQuestions(QuestionBank questionBank, List<Long> schoolIds,List<LabQuestionDto> questions) {
+    private String saveLabQuestions(QuestionBank questionBank, List<Long> schoolIds,List<LabQuestionDto> questions) throws JsonProcessingException {
         Long updateNum = labQuestionService.saveQuestions(questionBank,schoolIds,questions);
         return "题库导入成功，共导入"+questions.size() +"道题目（其中更新了"+ updateNum +"道题目）";
     }

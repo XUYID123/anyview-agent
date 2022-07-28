@@ -363,6 +363,33 @@
         AND pqe.id = #{exerciseId}
     </select>
 
+    <select id="findNamesByLabQuestionId" resultType="java.lang.String">
+        SELECT pq.`name` FROM conn_lab_select_content_question pcq
+        LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
+        WHERE pcq.lab_question_id = #{labQuestionId}
+        AND pq.Enabled = 1
+    </select>
+
+
+    <select id="findIdsByNamesAndLabQuestionId" resultType="java.lang.Long">
+        SELECT pq.`id` FROM conn_lab_select_content_question pcq
+        LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
+        WHERE pq.Enabled = 1
+        AND pcq.lab_question_id = #{labQuestionId}
+        AND pq.`name`  IN
+        <foreach collection="practiceQuestionNames" item="practiceQuestionName" open="(" close=")" separator=",">
+            #{practiceQuestionName}
+        </foreach>
+    </select>
+
+    <select id="findIdByNameAndLabQuestionId" resultType="java.lang.Long">
+        SELECT pq.`id` FROM conn_lab_select_content_question pcq
+        LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
+        WHERE pq.Enabled = 1
+        AND pcq.lab_question_id = #{labQuestionId}
+        AND pq.`name`  = #{name}
+    </select>
+
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
         INSERT INTO practice_question
         (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)

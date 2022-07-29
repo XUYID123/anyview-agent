@@ -1,7 +1,7 @@
 package com.anyview.gdb.utils.debugger.GDB;
 
 import com.alibaba.fastjson.JSON;
-import com.anyview.gdb.utils.debugger.GDB.utils.Gdb;
+import com.anyview.gdb.utils.debugger.GDB.utils.GdbLab;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.SocketMsg;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
@@ -36,7 +36,7 @@ import static com.anyview.gdb.utils.debugger.core.constants.PointOperateConstant
 @Slf4j
 public class GdbLabCodeHandler extends CodeHandler {
     /** gdb操作类 */
-    private Gdb gdb;
+    private GdbLab gdb;
     /** 调试进程 */
     private Process p_debug;
     /** 运行进程 */
@@ -54,7 +54,7 @@ public class GdbLabCodeHandler extends CodeHandler {
 
     public GdbLabCodeHandler(String id) {
         this.id = id;
-        gdb = new Gdb(this.id);
+        gdb = new GdbLab(this.id);
         debugging = false;
         handlerLastUsedTimeStamp = System.currentTimeMillis();
     }
@@ -62,14 +62,14 @@ public class GdbLabCodeHandler extends CodeHandler {
     public GdbLabCodeHandler(String id, Integer workType){
         this.id = id;
         this.workType = workType;
-        gdb = new Gdb(this.id);
+        gdb = new GdbLab(this.id);
         debugging = false;
         handlerLastUsedTimeStamp = System.currentTimeMillis();
     }
 
     public GdbLabCodeHandler(String id, Long time) {
         this.id = id;
-        gdb = new Gdb(this.id);
+        gdb = new GdbLab(this.id);
         debugging = false;
         handlerLastUsedTimeStamp = time;
     }
@@ -341,7 +341,6 @@ public class GdbLabCodeHandler extends CodeHandler {
                     data.get().setException("运行中断!<br>");
                 }
             } finally {
-                gdb.setCheckNumber(0);
                 checkData(data);
             }
 
@@ -490,7 +489,6 @@ public class GdbLabCodeHandler extends CodeHandler {
         kill();
         try {
             gdb.quit();
-            gdb.setCheckNumber(0);
         } catch (IOException e) {
             StringWriter errors = new StringWriter();
             e.printStackTrace(new PrintWriter(errors));

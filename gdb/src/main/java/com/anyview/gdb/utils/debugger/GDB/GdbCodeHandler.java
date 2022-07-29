@@ -2,6 +2,7 @@ package com.anyview.gdb.utils.debugger.GDB;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.gdb.utils.debugger.GDB.utils.Gdb;
+import com.anyview.gdb.utils.debugger.GDB.utils.GdbLab;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
@@ -309,7 +310,7 @@ public class GdbCodeHandler extends CodeHandler {
                         data.set(gdb.repeat("", path, "RepeatRun",
                                 randomSeed, errorOrderCopy, null, breakPoints));
                     } else {
-                        data.set(gdb.startOj("", path, "Run", null, breakPoints));
+                        data.set(gdb.start("", path, "Run", null, breakPoints));
                     }
 
                     //清除学生代码外的异常数据
@@ -472,7 +473,7 @@ public class GdbCodeHandler extends CodeHandler {
                         try {
                             debugging = true;
                             changeLastDebugDate(System.currentTimeMillis());
-                            data.set(gdb.startOj(bp, path, "Debug", visualData, watchPoints));
+                            data.set(gdb.start(bp, path, "Debug", visualData, watchPoints));
                             if (timer.isAlive()) {
                                 timer.interrupt();
                             }
@@ -494,7 +495,7 @@ public class GdbCodeHandler extends CodeHandler {
                             data.set(gdb.repeat(bp, path, "RepeatDebug", randomSeed,
                                     errorOrderCopy, visualData, watchPoints));
                         } else {
-                            data.set(gdb.startOj(bp, path, "Debug", visualData, watchPoints));
+                            data.set(gdb.start(bp, path, "Debug", visualData, watchPoints));
                         }
                         if (timer.isAlive()) {
                             timer.interrupt();
@@ -517,7 +518,7 @@ public class GdbCodeHandler extends CodeHandler {
                                 data.set(gdb.repeat(bp, path, "RepeatDebug", randomSeed,
                                         errorOrderCopy, visualData, watchPoints));
                             } else {
-                                data.set(gdb.startOj(bp, path, "Debug", visualData, watchPoints));
+                                data.set(gdb.start(bp, path, "Debug", visualData, watchPoints));
                             }
                             if (timer.isAlive()) {
                                 timer.interrupt();

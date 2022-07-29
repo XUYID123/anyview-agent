@@ -1,0 +1,528 @@
+package com.anyview.gdb.utils.debugger.GDB.utils;
+
+import com.anyview.gdb.utils.debugger.core.dto.VisualData;
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.enums.WokeTypeEnum;
+import com.anyview.gdb.utils.debugger.core.utils.Killer;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.*;
+import java.util.*;
+
+/**
+ * @author ?
+ * @description
+ * @created ?
+ * @Modified By ShallCanyon
+ * @Modified time 2021-11-4 16:17
+ */
+@Slf4j
+public class GdbLab {
+    private final String ID;
+
+    public Process p;
+
+    public GdbReader gdbReader;
+
+    private BufferedWriter writer;
+
+    private BufferedReader reader;
+
+    private Map<String, Object> watchPoints;
+    //行号
+    private String lineNum;
+
+    /**
+     * 文件路径
+     */
+    private String path;
+
+    private String status;
+
+    private String cmd;
+
+    private StringBuilder outputText = new StringBuilder();
+
+    private Data data;
+
+    private List<VisualData> visualData;
+
+    private List<String> freedAddresses;
+
+    /**
+     * 作业类型
+     */
+    private WokeTypeEnum wokeTypeEnum;
+
+
+    public GdbLab(String id) {
+        this.ID = id;
+    }
+
+
+    /**
+     * 配置gdb的基础信息，比如输出格式等等
+     * @param dir 运行gdb的目标路径
+     * @throws IOException
+     */
+    private void configGdb(String dir) throws IOException {
+        BufferedWriter bw = new BufferedWriter(new FileWriter(dir + "init.gdb"));
+        String fileStr = "set print elements 0\n" +
+                "set print null-stop on\n" +
+                "set print repeats 0\n" +
+                "set print union on\n" +
+                "set width 0\n";
+        bw.write(fileStr);
+        bw.flush();
+        bw.close();
+    }
+
+    /**
+     * 开启gdb并运行目标程序
+     *
+     * @param codeFileBreakPointInfo  断点信息
+     * @param dir    程序所在目录
+     * @param status 运行\调试
+     * @return
+     * @throws IOException
+     */
+    public Data startLab(Map<String, List<String>> codeFileBreakPointInfo, String dir, String status,
+                      List<VisualData> visualData, List<String> watchPoints) throws IOException {
+        //初始化成员变量
+        this.visualData = visualData;
+        freedAddresses = new ArrayList<>();
+
+        //状态可以用运行，debug
+        this.status = status;
+        cmd = "start\n";
+        //lineNum记录当前GDB运行到第几行
+        lineNum = "";
+
+        //data是返回前端的数据
+        data = new Data();
+        data.setStatus(status);
+        //给GDB类赋值观察点数据
+        initWatchPoints(watchPoints);
+
+        //这是GDB输出信息
+        outputText = new StringBuilder();
+
+        //配置一下gdb的基础信息，比如输出格式等等
+        configGdb(dir);
+
+
+        //启动gdb
+        ProcessBuilder processBuilder = new ProcessBuilder("gdb", "-x", "init.gdb", dir + "Dx");
+        processBuilder.directory(new File(dir));
+        p = processBuilder.start();
+        //输出流，往GDB里面写命令，字符流
+        writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
+        //输入流，读取GDB的输出，字符流
+        reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
+
+
+        //把输出流和输入流都给Gdbreader统一管理
+        gdbReader = new GdbReader(reader, writer);
+
+        //这里读的就是"gdb", "-x", "init.gdb", dir + "Dx"这句话gdb的输出，判断有没有错误提示(如果有的话就结束)。把结果赋值给data
+        gdbReader.read(data);
+
+
+        //让gdb执行tb random(int)命令
+        writer.write("tb random(int)\n");
+        writer.flush();
+        gdbReader.read(data);
+        //每运行一次都要停在check函数中，以判断结果是否正确，以及根据不同状态做不同处理
+        writer.write("b check_exec_printf\n");
+        writer.flush();
+        gdbReader.read(data);
+        //阻塞在scanf，通知前端输入数据
+        writer.write("b scanf\n");
+        writer.flush();
+        gdbReader.read(data);
+        //阻塞在getchar，通知前端输入数据
+        writer.write("b getchar\n");
+        writer.flush();
+        gdbReader.read(data);
+        //阻塞在av_scan，通知前端输入数据
+        writer.write("b av_scan\n");
+        writer.flush();
+        gdbReader.read(data);
+        //阻塞在av-getchar，通知前端输入数据
+        writer.write("b av_getchar\n");
+        writer.flush();
+        gdbReader.read(data);
+        if (status.contains("Debug")) {
+            writer.write("b av_free\n");
+            writer.flush();
+            gdbReader.read(data);
+        }
+
+        writer.write("p anyview_main\n");
+        writer.flush();
+        // 改变断点信息
+        changeBreakPoints(codeFileBreakPointInfo,"add");
+        // 开始运行
+        writer.write("run\n");
+        writer.flush();
+        // 读取题目代码的输出
+        gdbReader.flush(data);
+        // 回到学生文件后，设置调试细节信息
+        setDebugDetailsLab();
+
+        return data;
+    }
+
+    /**
+     * 下一步
+     *
+     * @param cmd next\step\continue
+     * @return
+     * @throws IOException
+     */
+    public Data nextStep(String cmd) throws IOException {
+        gdbReader.setInterrupted(false);
+        //s = new StringBuilder();
+        data.clear();
+        this.cmd = cmd;
+        data.setStatus(status);
+        data.setLineNum(lineNum);
+        String lastLineNum = lineNum;
+
+        writer.write(cmd);
+        writer.flush();
+        gdbReader.flush(data);
+
+        // 若断点设在循环条件处，下一次循环时会停两次，这里还不太懂
+        setDebugCurrentIndexInfo();
+        String newLineNum = data.getLineNum();
+        if (newLineNum.equals(lastLineNum) && !"continue\n".equals(cmd)) {
+            writer.write(cmd);
+            writer.flush();
+            gdbReader.flush(data);
+        }
+
+        data.setLineNum(lastLineNum);
+
+        setDebugDetailsLab();
+
+        return data;
+    }
+
+    /**
+     * 退出gdb
+     *
+     * @throws IOException
+     */
+    public void quit() throws IOException {
+        if (reader != null) {
+            reader.close();
+        }
+        if (writer != null) {
+            writer.close();
+        }
+        if (p != null) {
+            p.destroy();
+        }
+
+        Killer.KILLER_THREAD_POOL.submit(new Killer(ID));
+        data.setEnd(true);
+    }
+
+
+    /**
+     * 结束调试
+     *
+     * @return
+     */
+    public Data end() throws IOException {
+        data = new Data();
+        quit();
+        data.setP(p);
+        data.setStatus("quitDebug");
+        return data;
+    }
+
+    public Data exeInput(String inputStr) throws IOException {
+        data.clear();
+        gdbReader.setInterrupted(false);
+        if (!inputStr.endsWith("\n")) {
+            inputStr += "\n";
+        }
+        writer.write(inputStr);
+        writer.flush();
+        gdbReader.judgeInput(data);
+        if (!data.isNeedInput()) {
+            if (cmd.equals("continue\n") || status.contains("Run")) {
+                writer.write("continue\n");
+                writer.flush();
+                gdbReader.flush(data);
+            }
+        }
+        setDebugDetailsLab();
+        return data;
+    }
+
+    public void changeBreakPoints(Map<String, List<String>> codeFileBreakPointInfo, String action) throws IOException {
+        if(Objects.isNull(codeFileBreakPointInfo) ||  codeFileBreakPointInfo.isEmpty()){
+            return;
+        }
+        for (Map.Entry<String, List<String>> entry : codeFileBreakPointInfo.entrySet()) {
+            String filePath = entry.getKey();
+            List<String> breakPoints = entry.getValue();
+            if (breakPoints.isEmpty()) {
+                continue;
+            }
+            //b 是 break缩写
+            String cmd = "add".equals(action) ? "b " : "clear ";
+            for (String b : breakPoints) {
+                writer.write(cmd + filePath + ":" + b + "\n");
+                writer.flush();
+                gdbReader.read(data);
+            }
+        }
+    }
+
+
+    /**
+     * 设置观察点
+     *
+     * @param addWP 增加的观察点名称
+     * @param delWP 删除的观察点名称
+     *              多个观察点用英文逗号分隔
+     * @return
+     * @throws IOException
+     */
+    public Map<String, Object> setWatchPoint(String addWP, String delWP) throws IOException {
+        int i;
+        if (delWP != null) {
+            String[] del = delWP.split(",");
+            for (i = 0; i < del.length; i++) {
+                if (!"".equals(del[i].trim())) {
+                    watchPoints.remove(del[i]);
+                }
+            }
+        }
+
+        if (addWP != null) {
+            String[] add = addWP.split(",");
+            for (i = 0; i < add.length; i++) {
+                if (!"".equals(add[i].trim())) {
+                    watchPoints.put(add[i], "");
+                }
+            }
+        }
+
+        setWPValue();
+        return watchPoints;
+    }
+
+    private void initWatchPoints(List<String> watchPoints) {
+        this.watchPoints = new LinkedHashMap<>();
+        for (String wp : watchPoints) {
+            if (!"".equals(wp.trim()) && !this.watchPoints.containsKey(wp)) {
+                this.watchPoints.put(wp, "");
+            }
+        }
+    }
+
+
+    /**
+     * 设置观察点的值
+     *
+     * @throws IOException
+     */
+    private void setWPValue() throws IOException {
+        AnalLocal analLocal = new AnalLocal(p, data);
+        analLocal.setFreedAddresses(freedAddresses);
+        //System.out.println("set wp: "+watchPoints);
+        for (String key : watchPoints.keySet()) {
+            writer.write("p " + key + "\n");
+            writer.flush();
+            String value = gdbReader.read(data);
+
+            if (value.equals("")) {
+                watchPoints.put(key, "未找到");
+            } else {
+                watchPoints.put(key, analLocal.getVariate(key));
+            }
+        }
+
+        data.setWatchPoint(watchPoints);
+    }
+
+
+    /**
+     * 设置函数调用栈信息
+     */
+    private List<String> getBackTrace(boolean trim) throws IOException {
+        writer.write("bt\n");
+        writer.flush();
+        String[] bts = gdbReader.read(data).replaceFirst("#", "").split("#");
+
+        for (int i = 0; i < bts.length; i++) {
+            int start = bts[i].indexOf(" in "), end;
+            start = start == -1 ? bts[i].indexOf(" ") + 1 : start + 4;
+            if (trim) {
+                end = bts[i].indexOf(" at ", start);
+                if (end != -1) {
+                    bts[i] = bts[i].substring(start, end);
+                }
+                bts[i] = bts[i].replace("\n", "").replace("\t", "").trim();
+            } else {
+                bts[i] = bts[i].substring(start).replace("\n", "")
+                        .replace("\t", "").trim();
+            }
+
+            String temp;
+            while ((start = bts[i].indexOf("\\", start + 1)) != -1) {
+                if (!(bts[i].charAt(start + 1) == '\\')) { //除去无效字符
+                    end = bts[i].indexOf("\"", start);
+                    if (end > start) {
+                        temp = bts[i].substring(start, end);
+                        bts[i] = bts[i].replace(temp, "");
+                    }
+                } else {
+                    start++;
+                }
+            }
+        }
+
+        List<String> backTrace = Arrays.asList(bts);
+
+        return backTrace;
+    }
+
+    /**
+     * 设置调试信息 文件路径 行数
+     * @throws IOException
+     */
+    private void setDebugCurrentIndexInfo() throws IOException {
+        if (!data.isEnd() && !data.isNeedInput()) {
+            List<String> bts = getBackTrace(false);
+            if (bts.size() > 0) {
+                String line = bts.get(0);
+                int lineIndex = line.lastIndexOf(":");
+                if (lineIndex != -1) {
+                    lineNum = line.substring(lineIndex + 1).trim();
+                }
+                int pathIndex = line.lastIndexOf(" ");
+                if (pathIndex != -1) {
+                    path = line.substring(pathIndex + 1, lineIndex).trim();
+                }
+            }
+
+            data.setLineNum(lineNum);
+            data.setPath(path);
+        }
+    }
+
+    /**
+     * 设置行号
+     */
+    private void setLineNum() throws IOException {
+        if (!data.isEnd() && !data.isNeedInput()) {
+            List<String> bts = getBackTrace(false);
+            if (bts.size() > 0) {
+                String line = bts.get(0);
+                int index = line.lastIndexOf(":");
+                if (index != -1) {
+                    lineNum = line.substring(index + 1).trim();
+                }
+            }
+        }
+
+        data.setLineNum(lineNum);
+    }
+
+    /**
+     * 处理获取的运行结果，删去不必要的信息
+     */
+    private void dealOutput() {
+        String outputText = data.getOutput();
+        String[] regex = new String[]{"", "", "", "", "Continuing."};
+        int i, start, end;
+
+        if ((start = outputText.indexOf("Starting program:")) != -1) {
+            end = outputText.indexOf("\n", start);
+            regex[0] = outputText.substring(start, end + 1);
+        }
+
+        if ((start = outputText.indexOf("[New Thread")) != -1) {
+            end = outputText.lastIndexOf("[New Thread");
+            end = outputText.indexOf("\n", end);
+            regex[1] = outputText.substring(start, end + 1);
+        }
+
+        if ((start = outputText.indexOf("[Inferior")) != -1) {
+            regex[2] = outputText.substring(start);
+        }
+
+        if ((start = outputText.indexOf("[Thread")) != -1) {
+            end = outputText.indexOf("\n", start);
+            regex[3] = outputText.substring(start, end + 1);
+        }
+
+        for (i = 0; i < 5; i++) {
+            outputText = outputText.replace(regex[i], "");
+        }
+
+        data.replaceOutput(outputText);
+    }
+
+    /**
+     * 设置data行号、局部变量、堆栈和观察点等信息
+     *
+     * @throws IOException
+     */
+    private void setDebugDetailsLab() throws IOException {
+        //只用在Debug或者RepeatDebug，不需要输入，前面没有出错，没有结束才会有调试信息
+        if (!data.isNeedInput() && "".equals(data.getException()) && !data.isEnd() && p.isAlive() &&
+                ("Debug".equals(status))) {
+            //存储变量的对象，里面还包括了p的输入输出流，因为getLocal方法是在AnaLocal类中独自解析变量，所以需要输入输出流来与gdb进行信息互传
+            AnalLocal analLocal = new AnalLocal(p, data);
+            //这一部分和可视化相关
+            analLocal.setFreedAddresses(freedAddresses);
+            //System.out.println("freed addr");
+            //System.out.println(freedAddresses);
+            //解析局部遍历
+            analLocal.getLocal(visualData);
+            List<String> bts = getBackTrace(true);
+            if (bts.get(bts.size() - 1).contains("execute")) {
+                bts = bts.subList(0, bts.size() - 1);
+            }
+            data.setBackTrace(bts);
+            setWPValue();
+        }
+        //设置行号，更新一下GDB运行到哪一行
+        setDebugCurrentIndexInfo();
+        //处理获取的运行结果，删去不必要的信息
+        dealOutput();
+        data.setP(p);
+        outputText.append(data.getOutput());
+        if (data.isEnd()) {
+            quit();
+        }
+    }
+
+    public List<String> getFreedAddresses() {
+        return freedAddresses;
+    }
+
+    public Process getP() {
+        return this.p;
+    }
+
+    public Data getData() {
+        return this.data;
+    }
+
+    public String getPath() {
+        return path;
+    }
+
+    public void setPath(String path) {
+        this.path = path;
+    }
+}

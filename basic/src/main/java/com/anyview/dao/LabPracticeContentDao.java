@@ -18,6 +18,12 @@ public interface LabPracticeContentDao {
     void insertBatch(@Param("labPracticeContents") List<LabPracticeContent> labPracticeContents);
 
     /**
+     * 根据练习题id进行更新
+     * @param labPracticeContent 练习题内容
+     */
+    void update(@Param("labPracticeContent") LabPracticeContent labPracticeContent);
+
+    /**
      * 根据主键查找
      * @param id id
      * @return 练习题内容

@@ -9,7 +9,6 @@ import com.anyview.entity.Question;
 import com.anyview.scheme.service.ExerciseService;
 import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.SchemeService;
-import com.anyview.scheme.service.SchoolService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import org.dom4j.DocumentException;
 import org.springframework.web.bind.annotation.GetMapping;

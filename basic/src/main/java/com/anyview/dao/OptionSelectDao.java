@@ -30,4 +30,10 @@ public interface OptionSelectDao {
      */
     void dropAllByQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 
+    /**
+     * 获取某道练习题的选项数目
+     * @param practiceQuestionId 练习题id
+     * @return 选项数目
+     */
+    Integer findOptionsNumberByQuestionId(@Param("practiceQuestionId") Long practiceQuestionId);
 }

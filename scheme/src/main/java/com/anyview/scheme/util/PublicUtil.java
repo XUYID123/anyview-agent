@@ -4,9 +4,7 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.dao.SchoolDao;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.base.MultiRoleControllable;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
 import javax.annotation.Resource;
 import java.util.List;
 

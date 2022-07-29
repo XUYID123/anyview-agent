@@ -2,12 +2,8 @@ package com.anyview.scheme.util;
 
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.web.multipart.MultipartFile;
-
 import javax.servlet.http.HttpServletRequest;
 import java.io.File;
-import java.lang.reflect.Array;
-import java.util.Arrays;
-import java.util.List;
 import java.util.UUID;
 
 /**

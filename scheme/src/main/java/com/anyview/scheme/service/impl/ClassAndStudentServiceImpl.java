@@ -11,12 +11,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.List;
 
 @Service
 @Transactional
 public class ClassAndStudentServiceImpl extends BaseServiceImpl<Long, ClassAndStudent> implements ClassAndStudentService {
-    @Autowired
+    @Resource
     private ClassAndStudentDao classAndStudentDao;
 
     @Override

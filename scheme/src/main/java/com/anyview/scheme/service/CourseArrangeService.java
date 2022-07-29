@@ -1,7 +1,6 @@
 package com.anyview.scheme.service;
 
 import com.anyview.entity.CourseArrange;
-import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.service.BaseService;
 import org.apache.ibatis.annotations.Param;
 

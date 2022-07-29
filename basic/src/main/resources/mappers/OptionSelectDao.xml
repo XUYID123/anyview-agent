@@ -35,4 +35,10 @@
         WHERE practice_question_id = #{practiceQuestionId} AND enabled = 1
     </select>
 
+    <select id="findOptionsNumberByQuestionId" resultType="java.lang.Integer">
+        SELECT COUNT(id ) FROM t_option_select_question
+        WHERE enabled = 1
+        AND practice_question_id = #{practiceQuestionId}
+    </select>
+
 </mapper>

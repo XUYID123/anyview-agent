@@ -51,4 +51,7 @@ public class PracticeQuestionDto extends PracticeQuestion {
     /** 实验题中练习题的分数 */
     private Double point;
 
+    /** 实验题中练习题的顺序 */
+    private Integer order;
+
 }

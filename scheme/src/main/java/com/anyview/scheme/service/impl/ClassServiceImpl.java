@@ -7,11 +7,10 @@ import com.anyview.entity.Major;
 import com.anyview.entity.School;
 import com.anyview.scheme.service.*;
 import com.anyview.service.impl.BaseServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,23 +23,23 @@ import java.util.Map;
 @Transactional
 public class ClassServiceImpl extends BaseServiceImpl<Long, ClassEntity> implements ClassService {
 
-	@Autowired
+	@Resource
 	private ClassDao classDao;
 
-	@Override
-	@PostConstruct
-	protected void setBaseDao() {
-		this.baseDao = classDao;
-	}
-
-	@Autowired
+	@Resource
 	private MajorService majorService;
 
-	@Autowired
+	@Resource
 	private CollegeService collegeService;
 
-	@Autowired
+	@Resource
 	private SchoolService schoolService;
+
+    @Override
+    @PostConstruct
+    protected void setBaseDao() {
+        this.baseDao = classDao;
+    }
 
 	@Override
 	public List<ClassEntity> findByMajorId(Long majorId) {

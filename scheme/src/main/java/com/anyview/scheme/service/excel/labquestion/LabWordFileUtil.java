@@ -73,7 +73,7 @@ public class LabWordFileUtil {
         Matcher matcher = pattern.matcher(html);
         //遍历所有进行解析
         while (matcher.find()) {
-            PracticeQuestionDto practiceQuestionDto = parsePracticeQuestionNumber(matcher.group(),labQuestionName);
+            PracticeQuestionDto practiceQuestionDto = parsePracticeQuestionNumberAndRemark(matcher.group(),labQuestionName);
             //获取练习题id
             Long practiceQuestionId = practiceQuestionDao.findIdByNameAndLabQuestionId(practiceQuestionDto.getName(),labQuestionId);
             if (Objects.nonNull(practiceQuestionId)) {
@@ -281,14 +281,14 @@ public class LabWordFileUtil {
     }
 
     /** 解析练习题，仅仅解析出练习题的题内名称和remark */
-    private PracticeQuestionDto parsePracticeQuestionNumber(String practiceQuestionHtml,String labQuestionName) {
+    private PracticeQuestionDto parsePracticeQuestionNumberAndRemark(String practiceQuestionHtml,String labQuestionName) {
         PracticeQuestionDto practiceQuestionDto = new PracticeQuestionDto();
         Document doc = Jsoup.parse(practiceQuestionHtml);
         Elements trList = doc.select("tr");
         //编号
-        String number = trList.get(0).select("td").get(0).text();
+        String number = trList.get(0).select("td").get(1).text();
         practiceQuestionDto.setName(getPracticeQuestionName(labQuestionName,number));
-        practiceQuestionDto.setRemark(trList.get(0).select("td").get(1).text());
+        practiceQuestionDto.setRemark(trList.get(1).select("td").get(1).text());
         return practiceQuestionDto;
     }
 

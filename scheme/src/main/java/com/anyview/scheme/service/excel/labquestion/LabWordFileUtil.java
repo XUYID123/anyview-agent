@@ -219,9 +219,9 @@ public class LabWordFileUtil {
         practiceQuestionNumberSet.add(number);
         practiceQuestion.setName(getPracticeQuestionName(labQuestionDto.getName(),number));
         //添加remark
-        practiceQuestion.setRemark(trList.get(0).select("td").get(1).text());
+        practiceQuestion.setRemark(trList.get(1).select("td").get(1).text());
         //类型
-        Integer type = Integer.parseInt(trList.get(1).select("td").get(1).text());
+        Integer type = Integer.parseInt(trList.get(2).select("td").get(1).text());
         for (QuestionEnum.practiceQuestionTypeEnum typeEnum : QuestionEnum.practiceQuestionTypeEnum.values()) {
             if (typeEnum.getValue().equals(type)) {
                 practiceQuestion.setType(type);

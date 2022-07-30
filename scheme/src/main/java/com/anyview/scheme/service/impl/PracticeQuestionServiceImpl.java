@@ -123,14 +123,17 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
             practiceQuestionAndKnowledgePointDao.insertList(practiceQuestionDto.getId(), practiceQuestionDto.getKnowledgePoints());
         }
         //添加的题-学校关系
-        //如果是给指定学校公开
-        if (practiceQuestionDto.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
-            practiceQuestionAndSchoolDao.inserts(practiceQuestionDto.getId(), practiceQuestionDto.getSpecificSchoolIds());
+        if (Objects.nonNull(practiceQuestionDto.getPublicLevel())) {
+            //如果是给指定学校公开
+            if (practiceQuestionDto.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+                practiceQuestionAndSchoolDao.inserts(practiceQuestionDto.getId(), practiceQuestionDto.getSpecificSchoolIds());
+            }
+            //给本校公开
+            if (practiceQuestionDto.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+                practiceQuestionAndSchoolDao.insert(practiceQuestionDto.getId(), userInfo.getSchoolId());
+            }
         }
-        //给本校公开
-        if (practiceQuestionDto.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
-            practiceQuestionAndSchoolDao.insert(practiceQuestionDto.getId(), userInfo.getSchoolId());
-        }
+
         return resultDto;
     }
 

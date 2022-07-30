@@ -290,11 +290,13 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             practiceQuestionDao.deletes(deleteIds);
         }
         //添加
-        for (PracticeQuestionDto practiceQuestion : insertPracticeQuestions) {
-            insertPracticeQuestionInLabQuestion(practiceQuestion,labQuestion,questionBank,schoolIds);
+        if (insertPracticeQuestions.size() != 0) {
+            for (PracticeQuestionDto practiceQuestion : insertPracticeQuestions) {
+                insertPracticeQuestionInLabQuestion(practiceQuestion,labQuestion,questionBank,schoolIds);
+            }
+            List<LabPracticeContent> insertLabPracticeContents = getLabPracticeContents(insertPracticeQuestions,labQuestion.getId());
+            labPracticeContentDao.insertBatch(insertLabPracticeContents);
         }
-        List<LabPracticeContent> insertLabPracticeContents = getLabPracticeContents(insertPracticeQuestions,labQuestion.getId());
-        labPracticeContentDao.insertBatch(insertLabPracticeContents);
         //更新
         for (PracticeQuestionDto practiceQuestion : updatePracticeQuestions) {
             Long id = practiceQuestionDao.findIdByNameAndLabQuestionId(practiceQuestion.getName(),labQuestion.getId());

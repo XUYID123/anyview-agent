@@ -147,11 +147,11 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         Practice practice = practices.get(0);
         // 未开始
         if(PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
-            return ResultDto.buildSimpleErrorMessage("练习未开始!");
+            return ResultDto.buildSimpleErrorMessage("练习未开始！");
         }
         // 已结束
         if(practice.getFinishTime().before(currentTime) || PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
-            return ResultDto.buildSimpleErrorMessage("练习已结束!");
+            return ResultDto.buildSimpleErrorMessage("练习已结束！");
         }
 
         PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, studentId);

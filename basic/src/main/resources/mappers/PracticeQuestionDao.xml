@@ -480,7 +480,7 @@
 
     <update id="deletes">
         UPDATE practice_question
-        SET Enabled = 0 ,PName = CONCAT(name,'(',id,')')
+        SET Enabled = 0 ,`name` = CONCAT(name,'(',id,')')
         WHERE
         <foreach collection="practiceQuestionIds" item="practiceQuestionId" separator="or">
             id = #{practiceQuestionId}

@@ -31,7 +31,7 @@ import static com.anyview.scheme.provider.BeanProvider.*;
 @Slf4j
 public class LabWordFileUtil {
     /** 图片名称 */
-    private final String imageName = "实验题图片.jpg";
+    private final String imageName = "实验题图片.png";
     /** 实验题中练习题总分 */
     private final Integer pointSum = 100;
     /** 记录解析到的练习题的order */

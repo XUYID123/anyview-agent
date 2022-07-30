@@ -72,15 +72,15 @@
         UPDATE `conn_lab_select_content_question`
         <set>
             <if test="order != null">
-                `order` = #{labPracticeContent.order},
+                `order` = #{order},
             </if>
             <if test="labQuestionId != null">
-                `lab_question_id` = #{labPracticeContent.labQuestionId},
+                `lab_question_id` = #{labQuestionId},
             </if>
             <if test="point != null">
-                point = #{labPracticeContent.point},
+                point = #{point},
             </if>
         </set>
-        WHERE practice_question_id = #{labPracticeContent.practiceQuestionId} AND Enabled = 1
+        WHERE practice_question_id = #{practiceQuestionId} AND Enabled = 1
     </update>
 </mapper>

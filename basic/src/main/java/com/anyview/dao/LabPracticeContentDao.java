@@ -21,7 +21,7 @@ public interface LabPracticeContentDao {
      * 根据练习题id进行更新
      * @param labPracticeContent 练习题内容
      */
-    void update(@Param("labPracticeContent") LabPracticeContent labPracticeContent);
+    void update(LabPracticeContent labPracticeContent);
 
     /**
      * 根据主键查找

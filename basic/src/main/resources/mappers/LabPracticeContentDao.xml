@@ -81,6 +81,6 @@
                 point = #{point},
             </if>
         </set>
-        WHERE practice_question_id = #{practiceQuestionId} AND Enabled = 1
+        WHERE practice_question_id = #{practiceQuestionId}
     </update>
 </mapper>

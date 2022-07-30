@@ -191,9 +191,9 @@ public class LabWordFileUtil {
         Elements trList = doc.select("tr");
         //编号
         String number = trList.get(0).select("td").get(0).text();
-        String beforeClassNumberRegex = "^YX((0[1-9])|([1-9][0-9]))$";
-        String onClassNumberRegex = "^KT((0[1-9])|([1-9][0-9]))$";
-        String afterClassNumberRegex = "^FX((0[1-9])|([1-9][0-9]))$";
+        String beforeClassNumberRegex = "^YX(0[1-9]|[1-9][0-9])$";
+        String onClassNumberRegex = "^KT(0[1-9]|[1-9][0-9])$";
+        String afterClassNumberRegex = "^FX(0[1-9]|[1-9][0-9])$";
         switch (flag) {
             case 1:
                 if (!number.matches(beforeClassNumberRegex)) {

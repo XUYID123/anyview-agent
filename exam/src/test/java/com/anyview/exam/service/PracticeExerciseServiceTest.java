@@ -13,6 +13,7 @@ import com.anyview.exam.service.Impl.PracticeQuestionServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -20,7 +21,6 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.time.LocalDateTime;
 import java.util.*;
 
 /**
@@ -66,6 +66,7 @@ public class PracticeExerciseServiceTest {
     @Test
     public void submitTest() {
         Long practiceId = 1L;
+        Long practiceId2 = 2L;
         List<PracticeQuestionExercise> pqes = new ArrayList<>();
         PracticeQuestionExercise pqe1 = new PracticeQuestionExercise();
         pqe1.setId(1L);
@@ -123,9 +124,20 @@ public class PracticeExerciseServiceTest {
         Mockito.when(practiceExerciseDao.updatePracticeExercise(sl)).thenReturn(null);
 
         ResultDto<?> submit = practiceExerciseService.submit(practiceId, pqes, studentId);
-        System.out.println(submit.getMessage());
-
+        Assertions.assertEquals("提交成功！", submit.getMessage());
+        submit = practiceExerciseService.submit(practiceId2, pqes, studentId);
+        Assertions.assertEquals("找不到该练习！", submit.getMessage());
+        p.setStatus(PracticeEnum.PracticeStatusEnum.notStarted.getValue());
+        submit = practiceExerciseService.submit(practiceId, pqes, studentId);
+        Assertions.assertEquals("练习未开始！", submit.getMessage());
+        p.setStatus(PracticeEnum.PracticeStatusEnum.starting.getValue());
+        p.setFinishTime(new Date(new Date().getTime() - 10000L));
+        submit = practiceExerciseService.submit(practiceId, pqes, studentId);
+        Assertions.assertEquals("练习已结束！", submit.getMessage());
+        p.setFinishTime(new Date(new Date().getTime() + 100000L));
+        p.setStatus(PracticeEnum.PracticeStatusEnum.end.getValue());
+        submit = practiceExerciseService.submit(practiceId, pqes, studentId);
+        Assertions.assertEquals("练习已结束！", submit.getMessage());
     }
-
 
 }

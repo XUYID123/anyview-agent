@@ -386,7 +386,7 @@
         SELECT pq.`id` FROM conn_lab_select_content_question pcq
         LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
         WHERE pq.Enabled = 1
-        AND pcq.lab_question_id = #{labQuestionId}
+        AND pcq.`lab_question_id` = #{labQuestionId}
         AND pq.`name`  = #{name}
     </select>
 

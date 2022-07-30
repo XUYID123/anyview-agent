@@ -31,28 +31,11 @@ import java.util.List;
 @SpringBootTest
 @RunWith(SpringJUnit4ClassRunner.class)
 public class LabQuestionBankUtilTest {
-    private static UserInfo studentUser;
-    private static UserInfo managerUser;
-
-    @BeforeClass
-    public static void before() {
-        //设置学生
-        studentUser = new UserInfo();
-        studentUser.setRoleId(3L);
-        studentUser.setId(2379L);
-        //设置管理员
-        managerUser = new UserInfo();
-        managerUser.setRoleId(-1L);
-        managerUser.setId(1L);
-    }
 
     @Test
     public void testGetQuestionsFromMultipartFile() throws IOException {
-        SchemeApplicationHelper.setCurrentUserInfo(managerUser);
         File file = new File("src/test/resources/DS08ES.zip");
         QuestionBank questionBank = new QuestionBank();
-        questionBank.setCreatedUserData(managerUser);
-        questionBank.setUpdatedUserData(managerUser);
         questionBank.setKind(QuestionEnum.questionKind.LAB_QUESTION.getValue());
         questionBank.setPublicLevel(EnumConstants.publiclevelEnum.openAll.getValue());
         questionBank.setSystemCourseId(17L);

@@ -78,7 +78,7 @@ public class LabWordFileUtil {
             Long practiceQuestionId = practiceQuestionDao.findIdByNameAndLabQuestionId(practiceQuestionDto.getName(),labQuestionId);
             if (Objects.nonNull(practiceQuestionId)) {
                 //添加标签
-                html = matcher.replaceFirst("<button class = \"practice_question_button\"  id = \"p_"+practiceQuestionId +"\">" + practiceQuestionDto.getRemark() + "</button>");
+                html = matcher.replaceFirst("<p><button class = \"practice_question_button\"  id = \"p_"+practiceQuestionId +"\">" + practiceQuestionDto.getRemark() + "</button></p>");
                 matcher = pattern.matcher(html);
             }
         }

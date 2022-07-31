@@ -2,6 +2,8 @@ package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
+import com.anyview.dto.UserInfo;
+import com.anyview.entity.LabSchemeContent;
 import com.anyview.entity.Scheme;
 import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeContentService;
@@ -52,7 +54,7 @@ public class SchemeContentController {
     @DeleteMapping(CommonOperation.OPERATE)
     public ResultDto<?> codeContentDelete(
             Long schemeId,
-            @RequestParam(value = "questionIds")List<Long> questionIds
+            @RequestParam(value = "questionIds") List<Long> questionIds
     ) {
         schemeContentService.deleteAll(schemeId, questionIds);
         Scheme scheme = new Scheme();
@@ -66,7 +68,7 @@ public class SchemeContentController {
      * 查询某张编程题作业表内所有的题目
      */
     @GetMapping(CommonOperation.LIST)
-    public ResultDto<?>listCodeSchemeContent(
+    public ResultDto<?> listCodeSchemeContent(
             @RequestParam("schemeId") Long schemeId,
             String questionName,
             String sortPropertyName,
@@ -95,7 +97,7 @@ public class SchemeContentController {
             Long schemeId,
             @RequestParam(value = "questionIds") List<Long> questionIds
     ) {
-        Integer num = labSchemeContentService.addLabQuestionToScheme(schemeId,questionIds);
+        Integer num = labSchemeContentService.addLabQuestionToScheme(schemeId, questionIds);
         if (num > 0) {
             return ResultDto.buildSuccessMessage("添加成功");
         } else {
@@ -103,13 +105,24 @@ public class SchemeContentController {
         }
     }
 
+    @PutMapping("/labquestion" + CommonOperation.OPERATE)
+    public ResultDto<?> updateContentFinishDate(@RequestBody List<LabSchemeContent> lscs) {
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        Integer num = labSchemeContentService.updateSchemeContent(lscs, userInfo);
+        if (num > 0) {
+            return ResultDto.buildSuccessMessage("设置成功");
+        } else {
+            return ResultDto.buildSimpleErrorMessage("设置失败");
+        }
+    }
+
     /**
      * 从作业表中删除实验题目
      */
-    @DeleteMapping("/labquestion" +CommonOperation.OPERATE)
+    @DeleteMapping("/labquestion" + CommonOperation.OPERATE)
     public ResultDto<?> labContentDelete(
             Long schemeId,
-            @RequestParam(value = "questionIds")List<Long> questionIds
+            @RequestParam(value = "questionIds") List<Long> questionIds
     ) {
         labSchemeContentService.deleteAll(schemeId, questionIds);
         Scheme scheme = new Scheme();
@@ -122,8 +135,8 @@ public class SchemeContentController {
     /**
      * 查询某张编程题作业表内所有的题目
      */
-    @GetMapping("/labquestion"+ CommonOperation.LIST)
-    public ResultDto<?>listLabSchemeContent(
+    @GetMapping("/labquestion" + CommonOperation.LIST)
+    public ResultDto<?> listLabSchemeContent(
             @RequestParam("schemeId") Long schemeId,
             String questionName,
             String sortPropertyName,

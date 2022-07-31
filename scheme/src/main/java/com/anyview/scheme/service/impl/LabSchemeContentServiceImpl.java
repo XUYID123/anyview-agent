@@ -6,9 +6,11 @@ import com.anyview.dao.LabSchemeContentDao;
 import com.anyview.dao.SchemeDao;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.LabQuestion;
 import com.anyview.entity.LabSchemeContent;
 import com.anyview.entity.Scheme;
+import com.anyview.entity.SchemeContentTable;
 import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeService;
 import com.anyview.scheme.util.PublicUtil;
@@ -18,14 +20,17 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * 实验题作业表内容的service
+ *
  * @author fzw
  * @date 2022-05-16 16:41
  */
@@ -51,6 +56,24 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     protected void setBaseDao() {
         this.baseDao = labSchemeContentDao;
     }
+
+    @Override
+    public Integer updateSchemeContent(List<LabSchemeContent> schemeContents, UserInfo userInfo) {
+        checkSchemeType(schemeContents.get(0).getSchemeId());
+        Integer num = 0;
+        for (LabSchemeContent schemeContent : schemeContents) {
+            Long updates = labSchemeContentDao.update(schemeContent);
+            if (updates != 0) {
+                num++;
+            }
+        }
+        Scheme scheme = new Scheme();
+        scheme.setId(schemeContents.get(0).getSchemeId());
+        scheme.setUpdatedUserData(userInfo);
+        schemeService.update(scheme);
+        return num;
+    }
+
     @Override
     public Integer addLabQuestionToScheme(Long schemeId, List<Long> questionIds) {
         //检验作业表类型
@@ -87,27 +110,27 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
 
     @Override
     public void deleteAll(Long schemeId, List<Long> questionIdList) {
-        if(courseArrangeAndSchemeService.findBySchemeId(schemeId).size()>0){
+        if (courseArrangeAndSchemeService.findBySchemeId(schemeId).size() > 0) {
             throw new RuntimeException("请先取消与" + schemeService.find(schemeId).getName() + "关联的课程编排！");
         }
-        questionIdList.forEach(questionId -> delete(schemeId,questionId));
+        questionIdList.forEach(questionId -> delete(schemeId, questionId));
     }
 
-    public void delete(Long schemeId,Long questionId){
-        labSchemeContentDao.deleteBySchemeIdAndQuestionId(schemeId,questionId);
+    public void delete(Long schemeId, Long questionId) {
+        labSchemeContentDao.deleteBySchemeIdAndQuestionId(schemeId, questionId);
     }
 
     @Override
     public Long insert(LabSchemeContent labSchemeContent) {
         HashMap<String, Object> params = new HashMap<>(2);
-        params.put("questionId",labSchemeContent.getQuestionId());
-        params.put("schemeId",labSchemeContent.getSchemeId());
-        if (labSchemeContentDao.findByParams(params)==null || labSchemeContentDao.findByParams(params).size()==0){
+        params.put("questionId", labSchemeContent.getQuestionId());
+        params.put("schemeId", labSchemeContent.getSchemeId());
+        if (labSchemeContentDao.findByParams(params) == null || labSchemeContentDao.findByParams(params).size() == 0) {
             return super.insert(labSchemeContent);
-        }else {
+        } else {
             //如果已经添加过该题目了，那么更新即可
             return labSchemeContentDao.updateScoreByLabQuestionIdAndSchemeId(
-                    labSchemeContent.getQuestionId(),labSchemeContent.getSchemeId(),labSchemeContent.getScore());
+                    labSchemeContent.getQuestionId(), labSchemeContent.getSchemeId(), labSchemeContent.getScore());
         }
 
     }
@@ -115,9 +138,9 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     @Override
     public PageInfo<LabQuestion> findLabSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
         //创建对象时已经检查了是否分页安全
-        AnyviewPageable anyviewPageable=new AnyviewPageable(pageNumber,pageSize,params);
+        AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
 
-        PageHelper.startPage(pageNumber,pageSize);
+        PageHelper.startPage(pageNumber, pageSize);
         return new AnyviewPageInfo<>(labQuestionDao.findBySchemeIdAndQuestionName(params));
     }
 

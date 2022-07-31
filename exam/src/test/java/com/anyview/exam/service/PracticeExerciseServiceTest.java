@@ -28,7 +28,6 @@ import java.util.List;
  * @date 2022-07-10 22:30
  **/
 @Slf4j
-@SpringBootTest
 public class PracticeExerciseServiceTest {
 
     @InjectMocks

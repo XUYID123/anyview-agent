@@ -255,7 +255,8 @@ public class LabWordFileUtil {
             List<Boolean> optionSolution = new ArrayList<>();
             int order = 0;
             while (index < trList.size()) {
-                OptionSelect optionSelect = parseOptionSelect(trList.get(index).select("td").get(1));
+                OptionSelect optionSelect = new OptionSelect();
+                optionSelect.setContent(trList.get(index).select("td").get(1).html());
                 //检验是否是正确选项
                 if ("√".equals(trList.get(index).select("td").get(0).text().trim())) {
                     optionSolution.add(true);
@@ -290,33 +291,6 @@ public class LabWordFileUtil {
         practiceQuestionDto.setName(getPracticeQuestionName(labQuestionName,number));
         practiceQuestionDto.setRemark(trList.get(1).select("td").get(1).text());
         return practiceQuestionDto;
-    }
-
-    /** 解析一个选项 */
-    private OptionSelect parseOptionSelect(Element element) {
-        Elements elements = element.children();
-        OptionSelect optionSelect = new OptionSelect();
-        //遍历解析
-        List<ContentPart> contentParts = new ArrayList<>();
-        for (Element e : elements) {
-            ContentPart contentPart = new ContentPart();
-            if ("p".equals(e.tagName())) {
-                contentPart.setType(FileEnum.contentKind.STRING.getValue());
-                contentPart.setValue(e.text()+ "\n");
-                contentParts.add(contentPart );
-            } else if ("img".equals(e.tagName())) {
-                contentPart.setType(FileEnum.contentKind.PICTURE.getValue());
-                contentPart.setValue(e.attr("src"));
-                contentParts.add(contentPart);
-            } else {
-                //普通文本
-                contentPart.setType(FileEnum.contentKind.STRING.getValue());
-                contentPart.setValue(e.text());
-                contentParts.add(contentPart);
-            }
-        }
-        optionSelect.setContent(contentParts);
-        return optionSelect;
     }
 
 

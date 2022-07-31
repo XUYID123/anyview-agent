@@ -20,10 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author Makonike
@@ -122,24 +119,11 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
     }
 
 
-    @Override
-    public void jsonString2Component(OptionSelect os) {
-        ObjectMapper objectMapper = new ObjectMapper();
-        try {
-            if (os.getContentJson() != null && !"".equals(os.getContentJson())) {
-                os.setContent(objectMapper.readValue(os.getContentJson(), List.class));
-            }
-        } catch (JsonProcessingException ex) {
-            ex.printStackTrace();
-        }
-    }
 
     @Override
     public List<OptionSelect> getOptionSelectList(Long pqId){
         List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pqId);
-        if (os != null && os.size() != 0) {
-            os.forEach(this::jsonString2Component);
-        }
+        os.sort(Comparator.comparingInt(OptionSelect::getOrder));
         return os;
     }
     /**
@@ -181,19 +165,13 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
 
     @Override
     public void copyOptionSelect(Long srcId, Long destId) {
-        ObjectMapper objectMapper = new ObjectMapper();
         List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(srcId);
         if (os.size() == 0) {
             return;
         }
         os.forEach(o -> {
-            try {
-                o.setPracticeQuestionId(destId);
-                o.setContentJson(objectMapper.writeValueAsString(o.getContent()));
-                o.setId(null);
-            } catch (JsonProcessingException e) {
-                log.info("json error");
-            }
+            o.setPracticeQuestionId(destId);
+            o.setId(null);
         });
         optionSelectDao.insertBatch(os);
     }

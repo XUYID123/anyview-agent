@@ -2,6 +2,7 @@ package com.anyview.gdb.controller;
 
 import com.anyview.dto.ResultDto;
 import com.anyview.gdb.dto.CodeInfo;
+import com.anyview.gdb.dto.LabExerciseCodeInfo;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.LabExerciseService;
 import lombok.extern.slf4j.Slf4j;
@@ -23,14 +24,13 @@ public class LabExerciseController {
 
     /**
      * 学生练习保存代码
-     * @param labExerciseId 做题练习id
-     * @param codeInfo 代码
+     * @param labExerciseCodeInfo 做题数据id与代码信息
      * @return ResultDto<JSONObject>
      */
     @PostMapping("/saveCode")
     @XdbControllerLog(description = "用户请求保存代码操作")
-    public ResultDto<?> saveCode(@RequestParam Long labExerciseId,@RequestBody List<CodeInfo> codeInfo) {
-        return labExerciseService.saveCode(labExerciseId, codeInfo);
+    public ResultDto<?> saveCode(@RequestBody LabExerciseCodeInfo labExerciseCodeInfo) {
+        return labExerciseService.saveCode(labExerciseCodeInfo.getLabExerciseId(), labExerciseCodeInfo.getCodeInfo());
     }
 
     /**

@@ -155,7 +155,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
         }
         if (questionBank.getKind().equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())) {
             //解析实验题列表
-            List<LabQuestionDto> labQuestionDtos = LabQuestionBankUtil.getQuestionsFromMultipartFile(zip,questionBank,schoolIds);
+            List<LabQuestionDto> labQuestionDtos = LabQuestionBankUtil.getQuestionsFromMultipartFile(zip,questionBank);
             checkRepeatCodeQuestionName(labQuestionDtos.stream().map(LabQuestionDto::getName).collect(Collectors.toList()));
             return saveLabQuestions(questionBank,schoolIds,labQuestionDtos);
         }

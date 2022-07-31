@@ -26,7 +26,6 @@ public class CodeQuestionBankUtil {
     private final File zip;
     private ZipFile zipFile;
     private String questionFolderName;
-    private File tempFile;
 
     /**
      * 题库解析主操作函数
@@ -47,46 +46,32 @@ public class CodeQuestionBankUtil {
     /** 中multipartFile文件中获取question*/
     private List<Question> getQuestionsFromMultipartFile() throws IOException {
         try {
-            transformFileToZipFile();
-            return getQuestionsFromZipFile();
+            zipFile = new ZipFile(Objects.requireNonNull(zip), Charset.forName("gbk"));
+
+            List<Question> questions = new LinkedList<>();
+            //遍历键值对
+            for (Map.Entry<String, List<ZipEntry>> entry : getFileNameToZipEntriesEntrySetFromZipFile()) {
+                questionFolderName = entry.getKey();
+                //判断文件名称是否合理
+                judgeQuestionFolderNameIfValid();
+                //根据entry中的value，来获取question对象
+                Question question = getQuestionFromZipEntries(entry.getValue());
+                //检验文件名称是否和题目名称一致
+                if (!questionFolderName.equals(question.getName())) {
+                    throw new RuntimeException("文件["+questionFolderName+"]中文件名称和题目名称不一致");
+                }
+                //继承数据的设值
+                question.setBankId(questionBank.getId());
+                question.setPublicLevel(questionBank.getPublicLevel());
+
+                questions.add(question);
+            }
+            return questions;
         } finally {
             if (zipFile != null) {
                 zipFile.close();
             }
         }
-    }
-
-    /** 把zip文件装换成zipFile对象 */
-    private void transformFileToZipFile() throws IOException {
-        zipFile = new ZipFile(Objects.requireNonNull(zip), Charset.forName("gbk"));
-    }
-
-    /**
-     * 进行文件的解析
-     * 把zipFile对象转换成question对象
-     */
-    private List<Question> getQuestionsFromZipFile() throws IOException {
-
-        List<Question> questions = new LinkedList<>();
-
-        //遍历键值对
-        for (Map.Entry<String, List<ZipEntry>> entry : getFileNameToZipEntriesEntrySetFromZipFile()) {
-            questionFolderName = entry.getKey();
-            //判断文件名称是否合理
-            judgeQuestionFolderNameIfValid();
-            //根据entry中的value，来获取question对象
-            Question question = getQuestionFromZipEntries(entry.getValue());
-            //检验文件名称是否和题目名称一致
-            if (!questionFolderName.equals(question.getName())) {
-                throw new RuntimeException("文件["+questionFolderName+"]中文件名称和题目名称不一致");
-            }
-            //继承数据的设值
-            question.setBankId(questionBank.getId());
-            question.setPublicLevel(questionBank.getPublicLevel());
-
-            questions.add(question);
-        }
-        return questions;
     }
 
     /** 获取以最外层文件名做为key，文件夹内的zipEntry的list做为value的map */

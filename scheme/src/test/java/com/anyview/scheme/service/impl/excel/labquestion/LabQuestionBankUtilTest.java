@@ -39,7 +39,7 @@ public class LabQuestionBankUtilTest {
         questionBank.setKind(QuestionEnum.questionKind.LAB_QUESTION.getValue());
         questionBank.setPublicLevel(EnumConstants.publiclevelEnum.openAll.getValue());
         questionBank.setSystemCourseId(17L);
-        List<LabQuestionDto> labQuestionDtoList = LabQuestionBankUtil.getQuestionsFromMultipartFile(file,questionBank,new ArrayList<>());
+        List<LabQuestionDto> labQuestionDtoList = LabQuestionBankUtil.getQuestionsFromMultipartFile(file,questionBank);
         System.out.println(labQuestionDtoList);
     }
 }

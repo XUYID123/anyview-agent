@@ -17,7 +17,7 @@
         INSERT INTO `t_option_select_question`
         (id, `practice_question_id`, `order`, `content`) VALUES
         <foreach collection="options" separator="," item="item">
-            (#{item.id}, #{item.practiceQuestionId}, #{item.order}, #{item.contentJson})
+            (#{item.id}, #{item.practiceQuestionId}, #{item.order}, #{item.content})
         </foreach>
     </insert>
 

@@ -1,11 +1,8 @@
 package com.anyview.dao;
 
 import com.anyview.entity.LabSchemeContent;
-import com.anyview.entity.Question;
-import com.anyview.entity.SchemeContentTable;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * 实验题的schemeContentDao

@@ -1,7 +1,9 @@
 package com.anyview.scheme.service;
 
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.LabQuestion;
 import com.anyview.entity.LabSchemeContent;
+import com.anyview.entity.SchemeContentTable;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
 import java.util.List;
@@ -13,6 +15,14 @@ import java.util.Map;
  * @date 2022-05-16 15:46
  */
 public interface LabSchemeContentService extends BaseService<Long, LabSchemeContent> {
+
+    /**
+     * 批量修改schemeContent
+     * @param schemeContents 作业表内容
+     * @param userInfo       操作用户
+     * @return 修改个数
+     */
+    Integer updateSchemeContent(List<LabSchemeContent> schemeContents, UserInfo userInfo);
 
     /**
      * 添加编程题到作业表

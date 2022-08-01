@@ -32,7 +32,7 @@ public class Scheme extends MultiRoleControllable {
 	/** 作业表类型 */
 	private Integer type;
 
-	/** 作业表中题目类型 */
+	/** 作业表中题目类型 1-编程题 2-练习题 3-实验题 */
 	private Integer questionType;
 
 	/** 课程id */

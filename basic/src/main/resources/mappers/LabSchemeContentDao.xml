@@ -57,7 +57,7 @@
         <set>
             <include refid="set_column"/>
         </set>
-        WHERE scheme_content_id = #{id}
+        WHERE scheme_content_id = #{schemeContentId}
     </update>
 
     <update id="delete">

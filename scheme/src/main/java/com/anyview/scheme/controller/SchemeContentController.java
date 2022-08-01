@@ -90,7 +90,7 @@ public class SchemeContentController {
     /**
      * 添加实验题目到作业表
      */
-    @PostMapping("/labquestion" + CommonOperation.OPERATE)
+    @PostMapping("/lab" + CommonOperation.OPERATE)
     public ResultDto<String> labContentInsert(
             Long schemeId,
             @RequestParam(value = "questionIds") List<Long> questionIds
@@ -106,7 +106,7 @@ public class SchemeContentController {
     /**
      * 从作业表中删除实验题目
      */
-    @DeleteMapping("/labquestion" +CommonOperation.OPERATE)
+    @DeleteMapping("/lab" +CommonOperation.OPERATE)
     public ResultDto<?> labContentDelete(
             Long schemeId,
             @RequestParam(value = "questionIds")List<Long> questionIds
@@ -122,7 +122,7 @@ public class SchemeContentController {
     /**
      * 查询某张编程题作业表内所有的题目
      */
-    @GetMapping("/labquestion"+ CommonOperation.LIST)
+    @GetMapping("/lab"+ CommonOperation.LIST)
     public ResultDto<?>listLabSchemeContent(
             @RequestParam("schemeId") Long schemeId,
             String questionName,

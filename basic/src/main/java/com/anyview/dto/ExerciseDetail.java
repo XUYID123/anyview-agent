@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
 import java.util.Date;
 
 /**
@@ -14,7 +15,7 @@ import java.util.Date;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class ExerciseDetail {
+public class ExerciseDetail implements Serializable {
 
     /** 作业答案ID */
     private Long eid;
@@ -49,11 +50,17 @@ public class ExerciseDetail {
     /** 首次完成时间 */
     private Date firstPastTime;
     /** 卷面分 */
-    private Float paperScore;
+    private Float qualityScore;
     /** 态度分 */
-    private Float attitudeScore;
+    private Float processScore;
+
+    /**
+     * 编程分
+     */
+    private Float programScore;
+
     /** 是否可修改 0-否 1-是 当scoreTable为人工评卷面分 则不可修改小题卷面分 */
-    private int pageReadOnly = 1;
+    private int qualityReadOnly = 1;
     /** 是否可修改 0-否 1-是 当scoreTable为人工评态度分 则不可修改小题态度分 */
-    private int attitudeReadOnly = 1;
+    private int processReadOnly = 1;
 }

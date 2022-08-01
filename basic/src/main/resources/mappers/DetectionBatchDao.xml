@@ -92,4 +92,9 @@
         WHERE batchCode = #{batchCode}
     </select>
 
+    <select id="getAll" resultMap="batchResultMap">
+        SELECT <include refid="base_column"/>
+        FROM detection_batch
+    </select>
+
 </mapper>

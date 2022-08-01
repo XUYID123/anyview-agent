@@ -608,6 +608,22 @@
         </foreach>
     </select>
 
+    <select id="findListBySchemeId" resultMap="QuestionResultMap">
+        SELECT
+               problem.PID,
+               problem.PName,
+               problem.PMemo,
+               problem.Degree
+        FROM problemtable problem
+        INNER JOIN schemecontenttable sc ON problem.PID = sc.PID
+        WHERE problem.Enabled = 1
+        AND sc.Enabled = 1
+        AND sc.VID = #{schemeId}
+        <if test="search != null and search != ''">
+            AND (problem.PName LIKE CONCAT("%",#{search},"%") OR problem.PMemo LIKE CONCAT("%",#{search},"%"))
+        </if>
+    </select>
+
     <select id="listByKnowledgePointId" resultMap="QuestionResultMap">
         SELECT
         p.PID,
@@ -644,16 +660,16 @@
         WHERE PID=#{pid}
     </select>
 
+    <select id="getLidByPidMaster" resultType="int" parameterType="int">
+        SELECT LID
+        FROM problemtable_master
+        WHERE PID=#{pid}
+    </select>
+
 
     <select id="getAllPid" resultType="integer">
         SELECT PID
         FROM  problemtable
-    </select>
-
-    <select id="getStudentAnswerTemplateByExerciseId" resultType="java.lang.String">
-        SELECT P.stu_answer
-        FROM problemtable AS P,exercisetable AS E
-        WHERE E.PID = P.PID AND E.EID = #{exerciseId}
     </select>
 
     <select id="getProblemKind" resultType="integer">
@@ -662,4 +678,15 @@
         WHERE PID = #{pid}
     </select>
 
+    <select id="getProblemKindMaster" resultType="integer">
+        SELECT  Kind
+        FROM problemtable_master
+        WHERE PID = #{pid}
+    </select>
+
+    <select id="getStudentAnswerTemplateByExerciseId" resultType="java.lang.String">
+        SELECT P.stu_answer
+        FROM problemtable AS P,exercisetable AS E
+        WHERE E.PID = P.PID AND E.EID = #{exerciseId}
+    </select>
 </mapper>

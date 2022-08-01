@@ -1,11 +1,11 @@
 package com.anyview.exercise.service.impl;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.anyview.dao.ClassDao;
 import com.anyview.dao.CourseArrangeAndSchemeDao;
 import com.anyview.dao.CourseArrangeDao;
-import com.anyview.dao.SchemeDao;
-import com.anyview.dto.AnyviewPageInfo;
-import com.anyview.entity.CourseArrangeAndScheme;
-import com.anyview.entity.Scheme;
+import com.anyview.entity.*;
 import com.anyview.exercise.service.CourseArrangeAndSchemeService;
 import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.exercise.util.PageUtil;
@@ -29,7 +29,7 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
     private CourseArrangeDao courseArrangeDao;
 
     @Autowired
-    private SchemeDao schemeDao;
+    private ClassDao classDao;
 
     @Override
     @PostConstruct
@@ -37,116 +37,12 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
         this.baseDao = courseArrangeAndSchemeDao;
     }
 
-
-    @Override
-    public Map<String, Object> findByTidAndTerm(Integer pageNumber
-            ,Integer pageSize
-            , Map<String,Object> map
-            , String term
-            , String schemeName
-            , String updatedBy
-            , String sortPropertyName
-            , String sortRule
-    ){
-        String currentTerm = ExerciseHelper.getCurrentTerm();
-        List<String> terms;
-        // 选择当前和历史全部
-        if (ALL_TERM.equals(term)) {
-            terms = courseArrangeDao.termList((Long) map.get("teacherId"), null, null)
-                                    .stream()
-                                    // 筛选不大于当前学期的
-                                    .filter(t -> currentTerm.compareTo(t) >= 0)
-                                    .collect(Collectors.toList());
-            term = "全部学期";
-        } else {
-            terms = new LinkedList<>();
-            // 默认当前学期
-            if (term == null || "".equals(term)) {
-                term = currentTerm;
-                terms.add(term);
-            } else {
-                String queryTerm = "%" + term + "%";
-                terms.add(queryTerm);
-            }
-        }
-        // 遍历
-        List<CourseArrangeAndScheme> list = new LinkedList<>();
-        for (String t : terms) {
-            map.put("term",t);
-            List<CourseArrangeAndScheme> courseArrangeAndSchemes = courseArrangeAndSchemeDao.findByTidAndTerm(map);
-            for(CourseArrangeAndScheme c : courseArrangeAndSchemes){
-                c.setScheme(schemeDao.find(c.getSchemeId()));
-            }
-            list.addAll(courseArrangeAndSchemes);
-        }
-        //获取后去重（当一个作业表拥有多个课程编排）
-        HashSet<Scheme> schemeList = (HashSet<Scheme>) list.stream()
-                .map(CourseArrangeAndScheme::getScheme)
-                .filter(e -> e.getStatus() == 1)
-                .collect(Collectors.toSet());
-
-        //根据作业表名称，更新者条件筛选表列
-        List<Scheme> collect = new ArrayList<>();
-        if(schemeName != null && !"".equals(schemeName)){
-            collect  = schemeList.stream()
-                  .filter(s -> s.getName().contains(schemeName)
-                  )
-                  .collect(Collectors.toList());
-        }
-        if(updatedBy != null && !"".equals(updatedBy)){
-            collect =  schemeList.stream()
-                  .filter(s -> s.getUpdatedBy().contains(updatedBy))
-                  .collect(Collectors.toList());
-        }
-        List<Scheme> schemes = collect.size() > 0 ? collect : new ArrayList<>(schemeList);
-        if (schemes.size() > 0) {
-            schemes.sort(new SortComparator(Scheme.class, sortPropertyName, sortRule, "updatedDate"));
-        }
-        AnyviewPageInfo<Scheme> pageInfo = PageUtil.toPage(schemes, pageNumber, pageSize);
-        HashMap<String, Object> resMap = new HashMap<>();
-        resMap.put("list",pageInfo);
-        resMap.put("term",term);
-        return resMap;
-    }
-
-    @Override
-    public Map<String, Object> findSchemeBySchoolIdAndTermAndCourseId(Map<String,Object> param) {
-        String currentTerm = AnyviewSystemUtil.getThisTerm();
-        String term = (String) param.get("term");
-        param.remove("term");
-
-        // 全部学期
-        if (ALL_TERM.equals(term)) {
-            param.put("term",null);
-        } else {
-            // 当前学期
-            if (Objects.isNull(term)) {
-                term = currentTerm;
-            }
-            param.put("term",term);
-        }
-
-        List<Scheme> schemes = schemeDao.findSchemeByUnIdAndCourseIdAndTerm(param);
-        // 分页
-        AnyviewPageInfo<Scheme> list = PageUtil.toPage(schemes, (Integer) param.get("pageNumber"), (Integer) param.get("pageSize"));
-
-        Map<String, Object> resMap = new HashMap<>();
-        resMap.put("list",list);
-        resMap.put("term",term);
-        return resMap;
-    }
-
     @Override
     public List<CourseArrangeAndScheme> findByTidAndVid(Long teacherId,Long schemeId){
-         HashMap<String,Object> map = new HashMap<>();
-         map.put("TID",teacherId);
-         map.put("VID",schemeId);
-         return courseArrangeAndSchemeDao.findByTidAndVid(map);
-    }
-
-    @Override
-    public List<CourseArrangeAndScheme> findByTid(Long teacherId,String term) {
-        return courseArrangeAndSchemeDao.findByTid(teacherId,term);
+        HashMap<String,Object> map = new HashMap<>();
+        map.put("TID",teacherId);
+        map.put("VID",schemeId);
+        return courseArrangeAndSchemeDao.findByTidAndVid(map);
     }
 
     @Override
@@ -159,6 +55,54 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
         Map<String,Object> map = new HashMap<>();
         map.put("classId", cId);
         return courseArrangeAndSchemeDao.findByParams(map);
+    }
+
+    @Override
+    public List<String> termListOfTeacher(Long teacherId) {
+        return courseArrangeDao.termListOfHomeworkByTeacher(teacherId, AnyviewSystemUtil.getThisTerm());
+    }
+
+    @Override
+    public List<ClassEntity> classListOfScheme(Long teacherId, Long courseId, Long schemeId, String term) {
+        return classDao.findListByHomeworkArrange(term, teacherId, courseId, schemeId);
+    }
+
+    @Override
+    public Map<String, Object> chooseOfScore(Long teacherId, String term) {
+        List<CourseArrangeAndScheme> courseArrangeAndWorkingTables;
+        // 查出于当前教师相关的所有课程安排
+        if (CourseArrangeAndSchemeService.ALL_TERM.equals(term)) {
+            courseArrangeAndWorkingTables = courseArrangeAndSchemeDao.findByTid(teacherId, null);
+        } else {
+            // 空，当前学期
+            if (Objects.isNull(term) || "".equals(term)) {
+                term = ExerciseHelper.getCurrentTerm();
+            }
+            courseArrangeAndWorkingTables = courseArrangeAndSchemeDao.findByTid(teacherId, term);
+        }
+        //班级-课程表 map
+        Map<Long, List<CourseArrangeAndScheme>> classAndArranges = courseArrangeAndWorkingTables
+                .stream()
+                // 根据教室classId分组
+                .collect(Collectors.groupingBy(CourseArrangeAndScheme::getClassId));
+        List<ClassEntity> classes = classDao.findListByIds(new ArrayList<>(classAndArranges.keySet()));
+
+        Map<Long, List<Course>> classAndCourses = new HashMap<>();
+        Map<Long, Map<Long, List<Scheme>>> courseAndSchemes = new HashMap<>();
+        for (ClassEntity entity : classes) {
+            //只有班级id和name
+            Long classId = entity.getId();
+            List<CourseArrangeAndScheme> list = classAndArranges.get(classId);
+            classAndCourses.put(classId, list.stream().map(CourseArrangeAndScheme::getCourse).distinct().collect(Collectors.toList()));
+            //存在不同班级相同课程但拥有不同作业表 因此 课程-作业表map需要有班级标识
+            //课程-作业表 map
+            courseAndSchemes.put(classId, list.stream().map(CourseArrangeAndScheme::getScheme).distinct().collect(Collectors.groupingBy(Scheme::getCourseId)));
+        }
+        Map<String, Object> resMap = new HashMap<>();
+        resMap.put("classes", JSON.toJSONString(classes));
+        resMap.put("classAndCourses", JSON.toJSONString(classAndCourses, SerializerFeature.DisableCircularReferenceDetect));
+        resMap.put("courseAndSchemes", JSON.toJSONString(courseAndSchemes, SerializerFeature.DisableCircularReferenceDetect));
+        return resMap;
     }
 
     @Override

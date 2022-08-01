@@ -1,10 +1,7 @@
 package com.anyview.exercise.service.impl;
 
-import com.anyview.dao.CollegeDao;
 import com.anyview.dao.CourseDao;
-import com.anyview.entity.College;
 import com.anyview.entity.Course;
-import com.anyview.entity.CourseArrange;
 import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.exercise.service.CollegeService;
 import com.anyview.exercise.service.CourseArrangeAndSchemeService;

@@ -33,7 +33,11 @@ public interface CodeBaseDao extends BaseDao<Long, CodeBase> {
      * 一次性更新数据
      * @param codeBases
      */
-    void updateAll(List<CodeBase> codeBases);
+     void updateAll(List<CodeBase> codeBases);
+
+
+
+
 
 
     /**
@@ -55,6 +59,10 @@ public interface CodeBaseDao extends BaseDao<Long, CodeBase> {
 
 
     List<CodeBase>  getTest();
+
+
+
+
 
 
 }

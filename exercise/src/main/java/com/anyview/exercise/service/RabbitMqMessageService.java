@@ -13,5 +13,5 @@ import java.util.Map;
  */
 public interface RabbitMqMessageService {
 
-    void  incrementalDetectionConsumer(Map map, Channel channel, Message message);
+       void  incrementalDetectionConsumer(Map map, Channel channel, Message message);
 }

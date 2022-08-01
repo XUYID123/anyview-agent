@@ -26,7 +26,7 @@ public class SchemeEnum {
 	}
 
 	public enum LimitFileTypeEnum {
-		/** 考试编排种类 */
+		/** 限制上传的文件类型 */
 		picture("图片", 0),
 		voice("音频", 1),
 		video("视频", 2),
@@ -37,6 +37,35 @@ public class SchemeEnum {
 		private final Integer value;
 
 		LimitFileTypeEnum(String status, int desc) {
+			text = status;
+			value = desc;
+		}
+
+		/**
+		 * @return 当前枚举对象的值。
+		 */
+		public Integer getValue() {
+			return value;
+		}
+
+		/**
+		 * @return 当前状态的中文描述。
+		 */
+		public String getText() {
+			return text;
+		}
+	}
+
+	public enum EnabledSubmitArchiveEnum {
+		/** 是否可上传附件 */
+		no("不能上传附件", 0),
+		yes("可以上传附件", 1);
+
+		private final String text;
+
+		private final Integer value;
+
+		EnabledSubmitArchiveEnum(String status, int desc) {
 			text = status;
 			value = desc;
 		}
@@ -121,6 +150,9 @@ public class SchemeEnum {
     }
 
     public enum questionKind {
+		/**
+		 * 题目类型
+		 */
         PROGRAM_QUESTION("编程题", 1),
         PRACTICE_QUESTION("练习题", 2);
         private int value;

@@ -14,6 +14,7 @@
         <result property="type" column="type"/>
         <result property="bankId" column="question_lib_id"/>
         <result property="name" column="name"/>
+        <result property="canSubmitArchive" column="can_submit_archive"/>
         <result property="publicLevel" column="public_level"/>
         <result property="enabled" column="Enable"/>
         <result property="createdDate" column="CreateTime"/>
@@ -37,6 +38,7 @@
         public_level,
         question_lib_id,
         name,
+        can_submit_archive,
         Enabled,
         CreateTime,
         CreatePersonId,
@@ -57,6 +59,7 @@
         #{publicLevel},
         #{bankId},
         #{name},
+        #{canSubmitArchive},
         #{enabled},
         #{createdDate},
         #{idOfCreatedBy},
@@ -78,6 +81,7 @@
         p.public_level,
         p.question_lib_id,
         p.name,
+        p.can_submit_archive,
         p.Enabled,
         p.CreateTime,
         p.CreatePersonId,
@@ -101,6 +105,7 @@
             <when test="sortPropertyName=='difficulty' ">p.difficulty</when>
             <when test="sortPropertyName=='name' ">p.name</when>
             <when test="sortPropertyName=='createdDate' ">p.CreateTime</when>
+            <when test="sortPropertyName=='updatedDate' ">p.UpdateTime</when>
             <when test="sortPropertyName=='updatedDate' ">p.UpdateTime</when>
             <otherwise>p.name</otherwise>
         </choose>
@@ -180,6 +185,9 @@
             <if test="name != null and name != ''">
                 AND name = #{name}
             </if>
+            <if test="canSubmitArchive != null">
+                AND can_submit_archive = #{canSubmitArchive}
+            </if>
             <if test="idOfCreatedBy != null">
                 AND CreatePersonId = #{idOfCreatedBy}
             </if>
@@ -239,6 +247,7 @@
         p.public_level,
         p.question_lib_id,
         p.name,
+        p.can_submit_archive,
         p.Enabled,
         p.CreateTime,
         p.CreatePersonId,
@@ -280,6 +289,9 @@
         <if test="name != null and name != ''">
             AND p.name LIKE CONCAT('%', #{name}, '%')
         </if>
+        <if test="canSubmitArchive != null">
+            AND p.can_submit_archive = #{canSubmitArchive}
+        </if>
         <if test="idOfCreatedBy != null">
             AND p.CreatePersonId = #{idOfCreatedBy}
         </if>
@@ -311,6 +323,18 @@
         SELECT CreateTime, CreatePersonId, CreatePersonRoleId FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
     </select>
 
+    <!-- PracticeQuestion findByExerciseId(Long exerciseId); -->
+    <select id="findByExerciseId" resultMap="practiceQuestionMap">
+        SELECT pq.* FROM practice_content pc
+        LEFT JOIN practice_question_exercise pqe
+        ON pc.id = pqe.practice_content_id
+        LEFT JOIN practice_question pq
+        ON pc.practice_question_id = pq.id
+        WHERE pq.Enabled = 1
+        AND pqe.Enabled = 1
+        AND pqe.id = #{exerciseId}
+    </select>
+
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
         INSERT INTO practice_question
         (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)
@@ -330,6 +354,7 @@
             #{item.publicLevel},
             #{item.bankId},
             #{item.name},
+            #{item.canSubmitArchive},
             #{item.enabled},
             #{item.createdDate},
             #{item.idOfCreatedBy},
@@ -369,6 +394,9 @@
             </if>
             <if test="name != null and name != ''">
                 name = #{name},
+            </if>
+            <if test="canSubmitArchive != null and canSubmitArchive != ''">
+                can_submit_archive = #{canSubmitArchive},
             </if>
             <if test="enabled != null">
                 Enabled = #{enabled},

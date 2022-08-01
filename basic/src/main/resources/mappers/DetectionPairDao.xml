@@ -34,6 +34,7 @@
         #{id},#{createId},#{createTime},#{fileNameA},#{fileNameB},#{pName},#{similarity},#{count},#{avg},#{cluster},#{path}
     </sql>
 
+
     <sql id="basic_value_column2">
         #{id},#{createId},#{createTime},#{fileNameA},#{fileNameB},#{pName},#{similarity},#{count},#{avg},#{cluster},#{path},#{status}
     </sql>

@@ -43,14 +43,19 @@ public class StuExerciseDetail {
     // 首次通过时间 *
     private Date firstPastTime;
     // 卷面分 *
-    private Float paperScore;
+    private Float qualityScore;
     // 态度分 *
-    private Float attitudeScore;
+    private Float processScore;
+
+    /**
+     * 本题总分
+     */
+    private Float score;
 
     // 是否可修改 0-否 1-是 当scoreTable为人工评卷面分 则不可修改小题卷面分 
-    private int pagerReadOnly;
+    private int qualityReadOnly;
     // 是否可修改 0-否 1-是 当scoreTable为人工评态度分 则不可修改小题态度分 
-    private int attitudeReadOnly;
+    private int processReadOnly;
 
     /**** 以下为“+”展开详情 ****/
 

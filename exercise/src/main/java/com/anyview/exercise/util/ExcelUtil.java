@@ -21,10 +21,24 @@ public class ExcelUtil {
 
     /**
      * 返回保留两位小数的字符串
+     *
      * @param num
      * @return
      */
     public static String keepTwoDecimalPlaces(double num) {
         return DECIMAL_FORMAT.get().format(num);
+    }
+
+    /**
+     * 生成后缀为.xlsx的文件名
+     *
+     * @return 返回文件名
+     */
+    public static String createXlsxFileName() {
+        java.util.Date dt = new java.util.Date(System.currentTimeMillis());
+        SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMddHHmmssSSS");
+        String fileName = fmt.format(dt);
+        fileName = fileName + ".xlsx";
+        return fileName;
     }
 }

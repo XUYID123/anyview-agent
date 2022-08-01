@@ -121,11 +121,4 @@ public interface QuestionDao extends BaseDao<Long, Question>{
      */
 	String getStudentAnswerTemplateByExerciseId(@Param("exerciseId")Long exerciseId);
 
-
-	/**
-	 * 获取exercise对应的pid所属的题目类型;0编程，1填空，2改错，3例题
-	 * @param pid
-	 * @return
-	 */
-	int getProblemKind(@Param("pid") Long pid);
 }

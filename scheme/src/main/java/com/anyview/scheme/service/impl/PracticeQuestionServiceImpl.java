@@ -295,25 +295,11 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
     }
 
 
-    public void jsonString2Component(OptionSelect os) {
-        ObjectMapper objectMapper = new ObjectMapper();
-        try {
-            if (os.getContentJson() != null && !"".equals(os.getContentJson())) {
-                os.setContent(objectMapper.readValue(os.getContentJson(), List.class));
-            }
-        } catch (JsonProcessingException ex) {
-            ex.printStackTrace();
-        }
-    }
 
     /** 根据practiceQuestion获取选项 */
     public List<OptionSelect> getOptionSelectList(Long pqId){
         List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pqId);
-        if (os != null && os.size() != 0) {
-            os.forEach(this::jsonString2Component);
-            //根据order排序
-            os.sort(comparing(OptionSelect::getOrder));
-        }
+        os.sort(Comparator.comparingInt(OptionSelect::getOrder));
         return os;
     }
 
@@ -401,24 +387,7 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         if (num > 1 && QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(practiceQuestionDto.getType())) {
             throw  new RuntimeException("单选题设置选项过多");
         }
-
-        //添加文件名称
-        for (OptionSelect optionSelect : practiceQuestionDto.getOptionSelects()) {
-            List<ContentPart> content = optionSelect.getContent();
-            content.forEach( p -> {
-                if (isFile(p.getType())) {
-                    String name = fileService.getNameByUrl(p.getValue());
-                    p.setName(name);
-                }
-            });
-        }
-
-        //转换所有选项
         ObjectMapper objectMapper = new ObjectMapper();
-        for (int i =0;i<practiceQuestionDto.getOptionSelects().size();i++) {
-            String contentJson = objectMapper.writeValueAsString(practiceQuestionDto.getOptionSelects().get(i).getContent());
-            practiceQuestionDto.getOptionSelects().get(i).setContentJson(contentJson);
-        }
         //转换答案
         practiceQuestionDto.setOptionSolutionJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptionSolution()));
     }

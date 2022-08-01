@@ -12,7 +12,7 @@ import com.anyview.scheme.service.LabQuestionService;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.excel.labquestion.LabQuestionExcelAnalyseUtil;
-import com.anyview.scheme.service.excel.labquestion.LabWordFileUtil;
+import com.anyview.scheme.service.excel.labquestion.LabHtmlFileUtil;
 import com.anyview.scheme.service.excel.labquestion.processor.LabFileAndXmlProcessorUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
@@ -184,7 +184,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             insertQuestionWorks(labQuestionDto);
         }
         //解析并添加练习题
-        LabWordFileUtil.parseWorks(labQuestionDto);
+        LabHtmlFileUtil.parseWorks(labQuestionDto);
         QuestionBank questionBank = questionBankService.findDetailQuestionBank(labQuestionDto.getBankId());
         updatePracticeQuestions(labQuestionDto,questionBank,questionBank.getSchoolIds());
         //更新题目学校关系

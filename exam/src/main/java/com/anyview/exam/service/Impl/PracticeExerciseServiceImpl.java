@@ -387,14 +387,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             // done: 为选择题添加选项
             if (pq != null && !QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue().equals(pq.getType())) {
                 List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pq.getId());
-                for (OptionSelect o : os) {
-                    try {
-                        o.setContent(objectMapper.readValue(o.getContentJson(), List.class));
-                        o.setContentJson(null);
-                    } catch (JsonProcessingException ex) {
-                        ex.printStackTrace();
-                    }
-                }
                 pq.setOptionSelects(os);
             }
             e.setPq(pq);

@@ -94,25 +94,16 @@ public class LabQuestionBankUtil {
     private LabQuestionDto getQuestionFromZipEntries(List<ZipEntry> zipEntries) throws IOException {
         //从zipEntries中的attr文件中获取question
         LabQuestionDto labQuestion = getQuestionAfterAnalysingTheExcel(zipEntries);
-        //检测word文件，并添加到labQuestion
-        ZipEntry wordZipEntry = null;
-        for (ZipEntry zipEntry : zipEntries) {
-            if (ZipFileUtil.isTargetFileByEntry(zipEntry,"Quiz_" + questionFolderName+".docx")) {
-                wordZipEntry = zipEntry;
-            }
-        }
-        if (Objects.isNull(wordZipEntry)){
-            throw new RuntimeException("["+questionFolderName + "]文件中不含[Quiz_" + questionFolderName + ".docx]文件");
-        }
+
+        //解析word
+        LabHtmlFileUtil.parse(zipEntries,zipFile,labQuestion);
+
         //检测编程文件和 生成xml字符串
         FileAndXmlProcessor<LabQuestionDto> fileAndXmlProcessor ;
         fileAndXmlProcessor = LabFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(labQuestion.getLanguage());
         zipEntries = fileAndXmlProcessor.firstFilterForZip(zipEntries,questionFolderName);
         List<FileDto> fileDtos = fileAndXmlProcessor.checkAndGetValidFileDtos(zipEntries, zipFile, questionFolderName);
         fileAndXmlProcessor.makeXml(labQuestion,fileDtos);
-
-        //解析word
-        LabWordFileUtil.parse(zipFile.getInputStream(wordZipEntry),labQuestion);
 
         return labQuestion;
     }
@@ -139,8 +130,9 @@ public class LabQuestionBankUtil {
     private LabQuestionDto getQuestionAfterAnalysingTheExcel(List<ZipEntry> zipEntries) throws IOException {
         for (ZipEntry zipEntry : zipEntries) {
             //通过attr文件生成question对象
-            boolean isAttrExcel = ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr_"+ questionFolderName + ".xlsx") ||
-                    ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr_"+ questionFolderName + ".xls");
+            boolean isAttrExcel = ZipFileUtil.isTargetDepth(zipEntry,1) &&
+                    (ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr_"+ questionFolderName + ".xlsx") ||
+                    ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr_"+ questionFolderName + ".xls"));
             if (isAttrExcel) {
                 return LabQuestionExcelAnalyseUtil.invoke(zipFile.getInputStream(zipEntry),questionFolderName);
             }

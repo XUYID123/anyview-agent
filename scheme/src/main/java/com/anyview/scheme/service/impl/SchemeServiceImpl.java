@@ -8,7 +8,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.service.*;
-import com.anyview.scheme.service.excel.labquestion.LabWordFileUtil;
+import com.anyview.scheme.service.excel.labquestion.LabHtmlFileUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -176,7 +176,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         if (exercise != null) {
             //获取题目,并解析出练习题
             LabQuestionDto question = labQuestionService.findLabQuestionDto(exercise.getQuestionId());
-            LabWordFileUtil.practiceQuestionLabelReplace(question);
+            LabHtmlFileUtil.practiceQuestionLabelReplace(question);
             //配置响应
             jsonObject.put("questionId",exercise.getQuestionId());
             jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());

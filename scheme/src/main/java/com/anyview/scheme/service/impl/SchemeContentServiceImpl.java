@@ -62,7 +62,7 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
     @Override
     public Integer addQuestionToScheme(Long schemeId,List<Long> questionIds,List<Float> scores) {
         //检验作业表类型
-        checkSchemeType(schemeId);
+        checkSchemeType(schemeId, QuestionEnum.questionKind.CODE_QUESTION.getValue());
         Integer num = 0;
         for (int i = 0; i < questionIds.size(); i++) {
             SchemeContentTable schemeContentTable = new SchemeContentTable();
@@ -85,12 +85,19 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
         return num;
     }
 
-    private void checkSchemeType(Long schemeId) {
+    private void checkSchemeType(Long schemeId, Integer type1) {
         //获取scheme类型
         Integer type = schemeDao.findQuestionTypeById(schemeId);
-        if (!type.equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())) {
-            throw new RuntimeException("添加的题目不是编程题");
+        if (!type1.equals(type)) {
+            if (type1.equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())) {
+                throw new RuntimeException("添加的题目不是编程题");
+            } else if (!type1.equals(QuestionEnum.questionKind.PRACTICE_QUESTION.getValue())) {
+                throw new RuntimeException("添加的题目不是练习题");
+            } else if (!type1.equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())) {
+                throw new RuntimeException("添加的题目不是实验题");
+            }
         }
+
     }
 
     @Override

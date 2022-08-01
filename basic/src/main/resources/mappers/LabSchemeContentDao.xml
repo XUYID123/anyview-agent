@@ -10,7 +10,6 @@
         <result property="startTime" column="StartTime"/>
         <result property="finishTime" column="FinishTime"/>
         <result property="score" column="Score"/>
-
     </resultMap>
 
     <!-- 排序规则 -->
@@ -41,7 +40,10 @@
         <if test="UpdateTime != null and UpdateTime != ''">
             UpdateTime=now(),
         </if>
-    </sql>
+        <if test="score != null and score != ''">
+            Score=#{score},
+        </if>
+</sql>
 
 
     <insert id="insert" useGeneratedKeys="true"  keyProperty="schemeContentId">

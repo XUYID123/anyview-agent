@@ -110,8 +110,6 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
      */
 	int findQuestionTypeById(@Param("id") Long id);
 
-
-
 	/**
 	 * 指定教师下，有课程编排的、不超过当前学期的全部作业表列表
 	 * @param teacherId 教师id

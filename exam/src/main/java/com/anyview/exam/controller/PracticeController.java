@@ -145,7 +145,7 @@ public class PracticeController {
     }
 
     /**
-     * @param practiceScoreDto 练习题分数dto
+     * @param   practiceScoreDto 练习题分数dto
      * @return  resultDto
      */
     @PostMapping("/score")

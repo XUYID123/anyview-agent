@@ -20,7 +20,7 @@ import java.util.HashMap;
  */
 @RestController
 @RequestMapping("/class")
-public class ClassController {
+public class  ClassController {
 
     @Autowired
     private ClassService classService;

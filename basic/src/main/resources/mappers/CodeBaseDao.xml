@@ -189,6 +189,12 @@
         WHERE version=#{eid}
     </select>
 
+    <select id="getByVersionMaster" resultMap="CodeBaseResultMap"  parameterType="long">
+        SELECT <include refid="basic_column"/>
+        FROM code_base_master
+        WHERE version=#{eid}
+    </select>
+
 
     <delete id="delete" >
      delete  from  code_base

@@ -1,23 +1,17 @@
 package com.anyview.exercise.controller;
 
 import com.alibaba.fastjson.JSONObject;
-import com.anyview.dto.ResultDto;
-import com.anyview.exercise.bo.CommentBo;
-import com.anyview.exercise.service.ExerciseService;
 import com.anyview.dto.AnyviewRole;
 import com.anyview.dto.CurrentUserInfo;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
-import org.dom4j.Document;
+import com.anyview.exercise.bo.CommentBo;
+import com.anyview.exercise.service.ExerciseService;
 import org.dom4j.DocumentException;
 import org.dom4j.DocumentHelper;
-import org.dom4j.Element;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
 import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
 
 /**
  * @Author hwy
@@ -27,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/exercise")
 public class ExerciseController {
 
-    @Autowired
+    @Resource
     private ExerciseService exerciseService;
 
     /**
@@ -53,21 +47,27 @@ public class ExerciseController {
     }
 
     /**
-     * 获取单道题答案
+     * 获取单道题答案或获取单道题首次通过时的答案
+     *
      * @param pId 题目id
      * @param vId 作业表id
      * @param sId 学生id
-     * @return
+     * @return ResultDto<JSONObject>
      */
     @GetMapping("/getAnswer")
-    public ResultDto<JSONObject> getAnswer(@RequestParam("pId")Long pId,
-                                           @RequestParam("vId")Long vId,
-                                           @RequestParam("sId")Long sId) throws DocumentException {
+    public ResultDto<JSONObject> getAnswer(@RequestParam("pId") Long pId,
+                                           @RequestParam("vId") Long vId,
+                                           @RequestParam("sId") Long sId) throws DocumentException {
+        String fpc = exerciseService.getExercise(pId, vId, sId).getFirstPastCode();
+        if (fpc==null || fpc.isEmpty()){
+            //没有首次通过的答案
+            fpc = "";
+        }else {
+            //获取答案后解析XML字符串
+            fpc = DocumentHelper.parseText(fpc).getRootElement().getText();
+        }
         JSONObject jsonObject = new JSONObject();
-        //获取答案后解析XML字符串
-        Document document = DocumentHelper.parseText(exerciseService.getExercise(pId, vId, sId).getContent());
-        Element root = document.getRootElement();
-        jsonObject.put("answer", root.getText());
+        jsonObject.put("answer", fpc);
         return ResultDto.buildSuccessData(jsonObject);
     }
 

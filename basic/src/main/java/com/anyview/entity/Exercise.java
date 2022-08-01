@@ -86,14 +86,14 @@ public class Exercise implements AnyviewEntity {
     private Float score = 0f;
 
     /**
-     * 卷面分
+     * 质量分
      */
-    private Float paperScore = 0f;
+    private Float qualityScore = 0f;
 
     /**
-     * 态度分
+     * 过程分
      */
-    private Float attitudeScore = 0f;
+    private Float processScore = 0f;
 
     private String examCode;
 
@@ -133,10 +133,15 @@ public class Exercise implements AnyviewEntity {
      **/
     private String errorOrder;
 
-    private Integer manualPaperScore;
+    /**
+     * 质量分自动评分：0/null自动，1手动
+     */
+    private Integer manualQualityScore;
 
-    private Integer manualAttitudeScore;
+    /** 质量分自动评分：0/null自动，1手动 **/
+    private Integer manualProcessScore;
 
+    /** 0-未开始 1-进行中 2-已通过 **/
     private Integer exerciseStatus;
 
     // 通过率
@@ -152,7 +157,6 @@ public class Exercise implements AnyviewEntity {
     private String name;
 
     private String sex;
-
 
     /**
      * 最高相似度

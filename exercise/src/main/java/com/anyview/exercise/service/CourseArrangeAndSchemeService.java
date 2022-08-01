@@ -1,5 +1,6 @@
 package com.anyview.exercise.service;
 
+import com.anyview.entity.ClassEntity;
 import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.entity.Scheme;
 import com.anyview.service.BaseService;
@@ -13,33 +14,7 @@ public interface CourseArrangeAndSchemeService extends BaseService<Long, CourseA
 
     String ALL_TERM = "全部学期";
 
-    Map<String, Object> findByTidAndTerm(Integer pageNumber
-            , Integer pageSize
-            , Map<String,Object> map
-            , String term
-            , String schemeName
-            , String updatedBy
-            , String sortPropertyName
-            , String sortRule
-    );
-
-    /**
-     * 获取作业表  --超管和校级管理调用
-     * @param param
-     * @return List<Scheme>和term
-     */
-    Map<String, Object> findSchemeBySchoolIdAndTermAndCourseId(Map<String,Object> param);
-
     List<CourseArrangeAndScheme> findByTidAndVid(Long teacherId,Long schemeId);
-
-
-    /**
-     * 根据教师id获取课程安排（包括作业表）
-     * @param teacherId
-     * @param term 学期，格式如"2021春"。null：查全部学期的
-     * @return
-     */
-    List<CourseArrangeAndScheme> findByTid(Long teacherId,String term);
 
     /**
      *
@@ -55,6 +30,32 @@ public interface CourseArrangeAndSchemeService extends BaseService<Long, CourseA
      * @return
      */
     List<CourseArrangeAndScheme> findByCId(Long cId);
+
+    /** 重构↓ **/
+
+    /**
+     * 教师获取学期列表
+     * @param teacherId
+     * @return
+     */
+    List<String> termListOfTeacher(Long teacherId);
+
+    /**
+     * 指定教师、作业表下、学期下的全部相关班级列表
+     * @param teacherId 教师id
+     * @param schemeId 作业表id
+     * @param term 学期。null：全部学期；其他：指定学期
+     * @return 班级列表
+     */
+    List<ClassEntity> classListOfScheme(Long teacherId, Long courseId, Long schemeId, String term);
+
+    /**
+     * 根据教师、学期获取有作业表的相关课程
+     * @param teacherId 教师id
+     * @param term 学期
+     * @return 课程名列表
+     */
+    Map<String, Object> chooseOfScore(Long teacherId, String term);
 
     /**
      * 获取作业编排

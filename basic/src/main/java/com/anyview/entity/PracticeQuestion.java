@@ -52,5 +52,8 @@ public class PracticeQuestion extends MultiRoleControllable {
     /** 公开等级 */
     private Integer publicLevel;
 
+    /** 是否可以上传附件 0-否 1-是 **/
+    private Integer canSubmitArchive;
+
 
 }

@@ -8,7 +8,7 @@ import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
+import org.springframework.util.ErrorHandler;
 
 /**消费者消息反序列化加单独的rabbitmq连接池
  * @author dyr
@@ -27,7 +27,7 @@ public class MessageConverterConfig {
 
     @Bean
     public SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(CachingConnectionFactory cachingConnectionFactory
-    ) {
+                                                                               ) {
 
         SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
         // 连接工厂

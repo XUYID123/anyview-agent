@@ -27,11 +27,29 @@ public class CodeBaseController {
     private CodeBaseService codeBaseService;
 
 
+    @PostMapping("/batchBeforeBeginTime")
+    public ResultDto batchInspection(Integer status) {
+        return codeBaseService.batchInspection(status);
+    }
+
+
+    @PostMapping("/batchAfterBeginTime")
+    public ResultDto batchInspection(Integer status, String date) throws ParseException {
+        return codeBaseService.batchInspectionAfterTime(status, date);
+    }
+
+
+
     @PutMapping("/changeCodeBaseStatus")
     public ResultDto changeCodeBaseStatus(Integer pid) {
         return codeBaseService.changeCodeBaseStatus(pid);
     }
 
+
+    @PutMapping("/init")
+    public ResultDto changeMostSimilarityStatus() {
+        return codeBaseService.changeMostSimilarityStatus();
+    }
 
 
     @GetMapping("/getSimilarityContent")
@@ -39,7 +57,7 @@ public class CodeBaseController {
                                           Long eid1,
                                           Long eid2) throws DocumentException {
         Long createId = JwtUtil.getCurrentUser(token).getId();
-        return   codeBaseService.getSimilarityContent(eid1,eid2,createId);
+       return   codeBaseService.getSimilarityContent(eid1,eid2,createId);
     }
 
 
@@ -49,7 +67,22 @@ public class CodeBaseController {
         for (Integer eid : eids) {
             eidList.add(eid);
         }
-        return   codeBaseService.getMostSimilarityStudents(eidList);
+      return   codeBaseService.getMostSimilarityStudents(eidList);
     }
+
+
+    @PutMapping("/completeResult")
+    public  ResultDto  completeResult(){
+        return  codeBaseService.completeResult();
+    }
+
+
+
+    @GetMapping("test")
+    public  ResultDto test(){
+        return codeBaseService.test();
+    }
+
+
 
 }

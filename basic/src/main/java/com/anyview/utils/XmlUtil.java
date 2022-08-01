@@ -79,5 +79,4 @@ public abstract class XmlUtil {
 		}
 		return null;
 	}
-
 }

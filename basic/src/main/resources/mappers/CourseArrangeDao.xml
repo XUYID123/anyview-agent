@@ -461,6 +461,18 @@
 		GROUP BY ca.Term
 	</select>
 
+    <select id="termListOfHomeworkByTeacher" resultType="java.lang.String">
+		SELECT DISTINCT ca.Term
+		FROM course_arrange ca
+		INNER JOIN scheme_course_arrange sca on ca.ID = sca.CTCID
+		WHERE ca.Enabled = 1
+		AND ca.TID = #{teacherId}
+		<if test="thisTerm != null and thisTerm != ''">
+			AND ca.Term &lt;= #{thisTerm}
+		</if>
+		ORDER BY ca.Term
+	</select>
+
     <select id="findCidByStuCourseArrange" resultType="java.lang.Long">
 		SELECT ca.CID
 		FROM course_arrange ca

@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> implements QuestionService {
@@ -31,5 +33,14 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
     @Override
     public Question getById(Long pId) {
         return questionDao.getById(pId);
+    }
+
+    @Override
+    public Map<String, String> findByProblemId(Long problemId) {
+        Question question = questionDao.find(problemId);
+        Map<String, String> map = new HashMap<>(2);
+        map.put("questionSubject", question.getSubject());
+        map.put("questionStdAnswer", question.getStdAnswer());
+        return map;
     }
 }

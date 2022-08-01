@@ -10,17 +10,21 @@ import com.anyview.exercise.dto.VisualDto;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.CommonService;
 import com.anyview.exercise.service.ExerciseService;
+import com.anyview.exercise.service.SchemeService;
+import com.anyview.exercise.service.score.AutoScore;
 import com.anyview.exercise.service.constant.CommentStatusConstant;
 import com.anyview.exercise.service.constant.XmlTagConstant;
+import com.anyview.exercise.service.score.ExerciseGrader;
 import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.exercise.util.PageUtil;
 import com.anyview.exercise.util.SortComparator;
-import com.anyview.exercise.vo.SchemeCommentVo;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.XmlUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -35,6 +39,7 @@ import static com.anyview.exercise.util.ExerciseHelper.parseIfNull;
  */
 @Slf4j
 @Service
+@Transactional // 添加事务支持，加快更新速度
 public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> implements ExerciseService {
 
     @Resource
@@ -73,6 +78,10 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     @Resource
     private CommonService commonService;
 
+    private static final String XML_TAG_EXERCISE_CONTENT = "econtent";
+
+    private static final String XML_TAG_EXERCISE_COMMENT = "ecomment";
+
     @Override
     public ResultDto<?> updateCommentStatus(Long eId) {
         Exercise exerciseForDb = exerciseDao.find(eId);
@@ -84,8 +93,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         exercise.setEid(eId);
         //不修改Score、AttitudeScore、PaperScore
         exercise.setScore(null);
-        exercise.setAttitudeScore(null);
-        exercise.setPaperScore(null);
+        exercise.setProcessScore(null);
+        exercise.setQualityScore(null);
         //修改状态为已读
         exercise.setCommentStatus(CommentStatusConstant.STUDENT_HAD_READ);
         if (exerciseDao.update(exercise) > 0) {
@@ -101,8 +110,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         exercise.setComment(XmlUtil.createXmlString(XmlTagConstant.E_COMMENT, commentBo.getComment()));
         //不修改Score、AttitudeScore、PaperScore
         exercise.setScore(null);
-        exercise.setAttitudeScore(null);
-        exercise.setPaperScore(null);
+        exercise.setProcessScore(null);
+        exercise.setQualityScore(null);
         //刚开始设置为学生未读 - 0
         exercise.setCommentStatus(CommentStatusConstant.STUDENT_NO_READ);
         if (exerciseDao.update(exercise) > 0) {
@@ -112,580 +121,42 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     }
 
     @Override
-    public ResultDto<List<SchemeCommentVo>> listSchemeCommentNotRead(Integer cId, Integer sId, List<Integer> vIds) {
-        List<SchemeCommentVo> list = new ArrayList<>();
-        //遍历某班级某学生具有的作业表id
-        vIds.forEach(vId -> {
-            //查询该vid下有教师批注的id
-            List<Exercise> exerciseList = exerciseDao.listExciseWithCommentByCsv(cId, sId, vId, CommentStatusConstant.STUDENT_NO_READ);
-            List<Long> eIds = new ArrayList<>();
-            exerciseList.forEach(e -> eIds.add(e.getEid()));
-
-            SchemeCommentVo commentVo = new SchemeCommentVo();
-            //当前作业表
-            commentVo.setVId(vId);
-            //当前作业表有新的教师批注的eid
-            commentVo.setEIdList(eIds);
-            //当前作业表有教师批注的题目数量
-            commentVo.setCommentNum(eIds.size());
-            list.add(commentVo);
-        });
-        return ResultDto.buildSuccessData(list);
-    }
-
-    @Override
-    public ResultDto<String> getCommentByEid(Long eId) {
-        Exercise exercise = exerciseDao.find(eId);
-        if (exercise == null) {
-            return ResultDto.buildSimpleErrorMessage("eId不合法");
-        }
-        System.out.println(exercise);
-        return ResultDto.buildSuccessData(XmlUtil.getContent(exercise.getComment(), XmlTagConstant.E_COMMENT));
-    }
-
-    @Override
-    public List<Exercise> simpleFindByVPC(Long vid, List<Long> problemIds, List<Long> classIds) {
-        HashMap<String, Object> map = new HashMap<>(3);
-        map.put("vId", vid);
-        map.put("pIds", problemIds);
-        map.put("cIds", classIds);
-        return exerciseDao.simpleFindByVPC(map);
-    }
-
-    @Override
-    public List<Exercise> findByVPC(Long vid, Long pid, List<Long> classIds) {
-        HashMap<String, Object> map = new HashMap<>(3);
-        map.put("vId", vid);
-        map.put("pId", pid);
-        map.put("cIds", classIds);
-        return exerciseDao.findByVPC(map);
-    }
-
-    @Override
-    public List<Exercise> findByVidAndCid(Long vid, Long cid) {
-        HashMap<String, Object> map = new HashMap<>(2);
-        map.put("vid", vid);
-        map.put("cid", cid);
-        return findList(map);
-    }
-
-    @Override
-    public List<Exercise> findBySVC(Long sid, Long vid, Long cid) {
-        HashMap<String, Object> map = new HashMap<>(3);
-        map.put("sid", sid);
-        map.put("vid", vid);
-        map.put("cid", cid);
-        return findList(map);
-    }
-
-    @Override
-    public List<Exercise> findByVP(Long vid, Long pid) {
-        HashMap<String, Object> map = new HashMap<>(2);
-        map.put("vid", vid);
-        map.put("pid", pid);
-        return findList(map);
-    }
-
-    @Override
-    public List<Exercise> findByVidAndCids(Long vid, List<Long> cids) {
-        return exerciseDao.findListBySchemeIdAndClassIds(vid, cids, true);
-    }
-
-    @Override
-    public List<Exercise> findListByVPsCs(Long vid, List<Long> pids, List<Long> cids) {
-        return exerciseDao.findListByVPsCs(vid, pids, cids);
-    }
-
-    @Override
-    public Map<String, Object> handleExercise(Teacher teacher, Long vid, Long[] cid) {
-        // 作业表及内容，题目
-        Scheme scheme = schemeDao.find(vid);
-        List<SchemeContentTable> schemeContentTableList = schemeContentTableDao.findByVidClean(vid);
-        if (schemeContentTableList == null || schemeContentTableList.size() <= 0) {
-            throw new DataSimpleException("该作业表没有题目");
-        }
-        // 根据章节分组
-        Map<Integer, List<SchemeContentTable>> sctMapByChapter = commonService.sctListGroupByChapter(schemeContentTableList);
-        // 多个班
-        ArrayList<Long> cids = new ArrayList<>(cid.length);
-        Collections.addAll(cids, cid);
-        List<ClassEntity> classEntityList = classDao.findListByIds(cids);
-        // 需要被更新的scoreTable
-        List<ScoreTable> needUpdate = new ArrayList<>();
-        // 返回给前端的学生完成情况的对象
-        List<StuScore> stuScores = new ArrayList<>();
-        // 默认态度分占30%
-        Integer proportion = 30;
-
-        // 选中班级所有人的 平均态度分、平均卷面分、平均在线时长、平均已完成题数
-        float attitudeScoreAvg = 0, paperScoreAvg = 0;
-        int totalTimeAvg = 0, passNumAvg = 0;
-
-        int stuNum = 0;
-
-        // 13994ms
-        for (ClassEntity classEntity : classEntityList) {
-            Long classId = classEntity.getId();
-            // 获取当前班级的所有学生
-            List<Student> students = studentDao.findByClassId(classId);
-            // 获取当前班级的所有学生的做题情况
-            Map<Long, List<Exercise>> exercisesMap = findByVidAndCid(vid, classId).stream()
-                    .collect(Collectors.groupingBy(Exercise::getSid));
-            // 获取当前班级的所有学生的分数表
-            HashMap<String, Object> params = new HashMap<>();
-            params.put("vid", vid);
-            params.put("cid", classId);
-            Map<Long, ScoreTable> scoreTableMap = scoreTableDao.findByParams(params)
-                    .stream()
-                    // 根据学生id分组
-                    .collect(Collectors.toMap(ScoreTable::getSid, s -> s));
-
-            for (Student stu : students) {
-                stuNum++;
-                Long sid = stu.getId();
-                // 学生总成绩表
-                ScoreTable scoreTable = scoreTableMap.getOrDefault(sid, null);
-                List<Exercise> exerciseList = exercisesMap.get(sid);
-                // 没有做题数据（可能是历史学期的作业表，添加了新的学生）
-                if (exerciseList == null || exerciseList.size() <= 0) {
-                    StuScore stuScore = new StuScore();
-                    stuScore.setSid(sid);
-                    stuScore.setVid(vid);
-                    stuScore.setCid(classId);
-                    stuScore.setClassName(classEntity.getName());
-                    stuScore.setUsername(stu.getUsername());
-                    stuScore.setName(stu.getName());
-                    stuScore.setSex(stu.getSex());
-                    // 按理说，没有数据应该也没有分数表？
-                    if (scoreTable != null) {
-                        stuScore.setScore(scoreTable.getScore());
-                        stuScore.setPageScore(scoreTable.getPaperScore());
-                        stuScore.setAttitudeScore(scoreTable.getAttitudeScore());
-                        stuScore.setPassNumInt(scoreTable.getPassNum());
-                    }
-                    stuScore.setAllNumInt(schemeContentTableList.size());
-                    stuScores.add(stuScore);
-                    continue;
-                }
-                Map<Long, List<Exercise>> exerciseMapByPid = exerciseList.stream()
-                        .collect(Collectors.groupingBy(Exercise::getPid));
-                // 章节统计
-                List<String> chapters = new ArrayList<>();
-                for (Integer key : sctMapByChapter.keySet()) {
-                    List<SchemeContentTable> sctList = sctMapByChapter.get(key);
-                    int count = 0;
-                    for (SchemeContentTable sct : sctList) {
-                        List<Exercise> ecList = exerciseMapByPid.getOrDefault(sct.getPid(), null);
-                        if (ecList != null) {
-                            count += ecList.stream().filter(e -> e.getExerciseStatus() == 2).count();
-                        }
-                    }
-                    chapters.add(key + "-" + count + "/" + sctList.size());
-                }
-                // 算这个学生的分数
-                float attitudeScore = 0, pageScore = 0, score;
-                int cmpRight = 0, cmpError = 0, runRight = 0, runError = 0;
-                int passNum = 0;
-                long totalTime = 0L;
-                Long size = scheme.getQuestionCount();
-                for (Exercise exercise : exerciseList) {
-                    attitudeScore += parseIfNull(exercise.getAttitudeScore(), 0f);
-                    pageScore += parseIfNull(exercise.getPaperScore(), 0f);
-                    totalTime += parseIfNull(exercise.getAccumTime(), 0L);
-                    if (exercise.getExerciseStatus() == 2) {
-                        passNum += 1;
-                    }
-                    cmpRight += parseIfNull(exercise.getCmpRightCount(), 0);
-                    cmpError += parseIfNull(exercise.getCmpErrorCount(), 0);
-                    runRight += parseIfNull(exercise.getRunRightCount(), 0);
-                    runError += parseIfNull(exercise.getRunErrCount(), 0);
-                }
-                attitudeScore /= size;
-                pageScore /= size;
-
-                // 所有人的总数
-                attitudeScoreAvg += attitudeScore;
-                paperScoreAvg += pageScore;
-                totalTimeAvg += totalTime;
-                passNumAvg += passNum;
-
-                score = (float) (pageScore * ((100 - proportion) / 100.0) + attitudeScore * (proportion / 100.0));
-                // 当scoreTable为空/非手动评分 计算平均值 否则直接使用scoreTable返回
-                if (scoreTable == null || 0 == parseIfNull(scoreTable.getManualAttitudeScore(), 0) || parseIfNull(scoreTable.getManualPaperScore(), 0) == 0) {
-                    // 新生成
-                    if (scoreTable == null) {
-                        scoreTable = new ScoreTable(sid, vid, classId, score, pageScore, attitudeScore,
-                                0, passNum, totalTime, 0, teacher.getUsername(),
-                                new Date(System.currentTimeMillis()), teacher.getUsername(),
-                                new Date(System.currentTimeMillis()), true);
-                        scoreTableDao.insert(scoreTable);
-                    } else { // 更新
-                        // 非手动态度分
-                        if (parseIfNull(scoreTable.getManualAttitudeScore(), 0) == 0) {
-                            scoreTable.setScore((float) ((attitudeScore * (scoreTable.getProportion() / 100.0))
-                                    + (parseIfNull(scoreTable.getPaperScore(), 0f) * ((100 - scoreTable.getProportion()) / 100.0))));
-                            scoreTable.setAttitudeScore(attitudeScore);
-                        }
-                        // 非手动卷面分
-                        if (parseIfNull(scoreTable.getManualPaperScore(), 0) == 0) {
-                            scoreTable.setScore((float) ((parseIfNull(scoreTable.getAttitudeScore(), 0f) * (scoreTable.getProportion() / 100.0))
-                                    + (pageScore * ((100 - scoreTable.getProportion()) / 100.0))));
-                            scoreTable.setPaperScore(pageScore);
-                        }
-                        scoreTable.setTotalTime(totalTime);
-                        scoreTable.setPassNum(passNum);
-                        // 加入到待更新的数组
-                        needUpdate.add(scoreTable);
-                    }
-                } else if (totalTime != parseIfNull(scoreTable.getTotalTime(), 0L) || parseIfNull(scoreTable.getPassNum(), 0) != passNum) {
-                    //其他数据列的更新-如需要
-                    scoreTable.setTotalTime(totalTime);
-                    scoreTable.setPassNum(passNum);
-                    needUpdate.add(scoreTable);
-                }
-                int paperReadOnly = parseIfNull(scoreTable.getManualPaperScore(), 0) == 1 ? 0 : 1;
-                int attitudeReadOnly = parseIfNull(scoreTable.getManualAttitudeScore(), 0) == 1 ? 0 : 1;
-                StuScore stuScore = new StuScore(sid, vid, classId, classEntity.getName(), stu.getUsername(), stu.getName(), stu.getSex(), scoreTable.getScore(),
-                        scoreTable.getPaperScore(), scoreTable.getAttitudeScore(), scoreTable.getPassNum() + "/" + exerciseList.size(),
-                        scoreTable.getTotalTime(), cmpRight, cmpError, runRight, runError, chapters, paperReadOnly, attitudeReadOnly);
-                stuScore.setPassNumInt(scoreTable.getPassNum());
-                stuScore.setAllNumInt(exerciseList.size());
-                stuScores.add(stuScore);
-                proportion = scoreTable.getProportion();
-            }
-        }
-
-        // 平均值
-        attitudeScoreAvg = stuNum == 0 ? 0 : attitudeScoreAvg / stuNum;
-        paperScoreAvg = stuNum == 0 ? 0 : paperScoreAvg / stuNum;
-        totalTimeAvg = stuNum == 0 ? 0 : totalTimeAvg / stuNum;
-        passNumAvg = stuNum == 0 ? 0 : passNumAvg / stuNum;
-
-        SCHEDULED_THREAD_POOL.submit(() -> {
-            for (ScoreTable scoreTable : needUpdate) {
-                scoreTableDao.update(scoreTable);
-            }
-        });
-
-        HashMap<String, Object> res = new HashMap<>();
-        res.put("attitudeScoreAvg", attitudeScoreAvg);
-        res.put("paperScoreAvg", paperScoreAvg);
-        res.put("totalTimeAvg", totalTimeAvg);
-        res.put("passNumAvg", passNumAvg);
-        res.put("stuScores", stuScores);
-        res.put("proportion", proportion);
-        return res;
-    }
-
-    @Override
-    public Map<String, Object> handleExercise(Long schemeId, Long[] cids) {
-        // 转换cids
-        List<Long> classIds = new ArrayList<>(cids.length);
-        Collections.addAll(classIds, cids);
-        List<ClassEntity> classEntityList = classDao.findListByIds(classIds);
-        // 获取作业表内容
-        List<SchemeContentTable> schemeContentTableList = schemeContentTableDao.findByVidClean(schemeId);
-        int questionCount = schemeContentTableList.size();
-        // 根据章节分组
-        Map<Integer, List<SchemeContentTable>> sctMapByChapter = commonService.sctListGroupByChapter(schemeContentTableList);
-        // 返回给前端的学生完成情况的对象
-        List<StuScore> stuScores = new LinkedList<>();
-        // 默认态度分占30%
-        Integer proportion = 30;
-
-        // 选中班级所有人的 平均态度分、平均卷面分、平均在线时长、平均已完成题数
-        float attitudeScoreAvg = 0, paperScoreAvg = 0;
-        int totalTimeAvg = 0, passNumAvg = 0;
-
-        int stuNum = 0;
-
-        for (ClassEntity classEntity : classEntityList) {
-            Long classId = classEntity.getId();
-            // 获取当前班级的所有学生
-            List<Student> students = studentDao.findByClassId(classId);
-            // 获取当前班级的所有学生的做题情况
-            Map<Long, List<Exercise>> exercisesMap = findByVidAndCid(schemeId, classId).stream()
-                    .collect(Collectors.groupingBy(Exercise::getSid));
-            // 获取当前班级的所有学生的分数表
-            HashMap<String, Object> params = new HashMap<>();
-            params.put("vid", schemeId);
-            params.put("cid", classId);
-            Map<Long, ScoreTable> scoreTableMap = scoreTableDao.findByParams(params)
-                    .stream()
-                    // 根据学生id分组
-                    .collect(Collectors.toMap(ScoreTable::getSid, s -> s));
-
-            stuNum += students.size();
-
-
-            for (Student stu : students) {
-
-                Long sid = stu.getId();
-
-                StuScore stuScore = new StuScore();
-                stuScore.setSid(sid);
-                stuScore.setVid(schemeId);
-                stuScore.setCid(classId);
-                stuScore.setClassName(classEntity.getName());
-                stuScore.setUsername(stu.getUsername());
-                stuScore.setName(stu.getName());
-                stuScore.setSex(stu.getSex());
-
-                List<Exercise> exerciseList = exercisesMap.get(sid);
-                // 可能没有做题数据（可能是历史学期的作业表，添加了新的学生）
-                if (Objects.nonNull(exerciseList) && exerciseList.size() > 0) {
-                    Map<Long, List<Exercise>> exerciseMapByPid = exerciseList.stream()
-                            .collect(Collectors.groupingBy(Exercise::getPid));
-                    // 章节统计
-                    List<String> chapters = new ArrayList<>();
-                    for (Integer key : sctMapByChapter.keySet()) {
-                        List<SchemeContentTable> sctList = sctMapByChapter.get(key);
-                        int count = 0;
-                        for (SchemeContentTable sct : sctList) {
-                            List<Exercise> ecList = exerciseMapByPid.getOrDefault(sct.getPid(), null);
-                            if (ecList != null) {
-                                count += ecList.stream().filter(e -> e.getExerciseStatus() == 2).count();
-                            }
-                        }
-                        chapters.add(key + "-" + count + "/" + sctList.size());
-                    }
-                    // 算这个学生的总
-                    long totalTime = exerciseList.stream().mapToLong(Exercise::getAccumTime).sum();
-                    long passNum = exerciseList.stream().filter(e -> e.getExerciseStatus() == 2).count();
-                    double pageScore;
-                    double attitudeScore;
-
-                    ScoreTable scoreTable = scoreTableMap.get(sid);
-
-                    if (Objects.nonNull(scoreTable)) {
-                        if (parseIfNull(scoreTable.getManualPaperScore(), 0) != 1) {
-                            // 自动
-                            pageScore = exerciseList.stream().mapToDouble(Exercise::getPaperScore).sum() / questionCount;
-                        } else {
-                            // 手动
-                            pageScore = parseIfNull(scoreTable.getPaperScore(), 0f);
-                        }
-
-                        if (parseIfNull(scoreTable.getManualAttitudeScore(), 0) != 1) {
-                            // 自动
-                            attitudeScore = exerciseList.stream().mapToDouble(Exercise::getAttitudeScore).sum() / questionCount;
-                        } else {
-                            // 手动
-                            attitudeScore = parseIfNull(scoreTable.getAttitudeScore(), 0f);
-                        }
-                    } else {
-                        pageScore = exerciseList.stream().mapToDouble(Exercise::getPaperScore).sum() / questionCount;
-                        attitudeScore = exerciseList.stream().mapToDouble(Exercise::getAttitudeScore).sum() / questionCount;
-                    }
-                    stuScore.setPassNumInt((int) passNum);
-                    stuScore.setAllNumInt(questionCount);
-                    stuScore.setPassNum(passNum + "/" + questionCount);
-                    stuScore.setTotalTime(totalTime);
-                    stuScore.setPageScore((float) pageScore);
-                    stuScore.setAttitudeScore((float) attitudeScore);
-                    stuScore.setChapters(chapters);
-                    // 只读
-                    stuScore.setPageReadOnly(0);
-                    stuScore.setAttitudeReadOnly(0);
-                    stuScores.add(stuScore);
-
-                    paperScoreAvg += pageScore;
-                    attitudeScoreAvg += attitudeScore;
-                    totalTimeAvg += totalTime;
-                    passNumAvg += passNum;
-                }
-            }
-        }
-
-        // 平均值
-        attitudeScoreAvg = stuNum == 0 ? 0 : attitudeScoreAvg / stuNum;
-        paperScoreAvg = stuNum == 0 ? 0 : paperScoreAvg / stuNum;
-        totalTimeAvg = stuNum == 0 ? 0 : totalTimeAvg / stuNum;
-        passNumAvg = stuNum == 0 ? 0 : passNumAvg / stuNum;
-
-        Map<String, Object> map = new HashMap<>();
-        map.put("attitudeScoreAvg", attitudeScoreAvg);
-        map.put("paperScoreAvg", paperScoreAvg);
-        map.put("totalTimeAvg", totalTimeAvg);
-        map.put("passNumAvg", passNumAvg);
-        map.put("stuScores", stuScores);
-        map.put("proportion", proportion);
-
-        return map;
-    }
-
-    @Override
-    public ResultDto<?> getSchemeDetail(HashMap<String, Object> paramMap, Integer pageNumber, Integer pageSize) {
-        // 根据作业表获取题目信息
-        Long schemeId = (Long) paramMap.get("schemeId");
-        List<SchemeContentTable> schemeContentTableList = schemeContentTableDao.findByVidClean(schemeId);
-        if (schemeContentTableList == null || schemeContentTableList.size() <= 0) {
-            return ResultDto.buildSimpleErrorMessage("作业表未添加题目，无法查看");
-        }
-
-        Long teacherId = (Long) paramMap.get("teacherId");
-
-        // 权限判断
-        List<Long> classIds;
-        if (Objects.nonNull(teacherId)) {
-            // 教师课程相关班级
-            Map<String, Object> map = new HashMap<>();
-            map.put("TID", teacherId);
-            map.put("VID", paramMap.get("schemeId"));
-            List<CourseArrangeAndScheme> courseArrangeAndSchemes = courseArrangeAndSchemeDao.findByTidAndVid(map);
-            if (courseArrangeAndSchemes.size() <= 0) {
-                return ResultDto.buildSimpleErrorMessage("作业表未关联班级，无法批改");
-            }
-
-            classIds = courseArrangeAndSchemes.stream().map(CourseArrangeAndScheme::getClassId).collect(Collectors.toList());
-        } else {
-            // 学校、作业表相关班级
-            Long schoolId = (Long) paramMap.get("schoolId");
-            classIds = courseArrangeAndSchemeDao.findAllClassIdsBySchemeIdAndSchoolId(schemeId, schoolId);
-            if (Objects.isNull(classIds) || classIds.size() <= 0) {
-                return ResultDto.buildSimpleErrorMessage("作业表未关联班级，无法批改");
-            }
-        }
-        paramMap.put("classIds", classIds);
-        paramMap.putIfAbsent("sortPropertyName", "pid");
-
-        List<SchemeDetailDto> dtos = exerciseDao.getAvgDateOrderByProblemId(paramMap);
-
-        if (Objects.isNull(dtos) || dtos.size() <= 0) {
-            return ResultDto.buildSimpleErrorMessage("没有做题数据，无法批改");
-        }
-
-        // 分页
-        AnyviewPageInfo<SchemeDetailDto> pageInfo = PageUtil.toPage(dtos, pageNumber, pageSize);
-
-        return ResultDto.buildSuccessData(pageInfo);
-    }
-
-    @Override
     public Map<String, Object> toCountExercises(List<Exercise> exercises) {
         HashMap<String, Object> resMap = new HashMap<>();
+        if (exercises == null || exercises.size()<= 0) {
+            resMap.put("passNum", 0);
+            resMap.put("compRightAvg", 0.0);
+            resMap.put("compErrorAvg", 0.0);
+            resMap.put("runRightAvg", 0.0);
+            resMap.put("runErrorAvg", 0.0);
+            resMap.put("accumTimeAvg", 0.0);
+
+            resMap.put("passNum", 0);
+            resMap.put("allCompRightAvg", 0.0);
+            resMap.put("allCompErrorAvg", 0.0);
+            resMap.put("allRunRightAvg", 0.0);
+            resMap.put("allRunErrorAvg", 0.0);
+            resMap.put("allAccumTimeAvg", 0.0);
+        }
         // 通过
         List<Exercise> passExercises = exercises.stream().filter(e -> e.getExerciseStatus() == 2).collect(Collectors.toList());
         int passNum = passExercises.size();
         resMap.put("passNum", passNum);
-        resMap.put("compRightAvg", passNum == 0 ? 0 : passExercises.stream().mapToInt(Exercise::getCmpRightCount).sum() * 1f / passNum);
-        resMap.put("compErrorAvg", passNum == 0 ? 0 : passExercises.stream().mapToInt(Exercise::getCmpErrorCount).sum() * 1f / passNum);
-        resMap.put("runRightAvg", passNum == 0 ? 0 : passExercises.stream().mapToInt(Exercise::getRunRightCount).sum() * 1f / passNum);
-        resMap.put("runErrorAvg", passNum == 0 ? 0 : passExercises.stream().mapToInt(Exercise::getRunErrCount).sum() * 1f / passNum);
-        resMap.put("accumTimeAvg", passNum == 0 ? 0 : passExercises.stream().mapToLong(Exercise::getAccumTime).sum() / passNum);
+        resMap.put("compRightAvg", passNum == 0 ? 0 : passExercises.stream().filter(e -> e.getCmpRightCount() != null).mapToInt(Exercise::getCmpRightCount).sum() * 1f / passNum);
+        resMap.put("compErrorAvg", passNum == 0 ? 0 : passExercises.stream().filter(e -> e.getCmpErrorCount() != null).mapToInt(Exercise::getCmpErrorCount).sum() * 1f / passNum);
+        resMap.put("runRightAvg", passNum == 0 ? 0 : passExercises.stream().filter(e -> e.getRunRightCount() != null).mapToInt(Exercise::getRunRightCount).sum() * 1f / passNum);
+        resMap.put("runErrorAvg", passNum == 0 ? 0 : passExercises.stream().filter(e -> e.getRunErrCount() != null).mapToInt(Exercise::getRunErrCount).sum() * 1f / passNum);
+        resMap.put("accumTimeAvg", passNum == 0 ? 0 : passExercises.stream().filter(e -> e.getAccumTime() != null).mapToLong(Exercise::getAccumTime).sum() / passNum);
         // 总的
         int allSize = exercises.size();
         resMap.put("passNum", passNum);
-        resMap.put("allCompRightAvg", passNum == 0 ? 0 : exercises.stream().mapToInt(Exercise::getCmpRightCount).sum() * 1f / allSize);
-        resMap.put("allCompErrorAvg", passNum == 0 ? 0 : exercises.stream().mapToInt(Exercise::getCmpErrorCount).sum() * 1f / allSize);
-        resMap.put("allRunRightAvg", passNum == 0 ? 0 : exercises.stream().mapToInt(Exercise::getRunRightCount).sum() * 1f / allSize);
-        resMap.put("allRunErrorAvg", passNum == 0 ? 0 : exercises.stream().mapToInt(Exercise::getRunErrCount).sum() * 1f / allSize);
-        resMap.put("allAccumTimeAvg", passNum == 0 ? 0 : exercises.stream().mapToLong(Exercise::getAccumTime).sum() / allSize);
+        resMap.put("allCompRightAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getCmpRightCount() != null).mapToInt(Exercise::getCmpRightCount).sum() * 1f / allSize);
+        resMap.put("allCompErrorAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getCmpErrorCount() != null).mapToInt(Exercise::getCmpErrorCount).sum() * 1f / allSize);
+        resMap.put("allRunRightAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getRunRightCount() != null).mapToInt(Exercise::getRunRightCount).sum() * 1f / allSize);
+        resMap.put("allRunErrorAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getRunErrCount() != null).mapToInt(Exercise::getRunErrCount).sum() * 1f / allSize);
+        resMap.put("allAccumTimeAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getAccumTime() != null).mapToLong(Exercise::getAccumTime).sum() / allSize);
 
         return resMap;
-    }
-
-    @Override
-    public Map<String, Object> problemDataAvg(Long teacherId, Long courseId, Long schemeId, String term, Long problemId, Long classId) {
-        List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, problemId, null, null);
-        if (exercises == null || exercises.size() <= 0) {
-            log.info("学期{}教师{}作业表{}班级{}题目{}没有做题数据", term, teacherId, schemeId, classId, problemId);
-            throw new DataSimpleException("题目没有做题数据");
-        }
-        return toCountExercises(exercises);
-    }
-
-    @Override
-    public AnyviewPageInfo<ExerciseDetail> getProblemDetail(Map<String, Object> param, Integer pageNumber, Integer pageSize) {
-        Long teacherId = (Long) param.get("teacherId");
-        Long schemeId = (Long) param.get("schemeId");
-        Long problemId = (Long) param.get("problemId");
-        String search = (String) param.get("search");
-        List<Long> classIds = (List<Long>) param.get("classIds");
-
-        // 获取做题数据
-        HashMap<String, Object> exerciseDaoParam = new HashMap<>();
-        exerciseDaoParam.put("vId", schemeId);
-        exerciseDaoParam.put("pId", problemId);
-        exerciseDaoParam.put("cIds", classIds);
-
-        exerciseDaoParam.put("sortPropertyName", param.get("sortPropertyName"));
-        exerciseDaoParam.put("sortRule", param.get("sortRule"));
-        List<Exercise> exercises = exerciseDao.findByVPC(exerciseDaoParam);
-
-        // 封装
-        List<ExerciseDetail> details = new ArrayList<>();
-        for (Exercise exercise : exercises) {
-
-            if (search != null && search.length() > 0) {
-                if (!exercise.getClassName().contains(search) && !exercise.getUsername().contains(search) && !exercise.getName().contains(search)) {
-                    continue;
-                }
-            }
-
-            // 解析
-            commonService.parseXml(exercise);
-
-            ExerciseDetail detail = new ExerciseDetail();
-            BeanUtils.copyProperties(exercise, detail);
-            // 不能copy的字段
-            detail.setStudentId(exercise.getSid());
-            detail.setEContent(exercise.getContent());
-            detail.setClassName(exercise.getClassName());
-            detail.setUsername(exercise.getUsername());
-            detail.setName(exercise.getName());
-            detail.setSex(exercise.getSex());
-
-            HashMap<String, Object> scoreDaoParam = new HashMap<>();
-            scoreDaoParam.put("sid", exercise.getSid());
-            scoreDaoParam.put("vid", schemeId);
-            scoreDaoParam.put("cid", exercise.getCid());
-
-            List<ScoreTable> scoreTables = scoreTableDao.findByParams(scoreDaoParam);
-
-            if (Objects.nonNull(scoreTables) && scoreTables.size() > 0) {
-                if (Objects.nonNull(teacherId)) {
-                    //人工评分过则不允许再修改，设0则不可修改
-                    ScoreTable scoreTable = scoreTables.get(0);
-                    detail.setPageReadOnly(parseIfNull(scoreTable.getManualPaperScore(), 0) == 1 ? 0 : 1);
-                    detail.setAttitudeReadOnly(parseIfNull(scoreTable.getManualAttitudeScore(), 0) == 1 ? 0 : 1);
-                } else {
-                    detail.setPageReadOnly(0);
-                    detail.setAttitudeReadOnly(0);
-                }
-            } else {
-                detail.setPageReadOnly(0);
-                detail.setAttitudeReadOnly(0);
-            }
-            details.add(detail);
-        }
-
-        // 分页
-        return PageUtil.toPage(details, pageNumber, pageSize);
-    }
-
-    @Override
-    public Map<String, Object> getAvgDateOrderByProblemId(Map<String, Object> param) {
-        param.putIfAbsent("sortPropertyName", "pid");
-        List<SchemeDetailDto> list = exerciseDao.getAvgDateOrderByProblemId(param);
-        if (Objects.nonNull(list) && list.size() > 0) {
-            SchemeDetailDto schemeDetailDto = list.get(0);
-            HashMap<String, Object> map = new HashMap<>();
-            map.put("passNum", schemeDetailDto.getPassNum());
-            map.put("compRightAvg", schemeDetailDto.getCompRightAvg());
-            map.put("compErrorAvg", schemeDetailDto.getCompErrorAvg());
-            map.put("runRightAvg", schemeDetailDto.getRunRightAvg());
-            map.put("runErrorAvg", schemeDetailDto.getRunErrorAvg());
-            map.put("accumTimeAvg", schemeDetailDto.getAccumTimeAvg());
-            map.put("allCompRightAvg", schemeDetailDto.getAllCompRightAvg());
-            map.put("allCompErrorAvg", schemeDetailDto.getAllCompErrorAvg());
-            map.put("allRunRightAvg", schemeDetailDto.getAllRunRightAvg());
-            map.put("allRunErrorAvg", schemeDetailDto.getAllRunErrorAvg());
-            map.put("allAccumTimeAvg", schemeDetailDto.getAllAccumTimeAvg());
-            return map;
-        } else {
-            return null;
-        }
     }
 
     @Override
@@ -729,6 +200,369 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     }
 
     @Override
+    public AnyviewPageInfo<SchemeDetailDto> problemDataListOfHomework(Long teacherId, Long courseId, Long schemeId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        List<SchemeDetailDto> dtos = new LinkedList<>();
+        // 全部题目
+        List<Question> questions = questionDao.findListBySchemeId(schemeId, null);
+        if (questions == null || questions.size() <= 0) {
+            log.info("作业表{}没有题目", schemeId);
+            throw new DataSimpleException("该作业表没有题目");
+        }
+        questions = questions
+                .stream()
+                // 筛选
+                .filter(q -> search == null || "".equals(search) || q.getName().contains(search) || q.getRemark().contains(search))
+                .collect(Collectors.toList());
+        List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, null, null, null);
+        if (exercises == null || exercises.size() <= 0) {
+            log.info("{}教师{}课程{}作业表{}没有做题数据", term, teacherId, courseId, schemeId);
+            throw new DataSimpleException("该作业表没有生成做题数据");
+        }
+        Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
+        for (Question question : questions) {
+            List<Exercise> exerciseList = proExeMap.get(question.getId());
+            if (exerciseList == null || exerciseList.size() <= 0) {
+                log.info("{}教师{}课程{}作业表{}题目{}没有做题数据", term, teacherId, courseId, schemeId, question.getId());
+                continue;
+            }
+            long passNum = exerciseList.stream().filter(e -> e.getExerciseStatus() == 2).count();
+            int cr = exerciseList.stream().mapToInt(Exercise::getCmpRightCount).sum();
+            int ce = exerciseList.stream().mapToInt(Exercise::getCmpErrorCount).sum();
+            int rr = exerciseList.stream().mapToInt(Exercise::getRunRightCount).sum();
+            int re = exerciseList.stream().mapToInt(Exercise::getRunErrCount).sum();
+            long at = exerciseList.stream().mapToLong(Exercise::getAccumTime).sum();
+            SchemeDetailDto dto = new SchemeDetailDto();
+            dto.setPID(question.getId());
+            dto.setVPName(question.getName());
+            dto.setSubject(question.getRemark());
+            dto.setDifficulty(question.getDifficulty());
+            dto.setPassNum((int) passNum);
+            dto.setCompRightAvg(cr * 1f / exerciseList.size());
+            dto.setCompErrorAvg(ce * 1f / exerciseList.size());
+            dto.setRunRightAvg(rr * 1f / exerciseList.size());
+            dto.setRunErrorAvg(re * 1f / exerciseList.size());
+            dto.setAccumTimeAvg(at / exerciseList.size());
+            dtos.add(dto);
+        }
+        dtos.sort(new SortComparator(SchemeDetailDto.class, sortPropertyName, sortRule, "VPName"));
+        return PageUtil.toPage(dtos, pageNumber, pageSize);
+    }
+
+    @Override
+    public Map<String, Object> problemDataAvg(Long teacherId, Long courseId, Long schemeId, String term, Long problemId, Long classId) {
+        List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, problemId, null, null);
+        if (exercises == null || exercises.size() <= 0) {
+            log.info("学期{}教师{}作业表{}班级{}题目{}没有做题数据", term, teacherId, schemeId, classId, problemId);
+        }
+        return toCountExercises(exercises);
+    }
+
+    @Override
+    public AnyviewPageInfo<ExerciseDetail> studentDataListOfProblem(Long teacherId, Long courseId, Long schemeId, Long problemId, Long classId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        if (classId == null) {
+            throw new DataSimpleException("未选班级");
+        }
+        List<Student> students = studentDao.findByClassId(classId);
+        if (students == null || students.size() <= 0) {
+            log.info("班级{}没有学生",  classId);
+            throw new DataSimpleException("该班级没有学生");
+        }
+        List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, problemId, classId, null);
+        if (exercises == null || exercises.size() <= 0) {
+            log.info("学期{}教师{}作业表{}班级{}题目{}没有做题数据", term, teacherId, schemeId, classId, problemId);
+            throw new DataSimpleException("该题目没有数据");
+        }
+        // 对这道题进行自动评分
+        autoScoreUpdate(exercises, schemeId, classId);
+        Map<Long, Student> studentMap = students.stream()
+                // 筛选
+                .filter(s -> search == null || "".equals(search) || (s.getUsername().contains(search) || s.getName().contains(search)))
+                .collect(Collectors.toMap(Student::getId, s -> s));
+        Map<Long, Exercise> exerciseMap = exercises.stream().collect(Collectors.toMap(Exercise::getSid, e -> e));
+        ClassEntity classEntity = classDao.find(classId);
+        List<ExerciseDetail> dtos = new LinkedList<>();
+        Map<String, Object> param = new HashMap<>();
+        param.put(ScoreTableDao.PARAM_VID, schemeId);
+        param.put(ScoreTableDao.PARAM_CID, classId);
+        for (Long sid : studentMap.keySet()) {
+            Student student = studentMap.get(sid);
+            Exercise exercise = exerciseMap.get(sid);
+            if (exercise == null) {
+                log.info("学期{}教师{}作业表{}班级{}题目{}学生{}没有做题数据", term, teacherId, schemeId, classId, problemId, student.getId());
+                continue;
+            }
+            param.put(ScoreTableDao.PARAM_SID, sid);
+            List<ScoreTable> scoreList = scoreTableDao.findByParams(param);
+            if (scoreList.size() <= 0) {
+                continue;
+            }
+            ScoreTable scoreTable = scoreList.get(0);
+
+            ExerciseDetail dto = new ExerciseDetail();
+            BeanUtils.copyProperties(exercise, dto);
+            dto.setClassName(classEntity.getName());
+            dto.setUsername(student.getUsername());
+            dto.setStudentId(student.getId());
+            dto.setName(student.getName());
+            dto.setSex(student.getSex());
+            dto.setEContent(XmlUtil.getContent(exercise.getContent(), XML_TAG_EXERCISE_CONTENT));
+            dto.setComment(XmlUtil.getContent(exercise.getComment(), XML_TAG_EXERCISE_COMMENT));
+            dto.setErrorOrder(parseErrorOrder(exercise.getErrorOrder()));
+            // 在这道题的编程分
+            float score = (exercise.getQualityScore() * (100 - scoreTable.getProcessProportion()) + exercise.getProcessScore() * scoreTable.getProcessProportion()) / 100;
+            dto.setProgramScore(score);
+            // 2:在score table已被评分，不可再评分
+            dto.setQualityReadOnly(parseIfNull(exercise.getManualQualityScore(),0) == 2 ? 0 : 1);
+            dto.setProcessReadOnly(parseIfNull(exercise.getManualProcessScore(),0) == 2 ? 0 : 1);
+            dtos.add(dto);
+        }
+        dtos.sort(new SortComparator(ExerciseDetail.class, sortPropertyName, sortRule, "className"));
+        return PageUtil.toPage(dtos, pageNumber, pageSize);
+    }
+
+    @Override
+    public void autoScoreAsyncUpdate(List<Exercise> exercises, Long schemeId, Long classId) {
+        Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
+        HashMap<String, Long> param = new HashMap<>();
+        param.put(ScoreTableDao.PARAM_VID, schemeId);
+        param.put(ScoreTableDao.PARAM_CID, classId);
+        List<ScoreTable> scoreTables = scoreTableDao.findByParams(param);
+        if (scoreTables == null || scoreTables.size() <= 0) {
+            log.info("作业表{}班级{}没有分数表", schemeId, classId);
+            throw new DataSimpleException("该班级、作业表没有分数表");
+        }
+        List<Exercise> needUpdate = new LinkedList<>();
+        for (List<Exercise> list : proExeMap.values()) {
+            needUpdate.addAll(AutoScore.fill(list).setProcessProportion(scoreTables.get(0).getProcessProportion()).auto().getNeedUpdateList());
+        }
+        SCHEDULED_THREAD_POOL.submit(() -> {
+            for (Exercise exercise : needUpdate) {
+                exerciseDao.updateAllScore(exercise.getEid(), exercise.getProcessScore(), exercise.getQualityScore(), exercise.getScore());
+            }
+        });
+    }
+
+    @Override
+    public void autoScoreUpdate(List<Exercise> exercises, Long schemeId, Long classId) {
+        Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
+        HashMap<String, Long> param = new HashMap<>();
+        param.put(ScoreTableDao.PARAM_VID, schemeId);
+        param.put(ScoreTableDao.PARAM_CID, classId);
+        List<ScoreTable> scoreTables = scoreTableDao.findByParams(param);
+        if (scoreTables == null || scoreTables.size() <= 0) {
+            log.info("作业表{}班级{}没有分数表", schemeId, classId);
+            throw new DataSimpleException("该班级、作业表没有分数表");
+        }
+        Integer proportion = scoreTables.get(0).getProcessProportion();
+        List<Exercise> needUpdate = new LinkedList<>();
+        for (List<Exercise> list : proExeMap.values()) {
+            needUpdate.addAll(ExerciseGrader.setup(list).setProcessProportion(proportion).score(list));
+        }
+        for (Exercise exercise : needUpdate) {
+            exerciseDao.updateAllScore(exercise.getEid(), exercise.getProcessScore(), exercise.getQualityScore(), exercise.getScore());
+        }
+    }
+
+    @Override
+    public boolean setToAuto(Long schemeId, Long classId) {
+        exerciseDao.setToAuto(schemeId, classId);
+        return true;
+    }
+
+    private String parseErrorOrder(String errorOrder) {
+        // 解析错误测试数据集合
+        if (errorOrder != null) {
+            errorOrder = errorOrder.replaceAll("<br>", "\n");
+            errorOrder = errorOrder.substring(1, errorOrder.length() - 1);
+        }
+        return errorOrder;
+    }
+
+    @Override
+    public AnyviewPageInfo<SchemeClassDto> classDataListOfHomework(Long teacherId, Long courseId, Long schemeId, String term, Integer proportion, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        // 班级
+        List<ClassEntity> classes = classDao.findListByHomeworkArrange(term, teacherId, courseId, schemeId);
+        if (classes == null || classes.size() <= 0) {
+            throw new DataSimpleException("作业表未关联班级");
+        }
+        classes = classes.stream().filter(c -> search == null || "".equals(search) || c.getName().contains(search)).collect(Collectors.toList());
+        // 人数
+        classes.forEach(c -> c.setStudentCount((long) classAndStudentDao.howManyStudents(c.getId())));
+        // 问题
+        List<Question> questions = questionDao.findBySchemeId(schemeId);
+        if (questions == null || questions.size() <= 0) {
+            throw new DataSimpleException("没有题目");
+        }
+        Map<Integer, List<Question>> chapterQuesMap = questions.stream().collect(Collectors.groupingBy(Question::getChapter));
+        List<Integer> chapterList = chapterQuesMap.keySet().stream().sorted().collect(Collectors.toList());
+        // 各个班
+        List<SchemeClassDto> dtos = new LinkedList<>();
+        for (ClassEntity cla : classes) {
+            // 数据
+            List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, null, cla.getId(), null);
+            if (exercises == null || exercises.size() <= 0) {
+                continue;
+            }
+            Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
+            // 通过题目的目标人数
+            int target = (int) Math.ceil (1.0 * proportion * cla.getStudentCount() / 100);
+            int passNum = 0;
+            List<String> chapters = new LinkedList<>();
+            // 各章节
+            for (Integer chapter : chapterList) {
+                int chapterPassCount = 0;
+                // 各题目
+                List<Question> quesList = chapterQuesMap.get(chapter);
+                for (Question question : quesList) {
+                    List<Exercise> list = proExeMap.get(question.getId());
+                    if (list == null || list.size() <= 0) {
+                        continue;
+                    }
+                    // 大于目标则加1
+                    chapterPassCount += (int) list.stream().filter(e -> e.getExerciseStatus() == 2).count() >= target ? 1 : 0;
+                }
+                chapters.add(String.valueOf(chapter) + '-' + chapterPassCount + '/' + quesList.size());
+                passNum += chapterPassCount;
+            }
+            SchemeClassDto dto = new SchemeClassDto();
+            dto.setCid(cla.getId());
+            dto.setVid(schemeId);
+            dto.setClassName(cla.getName());
+            dto.setStudentAmount(Math.toIntExact(cla.getStudentCount()));
+            dto.setPassNumInt(passNum);
+            dto.setAllNumInt(chapterList.size());
+            dto.setPassNum(String.valueOf(passNum) + '/' + questions.size());
+            dto.setChapters(chapters);
+            dtos.add(dto);
+        }
+        dtos.sort(new SortComparator(SchemeClassDto.class, sortPropertyName, sortRule, "className"));
+        return PageUtil.toPage(dtos, pageNumber, pageSize);
+    }
+
+    @Override
+    public Map<String, Object> classDataAvg(Long teacherId, String term, Long courseId, Long schemeId, List<Long> classIdList) {
+        Map<String, Object> resMap = new HashMap<>();
+        float qualityScoreAvg = 0f, processScoreAvg = 0f, score = 0f;
+        long accumTimeAvg = 0;
+        int passNumAvg = 0;
+        // 每个班
+        List<Exercise> exercises = new LinkedList<>();
+        for (Long classId : classIdList) {
+            List<Exercise> classExercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, null, classId, null);
+            if (classExercises == null || classExercises.size() <= 0) {
+                continue;
+            }
+            autoScoreUpdate(classExercises, schemeId, classId);
+            exercises.addAll(classExercises);
+        }
+        for (Exercise exercise : exercises) {
+            qualityScoreAvg += exercise.getQualityScore();
+            processScoreAvg += exercise.getProcessScore();
+            score += exercise.getScore();
+            accumTimeAvg += exercise.getAccumTime();
+            passNumAvg += exercise.getExerciseStatus() == 2 ? 1 : 0;
+        }
+        int stuCount = (int) exercises.stream().map(Exercise::getSid).distinct().count();
+        // 平均每个做题数据的分数
+        resMap.put("processScoreAvg", processScoreAvg / exercises.size());
+        resMap.put("qualityScoreAvg", qualityScoreAvg / exercises.size());
+        resMap.put("scoreAvg", score / exercises.size());
+        // 平均每人时长、通过题数
+        resMap.put("accumTimeAvg", accumTimeAvg / stuCount);
+        resMap.put("passNumAvg", passNumAvg / stuCount);
+        return resMap;
+    }
+
+    @Override
+    public AnyviewPageInfo<StuScore> studentDataListOfHomework(Long teacherId, String term, Long courseId, Long schemeId, List<Long> classIds, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        List<StuScore> dtos = new LinkedList<>();
+        List<Question> questions = questionDao.findBySchemeId(schemeId);
+        // 题目
+        if (questions == null || questions.size() <= 0) {
+            log.info("作业表{}没有题目", schemeId);
+            throw new DataSimpleException("该作业表没有题目");
+        }
+        // 分章节
+        Map<Integer, List<Question>> chapterQuesMap = questions.stream().collect(Collectors.groupingBy(Question::getChapter));
+        List<Integer> chapterList = chapterQuesMap.keySet().stream().sorted().collect(Collectors.toList());
+        // 各班
+        for (Long classId : classIds) {
+            ClassEntity classEntity = classDao.find(classId);
+            List<Student> students = studentDao.findByClassId(classId);
+            students = students.stream()
+                    // 筛选
+                    .filter(s -> search == null || "".equals(search) || classEntity.getName().contains(search) || s.getUsername().contains(search) || s.getName().contains(search))
+                    .collect(Collectors.toList());
+            // 学生全被过滤，不继续
+            if (students.size() <= 0) {
+                continue;
+            }
+            List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, null, classId, null);
+            if (exercises == null || exercises.size() <= 0) {
+                log.info("班级{}作业表{}没有做题数据", classId, schemeId);
+                exercises = Collections.emptyList();
+            }
+            // 自动评分
+            autoScoreUpdate(exercises, schemeId, classId);
+            Map<Long, List<Exercise>> stuExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getSid));
+            // 每个学生
+            for (Student student : students) {
+                List<Exercise> list = stuExeMap.get(student.getId());
+                if (list == null || list.size() <= 0) {
+                    log.info("班级{}作业表{}学生{}没有做题数据", classId, schemeId, student.getId());
+                    continue;
+                }
+                Map<Long, Exercise> proExeMap = list.stream().collect(Collectors.toMap(Exercise::getPid, e -> e));
+                List<String> chapters = new LinkedList<>();
+                int passNum = 0;
+                float qualityScore = 0f, processScore = 0f, score = 0f;
+                long accumTime = 0;
+                // 学生的章节
+                for (Integer chapter : chapterList) {
+                    List<Question> quesList = chapterQuesMap.get(chapter);
+                    int chapterPass = 0;
+                    for (Question question : quesList) {
+                        Exercise exercise = proExeMap.get(question.getId());
+                        if (exercise == null) {
+                            log.info("班级{}作业表{}学生{}题目{}没有做题数据", classId, schemeId, student.getId(), question.getId());
+                            continue;
+                        }
+                        chapterPass += exercise.getExerciseStatus() == 2 ? 1 : 0;
+                        qualityScore += exercise.getQualityScore();
+                        processScore += exercise.getProcessScore();
+                        score += exercise.getScore();
+                        accumTime += exercise.getAccumTime();
+                    }
+                    chapters.add(String.valueOf(chapter) + '-' + chapterPass + '/' + quesList.size());
+                    passNum += chapterPass;
+                }
+                StuScore dto = new StuScore();
+                dto.setSid(student.getId());
+                dto.setVid(schemeId);
+                dto.setCid(classId);
+                dto.setCourseId(courseId);
+                dto.setClassName(classEntity.getName());
+                dto.setUsername(student.getUsername());
+                dto.setName(student.getName());
+                dto.setSex(student.getSex());
+                dto.setQualityScore(qualityScore / proExeMap.size());
+                dto.setProcessScore(processScore / proExeMap.size());
+                dto.setScore(score / proExeMap.size());
+                dto.setPassNum(String.valueOf(passNum) + '/' + proExeMap.size());
+                dto.setPassNumInt(passNum);
+                dto.setAllNumInt(proExeMap.size());
+                dto.setTotalTime(accumTime);
+                dto.setChapters(chapters);
+                dto.setQualityReadOnly(0);
+                dto.setProcessReadOnly(0);
+                dtos.add(dto);
+            }
+        }
+        dtos.sort(new SortComparator(StuScore.class, sortPropertyName, sortRule, "className"));
+        return PageUtil.toPage(dtos, pageNumber, pageSize);
+    }
+
+    @Override
     public AnyviewPageInfo<StuExerciseDetail> proExeListByStu(Long stuId, Long classId, Long schemeId, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
         Map<String, Object> param = new HashMap<>(4);
         param.put(ExerciseDao.PARAM_SID, stuId);
@@ -741,8 +575,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             dto.setEContent(XmlUtil.getText(dto.getEContent()));
             dto.setEComment(XmlUtil.getText(dto.getEComment()));
             // 分数设置为不可修改
-            dto.setPagerReadOnly(0);
-            dto.setAttitudeReadOnly(0);
+            dto.setQualityReadOnly(0);
+            dto.setProcessReadOnly(0);
         });
         list.sort(new SortComparator(StuExerciseDetail.class, sortPropertyName, sortRule, "chapter"));
         return PageUtil.toPage(list, pageNumber, pageSize);
@@ -795,7 +629,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             log.info("作业表{}没有题目", schemeId);
             throw new DataSimpleException("作业表没有题目");
         }
-        questions = questions.stream().filter(q -> search == null || "".equals(search) || search.contains(String.valueOf(q.getChapter())) || q.getName().contains(search) || q.getRemark().contains(search)).collect(Collectors.toList());
+        questions = questions.stream().filter(q -> search == null || "".equals(search) || search.equals("第" + q.getChapter() + "章") || StringUtils.containsIgnoreCase(q.getName(), search) || StringUtils.containsIgnoreCase(q.getRemark(), search)).collect(Collectors.toList());
         List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, null, classId, studentId);
         if (exercises == null || exercises.size() <= 0) {
             log.info("班级{}作业表{}学生{}没有做题数据", classId, schemeId, studentId);
@@ -810,33 +644,171 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             Exercise exercise = proExeMap.get(question.getId());
             if (exercise == null) {
                 log.info("班级{}学生{}作业表{}题目{}没有做题数据", classId, studentId, schemeId, question.getId());
-                throw new DataSimpleException("该学生部分题目没有做题数据");
+                continue;
             }
             StuExerciseDetail dto = new StuExerciseDetail();
             BeanUtils.copyProperties(exercise, dto);
             dto.setEContent(exercise.getContent() == null ? null : XmlUtil.getContent(exercise.getContent(), "econtent"));
             dto.setEComment(exercise.getComment() == null ? null : XmlUtil.getContent(exercise.getComment(), "ecomment"));
-            dto.setErrorOrder(exercise.getErrorOrder());
-            // 去掉分数
-            dto.setPaperScore(null);
-            dto.setAttitudeScore(null);
-            // 每道题的分数不可修改
-            dto.setPagerReadOnly(0);
-            dto.setAttitudeReadOnly(0);
+            dto.setErrorOrder(parseErrorOrder(exercise.getErrorOrder()));
             BeanUtils.copyProperties(question, dto);
             dto.setQuestionId(question.getId());
             dto.setChapter("第" + question.getChapter() + "章");
             dto.setQuestionName(question.getName());
-            // 题目简介
             dto.setMemo(question.getRemark());
-            // 题目内容
-            dto.setPSubject(question.getSubject());
-            // 标准答案
             dto.setStdAnswer(null);
+
+            dto.setScore(exercise.getScore());
+
+            if (Objects.nonNull(teacherId)) {
+                // 2：score table被手动评分后，每道题的分数不可修改
+                dto.setQualityReadOnly(parseIfNull(exercise.getManualQualityScore(),0) == 2 ? 0 : 1);
+                dto.setProcessReadOnly(parseIfNull(exercise.getManualProcessScore(),0) == 2 ? 0 : 1);
+            } else {
+                // 不是教师
+                // 去掉分数
+                dto.setQualityScore(null);
+                dto.setProcessScore(null);
+                dto.setScore(null);
+                // 每道题的分数不可修改
+                dto.setQualityReadOnly(0);
+                dto.setProcessReadOnly(0);
+            }
+
             dtos.add(dto);
         }
         dtos.sort(new SortComparator(StuExerciseDetail.class, sortPropertyName, sortRule, "questionName"));
         return PageUtil.toPage(dtos, pageNumber, pageSize);
+    }
+
+    @Override
+    public long updateScore(Long eid, Float score, Integer type) {
+        Exercise exercise = exerciseDao.find(eid);
+        Map<String, Object> param = new HashMap<>();
+        param.put(ScoreTableDao.PARAM_SID, exercise.getSid());
+        param.put(ScoreTableDao.PARAM_VID, exercise.getVid());
+        param.put(ScoreTableDao.PARAM_CID, exercise.getCid());
+        List<ScoreTable> scoreTables = scoreTableDao.findByParams(param);
+        if (scoreTables.size() < 1) {
+            throw new RuntimeException("分数比缺失");
+        }
+        int count = schemeContentTableDao.getCountBySchemeId(exercise.getVid());
+        ScoreTable scoreTable = scoreTables.get(0);
+        Float programScore = scoreTable.getProgramScore();
+        Integer ps = scoreTable.getPracticeProportion();
+        Integer pe = scoreTable.getProcessProportion();
+        // 质量分
+        if (type == 1 && parseIfNull(exercise.getManualQualityScore(),0) != 2) {
+            float newExeScore = (exercise.getProcessScore() * pe + score * (100 - pe)) / 100;
+            // 相关分数
+            float newProgram = (programScore * count - exercise.getScore() + newExeScore) / count;
+            float newScore = (newProgram * (100 - ps) + scoreTable.getPracticeScore() * ps) / 100;
+            scoreTable.setProgramScore(newProgram);
+            scoreTable.setScore(newScore);
+            scoreTableDao.update(scoreTable);
+
+            exercise.setQualityScore(score);
+            exercise.setScore(newExeScore);
+            exercise.setManualQualityScore(1);
+            return update(exercise);
+        } else if (type == 2 && parseIfNull(exercise.getManualProcessScore(), 0) != 2) {
+            float newExeScore = (score * pe + exercise.getQualityScore() * (100 - pe)) / 100;
+            // 相关分数
+            float newProgram = (programScore * count - exercise.getScore() + newExeScore) / count;
+            float newScore = (newProgram * (100 - ps) + scoreTable.getPracticeScore() * ps) / 100;
+            scoreTable.setProgramScore(newProgram);
+            scoreTable.setScore(newScore);
+            scoreTableDao.update(scoreTable);
+            // 过程分
+            exercise.setProcessScore(score);
+            exercise.setScore(newExeScore);
+            exercise.setManualProcessScore(1);
+            return update(exercise);
+        }
+        throw new DataSimpleException("不可修改");
+    }
+
+    @Override
+    public List<VisualDto<Integer, Integer>> visualScheme(Long schemeId, List<Long> classIds, int proportion) {
+        // 题目
+        List<Question> questions = questionDao.findBySchemeId(schemeId);
+        if (questions == null || questions.size() <= 0) {
+            log.info("作业表{}没有题目", schemeId);
+            throw new DataSimpleException("该作业表没有题目");
+        }
+        // 按章节分类
+        Map<Integer, List<Question>> chaQueMap = questions.stream().collect(Collectors.groupingBy(Question::getChapter));
+        // 做题数据
+        List<Exercise> exercises = new LinkedList<>();
+        // 总人数
+        int num = 0;
+        for (Long classId : classIds) {
+            List<Exercise> exerciseList = exerciseDao.simpleFindList(null, null, null, schemeId, null, classId, null);
+            if (exerciseList == null || exerciseList.size() <= 0) {
+                log.info("作业表{}班级{}没有做题数据", schemeId, classId);
+                continue;
+            }
+            exercises.addAll(exerciseList);
+            num += classAndStudentDao.howManyStudents(classId);
+        }
+        // 目标人数
+        int target = num * proportion / 100;
+        // 做题数据按题目分类
+        Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
+        // 遍历章节
+        List<VisualDto<Integer, Integer>> dtos = new LinkedList<>();
+        for (Integer chapter : chaQueMap.keySet()) {
+            List<Question> questionList = chaQueMap.get(chapter);
+            int chaPast = 0;
+            for (Question question : questionList) {
+                List<Exercise> exerciseList = proExeMap.get(question.getId());
+                if (exerciseList == null || exerciseList.size() <= 0) {
+                    log.info("作业表{}题目{}没有做题数据", schemeId, question.getId());
+                    continue;
+                }
+                long count = exerciseList.stream().filter(e -> e.getExerciseStatus() == 2).count();
+                // 大于目标人数就+1
+                chaPast += count >= target ? 1 : 0;
+            }
+            dtos.add(new VisualDto<>(chapter, "第" + chapter + "章", chaPast, questionList.size()));
+        }
+        // 默认按章节排序
+        dtos.sort(new SortComparator(VisualDto.class, "id"));
+        return dtos;
+    }
+
+    @Override
+    public List<VisualDto<Long, Integer>> visualSchemeChapter(Long schemeId, List<Long> classIds, Integer chapter) {
+        List<Question> questionList = questionDao.findBySchemeId(schemeId);
+        if (questionList == null || questionList.size() <= 0) {
+            log.info("作业表{}没有题目", schemeId);
+            throw new DataSimpleException("作业表没有题目");
+        }
+        // 筛选出指定章节
+        List<Question> questions = questionList.stream().filter(q -> Objects.equals(q.getChapter(), chapter)).collect(Collectors.toList());
+        List<Exercise> allExercise = new LinkedList<>();
+        for (Long classId : classIds) {
+            List<Exercise> exerciseList = exerciseDao.simpleFindList(null, null, null, schemeId, null, classId, null);
+            if (exerciseList == null || exerciseList.size() <= 0) {
+                log.info("作业表{}班级{}没有做题数据", schemeId, classId);
+                continue;
+            }
+            allExercise.addAll(exerciseList);
+        }
+        Map<Long, List<Exercise>> proExeMap = allExercise.stream().collect(Collectors.groupingBy(Exercise::getPid));
+        // 遍历题目
+        List<VisualDto<Long, Integer>> dtos = new LinkedList<>();
+        for (Question question : questions) {
+            List<Exercise> exercises = proExeMap.get(question.getId());
+            if (exercises == null || exercises.size() <= 0) {
+                log.info("作业表{}题目{}没有做题数据", schemeId, question.getId());
+                continue;
+            }
+            long count = exercises.stream().filter(e -> e.getExerciseStatus() == 2).count();
+            dtos.add(new VisualDto<>(question.getId(), question.getName(), (int) count));
+        }
+        dtos.sort(new SortComparator(VisualDto.class, "name"));
+        return dtos;
     }
 
     @Override
@@ -881,7 +853,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 Exercise exercise = oneProExeMap.get(question.getId());
                 if (exercise == null) {
                     log.info("作业表{}班级{}学生{}题目{}没有做题数据", schemeId, classId, studentId, question.getId());
-                    throw new DataSimpleException("该学生部分题目没有做题数据");
+                    continue;
                 }
                 // 只统计通过的
                 if (exercise.getExerciseStatus() == 2) {
@@ -897,7 +869,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 List<Exercise> exercises = allProExeMap.get(question.getId());
                 if (exercises == null || exercises.size() <= 0) {
                     log.info("作业表{}班级{}题目{}没有做题数据", schemeId, studentId, question.getId());
-                    throw new DataSimpleException("该班部分题目没有做题数据");
+                    continue;
                 }
                 // 只统计通过的
                 exercises = exercises.stream().filter(e -> e.getExerciseStatus() == 2).collect(Collectors.toList());
@@ -916,12 +888,12 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             runErrorList.add(new VisualDto<>(chapter, chapterStr, ore, are / stuNum));
             accumTimeList.add(new VisualDto<>(chapter, chapterStr, oat, aat / stuNum));
         }
-        accumNumList.sort(Comparator.comparing(VisualDto::getId));
-        cmpRightList.sort(Comparator.comparing(VisualDto::getId));
-        cmpErrorList.sort(Comparator.comparing(VisualDto::getId));
-        runRightList.sort(Comparator.comparing(VisualDto::getId));
-        runErrorList.sort(Comparator.comparing(VisualDto::getId));
-        accumTimeList.sort(Comparator.comparing(VisualDto::getId));
+        accumNumList.sort(Comparator.comparing(VisualDto::getName));
+        cmpRightList.sort(Comparator.comparing(VisualDto::getName));
+        cmpErrorList.sort(Comparator.comparing(VisualDto::getName));
+        runRightList.sort(Comparator.comparing(VisualDto::getName));
+        runErrorList.sort(Comparator.comparing(VisualDto::getName));
+        accumTimeList.sort(Comparator.comparing(VisualDto::getName));
         Map<String, Object> res = new HashMap<>();
         res.put("accumNumList", accumNumList);
         res.put("cmpRightList", cmpRightList);
@@ -970,14 +942,14 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             Exercise exercise = oneProExeMap.get(id);
             if (exercise == null) {
                 log.info("作业表{}班级{}学生{}题目{}", schemeId, classId, studentId, id);
-                throw new DataSimpleException("该学生部分题目没有做题数据");
+                continue;
             }
 
             // 全班
             List<Exercise> exercises = allProExeMap.get(id);
             if (exercises == null || exercises.size() <= 0) {
                 log.info("作业表{}班级{}题目{}没有做题数据", schemeId, studentId, id);
-                throw new DataSimpleException("该班部分题目没有做题数据");
+                continue;
             }
             exercises = exercises.stream().filter(e -> e.getExerciseStatus() == 2).collect(Collectors.toList());
             int cr = exercises.stream().filter(e -> e.getCmpRightCount() != null).mapToInt(Exercise::getCmpRightCount).sum();
@@ -992,11 +964,11 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             runErrorList.add(new VisualDto<>(id, question.getName(), ExerciseHelper.parseIfNull(exercise.getRunErrCount(), 0), re / stuNum));
             accumTimeList.add(new VisualDto<>(id, question.getName(), ExerciseHelper.parseIfNull(exercise.getAccumTime(), 0L), at / stuNum));
         }
-        cmpRightList.sort(Comparator.comparing(VisualDto::getId));
-        cmpErrorList.sort(Comparator.comparing(VisualDto::getId));
-        runRightList.sort(Comparator.comparing(VisualDto::getId));
-        runErrorList.sort(Comparator.comparing(VisualDto::getId));
-        accumTimeList.sort(Comparator.comparing(VisualDto::getId));
+        cmpRightList.sort(Comparator.comparing(VisualDto::getName));
+        cmpErrorList.sort(Comparator.comparing(VisualDto::getName));
+        runRightList.sort(Comparator.comparing(VisualDto::getName));
+        runErrorList.sort(Comparator.comparing(VisualDto::getName));
+        accumTimeList.sort(Comparator.comparing(VisualDto::getName));
         Map<String, Object> res = new HashMap<>(5);
         res.put("cmpRightList", cmpRightList);
         res.put("cmpErrorList", cmpErrorList);

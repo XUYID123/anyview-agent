@@ -8,7 +8,7 @@
     <resultMap id="optionMap" type="com.anyview.entity.OptionSelect">
         <id property="id" column="id" jdbcType="BIGINT"/>
         <result property="practiceQuestionId" column="practice_question_id" jdbcType="BIGINT"/>
-        <result property="contentJson" column="content" jdbcType="VARCHAR"/>
+        <result property="content" column="content" jdbcType="VARCHAR"/>
         <result property="order" column="order" jdbcType="INTEGER"/>
     </resultMap>
 

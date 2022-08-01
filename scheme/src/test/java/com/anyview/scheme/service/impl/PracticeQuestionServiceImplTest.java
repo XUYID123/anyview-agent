@@ -1,13 +1,9 @@
 package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.EnumConstants;
-import com.anyview.constants.FileEnum;
 import com.anyview.constants.QuestionEnum;
 import com.anyview.dto.UserInfo;
-import com.anyview.entity.ContentPart;
 import com.anyview.entity.OptionSelect;
-import com.anyview.entity.PracticeQuestion;
-import com.anyview.scheme.SchemeApplication;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
@@ -18,10 +14,7 @@ import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.Resource;
-import javax.swing.text.html.Option;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -64,7 +57,7 @@ public class PracticeQuestionServiceImplTest {
         List<OptionSelect> optionSelects = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
             OptionSelect optionSelect = new OptionSelect();
-            optionSelect.setContent(getContent());
+            optionSelect.setContent("选项内容");
             optionSelects.add(optionSelect);
         }
         practiceQuestion.setOptionSelects(optionSelects);
@@ -89,14 +82,4 @@ public class PracticeQuestionServiceImplTest {
         System.out.println(practiceQuestion2);
     }
 
-    private List<ContentPart> getContent() {
-        List<ContentPart> content = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            ContentPart contentPart = new ContentPart();
-            contentPart.setType(FileEnum.contentKind.STRING.getValue());
-            contentPart.setValue("测试内容");
-            content.add(contentPart);
-        }
-        return content;
-    }
 }

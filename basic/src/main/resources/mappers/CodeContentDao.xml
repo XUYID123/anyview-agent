@@ -12,7 +12,6 @@
 		<result property="labExerciseId" column="lab_exercise_id"/>
 		<result property="breakPoint" column="breakpoint"/>
 		<result property="path" column="path"/>
-		<result property="fileName" column="file_name"/>
 	</resultMap>
 
 	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
@@ -22,15 +21,14 @@
 		,lab_exercise_id
 		,breakpoint
 		,path
-		,file_name
 	</sql>
 
 	<sql id="base_value_column">
 		#{codeContentId}
 		,#{eContent}
 		,#{labExerciseId}
+		,#{breakPoint}
 		,#{path}
-		,#{fileName}
 	</sql>
 
  	<insert id="insert" parameterType="com.anyview.entity.CodeContent" useGeneratedKeys="true" keyProperty="codeContentId">
@@ -53,8 +51,8 @@
 	<update id="update" parameterType="com.anyview.entity.CodeContent" keyProperty="codeContentId">
 		UPDATE t_code_content
 		SET e_content = #{eContent},
-		    path = #{path},
-		    file_name = #{fileName}
+		    breakpoint = #{breakPoint},
+		    path = #{path}
 		WHERE code_content_id = #{codeContentId}
 	</update>
 

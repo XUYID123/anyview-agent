@@ -1,5 +1,6 @@
 package com.anyview.gdb.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.CodeContent;
@@ -24,6 +25,7 @@ import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
 
+import static com.anyview.gdb.constant.DebugConstants.COMMA;
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.DataConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.RESULT;
@@ -105,6 +107,7 @@ public class LabCodeServiceImpl implements LabCodeService {
                 // todo update
             }
             // 保存运行结果
+            //todo 实现
             labExerciseService.saveRunResult(data, labExercise);
         }
         dtoMap.put(PASS, passed);
@@ -121,7 +124,7 @@ public class LabCodeServiceImpl implements LabCodeService {
             CodeContent codeContent = new CodeContent();
             codeContent.setPath(codingFileInfo.getPath());
             codeContent.setEContent(new XMLUtil().stringToXML_String(codingFileInfo.getCodeContent()));
-            codeContent.setBreakPoint(codingFileInfo.getBreakPoints());
+            codeContent.setBreakPoint(JSON.toJSONString(codingFileInfo.getBreakPoints().split(COMMA)));
             codeContentList.add(codeContent);
         }
         return codeContentList;

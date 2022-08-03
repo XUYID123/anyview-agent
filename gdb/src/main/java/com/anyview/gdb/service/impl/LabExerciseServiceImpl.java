@@ -1,5 +1,6 @@
 package com.anyview.gdb.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.anyview.dao.CodeContentDao;
 import com.anyview.dao.LabExerciseDao;
 import com.anyview.dto.ResultDto;
@@ -33,6 +34,7 @@ public class LabExerciseServiceImpl implements LabExerciseService {
     }
 
     @Override
+    // todo 实现
     public ResultDto<?> saveRunResult(Data data,LabExercise labExercise) {
         return null;
     }
@@ -47,7 +49,7 @@ public class LabExerciseServiceImpl implements LabExerciseService {
                 CodeContent codeContent = new CodeContent();
                 codeContent.setEContent(info.getCodeContent());
                 codeContent.setLabExerciseId(labExerciseId);
-                codeContent.setBreakPoint(info.getBreakPoint());
+                codeContent.setBreakPoint(JSON.toJSONString(JSON.parseArray(info.getBreakPoint())));
                 codeContent.setPath(info.getFileName());
                 codeContentList.add(codeContent);
             }

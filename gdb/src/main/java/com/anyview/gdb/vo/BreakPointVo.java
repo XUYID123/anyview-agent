@@ -13,10 +13,10 @@ import lombok.NoArgsConstructor;
 public class BreakPointVo {
     /**
      * 断点信息
-     * 格式示例 1,2,3
+     * 格式示例 json {1,2,3}
      */
     private String breakPoint;
 
     /** 相对路径 **/
-    private String[] path;
+    private String path;
 }

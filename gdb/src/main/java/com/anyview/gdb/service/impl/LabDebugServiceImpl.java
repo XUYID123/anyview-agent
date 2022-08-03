@@ -119,8 +119,8 @@ public class LabDebugServiceImpl implements LabDebugService {
                 .stream()
                 .map(codeContent ->
                         new BreakPointVo(
-                            codeContent.getPath(),
-                            codeContent.getBreakPoint().split(COMMA)
+                                codeContent.getBreakPoint(),
+                                codeContent.getPath()
                         )
                 )
                 .collect(Collectors.toList());

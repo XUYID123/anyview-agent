@@ -24,7 +24,7 @@ public class CodeContent implements AnyviewEntity {
 
     /**
      * 断点信息
-     * 格式示例 1,2,3
+     * 格式示例 json {1,2,3}
      */
     private String breakPoint;
 

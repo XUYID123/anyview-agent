@@ -24,10 +24,8 @@ public class OptionSelect extends Recoverable {
     /** 选项顺序 **/
     private Integer order;
 
-    /** 选项内容 实现文字+图片更灵活 **/
-    private List<ContentPart> content;
+    /** 选项内容html **/
+    private String content;
 
-    /** 选项内容json **/
-    private String contentJson;
 
 }

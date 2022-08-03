@@ -34,12 +34,10 @@ public class LabQuestionBankUtil {
     private ZipFile zipFile;
     /** 当前解析的题目的名称，会根据解析题目的进度改变 */
     private String questionFolderName;
-    private List<Long> schoolIds;
 
-    private LabQuestionBankUtil(File zip, QuestionBank questionBank,List<Long> schoolIds) {
+    private LabQuestionBankUtil(File zip, QuestionBank questionBank) {
         this.questionBank = questionBank;
         this.zip = zip;
-        this.schoolIds = schoolIds;
     }
     /**
      * 实验题目解析主要工具
@@ -47,8 +45,8 @@ public class LabQuestionBankUtil {
      * @param questionBank 题库对象 用于获取内容
      * @return 该题库下的解析完的所有题目对象
      */
-    public static List<LabQuestionDto> getQuestionsFromMultipartFile(File zip, QuestionBank questionBank,List<Long> schoolIds) throws IOException {
-        return new LabQuestionBankUtil(zip,questionBank,schoolIds).getQuestionsFromMultipartFile();
+    public static List<LabQuestionDto> getQuestionsFromMultipartFile(File zip, QuestionBank questionBank) throws IOException {
+        return new LabQuestionBankUtil(zip,questionBank).getQuestionsFromMultipartFile();
     }
 
     /**
@@ -58,7 +56,27 @@ public class LabQuestionBankUtil {
         try {
             //把zip文件装换成zipFile对象
             zipFile = new ZipFile(Objects.requireNonNull(zip), Charset.forName("gbk"));
-            return getQuestionsFromZipFile();
+
+            List<LabQuestionDto> questions = new LinkedList<>();
+            //遍历键值对
+            for (Map.Entry<String, List<ZipEntry>> entry : getFileNameToZipEntriesEntrySetFromZipFile()) {
+                //所有文件夹下的第一层就是题目的文件
+                questionFolderName = entry.getKey();
+                //判断文件名称是否合理
+                judgeQuestionFolderNameIfValid();
+                //根据entry中的value，来获取labQuestion对象
+                LabQuestionDto labQuestion = getQuestionFromZipEntries(entry.getValue());
+                //检验题目名称是否和文件夹名称一致
+                if (!questionFolderName.equals(labQuestion.getName())) {
+                    throw new RuntimeException("文件["+questionFolderName+"]中文件名称和题目名称不一致");
+                }
+                //继承数据的设值
+                labQuestion.setBankId(questionBank.getId());
+                labQuestion.setPublicLevel(questionBank.getPublicLevel());
+
+                questions.add(labQuestion);
+            }
+            return questions;
         } finally {
             if (zipFile != null) {
                 zipFile.close();
@@ -66,37 +84,6 @@ public class LabQuestionBankUtil {
         }
     }
 
-
-
-
-
-    /**
-     * 进行文件的解析
-     * 把zipFile对象转换成question对象
-     */
-    private List<LabQuestionDto> getQuestionsFromZipFile() throws IOException {
-        List<LabQuestionDto> questions = new LinkedList<>();
-
-        //遍历键值对
-        for (Map.Entry<String, List<ZipEntry>> entry : getFileNameToZipEntriesEntrySetFromZipFile()) {
-            //所有文件夹下的第一层就是题目的文件
-            questionFolderName = entry.getKey();
-            //判断文件名称是否合理
-            judgeQuestionFolderNameIfValid();
-            //根据entry中的value，来获取labQuestion对象
-            LabQuestionDto labQuestion = getQuestionFromZipEntries(entry.getValue());
-            //检验题目名称是否和文件夹名称一致
-            if (!questionFolderName.equals(labQuestion.getName())) {
-                throw new RuntimeException("文件["+questionFolderName+"]中文件名称和题目名称不一致");
-            }
-            //继承数据的设值
-            labQuestion.setBankId(questionBank.getId());
-            labQuestion.setPublicLevel(questionBank.getPublicLevel());
-
-            questions.add(labQuestion);
-        }
-        return questions;
-    }
 
     /**
      * 根据zipEntries中的attrs文件，和程序文件生成question对象
@@ -107,25 +94,16 @@ public class LabQuestionBankUtil {
     private LabQuestionDto getQuestionFromZipEntries(List<ZipEntry> zipEntries) throws IOException {
         //从zipEntries中的attr文件中获取question
         LabQuestionDto labQuestion = getQuestionAfterAnalysingTheExcel(zipEntries);
-        //检测word文件，并添加到labQuestion
-        ZipEntry wordZipEntry = null;
-        for (ZipEntry zipEntry : zipEntries) {
-            if (ZipFileUtil.isTargetFileByEntry(zipEntry,"Quiz_" + questionFolderName+".docx")) {
-                wordZipEntry = zipEntry;
-            }
-        }
-        if (Objects.isNull(wordZipEntry)){
-            throw new RuntimeException("["+questionFolderName + "]文件中不含[Quiz_" + questionFolderName + ".docx]文件");
-        }
+
+        //解析word
+        LabHtmlFileUtil.parse(zipEntries,zipFile,labQuestion);
+
         //检测编程文件和 生成xml字符串
         FileAndXmlProcessor<LabQuestionDto> fileAndXmlProcessor ;
         fileAndXmlProcessor = LabFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(labQuestion.getLanguage());
         zipEntries = fileAndXmlProcessor.firstFilterForZip(zipEntries,questionFolderName);
         List<FileDto> fileDtos = fileAndXmlProcessor.checkAndGetValidFileDtos(zipEntries, zipFile, questionFolderName);
         fileAndXmlProcessor.makeXml(labQuestion,fileDtos);
-
-        //解析word
-        LabWordFileUtil.parse(zipFile.getInputStream(wordZipEntry),labQuestion);
 
         return labQuestion;
     }
@@ -152,8 +130,9 @@ public class LabQuestionBankUtil {
     private LabQuestionDto getQuestionAfterAnalysingTheExcel(List<ZipEntry> zipEntries) throws IOException {
         for (ZipEntry zipEntry : zipEntries) {
             //通过attr文件生成question对象
-            boolean isAttrExcel = ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr_"+ questionFolderName + ".xlsx") ||
-                    ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr_"+ questionFolderName + ".xls");
+            boolean isAttrExcel = ZipFileUtil.isTargetDepth(zipEntry,1) &&
+                    (ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr_"+ questionFolderName + ".xlsx") ||
+                    ZipFileUtil.isTargetFileByEntry(zipEntry,"Attr_"+ questionFolderName + ".xls"));
             if (isAttrExcel) {
                 return LabQuestionExcelAnalyseUtil.invoke(zipFile.getInputStream(zipEntry),questionFolderName);
             }

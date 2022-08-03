@@ -33,12 +33,6 @@ public interface PracticeQuestionService {
     PracticeQuestionExercise initSingle(PracticeContent e, Long studentId);
 
     /**
-     * json字符串转换实体
-     * @param os 选项实体
-     */
-    void jsonString2Component(OptionSelect os);
-
-    /**
      * 获取选项列表
      * @param pqId 练习题id
      * @return 选项列表

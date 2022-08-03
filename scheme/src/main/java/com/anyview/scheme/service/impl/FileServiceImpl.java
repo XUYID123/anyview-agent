@@ -110,10 +110,11 @@ public class FileServiceImpl implements FileService {
         String extension = FilenameUtils.getExtension(filename);
         String realityName;
         if ("".equals(extension)) {
-            realityName = SchemeFileUtil.getFileName();
+            throw new RuntimeException("图片上传失败");
         } else {
             realityName = SchemeFileUtil.getFileName("." + extension);
         }
+        insertFileInformation(realityName, filename);
         ftpUtil.uploadFile(realityName,"/" +time,inputStream);
         return readUrl + time + "/" + realityName;
     }
@@ -153,7 +154,7 @@ public class FileServiceImpl implements FileService {
     }
 
     /** 存储文件信息到数据库*/
-    private void insertFileInformation(String realityName, String filename) {
+    public void insertFileInformation(String realityName, String filename) {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         FileInformation fileInformation = new FileInformation();
         fileInformation.setCreatedUserData(userInfo);

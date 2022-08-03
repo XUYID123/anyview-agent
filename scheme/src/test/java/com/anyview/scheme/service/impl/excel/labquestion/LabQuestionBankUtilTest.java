@@ -7,6 +7,8 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.model.dto.LabQuestionDto;
+import com.anyview.scheme.service.PracticeQuestionService;
+import com.anyview.scheme.service.excel.labquestion.LabHtmlFileUtil;
 import com.anyview.scheme.service.excel.labquestion.LabQuestionBankUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import org.junit.BeforeClass;
@@ -31,6 +33,8 @@ import java.util.List;
 @SpringBootTest
 @RunWith(SpringJUnit4ClassRunner.class)
 public class LabQuestionBankUtilTest {
+    @Resource
+    private PracticeQuestionService practiceQuestionService;
     private static UserInfo studentUser;
     private static UserInfo managerUser;
 
@@ -51,12 +55,13 @@ public class LabQuestionBankUtilTest {
         SchemeApplicationHelper.setCurrentUserInfo(managerUser);
         File file = new File("src/test/resources/DS08ES.zip");
         QuestionBank questionBank = new QuestionBank();
-        questionBank.setCreatedUserData(managerUser);
-        questionBank.setUpdatedUserData(managerUser);
         questionBank.setKind(QuestionEnum.questionKind.LAB_QUESTION.getValue());
         questionBank.setPublicLevel(EnumConstants.publiclevelEnum.openAll.getValue());
         questionBank.setSystemCourseId(17L);
-        List<LabQuestionDto> labQuestionDtoList = LabQuestionBankUtil.getQuestionsFromMultipartFile(file,questionBank,new ArrayList<>());
+        List<LabQuestionDto> labQuestionDtoList = LabQuestionBankUtil.getQuestionsFromMultipartFile(file,questionBank);
         System.out.println(labQuestionDtoList);
+        LabQuestionDto labQuestionDto = labQuestionDtoList.get(0);
+        LabHtmlFileUtil.practiceQuestionLabelReplace(labQuestionDto);
+        System.out.println(labQuestionDto);
     }
 }

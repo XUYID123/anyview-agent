@@ -10,7 +10,6 @@
         <result property="startTime" column="StartTime"/>
         <result property="finishTime" column="FinishTime"/>
         <result property="score" column="Score"/>
-
     </resultMap>
 
     <!-- 排序规则 -->
@@ -32,16 +31,16 @@
 	</sql>
 
     <sql id="set_column">
-        <if test="StartTime != null and StartTime != ''">
-            StartTime=#{StartTime},
+        <if test="startTime != null">
+            StartTime=#{startTime},
         </if>
-        <if test="FinishTime != null and FinishTime != ''">
-            FinishTime=#{FinishTime},
+        <if test="finishTime != null">
+            FinishTime=#{finishTime},
         </if>
-        <if test="UpdateTime != null and UpdateTime != ''">
-            UpdateTime=now(),
+        <if test="score != null">
+            Score=#{score},
         </if>
-    </sql>
+</sql>
 
 
     <insert id="insert" useGeneratedKeys="true"  keyProperty="schemeContentId">
@@ -55,7 +54,7 @@
         <set>
             <include refid="set_column"/>
         </set>
-        WHERE scheme_content_id = #{id}
+        WHERE scheme_content_id = #{schemeContentId}
     </update>
 
     <update id="delete">

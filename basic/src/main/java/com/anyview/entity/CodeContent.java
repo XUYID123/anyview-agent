@@ -6,8 +6,9 @@ import lombok.NoArgsConstructor;
 
 /**
  * 代码内容
- * @author Makonike
+ * @author ojj
  * @date 2022-05-01 19:41
+ * @update 2022-08-03 15:30
  **/
 @Data
 @AllArgsConstructor
@@ -27,10 +28,7 @@ public class CodeContent implements AnyviewEntity {
      */
     private String breakPoint;
 
-    /** 相对路径 **/
+    /** 文件相对路径 **/
     private String path;
-
-    /** 文件名 **/
-    private String fileName;
 
 }

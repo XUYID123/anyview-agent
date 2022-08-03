@@ -16,6 +16,8 @@ import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import javax.annotation.Resource;
 import java.util.List;
 
+import static com.anyview.gdb.constant.DebugConstants.COMMA;
+
 /**
  * @author ojj
  */
@@ -49,7 +51,7 @@ public class LabExerciseServiceImpl implements LabExerciseService {
                 CodeContent codeContent = new CodeContent();
                 codeContent.setEContent(info.getCodeContent());
                 codeContent.setLabExerciseId(labExerciseId);
-                codeContent.setBreakPoint(JSON.toJSONString(JSON.parseArray(info.getBreakPoint())));
+                codeContent.setBreakPoint(JSON.toJSONString(info.getBreakPoint().split(COMMA)));
                 codeContent.setPath(info.getFileName());
                 codeContentList.add(codeContent);
             }

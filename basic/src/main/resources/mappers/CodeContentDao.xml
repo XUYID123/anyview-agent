@@ -52,7 +52,7 @@
 		UPDATE t_code_content
 		SET e_content = #{eContent},
 		    breakpoint = #{breakPoint},
-		    path = #{path},
+		    path = #{path}
 		WHERE code_content_id = #{codeContentId}
 	</update>
 

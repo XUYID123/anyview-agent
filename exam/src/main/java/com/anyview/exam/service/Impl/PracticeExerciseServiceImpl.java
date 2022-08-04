@@ -357,6 +357,11 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (exercise == null) {
             exercise = initLabPracticeExercise(questionId, user);
         }
+        // 设置截止时间(可能是null)
+        LabPracticeContent lpc = labPracticeContentDao.findByPracticeQuestionId(questionId);
+        if (lpc != null) {
+            exercise.setFinishTime(lpc.getFinishTime());
+        }
         return ResultDto.buildSuccessData(exercise);
     }
 
@@ -388,7 +393,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Override
     public ResultDto<?> getLabPracticeQuestions(UserInfo user, Long labQuestionId) {
         List<LabPracticeContent> contents = labPracticeContentDao.findByLabQuestionId(labQuestionId);
-        ObjectMapper objectMapper = new ObjectMapper();
         contents.forEach(e -> {
             PracticeQuestion pq = practiceQuestionDao.find(e.getPracticeQuestionId());
             // done: 为选择题添加选项

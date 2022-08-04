@@ -1,6 +1,6 @@
 package com.anyview.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.alibaba.fastjson.annotation.JSONField;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -48,6 +48,9 @@ public class PracticeQuestionExercise implements AnyviewEntity {
     private Boolean enabled = true;
 
     /* =========== 以下为非数据库字段 ============ */
+
+    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
+    private Date finishTime;
 
     /**
      * 练习内容

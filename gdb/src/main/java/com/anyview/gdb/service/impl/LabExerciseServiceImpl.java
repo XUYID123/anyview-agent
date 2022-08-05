@@ -51,7 +51,7 @@ public class LabExerciseServiceImpl implements LabExerciseService {
                 CodeContent codeContent = new CodeContent();
                 codeContent.setEContent(info.getCodeContent());
                 codeContent.setLabExerciseId(labExerciseId);
-                codeContent.setBreakPoint(info.getBreakPoint().isEmpty() ? "{}" : JSON.toJSONString(info.getBreakPoint().split(COMMA)));
+                codeContent.setBreakPoint(info.getBreakPoint().isEmpty() ? null : JSON.toJSONString(info.getBreakPoint().split(COMMA)));
                 codeContent.setPath(info.getFileName());
                 codeContentList.add(codeContent);
             }

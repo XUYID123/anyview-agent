@@ -11,7 +11,7 @@
 
 
     <insert id="insertBatch">
-        INSERT INTO t_lab_scheme_content_id
+        INSERT INTO t_lab_scheme_content_practice_question
 		(lab_scheme_content_id,practice_question_id, FinishTime)
 		VALUES
         <foreach collection="labSchemeContentPracticeQuestions" separator="," item="item">
@@ -20,12 +20,12 @@
     </insert>
 
     <delete id="deleteByPracticeQuestionId">
-        DELETE FROM t_lab_scheme_content_id
+        DELETE FROM t_lab_scheme_content_practice_question
         WHERE practice_question_id = #{practiceQuestionId}
     </delete>
 
     <delete id="deleteBySchemeContentId">
-        DELETE FROM t_lab_scheme_content_id
-        WHERE scheme_content_id = #{schemeContentId}
+        DELETE FROM t_lab_scheme_content_practice_question
+        WHERE lab_scheme_content_id = #{schemeContentId}
     </delete>
 </mapper>

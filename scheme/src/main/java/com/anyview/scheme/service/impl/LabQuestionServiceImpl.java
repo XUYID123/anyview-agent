@@ -5,6 +5,7 @@ import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.scheme.model.dto.LabPracticeContentDto;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.KnowledgePointService;
@@ -620,6 +621,21 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             log.error("ERROR", e);
             throw new RuntimeException("系统异常");
         }
+    }
+
+    @Override
+    @Transactional(rollbackFor = {Exception.class, Error.class})
+    public Integer updatePracticeContent(List<LabPracticeContent> contentList) {
+        if (contentList == null || contentList.size() == 0) {
+            return 0;
+        }
+        int cnt = 0;
+        for (LabPracticeContent labPracticeContent : contentList) {
+            labPracticeContentDao.update(labPracticeContent);
+            // 无法依据判断是否更新成功
+            cnt++;
+        }
+        return cnt;
     }
 
 }

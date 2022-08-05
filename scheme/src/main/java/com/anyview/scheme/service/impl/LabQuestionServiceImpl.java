@@ -623,19 +623,5 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         }
     }
 
-    @Override
-    @Transactional(rollbackFor = {Exception.class, Error.class})
-    public Integer updatePracticeContent(List<LabPracticeContent> contentList) {
-        if (contentList == null || contentList.size() == 0) {
-            return 0;
-        }
-        int cnt = 0;
-        for (LabPracticeContent labPracticeContent : contentList) {
-            labPracticeContentDao.update(labPracticeContent);
-            // 无法依据判断是否更新成功
-            cnt++;
-        }
-        return cnt;
-    }
 
 }

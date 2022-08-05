@@ -31,9 +31,6 @@ public class LabPracticeContent {
     /** 最大分值 **/
     private Double point;
 
-    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
-    private Date finishTime;
-
     /* 非数据库字段 */
 
     private PracticeQuestionExercise pqe;

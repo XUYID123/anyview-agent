@@ -75,7 +75,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     }
 
     @Override
-    public Integer addLabQuestionToScheme(Long schemeId, List<Long> questionIds) {
+    public Integer addLabQuestionToScheme(Long schemeId,List<Long> questionIds,List<Float> scores)  {
         //检验作业表类型
         checkSchemeType(schemeId);
         Integer num = 0;
@@ -83,7 +83,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
             LabSchemeContent labSchemeContent = new LabSchemeContent();
             labSchemeContent.setSchemeId(schemeId);
             labSchemeContent.setQuestionId(questionIds.get(i));
-            labSchemeContent.setScore(100F);
+            labSchemeContent.setScore(scores.get(i));
             super.insert(labSchemeContent);
             num++;
         }

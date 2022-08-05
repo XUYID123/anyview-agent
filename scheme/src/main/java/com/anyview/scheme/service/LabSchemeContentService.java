@@ -31,7 +31,7 @@ public interface LabSchemeContentService extends BaseService<Long, LabSchemeCont
      * @param questionIds: 题目id
      * @return 添加题目数量
      */
-    Integer addLabQuestionToScheme(Long schemeId, List<Long> questionIds);
+    Integer addLabQuestionToScheme(Long schemeId, List<Long> questionIds, List<Float> scores);
 
     /**
      * 删除scheme中多个题目

@@ -1,5 +1,6 @@
 package com.anyview.gdb.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.anyview.dao.CodeContentDao;
 import com.anyview.dao.LabExerciseDao;
 import com.anyview.dto.ResultDto;
@@ -14,6 +15,8 @@ import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import javax.annotation.Resource;
 import java.util.List;
+
+import static com.anyview.gdb.constant.DebugConstants.COMMA;
 
 /**
  * @author ojj
@@ -33,6 +36,7 @@ public class LabExerciseServiceImpl implements LabExerciseService {
     }
 
     @Override
+    // todo 实现
     public ResultDto<?> saveRunResult(Data data,LabExercise labExercise) {
         return null;
     }
@@ -47,7 +51,7 @@ public class LabExerciseServiceImpl implements LabExerciseService {
                 CodeContent codeContent = new CodeContent();
                 codeContent.setEContent(info.getCodeContent());
                 codeContent.setLabExerciseId(labExerciseId);
-                codeContent.setBreakPoint(info.getBreakPoint());
+                codeContent.setBreakPoint(info.getBreakPoint().isEmpty() ? "{}" : JSON.toJSONString(info.getBreakPoint().split(COMMA)));
                 codeContent.setPath(info.getFileName());
                 codeContentList.add(codeContent);
             }

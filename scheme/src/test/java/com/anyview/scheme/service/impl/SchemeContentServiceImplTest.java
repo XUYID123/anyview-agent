@@ -47,8 +47,6 @@ public class SchemeContentServiceImplTest {
         questionIds.add(2L);
         List<Float> scores = new ArrayList<>();
         scores.add(10F);
-        System.out.println(schemeContentController.labContentInsert(451L,questionIds));
-
    }
 
     @Test

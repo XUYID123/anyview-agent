@@ -99,10 +99,4 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
      */
     List<FileDto> getFileDtoFromFileAccordingToLanguage(List<MultipartFile> multipartFiles, List<Date> lastUpdateDates, Integer language);
 
-    /**
-     * 更新实验练习内容
-     * @param contentList 更新数据信息
-     * @return 更新数据条数
-     */
-    Integer updatePracticeContent(List<LabPracticeContent> contentList);
 }

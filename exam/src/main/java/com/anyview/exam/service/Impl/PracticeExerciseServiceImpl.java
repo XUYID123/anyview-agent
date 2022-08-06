@@ -265,9 +265,10 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // 如果设置了有截止时间，则不允许提交
         Long lqId = labExerciseDao.findQuestionIdByLabExerciseId(leId);
         LabPracticeContent lpc = labPracticeContentDao.findByPracticeQuestionIdAndLabQuestionId(pqe.getPracticeQuestionId(), lqId);
-        if (lpc.getFinishTime() != null && lpc.getFinishTime().before(new Date())) {
-            return ResultDto.buildSimpleErrorMessage("本题答题时间已截止，提交失败！");
-        }
+//        todo,检验截止时间
+//        if (lpc.getFinishTime() != null && lpc.getFinishTime().before(new Date())) {
+//            return ResultDto.buildSimpleErrorMessage("本题答题时间已截止，提交失败！");
+//        }
 
         // 如果是简答题，直接覆盖就可以了
         // 如果是选择题则只允许提交一次，且提交后自动判分
@@ -357,11 +358,11 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (exercise == null) {
             exercise = initLabPracticeExercise(questionId, user);
         }
-        // 设置截止时间(可能是null)
-        LabPracticeContent lpc = labPracticeContentDao.findByPracticeQuestionId(questionId);
-        if (lpc != null) {
-            exercise.setFinishTime(lpc.getFinishTime());
-        }
+//        // 设置截止时间(可能是null) todo:设置截至时间
+//        LabPracticeContent lpc = labPracticeContentDao.findByPracticeQuestionId(questionId);
+//        if (lpc != null) {
+//            exercise.setFinishTime(lpc.getFinishTime());
+//        }
         return ResultDto.buildSuccessData(exercise);
     }
 

@@ -83,11 +83,18 @@
         FROM t_lab_scheme_content
         WHERE Enabled=1
         <if test="questionId != null and questionId != ''">
-            and question_id=#{questionId}
+            AND question_id=#{questionId}
         </if>
         <if test="schemeId != null and schemeId != ''">
-            and scheme_id=#{schemeId}
+            AND scheme_id=#{schemeId}
         </if>
+    </select>
+
+    <select id="findLabQuestionIdBySchemeContentId" resultType="java.lang.Long">
+        SELECT question_id
+        FROM t_lab_scheme_content
+        WHERE Enabled=1
+        AND scheme_content_id=#{schemeContentId}
     </select>
 
     <delete id="deleteBySchemeIdAndQuestionId">

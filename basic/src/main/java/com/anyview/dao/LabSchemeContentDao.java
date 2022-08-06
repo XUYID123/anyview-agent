@@ -1,6 +1,7 @@
 package com.anyview.dao;
 
 import com.anyview.entity.LabSchemeContent;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -31,5 +32,13 @@ public interface LabSchemeContentDao extends BaseDao<Long, LabSchemeContent> {
      * @param questionId ：实验题id
      */
     void deleteBySchemeIdAndQuestionId(Long schemeId, Long questionId);
+
+
+    /**
+     * 通过schemeContentId获取实验题id
+     * @param schemeContentId :
+     * @return 实验题ic
+     */
+    Long findLabQuestionIdBySchemeContentId(@Param("schemeContentId") Long schemeContentId);
 
 }

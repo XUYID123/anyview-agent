@@ -1,16 +1,12 @@
 package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.QuestionEnum;
-import com.anyview.dao.LabQuestionDao;
-import com.anyview.dao.LabSchemeContentDao;
-import com.anyview.dao.SchemeDao;
+import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.UserInfo;
-import com.anyview.entity.LabQuestion;
-import com.anyview.entity.LabSchemeContent;
-import com.anyview.entity.Scheme;
-import com.anyview.entity.SchemeContentTable;
+import com.anyview.entity.*;
+import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeService;
 import com.anyview.scheme.util.PublicUtil;
@@ -18,15 +14,14 @@ import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import org.dozer.DozerBeanMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 实验题作业表内容的service
@@ -50,6 +45,10 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     private LabQuestionDao labQuestionDao;
     @Resource
     private PublicUtil publicUtil;
+    @Resource
+    private PracticeQuestionDao practiceQuestionDao;
+    @Resource
+    private LabSchemePracticeQuestionFinishTimeDao labSchemePracticeQuestionFinishTimeDao;
 
     @Override
     @PostConstruct
@@ -75,7 +74,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     }
 
     @Override
-    public Integer addLabQuestionToScheme(Long schemeId, List<Long> questionIds) {
+    public Integer addLabQuestionToScheme(Long schemeId,List<Long> questionIds,List<Float> scores)  {
         //检验作业表类型
         checkSchemeType(schemeId);
         Integer num = 0;
@@ -83,7 +82,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
             LabSchemeContent labSchemeContent = new LabSchemeContent();
             labSchemeContent.setSchemeId(schemeId);
             labSchemeContent.setQuestionId(questionIds.get(i));
-            labSchemeContent.setScore(100F);
+            labSchemeContent.setScore(scores.get(i));
             super.insert(labSchemeContent);
             num++;
         }
@@ -142,6 +141,29 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
 
         PageHelper.startPage(pageNumber, pageSize);
         return new AnyviewPageInfo<>(labQuestionDao.findBySchemeIdAndQuestionName(params));
+    }
+
+    @Override
+    public List<PracticeQuestionDto> findPracticeQuestionsByLabSchemeContentId(Long schemeContentId) {
+        //获取练习题列表
+        Long labQuestionId = labSchemeContentDao.findLabQuestionIdBySchemeContentId(schemeContentId);
+        List<PracticeQuestion> practiceQuestions = practiceQuestionDao.findByLabLqId(labQuestionId);
+        practiceQuestions.sort(Comparator.comparingInt(PracticeQuestion::getOrder));
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        //获取截至时间
+        List<LabSchemePracticeQuestionFinishTime> times = labSchemePracticeQuestionFinishTimeDao
+                .findBySchemeContentId(schemeContentId);
+        Map<Long,Date> map = new HashMap<>();
+        for (LabSchemePracticeQuestionFinishTime time : times) {
+            map.put(time.getPracticeQuestionId(),time.getFinishTime());
+        }
+        return practiceQuestions.stream().map(p->{
+            PracticeQuestionDto practiceQuestionDto = mapper.map(p,PracticeQuestionDto.class);
+            if (map.containsKey(p.getId())) {
+                practiceQuestionDto.setFinishTime(map.get(p.getId()));
+            }
+            return practiceQuestionDto;
+        }).collect(Collectors.toList());
     }
 
 

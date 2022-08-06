@@ -95,9 +95,10 @@ public class SchemeContentController {
     @PostMapping("/lab" + CommonOperation.OPERATE)
     public ResultDto<String> labContentInsert(
             Long schemeId,
+            @RequestParam(value = "scores") List<Float> scores,
             @RequestParam(value = "questionIds") List<Long> questionIds
     ) {
-        Integer num = labSchemeContentService.addLabQuestionToScheme(schemeId, questionIds);
+        Integer num = labSchemeContentService.addLabQuestionToScheme(schemeId, questionIds, scores);
         if (num > 0) {
             return ResultDto.buildSuccessMessage("添加成功");
         } else {
@@ -154,6 +155,18 @@ public class SchemeContentController {
         params.put("sortRule", sortRule);
 
         return ResultDto.buildSuccessData(labSchemeContentService.findLabSchemeContent(pageNumber, pageSize, params));
+    }
+
+    /**
+     * 根据SchemeContentId获取所有练习题，包含截至时间
+     * 用于修改scheme里实验题的练习题的截至时间
+     * @return 练习题列表
+     */
+    @GetMapping("/lab/practiceQuestion/"+ CommonOperation.LIST)
+    public ResultDto<?> findPracticeQuestionsByLabSchemeContentId(
+            @RequestParam("schemeContentId") Long schemeContentId
+    ){
+        return ResultDto.buildSuccessData(labSchemeContentService.findPracticeQuestionsByLabSchemeContentId(schemeContentId));
     }
 
 }

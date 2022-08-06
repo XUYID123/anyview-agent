@@ -11,15 +11,14 @@
         <result property="labQuestionId" column="lab_question_id" jdbcType="BIGINT"/>
         <result property="practiceQuestionId" column="practice_question_id" jdbcType="BIGINT"/>
         <result property="point" column="point" jdbcType="INTEGER"/>
-        <result property="finishTime" column="finish_time" jdbcType="TIMESTAMP"/>
     </resultMap>
 
     <!-- boolean insertBatch(List<LabPracticeContent> labPracticeContents); -->
     <insert id="insertBatch" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
         insert into conn_lab_select_content_question
-        (id, `order`, lab_question_id, practice_question_id, point, `finish_time`) VALUES
+        (id, `order`, lab_question_id, practice_question_id, point) VALUES
         <foreach collection="labPracticeContents" separator="," item="item">
-            (#{item.id}, #{item.order}, #{item.labQuestionId}, #{item.practiceQuestionId}, #{item.point}, #{item.finishTime})
+            (#{item.id}, #{item.order}, #{item.labQuestionId}, #{item.practiceQuestionId}, #{item.point})
         </foreach>
     </insert>
 
@@ -80,9 +79,6 @@
             </if>
             <if test="point != null">
                 point = #{point},
-            </if>
-            <if test="finishTime != null">
-                finish_time = #{finishTime},
             </if>
         </set>
         WHERE practice_question_id = #{practiceQuestionId}

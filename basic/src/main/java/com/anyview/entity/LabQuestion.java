@@ -70,4 +70,7 @@ public class LabQuestion extends MultiRoleControllable {
     /** 是否被选中 */
     private Boolean selected;
 
+    /** 练习题内容id */
+    private Long schemeContentId;
+
 }

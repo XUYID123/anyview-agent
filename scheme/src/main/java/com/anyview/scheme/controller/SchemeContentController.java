@@ -157,4 +157,16 @@ public class SchemeContentController {
         return ResultDto.buildSuccessData(labSchemeContentService.findLabSchemeContent(pageNumber, pageSize, params));
     }
 
+    /**
+     * 根据SchemeContentId获取所有练习题，包含截至时间
+     * 用于修改scheme里实验题的练习题的截至时间
+     * @return 练习题列表
+     */
+    @GetMapping("/lab/practiceQuestion/"+ CommonOperation.LIST)
+    public ResultDto<?> findPracticeQuestionsByLabSchemeContentId(
+            @RequestParam("schemeContentId") Long schemeContentId
+    ){
+        return ResultDto.buildSuccessData(labSchemeContentService.findPracticeQuestionsByLabSchemeContentId(schemeContentId));
+    }
+
 }

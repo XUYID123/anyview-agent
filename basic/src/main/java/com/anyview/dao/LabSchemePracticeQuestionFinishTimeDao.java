@@ -1,6 +1,6 @@
 package com.anyview.dao;
 
-import com.anyview.entity.LabSchemeContentPracticeQuestion;
+import com.anyview.entity.LabSchemePracticeQuestionFinishTime;
 import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
@@ -11,14 +11,21 @@ import java.util.List;
  * 只有含有截至时间时才会有记录
  * @date 2022-08-05 21:40
  */
-public interface LabSchemeContentPracticeQuestionDao {
+public interface LabSchemePracticeQuestionFinishTimeDao {
 
     /**
      * 批量插入
-     * @param labSchemeContentPracticeQuestions ：
+     * @param labSchemePracticeQuestionFinishTime ：
      * 给某个作业表中的实验题添加上截止时间
      */
-    void insertBatch(@Param("labSchemeContentPracticeQuestions") List<LabSchemeContentPracticeQuestion> labSchemeContentPracticeQuestions);
+    void insertBatch(@Param("labSchemeContentPracticeQuestions") List<LabSchemePracticeQuestionFinishTime> labSchemePracticeQuestionFinishTime);
+
+    /**
+     * 根据schemeContentId获取实验题中练习题截至时间
+     * @param schemeContentId ：
+     * @return ：
+     */
+    List<LabSchemePracticeQuestionFinishTime> findBySchemeContentId(@Param("schemeContentId") Long schemeContentId);
 
     /**
      * 根据练习题id删除该练习题所有截至时间

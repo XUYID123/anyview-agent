@@ -50,4 +50,7 @@ public class PracticeQuestion extends MultiRoleControllable {
     /** 是否可以上传附件 0-否 1-是 **/
     private Integer canSubmitArchive;
 
+    /** 在实验题中的顺序 */
+    private Integer order;
+
 }

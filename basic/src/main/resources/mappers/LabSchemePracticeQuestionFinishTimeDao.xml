@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.anyview.dao.LabSchemeContentPracticeQuestionDao">
+<mapper namespace="com.anyview.dao.LabSchemePracticeQuestionFinishTimeDao">
 
-    <resultMap id="LabSchemeContentPracticeQuestionMap" type="com.anyview.entity.LabSchemeContentPracticeQuestion">
+    <resultMap id="LabSchemeContentPracticeQuestionMap" type="com.anyview.entity.LabSchemePracticeQuestionFinishTime">
         <result property="schemeContentId" column="lab_scheme_content_id"/>
         <result property="practiceQuestionId" column="question_id"/>
         <result property="finishTime" column="FinishTime"/>
@@ -11,7 +11,7 @@
 
 
     <insert id="insertBatch">
-        INSERT INTO t_lab_scheme_content_practice_question
+        INSERT INTO t_lab_scheme_practice_question_finish_time
 		(lab_scheme_content_id,practice_question_id, FinishTime)
 		VALUES
         <foreach collection="labSchemeContentPracticeQuestions" separator="," item="item">
@@ -20,12 +20,19 @@
     </insert>
 
     <delete id="deleteByPracticeQuestionId">
-        DELETE FROM t_lab_scheme_content_practice_question
+        DELETE FROM t_lab_scheme_practice_question_finish_time
         WHERE practice_question_id = #{practiceQuestionId}
     </delete>
 
     <delete id="deleteBySchemeContentId">
-        DELETE FROM t_lab_scheme_content_practice_question
+        DELETE FROM t_lab_scheme_practice_question_finish_time
         WHERE lab_scheme_content_id = #{schemeContentId}
     </delete>
+
+    <select id="findBySchemeContentId"
+            resultMap="LabSchemeContentPracticeQuestionMap">
+        SELECT *
+        FROM t_lab_scheme_practice_question_finish_time
+        WHERE lab_scheme_content_id = #{schemeContentId}
+    </select>
 </mapper>

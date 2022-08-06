@@ -7,6 +7,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -53,5 +55,8 @@ public class PracticeQuestionDto extends PracticeQuestion {
 
     /** 实验题中练习题的顺序 */
     private Integer order;
+
+    /** 练习题截至时间 */
+    private Date finishTime;
 
 }

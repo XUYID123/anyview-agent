@@ -179,6 +179,8 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                 }
                 Map<Long, LabExercise> proExeMap = list.stream().collect(Collectors.toMap(LabExercise::getQuestionId, e -> e));
                 List<Integer> praQuestionPass = new ArrayList<>();
+                // 实时计算的总分：所有实验题分数综合/完成题数
+                Float totalScore = 0F;
                 // 已做题数，只要其中有一个练习题完成了，说明这道实验题已完成
                 int passNum = 0;
                 // 分数
@@ -215,11 +217,13 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                             }
                         }
                         LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), student.getId());
+                        totalScore += labScore.getScore();
                         labScores.add(labScore);
                         praQuestionPass.add(praQuestionSubmitNum);
                         correctNums.add(correctNum);
                     }
                 }
+                totalScore /= list.size();
                 StuLabScore score = new StuLabScore();
                 score.setSid(student.getId());
                 score.setCid(classId);
@@ -231,6 +235,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                 score.setPassNumInt(passNum);
                 score.setCorrectNum(correctNums);
                 score.setQuestions(praQuestionPass);
+                score.setTotalScore(totalScore);
                 studentDataList.add(score);
             }
         }

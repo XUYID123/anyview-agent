@@ -51,8 +51,6 @@ public class StuLabScore {
 
     /** 通过的题数 **/
     private Integer passNumInt;
-    /** 总的题数 **/
-    private Integer allNumInt;
 
     /** 开始时间 */
     private Date startTime;
@@ -70,6 +68,8 @@ public class StuLabScore {
     private int qualityReadOnly = 1;
     /** 是否可修改 0-否 1-是  */
     private int processReadOnly = 1;
+    /** 实时计算的总分：所有实验题分数综合/完成题数 **/
+    private Float totalScore = 0F;
 
     /** 编程分-编程题相关 **/
     private Float programScore;

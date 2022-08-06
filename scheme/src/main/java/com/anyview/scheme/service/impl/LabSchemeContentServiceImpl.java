@@ -166,5 +166,21 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
         }).collect(Collectors.toList());
     }
 
+    @Override
+    public String updatePracticeQuestionFinishTime(Long schemeContentId, List<Long> practiceQuestionIds, List<Date> finishTimes) {
+        labSchemePracticeQuestionFinishTimeDao.deleteBySchemeContentId(schemeContentId);
+        List<LabSchemePracticeQuestionFinishTime> times = new ArrayList<>();
+        for (int i = 0; i < practiceQuestionIds.size(); i++) {
+            if (Objects.nonNull(finishTimes.get(i))) {
+                LabSchemePracticeQuestionFinishTime time = new LabSchemePracticeQuestionFinishTime();
+                time.setSchemeContentId(schemeContentId);
+                time.setPracticeQuestionId(practiceQuestionIds.get(i));
+                time.setFinishTime(finishTimes.get(i));
+            }
+        }
+        labSchemePracticeQuestionFinishTimeDao.insertBatch(times);
+        return "更新成功";
+    }
+
 
 }

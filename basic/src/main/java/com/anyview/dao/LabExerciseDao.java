@@ -3,6 +3,9 @@ package com.anyview.dao;
 import com.anyview.entity.LabExercise;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * @author Makonike
  * @date 2022-05-09 21:43
@@ -34,6 +37,12 @@ public interface LabExerciseDao extends BaseDao<Long, LabExercise> {
      */
     Long findQuestionIdByLabExerciseId(@Param("labExerciseId") Long labExerciseId);
 
+    /**
+     * 只获取LabExercise相关字段
+     * @param params 相关参数
+     * @return labExercise列表
+     */
+    List<LabExercise> simpleFindList(@Param("params") Map<String, ?> params);
 
     /**
      *

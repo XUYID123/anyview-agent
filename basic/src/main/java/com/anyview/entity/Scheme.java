@@ -1,6 +1,5 @@
 package com.anyview.entity;
 
-import com.anyview.constants.EnumConstants;
 import com.anyview.dto.CatalogInfo;
 import com.anyview.entity.base.MultiRoleControllable;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -8,9 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
 @Data
 @NoArgsConstructor

@@ -2,10 +2,7 @@ package com.anyview.exercise.service.impl;
 
 import com.anyview.constants.PracticeEnum;
 import com.anyview.dao.*;
-import com.anyview.dto.AnyviewPageInfo;
-import com.anyview.dto.SchemeClassDto;
-import com.anyview.dto.StuLabScore;
-import com.anyview.dto.StuScore;
+import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.LabExerciseListDisplayDto;
 import com.anyview.exercise.exception.DataSimpleException;
@@ -243,6 +240,16 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         result.setStudentData(PageUtil.toPage(studentDataList, pageNumber, pageSize));
         result.setLabQuestions(resLabQuestionList);
         return result;
+    }
+
+    @Override
+    public AnyviewPageInfo<SchemeDetailDto> problemDataListOfHomework(Long teacherId, Long courseId, Long schemeId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        return null;
+    }
+
+    @Override
+    public AnyviewPageInfo<StuExerciseDetail> problemDataListOfStudent(Long teacherId, String term, Long courseId, Long schemeId, Long classId, Long studentId, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        return null;
     }
 
 //    @Override

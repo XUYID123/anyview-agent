@@ -4,6 +4,7 @@ import com.anyview.dto.AnyviewRole;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.service.LabExerciseService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,6 +25,8 @@ public class LabExerciseCorrectController {
     @Resource
     private LabExerciseService labExerciseService;
 
+    @Resource
+    private CourseArrangeService courseArrangeService;
 
     /**
      * 指定教师、作业表下，相关班级的每个章节数据总结列表
@@ -76,24 +79,23 @@ public class LabExerciseCorrectController {
      * @param search           模糊查询：班级、学号、姓名
      */
     @GetMapping("/list/homework/student-data")
-    public ResultDto<?> studentDataListOfHomework(Long teacherId,
-                                                  @RequestParam String term,
-                                                  Long courseId,
-                                                  @RequestParam Long schemeId,
-                                                  @RequestParam Long[] classIds,
-                                                  String search,
-                                                  String sortPropertyName,
-                                                  String sortRule,
-                                                  Integer pageNumber,
-                                                  Integer pageSize
+    public ResultDto<?> studentDataListOfHomework(@RequestParam(value = "teacherId") Long teacherId,
+                                                  @RequestParam(value = "term") String term,
+                                                  @RequestParam(value = "courseId") Long courseId,
+                                                  @RequestParam(value = "schemeId") Long schemeId,
+                                                  @RequestParam(value = "classIds") List<Long> classIds,
+                                                  @RequestParam(value = "search") String search,
+                                                  @RequestParam(value = "sortPropertyName") String sortPropertyName,
+                                                  @RequestParam(value = "sortRule") String sortRule,
+                                                  @RequestParam(value = "pageNumber") Integer pageNumber,
+                                                  @RequestParam(value = "pageSize") Integer pageSize
     ) {
         UserInfo currentUser = CurrentUserInfo.get();
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
         if (!role.isTeacher() && !role.isManager()) {
             throw new RuntimeException("权限不足");
         }
-        List<Long> classIdList = new ArrayList<>(classIds.length);
-        Collections.addAll(classIdList, classIds);
+        Collections.addAll(classIds);
         // 参数处理
         if ("".equals(search)) {
             search = null;
@@ -102,9 +104,55 @@ public class LabExerciseCorrectController {
             sortPropertyName = null;
         }
         teacherId = role.isTeacher() ? currentUser.getId() : teacherId;
-        return ResultDto.buildSuccessData(labExerciseService.getStudentDataList(teacherId, term, courseId, schemeId, classIdList, search, sortPropertyName, sortRule, pageNumber, pageSize));
+        return ResultDto.buildSuccessData(labExerciseService.getStudentDataList(teacherId, term, courseId, schemeId, classIds, search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
 
-
+    /**
+     * 根据教师id和作业表id, 获取作业表的全部题目数据.
+     * 数据包括教师的作业表下, 其相关班级学生的做题结果总结:
+     * 已完成人数, 平均编译正确/错误次数, 平均运行正确/错误次数, 平均做题时长
+     *
+     * @param courseId         课程id
+     * @param schemeId         作业表id
+     * @param term             学期
+     * @param search           模糊查询: 题目编号, 题目简介
+     * @param sortPropertyName 排序关键字
+     * @param sortRule         排序规则
+     * @param pageNumber       分页的页码
+     * @param pageSize         分页的大小
+     * @return 题目数据总结列表
+     */
+    @GetMapping("/list/problem-data")
+    public ResultDto<?> problemDataListOfHomework(@RequestParam(value = "teacherId") Long teacherId,   // 管理传参
+                                                  @RequestParam(value = "courseId") Long courseId,    // 教师必传
+                                                  @RequestParam(value = "schemeId") Long schemeId,
+                                                  @RequestParam(value = "term") String term,
+                                                  @RequestParam(value = "search") String search,
+                                                  @RequestParam(value = "sortPropertyName") String sortPropertyName,
+                                                  @RequestParam(value = "sortRule") String sortRule,
+                                                  @RequestParam(value = "pageNumber") Integer pageNumber,
+                                                  @RequestParam(value = "pageSize") Integer pageSize
+    ) {
+        UserInfo currentUser = CurrentUserInfo.get();
+        AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
+        // 参数处理
+        if ("".equals(search)) {
+            search = null;
+        }
+        if ("".equals(sortPropertyName)) {
+            sortPropertyName = null;
+        }
+        // 教师权限
+        if (role.isTeacher()) {
+            return ResultDto.buildSuccessData(labExerciseService.problemDataListOfHomework(currentUser.getId(), courseId, schemeId, term, search, sortPropertyName, sortRule, pageNumber, pageSize));
+        }
+        // 管理员权限
+        if (role.isManager()) {
+            return ResultDto.buildSuccessData(labExerciseService.problemDataListOfHomework(teacherId, courseId, schemeId, term, search, sortPropertyName, sortRule, pageNumber, pageSize));
+        }
+        // 学生权限
+        Long classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
+        return ResultDto.buildSuccessData(labExerciseService.problemDataListOfStudent(null, term, courseId, schemeId, classId, currentUser.getId(), search, sortPropertyName, sortRule, pageNumber, pageSize));
+    }
 
 }

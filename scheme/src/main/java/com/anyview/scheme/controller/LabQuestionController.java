@@ -3,9 +3,7 @@ package com.anyview.scheme.controller;
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.FileDto;
 import com.anyview.dto.ResultDto;
-import com.anyview.entity.LabPracticeContent;
 import com.anyview.entity.LabQuestion;
-import com.anyview.scheme.model.dto.LabPracticeContentDto;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.LabQuestionService;
@@ -143,14 +141,6 @@ public class LabQuestionController {
         return ResultDto.buildSuccessData(fileDtos);
     }
 
-    @PutMapping("/practiceContent")
-    public ResultDto<?> batchUpdateLabPracticeContent(@RequestBody List<LabPracticeContent> contentList) {
-        Integer result = labQuestionService.updatePracticeContent(contentList);
-        if (result == 0) {
-            return ResultDto.buildSimpleErrorMessage("更新失败，请规范输入需要更新的内容");
-        }
-        return ResultDto.buildSuccessMessage("更新成功，共更新数据" + result + "条！");
-    }
 
 
 }

@@ -69,7 +69,6 @@ public class PracticeExerciseServiceTest {
         Long leId = 1L;
         Long lqId = 1L;
         LabPracticeContent lpc = new LabPracticeContent();
-        lpc.setFinishTime(new Date(new Date().getTime() + 100000L));
         LabScore ls = new LabScore();
         ls.setId(1L);
         ls.setScore(1);

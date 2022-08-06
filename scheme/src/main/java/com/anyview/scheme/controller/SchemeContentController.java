@@ -11,6 +11,7 @@ import com.anyview.scheme.service.SchemeService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -95,9 +96,10 @@ public class SchemeContentController {
     @PostMapping("/lab" + CommonOperation.OPERATE)
     public ResultDto<String> labContentInsert(
             Long schemeId,
+            @RequestParam(value = "scores") List<Float> scores,
             @RequestParam(value = "questionIds") List<Long> questionIds
     ) {
-        Integer num = labSchemeContentService.addLabQuestionToScheme(schemeId, questionIds);
+        Integer num = labSchemeContentService.addLabQuestionToScheme(schemeId, questionIds, scores);
         if (num > 0) {
             return ResultDto.buildSuccessMessage("添加成功");
         } else {
@@ -154,6 +156,29 @@ public class SchemeContentController {
         params.put("sortRule", sortRule);
 
         return ResultDto.buildSuccessData(labSchemeContentService.findLabSchemeContent(pageNumber, pageSize, params));
+    }
+
+    /**
+     * 根据SchemeContentId获取所有练习题，包含截至时间
+     * 用于修改scheme里实验题的练习题的截至时间
+     * @return 练习题列表
+     */
+    @GetMapping("/lab/practiceQuestion/"+ CommonOperation.LIST)
+    public ResultDto<?> findPracticeQuestionsByLabSchemeContentId(
+            @RequestParam("schemeContentId") Long schemeContentId
+    ){
+        return ResultDto.buildSuccessData(labSchemeContentService.findPracticeQuestionsByLabSchemeContentId(schemeContentId));
+    }
+
+
+    @PutMapping("/lab/practiceQuestion/finishTime")
+    public ResultDto<?> updatePracticeQuestionFinishTime(
+            Long schemeContentId,
+            List<Long> practiceQuestionIds,
+            List<Date> finishTimes
+    ) {
+        return ResultDto.buildSuccessMessage(labSchemeContentService.updatePracticeQuestionFinishTime(schemeContentId,
+                practiceQuestionIds,finishTimes));
     }
 
 }

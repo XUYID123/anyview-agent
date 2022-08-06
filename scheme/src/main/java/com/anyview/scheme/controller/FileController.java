@@ -44,20 +44,10 @@ public class FileController {
         String extension = FilenameUtils.getExtension(fileName);
         String mimeType = httpServletRequest.getSession().getServletContext().getMimeType("." + extension);
         httpServletResponse.setHeader("content-type", mimeType);
-        ServletOutputStream servletOutputStream = null;
-        try {
-            servletOutputStream = httpServletResponse.getOutputStream();
+        try (ServletOutputStream servletOutputStream = httpServletResponse.getOutputStream()){
             fileService.readFile(time, fileName, servletOutputStream);
         } catch (IOException ex) {
-            ex.printStackTrace();
-        }finally {
-            if (servletOutputStream != null) {
-                try {
-                    servletOutputStream.close();
-                } catch (IOException e) {
-                    log.warn("filewarn",e);
-                }
-            }
+            log.warn("warn",ex);
         }
     }
 

@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * @author Makonike
@@ -63,5 +66,45 @@ public class LabExerciseCorrectController {
         teacherId = role.isTeacher() ? currentUser.getId() : teacherId;
         return ResultDto.buildSuccessData(labExerciseService.getClassDataList(teacherId, courseId, schemeId, term, proportion, search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
+
+
+    /**
+     * 指定作业表、班级下的学生列表
+     *
+     * @param schemeId         作业表id
+     * @param classIds         班级id
+     * @param search           模糊查询：班级、学号、姓名
+     */
+    @GetMapping("/list/homework/student-data")
+    public ResultDto<?> studentDataListOfHomework(Long teacherId,
+                                                  @RequestParam String term,
+                                                  Long courseId,
+                                                  @RequestParam Long schemeId,
+                                                  @RequestParam Long[] classIds,
+                                                  String search,
+                                                  String sortPropertyName,
+                                                  String sortRule,
+                                                  Integer pageNumber,
+                                                  Integer pageSize
+    ) {
+        UserInfo currentUser = CurrentUserInfo.get();
+        AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
+        if (!role.isTeacher() && !role.isManager()) {
+            throw new RuntimeException("权限不足");
+        }
+        List<Long> classIdList = new ArrayList<>(classIds.length);
+        Collections.addAll(classIdList, classIds);
+        // 参数处理
+        if ("".equals(search)) {
+            search = null;
+        }
+        if ("".equals(sortPropertyName)) {
+            sortPropertyName = null;
+        }
+        teacherId = role.isTeacher() ? currentUser.getId() : teacherId;
+        return ResultDto.buildSuccessData(labExerciseService.getStudentDataList(teacherId, term, courseId, schemeId, classIdList, search, sortPropertyName, sortRule, pageNumber, pageSize));
+    }
+
+
 
 }

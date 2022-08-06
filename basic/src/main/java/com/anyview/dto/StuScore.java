@@ -17,67 +17,63 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class StuScore {
-    /* 学生ID */
+    /** 学生ID */
     private Long sid;
-    /* 作业表ID */
+    /** 作业表ID */
     private Long vid;
-    /* 班级ID */
+    /** 班级ID */
     private Long cid;
-    /* 课程ID */
+    /** 课程ID */
     private Long courseId;
-    /* 班级名称 */
+    /** 班级名称 */
     private String className;
-    /* 学号 */
+    /** 学号 */
     private String username;
-    /* 名字 */
+    /** 名字 */
     private String name;
-    /* 性别 */
+    /** 性别 */
     private String sex;
-    /* 课程名 */
+    /** 课程名 */
     private String courseName;
-    /* 作业表名 */
+    /** 作业表名 */
     private String tableName;
-    /* 编译正确次数 */
+    /** 编译正确次数 */
     private Integer compRightCount = 0;
-    /* 编译错误次数 */
+    /** 编译错误次数 */
     private Integer compErrorCount = 0;
-    /* 运行正确次数 */
+    /** 运行正确次数 */
     private Integer runRightCount = 0;
-    /* 运行错误次数 */
+    /** 运行错误次数 */
     private Integer runErrorCount = 0;
-    /* 分数 */
+    /** 分数 */
     private Float score = 0F;
-    /* 质量分 */
+    /** 质量分 */
     private Float qualityScore = 0F;
-    /* 过程分 */
+    /** 过程分 */
     private Float processScore = 0F;
-    /* 已完成题数 eg:19/25 */
+    /** 已完成题数 eg:19/25 */
     private String passNum;
 
-    /**
-     * 通过的题数    --方便排序
-     */
+    /** 通过的题数 **/
     private Integer passNumInt;
-    /**
-     * 总的题数      --方便排序
-     */
+    /** 总的题数 **/
     private Integer allNumInt;
 
-    /* 开始时间 */
+    /** 开始时间 */
     private Date startTime;
-    /* 通过时间 */
+    /** 通过时间 */
     private Date passTime;
-    /* 在线时长：秒*/
+    /** 在线时长：秒*/
     private Long totalTime = 0L;
-    /* 上次登录时间 */
+    /** 上次登录时间 */
     private Date lastLoginTime;
-    /* 登录IP */
+    /** 登录IP */
     private String LogIPAndIP;
-    /* 章节完成情况 格式：章-14/16 */
+    /** 章节完成情况 格式：章-14/16 */
     private List<String> chapters;
-    /* 是否可修改 0-否 1-是  */
+    /** 是否可修改 0-否 1-是  */
     private int qualityReadOnly = 1;
-    /* 是否可修改 0-否 1-是  */
+    /** 是否可修改 0-否 1-是  */
     private int processReadOnly = 1;
 
     /**

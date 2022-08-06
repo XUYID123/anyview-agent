@@ -87,7 +87,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                 continue;
             }
             Map<Long, List<LabExercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(LabExercise::getQuestionId));
-            int target = (int) Math.ceil (1.0 * proportion * aClass.getStudentCount() / 100);;
+            int target = (int) Math.ceil(1.0 * proportion * aClass.getStudentCount() / 100);
             int passNum = 0;
             List<String> chapters = new LinkedList<>();
             // 各章节

@@ -11,6 +11,7 @@ import com.anyview.scheme.service.SchemeService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -167,6 +168,17 @@ public class SchemeContentController {
             @RequestParam("schemeContentId") Long schemeContentId
     ){
         return ResultDto.buildSuccessData(labSchemeContentService.findPracticeQuestionsByLabSchemeContentId(schemeContentId));
+    }
+
+
+    @PutMapping("/lab/practiceQuestion/finishTime")
+    public ResultDto<?> updatePracticeQuestionFinishTime(
+            Long schemeContentId,
+            List<Long> practiceQuestionIds,
+            List<Date> finishTimes
+    ) {
+        return ResultDto.buildSuccessMessage(labSchemeContentService.updatePracticeQuestionFinishTime(schemeContentId,
+                practiceQuestionIds,finishTimes));
     }
 
 }

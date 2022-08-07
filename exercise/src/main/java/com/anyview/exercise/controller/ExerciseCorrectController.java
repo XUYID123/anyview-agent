@@ -396,7 +396,7 @@ public class ExerciseCorrectController {
      * @param sortRule         排序规则 asc || desc
      * @param pageNumber       当前页号
      * @param pageSize         页大小
-     * @return  题目数据
+     * @return 题目数据
      */
     @GetMapping("/list/student/problem-data")
     public ResultDto<?> problemDataListOfStudent(Long teacherId,
@@ -494,6 +494,7 @@ public class ExerciseCorrectController {
 
     /**
      * 评小题分 此时scoreTable是以求平均值规则计算
+     *
      * @return java.lang.Long
      */
     @PutMapping("/updateScore")
@@ -605,6 +606,7 @@ public class ExerciseCorrectController {
 
     /**
      * 学生个人图形概况
+     *
      * @return
      */
     @GetMapping("/visualChart/stuDetail")
@@ -625,6 +627,7 @@ public class ExerciseCorrectController {
 
     /**
      * 学生个人章节图形概况
+     *
      * @return [题目ID, 题目名称, 个人xxx, 合班平均xxx]
      * 其中xxx是：编译正确次数，编译错误次数，运行正确次数，运行错误次数，完成时间
      * @Param chapter

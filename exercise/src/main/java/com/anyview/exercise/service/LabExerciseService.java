@@ -5,6 +5,7 @@ import com.anyview.entity.LabExercise;
 import com.anyview.service.BaseService;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author Makonike
@@ -68,6 +69,9 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
     /**
      * 指定课程安排和作业表下、获取指定学生的各题目情况
      *
+     * @param teacherId        教师id
+     * @param term             学期 - 2020春
+     * @param courseId         课程id
      * @param schemeId         作业表id
      * @param classId          班级id
      * @param studentId        学id
@@ -79,5 +83,19 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
      * @return 学生的题目情况
      */
     AnyviewPageInfo<StuExerciseDetail> getQuestionDataListForStudent(Long teacherId, String term, Long courseId, Long schemeId, Long classId, Long studentId, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
+
+    /**
+     * 题目平均数据。包括只统计已通过的，全部两类
+     *
+     * @param teacherId 教师id
+     * @param courseId  课程id
+     * @param schemeId  作业表id
+     * @param term      学期
+     * @param problemId 题目id
+     * @param classId   班级id
+     * @return 平均数据的map集
+     */
+    Map<String, Object> problemDataAvg(Long teacherId, Long courseId, Long schemeId, String term, Long problemId, Long classId);
+
 
 }

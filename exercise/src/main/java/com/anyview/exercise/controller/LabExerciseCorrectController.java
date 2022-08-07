@@ -6,7 +6,9 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.service.LabExerciseService;
+import com.anyview.utils.JwtUtil;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -74,9 +76,9 @@ public class LabExerciseCorrectController {
     /**
      * 指定作业表、班级下的学生列表
      *
-     * @param schemeId         作业表id
-     * @param classIds         班级id
-     * @param search           模糊查询：班级、学号、姓名
+     * @param schemeId 作业表id
+     * @param classIds 班级id
+     * @param search   模糊查询：班级、学号、姓名
      */
     @GetMapping("/list/homework/student-data")
     public ResultDto<?> studentDataListOfHomework(@RequestParam(value = "teacherId") Long teacherId,
@@ -154,5 +156,37 @@ public class LabExerciseCorrectController {
         Long classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
         return ResultDto.buildSuccessData(labExerciseService.getQuestionDataListForStudent(null, term, courseId, schemeId, classId, currentUser.getId(), search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
+
+    /**
+     * 指定教师, 作业表, 相关班级里学生在这道题的做题数据总结
+     *
+     * @param teacherId 教师id
+     * @param courseId  课程id
+     * @param schemeId  作业表id
+     * @param term      学期
+     * @param problemId 题目id
+     * @return 全部/已完成的学生的平均编译正确/错误次数, 平均运行正确/错误次数, 平均做题时长
+     */
+    @GetMapping("/problem-data")
+    public ResultDto<?> problemDataAvg(@RequestParam(value = "teacherId") Long teacherId,
+                                       @RequestParam(value = "courseId") Long courseId,
+                                       @RequestParam(value = "schemeId") Long schemeId,
+                                       @RequestParam(value = "term") String term,
+                                       @RequestParam(value = "problemId") Long problemId
+    ) {
+        UserInfo currentUser = CurrentUserInfo.get();
+        // 教师权限
+        if (currentUser.isTeacher()) {
+            return ResultDto.buildSuccessData(labExerciseService.problemDataAvg(currentUser.getId(), courseId, schemeId, term, problemId, null));
+        }
+        // 管理权限
+        if (currentUser.isManager()) {
+            return ResultDto.buildSuccessData(labExerciseService.problemDataAvg(teacherId, courseId, schemeId, term, problemId, null));
+        }
+        // 学生权限
+        Long classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
+        return ResultDto.buildSuccessData(labExerciseService.problemDataAvg(null, courseId, schemeId, term, problemId, classId));
+    }
+
 
 }

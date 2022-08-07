@@ -345,6 +345,61 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         return null;
     }
 
+    @Override
+    public Map<String, Object> problemDataAvg(Long teacherId, Long courseId, Long schemeId, String term, Long problemId, Long classId) {
+        Map<String, Object> simpleFindParams = new HashMap<>(5);
+        simpleFindParams.put("teacherId", teacherId);
+        simpleFindParams.put("term", term);
+        simpleFindParams.put("courseId", courseId);
+        simpleFindParams.put("schemeId", schemeId);
+        simpleFindParams.put("problemId", problemId);
+        // 简易查找LabExercise
+        List<LabExercise> exercises = labExerciseDao.simpleFindList(simpleFindParams);
+        if (exercises == null || exercises.size() <= 0) {
+            log.info("学期{}教师{}作业表{}班级{}题目{}没有做题数据", term, teacherId, schemeId, classId, problemId);
+        }
+        // 计算数据
+        return toCountExercises(exercises);
+    }
+
+
+    private Map<String, Object> toCountExercises(List<LabExercise> exercises) {
+        HashMap<String, Object> resMap = new HashMap<>();
+        if (exercises == null || exercises.size() <= 0) {
+            resMap.put("passNum", 0);
+            resMap.put("compRightAvg", 0.0);
+            resMap.put("compErrorAvg", 0.0);
+            resMap.put("runRightAvg", 0.0);
+            resMap.put("runErrorAvg", 0.0);
+            resMap.put("accumTimeAvg", 0.0);
+
+            resMap.put("passNum", 0);
+            resMap.put("allCompRightAvg", 0.0);
+            resMap.put("allCompErrorAvg", 0.0);
+            resMap.put("allRunRightAvg", 0.0);
+            resMap.put("allRunErrorAvg", 0.0);
+            resMap.put("allAccumTimeAvg", 0.0);
+        }
+        // 通过
+        List<LabExercise> passExercises = exercises.stream().filter(e -> e.getExerciseStatus() == 2).collect(Collectors.toList());
+        int passNum = passExercises.size();
+        resMap.put("passNum", passNum);
+        resMap.put("compRightAvg", passNum == 0 ? 0 : passExercises.stream().filter(e -> e.getCmpRightCount() != null).mapToInt(LabExercise::getCmpRightCount).sum() * 1f / passNum);
+        resMap.put("compErrorAvg", passNum == 0 ? 0 : passExercises.stream().filter(e -> e.getCmpErrorCount() != null).mapToInt(LabExercise::getCmpErrorCount).sum() * 1f / passNum);
+        resMap.put("runRightAvg", passNum == 0 ? 0 : passExercises.stream().filter(e -> e.getRunRightCount() != null).mapToInt(LabExercise::getRunRightCount).sum() * 1f / passNum);
+        resMap.put("runErrorAvg", passNum == 0 ? 0 : passExercises.stream().filter(e -> e.getRunErrorCount() != null).mapToInt(LabExercise::getRunErrorCount).sum() * 1f / passNum);
+        resMap.put("accumTimeAvg", passNum == 0 ? 0 : passExercises.stream().filter(e -> e.getAccumTime() != null).mapToLong(LabExercise::getAccumTime).sum() / passNum);
+        // 总的
+        int allSize = exercises.size();
+        resMap.put("passNum", passNum);
+        resMap.put("allCompRightAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getCmpRightCount() != null).mapToInt(LabExercise::getCmpRightCount).sum() * 1f / allSize);
+        resMap.put("allCompErrorAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getCmpErrorCount() != null).mapToInt(LabExercise::getCmpErrorCount).sum() * 1f / allSize);
+        resMap.put("allRunRightAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getRunRightCount() != null).mapToInt(LabExercise::getRunRightCount).sum() * 1f / allSize);
+        resMap.put("allRunErrorAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getRunErrorCount() != null).mapToInt(LabExercise::getRunErrorCount).sum() * 1f / allSize);
+        resMap.put("allAccumTimeAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getAccumTime() != null).mapToLong(LabExercise::getAccumTime).sum() / allSize);
+        return resMap;
+    }
+
 //    @Override
 //    public void autoScoreUpdate(List<Exercise> exercises, Long schemeId, Long classId) {
 //        Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));

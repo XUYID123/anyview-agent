@@ -5,6 +5,7 @@ import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.service.LabExerciseService;
 import com.anyview.exercise.service.LabQuestionService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -16,7 +17,8 @@ import java.util.List;
  * @author Makonike
  * @date 2022-08-06 12:48
  **/
-@RestController("/ExerciseCorrect/lab")
+@RestController
+@RequestMapping("/ExerciseCorrect/lab")
 public class LabExerciseCorrectController {
 
     @Resource

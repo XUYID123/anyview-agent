@@ -42,7 +42,7 @@ public interface LabExerciseDao extends BaseDao<Long, LabExercise> {
      * @param params 相关参数
      * @return labExercise列表
      */
-    List<LabExercise> simpleFindList(@Param("params") Map<String, ?> params);
+    List<LabExercise> simpleFindList(Map<String, ?> params);
 
     /**
      *

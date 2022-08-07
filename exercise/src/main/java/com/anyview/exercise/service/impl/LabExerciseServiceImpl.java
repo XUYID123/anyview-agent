@@ -103,12 +103,14 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
             Map<Long, List<LabExercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(LabExercise::getQuestionId));
             int target = (int) Math.ceil(1.0 * proportion * aClass.getStudentCount() / 100);
             int passNum = 0;
+            int allNum = 0;
             List<String> chapters = new LinkedList<>();
             // 各章节
             for (Integer chapter : chapterList) {
                 int chapterPassCount = 0;
                 // 各题目
                 List<LabQuestion> quesList = chapterQuesMap.get(chapter);
+                allNum += quesList.size();
                 for (LabQuestion question : quesList) {
                     List<LabExercise> list = proExeMap.get(question.getId());
                     if (list == null || list.size() <= 0) {
@@ -122,7 +124,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
             }
             SchemeClassDto dto = new SchemeClassDto(aClass.getId(), schemeId, aClass.getName(),
                     Math.toIntExact(aClass.getStudentCount()), String.valueOf(passNum) + '/' + questions.size(),
-                    chapters, passNum, chapterList.size());
+                    chapters, passNum, allNum);
             schemeClassDs.add(dto);
         }
         schemeClassDs.sort(new SortComparator(SchemeClassDto.class, sortPropertyName, sortRule, "className"));

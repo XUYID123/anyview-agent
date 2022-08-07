@@ -272,7 +272,6 @@ public class ExerciseCorrectController {
     /**
      * 指定教师、作业表下，相关班级的每个章节数据总结列表
      *
-     * @param token            请求头
      * @param term             学期. null: 当前学期, "全部学期": 全部学期, 其他: 指定学期
      * @param courseId         课程id
      * @param schemeId         作业表id

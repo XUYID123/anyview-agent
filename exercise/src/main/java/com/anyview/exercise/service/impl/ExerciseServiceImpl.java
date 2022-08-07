@@ -430,6 +430,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             dto.setClassName(cla.getName());
             dto.setStudentAmount(Math.toIntExact(cla.getStudentCount()));
             dto.setPassNumInt(passNum);
+            // TODO: 这个不是题目总数吗，为什么设置章节数
             dto.setAllNumInt(chapterList.size());
             dto.setPassNum(String.valueOf(passNum) + '/' + questions.size());
             dto.setChapters(chapters);

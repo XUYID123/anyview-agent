@@ -6,14 +6,12 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.service.LabExerciseService;
-import com.anyview.utils.JwtUtil;
+import com.anyview.exercise.service.LabQuestionService;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -29,6 +27,9 @@ public class LabExerciseCorrectController {
 
     @Resource
     private CourseArrangeService courseArrangeService;
+
+    @Resource
+    private LabQuestionService labQuestionService;
 
     /**
      * 指定教师、作业表下，相关班级的每个章节数据总结列表
@@ -186,6 +187,23 @@ public class LabExerciseCorrectController {
         // 学生权限
         Long classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
         return ResultDto.buildSuccessData(labExerciseService.problemDataAvg(null, courseId, schemeId, term, problemId, classId));
+    }
+
+    /**
+     * 获取题目
+     * 现在只包括: 题目内容
+     *
+     * @param problemId 题目id
+     * @return 题目（只包含部分属性）
+     */
+    @GetMapping("/problem")
+    public ResultDto<?> getProblem(@RequestParam("problemId") Long problemId) {
+        UserInfo currentUser = CurrentUserInfo.get();
+        AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
+        if (!role.isTeacher() && !role.isManager()) {
+            throw new RuntimeException("权限不足");
+        }
+        return ResultDto.buildSuccessData(labQuestionService.simpleFindByProblemId(problemId));
     }
 
 

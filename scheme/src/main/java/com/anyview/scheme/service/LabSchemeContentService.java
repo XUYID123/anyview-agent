@@ -5,6 +5,7 @@ import com.anyview.entity.LabQuestion;
 import com.anyview.entity.LabSchemeContent;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.SchemeContentTable;
+import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
@@ -52,7 +53,7 @@ public interface LabSchemeContentService extends BaseService<Long, LabSchemeCont
      * @param params :
      * @return 作业表已选题目列表
      */
-    PageInfo<LabQuestion> findLabSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params);
+    PageInfo<LabQuestionDto> findLabSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params);
 
     /**
      * 获取某个实验题的所有练习题列表，包含练习题的截至时间

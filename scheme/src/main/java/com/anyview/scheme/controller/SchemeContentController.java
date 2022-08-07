@@ -173,6 +173,9 @@ public class SchemeContentController {
     }
 
 
+    /**
+     * 给练习题添加截至时间
+     */
     @PutMapping("/lab/practiceQuestion/finishTime" + CommonOperation.OPERATE)
     public ResultDto<?> updatePracticeQuestionFinishTime(
             Long schemeId,
@@ -183,6 +186,9 @@ public class SchemeContentController {
                 practiceQuestionId,finishTime));
     }
 
+    /**
+     * 取消练习题截至时间
+     */
     @DeleteMapping("/lab/practiceQuestion/finishTime" + CommonOperation.OPERATE)
     public ResultDto<?> deletePracticeQuestionFinishTime(
             Long schemeId,

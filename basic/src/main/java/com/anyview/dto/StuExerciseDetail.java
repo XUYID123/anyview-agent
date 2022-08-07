@@ -16,35 +16,35 @@ import java.util.Date;
 @AllArgsConstructor
 public class StuExerciseDetail {
     
-    // 作业答案ID *
+    /** 作业答案ID **/
     private Long eid;
-    // 章名 
+    /** 章名 **/
     private String chapter;
     /** 题目id */
     private Long questionId;
-    // 题目编号 
+    /** 题目编号 **/
     private String questionName;
-    // 题目简介 
+    /** 题目简介 **/
     private String memo;
-    // 题目难度 
+    /** 题目难度 **/
     private Integer difficulty;
 
-    // 编译正确次数 *
+    /** 编译正确次数 **/
     private Integer cmpRightCount;
-    // 编译错误次数 *
+    /** 编译错误次数 **/
     private Integer cmpErrorCount;
-    // 运行正确次数 *
+    /** 运行正确次数 **/
     private Integer runRightCount;
-    // 运行错误次数 *
+    /** 运行错误次数 **/
     private Integer runErrCount;
 
-    // 做题时长：秒 *
+    /** 做题时长：秒 **/
     private Long accumTime;
-    // 首次通过时间 *
+    /** 首次通过时间 **/
     private Date firstPastTime;
-    // 卷面分 *
+    /** 卷面分 **/
     private Float qualityScore;
-    // 态度分 *
+    /** 态度分 **/
     private Float processScore;
 
     /**
@@ -52,25 +52,25 @@ public class StuExerciseDetail {
      */
     private Float score;
 
-    // 是否可修改 0-否 1-是 当scoreTable为人工评卷面分 则不可修改小题卷面分 
+    /** 是否可修改 0-否 1-是 当scoreTable为人工评卷面分 则不可修改小题卷面分 **/
     private int qualityReadOnly;
-    // 是否可修改 0-否 1-是 当scoreTable为人工评态度分 则不可修改小题态度分 
+    /** 是否可修改 0-否 1-是 当scoreTable为人工评态度分 则不可修改小题态度分 **/
     private int processReadOnly;
 
-    /**** 以下为“+”展开详情 ****/
+    /* 以下为“+”展开详情 */
 
-    // 题目内容
+    /** 题目内容 **/
     private String pSubject;
-    // 系统答案 
+    /** 系统答案  **/
     private String stdAnswer;
-    // 学生答案
+    /** 学生答案 **/
     private String eContent;
-    /** 教师评语 */
+    /** 教师评语 **/
     private String eComment;
-    // 错误数据 *
+    /** 错误数据 **/
     private String errorOrder;
 
-    // 该题目班级平均情况 
+    /** 该题目班级平均情况 **/
     private SchemeDetailDto schemeDetailDto;
 
 }

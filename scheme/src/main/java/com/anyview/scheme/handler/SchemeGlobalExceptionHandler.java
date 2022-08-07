@@ -29,6 +29,12 @@ public class SchemeGlobalExceptionHandler {
         return ResultDto.buildErrorMessage(ResultCodeEnum.ERROR.getCode(), ResultCodeEnum.ERROR.getMessage());
     }
 
+    @ExceptionHandler(RuntimeException.class)
+    public ResultDto<?> runtimeExceptionHandler(RuntimeException exception) {
+        log.error("运行时错误：{},{}",exception.getClass().getName() ,exception.getMessage());
+        return ResultDto.buildSimpleErrorMessage(exception.getMessage());
+    }
+
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResultDto<?> parameterExceptionHandler(MissingServletRequestParameterException exception) {
         log.error("错误请求：{},{}",exception.getClass().getName() ,exception.getMessage());

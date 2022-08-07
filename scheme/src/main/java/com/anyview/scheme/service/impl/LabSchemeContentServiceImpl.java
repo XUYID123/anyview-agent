@@ -6,6 +6,7 @@ import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
+import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeService;
@@ -135,24 +136,30 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     }
 
     @Override
-    public PageInfo<LabQuestion> findLabSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+    public PageInfo<LabQuestionDto> findLabSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
         //创建对象时已经检查了是否分页安全
         AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
 
         PageHelper.startPage(pageNumber, pageSize);
-        return new AnyviewPageInfo<>(labQuestionDao.findBySchemeIdAndQuestionName(params));
+        List<LabQuestion> labQuestions = labQuestionDao.findBySchemeIdAndQuestionName(params);
+        List<LabQuestionDto> labQuestionDtos =  labQuestions.stream().map(p->{
+            DozerBeanMapper dozerBeanMapper = new DozerBeanMapper();
+            LabQuestionDto labQuestionDto = dozerBeanMapper.map(p,LabQuestionDto.class);
+            labQuestionDto.setSchemeId((Long)params.get("schemeId"));
+            return labQuestionDto;
+        }).collect(Collectors.toList());
+        return new AnyviewPageInfo<>(labQuestionDtos);
     }
 
     @Override
-    public List<PracticeQuestionDto> findPracticeQuestionsByLabSchemeContentId(Long schemeContentId) {
+    public List<PracticeQuestionDto> findPracticeQuestionsBySchemeIdIdAndLabQuestionId(Long schemeId,Long labQuestionId) {
         //获取练习题列表
-        Long labQuestionId = labSchemeContentDao.findLabQuestionIdBySchemeContentId(schemeContentId);
-        List<PracticeQuestion> practiceQuestions = practiceQuestionDao.findByLabLqId(labQuestionId);
+        List<PracticeQuestion> practiceQuestions = practiceQuestionDao.findSimplePracticeQuestionByLabQuestionId(labQuestionId);
         practiceQuestions.sort(Comparator.comparingInt(PracticeQuestion::getOrder));
         DozerBeanMapper mapper = new DozerBeanMapper();
         //获取截至时间
         List<LabSchemePracticeQuestionFinishTime> times = labSchemePracticeQuestionFinishTimeDao
-                .findBySchemeContentId(schemeContentId);
+                .findBySchemeIdAndLabQuestionId(schemeId,labQuestionId);
         Map<Long,Date> map = new HashMap<>();
         for (LabSchemePracticeQuestionFinishTime time : times) {
             map.put(time.getPracticeQuestionId(),time.getFinishTime());
@@ -167,20 +174,27 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     }
 
     @Override
-    public String updatePracticeQuestionFinishTime(Long schemeContentId, List<Long> practiceQuestionIds, List<Date> finishTimes) {
-        labSchemePracticeQuestionFinishTimeDao.deleteBySchemeContentId(schemeContentId);
-        List<LabSchemePracticeQuestionFinishTime> times = new ArrayList<>();
-        for (int i = 0; i < practiceQuestionIds.size(); i++) {
-            if (Objects.nonNull(finishTimes.get(i))) {
-                LabSchemePracticeQuestionFinishTime time = new LabSchemePracticeQuestionFinishTime();
-                time.setSchemeContentId(schemeContentId);
-                time.setPracticeQuestionId(practiceQuestionIds.get(i));
-                time.setFinishTime(finishTimes.get(i));
-            }
-        }
-        labSchemePracticeQuestionFinishTimeDao.insertBatch(times);
-        return "更新成功";
+    public String updatePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId, Date finishTime) {
+        //删除并添加
+        labSchemePracticeQuestionFinishTimeDao
+                .deleteBySchemeIdAndPracticeQuestionId(schemeId,practiceQuestionId);
+        LabSchemePracticeQuestionFinishTime time = new LabSchemePracticeQuestionFinishTime();
+        time.setSchemeId(schemeId);
+        time.setPracticeQuestionId(practiceQuestionId);
+        time.setFinishTime(finishTime);
+        labSchemePracticeQuestionFinishTimeDao.insert(time);
+        return "设置截至时间成功";
     }
+
+
+    @Override
+    public String deletePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId) {
+        //删除并添加
+        labSchemePracticeQuestionFinishTimeDao
+                .deleteBySchemeIdAndPracticeQuestionId(schemeId,practiceQuestionId);
+        return "删除截至时间成功";
+    }
+
 
 
 }

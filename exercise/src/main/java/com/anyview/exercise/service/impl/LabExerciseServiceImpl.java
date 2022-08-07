@@ -4,7 +4,7 @@ import com.anyview.constants.PracticeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
-import com.anyview.exercise.dto.LabExerciseListDisplayDto;
+import com.anyview.dto.LabExerciseListDisplayDto;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.LabExerciseService;
 import com.anyview.exercise.util.PageUtil;
@@ -243,12 +243,100 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
     }
 
     @Override
-    public AnyviewPageInfo<SchemeDetailDto> problemDataListOfHomework(Long teacherId, Long courseId, Long schemeId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
-        return null;
+    public AnyviewPageInfo<LabSchemeCorrectDisplayDto> getQuestionDataListForTeacher(Long teacherId, Long courseId, Long schemeId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        // return questionData and finishPerson
+        List<LabSchemeCorrectDisplayDto> result = new ArrayList<>();
+
+        List<LabQuestion> questions = labQuestionDao.findBySchemeId(schemeId);
+        if (questions == null || questions.size() <= 0) {
+            log.info("作业表{}没有题目", schemeId);
+            throw new DataSimpleException("该作业表没有题目");
+        }
+        // 筛选
+        questions = questions
+                .stream()
+                .filter(q -> search == null || "".equals(search) || q.getName().contains(search) || q.getRemark().contains(search))
+                .collect(Collectors.toList());
+
+        Map<String, Object> simpleFindParams = new HashMap<>(4);
+        simpleFindParams.put("teacherId", teacherId);
+        simpleFindParams.put("term", term);
+        simpleFindParams.put("courseId", courseId);
+        simpleFindParams.put("schemeId", schemeId);
+
+        List<LabExercise> exercises = labExerciseDao.simpleFindList(simpleFindParams);
+        if (exercises == null || exercises.size() <= 0) {
+            log.info("{}教师{}课程{}作业表{}没有做题数据", term, teacherId, courseId, schemeId);
+            throw new DataSimpleException("该作业表没有生成做题数据");
+        }
+        Map<Long, List<LabExercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(LabExercise::getQuestionId));
+        // 模板，用于记录合集
+        Set<String> set = new HashSet<>();
+        Map<String, Integer> praFinishNum = new HashMap<>();
+        // 首次获取合集
+        for (LabQuestion question : questions) {
+            List<PracticeQuestion> lpq = practiceQuestionDao.findByLabLqId(question.getId());
+            set.addAll(lpq.stream().map(PracticeQuestion::getRemark).collect(Collectors.toSet()));
+        }
+        set.stream().sorted().forEach(e -> {
+            praFinishNum.put(e, -1);
+        });
+
+        for (LabQuestion question : questions) {
+            LabSchemeCorrectDisplayDto res = new LabSchemeCorrectDisplayDto();
+            res.setLabQuestion(question);
+            Map<String, Integer> praMap = copyMap(praFinishNum);
+
+            List<LabExercise> exerciseList = proExeMap.get(question.getId());
+            if (exerciseList == null || exerciseList.size() <= 0) {
+                log.info("{}教师{}课程{}作业表{}题目{}没有做题数据", term, teacherId, courseId, schemeId, question.getId());
+                continue;
+            }
+            // todo: 暂时留着，实验题通过人数
+            long passNum = exerciseList.stream().filter(e -> e.getExerciseStatus() == 2).count();
+            // 每个同学只要完成了一道实验题中的一道练习题，那么代表他完成了该实验题
+            int praPassNum = 0;
+            List<PracticeQuestion> pqs = practiceQuestionDao.findByLabLqId(question.getId());
+            for (PracticeQuestion pq : pqs) {
+                // 每道练习题完成数目
+                praMap.put(pq.getRemark(), practiceExerciseDao.countFinishNumByPracticeQuestionId(pq.getId()));
+            }
+            // 遍历每一个同学，如果其中有一道练习题完成就说明该题完成，跳过继续下一个同学
+            for (LabExercise labExercise : exerciseList) {
+                // todo: 优化
+                for (PracticeQuestion pq : pqs) {
+                    PracticeQuestionExercise pqe = practiceExerciseDao.
+                            findByStudentIdAndPracticeQuestionId(
+                                    labExercise.getStudentId(), pq.getId());
+                    if (pqe != null && pqe.getSubmitTime() != null) {
+                        passNum++;
+                        break;
+                    }
+                }
+            }
+            res.setQuestionId(question.getId());
+            res.setRemark(question.getRemark());
+            res.setDifficulty(question.getDifficulty());
+            res.setPracticeFinishNum(praMap);
+            res.setPraPassNum(praPassNum);
+            res.setPassNum(Long.valueOf(passNum).intValue());
+            result.add(res);
+        }
+        result.sort(new SortComparator(LabSchemeCorrectDisplayDto.class, sortPropertyName, sortRule, "questionName"));
+        return PageUtil.toPage(result, pageNumber, pageSize);
+    }
+
+    private Map<String, Integer> copyMap(Map<String, Integer> src) {
+        if (src == null || src.size() == 0) {
+            return src;
+        }
+        Map<String, Integer> dst = new HashMap<>(src.size());
+        dst.putAll(src);
+        return dst;
     }
 
     @Override
-    public AnyviewPageInfo<StuExerciseDetail> problemDataListOfStudent(Long teacherId, String term, Long courseId, Long schemeId, Long classId, Long studentId, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+    public AnyviewPageInfo<StuExerciseDetail> getQuestionDataListForStudent(Long teacherId, String term, Long courseId, Long schemeId, Long classId, Long studentId, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
         return null;
     }
 

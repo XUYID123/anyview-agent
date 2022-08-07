@@ -144,15 +144,15 @@ public class LabExerciseCorrectController {
         }
         // 教师权限
         if (role.isTeacher()) {
-            return ResultDto.buildSuccessData(labExerciseService.problemDataListOfHomework(currentUser.getId(), courseId, schemeId, term, search, sortPropertyName, sortRule, pageNumber, pageSize));
+            return ResultDto.buildSuccessData(labExerciseService.getQuestionDataListForTeacher(currentUser.getId(), courseId, schemeId, term, search, sortPropertyName, sortRule, pageNumber, pageSize));
         }
         // 管理员权限
         if (role.isManager()) {
-            return ResultDto.buildSuccessData(labExerciseService.problemDataListOfHomework(teacherId, courseId, schemeId, term, search, sortPropertyName, sortRule, pageNumber, pageSize));
+            return ResultDto.buildSuccessData(labExerciseService.getQuestionDataListForTeacher(teacherId, courseId, schemeId, term, search, sortPropertyName, sortRule, pageNumber, pageSize));
         }
         // 学生权限
         Long classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
-        return ResultDto.buildSuccessData(labExerciseService.problemDataListOfStudent(null, term, courseId, schemeId, classId, currentUser.getId(), search, sortPropertyName, sortRule, pageNumber, pageSize));
+        return ResultDto.buildSuccessData(labExerciseService.getQuestionDataListForStudent(null, term, courseId, schemeId, classId, currentUser.getId(), search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
 
 }

@@ -1,7 +1,5 @@
-package com.anyview.exercise.dto;
+package com.anyview.dto;
 
-import com.anyview.dto.AnyviewPageInfo;
-import com.anyview.dto.StuLabScore;
 import com.anyview.entity.LabQuestion;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,6 +8,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
+ * 点击选择班级进入的批改页面
  * @author Makonike
  * @date 2022-08-06 22:28
  **/
@@ -18,7 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 public class LabExerciseListDisplayDto {
 
-    /** 学生做题信息 **/
+    /** 每一行的学生做题信息 **/
     private AnyviewPageInfo<StuLabScore> studentData;
 
     /** 作业表id **/

@@ -180,5 +180,12 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      */
     Long deleteByPracticeQuestionIds(@Param("practiceQuestionIds") List<Long> practiceQuestionIds);
 
+    /**
+     * 查找该练习题对应的所有练习题答案
+     * @param practiceQuestionId 练习题id
+     * @return 练习题答案集合
+     */
+    Integer countFinishNumByPracticeQuestionId(Long practiceQuestionId);
+
 
 }

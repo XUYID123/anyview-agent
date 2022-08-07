@@ -1,11 +1,7 @@
 package com.anyview.exercise.service;
 
-import com.anyview.dto.AnyviewPageInfo;
-import com.anyview.dto.SchemeClassDto;
-import com.anyview.dto.SchemeDetailDto;
-import com.anyview.dto.StuExerciseDetail;
+import com.anyview.dto.*;
 import com.anyview.entity.LabExercise;
-import com.anyview.exercise.dto.LabExerciseListDisplayDto;
 import com.anyview.service.BaseService;
 
 import java.util.List;
@@ -66,7 +62,7 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
      * @param pageSize         分页的大小
      * @return 题目数据总结列表
      */
-    AnyviewPageInfo<SchemeDetailDto> problemDataListOfHomework(Long teacherId, Long courseId, Long schemeId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
+    AnyviewPageInfo<LabSchemeCorrectDisplayDto> getQuestionDataListForTeacher(Long teacherId, Long courseId, Long schemeId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
 
 
     /**
@@ -82,6 +78,6 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
      * @param pageSize         分页的大小
      * @return 学生的题目情况
      */
-    AnyviewPageInfo<StuExerciseDetail> problemDataListOfStudent(Long teacherId, String term, Long courseId, Long schemeId, Long classId, Long studentId, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
+    AnyviewPageInfo<StuExerciseDetail> getQuestionDataListForStudent(Long teacherId, String term, Long courseId, Long schemeId, Long classId, Long studentId, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
 
 }

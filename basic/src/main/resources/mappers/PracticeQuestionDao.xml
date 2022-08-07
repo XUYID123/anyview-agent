@@ -398,6 +398,7 @@
         pq.id,
         pq.difficulty,
         pq.remark,
+        pq.point,
         pq.question_stem,
         pq.type,
         pq.name,

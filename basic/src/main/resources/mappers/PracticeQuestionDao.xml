@@ -393,7 +393,7 @@
         AND pq.`name`  = #{name}
     </select>
 
-    <select id="findSimplePracticeQuestionByLabQuestionId" resultType="com.anyview.entity.PracticeQuestion">
+    <select id="findSimplePracticeQuestionByLabQuestionId" resultMap="practiceQuestionMap">
         SELECT
         pq.id,
         pq.difficulty,

@@ -9,6 +9,7 @@ import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeContentService;
 import com.anyview.scheme.service.SchemeService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import java.util.Date;
@@ -163,22 +164,39 @@ public class SchemeContentController {
      * 用于修改scheme里实验题的练习题的截至时间
      * @return 练习题列表
      */
-    @GetMapping("/lab/practiceQuestion/"+ CommonOperation.LIST)
+    @GetMapping("/lab/practiceQuestion"+ CommonOperation.LIST)
     public ResultDto<?> findPracticeQuestionsByLabSchemeContentId(
-            @RequestParam("schemeContentId") Long schemeContentId
+            @RequestParam("schemeId") Long schemeId,
+            @RequestParam("labQuestionId")Long labQuestionId
     ){
-        return ResultDto.buildSuccessData(labSchemeContentService.findPracticeQuestionsByLabSchemeContentId(schemeContentId));
+        return ResultDto.buildSuccessData(labSchemeContentService
+                .findPracticeQuestionsBySchemeIdIdAndLabQuestionId(schemeId,labQuestionId));
     }
 
 
-    @PutMapping("/lab/practiceQuestion/finishTime")
+    /**
+     * 给练习题添加截至时间
+     */
+    @PutMapping("/lab/practiceQuestion/finishTime" + CommonOperation.OPERATE)
     public ResultDto<?> updatePracticeQuestionFinishTime(
-            Long schemeContentId,
-            List<Long> practiceQuestionIds,
-            List<Date> finishTimes
+            Long schemeId,
+            Long practiceQuestionId,
+            @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss") Date finishTime
     ) {
-        return ResultDto.buildSuccessMessage(labSchemeContentService.updatePracticeQuestionFinishTime(schemeContentId,
-                practiceQuestionIds,finishTimes));
+        return ResultDto.buildSuccessMessage(labSchemeContentService.updatePracticeQuestionFinishTime(schemeId,
+                practiceQuestionId,finishTime));
+    }
+
+    /**
+     * 取消练习题截至时间
+     */
+    @DeleteMapping("/lab/practiceQuestion/finishTime" + CommonOperation.OPERATE)
+    public ResultDto<?> deletePracticeQuestionFinishTime(
+            Long schemeId,
+            Long practiceQuestionId
+    ){
+        return ResultDto.buildSuccessMessage(labSchemeContentService.deletePracticeQuestionFinishTime(schemeId,
+                practiceQuestionId));
     }
 
 }

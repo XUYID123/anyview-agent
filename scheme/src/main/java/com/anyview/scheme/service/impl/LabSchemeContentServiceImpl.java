@@ -147,7 +147,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     public List<PracticeQuestionDto> findPracticeQuestionsByLabSchemeContentId(Long schemeContentId) {
         //获取练习题列表
         Long labQuestionId = labSchemeContentDao.findLabQuestionIdBySchemeContentId(schemeContentId);
-        List<PracticeQuestion> practiceQuestions = practiceQuestionDao.findByLabLqId(labQuestionId);
+        List<PracticeQuestion> practiceQuestions = practiceQuestionDao.findSimplePracticeQuestionByLabQuestionId(labQuestionId);
         practiceQuestions.sort(Comparator.comparingInt(PracticeQuestion::getOrder));
         DozerBeanMapper mapper = new DozerBeanMapper();
         //获取截至时间

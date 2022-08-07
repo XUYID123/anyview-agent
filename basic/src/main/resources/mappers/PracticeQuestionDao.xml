@@ -393,6 +393,22 @@
         AND pq.`name`  = #{name}
     </select>
 
+    <select id="findSimplePracticeQuestionByLabQuestionId" resultType="com.anyview.entity.PracticeQuestion">
+        SELECT
+        pq.id,
+        pq.difficulty,
+        pq.remark,
+        pq.question_stem,
+        pq.type,
+        pq.name,
+        pq.can_submit_archive,
+        pcq.order
+        FROM conn_lab_select_content_question pcq
+        LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
+        WHERE pcq.lab_question_id = #{labQuestionId}
+        AND pq.Enabled = 1
+    </select>
+
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
         INSERT INTO practice_question
         (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)

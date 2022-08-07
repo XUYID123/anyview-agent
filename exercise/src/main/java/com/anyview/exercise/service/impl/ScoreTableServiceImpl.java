@@ -21,8 +21,6 @@ import com.anyview.exercise.util.PageUtil;
 import com.anyview.exercise.util.SortComparator;
 import com.anyview.service.impl.BaseServiceImpl;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.hssf.usermodel.HSSFSheet;
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFCell;
@@ -89,6 +87,7 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
 
     @Override
     public AnyviewPageInfo<ScoreTableDto> studentDataListOfScheme(Long teacherId, String term, Long courseId, Long schemeId, Long classId, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        // TODO: 兼容labExercise
         ClassEntity cla = classDao.find(classId);
         List<Student> students = studentDao.findByClassId(classId);
         if (students == null || students.size() <= 0) {

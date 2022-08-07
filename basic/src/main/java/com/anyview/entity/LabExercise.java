@@ -60,11 +60,20 @@ public class LabExercise implements AnyviewEntity {
     /** 书面分 **/
     private Float pageScore;
 
+    /** 质量分 **/
+    private Float qualityScore = 0f;
+
+    /** 过程分 **/
+    private Float processScore = 0f;
+
+    /** 质量分自动评分：0/null自动，1手动 **/
+    private Integer manualQualityScore;
+
+    /** 质量分自动评分：0/null自动，1手动 **/
+    private Integer manualProcessScore;
+
     /** 态度分 **/
     private Float attitudeScore;
-
-    /** 错误测试数据集合 **/
-    private String errorOrder;
 
     private String watchPoints;
 
@@ -74,9 +83,7 @@ public class LabExercise implements AnyviewEntity {
 
     private Integer manualAttitudeScore;
 
-    /**
-     * 更新时
-     */
+    /** 更新时间 **/
     private Date updateTime;
 
     /** 该实验状态 0-未开始 1-进行中 2-已通过 **/

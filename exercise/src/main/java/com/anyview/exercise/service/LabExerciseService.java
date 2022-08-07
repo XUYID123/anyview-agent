@@ -98,4 +98,23 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
     Map<String, Object> problemDataAvg(Long teacherId, Long courseId, Long schemeId, String term, Long problemId, Long classId);
 
 
+    /**
+     * 指定学期、教师、作业表、题目、班级下学生的做题结果列表
+     *
+     * @param teacherId        教师id
+     * @param courseId         课程id
+     * @param schemeId         作业表id
+     * @param problemId        题目id
+     * @param classId          班级id
+     * @param term             学期。null：全部学期；其他：指定学期
+     * @param search           模糊查询：班级名，学生学号，学生姓名
+     * @param sortPropertyName 排序关键字
+     * @param sortRule         排序规则
+     * @param pageNumber       分页的页码
+     * @param pageSize         分页的大小
+     * @return 做题结果列表
+     */
+    AnyviewPageInfo<LabExerciseDetail> getStudentDataListForQuestion(Long teacherId, Long courseId, Long schemeId, Long problemId, Long classId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
+
+
 }

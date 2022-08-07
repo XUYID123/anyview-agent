@@ -10,7 +10,9 @@ import com.anyview.exercise.service.LabExerciseService;
 import com.anyview.exercise.util.PageUtil;
 import com.anyview.exercise.util.SortComparator;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.XmlUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +20,8 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.anyview.exercise.util.ExerciseHelper.parseIfNull;
 
 /**
  * @author Makonike
@@ -51,6 +55,16 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
 
     @Resource
     private PracticeExerciseDao practiceExerciseDao;
+
+    @Resource
+    private ScoreTableDao scoreTableDao;
+
+    @Resource
+    private CodeContentDao codeContentDao;
+
+    private static final String XML_TAG_EXERCISE_CONTENT = "econtent";
+
+    private static final String XML_TAG_EXERCISE_COMMENT = "ecomment";
 
     @Override
     @PostConstruct
@@ -360,6 +374,82 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         }
         // 计算数据
         return toCountExercises(exercises);
+    }
+
+    @Override
+    public AnyviewPageInfo<LabExerciseDetail> getStudentDataListForQuestion(Long teacherId, Long courseId, Long schemeId, Long problemId, Long classId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        if (classId == null) {
+            throw new DataSimpleException("未选班级");
+        }
+        List<Student> students = studentDao.findByClassId(classId);
+        if (students == null || students.size() <= 0) {
+            log.info("班级{}没有学生", classId);
+            throw new DataSimpleException("该班级没有学生");
+        }
+        Map<String, Object> simpleFindParams = new HashMap<>(6);
+        simpleFindParams.put("teacherId", teacherId);
+        simpleFindParams.put("term", term);
+        simpleFindParams.put("courseId", courseId);
+        simpleFindParams.put("schemeId", schemeId);
+        simpleFindParams.put("problemId", problemId);
+        simpleFindParams.put("classId", classId);
+        List<LabExercise> exercises = labExerciseDao.simpleFindList(simpleFindParams);
+        if (exercises == null || exercises.size() <= 0) {
+            log.info("学期{}教师{}作业表{}班级{}题目{}没有做题数据", term, teacherId, schemeId, classId, problemId);
+            throw new DataSimpleException("该题目没有数据");
+        }
+        // 对这道题进行自动评分
+//        autoScoreUpdate(exercises, schemeId, classId);
+        // 筛选
+        Map<Long, Student> studentMap = students.stream()
+                .filter(s -> search == null || "".equals(search)
+                        || (s.getUsername().contains(search)
+                        || s.getName().contains(search)))
+                .collect(Collectors.toMap(Student::getId, s -> s));
+        Map<Long, LabExercise> exerciseMap = exercises.stream().collect(Collectors.toMap(LabExercise::getStudentId, e -> e));
+        ClassEntity classEntity = classDao.find(classId);
+        List<LabExerciseDetail> result = new LinkedList<>();
+        Map<String, Object> param = new HashMap<>(3);
+        param.put(ScoreTableDao.PARAM_VID, schemeId);
+        param.put(ScoreTableDao.PARAM_CID, classId);
+        for (Long studentId : studentMap.keySet()) {
+            Student student = studentMap.get(studentId);
+            LabExercise labExercise = exerciseMap.get(studentId);
+            if (labExercise == null) {
+                log.info("学期{}教师{}作业表{}班级{}题目{}学生{}没有做题数据", term, teacherId, schemeId, classId, problemId, student.getId());
+                continue;
+            }
+            param.put(ScoreTableDao.PARAM_SID, studentId);
+            List<ScoreTable> scoreList = scoreTableDao.findByParams(param);
+            if (scoreList.size() <= 0) {
+                continue;
+            }
+            List<CodeContent> codeContents = codeContentDao.queryAllCodeContentByLabExerciseId(labExercise.getId());
+            ScoreTable scoreTable = scoreList.get(0);
+
+            LabExerciseDetail led = new LabExerciseDetail();
+            BeanUtils.copyProperties(labExercise, led);
+            led.setClassName(classEntity.getName());
+            led.setUsername(student.getUsername());
+            led.setStudentId(student.getId());
+            led.setName(student.getName());
+            led.setSex(student.getSex());
+            List<String> contents = new ArrayList<>();
+            for (CodeContent codeContent : codeContents) {
+                contents.add(XmlUtil.getContent(codeContent.getEContent(), XML_TAG_EXERCISE_CONTENT));
+            }
+            led.setContentList(contents);
+            led.setComment(XmlUtil.getContent(labExercise.getExerciseComment(), XML_TAG_EXERCISE_COMMENT));
+            // 在这道题的编程分
+            float score = (labExercise.getQualityScore() * (100 - scoreTable.getProcessProportion()) + labExercise.getProcessScore() * scoreTable.getProcessProportion()) / 100;
+            led.setProgramScore(score);
+            // 2:在score table已被评分，不可再评分
+            led.setQualityReadOnly(parseIfNull(labExercise.getManualQualityScore(), 0) == 2 ? 0 : 1);
+            led.setProcessReadOnly(parseIfNull(labExercise.getManualProcessScore(), 0) == 2 ? 0 : 1);
+            result.add(led);
+        }
+        result.sort(new SortComparator(ExerciseDetail.class, sortPropertyName, sortRule, "className"));
+        return PageUtil.toPage(result, pageNumber, pageSize);
     }
 
 

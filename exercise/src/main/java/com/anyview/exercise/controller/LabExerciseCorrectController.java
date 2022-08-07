@@ -1,9 +1,6 @@
 package com.anyview.exercise.controller;
 
-import com.anyview.dto.AnyviewRole;
-import com.anyview.dto.CurrentUserInfo;
-import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
+import com.anyview.dto.*;
 import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.service.LabExerciseService;
 import com.anyview.exercise.service.LabQuestionService;
@@ -51,11 +48,11 @@ public class LabExerciseCorrectController {
                                                 @RequestParam(value = "courseId") Long courseId,
                                                 @RequestParam(value = "schemeId") Long schemeId,
                                                 @RequestParam(value = "proportion") Integer proportion,
-                                                @RequestParam(value = "search") String search,
-                                                @RequestParam(value = "sortPropertyName") String sortPropertyName,
-                                                @RequestParam(value = "sortRule") String sortRule,
-                                                @RequestParam(value = "pageNumber") Integer pageNumber,
-                                                @RequestParam(value = "pageSize") Integer pageSize
+                                                @RequestParam(value = "search", required = false) String search,
+                                                @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
+                                                @RequestParam(value = "sortRule", required = false) String sortRule,
+                                                @RequestParam(value = "pageNumber", required = false) Integer pageNumber,
+                                                @RequestParam(value = "pageSize", required = false) Integer pageSize
     ) {
         UserInfo currentUser = CurrentUserInfo.get();
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
@@ -87,11 +84,11 @@ public class LabExerciseCorrectController {
                                                   @RequestParam(value = "courseId") Long courseId,
                                                   @RequestParam(value = "schemeId") Long schemeId,
                                                   @RequestParam(value = "classIds") List<Long> classIds,
-                                                  @RequestParam(value = "search") String search,
-                                                  @RequestParam(value = "sortPropertyName") String sortPropertyName,
-                                                  @RequestParam(value = "sortRule") String sortRule,
-                                                  @RequestParam(value = "pageNumber") Integer pageNumber,
-                                                  @RequestParam(value = "pageSize") Integer pageSize
+                                                  @RequestParam(value = "search", required = false) String search,
+                                                  @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
+                                                  @RequestParam(value = "sortRule", required = false) String sortRule,
+                                                  @RequestParam(value = "pageNumber", required = false) Integer pageNumber,
+                                                  @RequestParam(value = "pageSize", required = false) Integer pageSize
     ) {
         UserInfo currentUser = CurrentUserInfo.get();
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
@@ -130,11 +127,11 @@ public class LabExerciseCorrectController {
                                                   @RequestParam(value = "courseId") Long courseId,    // 教师必传
                                                   @RequestParam(value = "schemeId") Long schemeId,
                                                   @RequestParam(value = "term") String term,
-                                                  @RequestParam(value = "search") String search,
-                                                  @RequestParam(value = "sortPropertyName") String sortPropertyName,
-                                                  @RequestParam(value = "sortRule") String sortRule,
-                                                  @RequestParam(value = "pageNumber") Integer pageNumber,
-                                                  @RequestParam(value = "pageSize") Integer pageSize
+                                                  @RequestParam(value = "search", required = false) String search,
+                                                  @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
+                                                  @RequestParam(value = "sortRule", required = false) String sortRule,
+                                                  @RequestParam(value = "pageNumber", required = false) Integer pageNumber,
+                                                  @RequestParam(value = "pageSize", required = false) Integer pageSize
     ) {
         UserInfo currentUser = CurrentUserInfo.get();
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
@@ -204,6 +201,60 @@ public class LabExerciseCorrectController {
             throw new RuntimeException("权限不足");
         }
         return ResultDto.buildSuccessData(labQuestionService.simpleFindByProblemId(problemId));
+    }
+
+    /**
+     * 指定教师、作业表、题目、班级下，学生的做题数据列表
+     *
+     * @param courseId         课程id
+     * @param schemeId         作业表id
+     * @param problemId        题目id
+     * @param classId          班级id
+     * @param term             学期. null: 当前学期, "全部学期": 全部学期, 其他: 指定学期
+     * @param search           模糊查询：班级名，学号，姓名
+     * @param sortPropertyName 排序关键字
+     * @param sortRule         排序规则
+     * @param pageNumber       分页的页码
+     * @param pageSize         分页的大小
+     * @return 学生做题数据列表
+     */
+    @GetMapping("/list/problem/student-data")
+    public ResultDto<?> studentDataListOfProblem(@RequestParam(value = "teacherId") Long teacherId,
+                                                 @RequestParam(value = "courseId") Long courseId,
+                                                 @RequestParam(value = "schemeId") Long schemeId,
+                                                 @RequestParam(value = "problemId") Long problemId,
+                                                 @RequestParam(value = "term") String term,
+                                                 @RequestParam(value = "classId") Long classId,
+                                                 @RequestParam(value = "search", required = false) String search,
+                                                 @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
+                                                 @RequestParam(value = "sortRule", required = false) String sortRule,
+                                                 @RequestParam(value = "pageNumber", required = false) Integer pageNumber,
+                                                 @RequestParam(value = "pageSize", required = false) Integer pageSize
+    ) {
+        UserInfo currentUser = CurrentUserInfo.get();
+        AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
+        // 参数处理
+        if ("".equals(search)) {
+            search = null;
+        }
+        if ("".equals(sortPropertyName)) {
+            sortPropertyName = null;
+        }
+        // 教师权限
+        if (role.isTeacher()) {
+            return ResultDto.buildSuccessData(labExerciseService.getStudentDataListForQuestion(currentUser.getId(), courseId, schemeId, problemId, classId, term, search, sortPropertyName, sortRule, pageNumber, pageSize));
+        }
+        // 管理权限
+        if (role.isManager()) {
+            AnyviewPageInfo<LabExerciseDetail> pageInfo = labExerciseService.getStudentDataListForQuestion(teacherId, courseId, schemeId, problemId, classId, term, search, sortPropertyName, sortRule, pageNumber, pageSize);
+            for (LabExerciseDetail exerciseDetail : pageInfo.getList()) {
+                // 不可修改
+                exerciseDetail.setProcessReadOnly(0);
+                exerciseDetail.setQualityReadOnly(0);
+            }
+            return ResultDto.buildSuccessData(pageInfo);
+        }
+        throw new RuntimeException("权限不足");
     }
 
 

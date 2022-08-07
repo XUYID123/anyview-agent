@@ -107,6 +107,13 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
     List<PracticeQuestion> findByLabLqId(@Param("labQuestionId") Long labQuestionId);
 
     /**
+     * 获取scheme中实验题的练习题列表，展示截至时间。
+     * @param labQuestionId : 实验题id
+     * @return 实验练习题列表
+     */
+    List<PracticeQuestion> findSimplePracticeQuestionByLabQuestionId(@Param("labQuestionId") Long labQuestionId);
+
+    /**
      * 根据实验题id获取关联的练习题number
      * @param labQuestionId 实验题id
      * @return 练习题number

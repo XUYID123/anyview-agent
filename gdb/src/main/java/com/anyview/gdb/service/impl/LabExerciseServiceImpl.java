@@ -8,12 +8,14 @@ import com.anyview.entity.CodeContent;
 import com.anyview.entity.LabExercise;
 import com.anyview.gdb.dto.CodeInfo;
 import com.anyview.gdb.service.LabExerciseService;
+import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import javax.annotation.Resource;
+import javax.xml.transform.TransformerConfigurationException;
 import java.util.List;
 
 import static com.anyview.gdb.constant.DebugConstants.COMMA;
@@ -49,7 +51,12 @@ public class LabExerciseServiceImpl implements LabExerciseService {
             // 插入代码的逻辑
             for (CodeInfo info : codeInfo) {
                 CodeContent codeContent = new CodeContent();
-                codeContent.setEContent(info.getCodeContent());
+                try {
+                    codeContent.setEContent(new XMLUtil().stringToXML_String(info.getCodeContent()));
+                } catch (TransformerConfigurationException e) {
+                    e.printStackTrace();
+                    return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                }
                 codeContent.setLabExerciseId(labExerciseId);
                 codeContent.setBreakPoint(info.getBreakPoint().isEmpty() ? null : JSON.toJSONString(info.getBreakPoint().split(COMMA)));
                 codeContent.setPath(info.getFileName());

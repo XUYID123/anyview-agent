@@ -129,8 +129,8 @@ public class LabHtmlFileUtil {
     }
 
     private void addHtmlToWorkElements(String html) {
-        if (Objects.nonNull(html) && !"".equals(labQuestionDto.getSubject())) {
-            this.workElementsList.add(Jsoup.parse(labQuestionDto.getSubject()).children());
+        if (Objects.nonNull(html) && !"".equals(html)) {
+            this.workElementsList.add(Jsoup.parse(html).body().children());
         } else {
             this.workElementsList.add(new Elements());
         }

@@ -24,6 +24,7 @@
         <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
         <result property="updatedBy" column="UpdatePerson"/>
         <result property="createdBy" column="CreatePerson"/>
+        <result property="order" column="order"/>
     </resultMap>
 
     <sql id="base_column">
@@ -345,7 +346,9 @@
 
     <!-- List<PracticeQuestion> findByLabLqId(Long labQuestionId) -->
     <select id="findByLabLqId" resultMap="practiceQuestionMap">
-        SELECT <include refid="base_column_specify"/> FROM conn_lab_select_content_question pcq
+        SELECT <include refid="base_column_specify"/>
+        ,pcq.order
+        FROM conn_lab_select_content_question pcq
         LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
         WHERE pcq.lab_question_id = #{labQuestionId}
         AND pq.Enabled = 1
@@ -388,6 +391,22 @@
         WHERE pq.Enabled = 1
         AND pcq.`lab_question_id` = #{labQuestionId}
         AND pq.`name`  = #{name}
+    </select>
+
+    <select id="findSimplePracticeQuestionByLabQuestionId" resultMap="practiceQuestionMap">
+        SELECT
+        pq.id,
+        pq.difficulty,
+        pq.remark,
+        pq.question_stem,
+        pq.type,
+        pq.name,
+        pq.can_submit_archive,
+        pcq.order
+        FROM conn_lab_select_content_question pcq
+        LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
+        WHERE pcq.lab_question_id = #{labQuestionId}
+        AND pq.Enabled = 1
     </select>
 
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">

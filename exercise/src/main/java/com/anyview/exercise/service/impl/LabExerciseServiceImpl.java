@@ -285,7 +285,10 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         for (LabQuestion question : questions) {
             LabSchemeCorrectDisplayDto res = new LabSchemeCorrectDisplayDto();
             res.setLabQuestion(question);
+            // 代表每道练习题完成人数，如果不存在该练习题，则为-1
             Map<String, Integer> praMap = copyMap(praFinishNum);
+            // 代表练习题对应的id
+            Map<String, Long> praIdMap = new HashMap<>(15);
 
             List<LabExercise> exerciseList = proExeMap.get(question.getId());
             if (exerciseList == null || exerciseList.size() <= 0) {
@@ -300,6 +303,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
             for (PracticeQuestion pq : pqs) {
                 // 每道练习题完成数目
                 praMap.put(pq.getRemark(), practiceExerciseDao.countFinishNumByPracticeQuestionId(pq.getId()));
+                praIdMap.put(pq.getRemark(), pq.getId());
             }
             // 遍历每一个同学，如果其中有一道练习题完成就说明该题完成，跳过继续下一个同学
             for (LabExercise labExercise : exerciseList) {
@@ -320,6 +324,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
             res.setPracticeFinishNum(praMap);
             res.setPraPassNum(praPassNum);
             res.setPassNum(Long.valueOf(passNum).intValue());
+            res.setPracticeIds(praIdMap);
             result.add(res);
         }
         result.sort(new SortComparator(LabSchemeCorrectDisplayDto.class, sortPropertyName, sortRule, "questionName"));

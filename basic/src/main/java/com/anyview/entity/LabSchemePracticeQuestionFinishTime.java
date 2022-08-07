@@ -11,7 +11,7 @@ import java.util.Date;
  */
 @Data
 public class LabSchemePracticeQuestionFinishTime {
-    private Long schemeContentId;
+    private Long schemeId;
 
     /** 练习题id **/
     private Long practiceQuestionId;

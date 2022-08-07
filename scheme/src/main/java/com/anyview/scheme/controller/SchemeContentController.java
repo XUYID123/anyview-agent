@@ -163,22 +163,33 @@ public class SchemeContentController {
      * 用于修改scheme里实验题的练习题的截至时间
      * @return 练习题列表
      */
-    @GetMapping("/lab/practiceQuestion/"+ CommonOperation.LIST)
+    @GetMapping("/lab/practiceQuestion"+ CommonOperation.LIST)
     public ResultDto<?> findPracticeQuestionsByLabSchemeContentId(
-            @RequestParam("schemeContentId") Long schemeContentId
+            @RequestParam("schemeId") Long schemeId,
+            @RequestParam("labQuestionId")Long labQuestionId
     ){
-        return ResultDto.buildSuccessData(labSchemeContentService.findPracticeQuestionsByLabSchemeContentId(schemeContentId));
+        return ResultDto.buildSuccessData(labSchemeContentService
+                .findPracticeQuestionsBySchemeIdIdAndLabQuestionId(schemeId,labQuestionId));
     }
 
 
-    @PutMapping("/lab/practiceQuestion/finishTime")
+    @PutMapping("/lab/practiceQuestion/finishTime" + CommonOperation.OPERATE)
     public ResultDto<?> updatePracticeQuestionFinishTime(
-            Long schemeContentId,
-            List<Long> practiceQuestionIds,
-            List<Date> finishTimes
+            Long schemeId,
+            Long practiceQuestionId,
+            Date finishTime
     ) {
-        return ResultDto.buildSuccessMessage(labSchemeContentService.updatePracticeQuestionFinishTime(schemeContentId,
-                practiceQuestionIds,finishTimes));
+        return ResultDto.buildSuccessMessage(labSchemeContentService.updatePracticeQuestionFinishTime(schemeId,
+                practiceQuestionId,finishTime));
+    }
+
+    @DeleteMapping("/lab/practiceQuestion/finishTime" + CommonOperation.OPERATE)
+    public ResultDto<?> deletePracticeQuestionFinishTime(
+            Long schemeId,
+            Long practiceQuestionId
+    ){
+        return ResultDto.buildSuccessMessage(labSchemeContentService.deletePracticeQuestionFinishTime(schemeId,
+                practiceQuestionId));
     }
 
 }

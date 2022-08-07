@@ -9,6 +9,7 @@ import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeContentService;
 import com.anyview.scheme.service.SchemeService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import java.util.Date;
@@ -180,7 +181,7 @@ public class SchemeContentController {
     public ResultDto<?> updatePracticeQuestionFinishTime(
             Long schemeId,
             Long practiceQuestionId,
-            Date finishTime
+            @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss") Date finishTime
     ) {
         return ResultDto.buildSuccessMessage(labSchemeContentService.updatePracticeQuestionFinishTime(schemeId,
                 practiceQuestionId,finishTime));

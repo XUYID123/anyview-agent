@@ -284,31 +284,19 @@ public class LabExerciseCorrectController {
     /**
      * 指定教师、作业表、题目、班级下，学生的练习题做题数据列表
      *
-     * @param courseId      课程id
-     * @param schemeId      作业表id
+     * @param studentId     学生id
      * @param labQuestionId 实验题题目id
-     * @param classId       班级id
-     * @param term          学期. null: 当前学期, "全部学期": 全部学期, 其他: 指定学期
      * @return 学生做题数据列表
      */
     @GetMapping("/list/practice/student-data")
     public ResultDto<?> getStudentDataListForPractice(@RequestParam(value = "studentId") Long studentId,
-                                                      @RequestParam(value = "teacherId") Long teacherId,
-                                                      @RequestParam(value = "courseId") Long courseId,
-                                                      @RequestParam(value = "schemeId") Long schemeId,
-                                                      @RequestParam(value = "labQuestionId") Long labQuestionId,
-                                                      @RequestParam(value = "term") String term,
-                                                      @RequestParam(value = "classId") Long classId
+                                                      @RequestParam(value = "labQuestionId") Long labQuestionId
     ) {
         UserInfo currentUser = CurrentUserInfo.get();
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
         // 教师权限
-        if (role.isTeacher()) {
-            return ResultDto.buildSuccessData(labExerciseService.getLabPracticeCorrect(studentId, currentUser.getId(), courseId, schemeId, term, labQuestionId, classId));
-        }
-        // 管理权限
-        if (role.isManager()) {
-            return ResultDto.buildSuccessData(labExerciseService.getLabPracticeCorrect(studentId, teacherId, courseId, schemeId, term, labQuestionId, classId));
+        if (role.isTeacher() || role.isManager()) {
+            return ResultDto.buildSuccessData(labExerciseService.getLabPracticeCorrect(studentId, labQuestionId));
         }
         throw new RuntimeException("权限不足");
     }

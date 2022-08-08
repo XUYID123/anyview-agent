@@ -1,7 +1,7 @@
 package com.anyview.exercise.dto;
 
+import com.anyview.entity.LabPracticeContent;
 import com.anyview.entity.LabScore;
-import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.entity.ScoreTable;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,10 +20,10 @@ import java.util.List;
 public class LabPracticeCorrectDto {
 
     /** 该实验题的所有练习题答案 **/
-    private List<PracticeQuestionExercise> exerciseList;
+    private List<LabPracticeContent> contentList;
 
     /** 实验题分数相关信息 **/
-    private List<LabScore> labScores;
+    private LabScore labScore;
 
     /** 对一门课程编排的总体评价 **/
     private ScoreTable scoreTable;

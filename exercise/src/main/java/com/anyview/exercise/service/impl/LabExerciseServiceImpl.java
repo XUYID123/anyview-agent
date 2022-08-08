@@ -497,26 +497,27 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
 
     /**
      * 添加题目解析
+     *
      * @param pqld 传输数据dto
      * @param pqId 练习题id
      */
-    private void addSolution(PracticeQuestionListDto pqld, Long pqId){
+    private void addSolution(PracticeQuestionListDto pqld, Long pqId) {
         ObjectMapper objectMapper = new ObjectMapper();
         // 添加答案解析
         Map<String, Object> params = Collections.singletonMap("practiceQuestionId", pqId);
-        List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
+        List<PracticeQuestionSolution> practiceQuestionSolutions = practiceQuestionSolutionDao.findByParams(params);
         if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
             PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
             pqld.setSolutionContent("");
             String solutionContent = practiceQuestionSolution.getSolutionContent();
-            if (solutionContent != null && !"null".equals(solutionContent) && !"[]".equals(solutionContent)){
+            if (solutionContent != null && !"null".equals(solutionContent) && !"[]".equals(solutionContent)) {
                 pqld.setSolutionContent(solutionContent);
             }
             List<Boolean> studentSolutions = new ArrayList<>();
             try {
                 // 将json string转为object
                 // 选择题才转
-                if(practiceQuestionSolution.getOptionSolutionJson() != null){
+                if (practiceQuestionSolution.getOptionSolutionJson() != null) {
                     studentSolutions = objectMapper.readValue(practiceQuestionSolution.getOptionSolutionJson(), List.class);
                 }
                 pqld.setOptionSolution(studentSolutions);
@@ -532,19 +533,31 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
     }
 
 
-    private List<OptionSelect> getOptionSelectList(Long pqId){
+    private List<OptionSelect> getOptionSelectList(Long pqId) {
         List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pqId);
         os.sort(Comparator.comparingInt(OptionSelect::getOrder));
         return os;
     }
 
     @Override
-    public LabPracticeCorrectDto getLabPracticeCorrect(Long studentId, Long teacherId, Long courseId, Long schemeId, String term, Long labQuestionId, Long classId) {
-        return null;
+    public LabPracticeCorrectDto getLabPracticeCorrect(Long studentId, Long labQuestionId) {
+        LabPracticeCorrectDto result = new LabPracticeCorrectDto();
+        LabExercise labExercise = labExerciseDao.findByPracticeQuestionAndStudentId(labQuestionId, studentId);
+
+        List<LabPracticeContent> contents = labPracticeContentDao.findByLabQuestionId(labQuestionId);
+        for (LabPracticeContent content : contents) {
+            content.setPqe(practiceExerciseDao.findByStudentIdAndPracticeQuestionId(studentId, content.getPracticeQuestionId()));
+        }
+        result.setContentList(contents);
+        result.setLabScore(labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), studentId));
+        /// TODO: 是否会使用到，应该会
+//        result.setScoreTable();
+        return result;
     }
 
     /**
      * 纯抄的，有空改进下
+     *
      * @param exercises 素材
      * @return 分析数据
      */

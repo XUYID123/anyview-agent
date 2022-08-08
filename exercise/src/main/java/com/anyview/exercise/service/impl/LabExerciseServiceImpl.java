@@ -216,6 +216,9 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                         List<PracticeQuestion> lpqs = practiceQuestionDao.findByLabLqId(labQuestion.getId());
                         for (PracticeQuestion lpq : lpqs) {
                             PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(student.getId(), lpq.getId());
+                            if (pqe == null) {
+                                continue;
+                            }
                             if (PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(pqe.getIsCorrect())) {
                                 correctNum++;
                             }
@@ -229,7 +232,12 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                                 }
                             }
                         }
+                        // TODO: 初始化labScore
                         LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), student.getId());
+                        if (labScore == null) {
+                            labScore = new LabScore();
+                            labScore.setScore(0);
+                        }
                         totalScore += labScore.getScore();
                         labScores.add(labScore);
                         praQuestionPass.add(praQuestionSubmitNum);
@@ -252,7 +260,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                 studentDataList.add(score);
             }
         }
-        studentDataList.sort(new SortComparator(StuScore.class, sortPropertyName, sortRule, "className"));
+        studentDataList.sort(new SortComparator(StuLabScore.class, sortPropertyName, sortRule, "className"));
         result.setStudentData(PageUtil.toPage(studentDataList, pageNumber, pageSize));
         result.setLabQuestions(resLabQuestionList);
         return result;

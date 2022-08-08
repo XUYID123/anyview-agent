@@ -46,8 +46,6 @@ public class StuLabScore {
     private Float qualityScore = 0F;
     /** 过程分 */
     private Float processScore = 0F;
-    /** 已完成题数 eg:19/25 */
-    private String passNum;
 
     /** 通过的题数 **/
     private Integer passNumInt;

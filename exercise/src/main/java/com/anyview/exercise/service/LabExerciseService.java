@@ -136,7 +136,7 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
      * @param term          学期：2020春
      * @param labQuestionId 实验题题目id
      * @param classId       班级id
-     * @return 相关上下文数据
+     * @return 练习题批改数据
      */
     LabPracticeCorrectDto getLabPracticeCorrect(Long studentId, Long teacherId, Long courseId, Long schemeId, String term, Long labQuestionId, Long classId);
 

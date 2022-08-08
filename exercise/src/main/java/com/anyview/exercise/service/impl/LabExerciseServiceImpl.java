@@ -543,7 +543,11 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         return null;
     }
 
-
+    /**
+     * 纯抄的，有空改进下
+     * @param exercises 素材
+     * @return 分析数据
+     */
     private Map<String, Object> toCountExercises(List<LabExercise> exercises) {
         HashMap<String, Object> resMap = new HashMap<>();
         if (exercises == null || exercises.size() <= 0) {

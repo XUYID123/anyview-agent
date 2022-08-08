@@ -1,5 +1,6 @@
-package com.anyview.dto;
+package com.anyview.exercise.dto;
 
+import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.entity.LabQuestion;
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -1,4 +1,4 @@
-package com.anyview.dto;
+package com.anyview.exercise.dto;
 
 import com.anyview.entity.LabQuestion;
 import lombok.AllArgsConstructor;

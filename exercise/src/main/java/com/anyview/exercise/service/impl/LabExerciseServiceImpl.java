@@ -4,13 +4,15 @@ import com.anyview.constants.PracticeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
-import com.anyview.dto.LabExerciseListDisplayDto;
+import com.anyview.exercise.dto.*;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.LabExerciseService;
 import com.anyview.exercise.util.PageUtil;
 import com.anyview.exercise.util.SortComparator;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.XmlUtil;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -60,7 +62,16 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
     private ScoreTableDao scoreTableDao;
 
     @Resource
+    private LabPracticeContentDao labPracticeContentDao;
+
+    @Resource
+    private OptionSelectDao optionSelectDao;
+
+    @Resource
     private CodeContentDao codeContentDao;
+
+    @Resource
+    private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
 
     private static final String XML_TAG_EXERCISE_CONTENT = "econtent";
 
@@ -462,6 +473,74 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         }
         result.sort(new SortComparator(LabExerciseDetail.class, sortPropertyName, sortRule, "className"));
         return PageUtil.toPage(result, pageNumber, pageSize);
+    }
+
+    @Override
+    public LabPracticeCorrectDisplayDto getLabPracticeCorrectInfo(Long labQuestionId, Long classId) {
+        LabPracticeCorrectDisplayDto result = new LabPracticeCorrectDisplayDto();
+        List<LabPracticeContent> contents = labPracticeContentDao.findByLabQuestionId(labQuestionId);
+        for (LabPracticeContent content : contents) {
+            PracticeQuestionListDto pqld = new PracticeQuestionListDto();
+            PracticeQuestion pq = practiceQuestionDao.find(content.getPracticeQuestionId());
+            if (pq != null) {
+                pq.setOptionSelects(getOptionSelectList(content.getPracticeQuestionId()));
+                pqld.setType(pq.getType());
+                pqld.setPracticeQuestion(pq);
+                // 添加题目解析
+                addSolution(pqld, content.getPracticeQuestionId());
+            }
+        }
+        result.setContentList(contents);
+        result.setStudentDataList(studentDao.findByClassId(classId));
+        return result;
+    }
+
+    /**
+     * 添加题目解析
+     * @param pqld 传输数据dto
+     * @param pqId 练习题id
+     */
+    private void addSolution(PracticeQuestionListDto pqld, Long pqId){
+        ObjectMapper objectMapper = new ObjectMapper();
+        // 添加答案解析
+        Map<String, Object> params = Collections.singletonMap("practiceQuestionId", pqId);
+        List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
+        if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
+            PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
+            pqld.setSolutionContent("");
+            String solutionContent = practiceQuestionSolution.getSolutionContent();
+            if (solutionContent != null && !"null".equals(solutionContent) && !"[]".equals(solutionContent)){
+                pqld.setSolutionContent(solutionContent);
+            }
+            List<Boolean> studentSolutions = new ArrayList<>();
+            try {
+                // 将json string转为object
+                // 选择题才转
+                if(practiceQuestionSolution.getOptionSolutionJson() != null){
+                    studentSolutions = objectMapper.readValue(practiceQuestionSolution.getOptionSolutionJson(), List.class);
+                }
+                pqld.setOptionSolution(studentSolutions);
+            } catch (JsonProcessingException ex) {
+                log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionSolutionJson:{}"
+                        , pqld.getPracticeQuestion().getId()
+                        , practiceQuestionSolution.getOptionSolutionJson());
+            }
+        } else {
+            pqld.setSolutionContent("");
+            pqld.setOptionSolution(new ArrayList<>());
+        }
+    }
+
+
+    private List<OptionSelect> getOptionSelectList(Long pqId){
+        List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pqId);
+        os.sort(Comparator.comparingInt(OptionSelect::getOrder));
+        return os;
+    }
+
+    @Override
+    public LabPracticeCorrectDto getLabPracticeCorrect(Long studentId, Long teacherId, Long courseId, Long schemeId, String term, Long labQuestionId, Long classId) {
+        return null;
     }
 
 

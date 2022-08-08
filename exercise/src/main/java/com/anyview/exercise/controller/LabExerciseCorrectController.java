@@ -1,6 +1,7 @@
 package com.anyview.exercise.controller;
 
 import com.anyview.dto.*;
+import com.anyview.exercise.dto.LabExerciseDetail;
 import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.service.LabExerciseService;
 import com.anyview.exercise.service.LabQuestionService;
@@ -221,17 +222,17 @@ public class LabExerciseCorrectController {
      * @return 学生做题数据列表
      */
     @GetMapping("/list/problem/student-data")
-    public ResultDto<?> studentDataListOfProblem(@RequestParam(value = "teacherId") Long teacherId,
-                                                 @RequestParam(value = "courseId") Long courseId,
-                                                 @RequestParam(value = "schemeId") Long schemeId,
-                                                 @RequestParam(value = "problemId") Long problemId,
-                                                 @RequestParam(value = "term") String term,
-                                                 @RequestParam(value = "classId") Long classId,
-                                                 @RequestParam(value = "search", required = false) String search,
-                                                 @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
-                                                 @RequestParam(value = "sortRule", required = false) String sortRule,
-                                                 @RequestParam(value = "pageNumber", required = false) Integer pageNumber,
-                                                 @RequestParam(value = "pageSize", required = false) Integer pageSize
+    public ResultDto<?> getStudentDataListForProblem(@RequestParam(value = "teacherId") Long teacherId,
+                                                     @RequestParam(value = "courseId") Long courseId,
+                                                     @RequestParam(value = "schemeId") Long schemeId,
+                                                     @RequestParam(value = "problemId") Long problemId,
+                                                     @RequestParam(value = "term") String term,
+                                                     @RequestParam(value = "classId") Long classId,
+                                                     @RequestParam(value = "search", required = false) String search,
+                                                     @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
+                                                     @RequestParam(value = "sortRule", required = false) String sortRule,
+                                                     @RequestParam(value = "pageNumber", required = false) Integer pageNumber,
+                                                     @RequestParam(value = "pageSize", required = false) Integer pageSize
     ) {
         UserInfo currentUser = CurrentUserInfo.get();
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
@@ -255,6 +256,59 @@ public class LabExerciseCorrectController {
                 exerciseDetail.setQualityReadOnly(0);
             }
             return ResultDto.buildSuccessData(pageInfo);
+        }
+        throw new RuntimeException("权限不足");
+    }
+
+
+    /**
+     * 指定教师、作业表、题目、班级下，学生的练习题批改数据上下文信息
+     *
+     * @param labQuestionId 实验题题目id
+     * @param classId       班级id
+     * @return 学生练习题批改数据上下文信息
+     */
+    @GetMapping("/list/practice/info")
+    public ResultDto<?> getStudentDataListForPracticeInfo(@RequestParam(value = "labQuestionId") Long labQuestionId,
+                                                          @RequestParam(value = "classId") Long classId
+    ) {
+        UserInfo currentUser = CurrentUserInfo.get();
+        AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
+        // 教师权限
+        if (role.isTeacher() || role.isManager()) {
+            return ResultDto.buildSuccessData(labExerciseService.getLabPracticeCorrectInfo(labQuestionId, classId));
+        }
+        throw new RuntimeException("权限不足");
+    }
+
+    /**
+     * 指定教师、作业表、题目、班级下，学生的练习题做题数据列表
+     *
+     * @param courseId      课程id
+     * @param schemeId      作业表id
+     * @param labQuestionId 实验题题目id
+     * @param classId       班级id
+     * @param term          学期. null: 当前学期, "全部学期": 全部学期, 其他: 指定学期
+     * @return 学生做题数据列表
+     */
+    @GetMapping("/list/practice/student-data")
+    public ResultDto<?> getStudentDataListForPractice(@RequestParam(value = "studentId") Long studentId,
+                                                      @RequestParam(value = "teacherId") Long teacherId,
+                                                      @RequestParam(value = "courseId") Long courseId,
+                                                      @RequestParam(value = "schemeId") Long schemeId,
+                                                      @RequestParam(value = "labQuestionId") Long labQuestionId,
+                                                      @RequestParam(value = "term") String term,
+                                                      @RequestParam(value = "classId") Long classId
+    ) {
+        UserInfo currentUser = CurrentUserInfo.get();
+        AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
+        // 教师权限
+        if (role.isTeacher()) {
+            return ResultDto.buildSuccessData(labExerciseService.getLabPracticeCorrect(studentId, currentUser.getId(), courseId, schemeId, term, labQuestionId, classId));
+        }
+        // 管理权限
+        if (role.isManager()) {
+            return ResultDto.buildSuccessData(labExerciseService.getLabPracticeCorrect(studentId, teacherId, courseId, schemeId, term, labQuestionId, classId));
         }
         throw new RuntimeException("权限不足");
     }

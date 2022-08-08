@@ -2,6 +2,7 @@ package com.anyview.exercise.service;
 
 import com.anyview.dto.*;
 import com.anyview.entity.LabExercise;
+import com.anyview.exercise.dto.*;
 import com.anyview.service.BaseService;
 
 import java.util.List;
@@ -116,5 +117,27 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
      */
     AnyviewPageInfo<LabExerciseDetail> getStudentDataListForQuestion(Long teacherId, Long courseId, Long schemeId, Long problemId, Long classId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
 
+    /**
+     * 获取练习题批改的相关上下文数据
+     *
+     * @param labQuestionId 实验题题目id
+     * @param classId       班级id
+     * @return 相关上下文数据
+     */
+    LabPracticeCorrectDisplayDto getLabPracticeCorrectInfo(Long labQuestionId, Long classId);
+
+    /**
+     * 获取指定学生的练习题批改数据
+     *
+     * @param studentId     学生id
+     * @param teacherId     教师id
+     * @param courseId      课程id
+     * @param schemeId      作业表id
+     * @param term          学期：2020春
+     * @param labQuestionId 实验题题目id
+     * @param classId       班级id
+     * @return 相关上下文数据
+     */
+    LabPracticeCorrectDto getLabPracticeCorrect(Long studentId, Long teacherId, Long courseId, Long schemeId, String term, Long labQuestionId, Long classId);
 
 }

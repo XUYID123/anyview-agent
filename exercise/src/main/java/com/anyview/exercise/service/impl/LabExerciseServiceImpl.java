@@ -368,7 +368,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         simpleFindParams.put("term", term);
         simpleFindParams.put("courseId", courseId);
         simpleFindParams.put("schemeId", schemeId);
-        simpleFindParams.put("problemId", problemId);
+        simpleFindParams.put("questionId", problemId);
         // 简易查找LabExercise
         List<LabExercise> exercises = labExerciseDao.simpleFindList(simpleFindParams);
         if (exercises == null || exercises.size() <= 0) {
@@ -393,7 +393,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         simpleFindParams.put("term", term);
         simpleFindParams.put("courseId", courseId);
         simpleFindParams.put("schemeId", schemeId);
-        simpleFindParams.put("problemId", problemId);
+        simpleFindParams.put("questionId", problemId);
         simpleFindParams.put("classId", classId);
         List<LabExercise> exercises = labExerciseDao.simpleFindList(simpleFindParams);
         if (exercises == null || exercises.size() <= 0) {
@@ -411,9 +411,9 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         Map<Long, LabExercise> exerciseMap = exercises.stream().collect(Collectors.toMap(LabExercise::getStudentId, e -> e));
         ClassEntity classEntity = classDao.find(classId);
         List<LabExerciseDetail> result = new LinkedList<>();
-        Map<String, Object> param = new HashMap<>(3);
-        param.put(ScoreTableDao.PARAM_VID, schemeId);
-        param.put(ScoreTableDao.PARAM_CID, classId);
+//        Map<String, Object> param = new HashMap<>(3);
+//        param.put(ScoreTableDao.PARAM_VID, schemeId);
+//        param.put(ScoreTableDao.PARAM_CID, classId);
         for (Long studentId : studentMap.keySet()) {
             Student student = studentMap.get(studentId);
             LabExercise labExercise = exerciseMap.get(studentId);
@@ -421,36 +421,37 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                 log.info("学期{}教师{}作业表{}班级{}题目{}学生{}没有做题数据", term, teacherId, schemeId, classId, problemId, student.getId());
                 continue;
             }
-            param.put(ScoreTableDao.PARAM_SID, studentId);
-            List<ScoreTable> scoreList = scoreTableDao.findByParams(param);
-            if (scoreList.size() <= 0) {
-                continue;
-            }
+//            param.put(ScoreTableDao.PARAM_SID, studentId);
+//            List<ScoreTable> scoreList = scoreTableDao.findByParams(param);
+//            if (scoreList.size() <= 0) {
+//                continue;
+//            }
             List<CodeContent> codeContents = codeContentDao.queryAllCodeContentByLabExerciseId(labExercise.getId());
-            ScoreTable scoreTable = scoreList.get(0);
+//            ScoreTable scoreTable = scoreList.get(0);
 
             LabExerciseDetail led = new LabExerciseDetail();
             BeanUtils.copyProperties(labExercise, led);
+            led.setEid(labExercise.getId());
             led.setClassName(classEntity.getName());
             led.setUsername(student.getUsername());
             led.setStudentId(student.getId());
             led.setName(student.getName());
             led.setSex(student.getSex());
-            List<String> contents = new ArrayList<>();
+            led.setExerciseStatus(labExercise.getExerciseStatus());
             for (CodeContent codeContent : codeContents) {
-                contents.add(XmlUtil.getContent(codeContent.getEContent(), XML_TAG_EXERCISE_CONTENT));
+                codeContent.setEContent(XmlUtil.getContent(codeContent.getEContent(), XML_TAG_EXERCISE_CONTENT));
             }
-            led.setContentList(contents);
+            led.setContentList(codeContents);
             led.setComment(XmlUtil.getContent(labExercise.getExerciseComment(), XML_TAG_EXERCISE_COMMENT));
             // 在这道题的编程分
-            float score = (labExercise.getQualityScore() * (100 - scoreTable.getProcessProportion()) + labExercise.getProcessScore() * scoreTable.getProcessProportion()) / 100;
-            led.setProgramScore(score);
+//            float score = (labExercise.getQualityScore() * (100 - scoreTable.getProcessProportion()) + labExercise.getProcessScore() * scoreTable.getProcessProportion()) / 100;
+//            led.setProgramScore(score);
             // 2:在score table已被评分，不可再评分
             led.setQualityReadOnly(parseIfNull(labExercise.getManualQualityScore(), 0) == 2 ? 0 : 1);
             led.setProcessReadOnly(parseIfNull(labExercise.getManualProcessScore(), 0) == 2 ? 0 : 1);
             result.add(led);
         }
-        result.sort(new SortComparator(ExerciseDetail.class, sortPropertyName, sortRule, "className"));
+        result.sort(new SortComparator(LabExerciseDetail.class, sortPropertyName, sortRule, "className"));
         return PageUtil.toPage(result, pageNumber, pageSize);
     }
 

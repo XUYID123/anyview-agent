@@ -1,5 +1,6 @@
 package com.anyview.dto;
 
+import com.anyview.entity.CodeContent;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -31,7 +32,7 @@ public class LabExerciseDetail implements Serializable {
     /** 性别 */
     private String sex;
     /** 学生答案 */
-    List<String> contentList;
+    List<CodeContent> contentList;
     /** 是否通过 2-已通过 */
     private Integer exerciseStatus;
     /** 编译正确次数 **/

@@ -337,11 +337,12 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                             findByStudentIdAndPracticeQuestionId(
                                     labExercise.getStudentId(), pq.getId());
                     if (pqe != null && pqe.getSubmitTime() != null) {
-                        passNum++;
+                        praPassNum++;
                         break;
                     }
                 }
             }
+            res.setQuestionName(question.getName());
             res.setQuestionId(question.getId());
             res.setRemark(question.getRemark());
             res.setDifficulty(question.getDifficulty());

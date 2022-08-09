@@ -1,9 +1,12 @@
 package com.anyview.entity;
 
+import com.alibaba.fastjson.annotation.JSONField;
 import com.anyview.dto.PracticeQuestionListDto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.Date;
 
 /**
  * 实验题的练习题内容

@@ -3,9 +3,14 @@ package com.anyview.scheme.service;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.LabQuestion;
 import com.anyview.entity.LabSchemeContent;
+import com.anyview.entity.PracticeQuestion;
 import com.anyview.entity.SchemeContentTable;
+import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
+
+import javax.xml.crypto.Data;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -31,7 +36,7 @@ public interface LabSchemeContentService extends BaseService<Long, LabSchemeCont
      * @param questionIds: 题目id
      * @return 添加题目数量
      */
-    Integer addLabQuestionToScheme(Long schemeId, List<Long> questionIds);
+    Integer addLabQuestionToScheme(Long schemeId, List<Long> questionIds, List<Float> scores);
 
     /**
      * 删除scheme中多个题目
@@ -48,5 +53,31 @@ public interface LabSchemeContentService extends BaseService<Long, LabSchemeCont
      * @return 作业表已选题目列表
      */
     PageInfo<LabQuestion> findLabSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params);
+
+    /**
+     * 获取某个实验题的所有练习题列表，包含练习题的截至时间
+     * @param schemeId :
+     * @param labQuestionId :
+     * @return ：
+     */
+    List<PracticeQuestionDto> findPracticeQuestionsBySchemeIdIdAndLabQuestionId(Long schemeId,Long labQuestionId);
+
+    /**
+     * 更新作业表中练习题的截至时间
+     * 无则添加，有则更新
+     * @param schemeId 作业表id
+     * @param practiceQuestionId 练习题id
+     * @param finishTime 截至时间
+     * @return :
+     */
+    String updatePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId, Date finishTime);
+
+    /**
+     * 删除作业表中练习题的截至时间
+     * @param schemeId 作业表id
+     * @param practiceQuestionId 练习题id
+     * @return :
+     */
+    String deletePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId);
 
 }

@@ -204,8 +204,13 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
                 List<FileDto> list = new ArrayList<>();
                 for (CodeContent c : codeContents) {
                     String path = c.getPath();
-                    String fileName = path.substring(path.lastIndexOf("/"));
-                    FileDto fileDto = new FileDto(fileName, new Date(), SchemeXMLUtil.exerciseContent(c.getEContent()));
+                    String fileName;
+                    if (path.lastIndexOf("/") == -1) {
+                        fileName = path;
+                    } else {
+                        fileName = path.substring(path.lastIndexOf("/"));
+                    }
+                    FileDto fileDto = new FileDto(fileName, new Date(), c.getEContent());
                     if (fileDto.getFilename().endsWith(".o")) {
                         fileDto.setFileValue("");
                     }

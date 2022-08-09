@@ -5,6 +5,7 @@ import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.scheme.model.dto.LabPracticeContentDto;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.KnowledgePointService;
@@ -621,5 +622,6 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             throw new RuntimeException("系统异常");
         }
     }
+
 
 }

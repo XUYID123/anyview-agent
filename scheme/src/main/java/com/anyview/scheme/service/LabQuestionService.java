@@ -1,8 +1,10 @@
 package com.anyview.scheme.service;
 
 import com.anyview.dto.FileDto;
+import com.anyview.entity.LabPracticeContent;
 import com.anyview.entity.LabQuestion;
 import com.anyview.entity.QuestionBank;
+import com.anyview.scheme.model.dto.LabPracticeContentDto;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.service.BaseService;

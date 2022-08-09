@@ -32,7 +32,6 @@
         <result property="questionBankName" column="questionBankName"/>
         <result property="schemeNames" column="schemeNames"/>
         <result property="score" column="Score"/>
-        <result property="schemeContentId" column="scheme_content_id"/>
 
     </resultMap>
 
@@ -429,7 +428,6 @@
         ,p.subject
         <!-- schemeContentTable -->
         ,sc.Score
-        ,sc.scheme_content_id
         <!-- knowledge_point -->
         ,GROUP_CONCAT(kp.name) AS knowledgePointNames
         <!-- problemlibtable -->

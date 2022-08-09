@@ -6,6 +6,7 @@ import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
+import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeService;
@@ -135,12 +136,19 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     }
 
     @Override
-    public PageInfo<LabQuestion> findLabSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+    public PageInfo<LabQuestionDto> findLabSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
         //创建对象时已经检查了是否分页安全
         AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
 
         PageHelper.startPage(pageNumber, pageSize);
-        return new AnyviewPageInfo<>(labQuestionDao.findBySchemeIdAndQuestionName(params));
+        List<LabQuestion> labQuestions = labQuestionDao.findBySchemeIdAndQuestionName(params);
+        List<LabQuestionDto> labQuestionDtos =  labQuestions.stream().map(p->{
+            DozerBeanMapper dozerBeanMapper = new DozerBeanMapper();
+            LabQuestionDto labQuestionDto = dozerBeanMapper.map(p,LabQuestionDto.class);
+            labQuestionDto.setSchemeId((Long)params.get("schemeId"));
+            return labQuestionDto;
+        }).collect(Collectors.toList());
+        return new AnyviewPageInfo<>(labQuestionDtos);
     }
 
     @Override

@@ -26,6 +26,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 import org.dom4j.DocumentException;
 import org.dozer.DozerBeanMapper;
 import org.springframework.stereotype.Service;
@@ -570,7 +571,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             labQuestionDto.setSpecificSchools(publicSchools);
             //添加知识点集合名称
             List<String> knowledgePointNames = labQuestionAndKnowledgePointDao.getKnowledgePointNameByLabQuestionId(labQuestion.getId());
-            labQuestionDto.setKnowledgePointNames(knowledgePointNames);
+            labQuestionDto.setKnowledgePointNames(StringUtils.join(knowledgePointNames,","));
             labQuestionDtos.add(labQuestionDto);
         }
         AnyviewPageInfo<LabQuestionDto> labQuestionPageInfo = new AnyviewPageInfo<>(labQuestionDtos);

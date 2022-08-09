@@ -25,6 +25,4 @@ public class LabPracticeCorrectDto {
     /** 实验题分数相关信息 **/
     private LabScore labScore;
 
-    /** 对一门课程编排的总体评价 **/
-    private ScoreTable scoreTable;
 }

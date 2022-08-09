@@ -343,7 +343,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                 log.info("{}教师{}课程{}作业表{}题目{}没有做题数据", term, teacherId, courseId, schemeId, question.getId());
                 continue;
             }
-            // todo: 暂时留着，实验题通过人数
+            // TODO: 暂时留着，实验题通过人数
             long passNum = exerciseList.stream().filter(e -> e.getExerciseStatus() == 2).count();
             // 每个同学只要完成了一道实验题中的一道练习题，那么代表他完成了该实验题
             int praPassNum = 0;
@@ -355,7 +355,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
             }
             // 遍历每一个同学，如果其中有一道练习题完成就说明该题完成，跳过继续下一个同学
             for (LabExercise labExercise : exerciseList) {
-                // todo: 优化
+                // TODO: 优化
                 for (PracticeQuestion pq : pqs) {
                     PracticeQuestionExercise pqe = practiceExerciseDao.
                             findByStudentIdAndPracticeQuestionId(
@@ -581,8 +581,6 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
             labScoreDao.insert(labScore);
         }
         result.setLabScore(labScore);
-        /// TODO: 是否会使用到，应该会
-//        result.setScoreTable();
         return result;
     }
 

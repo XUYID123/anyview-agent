@@ -407,12 +407,14 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             // 通过题目的目标人数
             int target = (int) (proportion * cla.getStudentCount() / 100);
             int passNum = 0;
+            int quesNum = 0;
             List<String> chapters = new LinkedList<>();
             // 各章节
             for (Integer chapter : chapterList) {
                 int chapterPassCount = 0;
                 // 各题目
                 List<Question> quesList = chapterQuesMap.get(chapter);
+                quesNum += quesList.size();
                 for (Question question : quesList) {
                     List<Exercise> list = proExeMap.get(question.getId());
                     if (list == null || list.size() <= 0) {
@@ -430,8 +432,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             dto.setClassName(cla.getName());
             dto.setStudentAmount(Math.toIntExact(cla.getStudentCount()));
             dto.setPassNumInt(passNum);
-            // TODO: 这个不是题目总数吗，为什么设置章节数
-            dto.setAllNumInt(chapterList.size());
+            // DONE: 这个不是题目总数吗，为什么设置章节数
+            dto.setAllNumInt(quesNum);
             dto.setPassNum(String.valueOf(passNum) + '/' + questions.size());
             dto.setChapters(chapters);
             dtos.add(dto);

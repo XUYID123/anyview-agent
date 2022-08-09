@@ -129,8 +129,8 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
     /**
      * 获取指定学生的练习题批改数据
      *
-     * @param userInfo     操作用户
-     * @param schemeId     作业表id
+     * @param userInfo      操作用户
+     * @param schemeId      作业表id
      * @param studentId     学生id
      * @param labQuestionId 实验题题目id
      * @return 练习题批改数据
@@ -139,6 +139,7 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
 
     /**
      * 为单道练习题赋分
+     *
      * @param user 操作
      * @param psd  赋分信息
      * @return 响应信息

@@ -489,6 +489,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                 // 添加题目解析
                 addSolution(pqld, content.getPracticeQuestionId());
             }
+            content.setPqd(pqld);
         }
         result.setContentList(contents);
         result.setStudentDataList(studentDao.findByClassId(classId));
@@ -540,16 +541,22 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
     }
 
     @Override
-    public LabPracticeCorrectDto getLabPracticeCorrect(Long studentId, Long labQuestionId) {
+    public LabPracticeCorrectDto getLabPracticeCorrect(UserInfo userInfo, Long schemeId, Long studentId, Long labQuestionId) {
         LabPracticeCorrectDto result = new LabPracticeCorrectDto();
-        LabExercise labExercise = labExerciseDao.findByPracticeQuestionAndStudentId(labQuestionId, studentId);
-
+        LabExercise labExercise = labExerciseDao.findByLabQuestionIdAndStudentId(schemeId, labQuestionId, studentId);
         List<LabPracticeContent> contents = labPracticeContentDao.findByLabQuestionId(labQuestionId);
         for (LabPracticeContent content : contents) {
             content.setPqe(practiceExerciseDao.findByStudentIdAndPracticeQuestionId(studentId, content.getPracticeQuestionId()));
         }
         result.setContentList(contents);
-        result.setLabScore(labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), studentId));
+        LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), studentId);
+        // 懒加载
+        if (labScore == null) {
+            labScore = new LabScore();
+            // TODO: insert
+//            labScoreDao.insert(labScore);
+        }
+        result.setLabScore(labScore);
         /// TODO: 是否会使用到，应该会
 //        result.setScoreTable();
         return result;

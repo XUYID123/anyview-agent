@@ -129,10 +129,12 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
     /**
      * 获取指定学生的练习题批改数据
      *
+     * @param userInfo     操作用户
+     * @param schemeId     作业表id
      * @param studentId     学生id
      * @param labQuestionId 实验题题目id
      * @return 练习题批改数据
      */
-    LabPracticeCorrectDto getLabPracticeCorrect(Long studentId, Long labQuestionId);
+    LabPracticeCorrectDto getLabPracticeCorrect(UserInfo userInfo, Long schemeId, Long studentId, Long labQuestionId);
 
 }

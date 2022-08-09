@@ -290,13 +290,14 @@ public class LabExerciseCorrectController {
      */
     @GetMapping("/list/practice/student-data")
     public ResultDto<?> getStudentDataListForPractice(@RequestParam(value = "studentId") Long studentId,
+                                                      @RequestParam(value = "schemeId") Long schemeId,
                                                       @RequestParam(value = "labQuestionId") Long labQuestionId
     ) {
         UserInfo currentUser = CurrentUserInfo.get();
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
         // 教师权限
         if (role.isTeacher() || role.isManager()) {
-            return ResultDto.buildSuccessData(labExerciseService.getLabPracticeCorrect(studentId, labQuestionId));
+            return ResultDto.buildSuccessData(labExerciseService.getLabPracticeCorrect(currentUser, schemeId, studentId, labQuestionId));
         }
         throw new RuntimeException("权限不足");
     }

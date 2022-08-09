@@ -307,4 +307,22 @@
         GROUP BY tle.id
     </select>
 
+    <!-- LabExercise findByLabQuestionIdAndStudentId(Long schemeId, Long labQuestionId, Long studentId); -->
+    <select id="findByLabQuestionIdAndStudentId" resultMap="labExerciseMap">
+        SELECT tle.* FROM course_arrange ca
+        INNER JOIN scheme_course_arrange sca on ca.ID = sca.CTCID
+        INNER JOIN t_lab_exercise tle on tle.class_id = ca.CID AND sca.VID = tle.scheme_id
+        WHERE ca.Enabled = 1 AND tle.Enabled = 1
+        <if test="studentId != null">
+            and tle.student_id = #{studentId}
+        </if>
+        <if test="schemeId != null">
+            and sca.VID = #{schemeId}
+        </if>
+        <if test="labQuestionId != null">
+            and tle.question_id = #{labQuestionId}
+        </if>
+        GROUP BY tle.id
+    </select>
+
 </mapper>

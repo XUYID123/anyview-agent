@@ -32,7 +32,7 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
     AnyviewPageInfo<SchemeClassDto> getClassDataList(Long teacherId, Long courseId, Long schemeId, String term, Integer proportion, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
 
     /**
-     * 指定教师、作业表、学期下，某些班级的全部学生的章节做题清空列表
+     * 指定教师、作业表、学期下，某些班级的全部学生的章节做题情况列表
      *
      * @param teacherId        教师id
      * @param term             学期id

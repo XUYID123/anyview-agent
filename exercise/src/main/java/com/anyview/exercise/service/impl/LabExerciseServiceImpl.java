@@ -243,11 +243,24 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                                 }
                             }
                         }
-                        // TODO: 初始化labScore
+                        // DONE: 初始化labScore
                         LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), student.getId());
                         if (labScore == null) {
                             labScore = new LabScore();
                             labScore.setScore(0);
+                            labScore.setLabExerciseId(labExercise.getId());
+                            labScore.setStudentId(student.getId());
+                            labScore.setScore(0);
+                            labScore.setPracticeScore(0);
+                            labScore.setSubmitNumber(0);
+                            labScore.setUpdatePersonId(1L);
+                            labScore.setUpdateTime(new Date());
+                            labScore.setCreatePersonId(1L);
+                            labScore.setCreateTime(new Date());
+                            // 初始化修改人默认设为超管
+                            labScore.setUpdatePersonRoleId(-1);
+                            labScore.setCreatePersonRoleId(-1);
+                            labScoreDao.insert(labScore);
                         }
                         totalScore += labScore.getScore();
                         labScores.add(labScore);
@@ -550,11 +563,22 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         }
         result.setContentList(contents);
         LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), studentId);
-        // 懒加载
+        // 批改的时候懒加载
         if (labScore == null) {
             labScore = new LabScore();
-            // TODO: insert
-//            labScoreDao.insert(labScore);
+            labScore.setLabExerciseId(labExercise.getId());
+            labScore.setStudentId(studentId);
+            labScore.setScore(0);
+            labScore.setPracticeScore(0);
+            labScore.setSubmitNumber(0);
+            labScore.setUpdatePersonId(1L);
+            labScore.setUpdateTime(new Date());
+            labScore.setCreatePersonId(1L);
+            labScore.setCreateTime(new Date());
+            // 初始化修改人默认设为超管
+            labScore.setUpdatePersonRoleId(-1);
+            labScore.setCreatePersonRoleId(-1);
+            labScoreDao.insert(labScore);
         }
         result.setLabScore(labScore);
         /// TODO: 是否会使用到，应该会

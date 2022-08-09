@@ -137,4 +137,12 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
      */
     LabPracticeCorrectDto getLabPracticeCorrect(UserInfo userInfo, Long schemeId, Long studentId, Long labQuestionId);
 
+    /**
+     * 为单道练习题赋分
+     * @param user 操作
+     * @param psd  赋分信息
+     * @return 响应信息
+     */
+    ResultDto<?> updatePracticeScore(UserInfo user, PracticeScoreDto psd);
+
 }

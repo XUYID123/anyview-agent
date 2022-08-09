@@ -304,7 +304,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             labScore.setUpdatePersonId(user.getId());
             // TODO: 为什么权限id用Long？
             labScore.setUpdatePersonRoleId(user.getRoleId().intValue());
-            labScore.setScore(labScore.getScore() + score);
             labScore.setPracticeScore(labScore.getPracticeScore() + score);
             labScore.setSubmitNumber(labScore.getSubmitNumber()+1);
             labScoreDao.update(labScore);

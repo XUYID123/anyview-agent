@@ -5,10 +5,7 @@ import com.anyview.exercise.dto.LabExerciseDetail;
 import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.service.LabExerciseService;
 import com.anyview.exercise.service.LabQuestionService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.Collections;
@@ -298,6 +295,22 @@ public class LabExerciseCorrectController {
         // 教师权限
         if (role.isTeacher() || role.isManager()) {
             return ResultDto.buildSuccessData(labExerciseService.getLabPracticeCorrect(currentUser, schemeId, studentId, labQuestionId));
+        }
+        throw new RuntimeException("权限不足");
+    }
+
+    /**
+     * 教师为单题赋分
+     * @param practiceScoreDto 练习题分数dto
+     * @return  resultDto
+     */
+    @PostMapping("/practice/score")
+    public ResultDto<?> updateScore(@RequestBody PracticeScoreDto practiceScoreDto){
+        UserInfo userInfo = CurrentUserInfo.get();
+        AnyviewRole role = AnyviewRole.as(userInfo.getRoleId());
+        // 教师权限
+        if (role.isTeacher() || role.isManager()) {
+            return labExerciseService.updatePracticeScore(userInfo, practiceScoreDto);
         }
         throw new RuntimeException("权限不足");
     }

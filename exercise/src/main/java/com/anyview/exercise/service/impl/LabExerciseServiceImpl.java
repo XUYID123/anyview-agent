@@ -263,6 +263,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                             labScoreDao.insert(labScore);
                         }
                         totalScore += labScore.getScore();
+                        totalScore += labScore.getPracticeScore();
                         labScores.add(labScore);
                         praQuestionPass.add(praQuestionSubmitNum);
                         correctNums.add(correctNum);
@@ -625,6 +626,47 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         resMap.put("allRunErrorAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getRunErrorCount() != null).mapToInt(LabExercise::getRunErrorCount).sum() * 1f / allSize);
         resMap.put("allAccumTimeAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getAccumTime() != null).mapToLong(LabExercise::getAccumTime).sum() / allSize);
         return resMap;
+    }
+
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    public ResultDto<?> updatePracticeScore(UserInfo user, PracticeScoreDto psd) {
+        PracticeQuestionExercise practiceExercise = practiceExerciseDao.simpleFindByStudentIdAndPracticeQuestionId(
+                psd.getStudentId(), psd.getPracticeQuestionId());
+        LabPracticeContent pc = labPracticeContentDao.findByPracticeQuestionId(psd.getPracticeQuestionId());
+
+        // 缺交练习，这种情况和测验缺考差不多
+        if(practiceExercise == null){
+            return ResultDto.buildSimpleErrorMessage("该学生缺交练习，无法赋分!");
+        }
+        // 分值小于0或超过题目最大分值
+        if(psd.getScore() < 0
+                || psd.getScore() > pc.getPoint()){
+            return ResultDto.buildSimpleErrorMessage("评分失败，所赋分值不合理!");
+        }
+        LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(psd.getLabExerciseId(), psd.getStudentId());
+
+        // 已批改的话先把原有批改分值减去
+        if(PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(practiceExercise.getIsCorrect())){
+            labScore.setPracticeScore(labScore.getPracticeScore() - practiceExercise.getScore());
+        }
+        practiceExercise.setScore(psd.getScore());
+        practiceExercise.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.correct.getValue());
+        practiceExercise.setCorrectTime(new Date());
+        // 修改总分数记录
+        labScore.setPracticeScore(labScore.getPracticeScore() + psd.getScore());
+        labScore.setUpdateTime(new Date());
+        labScore.setUpdatePersonId(user.getId());
+        labScore.setUpdatePersonRoleId(user.getRoleId().intValue());
+        labScoreDao.update(labScore);
+        boolean isCorrectSuccessfully = practiceExerciseDao.updateEvaluateResult(practiceExercise);
+        if(isCorrectSuccessfully){
+            log.info("修改学生'{}':题目'{}'为'{}'分成功！", psd.getStudentId()
+                    , psd.getPracticeQuestionId()
+                    , practiceExercise.getScore());
+            return ResultDto.buildSuccessMessage("修改成功！");
+        }
+        return ResultDto.buildSimpleErrorMessage("修改失败，请联系管理员！");
     }
 
 //    @Override

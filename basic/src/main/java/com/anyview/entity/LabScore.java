@@ -25,7 +25,7 @@ public class LabScore implements AnyviewEntity {
     /** 练习题总分 **/
     private Integer practiceScore;
 
-    /** 总分 **/
+    /** 编程题分 **/
     private Integer score;
 
     /** 练习题总的提交次数 **/

@@ -75,7 +75,13 @@ public class LabExerciseServiceImpl implements LabExerciseService {
                 for(CodeContent content : codeContentList){
                     content.setLabExerciseId(labExerciseId);
                     if(content.getPath().equals(info.getFileName())){
-                        content.setEContent(info.getCodeContent());
+                        content.setBreakPoint(info.getBreakPoint().isEmpty() ? null : JSON.toJSONString(info.getBreakPoint().split(COMMA)));
+                        try {
+                            content.setEContent(new XMLUtil().stringToXML_String(info.getCodeContent()));
+                        } catch (TransformerConfigurationException e) {
+                            e.printStackTrace();
+                            return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                        }
                         break;
                     }
                     if(codeContentDao.update(content) < 0){

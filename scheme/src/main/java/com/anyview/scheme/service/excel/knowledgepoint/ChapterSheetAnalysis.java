@@ -2,13 +2,14 @@ package com.anyview.scheme.service.excel.knowledgepoint;
 
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.exception.ExcelAnalysisException;
-import com.anyview.dao.ChapterDao;
 import com.anyview.entity.Chapter;
 import com.anyview.scheme.service.excel.analysis.AbstractExcelAnalysisForSheet;
 import com.anyview.scheme.service.excel.knowledgepoint.analysis.ChapterAnalysisUtil;
 import com.anyview.scheme.service.excel.knowledgepoint.receiver.ChapterReceiver;
 import java.util.*;
 import java.util.stream.Collectors;
+import static com.anyview.scheme.provider.BeanProvider.*;
+
 
 /**
  * 章分析
@@ -17,17 +18,15 @@ import java.util.stream.Collectors;
  */
 public class ChapterSheetAnalysis extends AbstractExcelAnalysisForSheet<Chapter, ChapterReceiver> {
 
-    private ChapterDao chapterDao;
     private Long systemCourseId;
     /** 检验工具集合 */
     private ChapterAnalysisUtil chapterAnalysisUtil;
     /** number重复信息 */
     private StringBuilder numberRepeatMessage = new StringBuilder();
 
-    public ChapterSheetAnalysis(ChapterDao chapterDao, Long systemCourseId) {
+    public ChapterSheetAnalysis(Long systemCourseId) {
         super("chapter", 2, ChapterReceiver.class);
         this.systemCourseId = systemCourseId;
-        this.chapterDao = chapterDao;
         this.chapterAnalysisUtil = new ChapterAnalysisUtil();
     }
 

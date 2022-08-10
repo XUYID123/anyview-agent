@@ -218,14 +218,14 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
      * @return 用于传给前端的字符串内容
      */
     private String saveCodeQuestions(QuestionBank questionBank, List<Long> schoolIds,List<Question> questions) {
-        Long updateNum = questionService.saveQuestions(questionBank,schoolIds,questions);
+        Integer updateNum = questionService.saveQuestions(questionBank,schoolIds,questions);
         return "题库导入成功，共导入"+questions.size() +"道题目（其中更新了"+ updateNum +"道题目）";
     }
     /**
      * 保存实验题目
      */
     private String saveLabQuestions(QuestionBank questionBank, List<Long> schoolIds,List<LabQuestionDto> questions) throws JsonProcessingException {
-        Long updateNum = labQuestionService.saveQuestions(questionBank,schoolIds,questions);
+        Integer updateNum = labQuestionService.saveQuestions(questionBank,schoolIds,questions);
         return "题库导入成功，共导入"+questions.size() +"道题目（其中更新了"+ updateNum +"道题目）";
     }
 

@@ -11,15 +11,15 @@ import java.util.List;
 public interface AnalyseResultService {
     /**
      * 设置结果
-     * @param result
-     * @param userId
+     * @param result :
+     * @param userId :
      */
     void setResult(AnalyseResult result, Long userId);
 
     /**
      * 查询该用户的id的解析任务id
-     * @param userId
-     * @return
+     * @param userId :
+     * @return :
      */
     List<AnalyseResult> selectResults(Long userId);
 }

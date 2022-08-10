@@ -14,6 +14,8 @@ import com.anyview.utils.XmlUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.IterableUtils;
+import org.apache.commons.collections4.MapUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -86,14 +88,14 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
     @Override
     public AnyviewPageInfo<SchemeClassDto> getClassDataList(Long teacherId, Long courseId, Long schemeId, String term, Integer proportion, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
         List<ClassEntity> classes = classDao.findListByHomeworkArrange(term, teacherId, courseId, schemeId);
-        if (classes == null || classes.size() <= 0) {
+        if (IterableUtils.isEmpty(classes)) {
             throw new DataSimpleException("作业表未关联班级");
         }
         classes = classes.stream().filter(c -> search == null || "".equals(search) || c.getName().contains(search)).collect(Collectors.toList());
         classes.forEach(c -> c.setStudentCount((long) classAndStudentDao.howManyStudents(c.getId())));
         // 获取实验题列表
         List<LabQuestion> questions = labQuestionDao.findBySchemeId(schemeId);
-        if (questions == null || questions.size() <= 0) {
+        if (IterableUtils.isEmpty(questions)) {
             throw new DataSimpleException("没有题目");
         }
         Map<Integer, List<LabQuestion>> chapterQuesMap = questions.stream().collect(Collectors.groupingBy(LabQuestion::getChapter));
@@ -108,7 +110,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         for (ClassEntity aClass : classes) {
             simpleFindParams.put("classId", aClass.getId());
             List<LabExercise> exercises = labExerciseDao.simpleFindList(simpleFindParams);
-            if (exercises == null || exercises.size() <= 0) {
+            if (IterableUtils.isEmpty(exercises)) {
                 continue;
             }
             Map<Long, List<LabExercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(LabExercise::getQuestionId));
@@ -151,7 +153,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
 
         List<StuLabScore> studentDataList = new ArrayList<>();
         List<LabQuestion> questions = labQuestionDao.findBySchemeId(schemeId);
-        if (questions == null || questions.size() <= 0) {
+        if (IterableUtils.isEmpty(questions)) {
             log.info("作业表{}没有题目", schemeId);
             throw new DataSimpleException("该作业表没有题目");
         }
@@ -179,13 +181,13 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                     .filter(s -> search == null || "".equals(search) || classEntity.getName().contains(search) || s.getUsername().contains(search) || s.getName().contains(search))
                     .collect(Collectors.toList());
             // 学生全被过滤，不继续
-            if (students.size() <= 0) {
+            if (IterableUtils.isEmpty(students)) {
                 continue;
             }
             simpleFindParams.put("classId", classId);
 
             List<LabExercise> labExercises = labExerciseDao.simpleFindList(simpleFindParams);
-            if (labExercises == null || labExercises.size() <= 0) {
+            if (IterableUtils.isEmpty(labExercises)) {
                 log.info("班级{}作业表{}没有做题数据", classId, schemeId);
                 labExercises = Collections.emptyList();
             }
@@ -197,7 +199,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
             for (Student student : students) {
                 // 对每个学生进行总结（每个学生是一行数据）
                 List<LabExercise> list = stuExeMap.get(student.getId());
-                if (list == null || list.size() <= 0) {
+                if (IterableUtils.isEmpty(list)) {
                     log.info("班级{}作业表{}学生{}没有做题数据", classId, schemeId, student.getId());
                     continue;
                 }
@@ -220,21 +222,21 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                         boolean isSubmit = false;
                         int praQuestionSubmitNum = 0;
                         LabExercise labExercise = proExeMap.get(labQuestion.getId());
-                        if (labExercise == null) {
+                        if (Objects.isNull(labExercise)) {
                             log.info("班级'{}'作业表'{}'学生'{}'题目'{}'没有做题数据", classId, schemeId, student.getId(), labQuestion.getId());
                             continue;
                         }
                         List<PracticeQuestion> lpqs = practiceQuestionDao.findByLabLqId(labQuestion.getId());
                         for (PracticeQuestion lpq : lpqs) {
                             PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(student.getId(), lpq.getId());
-                            if (pqe == null) {
+                            if (Objects.isNull(pqe)) {
                                 continue;
                             }
                             if (PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(pqe.getIsCorrect())) {
                                 correctNum++;
                             }
                             // 统计练习题提交个数
-                            if (pqe.getSubmitTime() != null) {
+                            if (Objects.nonNull(pqe.getSubmitTime())) {
                                 praQuestionSubmitNum++;
                                 if (!isSubmit) {
                                     // 已做实验题数量
@@ -245,21 +247,9 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                         }
                         // DONE: 初始化labScore
                         LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), student.getId());
-                        if (labScore == null) {
+                        if (Objects.isNull(labScore)) {
                             labScore = new LabScore();
-                            labScore.setScore(0);
-                            labScore.setLabExerciseId(labExercise.getId());
-                            labScore.setStudentId(student.getId());
-                            labScore.setScore(0);
-                            labScore.setPracticeScore(0);
-                            labScore.setSubmitNumber(0);
-                            labScore.setUpdatePersonId(1L);
-                            labScore.setUpdateTime(new Date());
-                            labScore.setCreatePersonId(1L);
-                            labScore.setCreateTime(new Date());
-                            // 初始化修改人默认设为超管
-                            labScore.setUpdatePersonRoleId(-1);
-                            labScore.setCreatePersonRoleId(-1);
+                            labScore.init(labExercise.getId(), student.getId());
                             labScoreDao.insert(labScore);
                         }
                         totalScore += labScore.getScore();
@@ -297,7 +287,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         List<LabSchemeCorrectDisplayDto> result = new ArrayList<>();
 
         List<LabQuestion> questions = labQuestionDao.findBySchemeId(schemeId);
-        if (questions == null || questions.size() <= 0) {
+        if (IterableUtils.isEmpty(questions)) {
             log.info("作业表{}没有题目", schemeId);
             throw new DataSimpleException("该作业表没有题目");
         }
@@ -314,14 +304,14 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         simpleFindParams.put("schemeId", schemeId);
 
         List<LabExercise> exercises = labExerciseDao.simpleFindList(simpleFindParams);
-        if (exercises == null || exercises.size() <= 0) {
+        if (IterableUtils.isEmpty(exercises)) {
             log.info("{}教师{}课程{}作业表{}没有做题数据", term, teacherId, courseId, schemeId);
             throw new DataSimpleException("该作业表没有生成做题数据");
         }
         Map<Long, List<LabExercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(LabExercise::getQuestionId));
         // 模板，用于记录合集
         Set<String> set = new HashSet<>();
-        Map<String, Integer> praFinishNum = new HashMap<>();
+        Map<String, Integer> praFinishNum = new HashMap<>(15);
         // 首次获取合集
         for (LabQuestion question : questions) {
             List<PracticeQuestion> lpq = practiceQuestionDao.findByLabLqId(question.getId());
@@ -340,7 +330,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
             Map<String, Long> praIdMap = new HashMap<>(15);
 
             List<LabExercise> exerciseList = proExeMap.get(question.getId());
-            if (exerciseList == null || exerciseList.size() <= 0) {
+            if (IterableUtils.isEmpty(exerciseList)) {
                 log.info("{}教师{}课程{}作业表{}题目{}没有做题数据", term, teacherId, courseId, schemeId, question.getId());
                 continue;
             }
@@ -382,7 +372,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
     }
 
     private Map<String, Integer> copyMap(Map<String, Integer> src) {
-        if (src == null || src.size() == 0) {
+        if (MapUtils.isEmpty(src)) {
             return src;
         }
         Map<String, Integer> dst = new HashMap<>(src.size());
@@ -405,7 +395,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         simpleFindParams.put("questionId", problemId);
         // 简易查找LabExercise
         List<LabExercise> exercises = labExerciseDao.simpleFindList(simpleFindParams);
-        if (exercises == null || exercises.size() <= 0) {
+        if (IterableUtils.isEmpty(exercises)) {
             log.info("学期{}教师{}作业表{}班级{}题目{}没有做题数据", term, teacherId, schemeId, classId, problemId);
         }
         // 计算数据
@@ -414,11 +404,11 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
 
     @Override
     public AnyviewPageInfo<LabExerciseDetail> getStudentDataListForQuestion(Long teacherId, Long courseId, Long schemeId, Long problemId, Long classId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
-        if (classId == null) {
+        if (Objects.isNull(classId)) {
             throw new DataSimpleException("未选班级");
         }
         List<Student> students = studentDao.findByClassId(classId);
-        if (students == null || students.size() <= 0) {
+        if (IterableUtils.isEmpty(students)) {
             log.info("班级{}没有学生", classId);
             throw new DataSimpleException("该班级没有学生");
         }
@@ -430,7 +420,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         simpleFindParams.put("questionId", problemId);
         simpleFindParams.put("classId", classId);
         List<LabExercise> exercises = labExerciseDao.simpleFindList(simpleFindParams);
-        if (exercises == null || exercises.size() <= 0) {
+        if (IterableUtils.isEmpty(exercises)) {
             log.info("学期{}教师{}作业表{}班级{}题目{}没有做题数据", term, teacherId, schemeId, classId, problemId);
             throw new DataSimpleException("该题目没有数据");
         }
@@ -451,7 +441,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         for (Long studentId : studentMap.keySet()) {
             Student student = studentMap.get(studentId);
             LabExercise labExercise = exerciseMap.get(studentId);
-            if (labExercise == null) {
+            if (Objects.isNull(labExercise)) {
                 log.info("学期{}教师{}作业表{}班级{}题目{}学生{}没有做题数据", term, teacherId, schemeId, classId, problemId, student.getId());
                 continue;
             }
@@ -496,7 +486,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         for (LabPracticeContent content : contents) {
             PracticeQuestionListDto pqld = new PracticeQuestionListDto();
             PracticeQuestion pq = practiceQuestionDao.find(content.getPracticeQuestionId());
-            if (pq != null) {
+            if (Objects.isNull(pq)) {
                 pq.setOptionSelects(getOptionSelectList(content.getPracticeQuestionId()));
                 pqld.setType(pq.getType());
                 pqld.setPracticeQuestion(pq);
@@ -525,7 +515,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
             PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
             pqld.setSolutionContent("");
             String solutionContent = practiceQuestionSolution.getSolutionContent();
-            if (solutionContent != null && !"null".equals(solutionContent) && !"[]".equals(solutionContent)) {
+            if (Objects.nonNull(solutionContent) && !"null".equals(solutionContent) && !"[]".equals(solutionContent)) {
                 pqld.setSolutionContent(solutionContent);
             }
             List<Boolean> studentSolutions = new ArrayList<>();
@@ -565,20 +555,9 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         result.setContentList(contents);
         LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), studentId);
         // 批改的时候懒加载
-        if (labScore == null) {
+        if (Objects.isNull(labScore)) {
             labScore = new LabScore();
-            labScore.setLabExerciseId(labExercise.getId());
-            labScore.setStudentId(studentId);
-            labScore.setScore(0);
-            labScore.setPracticeScore(0);
-            labScore.setSubmitNumber(0);
-            labScore.setUpdatePersonId(1L);
-            labScore.setUpdateTime(new Date());
-            labScore.setCreatePersonId(1L);
-            labScore.setCreateTime(new Date());
-            // 初始化修改人默认设为超管
-            labScore.setUpdatePersonRoleId(-1);
-            labScore.setCreatePersonRoleId(-1);
+            labScore.init(labExercise.getId(), studentId);
             labScoreDao.insert(labScore);
         }
         result.setLabScore(labScore);
@@ -593,7 +572,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
      */
     private Map<String, Object> toCountExercises(List<LabExercise> exercises) {
         HashMap<String, Object> resMap = new HashMap<>();
-        if (exercises == null || exercises.size() <= 0) {
+        if (IterableUtils.isEmpty(exercises)) {
             resMap.put("passNum", 0);
             resMap.put("compRightAvg", 0.0);
             resMap.put("compErrorAvg", 0.0);
@@ -636,12 +615,11 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         LabPracticeContent pc = labPracticeContentDao.findByPracticeQuestionId(psd.getPracticeQuestionId());
 
         // 缺交练习，这种情况和测验缺考差不多
-        if (practiceExercise == null) {
+        if (Objects.isNull(practiceExercise)) {
             return ResultDto.buildSimpleErrorMessage("该学生缺交练习，无法赋分!");
         }
         // 分值小于0或超过题目最大分值
-        if (psd.getScore() < 0
-                || psd.getScore() > pc.getPoint()) {
+        if (psd.getScore() < 0 || psd.getScore() > pc.getPoint()) {
             return ResultDto.buildSimpleErrorMessage("评分失败，所赋分值不合理!");
         }
         LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(psd.getLabExerciseId(), psd.getStudentId());

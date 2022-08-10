@@ -291,11 +291,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             // 提交的时候进行懒加载
             if (labScore == null) {
                 labScore = new LabScore();
-                labScore.setLabExerciseId(leId);
-                labScore.setStudentId(user.getId());
-                labScore.setScore(0);
-                labScore.setPracticeScore(0);
-                labScore.setSubmitNumber(0);
+                labScore.init(leId, user.getId());
                 labScoreDao.insert(labScore);
             }
             // 自增提交次数以及修改最后提交时间

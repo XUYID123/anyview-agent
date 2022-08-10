@@ -48,4 +48,25 @@ public class LabScore implements AnyviewEntity {
 
     private Date createTime;
 
+    /**
+     * 初始化
+     * @param labExerciseId 实验题答案id
+     * @param studentId     学生id
+     */
+    public void init(Long labExerciseId, Long studentId) {
+        this.setScore(0);
+        this.setLabExerciseId(labExerciseId);
+        this.setStudentId(studentId);
+        this.setScore(0);
+        this.setPracticeScore(0);
+        this.setSubmitNumber(0);
+        this.setUpdatePersonId(1L);
+        this.setUpdateTime(new Date());
+        this.setCreatePersonId(1L);
+        this.setCreateTime(new Date());
+        // 初始化修改人默认设为超管
+        this.setUpdatePersonRoleId(-1);
+        this.setCreatePersonRoleId(-1);
+    }
+
 }

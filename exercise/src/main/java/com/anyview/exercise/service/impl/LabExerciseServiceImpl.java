@@ -317,9 +317,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
             List<PracticeQuestion> lpq = practiceQuestionDao.findByLabLqId(question.getId());
             set.addAll(lpq.stream().map(PracticeQuestion::getRemark).collect(Collectors.toSet()));
         }
-        set.stream().sorted().forEach(e -> {
-            praFinishNum.put(e, -1);
-        });
+        set.stream().sorted().forEach(e -> praFinishNum.put(e, -1));
 
         for (LabQuestion question : questions) {
             LabSchemeCorrectDisplayDto res = new LabSchemeCorrectDisplayDto();
@@ -486,7 +484,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         for (LabPracticeContent content : contents) {
             PracticeQuestionListDto pqld = new PracticeQuestionListDto();
             PracticeQuestion pq = practiceQuestionDao.find(content.getPracticeQuestionId());
-            if (Objects.isNull(pq)) {
+            if (Objects.nonNull(pq)) {
                 pq.setOptionSelects(getOptionSelectList(content.getPracticeQuestionId()));
                 pqld.setType(pq.getType());
                 pqld.setPracticeQuestion(pq);
@@ -571,7 +569,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
      * @return 分析数据
      */
     private Map<String, Object> toCountExercises(List<LabExercise> exercises) {
-        HashMap<String, Object> resMap = new HashMap<>();
+        HashMap<String, Object> resMap = new HashMap<>(18);
         if (IterableUtils.isEmpty(exercises)) {
             resMap.put("passNum", 0);
             resMap.put("compRightAvg", 0.0);

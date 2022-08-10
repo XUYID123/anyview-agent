@@ -139,7 +139,9 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 				classSchemeList.forEach(classScheme -> {
 					// 如果这个班级的作业表已经有了这个作业表
 					if (schemeIds.contains(classScheme.getId())) {
-						throw new RuntimeException("班级：[" + classService.find(courseArrange.getClassId()).getName() + "]已存在作业表：[" + classScheme.getName() + "]");
+						throw new RuntimeException("班级：["
+                                + classService.find(courseArrange.getClassId()).getName()
+                                + "]已存在作业表：[" + classScheme.getName() + "]");
 					}
 				});
 
@@ -148,7 +150,9 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 
 				if (tmp != null) {
 					// 如果数据库中存在这个CourseArrange
-					throw new RuntimeException(tmp.getClassName() + "已存在课程编排：[课程：" + tmp.getCourseName() + ", 教师：" + tmp.getTeacherName() + ", 学期：" + tmp.getTerm() + "]");
+					throw new RuntimeException(tmp.getClassName()
+                            + "已存在课程编排：[课程：" + tmp.getCourseName()
+                            + ", 教师：" + tmp.getTeacherName() + ", 学期：" + tmp.getTerm() + "]");
 				}
 
 				// 如果数据库中不存在 , 直接插入 , 必然会插入成功并生成自增id主键

@@ -225,7 +225,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
      * 保存实验题目
      */
     private String saveLabQuestions(QuestionBank questionBank, List<Long> schoolIds,List<LabQuestionDto> questions) throws JsonProcessingException {
-        Long updateNum = labQuestionService.saveQuestions(questionBank,schoolIds,questions);
+        Integer updateNum = labQuestionService.saveQuestions(questionBank,schoolIds,questions);
         return "题库导入成功，共导入"+questions.size() +"道题目（其中更新了"+ updateNum +"道题目）";
     }
 

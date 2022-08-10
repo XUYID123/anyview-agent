@@ -33,7 +33,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
-import javax.naming.Name;
 import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -215,6 +214,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         for (LabQuestionDto questionDto : questions) {
             if (questionNamesInDb.contains(questionDto.getName())) {
                 //更新
+                questionDto.setUpdatedUserData(userInfo);
                 //获取需要更新的题目的id 并进行赋值
                 Map<String,Object> findUpdateQuestionParams = ImmutableMap.of("bankId",questionBank.getId(),
                         "name",questionDto.getName());
@@ -231,6 +231,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
                 updateNumber++;
             } else {
                 //添加
+                questionDto.setUpdatedUserData(userInfo);
                 questionDto.setCreatedUserData(userInfo);
                 //找不到同名的题目则过滤 并添加入数据库的列表中去
                 DozerBeanMapper mapper = new DozerBeanMapper();

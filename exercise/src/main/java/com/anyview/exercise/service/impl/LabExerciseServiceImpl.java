@@ -1,5 +1,6 @@
 package com.anyview.exercise.service.impl;
 
+import com.anyview.constants.ExamplanEnum;
 import com.anyview.constants.PracticeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
@@ -98,8 +99,10 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         if (IterableUtils.isEmpty(questions)) {
             throw new DataSimpleException("没有题目");
         }
-        Map<Integer, List<LabQuestion>> chapterQuesMap = questions.stream().collect(Collectors.groupingBy(LabQuestion::getChapter));
-        List<Integer> chapterList = chapterQuesMap.keySet().stream().sorted().collect(Collectors.toList());
+        Map<Integer, List<LabQuestion>> chapterQuesMap = questions.stream()
+                .collect(Collectors.groupingBy(LabQuestion::getChapter));
+        List<Integer> chapterList = chapterQuesMap.keySet().stream()
+                .sorted().collect(Collectors.toList());
         // 计算各个班级
         List<SchemeClassDto> schemeClassDs = new LinkedList<>();
         Map<String, Object> simpleFindParams = new HashMap<>(5);
@@ -130,7 +133,10 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                         continue;
                     }
                     // 大于目标则加1
-                    chapterPassCount += (int) list.stream().filter(e -> e.getExerciseStatus() == 2).count() >= target ? 1 : 0;
+                    chapterPassCount += (int) list.stream().
+                            filter(e -> ExamplanEnum.StudentExamExerciseStatusEnum.
+                                    pass.getValue().equals(e.getExerciseStatus())).
+                            count() >= target ? 1 : 0;
                 }
                 chapters.add(String.valueOf(chapter) + '-' + chapterPassCount + '/' + quesList.size());
                 passNum += chapterPassCount;
@@ -228,6 +234,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                         }
                         List<PracticeQuestion> lpqs = practiceQuestionDao.findByLabLqId(labQuestion.getId());
                         for (PracticeQuestion lpq : lpqs) {
+                            // TODO: 一次将所有的数据搜索出来，进行整理。减少mysql I/O
                             PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(student.getId(), lpq.getId());
                             if (Objects.isNull(pqe)) {
                                 continue;

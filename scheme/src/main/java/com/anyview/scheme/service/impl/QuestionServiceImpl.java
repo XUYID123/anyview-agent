@@ -220,53 +220,48 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	}
 
 	@Override
-	public Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions) {
+	public Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions) {
 	    UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
 		//根据题库id获取数据库中题目列表
 		Map<String,Object> params = new HashMap<>(1);
 		params.put("bankId",questionBank.getId());
 		List<Question> questionsInDb = questionDao.findByParams(params);
 
-		//获取新插入数量
-		//根据获取到的题目列表 双重循环判断更新条数
-		long updateNum = questions.stream().filter(question -> {
-			//无论更新还是添加都需要赋值的信息
-			question.setUpdatedUserData(userInfo);
+		//添加到set
+        Set<String> questionNamesInDb = questionsInDb.stream().map(Question::getName).collect(Collectors.toSet());
 
-			//批量操作时，存在同名视为更新，反之视为添加
-			//找到同名的题目则不过滤计入更新数量 最终到更新题目到数据库中去
-			for (Question questionInDb : questionsInDb) {
-				if (questionInDb.getName().equals(question.getName())) {
+		//更新数量
+        Integer updateNum = 0;
+        for (Question question : questions) {
+            if (questionNamesInDb.contains(question.getName())) {
+                //进行更新
+                question.setUpdatedUserData(userInfo);
+                //获取需要更新的题目的id 并进行赋值
+                Map<String,Object> findUpdateQuestionParams = new HashMap<>(2);
+                findUpdateQuestionParams.put("bankId",questionBank.getId());
+                findUpdateQuestionParams.put("name",question.getName());
+                Long findUpdateQuestionId = questionDao.findByParams(findUpdateQuestionParams).get(0).getId();
+                question.setId(findUpdateQuestionId);
+                questionDao.update(question);
+                //添加题目和大学的中间表关系
+                delAndInsRelBetweenSchoolAndQuestion(question,schoolIds);
+                updateNum++;
+            } else {
+                //只有添加时才需赋值的信息
+                question.setCreatedUserData(userInfo);
 
-					//获取需要更新的题目的id 并进行赋值
-					Map<String,Object> findUpdateQuestionParams = new HashMap<>(2);
-					findUpdateQuestionParams.put("bankId",questionBank.getId());
-					findUpdateQuestionParams.put("name",question.getName());
-					Long findUpdateQuestionId = questionDao.findByParams(findUpdateQuestionParams).get(0).getId();
-					question.setId(findUpdateQuestionId);
-					questionDao.update(question);
-
-					//添加题目和大学的中间表关系
-					delAndInsRelBetweenSchoolAndQuestion(question,schoolIds);
-					return true;
-				}
-			}
-			//只有添加时才需赋值的信息
-			question.setCreatedUserData(userInfo);
-
-			//找不到同名的题目则过滤 并添加入数据库的列表中去
-			questionDao.insert(question);
-			//若部分公开 则添加题目和大学的中间表关系
-			if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
-				questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(),schoolIds);
-			}
-			//若本校公开 则添加题目和大学的中间表关系
-			if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
-				questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(),Collections.singletonList(questionBank.getSchoolId()));
-			}
-			//添加题目则过滤掉不计入更新数量
-			return false;
-		}).count();
+                //找不到同名的题目则过滤 并添加入数据库的列表中去
+                questionDao.insert(question);
+                //若部分公开 则添加题目和大学的中间表关系
+                if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+                    questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(),schoolIds);
+                }
+                //若本校公开 则添加题目和大学的中间表关系
+                if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+                    questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(),Collections.singletonList(questionBank.getSchoolId()));
+                }
+            }
+        }
 
 
 		//添加知识点关系

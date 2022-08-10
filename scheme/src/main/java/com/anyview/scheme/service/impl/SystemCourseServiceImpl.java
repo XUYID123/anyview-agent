@@ -43,19 +43,9 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 	@Resource
 	private ChapterService chapterService;
 	@Resource
-	private ChapterDao chapterDao;
-	@Resource
-	private SectionService sectionService;
-	@Resource
-	private SectionDao sectionDao;
-	@Resource
 	private KnowledgePointDao knowledgePointDao;
 	@Resource
 	private CourseAndSystemCourseDao courseAndSystemCourseDao;
-	@Resource
-	private KnowledgePointRelationDao knowledgePointRelationDao;
-	@Resource
-	private KnowledgePointService knowledgePointService;
 
 	@Override
 	@PostConstruct
@@ -88,24 +78,19 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 			try {
                 excelReader = EasyExcel.read(file.getInputStream()).build();
                 //处理章数据,进行添加和更新操作
-				ChapterSheetAnalysis analysisForChapter = new ChapterSheetAnalysis(chapterDao, systemCourse.getId());
+				ChapterSheetAnalysis analysisForChapter = new ChapterSheetAnalysis(systemCourse.getId());
                 analysisForChapter.read(excelReader);
                 //处理节数据，进行添加和更新操作
-				SectionSheetAnalysis analysisForSection = new SectionSheetAnalysis(chapterDao,
-                        sectionDao,
-                        analysisForChapter.getData(),
+				SectionSheetAnalysis analysisForSection = new SectionSheetAnalysis(analysisForChapter.getData(),
                         systemCourse.getId());
 				analysisForSection.read(excelReader);
                 //处理知识点数据，进行添加和更新操作
-				KnowledgePointSheetAnalysis analysisForKnowledgePoint = new KnowledgePointSheetAnalysis(chapterDao,
-                        sectionDao,
-                        knowledgePointDao,
-                        analysisForSection.getData(),
+				KnowledgePointSheetAnalysis analysisForKnowledgePoint = new KnowledgePointSheetAnalysis(analysisForSection.getData(),
                         systemCourse.getId());
 				analysisForKnowledgePoint.read(excelReader);
 				//处理知识点关系数据，并存储到数据库
                 KnowledgePointRelationSheetAnalysis analysisForRelation = new KnowledgePointRelationSheetAnalysis(
-                        analysisForKnowledgePoint.getData(),systemCourse.getId(),knowledgePointDao, knowledgePointRelationDao);
+                        analysisForKnowledgePoint.getData(),systemCourse.getId());
                 analysisForRelation.read(excelReader);
 				Set<KnowledgePoint> wantedDeleteKnowledgePoints = getWantedDeleteKnowledgePoint(analysisForChapter, analysisForSection, analysisForKnowledgePoint);
 				//把将要删除的知识点返回前端

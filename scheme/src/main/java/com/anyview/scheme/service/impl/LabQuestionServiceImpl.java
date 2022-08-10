@@ -5,7 +5,6 @@ import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
-import com.anyview.scheme.model.dto.LabPracticeContentDto;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.KnowledgePointService;
@@ -53,6 +52,8 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
     @Resource
     private QuestionBankService questionBankService;
     @Resource
+    private QuestionBankDao questionBankDao;
+    @Resource
     private LabQuestionDao labQuestionDao;
     @Resource
     private LabQuestionAndSchoolDao labQuestionAndSchoolDao;
@@ -97,6 +98,8 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
      */
     @Override
     public Long deleteAll(List<Long> ids) {
+        //检验该用户是否有写的权限
+
         for (Long id : ids) {
             List<LabSchemeContent> labSchemeContents = labSchemeContentDao.findByParams(ImmutableMap.of("questionId",id));
             if (labSchemeContents.size()!=0) {
@@ -197,61 +200,56 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
 
 
     @Override
-    public Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<LabQuestionDto> questions) throws JsonProcessingException {
+    public Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<LabQuestionDto> questions) throws JsonProcessingException {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         //根据题库id获取数据库中题目列表
         Map<String,Object> params = new HashMap<>(1);
         params.put("bankId",questionBank.getId());
         List<LabQuestion> questionsInDb = labQuestionDao.findByParams(params);
+        //把名称添加到set
+        Set<String> questionNamesInDb = questionsInDb.stream().map(LabQuestion::getName).collect(Collectors.toSet());
 
-        //获取新插入数量
-        //根据获取到的题目列表 双重循环判断更新条数
-        long updateNum = questions.stream().filter(questionDto -> {
-            //无论更新还是添加都需要赋值的信息
-            questionDto.setUpdatedUserData(userInfo);
-
-            //批量操作时，存在同名视为更新，反之视为添加
-            //找到同名的题目则不过滤计入更新数量 最终到更新题目到数据库中去
-            for (LabQuestion questionInDb : questionsInDb) {
-                if (questionInDb.getName().equals(questionDto.getName())) {
-
-                    //获取需要更新的题目的id 并进行赋值
-                    Map<String,Object> findUpdateQuestionParams = ImmutableMap.of("bankId",questionBank.getId(),
-                            "name",questionDto.getName());
-                    Long findUpdateQuestionId = labQuestionDao.findByParams(findUpdateQuestionParams).get(0).getId();
-                    questionDto.setId(findUpdateQuestionId);
-                    DozerBeanMapper mapper = new DozerBeanMapper();
-                    LabQuestion labQuestion = mapper.map(questionDto,LabQuestion.class);
-                    labQuestionDao.update(labQuestion);
-                    //添加word
-                    labQuestionWorkDao.deleteByLabQuestionId(questionDto.getId());
-                    insertQuestionWorks(questionDto);
-                    //添加题目和大学的中间表关系
-                    updateSchoolAndQuestionRelation(labQuestion,schoolIds);
-                    return true;
+        Integer updateNumber = 0;
+        //遍历每一个要更新或添加的题目，如果题目名称在题库出现，则更新，否者添加
+        for (LabQuestionDto questionDto : questions) {
+            if (questionNamesInDb.contains(questionDto.getName())) {
+                //更新
+                questionDto.setUpdatedUserData(userInfo);
+                //获取需要更新的题目的id 并进行赋值
+                Map<String,Object> findUpdateQuestionParams = ImmutableMap.of("bankId",questionBank.getId(),
+                        "name",questionDto.getName());
+                Long findUpdateQuestionId = labQuestionDao.findByParams(findUpdateQuestionParams).get(0).getId();
+                questionDto.setId(findUpdateQuestionId);
+                DozerBeanMapper mapper = new DozerBeanMapper();
+                LabQuestion labQuestion = mapper.map(questionDto,LabQuestion.class);
+                labQuestionDao.update(labQuestion);
+                //添加word
+                labQuestionWorkDao.deleteByLabQuestionId(questionDto.getId());
+                insertQuestionWorks(questionDto);
+                //添加题目和大学的中间表关系
+                updateSchoolAndQuestionRelation(labQuestion,schoolIds);
+                updateNumber++;
+            } else {
+                //添加
+                questionDto.setUpdatedUserData(userInfo);
+                questionDto.setCreatedUserData(userInfo);
+                //找不到同名的题目则过滤 并添加入数据库的列表中去
+                DozerBeanMapper mapper = new DozerBeanMapper();
+                LabQuestion labQuestion = mapper.map(questionDto,LabQuestion.class);
+                labQuestionDao.insert(labQuestion);
+                questionDto.setId(labQuestion.getId());
+                //添加work
+                insertQuestionWorks(questionDto);
+                //若部分公开 则添加题目和大学的中间表关系
+                if (Objects.requireNonNull(questionDto.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+                    labQuestionAndSchoolDao.inserts(questionDto.getId(),schoolIds);
+                }
+                //若本校公开 则添加题目和大学的中间表关系
+                if (Objects.requireNonNull(questionDto.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+                    labQuestionAndSchoolDao.inserts(questionDto.getId(),Collections.singletonList(questionBank.getSchoolId()));
                 }
             }
-
-            questionDto.setCreatedUserData(userInfo);
-            //找不到同名的题目则过滤 并添加入数据库的列表中去
-            DozerBeanMapper mapper = new DozerBeanMapper();
-            LabQuestion labQuestion = mapper.map(questionDto,LabQuestion.class);
-            labQuestionDao.insert(labQuestion);
-            questionDto.setId(labQuestion.getId());
-            //添加work
-            insertQuestionWorks(questionDto);
-            //若部分公开 则添加题目和大学的中间表关系
-            if (Objects.requireNonNull(questionDto.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
-                labQuestionAndSchoolDao.inserts(questionDto.getId(),schoolIds);
-            }
-            //若本校公开 则添加题目和大学的中间表关系
-            if (Objects.requireNonNull(questionDto.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
-                labQuestionAndSchoolDao.inserts(questionDto.getId(),Collections.singletonList(questionBank.getSchoolId()));
-            }
-            //添加题目则过滤掉不计入更新数量
-            return false;
-        }).count();
-
+        }
 
         //添加知识点关系
         for (LabQuestionDto question : questions) {
@@ -263,7 +261,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         for (LabQuestionDto question : questions) {
             updatePracticeQuestions(question,questionBank,schoolIds);
         }
-        return updateNum;
+        return updateNumber;
     }
 
     /**

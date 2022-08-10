@@ -60,7 +60,7 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 * @param questions 题目列表
 	 * @return :
 	 */
-	Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions);
+	Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions);
 
 
 

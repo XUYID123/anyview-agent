@@ -45,20 +45,6 @@ public class KnowledgePointController {
 
     /**
      * 分页查询知识点
-     * @param pageable 前端传递如下
-     * pageNumber
-     * pageSize
-     * 以下属性可选
-     * @param id: 知识点集合id
-     * @param name: 知识点名称
-     * @param number: 知识点编号模糊查询
-     * @param sectionId: 知识点所属的节id
-     * @param chapterId: 知识点所属的节id
-     * @param chapterName: 章名称的模糊查询
-     * @param sectionName: 节名称的模糊查询
-     * @param sortPropertyName: 用于排序的列名
-     * @param sortRule: 排序规则
-     *
      */
     @RequestMapping("/search")
     public ResultDto<PageInfo<KnowledgePoint>> search(

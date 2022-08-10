@@ -2,9 +2,6 @@ package com.anyview.scheme.service.excel.knowledgepoint;
 
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.exception.ExcelAnalysisException;
-import com.anyview.dao.ChapterDao;
-import com.anyview.dao.KnowledgePointDao;
-import com.anyview.dao.SectionDao;
 import com.anyview.entity.Chapter;
 import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.Section;
@@ -13,6 +10,8 @@ import com.anyview.scheme.service.excel.knowledgepoint.analysis.KnowledgePointAn
 import com.anyview.scheme.service.excel.knowledgepoint.receiver.KnowledgePointReceiver;
 import java.util.*;
 import java.util.stream.Collectors;
+import static com.anyview.scheme.provider.BeanProvider.*;
+
 
 /**
  * 知识点sheet分析
@@ -21,9 +20,6 @@ import java.util.stream.Collectors;
  */
 public class KnowledgePointSheetAnalysis extends AbstractExcelAnalysisForSheet<KnowledgePoint, KnowledgePointReceiver> {
 
-    private ChapterDao chapterDao;
-    private SectionDao sectionDao;
-    private KnowledgePointDao knowledgePointDao;
     private Map<String, Long> sectionNumberToId;
     private final Long systemCourseId;
     /** 知识点分析工具 */
@@ -34,16 +30,9 @@ public class KnowledgePointSheetAnalysis extends AbstractExcelAnalysisForSheet<K
     private StringBuilder sectionNumberMessage = new StringBuilder();
 
 
-    public KnowledgePointSheetAnalysis(ChapterDao chapterDao,
-                                       SectionDao sectionDao,
-                                       KnowledgePointDao knowledgePointDao,
-                                       List<Section> sections,
-                                       Long systemCourseId) {
+    public KnowledgePointSheetAnalysis(List<Section> sections, Long systemCourseId) {
         super("knowledge_point", 2, KnowledgePointReceiver.class);
         this.systemCourseId = systemCourseId;
-        this.chapterDao = chapterDao;
-        this.sectionDao = sectionDao;
-        this.knowledgePointDao = knowledgePointDao;
         sectionNumberToId = new HashMap<>();
         for (Section section : sections) {
             sectionNumberToId.put(section.getNumber(),section.getId());

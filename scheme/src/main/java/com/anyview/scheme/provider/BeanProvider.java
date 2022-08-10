@@ -1,6 +1,6 @@
 package com.anyview.scheme.provider;
 
-import com.anyview.dao.PracticeQuestionDao;
+import com.anyview.dao.*;
 import com.anyview.scheme.service.*;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
@@ -29,6 +29,14 @@ public class BeanProvider implements ApplicationContextAware {
 	public static LabQuestionService labQuestionService;
 
 	public static PracticeQuestionService practiceQuestionService;
+
+	public static ChapterDao chapterDao;
+
+	public static SectionDao sectionDao;
+
+	public static KnowledgePointDao knowledgePointDao;
+
+	public static KnowledgePointRelationDao knowledgePointRelationDao;
 	@Override
 	public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
 	    fileService = applicationContext.getBean(FileService.class);
@@ -38,5 +46,9 @@ public class BeanProvider implements ApplicationContextAware {
 		practiceQuestionService = applicationContext.getBean(PracticeQuestionService.class);
 		practiceQuestionDao = applicationContext.getBean(PracticeQuestionDao.class);
 		labQuestionService = applicationContext.getBean(LabQuestionService.class);
+		chapterDao = applicationContext.getBean(ChapterDao.class);
+		sectionDao = applicationContext.getBean(SectionDao.class);
+		knowledgePointDao = applicationContext.getBean(KnowledgePointDao.class);
+		knowledgePointRelationDao = applicationContext.getBean(KnowledgePointRelationDao.class);
 	}
 }

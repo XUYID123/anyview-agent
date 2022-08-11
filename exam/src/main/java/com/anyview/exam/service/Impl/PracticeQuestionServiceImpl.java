@@ -126,23 +126,24 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
         os.sort(Comparator.comparingInt(OptionSelect::getOrder));
         return os;
     }
+
     /**
      * 添加题目解析
-     * @param practiceQuestionListDto 传输数据dto
+     * @param pqld 传输数据dto
      * @param pqId 练习题id
      */
     @Override
-    public void addSolution(PracticeQuestionListDto practiceQuestionListDto, Long pqId){
+    public void addSolution(PracticeQuestionListDto pqld, Long pqId){
         ObjectMapper objectMapper = new ObjectMapper();
         // 添加答案解析
         Map<String, Object> params = Collections.singletonMap("practiceQuestionId", pqId);
         List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
         if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
             PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
-            practiceQuestionListDto.setSolutionContent("");
+            pqld.setSolutionContent("");
             String solutionContent = practiceQuestionSolution.getSolutionContent();
             if (solutionContent != null && !"null".equals(solutionContent) && !"[]".equals(solutionContent)){
-                practiceQuestionListDto.setSolutionContent(solutionContent);
+                pqld.setSolutionContent(solutionContent);
             }
             List<Boolean> studentSolutions = new ArrayList<>();
             try {
@@ -151,15 +152,15 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
                 if(practiceQuestionSolution.getOptionSolutionJson() != null){
                     studentSolutions = objectMapper.readValue(practiceQuestionSolution.getOptionSolutionJson(), List.class);
                 }
-                practiceQuestionListDto.setOptionSolution(studentSolutions);
+                pqld.setOptionSolution(studentSolutions);
             } catch (JsonProcessingException ex) {
                 log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionSolutionJson:{}"
-                        , practiceQuestionListDto.getPracticeQuestion().getId()
+                        , pqld.getPracticeQuestion().getId()
                         , practiceQuestionSolution.getOptionSolutionJson());
             }
         } else {
-            practiceQuestionListDto.setSolutionContent("");
-            practiceQuestionListDto.setOptionSolution(new ArrayList<>());
+            pqld.setSolutionContent("");
+            pqld.setOptionSolution(new ArrayList<>());
         }
     }
 

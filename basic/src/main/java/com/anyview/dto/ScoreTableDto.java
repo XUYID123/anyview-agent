@@ -1,7 +1,5 @@
 package com.anyview.dto;
 
-import com.anyview.entity.ScoreTable;
-import com.anyview.entity.Student;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

@@ -8,21 +8,24 @@ import java.util.List;
 
 /**
  * 学生练习dao
+ *
  * @author Makonike
  * @date 2021-11-21 11:26
  **/
-public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
+public interface PracticeExerciseDao extends BaseDao<Long, Practice> {
 
     /**
      * 查找学生某个练习的答案
+     *
      * @param practiceId 练习id
-     * @param studentId 学生id
+     * @param studentId  学生id
      * @return 某个练习的答案
      */
     List<PracticeQuestionExercise> selectList(@Param("practiceId") Long practiceId, @Param("studentId") Long studentId);
 
     /**
      * 批量插入学生答案数据
+     *
      * @param practiceQuestionExercises 学生答案数据集合
      * @return 修改条数
      */
@@ -31,6 +34,7 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
     /**
      * 插入一条答案数据
      * 适用于实验题
+     *
      * @param pqe 练习题答案
      * @return 修改条数
      */
@@ -40,8 +44,9 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
     /**
      * 删除某个练习的指定学生的所有答案
      * 用于再次提交时，直接覆盖原有答案
+     *
      * @param practiceId 练习Id
-     * @param studentId 学生id
+     * @param studentId  学生id
      * @return 修改条数
      */
     Long deleteAllExercise(@Param("practiceId") Long practiceId, @Param("studentId") Long studentId);
@@ -49,14 +54,16 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
     /**
      * 删除某个实验题中提交的某道练习的数据
      * 用于再次提交时，直接覆盖原有答案
-     * @param pqId  练习题id
-     * @param sId   学生id
-     * @return  修改条数
+     *
+     * @param pqId 练习题id
+     * @param sId  学生id
+     * @return 修改条数
      */
     Long deleteLabPracticeExercise(@Param("practiceQuestionId") Long pqId, @Param("studentId") Long sId);
 
     /**
      * 更新批改结果
+     *
      * @param practiceQuestionExercise 学生某题的答案
      * @return 修改条数
      */
@@ -64,7 +71,8 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
 
     /**
      * 根据学生id和练习题内容id查找学生练习题答案
-     * @param studentId 学生id
+     *
+     * @param studentId         学生id
      * @param practiceContentId 练习题内容id
      * @return 练习题答案
      */
@@ -72,29 +80,44 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
                                                                  @Param("practiceContentId") Long practiceContentId);
 
     /**
-     *根据学生id和练习题id查找练习答案
-     * @param studentId             学生id
-     * @param practiceQuestionId    练习题id
+     * 根据学生id和练习题id查找练习答案
+     *
+     * @param studentId          学生id
+     * @param practiceQuestionId 练习题id
      * @return 练习答案
      */
     PracticeQuestionExercise findByStudentIdAndPracticeQuestionId(@Param("studentId") Long studentId,
                                                                   @Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
+     * 根据学生id和练习题id查找练习答案
+     *
+     * @param studentId          学生id
+     * @param practiceQuestionId 练习题id
+     * @return 练习答案
+     */
+    PracticeQuestionExercise simpleFindByStudentIdAndPracticeQuestionId(@Param("studentId") Long studentId,
+                                                                        @Param("practiceQuestionId") Long practiceQuestionId);
+
+
+    /**
      * 删除某个题目联系的所有答案
+     *
      * @param practiceContentId 作业内容id
      */
     void deleteByPracticeContentId(@Param("practiceContentId") Long practiceContentId);
 
     /**
      * 删除某个班级联系的所有答案
+     *
      * @param practiceContentId 练习内容id
-     * @param classId    班级id
+     * @param classId           班级id
      */
     void deleteByPracticeClassId(@Param("practiceContentId") Long practiceContentId, @Param("classId") Long classId);
 
     /**
      * 根据练习内容id获取所有学生该练习的答案
+     *
      * @param practiceContentId 练习内容id
      * @return 学生答案
      */
@@ -103,16 +126,18 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
 
     /**
      * 初始化练习内容的答案为某一个值
+     *
      * @param practiceContentId 练习内容id
-     * @param exerciseContent 学生答案
+     * @param exerciseContent   学生答案
      * @return 更新数目
      */
     Long updateExerciseByPracticeContentId(@Param("practiceContentId") Long practiceContentId, @Param("exerciseContent") String exerciseContent);
 
     /**
      * 初始化某个练习题关联的所有的做题数据
+     *
      * @param practiceQuestionId 练习题id
-     * @param exerciseContent 学生答案
+     * @param exerciseContent    学生答案
      * @return 更新数目
      */
     Long updateExerciseByPracticeQuestionId(@Param("practiceQuestionId") Long practiceQuestionId, @Param("exerciseContent") String exerciseContent);
@@ -121,6 +146,7 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
      * TODO: 优化
      * 根据练习答案id查找该练习题的类型
      * NOTE: 其实是为了兼容以前pqe没有pqId
+     *
      * @param exerciseId 练习题id
      * @return 练习题类型
      */
@@ -128,6 +154,7 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
 
     /**
      * 根据题目类型，练习和学生id查询练习答案id集合
+     *
      * @param type       特定题目类型
      * @param practiceId 练习id
      * @param studentId  学生id
@@ -137,6 +164,7 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
 
     /**
      * 根据题目类型，练习和学生id查询练习答案id集合
+     *
      * @param type       特定题目类型
      * @param practiceId 练习id
      * @param studentId  学生id
@@ -146,6 +174,7 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
 
     /**
      * 根据主键获取exercise
+     *
      * @param exerciseId 练习答案id
      * @return 练习答案
      */
@@ -153,6 +182,7 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
 
     /**
      * 根据内容和学生id查找练习答案
+     *
      * @param contentId 练习内容id
      * @param studentId 学生id
      * @return 练习答案
@@ -161,6 +191,7 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
 
     /**
      * 修改练习答案内容
+     *
      * @param practiceExercise 练习答案
      * @return 更改次数
      */
@@ -168,6 +199,7 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
 
     /**
      * 通过id获取单道练习题答案
+     *
      * @param practiceExerciseId 练习题答案id
      * @return 练习题答案
      */
@@ -175,10 +207,19 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice>{
 
     /**
      * 根据多个练习题id删除学生做题信息
+     *
      * @param practiceQuestionIds 练习题id
      * @return 删除的数目
      */
     Long deleteByPracticeQuestionIds(@Param("practiceQuestionIds") List<Long> practiceQuestionIds);
+
+    /**
+     * 查找该练习题对应的所有练习题答案
+     *
+     * @param practiceQuestionId 练习题id
+     * @return 练习题答案集合
+     */
+    Integer countFinishNumByPracticeQuestionId(Long practiceQuestionId);
 
 
 }

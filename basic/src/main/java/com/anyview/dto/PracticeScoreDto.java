@@ -22,4 +22,7 @@ public class PracticeScoreDto {
 
     /** 分数 **/
     private Integer score;
+
+    /** 实验题答案id，用于查找分数表 **/
+        private Long labExerciseId;
 }

@@ -5,7 +5,7 @@ import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.service.excel.labquestion.processor.LabFileAndXmlProcessorUtil;
 import com.anyview.scheme.util.ZipFileUtil;
-import com.anyview.scheme.util.filter.FileAndXmlProcessor;
+import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessor;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.Charset;

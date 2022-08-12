@@ -56,10 +56,6 @@ public class CodeQuestionBankUtil {
                 judgeQuestionFolderNameIfValid();
                 //根据entry中的value，来获取question对象
                 Question question = getQuestionFromZipEntries(entry.getValue());
-                //检验文件名称是否和题目名称一致
-                if (!questionFolderName.equals(question.getName())) {
-                    throw new RuntimeException("文件["+questionFolderName+"]中文件名称和题目名称不一致");
-                }
                 //继承数据的设值
                 question.setBankId(questionBank.getId());
                 question.setPublicLevel(questionBank.getPublicLevel());
@@ -110,6 +106,10 @@ public class CodeQuestionBankUtil {
     private Question getQuestionFromZipEntries(List<ZipEntry> zipEntries) throws IOException {
         //从zipEntries中的attr文件中获取question
         Question question = getQuestionAfterAnalysingTheExcel(zipEntries);
+        //检验文件名称是否和题目名称一致
+        if (!questionFolderName.equals(question.getName())) {
+            throw new RuntimeException("文件["+questionFolderName+"]中文件名称和题目名称不一致");
+        }
 
         //检测文件 和 生成xml字符串
         FileAndXmlProcessor<Question> fileAndXmlProcessor ;

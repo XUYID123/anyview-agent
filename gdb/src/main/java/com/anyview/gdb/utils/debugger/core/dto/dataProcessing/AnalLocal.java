@@ -227,15 +227,17 @@ public class AnalLocal {
      */
     private void storeSizeName(List<VisualData> visualData) {
         for (VisualData v : visualData) {
-        System.out.println(v.getSizeName());
             if (v.getSizeName() != null) {
-                sizeNameMap.put(
-                        v.getType(),
-                        JSON.toJavaObject(JSON.parseObject(v.getSizeName()), Map.class)
-                );
+                try {
+                    sizeNameMap.put(
+                            v.getType(),
+                            JSON.toJavaObject(JSON.parseObject(v.getSizeName()), Map.class)
+                    );
+                } catch (Exception e){
+                    log.error("json转换异常: " + v.getSizeName(), e);
+                }
             }
         }
-        System.out.println("===========================================");
     }
 
 

@@ -271,6 +271,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
      * -不在关联该实验题的练习题就删除
      */
     private void updatePracticeQuestions(LabQuestionDto labQuestion,QuestionBank questionBank,List<Long> schoolIds) throws JsonProcessingException {
+        //获取该实验题id中所有练习题名称
         List<String> practiceQuestionNames = practiceQuestionDao.findNamesByLabQuestionId(labQuestion.getId());
         Set<String> nameSet = new HashSet<>(practiceQuestionNames);
         List<PracticeQuestionDto> updatePracticeQuestions = new ArrayList<>();
@@ -363,7 +364,6 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         //添加必要信息
         practiceQuestionDto.setBankId(questionBank.getId());
         practiceQuestionDto.setChapter(labQuestion.getChapter());
-        practiceQuestionDto.setDifficulty(labQuestion.getDifficulty());
         practiceQuestionDto.setPublicLevel(questionBank.getPublicLevel());
         practiceQuestionDto.setSpecificSchoolIds(schoolIds);
         //添加练习题

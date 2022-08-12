@@ -288,7 +288,7 @@ public class SaveExerciseTaskCopy {
 //                                List<Long> pidList = exerciseList.stream().map(Exercise::getPid).collect(Collectors.toList());
 //
 //                                // 遍历添加做题数据前 , 过滤已经添加过的题目pid , 避免无用的添加
-//                                questionList.stream().filter(question -> !pidList.contains(question.getId())).forEach(question -> {
+//                                questionList.stream().processorAbstract(question -> !pidList.contains(question.getId())).forEach(question -> {
 //
 //                                    exercise.setVid(relation.getSchemeId());
 //                                    exercise.setSid(studentId);
@@ -331,7 +331,7 @@ public class SaveExerciseTaskCopy {
 //
 //                                // 利用stream api , 获取已经添加过的题目的pid
 //                                List<Long> pidList = exerciseList.stream().map(LabExercise::getQuestionId).collect(Collectors.toList());
-//                                labQuestionList.stream().filter(question -> !pidList.contains(question.getId())).forEach(q -> {
+//                                labQuestionList.stream().processorAbstract(question -> !pidList.contains(question.getId())).forEach(q -> {
 //                                    exercise.setSchemeId(relation.getSchemeId());
 //                                    exercise.setStudentId(studentId);
 //                                    exercise.setQuestionId(q.getId());

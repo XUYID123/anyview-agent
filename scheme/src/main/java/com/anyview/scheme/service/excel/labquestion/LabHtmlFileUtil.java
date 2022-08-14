@@ -58,6 +58,7 @@ public class LabHtmlFileUtil {
         labHtmlFileUtil.addHtmlToWorkElements(labQuestionDto.getBeforeClass());
         labHtmlFileUtil.addHtmlToWorkElements(labQuestionDto.getOnClass());
         labHtmlFileUtil.addHtmlToWorkElements(labQuestionDto.getAfterClass());
+        //解析练习题
         labHtmlFileUtil.parsePracticeQuestions();
     }
 
@@ -103,7 +104,11 @@ public class LabHtmlFileUtil {
         //解析出beforeClass,onClass,afterClass
         parseH1();
         //解析练习题
-        parsePracticeQuestions();
+        try {
+            parsePracticeQuestions();
+        }catch (Exception e) {
+            throw new RuntimeException("解析【" + labQuestion.getName()+"】文件出错：" + e.getMessage());
+        }
 
     }
 
@@ -280,7 +285,7 @@ public class LabHtmlFileUtil {
             }
         }
         if (Objects.isNull(practiceQuestion.getType())) {
-            throw new RuntimeException("[" + proText + "]附近解析[题目类型]出错");
+            throw new RuntimeException("[" + proText + "]附近解析[题目类型]出错,不含该题目类型");
         }
         //是否上传附件
         int canSubmitArchive = Integer.parseInt(trList.get(3).select("td").get(1).text());
@@ -289,18 +294,24 @@ public class LabHtmlFileUtil {
         } else {
             throw new RuntimeException("[" + proText + "]附近解析[上传附件]出错");
         }
+        //难度
+        int difficulty = Integer.parseInt(trList.get(4).select("td").get(1).text());
+        if (difficulty > 5 || difficulty < 1) {
+            throw new RuntimeException("[" + proText + "]附近[难度]必须是[1-5]");
+        }
+        practiceQuestion.setDifficulty(difficulty);
         //分值
-        double point =  Double.parseDouble(trList.get(4).select("td").get(1).text());
+        double point =  Double.parseDouble(trList.get(5).select("td").get(1).text());
         if (point > pointSum) {
             throw new RuntimeException("[" + proText + "]附近[分值]范围不可超过[" + pointSum +"]");
         }
         practiceQuestion.setPoint(point);
         //题干
-        practiceQuestion.setQuestionStem(trList.get(5).select("td").get(1).html());
-        //选择题选项
+        practiceQuestion.setQuestionStem(trList.get(6).select("td").get(1).html());
+        //选择题选项,如果是练习题，那么接下来都是选项
         if (practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())
                 || practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue())) {
-            int index = 6;
+            int index = 7;
             //解析选择题
             List<OptionSelect> optionSelects = new ArrayList<>();
             List<Boolean> optionSolution = new ArrayList<>();
@@ -322,8 +333,8 @@ public class LabHtmlFileUtil {
             practiceQuestion.setOptionSolution(optionSolution);
             practiceQuestion.setOptionSelects(optionSelects);
         } else {
-            //解析填空题答案
-            practiceQuestion.setSolutionContent(trList.get(6).select("td").get(1).html());
+        //如果是解答题，则获取答案
+            practiceQuestion.setSolutionContent(trList.get(7).select("td").get(1).html());
         }
         return practiceQuestion;
     }

@@ -53,7 +53,7 @@ public class LabQuestionBankUtilTest {
     @Test
     public void testGetQuestionsFromMultipartFile() throws IOException {
         SchemeApplicationHelper.setCurrentUserInfo(managerUser);
-        File file = new File("src/test/resources/DS08ES.zip");
+        File file = new File("src/test/resources/实验题库导入DS08ES.zip");
         QuestionBank questionBank = new QuestionBank();
         questionBank.setKind(QuestionEnum.questionKind.LAB_QUESTION.getValue());
         questionBank.setPublicLevel(EnumConstants.publiclevelEnum.openAll.getValue());

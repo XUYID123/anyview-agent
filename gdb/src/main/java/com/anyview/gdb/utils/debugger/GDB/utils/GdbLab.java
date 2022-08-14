@@ -408,7 +408,7 @@ public class GdbLab {
                     lineNum = line.substring(lineIndex + 1).trim();
                 }
                 int pathIndex = line.lastIndexOf(" ");
-                if (pathIndex != -1) {
+                if (pathIndex != -1 && lineIndex != -1) {
                     path = line.substring(pathIndex + 1, lineIndex).trim();
                 }
             }

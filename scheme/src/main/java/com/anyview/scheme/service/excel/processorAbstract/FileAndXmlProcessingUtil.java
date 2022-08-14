@@ -1,4 +1,4 @@
-package com.anyview.scheme.util.filter;
+package com.anyview.scheme.service.excel.processorAbstract;
 
 
 import com.anyview.dto.FileDto;
@@ -350,7 +350,6 @@ public class FileAndXmlProcessingUtil {
 
         //构建xml文件结构
         Element problemElem = document.addElement("problem");
-        Element doc = problemElem.addElement("doc");
         Set<Map.Entry<String, Boolean>> fileTypeToContentTypes = includeFileTypeToGetFileContentType.entrySet();
         //根据传入的需要的文件类型创建xml结构
         Set<String> includeTypes = includeFileTypeToGetFileContentType.keySet();

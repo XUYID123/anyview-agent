@@ -335,6 +335,25 @@
         WHERE pqe.`id` = #{practiceExerciseId}
     </select>
 
+    <!-- Integer countFinishNumByPracticeQuestionId(Long practiceQuestionId); -->
+    <select id="countFinishNumByPracticeQuestionId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM practice_question_exercise pqe
+        WHERE pqe.Enabled = 1
+        AND pqe.submit_time IS NOT NULL
+        AND pqe.practice_question_id = #{practiceQuestionId}
+    </select>
+
+    <!-- PracticeQuestionExercise simpleFindByStudentIdAndPracticeQuestionId(Long studentId, Long practiceQuestionId); -->
+    <select id="simpleFindByStudentIdAndPracticeQuestionId" resultType="com.anyview.entity.PracticeQuestionExercise">
+        SELECT
+        <include refid="exercise_basic_column"/>, pqe.`practice_question_id`, pqe.`score`
+        FROM `practice_question_exercise` pqe
+        WHERE pqe.`student_id` = #{studentId}
+        AND pqe.`practice_question_id` = #{practiceQuestionId}
+        AND pqe.`Enabled` = 1
+    </select>
+
     <delete id="deleteByPracticeQuestionIds">
         UPDATE `practice_question_exercise` pqe
         SET pqe.`Enabled` = 0

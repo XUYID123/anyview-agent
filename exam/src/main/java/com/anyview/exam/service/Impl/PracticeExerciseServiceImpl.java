@@ -288,17 +288,21 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(leId, user.getId());
 
         if (!isSubmit) {
-            // 自增提交次数以及修改最后提交时间
-            if (labScore != null) {
-                labScore.setSubmitTime(new Date());
-                labScore.setUpdateTime(new Date());
-                labScore.setUpdatePersonId(user.getId());
-                // TODO: 为什么权限id用Long？
-                labScore.setUpdatePersonRoleId(user.getRoleId().intValue());
-                labScore.setScore(labScore.getScore() + score);
-                labScore.setPracticeScore(labScore.getPracticeScore() + score);
-                labScoreDao.increSubmitNumber(labScore.getId());
+            // 提交的时候进行懒加载
+            if (labScore == null) {
+                labScore = new LabScore();
+                labScore.init(leId, user.getId());
+                labScoreDao.insert(labScore);
             }
+            // 自增提交次数以及修改最后提交时间
+            labScore.setSubmitTime(new Date());
+            labScore.setUpdateTime(new Date());
+            labScore.setUpdatePersonId(user.getId());
+            // TODO: 为什么权限id用Long？
+            labScore.setUpdatePersonRoleId(user.getRoleId().intValue());
+            labScore.setPracticeScore(labScore.getPracticeScore() + score);
+            labScore.setSubmitNumber(labScore.getSubmitNumber()+1);
+            labScoreDao.update(labScore);
         }
         pqe.setId(old.getId());
         pqe.setStudentId(user.getId());

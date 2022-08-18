@@ -71,26 +71,32 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     @Override
     public List<Scheme> listSchemesOfHomeWorkByStudentId(Long studentId) {
         List<CourseArrange> courseArranges = courseArrangeDao.listCourseArrangeByStudentId(studentId);
+        //遍历所有课程编排，找出在该学期的作业表
+        Set<Long> schemeIdsInThisTerm = new HashSet<>();
+        for (CourseArrange courseArrange : courseArranges) {
+            if (courseArrange.isThisTerm()) {
+                schemeIdsInThisTerm.add(courseArrange.getSchemeId());
+            }
+        }
         //获取codeScheme和labScheme
         List<Scheme> schemes = schemeDao.findCodeSchemesOfHomeworkByStudentId(studentId);
         schemes.addAll(schemeDao.findLabSchemesOfHomeworkByStudentId(studentId));
 
         return schemes.stream().filter(scheme -> {
             //遍历该学生所处班级的所有课程安排，若有对应的作业表且在本学期的则不过滤且赋值该作业表的完成题目数，否则过滤掉
-            for (CourseArrange courseArrange : courseArranges) {
-                Long schemeId = scheme.getId();
-                if (courseArrange.isThisTerm() && courseArrange.getSchemeId().equals(schemeId)) {
-                    if (QuestionEnum.questionKind.CODE_QUESTION.getValue().equals(scheme.getQuestionType())) {
-                        //通过的题目数量
-                        scheme.setPassNum(exerciseDao.countPassExerciseNum(schemeId, studentId, scheme.getClassId()));
-                        //该作业表是否有新评语,即评语数量
-                        scheme.setNewCommentNum(exerciseDao.countNewCommentByVs(schemeId, studentId));
-                    } else {
-                        scheme.setNewCommentNum(labExerciseDao.countNewCommentByVs(schemeId, studentId));
-                    }
-                    return true;
+            Long schemeId = scheme.getId();
+            if (schemeIdsInThisTerm.contains(schemeId)) {
+                if (QuestionEnum.questionKind.CODE_QUESTION.getValue().equals(scheme.getQuestionType())) {
+                    //通过的题目数量
+                    scheme.setPassNum(exerciseDao.countPassExerciseNum(schemeId, studentId, scheme.getClassId()));
+                    //该作业表是否有新评语,即评语数量
+                    scheme.setNewCommentNum(exerciseDao.countNewCommentByVs(schemeId, studentId));
+                } else {
+                    scheme.setNewCommentNum(labExerciseDao.countNewCommentByVs(schemeId, studentId));
                 }
+                return true;
             }
+
             return false;
         }).collect(Collectors.toList());
     }

@@ -12,11 +12,12 @@ import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.*;
 
 /**
  * @author ljr
- * @description:  批改作业
+ * @description: 批改作业
  * @create:
  */
 @Slf4j
@@ -66,6 +67,7 @@ public class ExerciseCorrectController {
 
     /**
      * 根据参数token去识别教师,然后获取到这个教师截止到当前学期的所有课程安排涉及的学期列表
+     *
      * @param token 请求头
      * @return 学期列表
      */
@@ -79,13 +81,14 @@ public class ExerciseCorrectController {
 
     /**
      * 根据token里教师id, 获取其相关的有课程安排的作业表列表
-     * @param token 请求头
-     * @param term 学期. null: 当前学期, "全部学期": 全部学期, 其他: 指定学期
-     * @param search 模糊查询: 作业表名, 课程
-     * @param pageNumber 页码
-     * @param pageSize 分页大小
+     *
+     * @param token            请求头
+     * @param term             学期. null: 当前学期, "全部学期": 全部学期, 其他: 指定学期
+     * @param search           模糊查询: 作业表名, 课程
+     * @param pageNumber       页码
+     * @param pageSize         分页大小
      * @param sortPropertyName 排序名
-     * @param sortRule 排序规则
+     * @param sortRule         排序规则
      * @return map:作业表列表、学期
      */
     @GetMapping("/list/homework")
@@ -117,16 +120,17 @@ public class ExerciseCorrectController {
     /**
      * 根据教师id和作业表id, 获取作业表的全部题目数据.
      * 数据包括教师的作业表下, 其相关班级学生的做题结果总结:
-     *     已完成人数, 平均编译正确/错误次数, 平均运行正确/错误次数, 平均做题时长
-     * @param token 请求头
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param term 学期
-     * @param search 模糊查询: 题目编号, 题目简介
+     * 已完成人数, 平均编译正确/错误次数, 平均运行正确/错误次数, 平均做题时长
+     *
+     * @param token            请求头
+     * @param courseId         课程id
+     * @param schemeId         作业表id
+     * @param term             学期
+     * @param search           模糊查询: 题目编号, 题目简介
      * @param sortPropertyName 排序关键字
-     * @param sortRule 排序规则
-     * @param pageNumber 分页的页码
-     * @param pageSize 分页的大小
+     * @param sortRule         排序规则
+     * @param pageNumber       分页的页码
+     * @param pageSize         分页的大小
      * @return 题目数据总结列表
      */
     @GetMapping("/list/problem-data")
@@ -166,7 +170,8 @@ public class ExerciseCorrectController {
     /**
      * 获取题目
      * 现在只包括: 题目内容, 题目标准答案
-     * @param token 请求头
+     *
+     * @param token     请求头
      * @param problemId 题目id
      * @return 题目（只包含部分属性）
      */
@@ -182,7 +187,8 @@ public class ExerciseCorrectController {
 
     /**
      * 指定教师、作业表下，相关班级列表
-     * @param token 请求头
+     *
+     * @param token    请求头
      * @param courseId 课程id
      * @param schemeId 作业表id
      * @return 班级列表
@@ -209,17 +215,18 @@ public class ExerciseCorrectController {
 
     /**
      * 指定教师、作业表、题目、班级下，学生的做题数据列表
-     * @param token 请求头
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param problemId 题目id
-     * @param classId 班级id
-     * @param term 学期. null: 当前学期, "全部学期": 全部学期, 其他: 指定学期
-     * @param search 模糊查询：班级名，学号，姓名
+     *
+     * @param token            请求头
+     * @param courseId         课程id
+     * @param schemeId         作业表id
+     * @param problemId        题目id
+     * @param classId          班级id
+     * @param term             学期. null: 当前学期, "全部学期": 全部学期, 其他: 指定学期
+     * @param search           模糊查询：班级名，学号，姓名
      * @param sortPropertyName 排序关键字
-     * @param sortRule 排序规则
-     * @param pageNumber 分页的页码
-     * @param pageSize 分页的大小
+     * @param sortRule         排序规则
+     * @param pageNumber       分页的页码
+     * @param pageSize         分页的大小
      * @return 学生做题数据列表
      */
     @GetMapping("/list/problem/student-data")
@@ -264,21 +271,20 @@ public class ExerciseCorrectController {
 
     /**
      * 指定教师、作业表下，相关班级的每个章节数据总结列表
-     * @param token 请求头
-     * @param term 学期. null: 当前学期, "全部学期": 全部学期, 其他: 指定学期
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param proportion 百分之proportion的学生已完成题数
-     * @param search 模糊查询：班级名
+     *
+     * @param term             学期. null: 当前学期, "全部学期": 全部学期, 其他: 指定学期
+     * @param courseId         课程id
+     * @param schemeId         作业表id
+     * @param proportion       百分之proportion的学生已完成题数
+     * @param search           模糊查询：班级名
      * @param sortPropertyName 排序关键字
-     * @param sortRule 排序规则
-     * @param pageNumber 分页的页码
-     * @param pageSize 分页的大小
+     * @param sortRule         排序规则
+     * @param pageNumber       分页的页码
+     * @param pageSize         分页的大小
      * @return 班级数据总结列表
      */
     @GetMapping("/list/class-data")
-    public ResultDto<?> classDataListOfHomework(@RequestHeader("token") String token,
-                                                Long teacherId,
+    public ResultDto<?> classDataListOfHomework(Long teacherId,
                                                 @RequestParam String term,
                                                 Long courseId,
                                                 @RequestParam Long schemeId,
@@ -289,7 +295,7 @@ public class ExerciseCorrectController {
                                                 Integer pageNumber,
                                                 Integer pageSize
     ) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
+        UserInfo currentUser = CurrentUserInfo.get();
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
         if (!role.isTeacher() && !role.isManager()) {
             throw new RuntimeException("权限不足");
@@ -307,7 +313,8 @@ public class ExerciseCorrectController {
 
     /**
      * 指定教师、作业表下，选定班级的平均数据
-     * @param token 请求头
+     *
+     * @param token    请求头
      * @param schemeId 作业表id
      * @param classIds 班级id数组
      * @return 平均值
@@ -335,10 +342,11 @@ public class ExerciseCorrectController {
 
     /**
      * 指定作业表、班级下的学生列表
+     *
      * @param token
-     * @param schemeId 作业表id
-     * @param classIds 班级id
-     * @param search 模糊查询：班级、学号、姓名
+     * @param schemeId         作业表id
+     * @param classIds         班级id
+     * @param search           模糊查询：班级、学号、姓名
      * @param sortPropertyName
      * @param sortRule
      * @param pageNumber
@@ -378,20 +386,19 @@ public class ExerciseCorrectController {
 
     /**
      * 指定作业表、班级、学生下的题目做题列表
-     * @param token
-     * @param schemeId 作业表id
-     * @param classId 班级id
-     * @param studentId 学生id
-     * @param search 模糊查询：章节，题目编号，题目简介
-     * @param sortPropertyName
-     * @param sortRule
-     * @param pageNumber
-     * @param pageSize
-     * @return
+     *
+     * @param schemeId         作业表id
+     * @param classId          班级id
+     * @param studentId        学生id
+     * @param search           模糊查询：章节，题目编号，题目简介
+     * @param sortPropertyName 排序字段名
+     * @param sortRule         排序规则 asc || desc
+     * @param pageNumber       当前页号
+     * @param pageSize         页大小
+     * @return 题目数据
      */
     @GetMapping("/list/student/problem-data")
-    public ResultDto<?> problemDataListOfStudent(@RequestHeader("token") String token,
-                                                 Long teacherId,
+    public ResultDto<?> problemDataListOfStudent(Long teacherId,
                                                  Long courseId,
                                                  @RequestParam String term,
                                                  @RequestParam Long schemeId,
@@ -403,7 +410,7 @@ public class ExerciseCorrectController {
                                                  Integer pageNumber,
                                                  Integer pageSize
     ) {
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
+        UserInfo currentUser = CurrentUserInfo.get();
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
         if (!role.isTeacher() && !role.isManager()) {
             throw new RuntimeException("权限不足");
@@ -428,11 +435,12 @@ public class ExerciseCorrectController {
 
     /**
      * 作业表图形概况
-     * @param token 请求头
-     * @param term 学期
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param classId 班级id数组
+     *
+     * @param token      请求头
+     * @param term       学期
+     * @param courseId   课程id
+     * @param schemeId   作业表id
+     * @param classId    班级id数组
      * @param proportion 百分之几的学生完成
      * @return ResultDto<?>
      */
@@ -444,7 +452,7 @@ public class ExerciseCorrectController {
                                           @RequestParam Long schemeId,
                                           @RequestParam Long[] classId,
                                           @RequestParam Integer proportion
-    ){
+    ) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
         if (!role.isTeacher() && !role.isManager()) {
@@ -456,12 +464,13 @@ public class ExerciseCorrectController {
 
     /**
      * 作业表每一章的图形概况
-     * @param token 请求头
-     * @param term 学期
+     *
+     * @param token    请求头
+     * @param term     学期
      * @param courseId 课程id
      * @param schemeId 作业表id
-     * @param classId 合班id数组
-     * @param chapter 第几章
+     * @param classId  合班id数组
+     * @param chapter  第几章
      * @return ResultDto<?>
      */
     @GetMapping("/visualChart/schemeChapter")
@@ -472,7 +481,7 @@ public class ExerciseCorrectController {
                                             @RequestParam Long schemeId,
                                             @RequestParam Long[] classId,
                                             @RequestParam Integer chapter
-    ){
+    ) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
         if (!role.isTeacher() && !role.isManager()) {
@@ -483,14 +492,12 @@ public class ExerciseCorrectController {
     }
 
     /**
-     *  评小题分 此时scoreTable是以求平均值规则计算
-     * @param eid exerciseId
-     * @param score 分数
-     * @param type 卷面分-1、态度分-2
+     * 评小题分 此时scoreTable是以求平均值规则计算
+     *
      * @return java.lang.Long
      */
     @PutMapping("/updateScore")
-    public ResultDto<?> updateScore(@RequestHeader("token") String token, ExerciseScoreUpdateBo exerciseScoreUpdateBo){
+    public ResultDto<?> updateScore(@RequestHeader("token") String token, ExerciseScoreUpdateBo exerciseScoreUpdateBo) {
         Long eid = exerciseScoreUpdateBo.getEid();
         Float score = exerciseScoreUpdateBo.getScore();
         Integer type = exerciseScoreUpdateBo.getType();
@@ -505,10 +512,11 @@ public class ExerciseCorrectController {
 
     /**
      * 指定教师, 作业表, 相关班级里学生在这道题的做题数据总结
-     * @param token 请求头
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param term 学期
+     *
+     * @param token     请求头
+     * @param courseId  课程id
+     * @param schemeId  作业表id
+     * @param term      学期
      * @param problemId 题目id
      * @return 全部/已完成的学生的平均编译正确/错误次数, 平均运行正确/错误次数, 平均做题时长
      */
@@ -536,6 +544,7 @@ public class ExerciseCorrectController {
 
     /**
      * 学生个人图形概况 -- new
+     *
      * @param token
      * @param teacherId
      * @param courseId
@@ -547,13 +556,13 @@ public class ExerciseCorrectController {
      */
     @GetMapping("/stu/visualChart/stuDetail")
     public ResultDto<?> visualStuDetailByStu(@RequestHeader("token") String token,
-                                        Long teacherId,
-                                        Long courseId,
-                                        @RequestParam String term,
-                                        @RequestParam Long schemeId,
-                                        Long classId,
-                                        Long studentId
-    ){
+                                             Long teacherId,
+                                             Long courseId,
+                                             @RequestParam String term,
+                                             @RequestParam Long schemeId,
+                                             Long classId,
+                                             Long studentId
+    ) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         if (currentUser.isStudent()) {
             classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
@@ -564,6 +573,7 @@ public class ExerciseCorrectController {
 
     /**
      * 学生个人章节图形概况 -- new
+     *
      * @param token
      * @param teacherId
      * @param courseId
@@ -573,18 +583,18 @@ public class ExerciseCorrectController {
      * @param studentId
      * @param chapter
      * @return [题目ID, 题目名称, 个人xxx, 合班平均xxx]
-     *      其中xxx是：编译正确次数，编译错误次数，运行正确次数，运行错误次数，完成时间
+     * 其中xxx是：编译正确次数，编译错误次数，运行正确次数，运行错误次数，完成时间
      */
     @GetMapping("/stu/visualChart/stuChapter")
     public ResultDto<?> visualStuChapterByStu(@RequestHeader("token") String token,
-                                         Long teacherId,
-                                         Long courseId,
-                                         @RequestParam String term,
-                                         @RequestParam Long schemeId,
-                                         Long classId,
-                                         Long studentId,
-                                         @RequestParam Integer chapter
-    ){
+                                              Long teacherId,
+                                              Long courseId,
+                                              @RequestParam String term,
+                                              @RequestParam Long schemeId,
+                                              Long classId,
+                                              Long studentId,
+                                              @RequestParam Integer chapter
+    ) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         if (currentUser.isStudent()) {
             classId = courseArrangeService.findCidByStuCourseArrange(term, courseId, schemeId, currentUser.getId());
@@ -595,21 +605,18 @@ public class ExerciseCorrectController {
 
     /**
      * 学生个人图形概况
-     * @param token
-     * @param studentId
-     * @param cid
+     *
      * @return
      */
     @GetMapping("/visualChart/stuDetail")
-    public ResultDto<?> visualStuDetail(@RequestHeader("token") String token,
-                                        Long teacherId,
+    public ResultDto<?> visualStuDetail(Long teacherId,
                                         Long courseId,
                                         @RequestParam String term,
                                         @RequestParam Long schemeId,
                                         @RequestParam Long classId,
                                         @RequestParam Long studentId
-    ){
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
+    ) {
+        UserInfo currentUser = CurrentUserInfo.get();
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
         if (!role.isTeacher() && !role.isManager()) {
             throw new RuntimeException("权限不足");
@@ -619,13 +626,10 @@ public class ExerciseCorrectController {
 
     /**
      * 学生个人章节图形概况
-     * @param token
-     * @param studentId
-     * @param vid
-     * @Param chapter
-     * @param cid
+     *
      * @return [题目ID, 题目名称, 个人xxx, 合班平均xxx]
-     *      其中xxx是：编译正确次数，编译错误次数，运行正确次数，运行错误次数，完成时间
+     * 其中xxx是：编译正确次数，编译错误次数，运行正确次数，运行错误次数，完成时间
+     * @Param chapter
      */
     @GetMapping("/visualChart/stuChapter")
     public ResultDto<?> visualStuChapter(@RequestHeader("token") String token,
@@ -636,7 +640,7 @@ public class ExerciseCorrectController {
                                          @RequestParam Long classId,
                                          @RequestParam Long studentId,
                                          @RequestParam Integer chapter
-    ){
+    ) {
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
         if (!role.isTeacher() && !role.isManager()) {
@@ -647,8 +651,9 @@ public class ExerciseCorrectController {
 
     /**
      * 保存教师的评语
-     * @param token 请求头
-     * @param eid 做题数据的id
+     *
+     * @param token   请求头
+     * @param eid     做题数据的id
      * @param comment 教师的评语字符串
      * @return 是否保存成功
      */
@@ -656,12 +661,12 @@ public class ExerciseCorrectController {
     public ResultDto<?> saveComment(@RequestHeader("token") String token,
                                     Long eid,
                                     String comment
-    ){
+    ) {
         // 将comment从字符串转为xml，再转为字符串
         XmlUtil xmlUtil = new XmlUtil();
         Exercise exercise = new Exercise();
         exercise.setEid(eid);
-        exercise.setComment(xmlUtil.convertToXmlText("ecomment",comment));
+        exercise.setComment(xmlUtil.convertToXmlText("ecomment", comment));
         return exerciseService.update(exercise) > 0
                 ? ResultDto.buildSuccessMessage("保存成功")
                 : ResultDto.buildSimpleErrorMessage("保存失败");

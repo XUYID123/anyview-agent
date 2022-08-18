@@ -288,7 +288,6 @@ public class LabDebugServiceImpl implements LabDebugService {
             for (CodingFileInfo codingFileInfo : updateBreakPointInfo) {
                 if(codeContent.getPath().equals(codingFileInfo.getPath())){
                     codeContent.setBreakPoint(JSON.toJSONString(codingFileInfo.getBreakPoints().split(COMMA)));
-                    updateBreakPointInfo.remove(codingFileInfo);
                 }
             }
         }

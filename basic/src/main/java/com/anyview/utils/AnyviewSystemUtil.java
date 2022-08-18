@@ -49,7 +49,7 @@ public abstract class AnyviewSystemUtil {
 
 		// 1月份取去年
 		// 2-7月是春季学期,其他月份是秋季学期
-		return thisYear + (thisMonth == 1 ? -1 : 0) + (2 <= thisMonth && thisMonth <= 8 ? "春" : "秋");
+		return thisYear + (thisMonth == 1 ? -1 : 0) + (2 <= thisMonth && thisMonth <= 7 ? "春" : "秋");
 	}
 
 	public static String getStartCurrentTermTime(){

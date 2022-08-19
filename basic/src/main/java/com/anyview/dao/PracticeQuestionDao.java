@@ -90,7 +90,7 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @param labQuestionId 实验题id
      * @return  练习题id
      */
-    List<Long> findIdsByNamesAndLabQuestionId(@Param("practiceQuestionNames")List<String> practiceQuestionNames,@Param("labQuestionId") Long labQuestionId);
+    List<Long> findIdsByNamesAndLabQuestionId(@Param("practiceQuestionNames") List<String> practiceQuestionNames, @Param("labQuestionId") Long labQuestionId);
 
     /**
      * 获取创建者信息，通过练习题id
@@ -133,7 +133,7 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @param labQuestionId labQuestionId
      * @return :
      */
-    Long findIdByNameAndLabQuestionId(@Param("name")String name,@Param("labQuestionId")Long labQuestionId);
+    Long findIdByNameAndLabQuestionId(@Param("name") String name, @Param("labQuestionId") Long labQuestionId);
 
 
 }

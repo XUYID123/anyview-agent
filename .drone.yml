@@ -20,7 +20,7 @@ volumes:
       path: /data/cache/maven
   - name: image-cache # 镜像缓存
     host:
-      path: /data/cache/image
+      path: /data/cache/dev-res-image
 
 # todo: test
 steps:

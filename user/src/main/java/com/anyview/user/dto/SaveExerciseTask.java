@@ -8,6 +8,7 @@ import com.anyview.entity.Student;
 import com.anyview.user.provider.BeanProvider;
 import com.anyview.user.utils.ApplicationHelper;
 import com.anyview.utils.XmlUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
@@ -20,6 +21,8 @@ import java.util.stream.Collectors;
  * @author pyc
  * @date 2020/11/18 22:25
  */
+
+@Slf4j
 public class SaveExerciseTask implements Runnable {
 
 	/**
@@ -266,7 +269,7 @@ public class SaveExerciseTask implements Runnable {
 			});
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.warn(e.getMessage());
 		} finally {
 			// 任务结束 , 任务数量 - 1
 			decreaseTaskCount(taskName);

@@ -15,14 +15,14 @@ public interface CourseArrangeService extends BaseService<Long, CourseArrange> {
      * @param unId 学校id
      * @return 学期列表
      */
-    List<String> termList(UserInfo userInfo,Long unId);
+    List<String> termList(UserInfo userInfo, Long unId);
 
     /**
      * 根据学期和学校id获取课程编排
      * @param param
      * @return
      */
-    List<CourseArrange> findListBySchoolIdAndTerm(Map<String,Object> param);
+    List<CourseArrange> findListBySchoolIdAndTerm(Map<String, Object> param);
 
     /**
      * 课程安排列表

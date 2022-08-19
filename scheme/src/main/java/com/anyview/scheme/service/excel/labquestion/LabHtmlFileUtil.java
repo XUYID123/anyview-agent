@@ -227,7 +227,7 @@ public class LabHtmlFileUtil {
             sum += practiceQuestionDto.getPoint() * 100;
         }
         if (sum != pointSum * 100F) {
-            throw new RuntimeException("练习题分值之和不为["+pointSum+"]");
+            throw new RuntimeException("["+ proText + "]附近解析[练习题编号]出错，练习题分值之和不为["+pointSum+"]");
         }
     }
 
@@ -247,6 +247,7 @@ public class LabHtmlFileUtil {
         Elements trList = tableElement.select("tr");
         //编号
         String number = trList.get(0).select("td").get(1).text();
+        proText = number;
         String beforeClassNumberRegex = "^YX(0[1-9]|[1-9][0-9])$";
         String onClassNumberRegex = "^KT(0[1-9]|[1-9][0-9])$";
         String afterClassNumberRegex = "^FX(0[1-9]|[1-9][0-9])$";
@@ -332,6 +333,11 @@ public class LabHtmlFileUtil {
             }
             practiceQuestion.setOptionSolution(optionSolution);
             practiceQuestion.setOptionSelects(optionSelects);
+            //进行检验
+            String s = practiceQuestionService.checkPracticeQuestionOptionSelect(practiceQuestion);
+            if (s != null) {
+                throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，"+ s);
+            }
         } else {
         //如果是解答题，则获取答案
             practiceQuestion.setSolutionContent(trList.get(7).select("td").get(1).html());

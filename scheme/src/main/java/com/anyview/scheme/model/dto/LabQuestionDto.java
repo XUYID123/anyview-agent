@@ -79,4 +79,7 @@ public class LabQuestionDto extends MultiRoleControllable {
     /** 作业表id */
     private Long schemeId;
 
+    /** 所属题库名称 */
+    private String questionBankName;
+
 }

@@ -24,6 +24,7 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
 
     /**
      * 更新或插入一个练习题
+     *
      * @param practiceQuestion 要插入的练习题
      * @return :
      */
@@ -32,6 +33,7 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
     /**
      * 教师立即添加一个练习题
      * 立即添加的题目一定是私有的，并且不关联任何题库，需要添加知识点
+     *
      * @param practiceQuestionDto 要添加的练习题
      * @return ：
      */
@@ -39,15 +41,16 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
 
     /**
      * 删除多个练习题
+     *
      * @param practiceQuestionIds :
      * @return :
      */
     String deletes(List<Long> practiceQuestionIds);
 
 
-
     /**
      * 根据练习题id获取详细的练习题信息
+     *
      * @param id id
      * @return 详细的练习题信息
      */
@@ -57,15 +60,17 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
     /**
      * 获取简单的练习题
      * 不包含选项和题干信息
+     *
      * @param pageNumber :
-     * @param pageSize :
-     * @param params :
+     * @param pageSize   :
+     * @param params     :
      * @return :
      */
     PageInfo<PracticeQuestionDto> findSimplePracticeQuestionByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params);
 
     /**
      * 根据用户来获取他所创建的练习题
+     *
      * @return :用于做列表的练习题
      */
     List<PracticeQuestion> findByUser();
@@ -73,11 +78,19 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
 
     /**
      * 在练习中修改题目
+     *
      * @param practiceQuestionDto 更新练习题
-     * 注：practiceId如果有，说明是在发布练习以后修改，如果无，则是在添加练习时修改
-     * 任何更新都只更新已存在的特有的练习题，因为已经被选出来的题目就是副本
+     *                            注：practiceId如果有，说明是在发布练习以后修改，如果无，则是在添加练习时修改
+     *                            任何更新都只更新已存在的特有的练习题，因为已经被选出来的题目就是副本
      * @return 新题目id
      */
     Long updateInPractice(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException;
+
+    /**
+     * 检验选择题选项,答案是否符合规定
+     * @param practiceQuestionDto :
+     * @return :
+     */
+    String checkPracticeQuestionOptionSelect(PracticeQuestionDto practiceQuestionDto);
 
 }

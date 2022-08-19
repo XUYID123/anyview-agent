@@ -82,7 +82,7 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         //更新题库信息
         updateBank(practiceQuestionDto, userInfo);
         //进行转换
-        practiceQuestionConversion(practiceQuestionDto);
+        practiceQuestionCheckAndConversion(practiceQuestionDto);
         if (practiceQuestionDto.getId() != null) {
             //更新练习
             practiceQuestionDto.setUpdatedUserData(userInfo);
@@ -152,7 +152,7 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
     @Override
     public Long instantlyAdd(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
         //进行转换
-        practiceQuestionConversion(practiceQuestionDto);
+        practiceQuestionCheckAndConversion(practiceQuestionDto);
         //添加用户信息
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         practiceQuestionDto.setCreatedUserData(userInfo);
@@ -360,19 +360,36 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
     /**
      * 转换练习题的格式，使之可以存储到数据库
      */
-    private void practiceQuestionConversion(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
-        //不是选择题直接返回，不需要转换
+    private void practiceQuestionCheckAndConversion(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+        //不是选择题直接返回
         if (!practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())&&
                 !practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue())){
             return;
         }
+        //检验选择题选项和答案
+        String s = checkPracticeQuestionOptionSelect(practiceQuestionDto);
+        if (Objects.nonNull(s)) {
+            throw new RuntimeException(s);
+        }
+        //转换答案
+        ObjectMapper objectMapper = new ObjectMapper();
+        practiceQuestionDto.setOptionSolutionJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptionSolution()));
+    }
+
+    @Override
+    public String checkPracticeQuestionOptionSelect(PracticeQuestionDto practiceQuestionDto) {
+        //不是选择题直接返回
+        if (!practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())&&
+                !practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue())){
+            return null;
+        }
         //检验选项
         if (Objects.isNull(practiceQuestionDto.getOptionSelects()) || practiceQuestionDto.getOptionSelects().size() <= 1) {
-            throw new RuntimeException("选择题选项数量不足");
+            return "选择题选项数量不足";
         }
         //检验答案与选项是否匹配
         if (practiceQuestionDto.getOptionSolution().size() != practiceQuestionDto.getOptionSelects().size()) {
-            throw new RuntimeException("选择题答案设置和选择题数目不匹配");
+            return "选择题答案设置和选择题数目不匹配";
         }
         //检验单选题和多选题正确答案数目是否正确
         int num = 0;
@@ -382,14 +399,12 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
             }
         }
         if (num == 0) {
-            throw new RuntimeException("选项未设置答案");
+            return "选项未设置答案";
         }
         if (num > 1 && QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(practiceQuestionDto.getType())) {
-            throw  new RuntimeException("单选题设置选项过多");
+            return "单选题设置选项过多";
         }
-        ObjectMapper objectMapper = new ObjectMapper();
-        //转换答案
-        practiceQuestionDto.setOptionSolutionJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptionSolution()));
+        return null;
     }
 
     /**

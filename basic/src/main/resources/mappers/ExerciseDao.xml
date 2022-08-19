@@ -379,7 +379,8 @@
                 0,
                 0,
                 0,
-                #{createTime}
+                #{createTime},
+                -1
             )
     </insert>
 

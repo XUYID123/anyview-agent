@@ -14,7 +14,7 @@ public interface CourseArrangeAndSchemeService extends BaseService<Long, CourseA
 
     String ALL_TERM = "全部学期";
 
-    List<CourseArrangeAndScheme> findByTidAndVid(Long teacherId,Long schemeId);
+    List<CourseArrangeAndScheme> findByTidAndVid(Long teacherId, Long schemeId);
 
     /**
      *

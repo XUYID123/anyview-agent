@@ -66,10 +66,6 @@ public class LabQuestionBankUtil {
                 judgeQuestionFolderNameIfValid();
                 //根据entry中的value，来获取labQuestion对象
                 LabQuestionDto labQuestion = getQuestionFromZipEntries(entry.getValue());
-                //检验题目名称是否和文件夹名称一致
-                if (!questionFolderName.equals(labQuestion.getName())) {
-                    throw new RuntimeException("文件["+questionFolderName+"]中文件名称和题目名称不一致");
-                }
                 //继承数据的设值
                 labQuestion.setBankId(questionBank.getId());
                 labQuestion.setPublicLevel(questionBank.getPublicLevel());
@@ -94,6 +90,10 @@ public class LabQuestionBankUtil {
     private LabQuestionDto getQuestionFromZipEntries(List<ZipEntry> zipEntries) throws IOException {
         //从zipEntries中的attr文件中获取question
         LabQuestionDto labQuestion = getQuestionAfterAnalysingTheExcel(zipEntries);
+        //检验题目名称是否和文件夹名称一致
+        if (!questionFolderName.equals(labQuestion.getName())) {
+            throw new RuntimeException("文件["+questionFolderName+"]中文件名称和题目名称不一致");
+        }
 
         //解析word
         LabHtmlFileUtil.parse(zipEntries,zipFile,labQuestion);

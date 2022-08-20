@@ -52,7 +52,7 @@ public interface CodeBaseService extends BaseService<Long, CodeBase> {
     /**
      * 获取两个比较得出的相似度代码相同部分高亮显示
      */
-    ResultDto<?> getSimilarityContent(Long eid1, Long eid2,Long createId) throws DocumentException;
+    ResultDto<?> getSimilarityContent(Long eid1, Long eid2, Long createId) throws DocumentException;
 
 
     /**

@@ -136,7 +136,7 @@ public class SchemeContentController {
     }
 
     /**
-     * 查询某张编程题作业表内所有的题目
+     * 查询某张实验题题作业表内所有的题目
      */
     @GetMapping("/lab"+ CommonOperation.LIST)
     public ResultDto<?>listLabSchemeContent(

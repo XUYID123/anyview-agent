@@ -17,10 +17,10 @@ volumes:
     temp: {}
   - name: maven-cache # todo: 包管理
     host:
-      path: /data/cache/maven
+      path: /data/cache/dev-res/maven
   - name: image-cache # 镜像缓存
     host:
-      path: /data/cache/image
+      path: /data/cache/dev-res/image
 
 # todo: test
 steps:

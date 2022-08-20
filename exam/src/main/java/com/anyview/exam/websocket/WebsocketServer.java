@@ -108,8 +108,8 @@ public class WebsocketServer {
         } else {
             redisUtil.incr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         }
-        // 12小时连接
-        session.setMaxIdleTimeout(24L * RedisConstants.TOKEN_LIVE_TIME);
+        // 24小时连接
+//        session.setMaxIdleTimeout(48L * RedisConstants.TOKEN_LIVE_TIME);
         // 学生上线，给教师端发信息
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
             ExamSocketMsg<?> examSocketMsg = new ExamSocketMsg<>();

@@ -109,7 +109,7 @@ public class WebsocketServer {
             redisUtil.incr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         }
         // 24小时连接
-//        session.setMaxIdleTimeout(48L * RedisConstants.TOKEN_LIVE_TIME);
+        session.setMaxIdleTimeout(48L * RedisConstants.TOKEN_LIVE_TIME);
         // 学生上线，给教师端发信息
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
             ExamSocketMsg<?> examSocketMsg = new ExamSocketMsg<>();
@@ -145,7 +145,7 @@ public class WebsocketServer {
 
     @OnError
     public void OnError(Throwable error) {
-        log.error("websocket异常关闭：{}, error {}",session, error);
+        log.error("websocket异常关闭:'{}', errorMessage:'{}', cause:'{}'", session, error.getMessage(), error.getCause());
         // 学生 断网下线，当作正常下线一般也向教师发送信息
     }
 

@@ -78,7 +78,7 @@ public class CleanTask {
     @XxlJob("cleanUpSessionJobHandler")
     public void cleanSession() {
         log.info("清除残余Session...");
-//        WebsocketServer.cleanSession();
+        WebsocketServer.cleanSession();
     }
 
     /**

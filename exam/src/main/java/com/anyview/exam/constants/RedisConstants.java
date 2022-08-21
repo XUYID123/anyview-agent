@@ -46,11 +46,11 @@ public class RedisConstants {
 
     /**
      * 计划是使用
-     * 1. 在建立ws连接的时候设置闲置时间为24h，残余session会在1day内自动被关闭
-     * 2. 每4h执行一次清扫任务，将空闲时间标记为2h，进行清扫
+     * 1. 每5mins执行一次清扫任务，将空闲时间标记为2mins，进行清扫
+     * 2. 可能会oom
      * TODO: 当大量压力测试时，由于清扫时间过长，可能会导致session堆积过量。需要有一个探针去探测session总量，及时的进行清除
      */
-    public static final Integer FLUSH_CLEAN_SESSION_TIME = 2 * 60 * 60 * 1000;
+    public static final Integer FLUSH_CLEAN_SESSION_TIME = 2 * 60 * 1000;
 
     /** 无特殊意义 */
     public static final String LOCK_KEY_VALUE = "1";

@@ -1,5 +1,6 @@
 package com.anyview.user.dto;
 
+import com.alibaba.nacos.common.utils.ConcurrentHashSet;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.entity.Exercise;
@@ -7,13 +8,9 @@ import com.anyview.entity.Question;
 import com.anyview.entity.Student;
 import com.anyview.user.provider.BeanProvider;
 import com.anyview.user.utils.ApplicationHelper;
-import com.anyview.utils.XmlUtil;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
@@ -21,8 +18,6 @@ import java.util.stream.Collectors;
  * @author pyc
  * @date 2020/11/18 22:25
  */
-
-@Slf4j
 public class SaveExerciseTask implements Runnable {
 
 	/**
@@ -33,7 +28,7 @@ public class SaveExerciseTask implements Runnable {
 	/**
 	 * 用于给前端轮询的map , 取消websocket
 	 */
-	private static final Map<String, AtomicInteger> INITIAL_MAP = new ConcurrentHashMap<>();
+	private static final Set<String> INITIALING_SET = new ConcurrentHashSet<>();
 
 	/**
 	 * 课程编排 - 作业表关系
@@ -57,52 +52,32 @@ public class SaveExerciseTask implements Runnable {
 	}
 
 	/**
-	 * 这个班级的初始化任务是否正在运行
-	 * <p>
-	 * 多线程设计模式: Balking模式(犹豫模式) --> 当已经存在线程执行"相同任务"时, 放弃当前任务
-	 * </p>
-	 * @return
-	 */
-	private boolean isTaskRunning() {
-		AtomicInteger taskCount = INITIAL_MAP.get(taskName);
-		return taskCount != null && taskCount.get() > 0;
-	}
-
-	/**
 	 * 返回当前正在初始化的班级的报告
 	 * @return
 	 */
 	public static ResultDto<?> getCurrentReport() {
-		List<String> taskNameList = new ArrayList<>();
-		INITIAL_MAP.forEach((k, v) -> {
-			if (v.get() > 0) {
-				taskNameList.add(k);
-			}
-		});
-
+		List<String> taskNameList = new ArrayList<>(INITIALING_SET);
 		int size = taskNameList.size();
 		return size > 0 ?
-			   ResultDto.buildSuccessData("正在初始化：" + StringUtils.join(taskNameList.stream().limit(MAX_SHOW_SIZE).collect(Collectors.toList()), "、") + (size > MAX_SHOW_SIZE ? "、......" : "")) :
-			   ResultDto.buildSuccessResult();
+				ResultDto.buildSuccessData("正在初始化：" + StringUtils.join(taskNameList.subList(0, Math.min(size, MAX_SHOW_SIZE)), "、") + (size > MAX_SHOW_SIZE ? "、......" : "")) :
+				ResultDto.buildSuccessResult();
 	}
 
 
 	/**
-	 * 对应名字的任务数量 + 1
+	 * 锁上对应名字的任务
 	 * @param taskName
 	 */
-	private static void increaseTaskCount(String taskName) {
-		AtomicInteger taskCount = INITIAL_MAP.compute(taskName, (k, v) -> v == null ? new AtomicInteger() : v);
-		taskCount.incrementAndGet();
+	private static boolean tryLock(String taskName) {
+		return INITIALING_SET.add(taskName);
 	}
 
 	/**
-	 * 对应名字的任务数量 - 1
+	 * 解锁对应名字的任务
 	 * @param taskName
 	 */
-	private static void decreaseTaskCount(String taskName) {
-		AtomicInteger taskCount = Objects.requireNonNull(INITIAL_MAP.get(taskName));
-		taskCount.decrementAndGet();
+	private static void unlock(String taskName) {
+		INITIALING_SET.remove(taskName);
 	}
 
 	/**
@@ -148,10 +123,10 @@ public class SaveExerciseTask implements Runnable {
 			Long classId,
 			boolean async
 	) {
-	    //初始化班级做题数据
+		//初始化班级做题数据
 		SaveClassExerciseTask task = new SaveClassExerciseTask(Objects.requireNonNull(classId));
 		if (async) {
-		    //根据async判断是否放入线程池
+			//根据async判断是否放入线程池
 			ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
 		} else {
 			task.run();
@@ -177,21 +152,21 @@ public class SaveExerciseTask implements Runnable {
 
 	private static class SaveClassExerciseTask extends SaveExerciseTask {
 
-        private SaveClassExerciseTask(Long classId) {
-            super();
-            list = BeanProvider.courseArrangeAndSchemeService.findByClassId(classId);
-            // list为非空 , 才从数据库中继续获取数据
-            if(!list.isEmpty()){
-                taskName = Objects.requireNonNull(BeanProvider.classService.find(classId).getName());
-                studentIdList = BeanProvider.studentService.findByClassId(classId)
-                                                           .stream()
-                                                           .map(Student::getId)
-                                                           .collect(Collectors.toList());
-            }else{
-                taskName = null;
-                studentIdList = Collections.emptyList();
-            }
-        }
+		private SaveClassExerciseTask(Long classId) {
+			super();
+			list = BeanProvider.courseArrangeAndSchemeService.findByClassId(classId);
+			// list为非空 , 才从数据库中继续获取数据
+			if(!list.isEmpty()){
+				taskName = Objects.requireNonNull(BeanProvider.classService.find(classId).getName());
+				studentIdList = BeanProvider.studentService.findByClassId(classId)
+						.stream()
+						.map(Student::getId)
+						.collect(Collectors.toList());
+			}else{
+				taskName = null;
+				studentIdList = Collections.emptyList();
+			}
+		}
 	}
 
 	private static class SaveStudentExerciseTask extends SaveExerciseTask {
@@ -217,11 +192,14 @@ public class SaveExerciseTask implements Runnable {
 	@Override
 	public void run() {
 		// 防止重复执行 或者 没有数据进行遍历的情况下, 直接返回
-		if (isTaskRunning() || list.isEmpty()) {
+		if (list.isEmpty()) {
 			return;
 		}
-		// 任务开始 , 任务数量 + 1
-		increaseTaskCount(taskName);
+		// 加锁
+		if(!tryLock(taskName)){
+			return;
+		}
+		// 获取到锁, 任务开始
 		try {
 			// 复用实体
 			Exercise exercise = new Exercise();
@@ -241,23 +219,23 @@ public class SaveExerciseTask implements Runnable {
 						// 根据作业表id找题目List(是作业表关联的有效的题目)
 						List<Question> questionList = BeanProvider.questionService.findBySchemeId(relation.getSchemeId());
 
-						// 遍历添加学生的做题数据(循环次数为 学生个数*题目数量 )
+						// 遍历添加学生的做题数据
 						studentIdList.forEach(studentId -> {
 
-							// 获取已经添加过的做题数据Exercise
+							// 对每个学生, 获取已经添加过的做题数据Exercise
 							List<Exercise> exerciseList = BeanProvider.exerciseService.findBySCV(studentId, relation.getClassId(), relation.getSchemeId());
 
-							// 利用stream api , 获取已经添加过的题目的pid
-							List<Long> pidList = exerciseList.stream().map(Exercise::getPid).collect(Collectors.toList());
+							// 关于这个学生已经添加过的题目的pid
+							Set<Long> pidSet = exerciseList.stream().map(Exercise::getPid).collect(Collectors.toSet());
 
-							// 遍历添加做题数据前 , 过滤已经添加过的题目pid , 避免无用的添加
-							questionList.stream().filter(question -> !pidList.contains(question.getId())).forEach(question -> {
+							// 遍历添加做题数据前 , 过滤已经添加过的题目pid , 避免无用的添加(减少数据库IO)
+							questionList.stream().filter(question -> !pidSet.contains(question.getId())).forEach(question -> {
 
 								exercise.setVid(relation.getSchemeId());
 								exercise.setSid(studentId);
 								exercise.setPid(question.getId());
 								exercise.setCid(relation.getClassId());
-								// exerciseService 底层sql用的是insert ignore , 就不怕插入出错了
+								// 底层需要使用insert ignore into, 防止插入出错
 								BeanProvider.exerciseService.insert(exercise);
 
 							});
@@ -269,10 +247,10 @@ public class SaveExerciseTask implements Runnable {
 			});
 
 		} catch (Exception e) {
-			log.warn(e.getMessage());
+			e.printStackTrace();
 		} finally {
-			// 任务结束 , 任务数量 - 1
-			decreaseTaskCount(taskName);
+			// 任务结束, 解锁
+			unlock(taskName);
 		}
 	}
 }

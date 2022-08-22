@@ -93,19 +93,19 @@ public class SaveCodeExerciseTask extends SaveTaskStrategy {
 				courseArrangeAndSchemes.forEach(relation -> {
 					// 根据作业表id找题目List(是作业表关联的有效的题目)
 					List<Question> questionList = BeanProvider.questionService.findBySchemeId(relation.getSchemeId());
-					// 遍历添加学生的做题数据(循环次数为 学生个数*题目数量 )
+					// 遍历添加学生的做题数据
 					studentIdList.forEach(studentId -> {
-						// 获取已经添加过的做题数据Exercise
+						// 对每个学生，获取已经添加过的做题数据Exercise
 						List<Exercise> exerciseList = BeanProvider.exerciseService.findBySCV(studentId, relation.getClassId(), relation.getSchemeId());
 						// 利用stream api , 获取已经添加过的题目的pid
-						List<Long> pidList = exerciseList.stream().map(Exercise::getPid).collect(Collectors.toList());
-						// 遍历添加做题数据前 , 过滤已经添加过的题目pid , 避免无用的添加
-						questionList.stream().filter(question -> !pidList.contains(question.getId())).forEach(question -> {
+						Set<Long> pidSet = exerciseList.stream().map(Exercise::getPid).collect(Collectors.toSet());
+						// 遍历添加做题数据前 , 过滤已经添加过的题目pid , 避免无用的添加(减少数据库IO)
+						questionList.stream().filter(question -> !pidSet.contains(question.getId())).forEach(question -> {
 							exercise.setVid(relation.getSchemeId());
 							exercise.setSid(studentId);
 							exercise.setPid(question.getId());
 							exercise.setCid(relation.getClassId());
-							// exerciseService 底层sql用的是insert ignore , 就不怕插入出错了
+							// 底层需要使用insert ignore into, 防止插入出错
 							BeanProvider.exerciseService.insert(exercise);
 						});
 					});

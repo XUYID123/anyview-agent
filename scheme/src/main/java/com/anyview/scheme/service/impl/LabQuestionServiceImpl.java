@@ -189,7 +189,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             insertQuestionWorks(labQuestionDto);
         }
         //解析并添加练习题
-        LabHtmlFileUtil.parseWorks(labQuestionDto);
+        LabHtmlFileUtil.parseLabPracticeQuestions(labQuestionDto);
         QuestionBank questionBank = questionBankService.findDetailQuestionBank(labQuestionDto.getBankId());
         updatePracticeQuestions(labQuestionDto,questionBank,questionBank.getSchoolIds());
         //更新题目学校关系

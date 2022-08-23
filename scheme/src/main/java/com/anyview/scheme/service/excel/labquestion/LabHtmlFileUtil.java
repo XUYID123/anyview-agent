@@ -254,8 +254,9 @@ public class LabHtmlFileUtil {
         proText = tableElement.text();
         PracticeQuestionDto practiceQuestion = new PracticeQuestionDto();
         Elements trList = tableElement.select("tr");
+        int index = 0;
         //编号
-        String number = trList.get(0).select("td").get(1).text();
+        String number = trList.get(index++).select("td").get(1).text();
         proText = number;
         String beforeClassNumberRegex = "^YX(0[1-9]|[1-9][0-9])$";
         String onClassNumberRegex = "^KT(0[1-9]|[1-9][0-9])$";
@@ -263,47 +264,46 @@ public class LabHtmlFileUtil {
         switch (flag) {
             case 1:
                 if (!number.matches(beforeClassNumberRegex)) {
-                    throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，课前预习题编号格式:[YX01-YX99]");
+                    throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，课前预习题编号格式:[YX01-YX99],请检查docx文件，并且确认是否已把最新文件导出为html");
                 }
                 break;
             case 2:
                 if (!number.matches(onClassNumberRegex)) {
-                    throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，课堂学习编号格式:[KT01-KT99]");
+                    throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，课堂学习编号格式:[KT01-KT99],请检查docx文件，并且确认是否已把最新文件导出为html");
                 }
                 break;
             case 3:
                 if (!number.matches(afterClassNumberRegex)) {
-                    throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，课后复习题编号格式:[FX01-FX99]");
+                    throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，课后复习题编号格式:[FX01-FX99],请检查docx文件，并且确认是否已把最新文件导出为html");
                 }
                 break;
             default:
                 throw new RuntimeException("系统错误");
         }
         if (practiceQuestionNumberSet.contains(number)) {
-            throw new RuntimeException("[" + proText + "]附近解析[练习题编号]["+ number +"]重复");
+            throw new RuntimeException("[" + proText + "]附近解析[练习题编号]["+ number +"]重复,请检查docx文件，并且确认是否已把最新文件导出为html");
         }
         practiceQuestionNumberSet.add(number);
         practiceQuestion.setName(getPracticeQuestionName(labQuestionDto.getName(),number));
         //添加remark
-        practiceQuestion.setRemark(trList.get(1).select("td").get(1).text());
+        practiceQuestion.setRemark(trList.get(index++).select("td").get(1).text());
         //类型
-        Integer type = checkAndGetNumber(trList.get(2).select("td").get(1).text());
+        Integer type = checkAndGetNumber(trList.get(index++).select("td").get(1).text());
         practiceQuestion.setType(type);
         //是否上传附件
-        int canSubmitArchive = checkAndGetCanSubmitArchive(trList.get(3).select("td").get(1).text());
+        int canSubmitArchive = checkAndGetCanSubmitArchive(trList.get(index++).select("td").get(1).text());
         practiceQuestion.setCanSubmitArchive(canSubmitArchive);
         //难度
-        int difficulty =checkAndGetDifficulty(trList.get(4).select("td").get(1).text());
+        int difficulty =checkAndGetDifficulty(trList.get(index++).select("td").get(1).text());
         practiceQuestion.setDifficulty(difficulty);
         //分值
-        double point =  checkAndGetPoint(trList.get(5).select("td").get(1).text());
+        double point =  checkAndGetPoint(trList.get(index++).select("td").get(1).text());
         practiceQuestion.setPoint(point);
         //题干
         practiceQuestion.setQuestionStem(trList.get(6).select("td").get(1).html());
         //选择题选项,如果是练习题，那么接下来都是选项
         if (practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())
                 || practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue())) {
-            int index = 7;
             //解析选择题
             List<OptionSelect> optionSelects = new ArrayList<>();
             List<Boolean> optionSolution = new ArrayList<>();
@@ -327,7 +327,7 @@ public class LabHtmlFileUtil {
             //进行检验
             String s = practiceQuestionService.checkPracticeQuestionOptionSelect(practiceQuestion);
             if (s != null) {
-                throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，"+ s);
+                throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，"+ s + "，请检查docx文件，并且确认是否已把最新文件导出为html");
             }
         } else {
         //如果是解答题，则获取答案
@@ -337,9 +337,10 @@ public class LabHtmlFileUtil {
     }
 
     private Integer checkAndGetNumber(String s) {
+        String message = "[" + proText + "]附近解析[题目类型]出错,题目类型必须是[1-4]的数字，请检查docx文件，并且确认是否已把最新文件导出为html";
         //检验是否是int
-        if (!s.matches("\\d+")) {
-            throw new RuntimeException("[" + proText + "]附近解析[题目类型]出错,题目类型必须是[1-4]的数字");
+        if (!s.trim().matches("\\d+")) {
+            throw new RuntimeException(message);
         }
         Integer type = Integer.parseInt(s);
         for (QuestionEnum.practiceQuestionTypeEnum typeEnum : QuestionEnum.practiceQuestionTypeEnum.values()) {
@@ -347,43 +348,46 @@ public class LabHtmlFileUtil {
                 return type;
             }
         }
-        throw new RuntimeException("[" + proText + "]附近解析[题目类型]出错,不含该题目类型");
+        throw new RuntimeException(message);
     }
 
     private Integer checkAndGetCanSubmitArchive(String s) {
+        String message = "[" + proText + "]附近解析[上传附件]出错,必须是[0-1]的数字，请检查docx文件，并且确认是否已把最新文件导出为html";
         //检验是否是int
-        if (!s.matches("\\d+")) {
-            throw new RuntimeException("[" + proText + "]附近解析[上传附件]出错,必须是[0-1]的数字");
+        if (!s.trim().matches("\\d+")) {
+            throw new RuntimeException(message);
         }
         int canSubmitArchive = Integer.parseInt(s);
             if (canSubmitArchive==0 || canSubmitArchive == 1) {
             return canSubmitArchive;
         } else {
-            throw new RuntimeException("[" + proText + "]附近解析[上传附件]出错,必须是[0-1]的数字");
+            throw new RuntimeException(message);
         }
     }
 
     private Integer checkAndGetDifficulty(String s){
-        if (!s.matches("\\d+")) {
-            throw new RuntimeException("[" + proText + "]附近解析[难度]出错,必须是[1-5]的数字");
+        String message = "[" + proText + "]附近解析[难度]出错,必须是[1-5]的数字，请检查docx文件，并且确认是否已把最新文件导出为html";
+        if (!s.trim().matches("\\d+")) {
+            throw new RuntimeException(message);
         }
         int difficulty = Integer.parseInt(s);
         if (difficulty > 5 || difficulty < 1) {
-            throw new RuntimeException("[" + proText + "]附近解析[难度]出错,必须是[1-5]的数字");
+            throw new RuntimeException(message);
         }
         return difficulty;
     }
 
     private Double checkAndGetPoint(String s) {
-        if (!s.matches("[0-9]*\\.?[0-9]+")) {
-            throw new RuntimeException("[" + proText + "]附近[分值]必须是数字");
+        if (!s.trim().matches("[0-9]*\\.?[0-9]+")) {
+            throw new RuntimeException("[" + proText + "]附近[分值]必须是数字，请检查docx文件，并且确认是否已把最新文件导出为html");
         }
         double point =  Double.parseDouble(s);
         if (point > pointSum) {
-            throw new RuntimeException("[" + proText + "]附近[分值]范围不可超过[" + pointSum +"]");
+            throw new RuntimeException("[" + proText + "]附近[分值]范围不可超过[" + pointSum +"]，请检查docx文件，并且确认是否已把最新文件导出为html");
         }
         return point;
     }
+
 
     private String getPracticeQuestionName(String labQuestionName, String practiceQuestionNumber) {
         return labQuestionName + "-" + practiceQuestionNumber;

@@ -40,7 +40,10 @@ public class AnalyseResultServiceImpl implements AnalyseResultService {
 
         if(keys != null) {
             List<String> resultsJson = stringRedisTemplate.opsForValue().multiGet(keys);
-            return JSON.parseArray(Objects.requireNonNull(resultsJson).toString(), AnalyseResult.class);
+            List<AnalyseResult> results = JSON.parseArray(Objects.requireNonNull(resultsJson).toString(), AnalyseResult.class);
+            //进行排序
+            results.sort((r1,r2)-> (int) (r2.getTaskId() - r1.getTaskId()));
+            return results;
         } else {
             return Collections.emptyList();
         }

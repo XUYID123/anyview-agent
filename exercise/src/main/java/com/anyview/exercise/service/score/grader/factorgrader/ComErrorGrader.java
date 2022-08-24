@@ -39,8 +39,9 @@ public class ComErrorGrader extends BaseFactorGrader<Integer> {
             2、max != min，则x越小，分越高（出错少）
             3、max == min，则最高分（只有1个人，或者全部人都一样）
              */
-        if (x == null) {
-            return highScore;
+
+        if (x == null || x == 0) {
+            return lowScore;
         }
         if (Objects.equals(max, min)) {
             return highScore;

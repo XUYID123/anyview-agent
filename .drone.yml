@@ -445,115 +445,115 @@ steps:
       event:
         - push
 
-    - name: deploy-user
-      image: appleboy/drone-ssh
-      settings:
-        host:
-          from_secret: ssh_host_master
-        username:
-          from_secret: ssh_username_master
-        key:
-          from_secret: ssh_key_master
-        port:
-          from_secret: ssh_port_master
-        command_timeout: 15m
-        script:
-          - docker pull harbor.anyview.fun:442/anyview-backend/user:1.0.0
-      depends_on:
-        - rebuild-cache
-      when:
-        branch:
-          - master
-        event:
-          - push
+  - name: deploy-user
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/user:1.0.0
+    depends_on:
+      - rebuild-cache
+    when:
+      branch:
+        - master
+      event:
+        - push
 
-    - name: deploy-exercise
-      image: appleboy/drone-ssh
-      settings:
-        host:
-          from_secret: ssh_host_master
-        username:
-          from_secret: ssh_username_master
-        key:
-          from_secret: ssh_key_master
-        port:
-          from_secret: ssh_port_master
-        command_timeout: 15m
-        script:
-          - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
-      depends_on:
-        - rebuild-cache
-      when:
-        branch:
-          - master
-        event:
-          - push
+  - name: deploy-exercise
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
+    depends_on:
+      - rebuild-cache
+    when:
+      branch:
+        - master
+      event:
+        - push
 
-    - name: deploy-gdb
-      image: appleboy/drone-ssh
-      settings:
-        host:
-          from_secret: ssh_host_master
-        username:
-          from_secret: ssh_username_master
-        key:
-          from_secret: ssh_key_master
-        port:
-          from_secret: ssh_port_master
-        command_timeout: 15m
-        script:
-          - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
-      depends_on:
-        - rebuild-cache
-      when:
-        branch:
-          - master
-        event:
-          - push
+  - name: deploy-gdb
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
+    depends_on:
+      - rebuild-cache
+    when:
+      branch:
+        - master
+      event:
+        - push
 
-    - name: deploy-gateway
-      image: appleboy/drone-ssh
-      settings:
-        host:
-          from_secret: ssh_host_master
-        username:
-          from_secret: ssh_username_master
-        key:
-          from_secret: ssh_key_master
-        port:
-          from_secret: ssh_port_master
-        command_timeout: 15m
-        script:
-          - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
-      depends_on:
-        - rebuild-cache
-      when:
-        branch:
-          - master
-        event:
-          - push
+  - name: deploy-gateway
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
+    depends_on:
+      - rebuild-cache
+    when:
+      branch:
+        - master
+      event:
+        - push
 
-    - name: deploy-scheme
-      image: appleboy/drone-ssh
-      settings:
-        host:
-          from_secret: ssh_host_master
-        username:
-          from_secret: ssh_username_master
-        key:
-          from_secret: ssh_key_master
-        port:
-          from_secret: ssh_port_master
-        command_timeout: 15m
-        script:
-          - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
-      depends_on:
-        - rebuild-cache
-      when:
-        branch:
-          - master
-        event:
-          - push
+  - name: deploy-scheme
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
+    depends_on:
+      - rebuild-cache
+    when:
+      branch:
+        - master
+      event:
+        - push
 
   - name: pre-deploy
     image: appleboy/drone-ssh

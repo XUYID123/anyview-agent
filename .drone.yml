@@ -430,7 +430,7 @@ steps:
         from_secret: ssh_host_master
       username:
         from_secret: ssh_username_master
-      password:
+      key:
         from_secret: ssh_key_master
       port:
         from_secret: ssh_port_master
@@ -452,7 +452,7 @@ steps:
           from_secret: ssh_host_master
         username:
           from_secret: ssh_username_master
-        password:
+        key:
           from_secret: ssh_key_master
         port:
           from_secret: ssh_port_master
@@ -474,7 +474,7 @@ steps:
           from_secret: ssh_host_master
         username:
           from_secret: ssh_username_master
-        password:
+        key:
           from_secret: ssh_key_master
         port:
           from_secret: ssh_port_master
@@ -496,7 +496,7 @@ steps:
           from_secret: ssh_host_master
         username:
           from_secret: ssh_username_master
-        password:
+        key:
           from_secret: ssh_key_master
         port:
           from_secret: ssh_port_master
@@ -518,7 +518,7 @@ steps:
           from_secret: ssh_host_master
         username:
           from_secret: ssh_username_master
-        password:
+        key:
           from_secret: ssh_key_master
         port:
           from_secret: ssh_port_master
@@ -562,8 +562,8 @@ steps:
         from_secret: ssh_host_master
       username:
         from_secret: ssh_username_master
-      password:
-        from_secret: ssh_password_master
+      key:
+        from_secret: ssh_key_master
       port:
         from_secret: ssh_port_master
       command_timeout: 15m
@@ -599,7 +599,7 @@ steps:
         from_secret: ssh_host_master
       username:
         from_secret: ssh_username_master
-      password:
+      key:
         from_secret: ssh_key_master
       port:
         from_secret: ssh_port_master

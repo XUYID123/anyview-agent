@@ -557,7 +557,8 @@ steps:
       command_timeout: 15m
       script:
         - echo ----------暂停容器----------
-        - docker stop fe_all && docker start fe_maintain
+        - docker stop fe_all
+        - docker start fe_maintain
         - docker rm -f `docker ps -a | grep test | awk '{print $1}'`
         - docker images|grep none|awk '{print $3}'|xargs docker rmi
         - echo ----------准备部署----------
@@ -594,7 +595,8 @@ steps:
       command_timeout: 15m
       script:
         - echo ----------部署成功----------
-        - docker stop fe_maintain && docker start fe_all
+        - docker stop fe_maintain
+        - docker start fe_all
     depends_on:
       - pre-deploy
     when:

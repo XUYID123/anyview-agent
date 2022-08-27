@@ -437,8 +437,6 @@ steps:
       command_timeout: 15m
       script:
         - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.0.0
-    depends_on:
-      - rebuild-cache
     when:
       branch:
         - master
@@ -459,8 +457,6 @@ steps:
       command_timeout: 15m
       script:
         - docker pull harbor.anyview.fun:442/anyview-backend/user:1.0.0
-    depends_on:
-      - rebuild-cache
     when:
       branch:
         - master
@@ -481,8 +477,6 @@ steps:
       command_timeout: 15m
       script:
         - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
-    depends_on:
-      - rebuild-cache
     when:
       branch:
         - master
@@ -503,8 +497,6 @@ steps:
       command_timeout: 15m
       script:
         - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
-    depends_on:
-      - rebuild-cache
     when:
       branch:
         - master
@@ -525,8 +517,6 @@ steps:
       command_timeout: 15m
       script:
         - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
-    depends_on:
-      - rebuild-cache
     when:
       branch:
         - master
@@ -547,8 +537,6 @@ steps:
       command_timeout: 15m
       script:
         - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
-    depends_on:
-      - rebuild-cache
     when:
       branch:
         - master

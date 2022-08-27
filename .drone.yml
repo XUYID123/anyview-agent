@@ -17,7 +17,10 @@ volumes:
     temp: {}
   - name: maven-cache # todo: 包管理
     host:
-      path: /root/docker/maven/cache
+      path: /data/cache/master/maven
+  - name: image-cache # 镜像缓存
+    host:
+      path: /data/cache/master/image
 
 # todo: test
 steps:
@@ -214,6 +217,26 @@ steps:
       event:
         - push
 
+  # 缓存镜像构建缓存, 需要管理员开启 trust 选项才能使用 volumes
+  - name: restore-cache
+    image: drillster/drone-volume-cache
+    pull: if-not-exists
+    settings:
+      restore: true
+      mount:
+        - ./docker
+    volumes:
+      - name: image-cache
+        path: /cache
+    depends_on:
+      - prepare-docker-package
+    when:
+      branch:
+        - master
+      event:
+        - push
+
+
     # ===============================docker-package===============================
     # ===============================docker-package===============================
     # ===============================docker-package===============================
@@ -231,9 +254,11 @@ steps:
         from_secret: harbor_password
       dockerfile: exam_tmp/Dockerfile-exam
       context: exam_tmp
+      storage_path: /drone/src/docker/exam
       tags:
         - 1.0.0
-    depends_on: [ prepare-docker-package ]
+    depends_on:
+      - restore-cache
     when:
       branch:
         - master
@@ -252,9 +277,11 @@ steps:
       context: user_tmp
       password:
         from_secret: harbor_password
+      storage_path: /drone/src/docker/user
       tags:
         - 1.0.0
-    depends_on: [ prepare-docker-package ]
+    depends_on:
+      - restore-cache
     when:
       branch:
         - master
@@ -273,9 +300,11 @@ steps:
         from_secret: harbor_password
       dockerfile: exercise_tmp/Dockerfile-exercise
       context: exercise_tmp
+      storage_path: /drone/src/docker/exercise
       tags:
         - 1.0.0
-    depends_on: [ prepare-docker-package ]
+    depends_on:
+      - restore-cache
     when:
       branch:
         - master
@@ -294,9 +323,11 @@ steps:
         from_secret: harbor_password
       dockerfile: gateway_tmp/Dockerfile-gateway
       context: gateway_tmp
+      storage_path: /drone/src/docker/gateway
       tags:
         - 1.0.0
-    depends_on: [ prepare-docker-package ]
+    depends_on:
+      - restore-cache
     when:
       branch:
         - master
@@ -315,9 +346,11 @@ steps:
         from_secret: harbor_password
       dockerfile: scheme_tmp/Dockerfile-scheme
       context: scheme_tmp
+      storage_path: /drone/src/docker/scheme
       tags:
         - 1.0.0
-    depends_on: [ prepare-docker-package ]
+    depends_on:
+      - restore-cache
     when:
       branch:
         - master
@@ -336,9 +369,34 @@ steps:
         from_secret: harbor_password
       dockerfile: gdb_tmp/Dockerfile-gdb
       context: gdb_tmp
+      storage_path: /drone/src/docker/gdb
       tags:
         - 1.0.0
-    depends_on: [ prepare-docker-package ]
+    depends_on:
+      - restore-cache
+    when:
+      branch:
+        - master
+      event:
+        - push
+
+  # 缓存镜像构建缓存
+  - name: rebuild-cache
+    image: drillster/drone-volume-cache
+    settings:
+      rebuild: true
+      mount:
+        - ./docker
+    volumes:
+      - name: image-cache
+        path: /cache
+    depends_on:
+      - docker-package-exam
+      - docker-package-user
+      - docker-package-exercise
+      - docker-package-scheme
+      - docker-package-gdb
+      - docker-package-gateway
     when:
       branch:
         - master
@@ -347,7 +405,7 @@ steps:
 
 ---
 kind: pipeline
-type: exec
+type: docker
 name: deploy-pipeline
 
 platform:
@@ -365,29 +423,20 @@ depends_on:
 # ===============================deploy===============================
 
 steps:
-  - name: prepare-deploy-exam
-    commands:
-      - echo ----------暂停容器----------
-      - docker stop fe_all && docker start fe_maintain
-      - docker rm -f `docker ps -a | grep anyview-backend | awk '{print $1}'`
-      - docker rmi -f `docker images | grep anyview-backend | awk '{print $3}'`
-      - echo ----------准备部署-拉取镜像----------
-      - echo ----------开始部署----------
-      # 堡垒机的不开启远程调试
-      # done: docker run
-    when:
-      branch:
-        - master
-      event:
-        - push
-
   - name: deploy-exam
-    commands:
-      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
-      - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.0.0
-      - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 8892:8892 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.0.0
-    depends_on:
-      - prepare-deploy-exam
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.0.0
     when:
       branch:
         - master
@@ -395,12 +444,19 @@ steps:
         - push
 
   - name: deploy-user
-    commands:
-      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
-      - docker pull harbor.anyview.fun:442/anyview-backend/user:1.0.0
-      - docker run --name=be_user_test --restart=always -di -p 9001:9001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.0.0
-    depends_on:
-      - prepare-deploy-exam
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/user:1.0.0
     when:
       branch:
         - master
@@ -408,12 +464,19 @@ steps:
         - push
 
   - name: deploy-exercise
-    commands:
-      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
-      - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
-      - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
-    depends_on:
-      - prepare-deploy-exam
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
     when:
       branch:
         - master
@@ -421,12 +484,19 @@ steps:
         - push
 
   - name: deploy-gdb
-    commands:
-      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
-      - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
-      - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
-    depends_on:
-      - prepare-deploy-exam
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
     when:
       branch:
         - master
@@ -434,12 +504,19 @@ steps:
         - push
 
   - name: deploy-gateway
-    commands:
-      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
-      - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
-      - docker run --name=be_gateway_test --restart=always -di -p 8080:9000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
-    depends_on:
-      - prepare-deploy-exam
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
     when:
       branch:
         - master
@@ -447,29 +524,79 @@ steps:
         - push
 
   - name: deploy-scheme
-    commands:
-      - docker login harbor.anyview.fun:442 -u lcf -p 140214@Anyview
-      - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
-      - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
-    depends_on:
-      - prepare-deploy-exam
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
     when:
       branch:
         - master
       event:
         - push
 
-  - name: deploy-finish
-    commands:
-      - echo ----------部署成功----------
-      - docker stop fe_maintain && docker start fe_all
+  - name: pre-deploy
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - echo ----------暂停容器----------
+        - docker stop fe_all && docker start fe_maintain
+        - docker rm -f `docker ps -a | grep test | awk '{print $1}'`
+        - docker images|grep none|awk '{print $3}'|xargs docker rmi
+        - echo ----------准备部署----------
+        - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
+        - docker run --name=be_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
+        - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
+        - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
+        - docker run --name=be_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.0.0
+        - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.0.0
     depends_on:
       - deploy-exam
       - deploy-user
       - deploy-exercise
-      - deploy-gateway
       - deploy-gdb
       - deploy-scheme
+      - deploy-gateway
+    when:
+      branch:
+        - master
+      event:
+        - push
+
+  - name: post-deploy
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_master
+      username:
+        from_secret: ssh_username_master
+      key:
+        from_secret: ssh_key_master
+      port:
+        from_secret: ssh_port_master
+      command_timeout: 15m
+      script:
+        - echo ----------部署成功----------
+        - docker stop fe_maintain && docker start fe_all
+    depends_on:
+      - pre-deploy
     when:
       branch:
         - master

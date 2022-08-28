@@ -26,7 +26,6 @@
         <result property="enabled" column="Enabled" jdbcType="TINYINT"/>
         <result property="pageScore" column="pageScore" jdbcType="INTEGER"/>
         <result property="attitudeScore" column="attitudeScore" jdbcType="INTEGER"/>
-        <result property="errorOrder" column="errorOrder" jdbcType="INTEGER"/>
         <result property="watchPoints" column="watchpoints" jdbcType="INTEGER"/>
         <result property="exceptionCount" column="ExceptionCount" jdbcType="INTEGER"/>
         <result property="manualPaperScore" column="ManualPaperScore" jdbcType="INTEGER"/>
@@ -92,9 +91,6 @@
         <if test="attitudeScore != null">
             , attitudeScore = #{attitudeScore}
         </if>
-        <if test="errorOrder != null">
-            , errorOrder = #{errorOrder}
-        </if>
         <if test="watchPoints != null">
             , watchpoints = #{watchPoints}
         </if>
@@ -135,7 +131,6 @@
         CreateTime,
         pageScore,
         attitudeScore,
-        errorOrder,
         watchpoints,
         ExceptionCount,
         ManualPaperScore,
@@ -165,7 +160,6 @@
         #{createTime},
         #{pageScore},
         #{attitudeScore},
-        #{errorOrder},
         #{watchPoints},
         #{exceptionCount},
         #{manualPaperScore},

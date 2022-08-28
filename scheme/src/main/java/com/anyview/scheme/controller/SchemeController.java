@@ -62,34 +62,35 @@ public class SchemeController {
 		return ResultDto.buildSuccessData(schemeService.findByPage(pageNumber, pageSize, params));
 	}
 
-	/**
-	 * 添加作业表
-	 */
-	@PostMapping(CommonOperation.OPERATE + "/teacher")
-	public ResultDto<?> postInsert(
-			Scheme scheme
-	) {
-		// 获取当前用户信息
-		return ResultDto.buildSuccessMessage(schemeService.insertScheme(scheme));
-	}
+    /**
+     * 添加作业表
+     */
+    @PostMapping(CommonOperation.OPERATE + "/teacher")
+    public ResultDto<?> postInsert(
+            Scheme scheme
+    ) throws Exception {
+        // 获取当前用户信息
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        scheme.setCreatedUserData(userInfo);
+        scheme.setUpdatedUserData(userInfo);
+        scheme.setType(0);
+        return schemeService.insert(scheme) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSimpleErrorMessage("添加失败");
+    }
 
 
-	/**
-	 * 修改作业表
-	 */
-	@PutMapping(CommonOperation.OPERATE + "/teacher")
-	public ResultDto<?> putUpdate(
-	        Integer publicLevel,
-			String name,
-			Integer status
-	) {
-	    Scheme scheme = new Scheme();
-	    scheme.setPublicLevel(publicLevel);
-	    scheme.setName(name);
-	    scheme.setStatus(status);
-		return ResultDto.buildSuccessMessage(schemeService.updateScheme(scheme));
-	}
-
+    /**
+     * 修改作业表
+     */
+    @PutMapping(CommonOperation.OPERATE + "/teacher")
+    public ResultDto<?> putUpdate(
+            Scheme scheme
+    ) throws Exception {
+        // 获取当前用户信息
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        scheme.setUpdatedUserData(userInfo);
+        scheme.setNewestInfo();
+        return schemeService.update(scheme) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
+    }
 	/**
 	 * 批量删除作业表
 	 */

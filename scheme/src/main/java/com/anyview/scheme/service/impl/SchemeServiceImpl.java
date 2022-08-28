@@ -123,29 +123,6 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         return schemeDao.findByParams(params);
     }
 
-    @Override
-    public String insertScheme(Scheme scheme) {
-        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-        scheme.setUpdatedUserData(userInfo);
-        scheme.setCreatedUserData(userInfo);
-        //设置类型为普通作业表
-        scheme.setType(0);
-        if (insert(scheme) <= 0) {
-            throw new RuntimeException("添加失败");
-        }
-        return "添加成功";
-    }
-
-    @Override
-    public String updateScheme(Scheme scheme) {
-        // 获取当前用户信息
-        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-        scheme.setUpdatedUserData(userInfo);
-        if (update(scheme) <= 0 ) {
-            throw new RuntimeException("修改失败");
-        }
-        return "修改成功";
-    }
 
     @Override
     public JSONObject getCodeExercise(Long exerciseId) throws DocumentException {

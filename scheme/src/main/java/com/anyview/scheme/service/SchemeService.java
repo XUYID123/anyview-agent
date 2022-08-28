@@ -61,17 +61,4 @@ public interface SchemeService extends BaseService<Long, Scheme> {
 
     List<Scheme> findByParams(Map<String, Object> params);
 
-    /**
-     * 添加普通scheme
-     * @param scheme 作业表
-     * @return 提示信息
-     */
-    String insertScheme(Scheme scheme);
-
-    /**
-     * 修改scheme
-     * @param scheme 作业表
-     * @return 提示信息
-     */
-    String updateScheme(Scheme scheme);
 }

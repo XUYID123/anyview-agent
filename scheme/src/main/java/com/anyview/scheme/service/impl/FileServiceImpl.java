@@ -1,6 +1,7 @@
 package com.anyview.scheme.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.constants.FileEnum;
 import com.anyview.dao.FileInformationDao;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.FileInformation;
@@ -54,51 +55,23 @@ public class FileServiceImpl implements FileService {
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM");
         String time = format.format(new Date());
         //保存文件
+        boolean isSuccess = true;
         if (isPicture(realityName) || isVideo(realityName) || isVoice(realityName)) {
-            InputStream inputStream = null;
-            try {
-                inputStream = multipartFile.getInputStream();
+            try (InputStream inputStream = multipartFile.getInputStream()){
                 ftpUtil.uploadFile(realityName,"/" +time,inputStream);
                 insertFileInformation(realityName, filename);
             } catch (IOException e) {
+                isSuccess = false;
                 log.warn("warn",e);
-            } finally {
-                if (inputStream != null) {
-                    try {
-                        inputStream.close();
-                    } catch (IOException e) {
-                        log.warn("文件流关闭失败",e);
-                    }
-                }
             }
         }
 
         //根据不同类型返回不同result
-        if (isPicture(realityName)) {
-            JSONObject object = new JSONObject();
-            object.put("url",readUrl + time + "/" + realityName);
-            object.put("alt", "");
-            object.put("href", "");
-            List<JSONObject> list = new LinkedList<>();
-            list.add(object);
-            JSONObject jsonObject = new JSONObject();
-            jsonObject.put("errno", 0);
-            jsonObject.put("data",list);
-            return jsonObject;
-
-        }else if (isVideo(realityName) || isVoice(realityName)) {
-            JSONObject object = new JSONObject();
-            object.put("url", readUrl + time + "/" + realityName);
-            JSONObject jsonObject = new JSONObject();
-            jsonObject.put("errno",0);
-            jsonObject.put("data",object);
-            return jsonObject;
-        } else {
-            JSONObject jsonObject = new JSONObject();
-            jsonObject.put("errno",1);
-            jsonObject.put("object","");
-            return jsonObject;
-        }
+        JSONObject object = new JSONObject();
+        object.put("url",readUrl + time + "/" + realityName);
+        object.put("type", getFileType(filename));
+        object.put("isSuccess",isSuccess && Objects.nonNull(getFileType(filename)));
+        return object;
     }
 
 
@@ -204,4 +177,16 @@ public class FileServiceImpl implements FileService {
         return filename.matches(videoType);
     }
 
+    private Integer getFileType(String filename) {
+        if (isPicture(filename)) {
+            return FileEnum.contentKind.PICTURE.getValue();
+        }
+        if (isVideo(filename)) {
+            return FileEnum.contentKind.VIDEO.getValue();
+        }
+        if (isVoice(filename)) {
+            return FileEnum.contentKind.VOICE.getValue();
+        }
+        return null;
+    }
 }

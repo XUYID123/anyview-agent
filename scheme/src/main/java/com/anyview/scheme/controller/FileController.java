@@ -30,8 +30,8 @@ public class FileController {
 
 
     @RequestMapping(value = CommonOperation.OPERATE,method={RequestMethod.POST,RequestMethod.PUT})
-    public JSONObject saveFile(@RequestParam("file") MultipartFile file)  {
-        return fileService.saveFile(file);
+    public ResultDto<?> saveFile(@RequestParam("file") MultipartFile file)  {
+        return ResultDto.buildSuccessData(fileService.saveFile(file));
     }
 
 

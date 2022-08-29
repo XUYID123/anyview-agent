@@ -61,10 +61,10 @@ public class LabPracticeController {
      * @param lqId the id for a lab question.
      * @return some questions for this lab
      */
-    @GetMapping("/get/question/{labQuestionId}")
-    public ResultDto<?> getPracticeQuestionsForOneLab(@PathVariable("labQuestionId") Long lqId) {
+    @GetMapping("/get/question/{schemeId}/{labQuestionId}")
+    public ResultDto<?> getPracticeQuestionsForOneLab(@PathVariable("labQuestionId") Long lqId, @PathVariable("schemeId") Long schemeId) {
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        return practiceExerciseService.getLabPracticeQuestions(user, lqId);
+        return practiceExerciseService.getLabPracticeQuestions(user, lqId, schemeId);
     }
 
     /**

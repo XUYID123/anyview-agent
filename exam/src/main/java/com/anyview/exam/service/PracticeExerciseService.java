@@ -60,9 +60,10 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
      * 获取一个实验题所有关联的练习题题目
      * @param user           指定获取用户
      * @param labQuestionId  实验题答案id
+     * @param schemeId
      * @return result
      */
-    ResultDto<?> getLabPracticeQuestions(UserInfo user, Long labQuestionId);
+    ResultDto<?> getLabPracticeQuestions(UserInfo user, Long labQuestionId, Long schemeId);
 
     /**
      * done: 选择题自动批改

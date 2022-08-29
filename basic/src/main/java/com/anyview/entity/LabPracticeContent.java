@@ -38,4 +38,7 @@ public class LabPracticeContent {
     private PracticeQuestionListDto pqd;
 
     private PracticeQuestion pq;
+
+    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
+    private Date finishTime;
 }

@@ -53,4 +53,12 @@
         WHERE tl.scheme_id = #{schemeId} AND cl.lab_question_id=#{labQuestionId}
     </select>
 
+
+    <!-- LabSchemePracticeQuestionFinishTime findBySchemeIdAndPracticeQuestionId(Long schemeId, Long practiceQuestionId); -->
+    <select id="findBySchemeIdAndPracticeQuestionId" resultMap="LabSchemePracticeQuestionFinishTimeMap">
+        SELECT f.scheme_id, f.practice_question_id, f.FinishTime
+        FROM t_lab_scheme_practice_question_finish_time f
+        WHERE f.scheme_id = #{schemeId} AND f.practice_question_id=#{practiceQuestionId}
+    </select>
+
 </mapper>

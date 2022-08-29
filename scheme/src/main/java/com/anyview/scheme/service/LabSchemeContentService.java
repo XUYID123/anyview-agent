@@ -71,7 +71,7 @@ public interface LabSchemeContentService extends BaseService<Long, LabSchemeCont
      * @param finishTime 截至时间
      * @return :
      */
-    String updatePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId, Date finishTime);
+    Integer updatePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId, Date finishTime);
 
     /**
      * 删除作业表中练习题的截至时间
@@ -79,6 +79,6 @@ public interface LabSchemeContentService extends BaseService<Long, LabSchemeCont
      * @param practiceQuestionId 练习题id
      * @return :
      */
-    String deletePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId);
+    Integer deletePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId);
 
 }

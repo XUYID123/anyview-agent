@@ -31,7 +31,7 @@ public class SchemeGlobalExceptionHandler {
 
     @ExceptionHandler(RuntimeException.class)
     public ResultDto<?> runtimeExceptionHandler(RuntimeException exception) {
-        log.error("运行时错误：{},{}",exception.getClass().getName() ,exception.getMessage());
+        log.error("运行时错误：{},{}",exception.getClass().getName() ,exception.getLocalizedMessage());
         return ResultDto.buildSimpleErrorMessage(exception.getMessage());
     }
 

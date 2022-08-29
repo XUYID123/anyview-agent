@@ -9,6 +9,7 @@ import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeContentService;
 import com.anyview.scheme.service.SchemeService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
@@ -179,12 +180,18 @@ public class SchemeContentController {
      */
     @PutMapping("/lab/practiceQuestion/finishTime" + CommonOperation.OPERATE)
     public ResultDto<?> updatePracticeQuestionFinishTime(
-            Long schemeId,
-            Long practiceQuestionId,
-            @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss") Date finishTime
+            @RequestParam Long schemeId,
+            @RequestParam Long practiceQuestionId,
+            @RequestParam @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss") Date finishTime
     ) {
-        return ResultDto.buildSuccessMessage(labSchemeContentService.updatePracticeQuestionFinishTime(schemeId,
-                practiceQuestionId,finishTime));
+        Integer num = labSchemeContentService.updatePracticeQuestionFinishTime(schemeId,
+                practiceQuestionId,finishTime);
+
+        if (num > 0) {
+            return ResultDto.buildSuccessMessage("设置成功");
+        } else {
+            return ResultDto.buildSimpleErrorMessage("设置失败");
+        }
     }
 
     /**
@@ -192,11 +199,18 @@ public class SchemeContentController {
      */
     @DeleteMapping("/lab/practiceQuestion/finishTime" + CommonOperation.OPERATE)
     public ResultDto<?> deletePracticeQuestionFinishTime(
-            Long schemeId,
-            Long practiceQuestionId
+            @RequestParam Long schemeId,
+            @RequestParam Long practiceQuestionId
     ){
-        return ResultDto.buildSuccessMessage(labSchemeContentService.deletePracticeQuestionFinishTime(schemeId,
-                practiceQuestionId));
+        Integer num = labSchemeContentService.deletePracticeQuestionFinishTime(schemeId,
+                practiceQuestionId);
+
+        if (num > 0) {
+            return ResultDto.buildSuccessMessage("删除成功");
+        } else {
+            return ResultDto.buildSimpleErrorMessage("删除失败");
+        }
+
     }
 
 }

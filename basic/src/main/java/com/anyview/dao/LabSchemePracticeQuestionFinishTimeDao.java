@@ -24,7 +24,7 @@ public interface LabSchemePracticeQuestionFinishTimeDao {
      * 给一个练习题设置截至时间
      * @param labSchemePracticeQuestionFinishTime :
      */
-    void insert(@Param("labSchemePracticeQuestionFinishTime") LabSchemePracticeQuestionFinishTime labSchemePracticeQuestionFinishTime);
+     Integer insert(@Param("labSchemePracticeQuestionFinishTime") LabSchemePracticeQuestionFinishTime labSchemePracticeQuestionFinishTime);
 
     /**
      * 根据练习题id删除该练习题所有截至时间
@@ -57,7 +57,7 @@ public interface LabSchemePracticeQuestionFinishTimeDao {
      * @param practiceQuestionId 练习题id
      * @return 截至时间
      */
-    void deleteBySchemeIdAndPracticeQuestionId(@Param("schemeId") Long schemeId,
+    Integer deleteBySchemeIdAndPracticeQuestionId(@Param("schemeId") Long schemeId,
                                                @Param("practiceQuestionId") Long practiceQuestionId);
 
 }

@@ -49,9 +49,6 @@ public class PracticeQuestionExercise implements AnyviewEntity {
 
     /* =========== 以下为非数据库字段 ============ */
 
-    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
-    private Date finishTime;
-
     /**
      * 练习内容
      * 具体包括：所属练习id、所属练习题id、该题最大分值

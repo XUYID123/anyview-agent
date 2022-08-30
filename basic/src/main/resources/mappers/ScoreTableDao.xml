@@ -129,24 +129,24 @@
     <insert id="insertAll">
         insert into scoretable
         (
-            SID,
-            CID,
-            VID,
-            PassNum,
-            TotalTime,
-            CorrectFlag,
-            Enabled
+        SID,
+        CID,
+        VID,
+        PassNum,
+        TotalTime,
+        CorrectFlag,
+        Enabled
         )
         values
         <foreach collection="list" item="item" separator=",">
             (
-                #{item.sid},
-                #{item.cid},
-                #{item.vid},
-                #{item.passNum},
-                #{item.totalTime},
-                #{item.correctFlag},
-                1
+            #{item.sid},
+            #{item.cid},
+            #{item.vid},
+            #{item.passNum},
+            #{item.totalTime},
+            #{item.correctFlag},
+            1
             )
         </foreach>
     </insert>
@@ -180,8 +180,8 @@
         update scoretable
         set practiceProportion = #{proportion}
         where CID = #{classId}
-        AND VID = #{schemeId}
-        AND Enabled = 1
+          AND VID = #{schemeId}
+          AND Enabled = 1
     </update>
 
     <update id="updateProcessProportion">
@@ -212,8 +212,8 @@
         update scoretable
         set score = (IFNULL(practiceScore,0) * practiceProportion + IFNULL(programScore,0) * (100 - practiceProportion)) / 100
         where VID = #{schemeId}
-        AND CID = #{classId}
-        AND Enabled = 1
+          AND CID = #{classId}
+          AND Enabled = 1
 
     </update>
 
@@ -221,17 +221,17 @@
         update scoretable
         set practiceScore = 0, programScore = 0, score = 0, ManualProgramScore = null, ManualPracticeScore = null
         where VID = #{schemeId}
-        AND CID = #{classId}
-        AND Enabled = 1
+          AND CID = #{classId}
+          AND Enabled = 1
     </update>
 
     <update id="setAutoProgramScoreToZero">
         update scoretable
         set programScore = 0, ManualProgramScore = 1
         where VID = #{schemeId}
-        AND CID = #{classId}
-        AND IFNULL(ManualProgramScore,0) = 0
-        AND Enabled = 1
+          AND CID = #{classId}
+          AND IFNULL(ManualProgramScore,0) = 0
+          AND Enabled = 1
     </update>
 
     <update id="setAutoPracticeScoreToZero">
@@ -247,14 +247,14 @@
         update scoretable
         set programScore = #{score}
         where SID = #{studentId}
-        AND VID = #{schemeId}
-        AND CID = #{classId}
+          AND VID = #{schemeId}
+          AND CID = #{classId}
     </update>
 
     <update id="setProgramToAuto">
         update scoretable
         set
-            ManualProgramScore = 0
+        ManualProgramScore = 0
         where Enabled = 1
         <if test="schemeId != null">
             and VID = #{schemeId}
@@ -267,7 +267,7 @@
     <update id="setPracticeToAuto">
         update scoretable
         set
-            ManualPracticeScore = 0
+        ManualPracticeScore = 0
         where Enabled = 1
         <if test="schemeId != null">
             and VID = #{schemeId}
@@ -312,9 +312,9 @@
     <select id="find" resultMap="ScoreTableResult">
         select score.*
         from ScoreTable as score
-        inner join studenttable as student on student.SID = score.SID
+                 inner join studenttable as student on student.SID = score.SID
         where score.Enabled = 1 and student.Enabled = 1
-        and score.ID = #{id}
+          and score.ID = #{id}
     </select>
 
     <!--	com.anyview.entity.ScoreTable-->
@@ -381,8 +381,8 @@
         AND exercise.CID = #{classId}
         <if test="search != null and search != ''">
             AND (class.Cname LIKE CONCAT("%",#{search},"%")
-                OR student.Sno LIKE CONCAT("%",#{search},"%")
-                OR student.Sname LIKE CONCAT("%",#{search},"%"))
+            OR student.Sno LIKE CONCAT("%",#{search},"%")
+            OR student.Sname LIKE CONCAT("%",#{search},"%"))
         </if>
         GROUP BY score.ID
     </select>
@@ -390,10 +390,10 @@
     <select id="getPracticeProportion" resultType="java.lang.Integer">
         select DISTINCT score.practiceProportion
         from scoretable score
-        inner join studenttable student on score.SID = student.SID
-        inner join classtable class on score.CID = class.CID
-        inner join scheme_course_arrange sca on score.CID = sca.CID AND score.VID = sca.VID
-        inner join course_arrange ca on sca.CTCID = ca.ID AND ca.CID = score.CID
+                 inner join studenttable student on score.SID = student.SID
+                 inner join classtable class on score.CID = class.CID
+                 inner join scheme_course_arrange sca on score.CID = sca.CID AND score.VID = sca.VID
+                 inner join course_arrange ca on sca.CTCID = ca.ID AND ca.CID = score.CID
         WHERE score.Enabled = 1
           AND student.Enabled = 1
           AND class.Enabled = 1
@@ -413,10 +413,10 @@
     <select id="getProcessProportion" resultType="java.lang.Integer">
         select DISTINCT score.processProportion
         from scoretable score
-        inner join studenttable student on score.SID = student.SID
-        inner join classtable class on score.CID = class.CID
-        inner join scheme_course_arrange sca on score.CID = sca.CID AND score.VID = sca.VID
-        inner join course_arrange ca on sca.CTCID = ca.ID AND ca.CID = score.CID
+                 inner join studenttable student on score.SID = student.SID
+                 inner join classtable class on score.CID = class.CID
+                 inner join scheme_course_arrange sca on score.CID = sca.CID AND score.VID = sca.VID
+                 inner join course_arrange ca on sca.CTCID = ca.ID AND ca.CID = score.CID
         WHERE score.Enabled = 1
           AND student.Enabled = 1
           AND class.Enabled = 1

@@ -94,7 +94,7 @@ public abstract class RunRightGrader extends BaseFactorGrader<Integer> {
             2、max != min，则x越大，分越高（正确越多，分越高）
             3、max == min，则最高分（只有1个人，或者全部人都一样）
              */
-            if (x == null) {
+            if (x == null || x==0 ) {
                 return lowScore;
             }
             if (Objects.equals(max, min)) {

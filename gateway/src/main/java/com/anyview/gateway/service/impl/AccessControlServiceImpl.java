@@ -21,7 +21,6 @@ import java.util.regex.Pattern;
  */
 @Service
 public class AccessControlServiceImpl extends BaseServiceImpl<Long, AccessControl> implements AccessControlService {
-
     @Resource
     private AccessControlDao accessControlDao;
 

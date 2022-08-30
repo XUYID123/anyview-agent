@@ -61,8 +61,8 @@ public class CodePythonFileAndXmlProcessor extends AbstractFileAndXmlProcessor<Q
         return zipEntries.stream().
                 filter(zipEntry ->
                         ZipFileUtil.isFile(zipEntry)
-                        && (ZipFileUtil.isTargetDepth(zipEntry,1)
-                            || (ZipFileUtil.isTargetFatherDirectoryName(zipEntry,allowFolderName)
+                                && (ZipFileUtil.isTargetDepth(zipEntry,1)
+                                || (ZipFileUtil.isTargetFatherDirectoryName(zipEntry,allowFolderName)
                                 && ZipFileUtil.isTargetDepth(zipEntry,2)))).
                 collect(Collectors.toList());
     }

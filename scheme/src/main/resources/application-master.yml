@@ -21,8 +21,8 @@ logging:
 
 #ftp相关配置
 ftp:
-  address: anyview.gdut.edu.cn
-  port: 8002
+  address: 172.19.0.4
+  port: 21
   username: ftp
   password: ftp123456*.*
   basePath: /practiceFile

@@ -21,7 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import java.awt.*;
 import java.util.*;
+import java.util.List;
 import java.util.stream.Collectors;
 
 /**
@@ -174,27 +176,28 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     }
 
     @Override
-    public String updatePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId, Date finishTime) {
+    public Integer updatePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId, Date finishTime) {
         //删除并添加
         labSchemePracticeQuestionFinishTimeDao
                 .deleteBySchemeIdAndPracticeQuestionId(schemeId,practiceQuestionId);
+        //检验该作业表是否截止时间在今天前
+        Date nowDate = new Date(System.currentTimeMillis());
+        if (nowDate.getTime() > finishTime.getTime()) {
+            throw new RuntimeException("设置截止时间不可在当前时间之前");
+        }
         LabSchemePracticeQuestionFinishTime time = new LabSchemePracticeQuestionFinishTime();
         time.setSchemeId(schemeId);
         time.setPracticeQuestionId(practiceQuestionId);
         time.setFinishTime(finishTime);
-        labSchemePracticeQuestionFinishTimeDao.insert(time);
-        return "设置截至时间成功";
+        return labSchemePracticeQuestionFinishTimeDao.insert(time);
     }
 
 
     @Override
-    public String deletePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId) {
+    public Integer deletePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId) {
         //删除并添加
-        labSchemePracticeQuestionFinishTimeDao
+        return labSchemePracticeQuestionFinishTimeDao
                 .deleteBySchemeIdAndPracticeQuestionId(schemeId,practiceQuestionId);
-        return "删除截至时间成功";
     }
-
-
 
 }

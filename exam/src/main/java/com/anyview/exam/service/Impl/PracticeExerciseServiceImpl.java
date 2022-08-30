@@ -82,6 +82,12 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Resource
     private SchemeService schemeService;
 
+    @Resource
+    private LabSchemePracticeQuestionFinishTimeDao labSchemePracticeQuestionFinishTimeDao;
+
+    @Resource
+    private LabSchemeContentDao labSchemeContentDao;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -245,7 +251,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         int score = 0;
         Date currentTime = new Date();
         // 获取练习答案
-        Long leId = labExerciseDao.findIdByPracticeQuestionAndStudentId(pqe.getPracticeQuestionId(), user.getId());
+        LabExercise labExercise = labExerciseDao.findByPracticeQuestionAndStudentId(pqe.getPracticeQuestionId(), user.getId());
         // 获取相关练习题题目信息
         Integer type = practiceQuestionDao.findType(pqe.getPracticeQuestionId());
         // TODO: 此处应该限制学生能提交的练习的范围
@@ -262,13 +268,11 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (old.getSubmitTime() != null) {
             isSubmit = true;
         }
-        // 如果设置了有截止时间，则不允许提交
-        Long lqId = labExerciseDao.findQuestionIdByLabExerciseId(leId);
-        LabPracticeContent lpc = labPracticeContentDao.findByPracticeQuestionIdAndLabQuestionId(pqe.getPracticeQuestionId(), lqId);
-//        todo,检验截止时间
-//        if (lpc.getFinishTime() != null && lpc.getFinishTime().before(new Date())) {
-//            return ResultDto.buildSimpleErrorMessage("本题答题时间已截止，提交失败！");
-//        }
+        LabSchemePracticeQuestionFinishTime finishTime = labSchemePracticeQuestionFinishTimeDao.findBySchemeIdAndPracticeQuestionId(labExercise.getSchemeId(), pqe.getPracticeQuestionId());
+        // 检验截止时间, 如果设置了有截止时间，则不允许提交
+        if (finishTime != null && finishTime.getFinishTime() != null && finishTime.getFinishTime().before(new Date())) {
+            return ResultDto.buildSimpleErrorMessage("本题答题时间已截止，提交失败！");
+        }
 
         // 如果是简答题，直接覆盖就可以了
         // 如果是选择题则只允许提交一次，且提交后自动判分
@@ -285,13 +289,13 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         }
 
         // get lab score
-        LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(leId, user.getId());
+        LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), user.getId());
 
         if (!isSubmit) {
             // 提交的时候进行懒加载
             if (labScore == null) {
                 labScore = new LabScore();
-                labScore.init(leId, user.getId());
+                labScore.init(labExercise.getId(), user.getId());
                 labScoreDao.insert(labScore);
             }
             // 自增提交次数以及修改最后提交时间
@@ -322,6 +326,14 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         UserInfo trueUser = ExamApplicationHelper.getCurrentUserInfo();
         boolean isTeacher = !EnumConstants.authorityEnum.student.getValue().equals(trueUser.getRoleId());
         List<LabPracticeContent> contents = labPracticeContentDao.findByLabQuestionId(qId);
+        LabExercise labExercise = labExerciseDao.getExerciseByEid(labExerciseId);
+        if (labExercise == null) {
+            return ResultDto.buildSimpleErrorMessage("获取失败，练习题不存在");
+        }
+        List<LabSchemePracticeQuestionFinishTime> finishTimeList = labSchemePracticeQuestionFinishTimeDao.findBySchemeIdAndLabQuestionId(labExercise.getSchemeId(), labExercise.getQuestionId());
+        Map<Long, Date> dateMap = finishTimeList.stream().collect(
+                Collectors.toMap(LabSchemePracticeQuestionFinishTime::getPracticeQuestionId,
+                        LabSchemePracticeQuestionFinishTime::getFinishTime));
         contents.forEach(e -> {
             PracticeQuestionListDto pql = new PracticeQuestionListDto();
             PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(user.getId(), e.getPracticeQuestionId());
@@ -331,6 +343,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 pqe = initLabPracticeExercise(e.getPracticeQuestionId(), user);
             }
             e.setPqe(pqe);
+            e.setFinishTime(dateMap.getOrDefault(pqe.getPracticeQuestionId(), null));
             // 如果是已批改的，顺便将正确答案也一并返回
             if (isTeacher || PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(pqe.getIsCorrect())) {
                 // 获取正确答案
@@ -362,11 +375,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (exercise == null) {
             exercise = initLabPracticeExercise(questionId, user);
         }
-//        // 设置截止时间(可能是null) todo:设置截至时间
-//        LabPracticeContent lpc = labPracticeContentDao.findByPracticeQuestionId(questionId);
-//        if (lpc != null) {
-//            exercise.setFinishTime(lpc.getFinishTime());
-//        }
         return ResultDto.buildSuccessData(exercise);
     }
 
@@ -396,16 +404,24 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     }
 
     @Override
-    public ResultDto<?> getLabPracticeQuestions(UserInfo user, Long labQuestionId) {
+    public ResultDto<?> getLabPracticeQuestions(UserInfo user, Long labQuestionId, Long schemeId) {
         List<LabPracticeContent> contents = labPracticeContentDao.findByLabQuestionId(labQuestionId);
+        List<LabSchemePracticeQuestionFinishTime> finishTimeList = labSchemePracticeQuestionFinishTimeDao.findBySchemeIdAndLabQuestionId(schemeId, labQuestionId);
+        Map<Long, Date> dateMap = finishTimeList.stream().collect(
+                Collectors.toMap(LabSchemePracticeQuestionFinishTime::getPracticeQuestionId,
+                        LabSchemePracticeQuestionFinishTime::getFinishTime));
+
         contents.forEach(e -> {
             PracticeQuestion pq = practiceQuestionDao.find(e.getPracticeQuestionId());
-            // done: 为选择题添加选项
-            if (pq != null && !QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue().equals(pq.getType())) {
-                List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pq.getId());
-                pq.setOptionSelects(os);
+            if (pq != null) {
+                // done: 为选择题添加选项
+                if (!QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue().equals(pq.getType())) {
+                    List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pq.getId());
+                    pq.setOptionSelects(os);
+                }
+                e.setPq(pq);
+                e.setFinishTime(dateMap.getOrDefault(pq.getId(), null));
             }
-            e.setPq(pq);
         });
         return ResultDto.buildSuccessData(contents);
     }

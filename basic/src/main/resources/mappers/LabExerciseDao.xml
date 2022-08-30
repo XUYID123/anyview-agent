@@ -222,7 +222,7 @@
     </select>
 
     <!-- LabExercise findByPracticeQuestionAndStudentId(Long practiceQuestionId, Long studentId); -->
-    <select id="findByPracticeQuestionAndStudentId" resultType="com.anyview.entity.LabExercise">
+    <select id="findByPracticeQuestionAndStudentId" resultMap="labExerciseMap">
         SELECT * FROM t_lab_exercise le
         LEFT JOIN conn_lab_select_content_question lscq
         ON le.question_id = lscq.lab_question_id

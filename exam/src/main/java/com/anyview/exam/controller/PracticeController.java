@@ -10,7 +10,6 @@ import com.anyview.exam.util.ExcelUtils;
 import com.anyview.utils.AnyviewSystemUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
-import org.apache.poi.ss.formula.functions.T;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.web.bind.annotation.*;
 
@@ -78,6 +77,17 @@ public class PracticeController {
         map.put("schoolId", user.getSchoolId());
         pageable.setParams(map);
         return ResultDto.buildSuccessData(new AnyviewPageInfo<>(practiceService.findByPage(pageable).getList()));
+    }
+
+    /**
+     * 获取单个练习信息
+     *
+     * @param id 需要获取的练习id
+     */
+    @GetMapping("/operate/{id}")
+    @ExamControllerLog(description = "不忽视状态删除练习")
+    public ResultDto<?> get(@PathVariable("id") Long id) {
+        return practiceService.getOne(id);
     }
 
     /**

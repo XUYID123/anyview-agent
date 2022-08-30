@@ -138,7 +138,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             });
             // 插入题目联系
             practiceContentDao.insert(practice.getPracticeContents());
-            return ResultDto.buildSuccessMessage("添加练习:'" + practice.getName() + "'成功！");
+            return ResultDto.buildSuccessData(practice.getId());
         }
         return ResultDto.buildSimpleErrorMessage("添加练习:'" + practice.getName() + "'失败！");
     }
@@ -410,6 +410,11 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         log.info("练习:'{}'被删除, 操作人:'{}'", practice.getId(), user.getId());
         return practiceDao.deletePractice(params) > 0 ? ResultDto.buildSuccessMessage("删除练习'" + practice.getName() + "'成功!")
                 : ResultDto.buildSimpleErrorMessage("删除练习'" + practice.getName() + "'失败，请联系相关管理员!");
+    }
+
+    @Override
+    public ResultDto<?> getOne(Long id) {
+        return ResultDto.buildSuccessData(getOnePractice(id));
     }
 
     @Override

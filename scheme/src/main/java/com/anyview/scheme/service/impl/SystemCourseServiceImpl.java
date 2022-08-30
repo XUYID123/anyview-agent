@@ -55,14 +55,14 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 
 	@Override
 	public ResultDto updateOrInsert(SystemCourse systemCourse,
-                                    MultipartFile file) {
+									MultipartFile file) {
 		// 添加 , 还是修改
 		boolean isEdit = systemCourse.getId() != null && !systemCourse.getId().equals(0L);
 		// 是否上传了文件
 		boolean isFileUploaded = file != null && !file.isEmpty();
 		//判断是否是xlsx文件
 		if (isFileUploaded) {
-            isXlsxFile(file.getOriginalFilename());
+			isXlsxFile(file.getOriginalFilename());
 		}
 		//更新和修改允许不上传文件。
 		if (isEdit) {

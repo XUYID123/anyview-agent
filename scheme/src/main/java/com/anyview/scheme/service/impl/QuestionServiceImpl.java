@@ -198,7 +198,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 			questionDao.update(question);
 			delAndInsRelBetweenSchoolAndQuestion(question,schoolIds);
 		} else {
-		//添加题目时 题目id为null 若为部分公开则再添加关系
+			//添加题目时 题目id为null 若为部分公开则再添加关系
 			//只有添加时才需赋值的信息
 			question.setCreatedUserData(userInfo);
 			questionDao.insert(question);
@@ -329,10 +329,10 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		return  questionDao.getProblemKind(pid);
 	}
 
-    @Override
-    public String getTemplateByExerciseId(Long exerciseId) {
-        return questionDao.getStudentAnswerTemplateByExerciseId(exerciseId);
-    }
+	@Override
+	public String getTemplateByExerciseId(Long exerciseId) {
+		return questionDao.getStudentAnswerTemplateByExerciseId(exerciseId);
+	}
 
 
 

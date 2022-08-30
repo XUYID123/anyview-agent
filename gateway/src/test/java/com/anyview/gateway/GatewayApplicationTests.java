@@ -16,7 +16,6 @@ class GatewayApplicationTests {
 
 	@Test
 	void contextLoads() throws JsonProcessingException {
-		System.out.println(new String(new ObjectMapper().writeValueAsBytes(new UserInfo())));
 
 	}
 

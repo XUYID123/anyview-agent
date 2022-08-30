@@ -31,8 +31,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * @Author CZM & cjf
- * @create 2020/11/1
+ * @author CZM & cjf & Makonike
+ * @date 2020/11/1
  */
 @Slf4j
 @Component
@@ -108,8 +108,6 @@ public class WebsocketServer {
         } else {
             redisUtil.incr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         }
-        // 12小时连接
-        session.setMaxIdleTimeout(24L * RedisConstants.TOKEN_LIVE_TIME);
         // 学生上线，给教师端发信息
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
             ExamSocketMsg<?> examSocketMsg = new ExamSocketMsg<>();
@@ -145,7 +143,7 @@ public class WebsocketServer {
 
     @OnError
     public void OnError(Throwable error) {
-        log.error("websocket异常关闭：{}, error {}",session, error);
+        log.error("websocket异常关闭:'{}', errorMessage:'{}', cause:'{}'", session, error.getMessage(), error.getCause());
         // 学生 断网下线，当作正常下线一般也向教师发送信息
     }
 
@@ -166,6 +164,10 @@ public class WebsocketServer {
 
         if(examSocketMsg.getType().equals(ExamplanEnum.ExamSocketMsgType.receivedSuccessfully.getType())) {
             return;
+        }
+        // 心跳包刷新空闲时间
+        if (ExamplanEnum.ExamSocketMsgType.heartBeatReq.getType().equals(examSocketMsg.getType())) {
+            this.session.setMaxIdleTimeout(RedisConstants.TOKEN_LIVE_TIME);
         }
 
         // 用户有行动，刷新一下缓存

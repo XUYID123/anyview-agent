@@ -39,10 +39,10 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
 
     @Override
     public List<CourseArrangeAndScheme> findByTidAndVid(Long teacherId,Long schemeId){
-         HashMap<String,Object> map = new HashMap<>();
-         map.put("TID",teacherId);
-         map.put("VID",schemeId);
-         return courseArrangeAndSchemeDao.findByTidAndVid(map);
+        HashMap<String,Object> map = new HashMap<>();
+        map.put("TID",teacherId);
+        map.put("VID",schemeId);
+        return courseArrangeAndSchemeDao.findByTidAndVid(map);
     }
 
     @Override

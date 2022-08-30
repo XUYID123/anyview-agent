@@ -9,6 +9,7 @@ package com.anyview.gateway.constant;
  */
 public class StringConstant {
 
+
     /** String：websocket */
     public static final String STRING_WEBSOCKET = "websocket";
 

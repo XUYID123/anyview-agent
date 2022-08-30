@@ -24,8 +24,8 @@ volumes:
 
 # todo: test
 steps:
-    # todo: find how to clone single module
-    # prepare and compile
+  # prepare and compile
+  # todo: find how to clone single module
   - name: prepare-backend-pom
     image: maven:3.8-openjdk-8
     pull: if-not-exists

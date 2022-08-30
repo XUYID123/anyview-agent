@@ -405,7 +405,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             }
             Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
             // 通过题目的目标人数
-            int target = (int) (proportion * cla.getStudentCount() / 100);
+            int target = (int) Math.ceil (1.0 * proportion * cla.getStudentCount() / 100);
             int passNum = 0;
             int quesNum = 0;
             List<String> chapters = new LinkedList<>();

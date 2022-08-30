@@ -493,7 +493,9 @@ public class ExerciseCorrectController {
 
     /**
      * 评小题分 此时scoreTable是以求平均值规则计算
-     *
+     * @param eid exerciseId
+     * @param score 分数
+     * @param type 卷面分-1、态度分-2
      * @return java.lang.Long
      */
     @PutMapping("/updateScore")

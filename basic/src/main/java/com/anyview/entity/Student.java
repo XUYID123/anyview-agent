@@ -27,6 +27,7 @@ public class Student extends User implements AnyviewEntity {
 		roleId = EnumConstants.authorityEnum.student.getValue();
 	}
 
+
 	public Student(String name, String username, String password, String email,String sex,Integer state,Long schoolId) {
 		super(name, username, password, email);
 		this.sex = sex;

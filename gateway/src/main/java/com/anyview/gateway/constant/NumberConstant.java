@@ -20,4 +20,5 @@ public class NumberConstant {
      * int：4
      */
     public static final int INT_FOUR = 4;
+
 }

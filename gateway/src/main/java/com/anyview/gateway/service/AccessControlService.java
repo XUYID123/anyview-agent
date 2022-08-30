@@ -45,4 +45,5 @@ public interface AccessControlService extends BaseService<Long, AccessControl> {
      * @return 返回判断结果
      */
     boolean isCurrentUser(UserInfo user, Long lastLoginTime);
+
 }

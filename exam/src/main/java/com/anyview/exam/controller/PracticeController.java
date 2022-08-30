@@ -9,12 +9,14 @@ import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.ExcelUtils;
 import com.anyview.utils.AnyviewSystemUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FilenameUtils;
 import org.apache.poi.ss.formula.functions.T;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.*;
@@ -32,10 +34,10 @@ public class PracticeController {
     private PracticeService practiceService;
 
     /**
-     * @param pageable 分页参数
-     * @param selectName 模糊查询名称 可能是练习名称/课程名称/班级名称
+     * @param pageable         分页参数
+     * @param selectName       模糊查询名称 可能是练习名称/课程名称/班级名称
      * @param sortPropertyName 排序字段名
-     * @param sortRule 排序规则
+     * @param sortRule         排序规则
      * @return 分页查询的练习列表
      */
     @GetMapping("/list")
@@ -47,7 +49,7 @@ public class PracticeController {
                                                      @RequestParam(value = "sortRule", required = false) String sortRule,
                                                      @RequestParam(value = "showCourse", required = false) Long courseId,
                                                      @RequestParam(value = "showClass", required = false) List<Long> classId,
-                                                     @RequestParam(value = "showStatus", required = false) Integer status){
+                                                     @RequestParam(value = "showStatus", required = false) Integer status) {
         // 参数map
         Map<String, Object> map = new HashMap<>(6);
         map.put("sortPropertyName", sortPropertyName);
@@ -57,11 +59,11 @@ public class PracticeController {
         map.put("showStatus", status);
         map.put("selectName", selectName);
         // 查看当前学期
-        if(term == null || "".equals(term)){
+        if (term == null || "".equals(term)) {
             map.put("term", AnyviewSystemUtil.getThisTerm());
         }
 
-        if ("所有学期".equals(term)){
+        if ("所有学期".equals(term)) {
             map.put("term", null);
         } else {
             map.put("term", term);
@@ -69,7 +71,7 @@ public class PracticeController {
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
 
         //教师只能看自己的，管理员能看本校的
-        if(EnumConstants.authorityEnum.teacher.getValue().equals(user.getRoleId())) {
+        if (EnumConstants.authorityEnum.teacher.getValue().equals(user.getRoleId())) {
             map.put("createPersonRoleId", user.getRoleId());
             map.put("createPersonId", user.getId());
         }
@@ -80,6 +82,7 @@ public class PracticeController {
 
     /**
      * 已进行的练习不可被删除
+     *
      * @param id 需要删除的练习id
      */
     @DeleteMapping("/operate/{id}")
@@ -102,7 +105,7 @@ public class PracticeController {
      */
     @PostMapping("/operate")
     @ExamControllerLog(description = "添加练习")
-    public ResultDto<?> add(@RequestBody Practice practice){
+    public ResultDto<?> add(@RequestBody Practice practice) {
         return practiceService.addPractice(practice);
     }
 
@@ -111,7 +114,7 @@ public class PracticeController {
      */
     @PutMapping("/operate")
     @ExamControllerLog(description = "更改练习")
-    public ResultDto<?> update(@RequestBody Practice practice){
+    public ResultDto<?> update(@RequestBody Practice practice) {
         return practiceService.updatePractice(practice);
     }
 
@@ -120,7 +123,7 @@ public class PracticeController {
      */
     @PutMapping("/publish")
     @ExamControllerLog(description = "发布练习, 指定结束时间")
-    public ResultDto<?> publishPractice(@RequestBody Practice practice){
+    public ResultDto<?> publishPractice(@RequestBody Practice practice) {
         return practiceService.publishPractice(practice);
     }
 
@@ -130,7 +133,7 @@ public class PracticeController {
      */
     @PutMapping("/stop/{practiceId}")
     @ExamControllerLog(description = "手动结束练习")
-    public ResultDto<?> stopPractice(@PathVariable("practiceId") Long practiceId){
+    public ResultDto<?> stopPractice(@PathVariable("practiceId") Long practiceId) {
         return practiceService.finishPractice(practiceId);
     }
 
@@ -140,29 +143,29 @@ public class PracticeController {
      */
     @PutMapping("/delay")
     @ExamControllerLog(description = "延迟练习时长")
-    public ResultDto<?> delayPractice(@RequestBody Practice practice){
+    public ResultDto<?> delayPractice(@RequestBody Practice practice) {
         return practiceService.delayPractice(practice);
     }
 
     /**
      * @param practiceScoreDto 练习题分数dto
-     * @return  resultDto
+     * @return resultDto
      */
     @PostMapping("/score")
     @ExamControllerLog(description = "教师为单题赋分")
-    public ResultDto<?> updateScore(@RequestBody PracticeScoreDto practiceScoreDto){
+    public ResultDto<?> updateScore(@RequestBody PracticeScoreDto practiceScoreDto) {
         return practiceService.updatePracticeScore(practiceScoreDto);
     }
 
     /**
-     * @param practiceId  练习id
+     * @param practiceId 练习id
      * @return resultDto
      */
     @GetMapping("/get/correct/{practiceId}")
     @ExamControllerLog(description = "返回批改数据列表")
     public ResultDto<?> practiceCorrect(@PathVariable("practiceId") Long practiceId,
                                         @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
-                                        @RequestParam(value = "sortRule", required = false) String sortRule){
+                                        @RequestParam(value = "sortRule", required = false) String sortRule) {
         return practiceService.getCorrectList(practiceId, sortPropertyName, sortRule);
     }
 
@@ -191,4 +194,34 @@ public class PracticeController {
         ExcelUtils.close(workbook);
     }
 
+    /***
+     * @param prefixUrl   链接前缀
+     * @param practiceId  获取表名
+     */
+    @PostMapping("/qrcode")
+    @ExamControllerLog(description = "导出练习信息")
+    public void getQrCode(@RequestParam("prefixUrl") String prefixUrl,
+                          @RequestParam("practiceId") Long practiceId,
+                          HttpServletRequest httpServletRequest,
+                          HttpServletResponse httpServletResponse) {
+        //配置响应头
+        String extension = FilenameUtils.getExtension("qrCode.png");
+        String mimeType = httpServletRequest.getSession().getServletContext().getMimeType("." + extension);
+        httpServletResponse.setHeader("content-type", mimeType);
+        ServletOutputStream servletOutputStream = null;
+        try {
+            servletOutputStream = httpServletResponse.getOutputStream();
+            practiceService.getQrCode(prefixUrl, practiceId, servletOutputStream);
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        } finally {
+            if (servletOutputStream != null) {
+                try {
+                    servletOutputStream.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
 }

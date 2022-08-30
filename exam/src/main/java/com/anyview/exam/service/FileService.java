@@ -14,10 +14,11 @@ public interface FileService {
     /**
      * 存储文件
      * @param multipartFile 文件
+     * @param type          限制上传的类型
      * @return 上传文件信息的id
      * @throws Exception 文件格式或大小异常
      */
-    UploadArchiveDto saveFile(MultipartFile multipartFile, Integer type) throws Exception;
+    UploadArchiveDto saveFile(MultipartFile multipartFile, String dir, Integer type) throws Exception;
 
     /**
      * 读取一个文件的内容

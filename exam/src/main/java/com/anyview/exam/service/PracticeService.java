@@ -6,6 +6,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.Practice;
 import com.anyview.service.BaseService;
 
+import java.io.OutputStream;
 import java.util.List;
 import java.util.Map;
 
@@ -131,4 +132,12 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * @return 整理后的数据
      */
     List<Map<String, Object>> solveExcelData(List<ExamCorrectExcelDataDto> practiceCorrectExcelDataDtoList);
+
+    /**
+     * 获取二维码：懒加载
+     * @param prefixUrl     前缀url
+     * @param practiceId    练习id
+     * @param outputStream  outputStream
+     */
+    void getQrCode(String prefixUrl, Long practiceId, OutputStream outputStream);
 }

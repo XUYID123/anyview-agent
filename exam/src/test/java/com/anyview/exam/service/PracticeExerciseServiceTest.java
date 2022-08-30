@@ -66,6 +66,9 @@ public class PracticeExerciseServiceTest {
     @Mock
     private LabScoreDao labScoreDao;
 
+    @Mock
+    private LabSchemePracticeQuestionFinishTimeDao labSchemePracticeQuestionFinishTimeDao;
+
     @Before
     public void initMocks() {
         MockitoAnnotations.initMocks(this);
@@ -85,7 +88,9 @@ public class PracticeExerciseServiceTest {
         ls.setId(1L);
         ls.setScore(1);
         ls.setPracticeScore(1);
-
+        LabExercise le = new LabExercise();
+        Long schemeId = 1L;
+        le.setSchemeId(schemeId);
 
         Mockito.when(labExerciseDao.findIdByPracticeQuestionAndStudentId(pqe.getPracticeQuestionId(), user.getId())).thenReturn(leId);
         Mockito.when(practiceQuestionDao.findType(pqe.getPracticeQuestionId())).thenReturn(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue());
@@ -94,6 +99,8 @@ public class PracticeExerciseServiceTest {
         Mockito.when(labExerciseDao.findQuestionIdByLabExerciseId(leId)).thenReturn(lqId);
         Mockito.when(labPracticeContentDao.findByPracticeQuestionIdAndLabQuestionId(pqe.getPracticeQuestionId(), lqId)).thenReturn(lpc);
         Mockito.when(labScoreDao.findByLabExerciseIdAndStudentId(leId, user.getId())).thenReturn(ls);
+        Mockito.when(labExerciseDao.findByPracticeQuestionAndStudentId(pqe.getPracticeQuestionId(), user.getId())).thenReturn(le);
+        Mockito.when(labSchemePracticeQuestionFinishTimeDao.findBySchemeIdAndPracticeQuestionId(le.getSchemeId(), pqe.getPracticeQuestionId())).thenReturn(null);
 
         ResultDto<?> resultDto = practiceExerciseService.submitForLab(user, pqe);
         Assertions.assertEquals(200, resultDto.getCode());

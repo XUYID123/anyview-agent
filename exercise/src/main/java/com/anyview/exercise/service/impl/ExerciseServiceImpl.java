@@ -502,6 +502,29 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 log.info("班级{}作业表{}没有做题数据", classId, schemeId);
                 exercises = Collections.emptyList();
             }
+
+            //初始化scoreTable
+            HashMap<String, Long> param = new HashMap<>();
+            param.put(ScoreTableDao.PARAM_VID, schemeId);
+            param.put(ScoreTableDao.PARAM_CID, classId);
+            List<Long> existedSids = scoreTableDao.findByParams(param).stream().map(ScoreTable::getSid).collect(Collectors.toList());
+
+            //过滤已添加的成绩表
+            List<ScoreTable> needInsert = students.stream().filter(student -> !existedSids.contains(student.getId())).map(student -> {
+                ScoreTable scoreTable = new ScoreTable();
+                scoreTable.setPassNum(0);
+                scoreTable.setCorrectFlag(0);
+                scoreTable.setTotalTime(0L);
+                scoreTable.setSid(student.getId());
+                scoreTable.setCid(classId);
+                scoreTable.setVid(schemeId);
+                return scoreTable;
+            }).collect(Collectors.toList());
+
+            if (needInsert.size() > 0) {
+                scoreTableDao.insertAll(needInsert);
+            }
+
             // 自动评分
             autoScoreUpdate(exercises, schemeId, classId);
             Map<Long, List<Exercise>> stuExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getSid));

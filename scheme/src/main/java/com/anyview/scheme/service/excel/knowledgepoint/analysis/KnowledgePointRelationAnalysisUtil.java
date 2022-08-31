@@ -1,6 +1,4 @@
 package com.anyview.scheme.service.excel.knowledgepoint.analysis;
-import com.anyview.scheme.util.SheetAnalysisUtil;
-import com.anyview.scheme.service.excel.analysis.AnalysisUtil;
 import com.anyview.scheme.service.excel.knowledgepoint.receiver.KnowledgePointRelationReceiver;
 
 /**

@@ -4,7 +4,6 @@ import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.exception.ExcelAnalysisException;
 import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.KnowledgePointRelation;
-import com.anyview.scheme.service.excel.analysis.AbstractExcelAnalysisForSheet;
 import com.anyview.scheme.service.excel.knowledgepoint.analysis.KnowledgePointRelationAnalysisUtil;
 import com.anyview.scheme.service.excel.knowledgepoint.receiver.KnowledgePointRelationReceiver;
 import java.util.*;

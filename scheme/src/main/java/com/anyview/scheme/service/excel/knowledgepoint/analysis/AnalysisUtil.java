@@ -1,4 +1,4 @@
-package com.anyview.scheme.service.excel.analysis;
+package com.anyview.scheme.service.excel.knowledgepoint.analysis;
 
 /**
  * 分析工具的接口

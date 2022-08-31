@@ -521,7 +521,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             return ResultDto.buildSimpleErrorMessage("只能添加一个附件！");
         }
         try {
-            ua = fileService.saveFile(file, SchemeEnum.LimitFileTypeEnum.archive.getValue());
+            ua = fileService.saveFile(file, null, SchemeEnum.LimitFileTypeEnum.archive.getValue());
             fileExerciseAttachmentDao.insertWithPracticeExerciseId(ua.getFileInfoId(), exerciseId);
         } catch (Exception e) {
             log.error(e.getMessage());

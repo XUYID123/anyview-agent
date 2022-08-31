@@ -6,6 +6,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.Practice;
 import com.anyview.service.BaseService;
 
+import java.io.OutputStream;
 import java.util.List;
 import java.util.Map;
 
@@ -17,6 +18,7 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 添加练习
+     *
      * @param practice 练习实体
      * @return resultDto
      */
@@ -25,18 +27,21 @@ public interface PracticeService extends BaseService<Long, Practice> {
     /**
      * 更新练习，包括修改班级关系、课程编排关系和题目关系
      * 新增已进行的练习也可以修改
+     *
      * @param practice 练习实体
      */
     ResultDto<?> updatePractice(Practice practice);
 
     /**
      * 练习提交人数自增
+     *
      * @param practiceId 练习id
      */
     void incrSubmitNumber(Long practiceId);
 
     /**
      * 获取某练习的题目数
+     *
      * @param practiceId 练习id
      * @return 某练习的题目数
      */
@@ -44,6 +49,7 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 当前学期，单个教师对于同一个班级的练习名不可重复
+     *
      * @param practice 练习实体
      * @param num      存在数量
      * @return if not exist return true else return false
@@ -52,6 +58,7 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 等值查询
+     *
      * @param params 参数
      * @return 练习列表
      */
@@ -59,14 +66,24 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 删除练习
-     * @param id 练习id
+     *
+     * @param id               练习id
      * @param isDeleteStarting 是否忽视状态删除
      * @return resultDto
      */
     ResultDto<?> deletePractice(Long id, Boolean isDeleteStarting);
 
     /**
+     * 获取单个练习信息
+     *
+     * @param id 练习id
+     * @return 练习信息
+     */
+    ResultDto<?> getOne(Long id);
+
+    /**
      * 发布练习
+     *
      * @param practice 练习
      * @return resultDto
      */
@@ -74,6 +91,7 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 手动结束练习
+     *
      * @param practiceId 练习id
      * @return 成功 > 0
      */
@@ -81,6 +99,7 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 延时练习
+     *
      * @param practice 练习
      * @return resultDto
      */
@@ -88,12 +107,14 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 更改练习状态为已截至
+     *
      * @param practiceId 练习id
      */
     void changeStatusToFinish(Long practiceId);
 
     /**
      * 更新练习分数
+     *
      * @param practiceScoreDto 包含批改数据的传输对象
      * @return resultDto
      */
@@ -104,15 +125,17 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * practice || class
      * || studentData
      * -> score || exercise
-     * @param practiceId        练习id
-     * @param sortPropertyName  排序字段
-     * @param sortRule          asc/desc
+     *
+     * @param practiceId       练习id
+     * @param sortPropertyName 排序字段
+     * @param sortRule         asc/desc
      * @return resultDto
      */
     ResultDto<?> getCorrectList(Long practiceId, String sortPropertyName, String sortRule);
 
     /**
      * 不带验证获取单个练习
+     *
      * @param practiceId 练习id
      * @return 练习
      */
@@ -120,6 +143,7 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 自动批改练习（选择题）
+     *
      * @param practiceId 练习id
      * @return 是否成功
      */
@@ -127,8 +151,18 @@ public interface PracticeService extends BaseService<Long, Practice> {
 
     /**
      * 整理需要导出表格的数据
+     *
      * @param practiceCorrectExcelDataDtoList 可获取的信息
      * @return 整理后的数据
      */
     List<Map<String, Object>> solveExcelData(List<ExamCorrectExcelDataDto> practiceCorrectExcelDataDtoList);
+
+    /**
+     * 获取二维码：懒加载
+     *
+     * @param prefixUrl    前缀url
+     * @param practiceId   练习id
+     * @param outputStream outputStream
+     */
+    void getQrCode(String prefixUrl, Long practiceId, OutputStream outputStream);
 }

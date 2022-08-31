@@ -9,6 +9,9 @@ import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.RedisUtil;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.qrcode.CodeUtil;
+import com.anyview.utils.qrcode.qrcodegen.QrCode;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
@@ -17,9 +20,13 @@ import org.bouncycastle.util.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.*;
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -64,6 +71,12 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     @Resource
     private CourseDao courseDao;
+
+    @Resource
+    private FileService fileService;
+
+    @Resource
+    private PracticeQrCodeDao practiceQrCodeDao;
 
     @Override
     @PostConstruct
@@ -125,7 +138,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             });
             // 插入题目联系
             practiceContentDao.insert(practice.getPracticeContents());
-            return ResultDto.buildSuccessMessage("添加练习:'" + practice.getName() + "'成功！");
+            return ResultDto.buildSuccessData(practice.getId());
         }
         return ResultDto.buildSimpleErrorMessage("添加练习:'" + practice.getName() + "'失败！");
     }
@@ -397,6 +410,11 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         log.info("练习:'{}'被删除, 操作人:'{}'", practice.getId(), user.getId());
         return practiceDao.deletePractice(params) > 0 ? ResultDto.buildSuccessMessage("删除练习'" + practice.getName() + "'成功!")
                 : ResultDto.buildSimpleErrorMessage("删除练习'" + practice.getName() + "'失败，请联系相关管理员!");
+    }
+
+    @Override
+    public ResultDto<?> getOne(Long id) {
+        return ResultDto.buildSuccessData(getOnePractice(id));
     }
 
     @Override
@@ -1024,5 +1042,34 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             res.add(trueRes);
         }
         return res;
+    }
+
+    @Override
+    public void getQrCode(String prefixUrl, Long practiceId, OutputStream outputStream) {
+        // check if exists
+        String content = prefixUrl;
+        String fileName = "practice-" + practiceId + ".png";
+        String realityName = null;
+        PracticeQrCode content1 = practiceQrCodeDao.selectOne(new QueryWrapper<PracticeQrCode>().eq("content", content));
+        if (content1 == null) {
+            try {
+                QrCode.Ecc errCorLvl = QrCode.Ecc.LOW;
+                QrCode qr = QrCode.encodeText(content, errCorLvl);
+                BufferedImage img = CodeUtil.toImage(qr, 10, 4);
+                File imgFile = new File(fileName);
+                ImageIO.write(img, "png", imgFile);
+                MultipartFile file = CodeUtil.getMultipartFile(imgFile);
+                UploadArchiveDto uploadArchiveDto = fileService.saveFile(file, "practice-pic", SchemeEnum.LimitFileTypeEnum.picture.getValue());
+                practiceQrCodeDao.insert(new PracticeQrCode(null, practiceId, uploadArchiveDto.getFileRealName(), prefixUrl, content));
+                realityName = uploadArchiveDto.getFileRealName();
+            } catch (Exception e) {
+                e.printStackTrace();
+                log.warn("保存'{}'图片失败！", content);
+            }
+        } else {
+            realityName = content1.getRealityName();
+        }
+        // read file
+        fileService.readFile("practice-pic", realityName, outputStream);
     }
 }

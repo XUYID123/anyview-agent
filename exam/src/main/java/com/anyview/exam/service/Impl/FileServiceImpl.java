@@ -38,7 +38,7 @@ public class FileServiceImpl implements FileService {
     private FtpUtil ftpUtil;
 
     @Override
-    public UploadArchiveDto saveFile(MultipartFile multipartFile, Integer type) throws Exception {
+    public UploadArchiveDto saveFile(MultipartFile multipartFile, String dir, Integer type) throws Exception {
         UploadArchiveDto ua = new UploadArchiveDto();
         //检测文件
         String res = checkFile(multipartFile);
@@ -53,7 +53,6 @@ public class FileServiceImpl implements FileService {
         ua.setFileRealName(realityName);
         //获取当前时间
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM");
-        boolean flag = false;
         // TODO: 多文件类型限制
         // 限定上传类型, 这里用flag避免二次走正则
         if (type != null) {
@@ -66,14 +65,14 @@ public class FileServiceImpl implements FileService {
             } else if (SchemeEnum.LimitFileTypeEnum.archive.getValue().equals(type) && !isArchive(realityName)) {
                 throw new Exception("只允许上传压缩包，格式【.zip|.rar|.tar|.7z|.gz|.apz】");
             }
-            flag = true;
         }
-
-        String time = format.format(new Date());
+        if (dir == null) {
+            dir = format.format(new Date());
+        }
         //保存文件
-        if (flag || isPicture(realityName) || isVideo(realityName) || isVoice(realityName) || isArchive(realityName)) {
+        if (isPicture(realityName) || isVideo(realityName) || isVoice(realityName) || isArchive(realityName)) {
             try {
-                ftpUtil.uploadFile(realityName,"/" + time,multipartFile.getInputStream());
+                ftpUtil.uploadFile(realityName,"/" + dir,multipartFile.getInputStream());
             } catch (IOException e) {
                 log.warn("文件上传异常", e);
             }
@@ -142,6 +141,9 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public void readFile(String time, String fileName, OutputStream outputStream) {
+        if (fileName == null) {
+            return;
+        }
         //获取文件信息
         FileInformation fileInformation = fileInformationDao.findByRealityName(fileName);
         fileInformation.setReadFrequency(fileInformation.getReadFrequency() + 1);

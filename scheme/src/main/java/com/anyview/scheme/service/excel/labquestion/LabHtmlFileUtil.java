@@ -300,7 +300,7 @@ public class LabHtmlFileUtil {
         double point =  checkAndGetPoint(trList.get(index++).select("td").get(1).text());
         practiceQuestion.setPoint(point);
         //题干
-        practiceQuestion.setQuestionStem(trList.get(6).select("td").get(1).html());
+        practiceQuestion.setQuestionStem(trList.get(index++).select("td").get(1).html());
         //选择题选项,如果是练习题，那么接下来都是选项
         if (practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())
                 || practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue())) {

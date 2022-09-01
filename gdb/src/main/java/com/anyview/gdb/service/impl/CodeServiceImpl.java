@@ -55,6 +55,9 @@ public class CodeServiceImpl implements CodeService {
     @Resource
     private RabbitTemplate rabbitTemplate;
 
+    /**
+     * todo 取消初始化，容器内元素主键改为 身份组_用户id_题目编号/题目id，改为在每一步xdb操作时，查找题目编号/题目id，若未找到再创建handler
+     */
     @Override
     public ResultDto<?> executeInitDebugger(Integer languageId) {
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();

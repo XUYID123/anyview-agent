@@ -103,6 +103,11 @@ public class GdbCodeHandler extends CodeHandler {
             e.printStackTrace(new PrintWriter(errors));
             log.error("Compile Exception: {}", errors);
             return "编译失败：创建文件/线程失败!<br>";
+        } catch (Exception e){
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.error("Compile unCatchException: {}", errors);
+            return "编译失败：创建文件/线程失败!<br>";
         }
         log.info("eID为{}用户结束调用预编译方法", compileFormat.getEID());
         return runCompile(compileFormat);
@@ -226,18 +231,28 @@ public class GdbCodeHandler extends CodeHandler {
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("CompileThread Exception: {}", errors);
                     cmpResult.set("编译失败：创建文件/线程失败!<br>");
+                } catch (Exception e){
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("Compile unCatchException: {}", errors);
+                    cmpResult.set("编译失败：创建文件/线程失败!<br>");
                 }
             });
 
             cmpThread.start();
-            //timer.start();
+            timer.start();
             try {
-                //timer.join();
+                timer.join();
                 cmpThread.join();
             } catch (InterruptedException e) {
                 StringWriter errors = new StringWriter();
                 e.printStackTrace(new PrintWriter(errors));
                 log.warn("CompileThread Exception: {}", errors);
+                return "编译中断!<br>";
+            } catch (Exception e){
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("Compile unCatchException: {}", errors);
                 return "编译中断!<br>";
             }
         }
@@ -341,10 +356,13 @@ public class GdbCodeHandler extends CodeHandler {
                         timer.interrupt();
                     }
                 } catch (IOException e) {
-                    //e.printStackTrace();
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("RunThread Exception: {}", errors);
+                }  catch (Exception e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("RunThread unCatch Exception: {}", errors);
                 }
             });
 
@@ -358,6 +376,15 @@ public class GdbCodeHandler extends CodeHandler {
                     data.set(gdb.getData());
                     data.get().setException("运行中断!<br>");
                 }
+            } catch (Exception e) {
+                if (runThread.isInterrupted()) {
+                    data.set(gdb.getData());
+                    data.get().setException("运行中断!<br>");
+                }
+                data.get().setException("运行失败!未知的问题,请联系管理员<br>");
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("RunThread unCatch Exception: {}", errors);
             } finally {
                 gdb.setCheckNumber(0);
                 checkData(data);
@@ -476,6 +503,10 @@ public class GdbCodeHandler extends CodeHandler {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("DebugThread Exception: {}", errors);
+                } catch (Exception e){
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread unCatch Exception: {}", errors);
                 }
             });
             try {
@@ -489,6 +520,13 @@ public class GdbCodeHandler extends CodeHandler {
                     data.set(gdb.getData());
                     data.get().setException("调试中断！<br>");
                 }
+            } catch (Exception e){
+                p_debug.destroy();
+                data.set(gdb.getData());
+                data.get().setException("调试失败!未知的问题,请联系管理员<br>");
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("DebugThread unCatch Exception: {}", errors);
             } finally {
                 checkData(data);
             }
@@ -541,6 +579,10 @@ public class GdbCodeHandler extends CodeHandler {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("DebugThread Exception: {}", errors);
+                } catch (Exception e){
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread unCatch Exception: {}", errors);
                 }
             });
 
@@ -554,6 +596,13 @@ public class GdbCodeHandler extends CodeHandler {
                     data.set(gdb.getData());
                     data.get().setException("调试中断！<br>");
                 }
+            } catch (Exception e){
+                p_debug.destroy();
+                data.set(gdb.getData());
+                data.get().setException("调试失败!未知的问题,请联系管理员<br>");
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("DebugThread unCatch Exception: {}", errors);
             } finally {
                 checkData(data);
             }
@@ -656,6 +705,10 @@ public class GdbCodeHandler extends CodeHandler {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("InputThread Exception: {}", errors);
+                } catch (Exception e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("InputThread unCatch Exception: {}", errors);
                 }
             });
 
@@ -668,6 +721,10 @@ public class GdbCodeHandler extends CodeHandler {
                 StringWriter errors = new StringWriter();
                 e.printStackTrace(new PrintWriter(errors));
                 log.warn("exeInput Exception: {}", errors);
+            } catch (Exception e) {
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("InputThread unCatch Exception: {}", errors);
             } finally {
                 checkData(data);
             }

@@ -139,12 +139,15 @@ public class GdbCodeHandler extends CodeHandler {
                 } catch (InterruptedException e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread计时器 睡眠被中断: {}", errors);
+                } catch (Exception e){
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
                     log.info("TimerThread Exception: {}", errors);
-                } finally {
-                    if (cmpThread != null && cmpThread.isAlive()) {
-                        cmpThread.interrupt();
-                        cmpResult.set("编译失败：超时!<br>");
-                    }
+                }
+                if (cmpThread != null && cmpThread.isAlive()) {
+                    cmpThread.interrupt();
+                    cmpResult.set("编译失败：超时!<br>");
                 }
             });
             String finalAnswerCode = answerCode;
@@ -299,7 +302,11 @@ public class GdbCodeHandler extends CodeHandler {
                         data.get().setException("程序执行超时!<br>请重试");
                         gdb.quit();
                     }
-                } catch (InterruptedException | IOException e) {
+                } catch (InterruptedException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread 睡眠被中断: {}", errors);
+                } catch (IOException e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.info("TimerThread Exception: {}", errors);
@@ -477,7 +484,11 @@ public class GdbCodeHandler extends CodeHandler {
                         data.get().setEnd(true);
                         gdb.quit();
                     }
-                } catch (InterruptedException | IOException e) {
+                } catch (InterruptedException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread计时器 睡眠被中断: {}", errors);
+                } catch (Exception e){
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.info("TimerThread Exception: {}", errors);
@@ -562,7 +573,11 @@ public class GdbCodeHandler extends CodeHandler {
                         data.get().setEnd(true);
                         gdb.quit();
                     }
-                } catch (InterruptedException | IOException e) {
+                } catch (InterruptedException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread计时器 睡眠被中断: {}", errors);
+                } catch (Exception e){
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.info("TimerThread Exception: {}", errors);
@@ -688,7 +703,11 @@ public class GdbCodeHandler extends CodeHandler {
                         data.get().setEnd(true);
                         gdb.quit();
                     }
-                } catch (InterruptedException | IOException e) {
+                } catch (InterruptedException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread计时器 睡眠被中断: {}", errors);
+                } catch (Exception e){
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.info("TimerThread Exception: {}", errors);

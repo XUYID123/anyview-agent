@@ -107,7 +107,7 @@ public class GdbCodeHandler extends CodeHandler {
             StringWriter errors = new StringWriter();
             e.printStackTrace(new PrintWriter(errors));
             log.error("Compile unCatchException: {}", errors);
-            return "编译失败：创建文件/线程失败!<br>";
+            return "编译失败：未知的错误，请联系管理员<br>";
         }
         log.info("eID为{}用户结束调用预编译方法", compileFormat.getEID());
         return runCompile(compileFormat);
@@ -140,10 +140,12 @@ public class GdbCodeHandler extends CodeHandler {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.info("TimerThread计时器 睡眠被中断: {}", errors);
+                    return;
                 } catch (Exception e){
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.info("TimerThread Exception: {}", errors);
+                    return;
                 }
                 if (cmpThread != null && cmpThread.isAlive()) {
                     cmpThread.interrupt();
@@ -238,7 +240,7 @@ public class GdbCodeHandler extends CodeHandler {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("Compile unCatchException: {}", errors);
-                    cmpResult.set("编译失败：创建文件/线程失败!<br>");
+                    cmpResult.set("编译失败：未知的错误，请联系管理员<br>");
                 }
             });
 

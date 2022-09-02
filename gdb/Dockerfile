@@ -1,4 +1,4 @@
-FROM harbor.anyview.fun:442/library/gdb_openjdk8:latest AS be_gdb
+FROM harbor.anyview.fun:442/library/centos-jdk1.8-gdb:latest AS be_gdb
 # 指定维护者名称
 MAINTAINER LvChengFeng 1694585033@qq.com
 # 创建工作目录，修改alpine源为中科大的源，安装必要工具

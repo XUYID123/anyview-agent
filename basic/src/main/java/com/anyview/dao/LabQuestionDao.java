@@ -60,4 +60,13 @@ public interface LabQuestionDao extends BaseDao<Long, LabQuestion> {
      */
     List<LabQuestion> findBySchemeIdAndQuestionName(Map<String, Object> params);
 
+
+    /**
+     * 获取某个作业表关联的所有题目的数目
+     * 这里的problemtable的Enabled = 0；
+     * @param schemeId 作业表id
+     * @return 题目数量
+     */
+    Long findQuestionCountBySchemeId(Long schemeId);
+
 }

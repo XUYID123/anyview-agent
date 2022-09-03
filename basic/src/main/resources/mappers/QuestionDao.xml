@@ -686,4 +686,16 @@
         FROM problemtable AS P,exercisetable AS E
         WHERE E.PID = P.PID AND E.EID = #{exerciseId}
     </select>
+
+    <select id="findQuestionCountBySchemeId" resultType="java.lang.Long">
+        SELECT
+        COUNT(*)
+        FROM problemtable AS p
+        INNER JOIN schemecontenttable AS sc ON sc.PID = p.PID
+        INNER JOIN schemetable AS s ON s.VID = sc.VID
+        WHERE p.Enabled = 1
+        AND sc.Enabled = 1
+        AND s.VID = #{schemeId}
+        GROUP BY p.PID
+    </select>
 </mapper>

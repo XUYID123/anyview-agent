@@ -1,5 +1,6 @@
 package com.anyview.scheme.service.impl;
 
+import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.CourseArrangeDao;
 import com.anyview.entity.CourseArrange;
 import com.anyview.entity.CourseArrangeAndScheme;
@@ -9,6 +10,7 @@ import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -31,6 +33,9 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 
 	@Resource
 	private QuestionService questionService;
+
+	@Resource
+	private LabQuestionService labQuestionService;
 
 	@Resource
 	private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
@@ -77,8 +82,16 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 
 		// 遍历作业表List , 如果存在一个作业表的题目数量不为0 , 提示报错
 		schemeList.forEach(scheme -> {
+		    Long questionCount = 0L;
+		    //检验scheme是实验题还是编程题
+            if (scheme.getQuestionType().equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())) {
+                questionCount += questionService.findQuestionCountBySchemeId(scheme.getId());
+            }
+            if (scheme.getQuestionType().equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())) {
+                questionCount += labQuestionService.findQuestionCountBySchemeId(scheme.getId());
+            }
 			// 如果这个作业表的题目数量大于0
-			if (questionService.findBySchemeId(scheme.getId()).size() > 0) {
+			if (questionCount > 0L) {
 				throw new RuntimeException("请先删除作业表\"" + scheme.getName() + "\"下的所有题目");
 			}
 		});

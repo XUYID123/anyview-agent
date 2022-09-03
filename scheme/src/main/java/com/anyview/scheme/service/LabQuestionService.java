@@ -99,4 +99,11 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
      */
     List<FileDto> getFileDtoFromFileAccordingToLanguage(List<MultipartFile> multipartFiles, List<Date> lastUpdateDates, Integer language);
 
+    /**
+     * 获取某个作业表关联的所有题目的数目
+     * 这里的problemtable的Enabled = 0；
+     * @param schemeId 作业表id
+     * @return 题目数量
+     */
+    Long findQuestionCountBySchemeId(Long schemeId);
 }

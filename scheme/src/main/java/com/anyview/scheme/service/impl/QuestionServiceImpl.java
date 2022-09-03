@@ -296,7 +296,12 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		return questionDao.findBySchemeId(schemeId);
 	}
 
-	@Override
+    @Override
+    public Long findQuestionCountBySchemeId(Long schemeId) {
+        return questionDao.findQuestionCountBySchemeId(schemeId);
+    }
+
+    @Override
 	public PageInfo<Question> findPageAnother(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
 		AnyviewPageable pageable=new AnyviewPageable(pageNumber,pageSize,params);
 		if (pageable.isPageable()) {

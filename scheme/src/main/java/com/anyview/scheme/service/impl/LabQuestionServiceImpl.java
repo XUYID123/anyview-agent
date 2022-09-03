@@ -622,5 +622,10 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         }
     }
 
+    @Override
+    public Long findQuestionCountBySchemeId(Long schemeId) {
+        return null;
+    }
+
 
 }

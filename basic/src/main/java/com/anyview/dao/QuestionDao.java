@@ -30,23 +30,29 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 
 	/**
 	 * 根据题库id找题目List
-	 * @param bankId
-	 * @return
+	 * @param bankId :
+	 * @return :
 	 */
 	List<Question> findByBankId(Long bankId);
 
 	/**
 	 * 根据作业表id找题目List
-	 * @param schemeId
-	 * @return
+	 * @param schemeId :
+	 * @return :
 	 */
 	List<Question> findBySchemeId(Long schemeId);
 
+    /**
+     * 获取某个作业表关联的所有题目的数目
+     * 这里的problemtable的Enabled = 0；
+     * @param schemeId 作业表id
+     * @return 题目数量
+     */
+    Long findQuestionCountBySchemeId(Long schemeId);
+
 	/**
 	 * 根据主键pk找content字段
-	 *
-	 * @param pk
-	 *
+	 * @param pk :题目id
 	 * @return 返回content字段内容
 	 */
 	String findContentById(Long pk);

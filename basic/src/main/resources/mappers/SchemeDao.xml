@@ -30,8 +30,6 @@
         <result property="totalChapterNum" column="totalChapterNum"/>
         <result property="totalExerciseNum" column="totalExerciseNum"/>
         <result property="classId" column="classId"/>
-        <result property="createdBy" column="creator"></result>
-        <result property="updatedBy" column="updater"></result>
     </resultMap>
 
     <sql id="base_column">

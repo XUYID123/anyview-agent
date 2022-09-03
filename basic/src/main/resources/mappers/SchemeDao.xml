@@ -284,8 +284,10 @@
 		SELECT scheme.*
 		FROM schemetable 					AS scheme
 		INNER JOIN scheme_course_arrange 	AS ccs 		ON ccs.VID = scheme.VID
+		INNER JOIN course_arrange           AS ca       ON ca.ID = ccs.CTCID
 		INNER JOIN classtable 				AS class 	ON ccs.CID = class.CID
 		WHERE scheme.Enabled = 1
+		AND ca.Enabled = 1
 		AND class.CID = #{classId}
 	</select>
 

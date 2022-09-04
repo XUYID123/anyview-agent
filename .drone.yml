@@ -605,7 +605,7 @@ steps:
   - name: send-success
     image: plugins/webhook
     settings:
-      urls: https://open.feishu.cn/open-apis/bot/v2/hook/dd21a916-e371-45eb-8202-f55ad719ec37
+      urls: https://open.feishu.cn/open-apis/bot/v2/hook/7020cd24-bd0d-495b-b4bd-06f91a62df93
       content_type: application/json
       template: |
         {
@@ -622,7 +622,7 @@ steps:
   - name: send-failure
     image: plugins/webhook
     settings:
-      urls: https://open.feishu.cn/open-apis/bot/v2/hook/dd21a916-e371-45eb-8202-f55ad719ec37
+      urls: https://open.feishu.cn/open-apis/bot/v2/hook/7020cd24-bd0d-495b-b4bd-06f91a62df93
       content_type: application/json
       template: |
         {

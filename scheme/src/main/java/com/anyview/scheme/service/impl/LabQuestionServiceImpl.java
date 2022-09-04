@@ -108,16 +108,11 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         }
         //关联
         for (Long id : ids ) {
-            //删除学校知识点
-            labQuestionAndSchoolDao.deleteByLabQuestionId(id);
-            labQuestionAndKnowledgePointDao.deleteByLabQuestionId(id);
             //删除练习题
             List<LabPracticeContent> labPracticeContents = labPracticeContentDao.findByLabQuestionId(id);
             for (LabPracticeContent labPracticeContent : labPracticeContents) {
                 practiceQuestionDao.delete(labPracticeContent.getPracticeQuestionId());
             }
-            //删除关系表
-            labPracticeContentDao.deleteByLabQuestionId(id);
         }
         return super.deleteAll(ids);
     }

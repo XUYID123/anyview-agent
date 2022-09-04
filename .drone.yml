@@ -596,7 +596,7 @@ steps:
         - echo ----------准备部署----------
         - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
         - docker run --name=be_gateway_test --restart=always -di -p 8080:9000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
-        - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.0.0
+        - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.0.0 /usr/sbin/init
         - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
         - docker run --name=be_user_test --restart=always -di -p 9001:9001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.0.0
         - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 8892:8892 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.0.0
@@ -641,6 +641,7 @@ clone:
 
 depends_on:
   - deploy-pipeline
+  - build-pipeline
 # ===============================send===============================
 # ===============================send===============================
 # ===============================send===============================
@@ -649,13 +650,13 @@ steps:
   - name: send-success
     image: plugins/webhook
     settings:
-      urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
+      urls: https://open.feishu.cn/open-apis/bot/v2/hook/7020cd24-bd0d-495b-b4bd-06f91a62df93
       content_type: application/json
       template: |
         {
           "msg_type":"text",
           "content":{
-            "text":"master执行成功"
+            "text":"堡垒机(master)-执行成功"
           }
         }
     when:
@@ -665,13 +666,13 @@ steps:
   - name: send-failure
     image: plugins/webhook
     settings:
-      urls: https://open.feishu.cn/open-apis/bot/v2/hook/16ed7044-d4bf-404c-ad1f-ed6d1cfc998b
+      urls: https://open.feishu.cn/open-apis/bot/v2/hook/7020cd24-bd0d-495b-b4bd-06f91a62df93
       content_type: application/json
       template: |
         {
           "msg_type":"text",
           "content":{
-            "text":"master执行失败"
+            "text":"堡垒机(master)-执行失败"
           }
         }
     when:

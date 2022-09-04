@@ -655,7 +655,7 @@ steps:
         {
           "msg_type":"text",
           "content":{
-            "text":"master执行成功"
+            "text":"部署堡垒机-执行成功"
           }
         }
     when:
@@ -671,7 +671,7 @@ steps:
         {
           "msg_type":"text",
           "content":{
-            "text":"master执行失败"
+            "text":"部署堡垒机-执行失败"
           }
         }
     when:

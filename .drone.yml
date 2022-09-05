@@ -610,7 +610,7 @@ steps:
         {
           "msg_type":"text",
           "content":{
-            "text":"develop执行成功"
+            "text":"测试环境(dev-res:61.174.243.25)-执行成功"
           }
         }
     depends_on:
@@ -628,7 +628,7 @@ steps:
         {
           "msg_type":"text",
           "content":{
-            "text":"develop执行失败"
+            "text":"测试环境(dev-res:61.174.243.25)-执行失败"
           }
         }
     depends_on:

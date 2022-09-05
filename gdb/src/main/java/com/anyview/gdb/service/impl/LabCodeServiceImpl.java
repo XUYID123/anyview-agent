@@ -59,10 +59,14 @@ public class LabCodeServiceImpl implements LabCodeService {
         if (labExercise == null) {
             return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eId);
         }
+        // 设置额外的编译信息
         LabQuestion question = labQuestIonService.getById(labExercise.getQuestionId());
         setCompileInfo(compileInfo, question);
+        // 编译
         String cmpResult = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).compileLab(compileInfo);
-        // TODO 暴力反射
+        // 保存代码
+        labExerciseService.saveCode(eId, compileInfo.getCodeInfos());
+        // TODO 解决暴力反射
         Map<String, Object> dtoMap = MapUtil.obj2Map(labExercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
         labExercise.setExerciseStatus(1);
         // 编译中断
@@ -70,6 +74,7 @@ public class LabCodeServiceImpl implements LabCodeService {
             dtoMap.put(RESULT, COMPILE_INTERRUPT_BR);
             return ResultDto.buildSuccessData(dtoMap);
         }
+        // 正常返回
         dtoMap.put(RESULT, cmpResult);
         return ResultDto.buildSuccessData(dtoMap);
     }
@@ -106,8 +111,9 @@ public class LabCodeServiceImpl implements LabCodeService {
                 labExercise.setCodeContentList(formatCodeInfo(runInfo.getCodeInfos()));
                 // todo update
             }
-            // 保存运行结果
-            //todo 实现
+            // 保存代码信息
+            labExerciseService.saveCode(labExercise.getId(), runInfo.getCodeInfos());
+            // todo 保存运行结果 不保存代码信息
             labExerciseService.saveRunResult(data, labExercise);
         }
         dtoMap.put(PASS, passed);

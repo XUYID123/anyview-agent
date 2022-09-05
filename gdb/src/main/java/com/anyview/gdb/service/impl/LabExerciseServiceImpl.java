@@ -6,9 +6,9 @@ import com.anyview.dao.LabExerciseDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.CodeContent;
 import com.anyview.entity.LabExercise;
-import com.anyview.gdb.dto.CodeInfo;
 import com.anyview.gdb.service.LabExerciseService;
 import com.anyview.gdb.utils.XMLUtil;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,11 +45,11 @@ public class LabExerciseServiceImpl implements LabExerciseService {
 
     @Override
     @Transactional(rollbackFor = Throwable.class)
-    public ResultDto<?> saveCode(Long labExerciseId, List<CodeInfo> codeInfo) {
+    public ResultDto<?> saveCode(Long labExerciseId, List<CodingFileInfo> codeInfo) {
         List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId);
         if(codeContentList.isEmpty()){
             // 插入代码的逻辑
-            for (CodeInfo info : codeInfo) {
+            for (CodingFileInfo info : codeInfo) {
                 CodeContent codeContent = new CodeContent();
                 try {
                     codeContent.setEContent(new XMLUtil().stringToXML_String(info.getCodeContent()));
@@ -58,8 +58,8 @@ public class LabExerciseServiceImpl implements LabExerciseService {
                     return ResultDto.buildSimpleErrorMessage("保存代码失败");
                 }
                 codeContent.setLabExerciseId(labExerciseId);
-                codeContent.setBreakPoint(info.getBreakPoint().isEmpty() ? null : JSON.toJSONString(info.getBreakPoint().split(COMMA)));
-                codeContent.setPath(info.getFileName());
+                codeContent.setBreakPoint(info.getBreakPoints().isEmpty() ? null : JSON.toJSONString(info.getBreakPoints().split(COMMA)));
+                codeContent.setPath(info.getPath());
                 codeContentList.add(codeContent);
             }
             for (CodeContent codeContent : codeContentList) {
@@ -71,11 +71,11 @@ public class LabExerciseServiceImpl implements LabExerciseService {
             }
         } else {
             // 修改代码的逻辑
-            for (CodeInfo info : codeInfo) {
+            for (CodingFileInfo info : codeInfo) {
                 for(CodeContent content : codeContentList){
                     content.setLabExerciseId(labExerciseId);
-                    if(content.getPath().equals(info.getFileName())){
-                        content.setBreakPoint(info.getBreakPoint().isEmpty() ? null : JSON.toJSONString(info.getBreakPoint().split(COMMA)));
+                    if(content.getPath().equals(info.getPath())){
+                        content.setBreakPoint(info.getBreakPoints().isEmpty() ? null : JSON.toJSONString(info.getBreakPoints().split(COMMA)));
                         try {
                             content.setEContent(new XMLUtil().stringToXML_String(info.getCodeContent()));
                         } catch (TransformerConfigurationException e) {

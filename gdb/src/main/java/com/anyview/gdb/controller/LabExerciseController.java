@@ -1,7 +1,6 @@
 package com.anyview.gdb.controller;
 
 import com.anyview.dto.ResultDto;
-import com.anyview.gdb.dto.CodeInfo;
 import com.anyview.gdb.dto.LabExerciseCodeInfo;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.LabExerciseService;
@@ -9,7 +8,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.util.List;
 
 /**
  * @author ojj

@@ -140,12 +140,18 @@ public class GdbLabCodeHandler extends CodeHandler {
             } catch (InterruptedException e) {
                 StringWriter errors = new StringWriter();
                 e.printStackTrace(new PrintWriter(errors));
-                log.info("TimerThread Exception: {}", errors);
-            } finally {
-                if (cmpThread != null && cmpThread.isAlive()) {
-                    cmpThread.interrupt();
-                    cmpResult.set("编译失败：超时!<br>");
-                }
+                log.info("TimerThread计时器 睡眠被中断: {}", errors);
+                return;
+            }
+            catch (Exception e) {
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.info("TimerThread RuntimeException: {}", errors);
+                return;
+            }
+            if (cmpThread != null && cmpThread.isAlive()) {
+                cmpThread.interrupt();
+                cmpResult.set("编译失败：超时!<br>");
             }
         });
         cmpThread = new Thread(() -> {
@@ -253,9 +259,9 @@ public class GdbLabCodeHandler extends CodeHandler {
         });
 
         cmpThread.start();
-        //timer.start();
+        timer.start();
         try {
-            //timer.join();
+            timer.join();
             cmpThread.join();
         } catch (InterruptedException e) {
             StringWriter errors = new StringWriter();

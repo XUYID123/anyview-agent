@@ -78,6 +78,7 @@ public class LabDebugServiceImpl implements LabDebugService {
         // data.Exception ?
         if (!debugInfo.getIsTeacher()) {
             setLabExerciseBreakPoint(labExercise, debugInfo.getBreakPointInfo());
+            labExerciseService.saveCode(labExercise.getId(), debugInfo.getBreakPointInfo());
             labExerciseService.updateDetailLabExercise(labExercise);
         }
         return ResultDto.buildSuccessData(wrapData(new HashMap<>(), data));

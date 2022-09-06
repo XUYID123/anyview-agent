@@ -276,7 +276,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
         // 如果是简答题，直接覆盖就可以了
         // 如果是选择题则只允许提交一次，且提交后自动判分
-        if (!QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue().equals(type)) {
+        if (QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(type) || QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(type)) {
             // 查看是否已存在，存在提交记录就直接返回
             if (isSubmit) {
                 return ResultDto.buildSimpleErrorMessage("您已提交过本题答案，不可重复提交！");

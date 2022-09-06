@@ -15,7 +15,7 @@ public class BreakPointVo {
      * 断点信息
      * 格式示例 json {1,2,3}
      */
-    private String breakPoint;
+    private String breakPoints;
 
     /** 相对路径 **/
     private String path;

@@ -17,6 +17,7 @@ import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
 import java.util.List;
+import java.util.Optional;
 
 import static com.anyview.gdb.constant.DebugConstants.COMMA;
 
@@ -58,7 +59,10 @@ public class LabExerciseServiceImpl implements LabExerciseService {
                     return ResultDto.buildSimpleErrorMessage("保存代码失败");
                 }
                 codeContent.setLabExerciseId(labExerciseId);
-                codeContent.setBreakPoint(info.getBreakPoints().isEmpty() ? null : JSON.toJSONString(info.getBreakPoints().split(COMMA)));
+                Optional.ofNullable(info.getBreakPoints())
+                        .ifPresent(
+                                breakPoints -> codeContent.setBreakPoint(JSON.toJSONString(breakPoints.split(COMMA)))
+                        );
                 codeContent.setPath(info.getPath());
                 codeContentList.add(codeContent);
             }
@@ -75,7 +79,10 @@ public class LabExerciseServiceImpl implements LabExerciseService {
                 for(CodeContent content : codeContentList){
                     content.setLabExerciseId(labExerciseId);
                     if(content.getPath().equals(info.getPath())){
-                        content.setBreakPoint(info.getBreakPoints().isEmpty() ? null : JSON.toJSONString(info.getBreakPoints().split(COMMA)));
+                        Optional.ofNullable(info.getBreakPoints())
+                                .ifPresent(
+                                        breakPoints -> content.setBreakPoint(JSON.toJSONString(breakPoints.split(COMMA)))
+                                );
                         try {
                             content.setEContent(new XMLUtil().stringToXML_String(info.getCodeContent()));
                         } catch (TransformerConfigurationException e) {

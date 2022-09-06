@@ -1,11 +1,9 @@
 package com.anyview.gdb.service;
 
-import com.anyview.dao.LabExerciseDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.CodeContent;
-import com.anyview.entity.Exercise;
 import com.anyview.entity.LabExercise;
-import com.anyview.gdb.dto.CodeInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 
 import java.util.List;
@@ -35,7 +33,7 @@ public interface LabExerciseService {
      * @param codeInfo          代码信息集合
      * @return 保存结果
      */
-    ResultDto<?> saveCode(Long labExerciseId, List<CodeInfo> codeInfo);
+    ResultDto<?> saveCode(Long labExerciseId, List<CodingFileInfo> codeInfo);
 
     /**
      * 获取做题数据

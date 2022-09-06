@@ -147,7 +147,9 @@ public class LabHtmlFileUtil {
                     flag = 3;
                 }
             } else {
-                workElementsList.get(flag).add(element);
+                if (flag != -1) {
+                    workElementsList.get(flag).add(element);
+                }
             }
         }
         //添加head中的type

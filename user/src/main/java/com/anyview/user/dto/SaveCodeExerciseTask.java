@@ -30,10 +30,21 @@ public class SaveCodeExerciseTask extends SaveTaskStrategy {
 		this.list = task.list;
 		this.studentIdList = task.studentIdList;
 		this.taskName = task.taskName;
-		if (async) {
-			ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
-		} else {
-			task.run();
+		// 加锁
+		if(!tryLock(task.taskName)){
+			return;
+		}
+		// 获取到锁, 任务开始
+		try {
+			if (async) {
+				ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
+			} else {
+				task.run();
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			unlock(task.taskName);
 		}
 	}
 
@@ -49,11 +60,22 @@ public class SaveCodeExerciseTask extends SaveTaskStrategy {
 		this.list = task.list;
 		this.studentIdList = task.studentIdList;
 		this.taskName = task.taskName;
-		if (async) {
-			//根据async判断是否放入线程池
-			ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
-		} else {
-			task.run();
+		// 加锁
+		if(!tryLock(task.taskName)){
+			return;
+		}
+		// 获取到锁, 任务开始
+		try {
+			if (async) {
+				//根据async判断是否放入线程池
+				ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
+			} else {
+				task.run();
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			unlock(task.taskName);
 		}
 	}
 

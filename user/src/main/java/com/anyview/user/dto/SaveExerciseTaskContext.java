@@ -39,10 +39,6 @@ public class SaveExerciseTaskContext {
      * @param studentId 学生id
      */
     public void reloadOneStudentExercisesByAsync(Long studentId) {
-        // 防止重复执行 或者 没有数据进行遍历的情况下, 直接返回
-        if (task.list.isEmpty()) {
-            return;
-        }
         // 加锁
         if(!tryLock(task.taskName)){
             return;
@@ -62,9 +58,6 @@ public class SaveExerciseTaskContext {
      * @param studentId 学生id
      */
     public void reloadOneStudentExercisesBySync(Long studentId) {
-        if (task.list.isEmpty()) {
-            return;
-        }
         // 加锁
         if(!tryLock(task.taskName)){
             return;

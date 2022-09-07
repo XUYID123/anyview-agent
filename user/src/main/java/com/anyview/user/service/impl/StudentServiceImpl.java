@@ -233,10 +233,10 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
 		context.setTask(new SaveCodeExerciseTask());
 		// 最后更新学生的做题数据
-		context.reloadOneStudentExercisesBySync(student.getId());
+		context.reloadOneStudentExercisesByAsync(student.getId());
 		SaveExerciseTaskContext context1 = new SaveExerciseTaskContext();
 		context1.setTask(new SaveLabExerciseTask());
-		context1.reloadOneStudentExercisesBySync(student.getId());
+		context1.reloadOneStudentExercisesByAsync(student.getId());
 	}
 
 	@Override

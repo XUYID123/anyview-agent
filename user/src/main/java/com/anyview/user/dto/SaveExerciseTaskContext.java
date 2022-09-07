@@ -21,7 +21,7 @@ public class SaveExerciseTaskContext {
     private static final int MAX_SHOW_SIZE = 10;
 
     /** 用于给前端轮询的map , 取消websocket **/
-    private static final Set<String> INITIALING_SET = new ConcurrentHashSet<>();
+    public static final Set<String> INITIALING_SET = new ConcurrentHashSet<>();
 
     /** 策略 **/
     private SaveTaskStrategy task;
@@ -39,18 +39,7 @@ public class SaveExerciseTaskContext {
      * @param studentId 学生id
      */
     public void reloadOneStudentExercisesByAsync(Long studentId) {
-        // 加锁
-        if(!tryLock(task.taskName)){
-            return;
-        }
-        // 获取到锁, 任务开始
-        try {
-            task.reloadOneStudentExercises(studentId, true);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            unlock(task.taskName);
-        }
+        task.reloadOneStudentExercises(studentId, true);
     }
 
     /**
@@ -58,19 +47,7 @@ public class SaveExerciseTaskContext {
      * @param studentId 学生id
      */
     public void reloadOneStudentExercisesBySync(Long studentId) {
-        // 加锁
-        if(!tryLock(task.taskName)){
-            return;
-        }
-        // 获取到锁, 任务开始
-        try {
-            task.reloadOneStudentExercises(studentId, false);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            // 任务结束, 解锁
-            unlock(task.taskName);
-        }
+        task.reloadOneStudentExercises(studentId, false);
     }
 
     /**
@@ -101,13 +78,6 @@ public class SaveExerciseTaskContext {
             ResultDto.buildSuccessResult();
     }
 
-    /**
-     * 锁上对应名字的任务
-     * @param taskName 任务名
-     */
-    private static boolean tryLock(String taskName) {
-        return INITIALING_SET.add(taskName);
-    }
 
     /**
      * 对应名字的任务数量 - 1

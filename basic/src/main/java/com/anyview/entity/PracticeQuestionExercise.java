@@ -1,6 +1,5 @@
 package com.anyview.entity;
 
-import com.alibaba.fastjson.annotation.JSONField;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -48,6 +47,9 @@ public class PracticeQuestionExercise implements AnyviewEntity {
     private Boolean enabled = true;
 
     /* =========== 以下为非数据库字段 ============ */
+
+    /** 是否暂存: 暂存后可以继续提交，否则表示正式提交，只能提交一次，并且立即给出正确答案 **/
+    private Boolean isTempSaved = false;
 
     /**
      * 练习内容

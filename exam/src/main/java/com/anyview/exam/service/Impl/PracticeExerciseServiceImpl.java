@@ -12,6 +12,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.IterableUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -84,9 +85,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
     @Resource
     private LabSchemePracticeQuestionFinishTimeDao labSchemePracticeQuestionFinishTimeDao;
-
-    @Resource
-    private LabSchemeContentDao labSchemeContentDao;
 
     @Override
     @PostConstruct
@@ -247,7 +245,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     public ResultDto<?> submitForLab(UserInfo user, PracticeQuestionExercise pqe) {
         log.info("学生:'{}'提交实验练习题答案:'{}'", user.getId(), pqe.getPracticeQuestionId());
         boolean isSelect = false;
-        boolean isSubmit = false;
         int score = 0;
         Date currentTime = new Date();
         // 获取练习答案
@@ -266,58 +263,73 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             old = initLabPracticeExercise(pqe.getPracticeQuestionId(), user);
         }
         if (old.getSubmitTime() != null) {
-            isSubmit = true;
+            return ResultDto.buildSimpleErrorMessage("您已提交过本题答案，不可重复提交！");
         }
         LabSchemePracticeQuestionFinishTime finishTime = labSchemePracticeQuestionFinishTimeDao.findBySchemeIdAndPracticeQuestionId(labExercise.getSchemeId(), pqe.getPracticeQuestionId());
         // 检验截止时间, 如果设置了有截止时间，则不允许提交
         if (finishTime != null && finishTime.getFinishTime() != null && finishTime.getFinishTime().before(new Date())) {
             return ResultDto.buildSimpleErrorMessage("本题答题时间已截止，提交失败！");
         }
-
-        // 如果是简答题，直接覆盖就可以了
+        // 校验提交有效性
+        if (isValidSubmit(pqe)) {
+            return ResultDto.buildSimpleErrorMessage("请确保至少输入了一个非空格字符 or 上传了一张图片 or 上传了一个视频 or 上传了一个附件");
+        }
         // 如果是选择题则只允许提交一次，且提交后自动判分
         if (QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(type) || QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(type)) {
             // 查看是否已存在，存在提交记录就直接返回
-            if (isSubmit) {
-                return ResultDto.buildSimpleErrorMessage("您已提交过本题答案，不可重复提交！");
-            }
             isSelect = true;
         }
-        if (isSelect) {
+        if (isSelect && !pqe.getIsTempSaved()) {
             // 自动判分
             score = autoEvaluate(pqe);
         }
-
         // get lab score
         LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), user.getId());
 
-        if (!isSubmit) {
-            // 提交的时候进行懒加载
-            if (labScore == null) {
-                labScore = new LabScore();
-                labScore.init(labExercise.getId(), user.getId());
-                labScoreDao.insert(labScore);
-            }
-            // 自增提交次数以及修改最后提交时间
-            labScore.setSubmitTime(new Date());
-            labScore.setUpdateTime(new Date());
-            labScore.setUpdatePersonId(user.getId());
-            // TODO: 为什么权限id用Long？
-            labScore.setUpdatePersonRoleId(user.getRoleId().intValue());
-            labScore.setPracticeScore(labScore.getPracticeScore() + score);
-            labScore.setSubmitNumber(labScore.getSubmitNumber()+1);
-            labScoreDao.update(labScore);
+        // 提交的时候进行懒加载
+        if (labScore == null) {
+            labScore = new LabScore();
+            labScore.init(labExercise.getId(), user.getId());
+            labScoreDao.insert(labScore);
         }
+        // 自增提交次数以及修改最后提交时间
+        if (!pqe.getIsTempSaved()) {
+            labScore.setSubmitTime(new Date());
+        }
+        labScore.setUpdateTime(new Date());
+        labScore.setUpdatePersonId(user.getId());
+        // TODO: 为什么权限id用Long？
+        labScore.setUpdatePersonRoleId(user.getRoleId().intValue());
+        labScore.setPracticeScore(labScore.getPracticeScore() + score);
+        labScore.setSubmitNumber(labScore.getSubmitNumber()+1);
+        labScoreDao.update(labScore);
         pqe.setId(old.getId());
         pqe.setStudentId(user.getId());
         pqe.setIsCorrect(isSelect ? PracticeEnum.ExerciseCorrectEnum.correct.getValue() : PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
         pqe.setScore(score);
         pqe.setSubmitTime(currentTime);
+        // 默认空内容
         if (pqe.getExerciseContent() == null) {
             pqe.setExerciseContent("");
         }
         practiceExerciseDao.updatePracticeExercise(pqe);
-        return ResultDto.buildSuccessMessage("提交成功！");
+        // 返回标准答案
+        if (!pqe.getIsTempSaved()) {
+            Map<String, Object> params = Collections.singletonMap("practiceQuestionId", pqe.getPracticeQuestionId());
+            List<PracticeQuestionSolution> practiceQuestionSolutions = practiceQuestionSolutionDao.findByParams(params);
+            return ResultDto.buildSuccessData(practiceQuestionSolutions);
+        }
+        return ResultDto.buildSuccessMessage("暂存成功！");
+    }
+
+    /**
+     * 校验练习题提交有效性
+     * @param pqe 练习题答案
+     * @return 是否有效
+     */
+    private boolean isValidSubmit(PracticeQuestionExercise pqe) {
+        return (pqe.getExerciseContent() != null && !"".equals(pqe.getExerciseContent()))
+                || !IterableUtils.isEmpty(pqe.getFileWithExerciseAttachments());
     }
 
     @Override

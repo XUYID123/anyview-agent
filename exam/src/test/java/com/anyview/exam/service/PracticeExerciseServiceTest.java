@@ -69,6 +69,9 @@ public class PracticeExerciseServiceTest {
     @Mock
     private LabSchemePracticeQuestionFinishTimeDao labSchemePracticeQuestionFinishTimeDao;
 
+    @Mock
+    private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
+
     @Before
     public void initMocks() {
         MockitoAnnotations.initMocks(this);
@@ -81,6 +84,7 @@ public class PracticeExerciseServiceTest {
         user.setRoleId(1L);
         PracticeQuestionExercise pqe = new PracticeQuestionExercise();
         pqe.setPracticeQuestionId(1L);
+        pqe.setIsTempSaved(false);
         Long leId = 1L;
         Long lqId = 1L;
         LabPracticeContent lpc = new LabPracticeContent();
@@ -91,6 +95,8 @@ public class PracticeExerciseServiceTest {
         LabExercise le = new LabExercise();
         Long schemeId = 1L;
         le.setSchemeId(schemeId);
+        Map<String, Object> params = Collections.singletonMap("practiceQuestionId", pqe.getPracticeQuestionId());
+        List<PracticeQuestionSolution> practiceQuestionSolutions = new ArrayList<>();
 
         Mockito.when(labExerciseDao.findIdByPracticeQuestionAndStudentId(pqe.getPracticeQuestionId(), user.getId())).thenReturn(leId);
         Mockito.when(practiceQuestionDao.findType(pqe.getPracticeQuestionId())).thenReturn(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue());
@@ -101,6 +107,7 @@ public class PracticeExerciseServiceTest {
         Mockito.when(labScoreDao.findByLabExerciseIdAndStudentId(leId, user.getId())).thenReturn(ls);
         Mockito.when(labExerciseDao.findByPracticeQuestionAndStudentId(pqe.getPracticeQuestionId(), user.getId())).thenReturn(le);
         Mockito.when(labSchemePracticeQuestionFinishTimeDao.findBySchemeIdAndPracticeQuestionId(le.getSchemeId(), pqe.getPracticeQuestionId())).thenReturn(null);
+        Mockito.when(practiceQuestionSolutionDao.findByParams(params)).thenReturn(practiceQuestionSolutions);
 
         ResultDto<?> resultDto = practiceExerciseService.submitForLab(user, pqe);
         Assertions.assertEquals(200, resultDto.getCode());

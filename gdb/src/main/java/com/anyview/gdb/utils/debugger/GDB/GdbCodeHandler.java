@@ -2,6 +2,7 @@ package com.anyview.gdb.utils.debugger.GDB;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.gdb.utils.debugger.GDB.utils.Gdb;
+import com.anyview.gdb.utils.debugger.GDB.utils.GdbLab;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
@@ -48,6 +49,14 @@ public class GdbCodeHandler extends CodeHandler {
 
     public GdbCodeHandler(String id) {
         this.id = id;
+        gdb = new Gdb(this.id);
+        debugging = false;
+        handlerLastUsedTimeStamp = System.currentTimeMillis();
+    }
+
+    public GdbCodeHandler(String id, Integer workType) {
+        this.id = id;
+        this.workType = workType;
         gdb = new Gdb(this.id);
         debugging = false;
         handlerLastUsedTimeStamp = System.currentTimeMillis();
@@ -558,7 +567,7 @@ public class GdbCodeHandler extends CodeHandler {
 
 
     @Override
-    public Data nextStep(String cmd) {
+    public Data nextStepOj(String cmd) {
 
         AtomicReference<Data> data = new AtomicReference<>(new Data());
 
@@ -667,7 +676,7 @@ public class GdbCodeHandler extends CodeHandler {
 
 
     @Override
-    public Data quitDebug() {
+    public Data quitDebugOj() {
         Data data = new Data();
         gdb.gdbReader.setInterrupted(true);
         try {
@@ -799,7 +808,7 @@ public class GdbCodeHandler extends CodeHandler {
             return false;
         }
         if(System.currentTimeMillis() - lastDebugDate >= DEBUG_OUTDATED_TIMESTAMP) {
-            quitDebug();
+            quitDebugOj();
             return true;
         }
         return false;

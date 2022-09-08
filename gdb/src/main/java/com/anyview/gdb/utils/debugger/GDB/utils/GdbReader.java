@@ -43,7 +43,7 @@ public class GdbReader {
         int index;
         s = new StringBuilder();
         String exception, result = "";
-        int size = 1024 * 1;
+        int size = 1024 * 4;
 
         //用来存储读取结果，一次读取4M的内容
         CharBuffer charBuffer = CharBuffer.allocate(size);
@@ -52,7 +52,7 @@ public class GdbReader {
             while (reader.read(charBuffer) != -1) {//通过read函数把输出赋值给charBuffer
                 String temp = new String(charBuffer.array());
                 temp = temp.replaceAll("[\u0000]", "");
-                System.out.print(temp);
+//                System.out.print(temp);
                 s.append(temp);
                 //如果一次性读取4M都没读取万输出的话，则程序似乎存在死循环，打印字符数量溢满
                 if (!charBuffer.hasRemaining()) {
@@ -75,6 +75,7 @@ public class GdbReader {
                 writer.flush();
                 exception = result.substring(index)
                         .replace("\n", "<br>")
+                        // todo 出现Stu.cpp
                         .replace("Stu.cpp:", "")
                         .replace("SIGABRT", "SIGABRT(程序异常终止)")
                         .replace("SIGFPE", "SIGFPE(错误的算术运算)")
@@ -90,7 +91,7 @@ public class GdbReader {
             if (result.contains("Program terminated with signal")) {
                 //data.setOutput(result);
                 if (!interrupted) {
-                    data.setException(result);
+                    data.setException("程序似乎存在死循环.");
 
                 }
                 data.setEnd(true);

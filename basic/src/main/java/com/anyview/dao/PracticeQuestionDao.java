@@ -32,7 +32,14 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @param params :
      * @return :
      */
-    List<PracticeQuestion> findSimplePracticeQuestionByPage( Map<String, Object> params);
+    List<PracticeQuestion> findSimplePracticeQuestionByPage(Map<String, Object> params);
+
+    /**
+     * 模糊搜索名称
+     * @param name :
+     * @return 所有匹配名称
+     */
+    List<String> findNames(String name);
 
     /**
      * 根据章节和题库来获取所有该章节下的练习题的number
@@ -40,7 +47,7 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @param bankId :
      * @return :
      */
-    List<String> findNameByChapterAndQuestionBankId(@Param("chapter") String chapter,@Param("bankId") Long bankId);
+    List<String> findNameByChapterAndQuestionBankId(@Param("chapter") Integer chapter, @Param("bankId") Long bankId);
 
     /**
      * 更新练习题编号
@@ -48,7 +55,7 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @param id：练习题id
      * @return ：
      */
-    Integer updateName(@Param("name")String name,@Param("id") Long id);
+    Integer updateName(@Param("name") String name, @Param("id") Long id);
 
     /**
      * 根据练习题id获取该练习题类型
@@ -78,10 +85,55 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
     String findNameById(@Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
+     * 根据多个练习题名称和实验题id获取该实验题中这些练习题名称对应id
+     * @param practiceQuestionNames 练习题名称
+     * @param labQuestionId 实验题id
+     * @return  练习题id
+     */
+    List<Long> findIdsByNamesAndLabQuestionId(@Param("practiceQuestionNames") List<String> practiceQuestionNames, @Param("labQuestionId") Long labQuestionId);
+
+    /**
      * 获取创建者信息，通过练习题id
      * @param practiceQuestionId :
      * @return :
      */
     PracticeQuestion findCreateDataById(@Param("practiceQuestionId") Long practiceQuestionId);
+
+    /**
+     * 根据实验题id查找实验练习题列表
+     * @param labQuestionId 实验题id
+     * @return 实验练习题列表
+     */
+    List<PracticeQuestion> findByLabLqId(@Param("labQuestionId") Long labQuestionId);
+
+    /**
+     * 获取scheme中实验题的练习题列表，展示截至时间。
+     * @param labQuestionId : 实验题id
+     * @return 实验练习题列表
+     */
+    List<PracticeQuestion> findSimplePracticeQuestionByLabQuestionId(@Param("labQuestionId") Long labQuestionId);
+
+    /**
+     * 根据实验题id获取关联的练习题number
+     * @param labQuestionId 实验题id
+     * @return 练习题number
+     */
+    List<String> findNamesByLabQuestionId(@Param("labQuestionId") Long labQuestionId);
+
+    /**
+     * 删除多个练习题
+     * @param practiceQuestionIds 多个练习题id
+     * @return 删除个数
+     */
+    int deletes(@Param("practiceQuestionIds") List<Long> practiceQuestionIds);
+
+    /**
+     * 根据练习题名称和实验题id获取该实验题中练习题名称对应id
+     * @param name name
+     * @param labQuestionId labQuestionId
+     * @return :
+     */
+    Long findIdByNameAndLabQuestionId(@Param("name") String name, @Param("labQuestionId") Long labQuestionId);
+
 
 }

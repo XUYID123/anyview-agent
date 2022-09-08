@@ -10,13 +10,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.List;
 
 @Transactional
 @Service
 public class QuestionAndKnowledgePointServiceImpl extends BaseServiceImpl<Long,QuestionAndKnowledgePoint> implements QuestionAndKnowledgePointService {
 
-	@Autowired
+	@Resource
 	private QuestionAndKnowledgePointDao questionAndKnowledgePointDao;
 
 	@Override

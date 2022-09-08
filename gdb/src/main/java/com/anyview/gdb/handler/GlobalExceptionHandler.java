@@ -19,17 +19,26 @@ import static com.anyview.gdb.utils.GdbApplicationHelper.getCurrentUserInfo;
 @Slf4j
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(UnsupportedOperationException.class)
+    public ResultDto<?> unsupportedOperationExceptionHandler(UnsupportedOperationException t){
+        log.error("服务异常: "+ t.getMessage() +"方法为不被支持的操作");
+        return ResultDto.buildSimpleErrorMessage("服务异常");
+    }
+
     @ExceptionHandler(XdbHandlerUnExitException.class)
     public ResultDto<?> xdbHandlerUnExitExceptionHandler(XdbHandlerUnExitException t){
         UserInfo currentUser = getCurrentUserInfo();
-        if(currentUser == null){
-            return null;
+        if(currentUser != null){
+            log.error("用户:{},获取XdbHandler(id = {})失败,原因为:{}",
+                    currentUser.getRoleId() + "_" + currentUser.getId(),
+                    t.getXdbId(),
+                    t.getMessage()
+            );
+        }else {
+            log.error("用户信息获取失败 该操作获取XdbHandler(id = {})失败,原因为:{}",
+                    t.getXdbId(),
+                    t.getMessage());
         }
-        log.error("用户:{},获取XdbHandler(id = {})失败,原因为:{}",
-                currentUser.getRoleId() + "_" + currentUser.getId(),
-                t.getXdbId(),
-                t.getMessage()
-        );
         return ResultDto.buildSimpleErrorMessage("连接已断开");
     }
 

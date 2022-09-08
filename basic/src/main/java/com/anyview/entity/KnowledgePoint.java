@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * 知识点对象
- * @author nbzw
+ * @author fzw
  */
 @Data
 @NoArgsConstructor

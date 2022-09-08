@@ -22,8 +22,29 @@
 		<result property="accumTime" column="AccumTime"/>
 		<result property="PMemo" column="PMemo" />
 	</resultMap>
+
+    <resultMap id="LabCatalogMap" type="com.anyview.dto.CatalogInfo">
+        <result property="vid" column="VID"/>
+        <result property="pid" column="PID"/>
+        <result property="chapName" column="chapter"/>
+        <result property="pName" column="PName"/>
+        <result property="startTime" column="StartTime"/>
+        <result property="finishTime" column="FinishTime"/>
+        <result property="eid" column="EID"/>
+        <result property="score" column="Score"/>
+        <result property="exerciseStatus" column="ExerciseStatus"/>
+        <result property="runErrCount" column="RunErrCount"/>
+        <result property="cmpCount" column="CmpCount"/>
+        <result property="cmpRightCount" column="CmpRightCount"/>
+        <result property="cmpErrorCount" column="CmpErrorCount"/>
+        <result property="lastTime" column="LastTime"/>
+        <result property="updateTime" column="randomUpdateTime"/>
+        <result property="difficulty" column="difficulty"/>
+        <result property="accumTime" column="AccumTime"/>
+        <result property="PMemo" column="PMemo" />
+    </resultMap>
 	
-	<select id="getCatalogs" resultMap="CatalogMap">
+	<select id="getCodeCatalogs" resultMap="CatalogMap">
 		SELECT
 			p.degree,
 			sc.VID,
@@ -57,5 +78,40 @@
 		GROUP BY p.PID
 		ORDER BY p.chapter, p.PName
 	</select>
+
+
+    <select id="getLabCatalogs" resultMap="LabCatalogMap">
+        SELECT
+			p.difficulty,
+			sc.scheme_id VID,
+			sc.question_id  PID,
+			p.chapter,
+			p.name PName,
+			sc.StartTime,
+			sc.FinishTime,
+			e.id EID,
+			sc.Score,
+			e.ExerciseStatus,
+			e.RunErrCount,
+			e.CmpCount,
+			e.CmpRightCount,
+			e.CmpErrorCount,
+			e.LastTime,
+			<!--- e.randomUpdateTime,-->
+		    e.accum_time AccumTime,
+			p.remark PMemo
+		FROM t_lab_question p
+		INNER JOIN 	t_lab_scheme_content sc ON p.id = sc.question_id
+		INNER JOIN	t_lab_exercise e ON e.question_id = sc.question_id
+		WHERE
+			sc.Enabled = 1
+		    AND p.Enabled = 1
+		    AND e.Enabled = 1
+		  	AND e.student_id = #{sid}
+		    AND e.scheme_id = #{vid}
+		    AND e.class_id = #{cid}
+		GROUP BY p.id
+		ORDER BY p.chapter, p.name
+    </select>
 
 </mapper>

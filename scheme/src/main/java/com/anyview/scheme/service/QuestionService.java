@@ -4,12 +4,12 @@ import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
-import com.anyview.scheme.model.QuestionListDto;
+import com.anyview.scheme.model.dto.QuestionDto;
+import com.anyview.scheme.model.dto.QuestionListDto;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Date;
 import java.util.List;
@@ -47,24 +47,20 @@ public interface QuestionService extends BaseService<Long, Question> {
 	/**
 	 * 保存单个题目
 	 * 注意：题目中公开程度是在传入前赋值好的
-	 * @param schoolIds 部分公开的大学id
-	 * @param fileDtos 文件内容
-	 * @param userInfo 用户信息
 	 * @param question 单个题目
 	 * @return
 	 */
-	void saveQuestion(List<Long> schoolIds, UserInfo userInfo, List<FileDto> fileDtos, Question question);
+	void saveQuestion(QuestionDto question);
 
 	/**
 	 * 保存多个题目
 	 * 注意：题目中公开程度是在传入前赋值好的
 	 * @param questionBank 题目对应题库
 	 * @param schoolIds 部分公开的大学id
-	 * @param userInfo 用户信息
 	 * @param questions 题目列表
 	 * @return :
 	 */
-	Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, UserInfo userInfo, List<Question> questions);
+	Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions);
 
 
 
@@ -76,6 +72,13 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 */
 	List<Question> findBySchemeId(Long schemeId);
 
+    /**
+     * 获取某个作业表关联的所有题目的数目
+     * 这里的problemtable的Enabled = 0；
+     * @param schemeId 作业表id
+     * @return 题目数量
+     */
+	Long findQuestionCountBySchemeId(Long schemeId);
 
     /**
      * 作业表选题时的查询
@@ -88,7 +91,7 @@ public interface QuestionService extends BaseService<Long, Question> {
                                        Integer pageSize,
                                        Map<String, Object> params);
 
-	PageInfo<Question> findByVIDAndPname(Integer pageNumber,Integer pageSize,Map<String, Object> params);
+
 
     /**
      * 根据知识点id来获取该知识点所含有的题目

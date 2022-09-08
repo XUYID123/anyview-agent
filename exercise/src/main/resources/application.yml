@@ -7,7 +7,7 @@ spring:
     name: exercise-service
 
   profiles:
-    active: develop
+    active: dev-res
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
@@ -23,9 +23,9 @@ spring:
       mail.smtp.socketFactory.class: javax.net.ssl.SSLSocketFactory
 
 
-mybatis:
-  mapper-locations: classpath:mappers/*.xml
-  type-aliases-package: com.anyview.entity
+mybatis-plus:
+  mapperLocations: classpath*:/mappers/*.xml
+  typeAliasesPackage: com.anyview.entity
 
   # dao包debug
 logging:

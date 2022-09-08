@@ -36,4 +36,18 @@ public abstract class DebugConstants {
     public static class ExeInputConstants{
         public static final String RUN = "Run";
     }
+
+    public static class DataConstants {
+        public static final String END = "end";
+        public static final String OUTPUT = "output";
+        public static final String EXCEPTION = "exception";
+        public static final String NEED_INPUT = "needInput";
+        public static final String ORDER = "order";
+        public static final String BACKTRACE = "backtrace";
+        public static final String LINE_NUM = "lineNum";
+        public static final String PATH = "path";
+        public static final String VARIABLES = "variables";
+        public static final String WATCH_POINT = "watchPoint";
+
+    }
 }

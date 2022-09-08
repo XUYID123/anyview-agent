@@ -52,6 +52,6 @@ public interface QuestionBankService extends BaseService<Long, QuestionBank> {
      * @param id 题库id
      * @return :
      */
-    QuestionBank findDetailQuestionBank (Long id);
+    QuestionBank findDetailQuestionBank(Long id);
 
 }

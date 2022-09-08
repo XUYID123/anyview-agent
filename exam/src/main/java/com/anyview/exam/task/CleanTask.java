@@ -1,15 +1,10 @@
 package com.anyview.exam.task;
 
 import com.anyview.exam.constants.RedisConstants;
-import com.anyview.exam.handler.ExamWebSocketMessageHandler;
-import com.anyview.exam.service.ExamPlanService;
-import com.anyview.exam.service.PracticeService;
-import com.anyview.exam.service.TeacherService;
 import com.anyview.exam.util.RedisUtil;
 import com.anyview.exam.websocket.WebsocketServer;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
 

@@ -3,13 +3,11 @@ package com.anyview.scheme.service.impl;
 import com.anyview.dao.CollegeDao;
 import com.anyview.entity.College;
 import com.anyview.scheme.service.CollegeService;
-import com.anyview.scheme.service.TeacherService;
 import com.anyview.service.impl.BaseServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -20,7 +18,7 @@ import java.util.List;
 @Transactional
 public class CollegeServiceImpl extends BaseServiceImpl<Long, College> implements CollegeService {
 
-	@Autowired
+	@Resource
 	private CollegeDao collegeDao;
 
 	@Override

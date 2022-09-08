@@ -12,7 +12,7 @@ import java.util.Date;
 public class CompileFormat {
 
     /**
-     * ？？？？
+     * 解析后的题目内容
      */
     private QuestionRes questionRes;
     /**

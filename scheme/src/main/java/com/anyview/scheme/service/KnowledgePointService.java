@@ -2,7 +2,7 @@ package com.anyview.scheme.service;
 
 
 import com.anyview.entity.KnowledgePoint;
-import com.anyview.scheme.model.KnowledgePointRelationDto;
+import com.anyview.scheme.model.dto.KnowledgePointRelationDto;
 import com.anyview.scheme.model.map.KnowledgePointMapDto;
 import com.anyview.service.BaseService;
 import java.util.List;
@@ -92,4 +92,17 @@ public interface KnowledgePointService extends BaseService<Long, KnowledgePoint>
      * @return :
      */
     String insertAfterLearn(Long id, List<Long> afterLearnIds);
+
+    /**
+     * 检验知识点是否存在，不存在则抛出RuntimeException
+     * @param knowledgePoints :
+     */
+    void knowledgePointsIsExist(List<KnowledgePoint> knowledgePoints);
+
+    /**
+     * 通过知识点number来完善知识点内容
+     * @param knowledgePoints:知识点列表
+     * @return 新的知识点列表
+     */
+    List<KnowledgePoint> setKnowledgePointByNumbers(List<KnowledgePoint> knowledgePoints);
 }

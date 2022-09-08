@@ -1,7 +1,5 @@
 package com.anyview.dto;
 
-import com.anyview.dto.UserInfo;
-
 import java.util.Objects;
 
 /**

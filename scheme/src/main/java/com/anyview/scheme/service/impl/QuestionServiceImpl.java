@@ -10,18 +10,19 @@ import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionAndKnowledgePoint;
 import com.anyview.entity.QuestionBank;
-import com.anyview.scheme.model.QuestionListDto;
+import com.anyview.scheme.model.dto.QuestionDto;
+import com.anyview.scheme.model.dto.QuestionListDto;
 import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.QuestionAndKnowledgePointService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
-import com.anyview.scheme.service.excel.question.GenerateQuestionsExcel;
-import com.anyview.scheme.service.excel.questionBank.ExcelAnalyseUtil;
-import com.anyview.scheme.service.excel.questionBank.FileAndXmlProcessorUtil;
+import com.anyview.scheme.service.excel.codequestion.GenerateQuestionsExcel;
+import com.anyview.scheme.service.excel.codequestion.CodeQuestionExcelAnalyseUtil;
+import com.anyview.scheme.service.excel.codequestion.processor.FileAndXmlProcessorUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.ZipFileUtil;
-import com.anyview.scheme.service.excel.questionBank.fileandxmlprocessor.FileAndXmlProcessor;
+import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -29,11 +30,11 @@ import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.dozer.DozerBeanMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.*;
@@ -48,37 +49,34 @@ import java.util.stream.Collectors;
 @Transactional
 public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> implements QuestionService {
 
-	@Autowired
+	@Resource
 	private QuestionDao questionDao;
 
-	@Autowired
-	private SchoolDao schoolDao;
-
-	@Autowired
+	@Resource
 	private QuestionAndSchoolDao questionAndSchoolDao;
 
-	@Autowired
+	@Resource
 	private QuestionAndKnowledgePointDao questionAndKnowledgePointDao;
 
-	@Autowired
+	@Resource
 	private KnowledgePointDao knowledgePointDao;
 
-	@Autowired
+	@Resource
 	private KnowledgePointService knowledgePointService;
 
-	@Autowired
+	@Resource
 	private QuestionAndKnowledgePointService questionAndKnowledgePointService;
 
-	@Autowired
+	@Resource
 	private SchemeContentTableDao schemeContentTableDao;
 
-	@Autowired
+	@Resource
 	private ExerciseDao exerciseDao;
 
-	@Autowired
+	@Resource
 	private QuestionBankService questionBankService;
 
-	@Autowired
+	@Resource
 	private PublicUtil publicUtil;
 
 	@Override
@@ -113,7 +111,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 			Collections.sort(files);
 			question.setFiles(files);
 		} catch (DocumentException e) {
-			log.error("ERROR", e);
+            log.error("ERROR", e);
 			throw new RuntimeException("系统解析文件异常");
 		}
 
@@ -152,40 +150,33 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		}
 		try {
 			//解析获取文件
-			Question question = ExcelAnalyseUtil.invoke(multipartFile.getInputStream());
-			//判断与前端传递的语言是否相同
-			if (language != null && !language.equals(question.getLanguage())) {
-				throw new RuntimeException("不允许导入不同的编程语言的Excel");
-			}
+			Question question = CodeQuestionExcelAnalyseUtil.invoke(multipartFile.getInputStream());
+            //判断与前端传递的语言是否相同
+            if (language != null && !language.equals(question.getLanguage())) {
+                throw new RuntimeException("不允许导入不同的编程语言的Excel");
+            }
 			//查找该题目对应知识点的具体内容
 			List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
-			List<KnowledgePoint> knowledgePointListWithConcreteContent = new LinkedList<>();
-			knowledgePointList.forEach(knowledgePoint -> {
-				String number = knowledgePoint.getNumber();
-				//根据excel表格中知识点的编号获取知识点
-				//从数据库中找是否有该知识点 若没有则报错 有则获取到并添加到新列表
-				KnowledgePoint knowledgeFindByNumber = knowledgePointService.find("number",number);
-				if (knowledgeFindByNumber == null) {
-					throw new RuntimeException("找不到编号为["+ number +"]的知识点");
-				}
-				//赋值原先的权重
-				knowledgeFindByNumber.setWeight(knowledgePoint.getWeight());
-				knowledgePointListWithConcreteContent.add(knowledgeFindByNumber);
-			});
-			//重新赋值
-			question.setKnowledgePointList(knowledgePointListWithConcreteContent);
+            question.setKnowledgePointList(knowledgePointService.setKnowledgePointByNumbers(knowledgePointList));
 			return question;
 		} catch (IOException e) {
-			log.error("ERROR", e);
+            log.error("ERROR", e);
 			throw new RuntimeException("获取excel中题目信息出现系统异常");
 		}
 	}
 
 	@Override
-	public void saveQuestion(List<Long> schoolIds, UserInfo userInfo, List<FileDto> fileDtos, Question question) {
+	public void saveQuestion(QuestionDto questionDto) {
+	    //获取公开学校
+        List<Long> schoolIds = questionDto.getSchoolIds();
+        List<FileDto> fileDtos = questionDto.getFiles();
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        Question question = mapper.map(questionDto,Question.class);
+
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
 		Long questionId = question.getId();
 		//无论更新还是添加都需要赋值的信息
-		question.setUpdatedUserData(userInfo);
+        question.setUpdatedUserData(userInfo);
 		question.setPublicLevel(publicUtil.getRealPublicLevel(question.getPublicLevel(),schoolIds));
 		//获取文件dto 生成xml字符串
 		FileAndXmlProcessor xmlMaker = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage());
@@ -228,52 +219,48 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	}
 
 	@Override
-	public Long saveQuestions(QuestionBank questionBank, List<Long> schoolIds, UserInfo userInfo, List<Question> questions) {
+	public Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions) {
+	    UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
 		//根据题库id获取数据库中题目列表
 		Map<String,Object> params = new HashMap<>(1);
 		params.put("bankId",questionBank.getId());
 		List<Question> questionsInDb = questionDao.findByParams(params);
 
-		//获取新插入数量
-		//根据获取到的题目列表 双重循环判断更新条数
-		long updateNum = questions.stream().filter(question -> {
-			//无论更新还是添加都需要赋值的信息
-			question.setUpdatedUserData(userInfo);
+		//添加到set
+        Set<String> questionNamesInDb = questionsInDb.stream().map(Question::getName).collect(Collectors.toSet());
 
-			//批量操作时，存在同名视为更新，反之视为添加
-			//找到同名的题目则不过滤计入更新数量 最终到更新题目到数据库中去
-			for (Question questionInDb : questionsInDb) {
-				if (questionInDb.getName().equals(question.getName())) {
+		//更新数量
+        Integer updateNum = 0;
+        for (Question question : questions) {
+            if (questionNamesInDb.contains(question.getName())) {
+                //进行更新
+                question.setUpdatedUserData(userInfo);
+                //获取需要更新的题目的id 并进行赋值
+                Map<String,Object> findUpdateQuestionParams = new HashMap<>(2);
+                findUpdateQuestionParams.put("bankId",questionBank.getId());
+                findUpdateQuestionParams.put("name",question.getName());
+                Long findUpdateQuestionId = questionDao.findByParams(findUpdateQuestionParams).get(0).getId();
+                question.setId(findUpdateQuestionId);
+                questionDao.update(question);
+                //添加题目和大学的中间表关系
+                delAndInsRelBetweenSchoolAndQuestion(question,schoolIds);
+                updateNum++;
+            } else {
+                //只有添加时才需赋值的信息
+                question.setCreatedUserData(userInfo);
 
-					//获取需要更新的题目的id 并进行赋值
-					Map<String,Object> findUpdateQuestionParams = new HashMap<>(2);
-					findUpdateQuestionParams.put("bankId",questionBank.getId());
-					findUpdateQuestionParams.put("name",question.getName());
-					Long findUpdateQuestionId = questionDao.findByParams(findUpdateQuestionParams).get(0).getId();
-					question.setId(findUpdateQuestionId);
-					questionDao.update(question);
-
-					//添加题目和大学的中间表关系
-					delAndInsRelBetweenSchoolAndQuestion(question,schoolIds);
-					return true;
-				}
-			}
-			//只有添加时才需赋值的信息
-			question.setCreatedUserData(userInfo);
-
-			//找不到同名的题目则过滤 并添加入数据库的列表中去
-			questionDao.insert(question);
-			//若部分公开 则添加题目和大学的中间表关系
-			if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
-				questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(),schoolIds);
-			}
-			//若本校公开 则添加题目和大学的中间表关系
-			if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
-				questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(),Collections.singletonList(questionBank.getSchoolId()));
-			}
-			//添加题目则过滤掉不计入更新数量
-			return false;
-		}).count();
+                //找不到同名的题目则过滤 并添加入数据库的列表中去
+                questionDao.insert(question);
+                //若部分公开 则添加题目和大学的中间表关系
+                if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+                    questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(),schoolIds);
+                }
+                //若本校公开 则添加题目和大学的中间表关系
+                if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+                    questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(),Collections.singletonList(questionBank.getSchoolId()));
+                }
+            }
+        }
 
 
 		//添加知识点关系
@@ -309,7 +296,12 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		return questionDao.findBySchemeId(schemeId);
 	}
 
-	@Override
+    @Override
+    public Long findQuestionCountBySchemeId(Long schemeId) {
+        return questionDao.findQuestionCountBySchemeId(schemeId);
+    }
+
+    @Override
 	public PageInfo<Question> findPageAnother(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
 		AnyviewPageable pageable=new AnyviewPageable(pageNumber,pageSize,params);
 		if (pageable.isPageable()) {
@@ -328,23 +320,13 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		return new PageInfo<>(questionList);
 	}
 
-	@Override
-	public PageInfo<Question> findByVIDAndPname(Integer pageNumber,Integer pageSize,Map<String, Object> params) {
-		//创建对象时已经检查了是否分页安全
-		AnyviewPageable anyviewPageable=new AnyviewPageable(pageNumber,pageSize,params);
-
-		PageHelper.startPage(pageNumber,pageSize);
-
-		return new AnyviewPageInfo<>(questionDao.findByVIDAndPname(params));
-	}
-
-	@Override
-	public List<QuestionListDto> listByKnowledgePoint(Long knowledgePointId) {
-		UserInfo user = SchemeApplicationHelper.getCurrentUserInfo();
-		DozerBeanMapper mapper = new DozerBeanMapper();
-		List<Question> questions = questionDao.listByKnowledgePointId(user, knowledgePointId);
-		return questions.stream().map(x->mapper.map(x,QuestionListDto.class)).collect(Collectors.toList());
-	}
+    @Override
+    public List<QuestionListDto> listByKnowledgePoint(Long knowledgePointId) {
+        UserInfo user = SchemeApplicationHelper.getCurrentUserInfo();
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        List<Question> questions = questionDao.listByKnowledgePointId(user, knowledgePointId);
+        return questions.stream().map(x->mapper.map(x,QuestionListDto.class)).collect(Collectors.toList());
+    }
 
 
 	@Override
@@ -389,12 +371,12 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		QuestionAndKnowledgePoint questionAndKnowledgePoint = new QuestionAndKnowledgePoint();
 
 		//判断知识点是否合理
-		knowledgePointIsExist(question);
+        knowledgePointService.knowledgePointsIsExist(question.getKnowledgePointList());
 		//遍历知识点集合
 		List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
 		for (KnowledgePoint knowledgePoint : knowledgePointList) {
 			//根据知识点number获取知识点的id
-			Map<String, String> map = Collections.singletonMap("number", knowledgePoint.getNumber());
+            Map<String, String> map = Collections.singletonMap("number", knowledgePoint.getNumber());
 			KnowledgePoint findKnowledge = knowledgePointDao.findByParams(map).get(0);
 			//设置中间表内容
 			questionAndKnowledgePoint.setKid(findKnowledge.getId());
@@ -405,29 +387,5 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		}
 	}
 
-	/**
-	 * 用于判断知识点是否都是存在于数据库中，且名称对应
-	 */
-	private void knowledgePointIsExist (Question question) {
-		boolean flag = true;
-		StringBuilder massage = new StringBuilder();
-		//判断知识点集合是否存在
-		List<KnowledgePoint> knowledgePoints = question.getKnowledgePointList();
-		//判断是否存在的知识点集合
-		for (KnowledgePoint knowledgePoint : knowledgePoints) {
-			List<KnowledgePoint> points = knowledgePointDao.findByParams(Collections.singletonMap("number", knowledgePoint.getNumber()));
-			if (points.size() <= 0) {
-				//知识点不存在则添加信息
-				massage.append("找不到题目[").
-						append(question.getName()).
-						append("]number为[").
-						append(knowledgePoint.getNumber()).
-						append("]的知识点\n");
-				flag = false;
-			}
-		}
-		if (!flag) {
-			throw new RuntimeException(massage.toString());
-		}
-	}
+
 }

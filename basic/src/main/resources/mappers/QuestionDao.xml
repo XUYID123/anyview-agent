@@ -558,14 +558,15 @@
         ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
 
-    <select id="findByVIDAndPname" resultMap="QuestionResultMap">
+    <select id="findBySchemeIdAndQuestionName" resultMap="QuestionResultMap">
         SELECT
         p.PID
         ,p.PName
         ,p.chapter
         ,p.Degree
+        ,p.PMemo
         ,p.subject
-        <!-- schemeContent -->
+        <!-- schemeContentTable -->
         ,sc.Score
         <!-- knowledge_point -->
         ,GROUP_CONCAT(kp.name) AS knowledgePointNames
@@ -649,10 +650,6 @@
         ORDER BY kp.weight DESC
     </select>
 
-    <select id="getAll" resultMap="QuestionResultMap">
-        SELECT <include refid="base_column"/>
-        FROM problemtable
-    </select>
 
     <select id="getLidByPid" resultType="int" parameterType="int">
         SELECT LID
@@ -688,5 +685,17 @@
         SELECT P.stu_answer
         FROM problemtable AS P,exercisetable AS E
         WHERE E.PID = P.PID AND E.EID = #{exerciseId}
+    </select>
+
+    <select id="findQuestionCountBySchemeId" resultType="java.lang.Long">
+        SELECT
+        COUNT(*)
+        FROM problemtable AS p
+        INNER JOIN schemecontenttable AS sc ON sc.PID = p.PID
+        INNER JOIN schemetable AS s ON s.VID = sc.VID
+        WHERE p.Enabled = 1
+        AND sc.Enabled = 1
+        AND s.VID = #{schemeId}
+        GROUP BY p.PID
     </select>
 </mapper>

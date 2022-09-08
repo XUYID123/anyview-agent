@@ -5,8 +5,6 @@ import com.anyview.entity.SystemCourse;
 import org.springframework.web.multipart.MultipartFile;
 import com.anyview.service.BaseService;
 
-import java.util.stream.Collector;
-
 /**
  * 知识点集合相关service
  * @author fzw

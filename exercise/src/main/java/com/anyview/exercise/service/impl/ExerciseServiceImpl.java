@@ -123,7 +123,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     @Override
     public Map<String, Object> toCountExercises(List<Exercise> exercises) {
         HashMap<String, Object> resMap = new HashMap<>();
-        if (exercises == null || exercises.size()<= 0) {
+        if (exercises == null || exercises.size() <= 0) {
             resMap.put("passNum", 0);
             resMap.put("compRightAvg", 0.0);
             resMap.put("compErrorAvg", 0.0);
@@ -161,7 +161,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     @Override
     public List<Exercise> getExListByPC(Long cId, Long pId) {
-        Map<String, Object> params = new HashMap<>();
+        Map<String, Object> params = new HashMap<>(4);
         params.put("useEnabled", true);
         params.put("exerciseStatus", SchemeEnum.statusEnum.start);
         params.put("cid", cId);
@@ -264,7 +264,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         }
         List<Student> students = studentDao.findByClassId(classId);
         if (students == null || students.size() <= 0) {
-            log.info("班级{}没有学生",  classId);
+            log.info("班级{}没有学生", classId);
             throw new DataSimpleException("该班级没有学生");
         }
         List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, problemId, classId, null);
@@ -312,8 +312,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             float score = (exercise.getQualityScore() * (100 - scoreTable.getProcessProportion()) + exercise.getProcessScore() * scoreTable.getProcessProportion()) / 100;
             dto.setProgramScore(score);
             // 2:在score table已被评分，不可再评分
-            dto.setQualityReadOnly(parseIfNull(exercise.getManualQualityScore(),0) == 2 ? 0 : 1);
-            dto.setProcessReadOnly(parseIfNull(exercise.getManualProcessScore(),0) == 2 ? 0 : 1);
+            dto.setQualityReadOnly(parseIfNull(exercise.getManualQualityScore(), 0) == 2 ? 0 : 1);
+            dto.setProcessReadOnly(parseIfNull(exercise.getManualProcessScore(), 0) == 2 ? 0 : 1);
             dtos.add(dto);
         }
         dtos.sort(new SortComparator(ExerciseDetail.class, sortPropertyName, sortRule, "className"));
@@ -407,12 +407,14 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             // 通过题目的目标人数
             int target = (int) Math.ceil (1.0 * proportion * cla.getStudentCount() / 100);
             int passNum = 0;
+            int quesNum = 0;
             List<String> chapters = new LinkedList<>();
             // 各章节
             for (Integer chapter : chapterList) {
                 int chapterPassCount = 0;
                 // 各题目
                 List<Question> quesList = chapterQuesMap.get(chapter);
+                quesNum += quesList.size();
                 for (Question question : quesList) {
                     List<Exercise> list = proExeMap.get(question.getId());
                     if (list == null || list.size() <= 0) {
@@ -430,7 +432,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             dto.setClassName(cla.getName());
             dto.setStudentAmount(Math.toIntExact(cla.getStudentCount()));
             dto.setPassNumInt(passNum);
-            dto.setAllNumInt(chapterList.size());
+            // DONE: 这个不是题目总数吗，为什么设置章节数
+            dto.setAllNumInt(quesNum);
             dto.setPassNum(String.valueOf(passNum) + '/' + questions.size());
             dto.setChapters(chapters);
             dtos.add(dto);
@@ -685,8 +688,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
             if (Objects.nonNull(teacherId)) {
                 // 2：score table被手动评分后，每道题的分数不可修改
-                dto.setQualityReadOnly(parseIfNull(exercise.getManualQualityScore(),0) == 2 ? 0 : 1);
-                dto.setProcessReadOnly(parseIfNull(exercise.getManualProcessScore(),0) == 2 ? 0 : 1);
+                dto.setQualityReadOnly(parseIfNull(exercise.getManualQualityScore(), 0) == 2 ? 0 : 1);
+                dto.setProcessReadOnly(parseIfNull(exercise.getManualProcessScore(), 0) == 2 ? 0 : 1);
             } else {
                 // 不是教师
                 // 去掉分数
@@ -721,7 +724,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         Integer ps = scoreTable.getPracticeProportion();
         Integer pe = scoreTable.getProcessProportion();
         // 质量分
-        if (type == 1 && parseIfNull(exercise.getManualQualityScore(),0) != 2) {
+        if (type == 1 && parseIfNull(exercise.getManualQualityScore(), 0) != 2) {
             float newExeScore = (exercise.getProcessScore() * pe + score * (100 - pe)) / 100;
             // 相关分数
             float newProgram = (programScore * count - exercise.getScore() + newExeScore) / count;

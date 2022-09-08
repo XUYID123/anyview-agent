@@ -1,12 +1,10 @@
 package com.anyview.entity;
 
 import com.anyview.entity.base.MultiRoleControllable;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.swing.text.AbstractDocument;
 import java.util.List;
 
 /**
@@ -32,18 +30,12 @@ public class PracticeQuestion extends MultiRoleControllable {
     private String name;
 
     /** 章节 */
-    private String chapter;
+    private Integer chapter;
 
     /** 题干内容 */
     private String questionStem;
 
-    /** 选项json内容 */
-    private List<List<ContentPart>> options;
-
-    @JsonIgnore
-    private String optionsJson;
-
-    /** 题目类型 1单选 2表示多选 3表示填空 */
+    /** 题目类型 1单选 2表示多选 3表示填空 4编程填坑-不用计算相似度 5编程填坑 */
     private Integer type;
 
     /** 练习题库id */
@@ -52,8 +44,13 @@ public class PracticeQuestion extends MultiRoleControllable {
     /** 公开等级 */
     private Integer publicLevel;
 
+    /** 选项 **/
+    private List<OptionSelect> optionSelects;
+
     /** 是否可以上传附件 0-否 1-是 **/
     private Integer canSubmitArchive;
 
+    /** 在实验题中的顺序 */
+    private Integer order;
 
 }

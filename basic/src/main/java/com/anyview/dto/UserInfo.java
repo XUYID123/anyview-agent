@@ -2,15 +2,11 @@ package com.anyview.dto;
 
 
 import com.anyview.entity.base.MultiRoleControllable;
-import com.anyview.entity.base.Recoverable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
 import java.io.Serializable;
-import java.util.List;
 
 /**
  * @Author CZM

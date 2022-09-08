@@ -48,7 +48,7 @@ public interface VisualizationDao extends BaseDao<Integer, Visualization> {
      * @return
      */
     @Override
-    Long insertAll( List<Visualization> visualList);
+    Long insertAll(List<Visualization> visualList);
 
     /**
      * 修改

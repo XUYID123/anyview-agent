@@ -8,20 +8,20 @@ import com.anyview.scheme.service.excel.knowledgepoint.receiver.ChapterReceiver;
  * @date 2021-10-26 20:01
  */
 
-public class ChapterAnalysisUtil implements AnalysisUtil<ChapterReceiver>{
+public class ChapterAnalysisUtil implements AnalysisUtil<ChapterReceiver> {
 
-    private AnalysisDataUtil<String> numberAnalysisUtil;
-    private AnalysisDataUtil<String> nameAnalysisUtil;
-    private AnalysisDataUtil<Integer> requiredOfMasteryAnalysisUtil;
-    private AnalysisDataUtil<Integer> degreeOfDifficultyAnalysisUtil;
+    private SheetAnalysisUtil<String> numberAnalysisUtil;
+    private SheetAnalysisUtil<String> nameAnalysisUtil;
+    private SheetAnalysisUtil<Integer> requiredOfMasteryAnalysisUtil;
+    private SheetAnalysisUtil<Integer> degreeOfDifficultyAnalysisUtil;
 
     public ChapterAnalysisUtil() {
         String sheetName = "chapter";
         Integer beginRow = 3;
-        numberAnalysisUtil = new AnalysisDataUtil<>(sheetName,"编号(id)", beginRow);
-        nameAnalysisUtil = new AnalysisDataUtil<>(sheetName, "名称(name)", beginRow);
-        requiredOfMasteryAnalysisUtil = new AnalysisDataUtil<>(sheetName, "要求掌握程度(Required_of_ mastery)", beginRow);
-        degreeOfDifficultyAnalysisUtil = new AnalysisDataUtil<>(sheetName, "难度(degree_of_difficulty)", beginRow);
+        numberAnalysisUtil = new SheetAnalysisUtil<>(sheetName,"编号(id)", beginRow);
+        nameAnalysisUtil = new SheetAnalysisUtil<>(sheetName, "名称(name)", beginRow);
+        requiredOfMasteryAnalysisUtil = new SheetAnalysisUtil<>(sheetName, "要求掌握程度(Required_of_ mastery)", beginRow);
+        degreeOfDifficultyAnalysisUtil = new SheetAnalysisUtil<>(sheetName, "难度(degree_of_difficulty)", beginRow);
     }
 
     /**

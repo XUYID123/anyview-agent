@@ -17,7 +17,7 @@ public interface FileExerciseAttachmentDao {
      * @param archiveId   附件id
      * @param exerciseId  练习id
      */
-    void insertWithPracticeExerciseId(@Param("archiveId") Long archiveId,@Param("exerciseId") Long exerciseId);
+    void insertWithPracticeExerciseId(@Param("archiveId") Long archiveId, @Param("exerciseId") Long exerciseId);
 
     /**
      * 根据练习内容id和学生id存储关联

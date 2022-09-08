@@ -1,6 +1,5 @@
 package com.anyview.exercise.service;
 
-import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.entity.SchemeContentTable;
 import com.anyview.service.BaseService;
 
@@ -14,6 +13,8 @@ public interface SchemeContentTableService extends BaseService<Long, SchemeConte
     List<SchemeContentTable> findByVidClean(Long vid);
 
     int getCountByVid(Long vid);
+
+    int getLabCountByVid(Long vid);
 
     /**
      * 根据作业表id获取所有SchemeContentTable

@@ -51,8 +51,8 @@ public interface StudentDao extends BaseDao<Long, Student>{
 	 * @param onlineTime 在线时长
 	 * @param studentId 学生id
 	 */
-	void updateOnlineTimeByStudentId(@Param("onlineTime")Integer onlineTime,
-						  			 @Param("studentId")Long studentId);
+	void updateOnlineTimeByStudentId(@Param("onlineTime") Integer onlineTime,
+                                     @Param("studentId") Long studentId);
 
 	/**
 	 * 学生做题时长累加

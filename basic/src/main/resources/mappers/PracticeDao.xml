@@ -220,7 +220,6 @@
         ON p.`id` = pc.`practice_id`
         WHERE p.`Enabled` = 1
         AND pc.`class_id` = ca.`CID`
-        AND ca.`Term` = #{term}
         <if test="name != null and name != ''">
             AND p.`name` = #{name}
         </if>

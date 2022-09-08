@@ -53,7 +53,7 @@ public class QuestionBank extends MultiRoleControllable {
 
 	private String schoolIdsString;
 
-	private List<String> schoolIds;
+	private List<Long> schoolIds;
 
 	/** 题库类型 1编程题 2练习题*/
 	private Integer kind;

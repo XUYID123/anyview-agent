@@ -6,11 +6,9 @@ import com.anyview.entity.*;
 import com.anyview.exercise.dto.DetectionResultDto;
 import com.anyview.exercise.dto.MostSimilarityStudentsDto;
 import com.anyview.exercise.service.CodeBaseService;
-import com.anyview.exercise.service.ExerciseService;
 import com.anyview.exercise.service.constant.CodeBaseStatusConstant;
 import com.anyview.exercise.service.constant.CodeSimilarityErrorConstant;
 import com.anyview.exercise.util.ShellUtil;
-import com.anyview.exercise.util.SortComparator;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.similarCalculations.AnyviewC;
 import com.anyview.utils.similarCalculations.GSTGeneral;
@@ -22,25 +20,16 @@ import org.dom4j.DocumentHelper;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-
-import javax.annotation.PropertyKey;
 import javax.annotation.Resource;
 import java.io.File;
 import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
-import java.util.stream.Collectors;
 
 /**
  * @author dyr
@@ -50,7 +39,7 @@ import java.util.stream.Collectors;
 
 @Service
 @Slf4j
-public class CodeBaseServiceImpl extends BaseServiceImpl<Long,CodeBase> implements CodeBaseService {
+public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> implements CodeBaseService {
 
     @Autowired
     private CodeBaseDao codeBaseDao;
@@ -74,7 +63,6 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long,CodeBase> implemen
     private DetectionBatchRecordDao detectionBatchRecordDao;
 
 
-
     private final int core = Runtime.getRuntime().availableProcessors();
 
 
@@ -88,7 +76,6 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long,CodeBase> implemen
 
     @Resource(name = "batchInspectionExecutor")
     private ThreadPoolExecutor batchInspectionExecutor;
-
 
 
     public static Integer DETECTION_STATUS = 2;
@@ -439,9 +426,6 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long,CodeBase> implemen
     }
 
 
-
-
-
     @Override
     protected void setBaseDao() {
         this.baseDao = codeBaseDao;
@@ -519,7 +503,6 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long,CodeBase> implemen
             exerciseDao.updateTheMostSimilarityMaster(exercise.getEid(), -1L);
         }
     }
-
 
 
     /**
@@ -664,7 +647,7 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long,CodeBase> implemen
             if (questionDao.getProblemKind(exercise.getPid()) == 3) {
                 continue;
             }
-            if (exercise.getFirstPastCode() != null && codeBaseDao.getByVersion(exercise.getEid()) == null ) {
+            if (exercise.getFirstPastCode() != null && codeBaseDao.getByVersion(exercise.getEid()) == null) {
                 //进行检测
                 Integer lid = questionDao.getLidByPid(exercise.getPid().intValue());
                 CodeBase codeBaseOne = new CodeBase(null, lid.longValue(), exercise.getPid().intValue(), exercise.getEid(), exercise.getFirstPastCode(), 0L, 0L, 0L, 0L, CodeBaseStatusConstant.ENABLE);
@@ -820,21 +803,19 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long,CodeBase> implemen
     }
 
     @Override
-    public ResultDto test() {
+    public ResultDto<?> test() {
         List<Exercise> list = new ArrayList<>();
         List<Exercise> exercises = exerciseDao.getAllExercises();
         for (Exercise exercise : exercises) {
             if (questionDao.getProblemKind(exercise.getPid()) == 3) {
                 continue;
             }
-            if (exercise.getFirstPastCode() != null && codeBaseDao.getByVersion(exercise.getEid()) == null ) {
+            if (exercise.getFirstPastCode() != null && codeBaseDao.getByVersion(exercise.getEid()) == null) {
                 list.add(exercise);
             }
-            log.info("内容为{}",list);
-            log.info("个数为{}",list.size());
+            log.info("内容为{}", list);
+            log.info("个数为{}", list.size());
         }
         return ResultDto.buildSuccessMessage("已经可以查看!");
     }
-
-
 }

@@ -11,15 +11,15 @@ import java.util.List;
 public interface ExerciseService extends BaseService<Long, Exercise> {
 
 	Exercise getExercise(
-			Long questionId,
-			Long schemeId,
-			Long sid
-	);
+            Long questionId,
+            Long schemeId,
+            Long sid
+    );
 
 	List<Exercise> findBySCV(
-			Long studentId,
-			Long classId,
-			Long schemeId
-	);
+            Long studentId,
+            Long classId,
+            Long schemeId
+    );
 
 }

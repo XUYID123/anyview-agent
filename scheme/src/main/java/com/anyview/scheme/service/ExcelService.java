@@ -12,7 +12,7 @@ public interface ExcelService {
      * @param excel文件输入流
      * @param excelListener
      */
-    void excelImport (InputStream inputStream, ExcelListener excelListener,int number);
+    void excelImport(InputStream inputStream, ExcelListener excelListener, int number);
 
 
     /**

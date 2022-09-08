@@ -42,6 +42,7 @@ public class AnalLocal {
     /** 多sizeName的固定分隔符 */
     private final static String multiSizeNameSplitter = "/";
 
+
     /**
      * 构造方法，初始化成员变量
      *
@@ -410,7 +411,9 @@ public class AnalLocal {
                             if (addressMap.getVariate(var.getValue()) != null) {
                                 Variate cvar = (Variate) clone(addressMap.getVariate(var.getValue()));
                                 if (cvar.getInnerObj() != null) {
-                                    if (cvar.getValue().contains("freed")) var.setValue(cvar.getValue());
+                                    if (cvar.getValue().contains("freed")) {
+                                        var.setValue(cvar.getValue());
+                                    }
                                     var.setInnerObj(cvar.getInnerObj());
                                 } else {
                                     var.setInnerObj(cvar);

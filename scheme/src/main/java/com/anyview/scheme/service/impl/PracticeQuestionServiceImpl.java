@@ -1,13 +1,15 @@
 package com.anyview.scheme.service.impl;
+import org.springframework.data.redis.core.RedisTemplate;
 
 import com.anyview.constants.EnumConstants;
-import com.anyview.constants.SchemeEnum;
+import com.anyview.constants.FileEnum;
+import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
-import com.anyview.scheme.model.PracticeQuestionDto;
+import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -22,9 +24,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 import static java.util.Collections.max;
+import static java.util.Comparator.comparing;
 
 
 /**
@@ -34,26 +38,36 @@ import static java.util.Collections.max;
 @Slf4j
 @Transactional
 @Service
-public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, PracticeQuestion> implements PracticeQuestionService {
+public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQuestion> implements PracticeQuestionService {
+
+    @Resource
+    private PracticeQuestionDao practiceQuestionDao;
+
+    @Resource
+    private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
+
+    @Resource
+    private PracticeQuestionAndKnowledgePointDao practiceQuestionAndKnowledgePointDao;
+
+    @Resource
+    private PracticeQuestionAndSchoolDao practiceQuestionAndSchoolDao;
+
+    @Resource
+    private OptionSelectDao optionSelectDao;
+
+    @Resource
+    private PracticeContentDao practiceContentDao;
+
+    @Resource
+    private PracticeExerciseDao practiceExerciseDao;
 
     @Autowired
-    private PracticeQuestionDao practiceQuestionDao;
-    @Autowired
-    private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
-    @Autowired
-    private PracticeQuestionAndKnowledgePointDao practiceQuestionAndKnowledgePointDao;
-    @Autowired
-    private KnowledgePointDao knowledgePointDao;
-    @Autowired
-    private PracticeQuestionAndSchoolDao practiceQuestionAndSchoolDao;
-    @Autowired
-    private PracticeContentDao practiceContentDao;
-    @Autowired
-    private PracticeExerciseDao practiceExerciseDao;
-    @Autowired
     private FileServiceImpl fileService;
-    @Autowired
+
+    @Resource
     private QuestionBankDao questionBankDao;
+
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -61,63 +75,71 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     }
 
 
-
     @Override
-    public ResultDto<String> updateOrInsert(PracticeQuestionDto practiceQuestionDto)  {
+    public ResultDto<String> updateOrInsert(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
         ResultDto<String> resultDto;
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         //更新题库信息
         updateBank(practiceQuestionDto, userInfo);
         //进行转换
-        practiceQuestionConversion(practiceQuestionDto);
+        practiceQuestionCheckAndConversion(practiceQuestionDto);
         if (practiceQuestionDto.getId() != null) {
-            //进行更新操作
+            //更新练习
             practiceQuestionDto.setUpdatedUserData(userInfo);
             practiceQuestionDao.update(practiceQuestionDto);
             //删除知识点关系并添加新关系
             practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
             //删除公开学校关系
             practiceQuestionAndSchoolDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
+            //删除所有选项
+            optionSelectDao.dropAllByQuestionId(practiceQuestionDto.getId());
             resultDto = ResultDto.buildSuccessData("更新成功");
-
         } else {
             practiceQuestionDto.setCreatedUserData(userInfo);
             practiceQuestionDto.setUpdatedUserData(userInfo);
             //设置number
-            setNumber(practiceQuestionDto);
+            if (Objects.isNull(practiceQuestionDto.getName()) || "".equals(practiceQuestionDto.getName())) {
+                setNumber(practiceQuestionDto);
+            }
             //添加
             practiceQuestionDao.insert(practiceQuestionDto);
             resultDto = ResultDto.buildSuccessData("添加成功");
         }
-        PracticeQuestionSolution solution = getSolution(practiceQuestionDto);
+        PracticeQuestionSolution solution = getSolutionByPracticeQuestionDto(practiceQuestionDto);
         if (solution != null) {
             //判断是否有解析，有则更新没有则添加
-            if (Objects.isNull(solution.getId())){
+            if (Objects.isNull(solution.getId())) {
                 practiceQuestionSolutionDao.insert(solution);
             } else {
                 practiceQuestionSolutionDao.update(solution);
             }
         }
+
+        //选择题添加选项
+        insertOptionSelectJsons(practiceQuestionDto);
         //添加练习题-知识点关系
-        if (Objects.nonNull(practiceQuestionDto.getKnowledgePoints())&& practiceQuestionDto.getKnowledgePoints().size() > 0){
+        if (Objects.nonNull(practiceQuestionDto.getKnowledgePoints()) && practiceQuestionDto.getKnowledgePoints().size() > 0) {
             checkKnowledgePoint(practiceQuestionDto.getKnowledgePoints());
             practiceQuestionAndKnowledgePointDao.insertList(practiceQuestionDto.getId(), practiceQuestionDto.getKnowledgePoints());
         }
         //添加的题-学校关系
-        //如果是给指定学校公开
-        if (practiceQuestionDto.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
-            practiceQuestionAndSchoolDao.inserts(practiceQuestionDto.getId(), practiceQuestionDto.getSpecificSchoolIds());
+        if (Objects.nonNull(practiceQuestionDto.getPublicLevel())) {
+            //如果是给指定学校公开
+            if (practiceQuestionDto.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+                practiceQuestionAndSchoolDao.inserts(practiceQuestionDto.getId(), practiceQuestionDto.getSpecificSchoolIds());
+            }
+            //给本校公开
+            if (practiceQuestionDto.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+                practiceQuestionAndSchoolDao.insert(practiceQuestionDto.getId(), userInfo.getSchoolId());
+            }
         }
-        //给本校公开
-        if (practiceQuestionDto.getPublicLevel().equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
-            practiceQuestionAndSchoolDao.insert(practiceQuestionDto.getId(), userInfo.getSchoolId());
-        }
+
         return resultDto;
     }
 
 
     /**
-     *  更新练习题时需要更新题库
+     * 更新练习题时需要更新题库
      */
     private void updateBank(PracticeQuestionDto practiceQuestionDto, UserInfo userInfo) {
         QuestionBank questionBank = new QuestionBank();
@@ -128,9 +150,9 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
 
 
     @Override
-    public Long instantlyAdd(PracticeQuestionDto practiceQuestionDto)  {
+    public Long instantlyAdd(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
         //进行转换
-        practiceQuestionConversion(practiceQuestionDto);
+        practiceQuestionCheckAndConversion(practiceQuestionDto);
         //添加用户信息
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         practiceQuestionDto.setCreatedUserData(userInfo);
@@ -140,26 +162,42 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         practiceQuestionDto.setPublicLevel(EnumConstants.publiclevelEnum.secrecy.getValue());
         //添加，并设置number,直接就是id即可
         practiceQuestionDao.insert(practiceQuestionDto);
-        practiceQuestionDao.updateName(practiceQuestionDto.getId().toString(),practiceQuestionDto.getId());
+        practiceQuestionDao.updateName(practiceQuestionDto.getId().toString(), practiceQuestionDto.getId());
+        //添加选项
+        insertOptionSelectJsons(practiceQuestionDto);
         //添加练习题-知识点关系
-        if (practiceQuestionDto.getKnowledgePoints() != null && practiceQuestionDto.getKnowledgePoints().size() > 0){
+        if (practiceQuestionDto.getKnowledgePoints() != null && practiceQuestionDto.getKnowledgePoints().size() > 0) {
             checkKnowledgePoint(practiceQuestionDto.getKnowledgePoints());
             practiceQuestionAndKnowledgePointDao.insertList(practiceQuestionDto.getId(), practiceQuestionDto.getKnowledgePoints());
         }
         //添加解析
-        PracticeQuestionSolution solution = getSolution(practiceQuestionDto);
-        if (solution != null) {
+        PracticeQuestionSolution solution = getSolutionByPracticeQuestionDto(practiceQuestionDto);
+        if (Objects.nonNull(solution)) {
             practiceQuestionSolutionDao.insert(solution);
         }
         return practiceQuestionDto.getId();
     }
 
+
+    private void insertOptionSelectJsons(PracticeQuestionDto practiceQuestionDto) {
+        //选择题添加选项
+        if (QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(practiceQuestionDto.getType())
+                ||QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(practiceQuestionDto.getType())) {
+            //添加practiceQuestionId
+            for (int i = 0;i<practiceQuestionDto.getOptionSelects().size();i++) {
+                practiceQuestionDto.getOptionSelects().get(i).setPracticeQuestionId(practiceQuestionDto.getId());
+                practiceQuestionDto.getOptionSelects().get(i).setOrder(i);
+            }
+            optionSelectDao.insertBatch(practiceQuestionDto.getOptionSelects());
+        }
+    }
+
     @Override
-    public String deletes(List<Long> ids){
+    public String deletes(List<Long> ids) {
         //删除相关的练习题
         int num = 0;
         //判断是否有练习使用了该题目，如果使用了，那么则改为教师立即添加的题目，如果没有使用，那么直接删除
-        for (Long id : ids){
+        for (Long id : ids) {
             //判断是否有练习使用了该题目
             List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(id);
             if (practiceContents.size() != 0) {
@@ -177,31 +215,33 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
     }
 
     @Override
-    public PracticeQuestionDto findPracticeQuestionDto(Long id){
+    public PracticeQuestionDto findPracticeQuestionDto(Long id) throws JsonProcessingException {
         PracticeQuestion question = practiceQuestionDao.find(id);
-        if (question == null)  {
+        if (question == null) {
             throw new RuntimeException("无该练习题");
         }
         //进行转换
         DozerBeanMapper mapper = new DozerBeanMapper();
         PracticeQuestionDto practiceQuestionDto = mapper.map(question, PracticeQuestionDto.class);
         //获取知识点集合
-        List<KnowledgePoint> knowledgePointList = knowledgePointDao.findByPracticeQuestionId(id);
+        List<KnowledgePoint> knowledgePointList = practiceQuestionAndKnowledgePointDao.findKnowledgePointByPracticeQuestionId(id);
         practiceQuestionDto.setKnowledgePoints(knowledgePointList);
         //获取答案
-        Map<String, Object> params = Collections.singletonMap("practiceQuestionId", id);
-        List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
-        if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
-            PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
-            practiceQuestionDto.setSolutionContent(practiceQuestionSolution.getSolutionContent());
-            practiceQuestionDto.setOptionSolutionJson(practiceQuestionSolution.getOptionSolutionJson());
+        PracticeQuestionSolution practiceQuestionSolution = getSolution(practiceQuestionDto.getId());
+        practiceQuestionDto.setSolutionContent(practiceQuestionSolution.getSolutionContent());
+        practiceQuestionDto.setOptionSolution(practiceQuestionSolution.getOptionSolution());
+        //获取选项
+        if (QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(practiceQuestionDto.getType())
+                ||QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(practiceQuestionDto.getType())) {
+            List<OptionSelect> optionSelects = getOptionSelectList(practiceQuestionDto.getId());
+            practiceQuestionDto.setOptionSelects(optionSelects);
         }
         //添加学校
         List<String> publicSchools = practiceQuestionAndSchoolDao.getNameByPracticeQuestionId(question.getId());
         practiceQuestionDto.setSpecificSchools(publicSchools);
         List<Long> publicSchoolIds = practiceQuestionAndSchoolDao.getIdByPracticeQuestionId(question.getId());
         practiceQuestionDto.setSpecificSchoolIds(publicSchoolIds);
-        practiceQuestionDtoConversion(practiceQuestionDto);
+
 
         return practiceQuestionDto;
     }
@@ -243,41 +283,67 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
 
 
     @Override
-    public Long updateInPractice(PracticeQuestionDto practiceQuestionDto) {
+    public Long updateInPractice(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+        // 获取旧题目的类型
         Integer oldType = practiceQuestionDao.findType(practiceQuestionDto.getId());
-        //更新题目
+        // 设置公开级别并更新
         practiceQuestionDto.setPublicLevel(EnumConstants.publiclevelEnum.secrecy.getValue());
         updateOrInsert(practiceQuestionDto);
-        //更新练习内容和学生答案
-        updatePracticeContentAndExercise(practiceQuestionDto,oldType);
-
+        // 更新学生答案
+        updatedExercise(practiceQuestionDto, oldType);
         return practiceQuestionDto.getId();
     }
 
+
+
+    /** 根据practiceQuestion获取选项 */
+    public List<OptionSelect> getOptionSelectList(Long pqId){
+        List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pqId);
+        os.sort(Comparator.comparingInt(OptionSelect::getOrder));
+        return os;
+    }
+
+    /** 根据practiceQuestion获取答案 */
+    public PracticeQuestionSolution getSolution(Long practiceQuestionId) throws JsonProcessingException {
+        Map<String, Object> params = Collections.singletonMap("practiceQuestionId", practiceQuestionId);
+        List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
+        if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
+            ObjectMapper objectMapper = new ObjectMapper();
+            PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
+            String optionSolutionJson = practiceQuestionSolution.getOptionSolutionJson();
+            practiceQuestionSolution.setOptionSolution(objectMapper.readValue(optionSolutionJson,List.class));
+            return practiceQuestionSolution;
+        }
+        return new PracticeQuestionSolution();
+    }
+
+
     /**
      * 更新练习内容和学生答案
+     * DONE: 根据接口修改传参值
      */
-    void updatePracticeContentAndExercise(PracticeQuestionDto practiceQuestion,Integer oldType) {
-        //获取旧题目的类型
-        //更新学生答案
-        if (!practiceQuestion.getType().equals(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
-            //如果现在选择题或多选题，初始化为默认
-            String exerciseJson = Arrays.toString(new boolean[practiceQuestion.getOptions().size()]);
-            practiceExerciseDao.updateExerciseByPracticeContentId(practiceQuestion.getPracticeId(),exerciseJson);
-        }
-        if (!oldType.equals(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())
-                && practiceQuestion.getType().equals(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
-            //选择题-->填空题，则设置为“”
-            practiceExerciseDao.updateExerciseByPracticeContentId(practiceQuestion.getPracticeId(), "");
+    public void updatedExercise(PracticeQuestionDto practiceQuestion, Integer oldType) {
+        List<PracticeContent> practiceContents = practiceContentDao.findByPracticeQuestionId(practiceQuestion.getId());
+        for (PracticeContent practiceContent : practiceContents) {
+            //更新学生答案
+            if (!practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
+                // 如果练习题不是填空题，那么更新所有的练习题的作业答案为初始值
+                // TODO: 待定--注意这里分数也要初始化，还有练习状态等
+                String exerciseJson = Arrays.toString(new boolean[practiceQuestion.getOptionSelects().size()]);
+                practiceExerciseDao.updateExerciseByPracticeContentId(practiceContent.getId(), exerciseJson);
+            } else  if (!oldType.equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())
+                    && practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
+                // 如果之前是填空题，现在不是填空题，需要把学生答案置空
+                practiceExerciseDao.updateExerciseByPracticeContentId(practiceContent.getId(), "");
+            }
         }
     }
 
 
-    private PracticeQuestionSolution getSolution(PracticeQuestionDto practiceQuestionDto){
+    private PracticeQuestionSolution getSolutionByPracticeQuestionDto(PracticeQuestionDto practiceQuestionDto) {
         PracticeQuestionSolution solution = new PracticeQuestionSolution();
         //添加答案
-        boolean flag = Objects.nonNull(practiceQuestionDto.getSolutionContent()) && !"".equals(practiceQuestionDto.getSolutionContent())
-                ||  Objects.nonNull(practiceQuestionDto.getOptionsJson()) && !"".equals(practiceQuestionDto.getOptionsJson());
+        boolean flag = Objects.nonNull(practiceQuestionDto.getSolutionContent()) && !"".equals(practiceQuestionDto.getSolutionContent());
         if (flag) {
             Long solutionId = practiceQuestionSolutionDao.findIdByPracticeQuestionId(practiceQuestionDto.getId());
             solution.setId(solutionId);
@@ -291,68 +357,62 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         return null;
     }
 
-    /** 转换练习题的格式，使之可以存储到数据库 */
-    private void practiceQuestionConversion(PracticeQuestionDto practiceQuestionDto) {
-        //把所有提干和选项转为json
-        ObjectMapper objectMapper = new ObjectMapper();
-        //判断是否是选择题,并转换为json
-        boolean flag = practiceQuestionDto.getType().equals(SchemeEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())
-                || practiceQuestionDto.getType().equals(SchemeEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue());
-        if (flag ) {
-            //设置选择题
-            if (Objects.isNull(practiceQuestionDto.getOptions()) || practiceQuestionDto.getOptions().size() <= 1) {
-                throw new RuntimeException("选择题选项数量不足");
-            } else {
-                //添加文件名称，前端不一定要传递过来
-                for (List<ContentPart> contentParts :practiceQuestionDto.getOptions() ){
-                    contentParts.forEach(p-> {
-                        if(isFile(p.getType())){
-                            String name = fileService.getNameByUrl(p.getValue());
-                            p.setName(name);
-                        }
-                    });
-                }
-                try {
-                    practiceQuestionDto.setOptionsJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptions()));
-                } catch (JsonProcessingException e) {
-                    log.warn(e.getMessage());
-                }
-            }
-            //设置选择题答案
-            if (Objects.isNull(practiceQuestionDto.getOptionSolution()) || practiceQuestionDto.getOptionSolution().size() == 0){
-                throw new RuntimeException("未设置选择题答案");
-            } else if (practiceQuestionDto.getOptionSolution().size() != practiceQuestionDto.getOptions().size()) {
-                throw new RuntimeException("选择题答案设置和选择题数目不匹配");
-            } else {
-                try {
-                    practiceQuestionDto.setOptionSolutionJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptionSolution()));
-                } catch (JsonProcessingException e) {
-                    log.warn("jsonwarn",e);
-                }
-            }
+    /**
+     * 转换练习题的格式，使之可以存储到数据库
+     */
+    private void practiceQuestionCheckAndConversion(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
+        //不是选择题直接返回
+        if (!practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())&&
+                !practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue())){
+            return;
         }
+        //检验选择题选项和答案
+        String s = checkPracticeQuestionOptionSelect(practiceQuestionDto);
+        if (Objects.nonNull(s)) {
+            throw new RuntimeException(s);
+        }
+        //转换答案
+        ObjectMapper objectMapper = new ObjectMapper();
+        practiceQuestionDto.setOptionSolutionJson(objectMapper.writeValueAsString(practiceQuestionDto.getOptionSolution()));
     }
 
-    /**判断一个类型是否是文件类型 */
+    @Override
+    public String checkPracticeQuestionOptionSelect(PracticeQuestionDto practiceQuestionDto) {
+        //不是选择题直接返回
+        if (!practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())&&
+                !practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue())){
+            return null;
+        }
+        //检验选项
+        if (Objects.isNull(practiceQuestionDto.getOptionSelects()) || practiceQuestionDto.getOptionSelects().size() <= 1) {
+            return "选择题选项数量不足";
+        }
+        //检验答案与选项是否匹配
+        if (practiceQuestionDto.getOptionSolution().size() != practiceQuestionDto.getOptionSelects().size()) {
+            return "选择题答案设置和选择题数目不匹配";
+        }
+        //检验单选题和多选题正确答案数目是否正确
+        int num = 0;
+        for (int i =0; i < practiceQuestionDto.getOptionSolution().size();i++) {
+            if (practiceQuestionDto.getOptionSolution().get(i)) {
+                num++;
+            }
+        }
+        if (num == 0) {
+            return "选项未设置答案";
+        }
+        if (num > 1 && QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(practiceQuestionDto.getType())) {
+            return "单选题设置选项过多";
+        }
+        return null;
+    }
+
+    /**
+     * 判断一个类型是否是文件类型
+     */
     private boolean isFile(Integer type) {
-        return type.equals(SchemeEnum.contentKind.PICTURE.getValue())
-                || type.equals(SchemeEnum.contentKind.VOICE.getValue())||type.equals(SchemeEnum.contentKind.VIDEO.getValue());
-    }
-
-    /** 把practiceQuestion中的json转化为object*/
-    private void practiceQuestionDtoConversion(PracticeQuestionDto practiceQuestionDto) {
-        ObjectMapper objectMapper = new ObjectMapper();
-        try{
-            if (practiceQuestionDto.getOptionsJson() != null) {
-                practiceQuestionDto.setOptions(objectMapper.readValue(practiceQuestionDto.getOptionsJson(), List.class));
-            }
-            if (practiceQuestionDto.getOptionSolutionJson() != null) {
-                practiceQuestionDto.setOptionSolution(objectMapper.readValue(practiceQuestionDto.getOptionSolutionJson(), List.class));
-            }
-        } catch (JsonProcessingException e) {
-            log.warn("jsonwarn",e);
-        }
-
+        return type.equals(FileEnum.contentKind.PICTURE.getValue())
+                || type.equals(FileEnum.contentKind.VOICE.getValue()) || type.equals(FileEnum.contentKind.VIDEO.getValue());
     }
 
     private void setNumber(PracticeQuestion practiceQuestion) {
@@ -369,14 +429,13 @@ public class PracticeQuestionServiceImpl  extends BaseServiceImpl<Long, Practice
         } else {
             List<Integer> endNumbers = numbers.stream().map(x -> Integer.parseInt(x.substring(x.length() - 4))).collect(Collectors.toList());
             int intNumber = max(endNumbers) + 1;
-            number = practiceQuestion.getBankId().toString() + practiceQuestion.getChapter() + String.format("%04d",intNumber);
+            number = practiceQuestion.getBankId().toString() + String.format("%02d", practiceQuestion.getChapter()) + String.format("%04d", intNumber);
         }
         practiceQuestion.setName(number);
     }
 
 
     private void checkKnowledgePoint(List<KnowledgePoint> knowledgePoints) {
-
         BigDecimal d = new BigDecimal("0");
         for(KnowledgePoint knowledgePoint : knowledgePoints){
             BigDecimal weight = new BigDecimal(Double.toString(knowledgePoint.getWeight()));

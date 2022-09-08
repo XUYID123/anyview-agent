@@ -316,7 +316,10 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (!pqe.getIsTempSaved()) {
             Map<String, Object> params = Collections.singletonMap("practiceQuestionId", pqe.getPracticeQuestionId());
             List<PracticeQuestionSolution> practiceQuestionSolutions = practiceQuestionSolutionDao.findByParams(params);
-            return ResultDto.buildSuccessData(practiceQuestionSolutions);
+            if (IterableUtils.isEmpty(practiceQuestionSolutions)) {
+                return ResultDto.buildSuccessData(new PracticeQuestionSolution());
+            }
+            return ResultDto.buildSuccessData(practiceQuestionSolutions.get(0));
         }
         return ResultDto.buildSuccessData("暂存成功！");
     }
@@ -399,11 +402,11 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     private PracticeQuestionExercise initLabPracticeExercise(Long pqId, UserInfo user) {
         PracticeQuestionExercise pqe = new PracticeQuestionExercise();
         Integer type = practiceQuestionDao.findType(pqId);
-        if (Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(type)) {
-            // 填空题初始化
-            pqe.setExerciseContent(PracticeEnum.EMPTY_EXERCISE_CONTENT);
-        } else {
+        if (pqe.isSelect(type)) {
+            // 选择题初始化
             pqe.setExerciseContent(PracticeEnum.EMPTY_OPTION_CONTENT);
+        } else {
+            pqe.setExerciseContent(PracticeEnum.EMPTY_EXERCISE_CONTENT);
         }
         pqe.setPracticeQuestionId(pqId);
         pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());

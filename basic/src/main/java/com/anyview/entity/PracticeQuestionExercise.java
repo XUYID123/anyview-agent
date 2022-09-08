@@ -1,5 +1,6 @@
 package com.anyview.entity;
 
+import com.anyview.constants.SchemeEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -62,5 +63,9 @@ public class PracticeQuestionExercise implements AnyviewEntity {
 
     /** 该练习题携带的附件，一个练习题可以携带多个附件 **/
     private List<FileWithExerciseAttachment> fileWithExerciseAttachments;
+
+    public Boolean isSelect(Integer value) {
+        return value == SchemeEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue() || value == SchemeEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue();
+    }
 
 }

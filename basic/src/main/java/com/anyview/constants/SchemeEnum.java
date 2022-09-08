@@ -115,7 +115,9 @@ public class SchemeEnum {
 	    /** 练习题类型*/
         SINGLE_CHOICE("单选", 1),
         MULTIPLE_CHOICE("多选", 2),
-        FILL_THE_BLANKS("填空题",3);
+        FILL_THE_BLANKS("填空题",3),
+		WITHOUT_SIMILARITY_CODE("不要计算相似度的编程题", 4),
+		CODE("计算相似度的编程题", 5);
 
         private int value;
         private String text;

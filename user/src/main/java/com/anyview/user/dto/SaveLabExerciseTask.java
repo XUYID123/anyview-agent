@@ -140,11 +140,11 @@ public class SaveLabExerciseTask extends SaveTaskStrategy{
                             // 每个实验题都有若干个附带的练习题，在此初始化
                             List<PracticeQuestion> pqs = BeanProvider.practiceQuestionService.findByLabQuestionId(q.getId());
                             pqs.forEach(pq -> {
-                                if (Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(pq.getType())) {
+                                if (pqe.isSelect(pq.getType())) {
+                                    pqe.setExerciseContent(PracticeEnum.EMPTY_OPTION_CONTENT);
+                                } else {
                                     // 填空题初始化
                                     pqe.setExerciseContent(PracticeEnum.EMPTY_EXERCISE_CONTENT);
-                                } else {
-                                    pqe.setExerciseContent(PracticeEnum.EMPTY_OPTION_CONTENT);
                                 }
                                 pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
                                 pqe.setPracticeQuestionId(pq.getId());

@@ -103,11 +103,11 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
     public PracticeQuestionExercise initSingle(PracticeContent e, Long studentId) {
         PracticeQuestionExercise pqe = new PracticeQuestionExercise();
         Integer type = practiceQuestionDao.findType(e.getPracticeQuestionId());
-        if (Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(type)) {
+        if (pqe.isSelect(type)) {
+            pqe.setExerciseContent(PracticeEnum.EMPTY_OPTION_CONTENT);
+        } else {
             // 填空题初始化
             pqe.setExerciseContent(PracticeEnum.EMPTY_EXERCISE_CONTENT);
-        } else {
-            pqe.setExerciseContent(PracticeEnum.EMPTY_OPTION_CONTENT);
         }
         pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
         pqe.setSubmitTime(null);

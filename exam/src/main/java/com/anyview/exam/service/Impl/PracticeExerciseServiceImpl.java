@@ -319,7 +319,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             List<PracticeQuestionSolution> practiceQuestionSolutions = practiceQuestionSolutionDao.findByParams(params);
             return ResultDto.buildSuccessData(practiceQuestionSolutions);
         }
-        return ResultDto.buildSuccessData(null);
+        return ResultDto.buildSuccessData("暂存成功！");
     }
 
     /**

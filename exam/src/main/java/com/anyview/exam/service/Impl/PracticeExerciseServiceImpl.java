@@ -271,7 +271,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             return ResultDto.buildSimpleErrorMessage("本题答题时间已截止，提交失败！");
         }
         // 校验提交有效性
-        if (isValidSubmit(pqe)) {
+        if (!isValidSubmit(pqe)) {
             return ResultDto.buildSimpleErrorMessage("请确保至少输入了一个非空格字符 or 上传了一张图片 or 上传了一个视频 or 上传了一个附件");
         }
         // 如果是选择题则只允许提交一次，且提交后自动判分

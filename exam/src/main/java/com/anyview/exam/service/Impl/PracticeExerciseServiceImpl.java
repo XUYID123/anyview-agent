@@ -402,7 +402,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     private PracticeQuestionExercise initLabPracticeExercise(Long pqId, UserInfo user) {
         PracticeQuestionExercise pqe = new PracticeQuestionExercise();
         Integer type = practiceQuestionDao.findType(pqId);
-        if (isSelect(type)) {
+        if (pqe.isSelect(type)) {
             // 选择题初始化
             pqe.setExerciseContent(PracticeEnum.EMPTY_OPTION_CONTENT);
         } else {

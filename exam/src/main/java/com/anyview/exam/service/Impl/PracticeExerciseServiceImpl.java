@@ -251,8 +251,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         LabExercise labExercise = labExerciseDao.findByPracticeQuestionAndStudentId(pqe.getPracticeQuestionId(), user.getId());
         // 获取相关练习题题目信息
         Integer type = practiceQuestionDao.findType(pqe.getPracticeQuestionId());
-        // TODO: 此处应该限制学生能提交的练习的范围
-        if (type == null) {
+        if (labExercise == null || type == null) {
             return ResultDto.buildSimpleErrorMessage("提交失败，请联系教师或管理员！");
         }
         PracticeQuestionExercise old = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(user.getId(), pqe.getPracticeQuestionId());
@@ -271,7 +270,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             return ResultDto.buildSimpleErrorMessage("本题答题时间已截止，提交失败！");
         }
         // 校验提交有效性
-        if (isValidSubmit(pqe)) {
+        if (!isValidSubmit(pqe)) {
             return ResultDto.buildSimpleErrorMessage("请确保至少输入了一个非空格字符 or 上传了一张图片 or 上传了一个视频 or 上传了一个附件");
         }
         // 如果是选择题则只允许提交一次，且提交后自动判分
@@ -295,6 +294,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // 自增提交次数以及修改最后提交时间
         if (!pqe.getIsTempSaved()) {
             labScore.setSubmitTime(new Date());
+            pqe.setSubmitTime(currentTime);
         }
         labScore.setUpdateTime(new Date());
         labScore.setUpdatePersonId(user.getId());
@@ -307,7 +307,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         pqe.setStudentId(user.getId());
         pqe.setIsCorrect(isSelect ? PracticeEnum.ExerciseCorrectEnum.correct.getValue() : PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
         pqe.setScore(score);
-        pqe.setSubmitTime(currentTime);
         // 默认空内容
         if (pqe.getExerciseContent() == null) {
             pqe.setExerciseContent("");
@@ -319,7 +318,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             List<PracticeQuestionSolution> practiceQuestionSolutions = practiceQuestionSolutionDao.findByParams(params);
             return ResultDto.buildSuccessData(practiceQuestionSolutions);
         }
-        return ResultDto.buildSuccessMessage("暂存成功！");
+        return ResultDto.buildSuccessData("暂存成功！");
     }
 
     /**

@@ -316,7 +316,10 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (!pqe.getIsTempSaved()) {
             Map<String, Object> params = Collections.singletonMap("practiceQuestionId", pqe.getPracticeQuestionId());
             List<PracticeQuestionSolution> practiceQuestionSolutions = practiceQuestionSolutionDao.findByParams(params);
-            return ResultDto.buildSuccessData(practiceQuestionSolutions);
+            if (IterableUtils.isEmpty(practiceQuestionSolutions)) {
+                return ResultDto.buildSuccessData(new PracticeQuestionSolution());
+            }
+            return ResultDto.buildSuccessData(practiceQuestionSolutions.get(0));
         }
         return ResultDto.buildSuccessData("暂存成功！");
     }

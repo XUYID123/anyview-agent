@@ -44,6 +44,22 @@ public abstract class SaveTaskStrategy implements Runnable {
     }
 
     /**
+     * 锁上对应名字的任务
+     * @param taskName 任务名
+     */
+    protected static boolean tryLock(String taskName) {
+        return SaveExerciseTaskContext.INITIALING_SET.add(taskName);
+    }
+
+    /**
+     * 对应名字的任务数量 - 1
+     * @param taskName 任务名
+     */
+    protected static void unlock(String taskName) {
+        SaveExerciseTaskContext.INITIALING_SET.remove(taskName);
+    }
+
+    /**
      * 初始化一个班级的做题数据
      * @param classId 班级id
      * @param async   是否异步

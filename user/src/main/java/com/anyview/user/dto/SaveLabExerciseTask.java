@@ -31,10 +31,21 @@ public class SaveLabExerciseTask extends SaveTaskStrategy{
         this.list = task.list;
         this.studentIdList = task.studentIdList;
         this.taskName = task.taskName;
-        if (async) {
-            ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
-        } else {
-            task.run();
+        // 加锁
+        if(this.taskName == null || !tryLock(this.taskName)){
+            return;
+        }
+        // 获取到锁, 任务开始
+        try {
+            if (async) {
+                ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
+            } else {
+                task.run();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            unlock(this.taskName);
         }
     }
 
@@ -50,11 +61,22 @@ public class SaveLabExerciseTask extends SaveTaskStrategy{
         this.list = task.list;
         this.studentIdList = task.studentIdList;
         this.taskName = task.taskName;
-        if (async) {
-            //根据async判断是否放入线程池
-            ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
-        } else {
-            task.run();
+        // 加锁, 此处有些班级没有课程编排与作业表关联，可能会导致空指针异常
+        if(this.taskName == null || !tryLock(this.taskName)){
+            return;
+        }
+        // 获取到锁, 任务开始
+        try {
+            if (async) {
+                //根据async判断是否放入线程池
+                ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
+            } else {
+                task.run();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            unlock(this.taskName);
         }
     }
 
@@ -118,11 +140,11 @@ public class SaveLabExerciseTask extends SaveTaskStrategy{
                             // 每个实验题都有若干个附带的练习题，在此初始化
                             List<PracticeQuestion> pqs = BeanProvider.practiceQuestionService.findByLabQuestionId(q.getId());
                             pqs.forEach(pq -> {
-                                if (Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(pq.getType())) {
+                                if (pqe.isSelect(pq.getType())) {
+                                    pqe.setExerciseContent(PracticeEnum.EMPTY_OPTION_CONTENT);
+                                } else {
                                     // 填空题初始化
                                     pqe.setExerciseContent(PracticeEnum.EMPTY_EXERCISE_CONTENT);
-                                } else {
-                                    pqe.setExerciseContent(PracticeEnum.EMPTY_OPTION_CONTENT);
                                 }
                                 pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
                                 pqe.setPracticeQuestionId(pq.getId());

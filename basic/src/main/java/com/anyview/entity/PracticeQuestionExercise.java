@@ -1,6 +1,6 @@
 package com.anyview.entity;
 
-import com.alibaba.fastjson.annotation.JSONField;
+import com.anyview.constants.SchemeEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -49,6 +49,9 @@ public class PracticeQuestionExercise implements AnyviewEntity {
 
     /* =========== 以下为非数据库字段 ============ */
 
+    /** 是否暂存: 暂存后可以继续提交，否则表示正式提交，只能提交一次，并且立即给出正确答案 **/
+    private Boolean isTempSaved = false;
+
     /**
      * 练习内容
      * 具体包括：所属练习id、所属练习题id、该题最大分值
@@ -60,5 +63,9 @@ public class PracticeQuestionExercise implements AnyviewEntity {
 
     /** 该练习题携带的附件，一个练习题可以携带多个附件 **/
     private List<FileWithExerciseAttachment> fileWithExerciseAttachments;
+
+    public Boolean isSelect(Integer value) {
+        return value == SchemeEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue() || value == SchemeEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue();
+    }
 
 }

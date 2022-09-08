@@ -32,7 +32,7 @@ public class SaveLabExerciseTask extends SaveTaskStrategy{
         this.studentIdList = task.studentIdList;
         this.taskName = task.taskName;
         // 加锁
-        if(!tryLock(task.taskName)){
+        if(this.taskName == null || !tryLock(this.taskName)){
             return;
         }
         // 获取到锁, 任务开始
@@ -45,7 +45,7 @@ public class SaveLabExerciseTask extends SaveTaskStrategy{
         } catch (Exception e) {
             e.printStackTrace();
         } finally {
-            unlock(task.taskName);
+            unlock(this.taskName);
         }
     }
 
@@ -61,8 +61,8 @@ public class SaveLabExerciseTask extends SaveTaskStrategy{
         this.list = task.list;
         this.studentIdList = task.studentIdList;
         this.taskName = task.taskName;
-        // 加锁
-        if(!tryLock(task.taskName)){
+        // 加锁, 此处有些班级没有课程编排与作业表关联，可能会导致空指针异常
+        if(this.taskName == null || !tryLock(this.taskName)){
             return;
         }
         // 获取到锁, 任务开始
@@ -76,7 +76,7 @@ public class SaveLabExerciseTask extends SaveTaskStrategy{
         } catch (Exception e) {
             e.printStackTrace();
         } finally {
-            unlock(task.taskName);
+            unlock(this.taskName);
         }
     }
 

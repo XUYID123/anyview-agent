@@ -8,8 +8,10 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
+import com.anyview.scheme.service.ClassService;
 import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeService;
+import com.anyview.scheme.service.UserFeignService;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -53,6 +55,12 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     @Resource
     private LabSchemePracticeQuestionFinishTimeDao labSchemePracticeQuestionFinishTimeDao;
 
+    @Resource
+    private ClassService classService;
+
+    @Resource
+    private UserFeignService userFeignService;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -89,11 +97,10 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
             super.insert(labSchemeContent);
             num++;
         }
-        //todo：更新labExercise
-//        List<Long> classIdList = classService.findBySchemeId(schemeId);
-//        if(classIdList!=null && classIdList.size()>0) {
-//            classIdList.forEach(userFeignService::reloadClassExercise);
-//        }
+        List<Long> classIdList = classService.findBySchemeId(schemeId);
+        if(classIdList!=null && classIdList.size()>0) {
+            classIdList.forEach(userFeignService::reloadClassExercise);
+        }
         //更新作业表
         Scheme scheme = new Scheme();
         scheme.setId(schemeId);

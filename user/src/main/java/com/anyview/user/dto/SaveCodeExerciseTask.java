@@ -31,7 +31,7 @@ public class SaveCodeExerciseTask extends SaveTaskStrategy {
 		this.studentIdList = task.studentIdList;
 		this.taskName = task.taskName;
 		// 加锁
-		if(!tryLock(task.taskName)){
+		if(this.taskName == null || !tryLock(this.taskName)){
 			return;
 		}
 		// 获取到锁, 任务开始
@@ -44,7 +44,7 @@ public class SaveCodeExerciseTask extends SaveTaskStrategy {
 		} catch (Exception e) {
 			e.printStackTrace();
 		} finally {
-			unlock(task.taskName);
+			unlock(this.taskName);
 		}
 	}
 
@@ -61,7 +61,7 @@ public class SaveCodeExerciseTask extends SaveTaskStrategy {
 		this.studentIdList = task.studentIdList;
 		this.taskName = task.taskName;
 		// 加锁
-		if(!tryLock(task.taskName)){
+		if(this.taskName == null || !tryLock(this.taskName)){
 			return;
 		}
 		// 获取到锁, 任务开始
@@ -75,7 +75,7 @@ public class SaveCodeExerciseTask extends SaveTaskStrategy {
 		} catch (Exception e) {
 			e.printStackTrace();
 		} finally {
-			unlock(task.taskName);
+			unlock(this.taskName);
 		}
 	}
 

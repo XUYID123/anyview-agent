@@ -295,6 +295,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // 自增提交次数以及修改最后提交时间
         if (!pqe.getIsTempSaved()) {
             labScore.setSubmitTime(new Date());
+            pqe.setSubmitTime(currentTime);
         }
         labScore.setUpdateTime(new Date());
         labScore.setUpdatePersonId(user.getId());
@@ -307,7 +308,6 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         pqe.setStudentId(user.getId());
         pqe.setIsCorrect(isSelect ? PracticeEnum.ExerciseCorrectEnum.correct.getValue() : PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
         pqe.setScore(score);
-        pqe.setSubmitTime(currentTime);
         // 默认空内容
         if (pqe.getExerciseContent() == null) {
             pqe.setExerciseContent("");

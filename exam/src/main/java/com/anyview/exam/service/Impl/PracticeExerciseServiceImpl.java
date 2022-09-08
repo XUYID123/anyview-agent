@@ -251,8 +251,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         LabExercise labExercise = labExerciseDao.findByPracticeQuestionAndStudentId(pqe.getPracticeQuestionId(), user.getId());
         // 获取相关练习题题目信息
         Integer type = practiceQuestionDao.findType(pqe.getPracticeQuestionId());
-        // TODO: 此处应该限制学生能提交的练习的范围
-        if (type == null) {
+        if (labExercise == null || type == null) {
             return ResultDto.buildSimpleErrorMessage("提交失败，请联系教师或管理员！");
         }
         PracticeQuestionExercise old = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(user.getId(), pqe.getPracticeQuestionId());

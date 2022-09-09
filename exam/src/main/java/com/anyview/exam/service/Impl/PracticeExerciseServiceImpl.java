@@ -356,6 +356,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             if (pqe == null) {
                 pqe = initLabPracticeExercise(e.getPracticeQuestionId(), user);
             }
+            pqe.setIsTempSaved(pqe.getSubmitTime() == null);
             e.setPqe(pqe);
             e.setFinishTime(dateMap.getOrDefault(pqe.getPracticeQuestionId(), null));
             // 如果是已批改的，顺便将正确答案也一并返回
@@ -389,6 +390,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (exercise == null) {
             exercise = initLabPracticeExercise(questionId, user);
         }
+        exercise.setIsTempSaved(exercise.getSubmitTime() == null);
         return ResultDto.buildSuccessData(exercise);
     }
 
@@ -418,7 +420,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     }
 
     @Override
-    public ResultDto<?> getLabPracticeQuestions(UserInfo user, Long labQuestionId, Long schemeId) {
+    public ResultDto<List<LabPracticeContent>> getLabPracticeQuestions(UserInfo user, Long labQuestionId, Long schemeId) {
         List<LabPracticeContent> contents = labPracticeContentDao.findByLabQuestionId(labQuestionId);
         List<LabSchemePracticeQuestionFinishTime> finishTimeList = labSchemePracticeQuestionFinishTimeDao.findBySchemeIdAndLabQuestionId(schemeId, labQuestionId);
         Map<Long, Date> dateMap = finishTimeList.stream().collect(

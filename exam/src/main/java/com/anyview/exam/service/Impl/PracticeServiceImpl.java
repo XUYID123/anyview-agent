@@ -58,9 +58,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     private ClassService classService;
 
     @Resource
-    private RedisUtil redisUtil;
-
-    @Resource
     private StudentDao studentDao;
 
     @Resource
@@ -448,7 +445,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
         oldPractice.setUpdatedDate(currentTime);
         // 记录一下结束通知事件
-        redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
+        RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
         // 发送延迟通知
         mqMessageService.sendMessageToDelayExchangeForPractice(new Long(between.toMillis()).intValue(), practice.getId().toString());
         log.info("练习:'{}'被发布, 操作人:'{}'", practice.getId(), user.getId());
@@ -485,7 +482,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setRoleIdOfUpdatedBy(user.getRoleId());
         practice.setUpdatedDate(currentTime);
         // 手动结束的话就不用再记录了，直接删除
-        redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practiceId);
+        RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practiceId);
         log.info("练习:'{}'被手动结束, 操作人:'{}'", practice.getId(), user.getId());
         if(update(practice) > 0){
             autoEvaluatePractice(practiceId);
@@ -528,9 +525,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             oldPractice.setDuration(oldPractice.getDuration() + time);
         }
         // 先删除
-        redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId());
+        RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId());
         // 再插入
-        redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
+        RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
         // 发送延迟通知
         mqMessageService.sendMessageToDelayExchangeForPractice(new Long(nowBetween.toMillis()).intValue(), practice.getId().toString());
 

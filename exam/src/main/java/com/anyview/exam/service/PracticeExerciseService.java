@@ -3,6 +3,7 @@ package com.anyview.exam.service;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.entity.LabPracticeContent;
 import com.anyview.entity.Practice;
 import com.anyview.entity.PracticeExerciseScore;
 import com.anyview.entity.PracticeQuestionExercise;
@@ -63,7 +64,7 @@ public interface PracticeExerciseService extends BaseService<Long, Practice> {
      * @param schemeId
      * @return result
      */
-    ResultDto<?> getLabPracticeQuestions(UserInfo user, Long labQuestionId, Long schemeId);
+    ResultDto<List<LabPracticeContent>> getLabPracticeQuestions(UserInfo user, Long labQuestionId, Long schemeId);
 
     /**
      * done: 选择题自动批改

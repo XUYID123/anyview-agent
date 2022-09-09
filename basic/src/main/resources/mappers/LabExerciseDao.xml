@@ -267,7 +267,7 @@
     <update id="saveWatchPoints">
         UPDATE t_lab_exercise
         SET
-            watchpoints = #{watchpoints}
+            watchpoints = #{watchPoints}
         WHERE id = #{id}
     </update>
 

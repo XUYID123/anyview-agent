@@ -85,4 +85,10 @@ public class RedisConstants {
     /** 存储检测练习结束状态的延迟任务zSet-key **/
     public static final String Z_SET_KEY_FOR_PRACTICE = "delay:practiceFinishStatus";
 
+    /** 通用缓存：5mins */
+    public static final long COMMON_CACHE_TIME = 5 * 1000;
+
+    /** 实验练习题缓存 **/
+    public static final String REDIS_LAB_PRACTICE_QUESTION_CACHE = "lab:practice_question:";
+
 }

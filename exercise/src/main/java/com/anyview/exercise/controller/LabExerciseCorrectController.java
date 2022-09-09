@@ -1,10 +1,12 @@
 package com.anyview.exercise.controller;
 
 import com.anyview.dto.*;
+import com.anyview.exercise.constants.RedisConstants;
 import com.anyview.exercise.dto.LabExerciseDetail;
 import com.anyview.exercise.service.CourseArrangeService;
 import com.anyview.exercise.service.LabExerciseService;
 import com.anyview.exercise.service.LabQuestionService;
+import com.anyview.exercise.util.RedisUtil;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -44,6 +46,7 @@ public class LabExerciseCorrectController {
      * @return 班级数据总结列表
      */
     @GetMapping("/list/class-data")
+    @SuppressWarnings("unchecked")
     public ResultDto<?> classDataListOfHomework(@RequestParam(value = "teacherId") Long teacherId,
                                                 @RequestParam(value = "term") String term,
                                                 @RequestParam(value = "courseId") Long courseId,
@@ -68,7 +71,22 @@ public class LabExerciseCorrectController {
             sortPropertyName = null;
         }
         teacherId = role.isTeacher() ? currentUser.getId() : teacherId;
-        return ResultDto.buildSuccessData(labExerciseService.getClassDataList(teacherId, courseId, schemeId, term, proportion, search, sortPropertyName, sortRule, pageNumber, pageSize));
+        String item = teacherId + "_" + term + "_" + courseId + "_" + schemeId + "_" + proportion + "_" +
+                search + "_" + sortPropertyName + "_" + sortRule + "_" + pageNumber + "_" + pageSize;
+        AnyviewPageInfo<SchemeClassDto> resultDto = (AnyviewPageInfo<SchemeClassDto>) RedisUtil.hget(
+                RedisConstants.REDIS_LAB_CORRECT_CLASS_DATA_CACHE,
+                item);
+        if (resultDto != null) {
+            return ResultDto.buildSuccessData(resultDto);
+        }
+        resultDto = labExerciseService.getClassDataList(teacherId, courseId, schemeId, term, proportion, search, sortPropertyName, sortRule, pageNumber, pageSize);
+        if (resultDto != null) {
+            RedisUtil.hset(
+                    RedisConstants.REDIS_LAB_CORRECT_CLASS_DATA_CACHE,
+                    item,
+                    resultDto, RedisConstants.COMMON_CACHE_TIME);
+        }
+        return ResultDto.buildSuccessData(resultDto);
     }
 
 

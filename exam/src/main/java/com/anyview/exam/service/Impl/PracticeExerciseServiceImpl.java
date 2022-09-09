@@ -394,7 +394,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (!exercise.getIsTempSaved()) {
             Map<String, Object> params = Collections.singletonMap("practiceQuestionId", exercise.getPracticeQuestionId());
             List<PracticeQuestionSolution> practiceQuestionSolutions = practiceQuestionSolutionDao.findByParams(params);
-            if (IterableUtils.isEmpty(practiceQuestionSolutions)) {
+            if (!IterableUtils.isEmpty(practiceQuestionSolutions)) {
                 exercise.setPracticeQuestionSolution(practiceQuestionSolutions.get(0));
             } else {
                 exercise.setPracticeQuestionSolution(new PracticeQuestionSolution());

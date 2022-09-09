@@ -4,11 +4,13 @@ import com.alibaba.fastjson.JSONObject;
 import com.anyview.entity.Scheme;
 import com.anyview.service.BaseService;
 import org.dom4j.DocumentException;
-
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 作业表的service
+ * @author author
+ */
 public interface SchemeService extends BaseService<Long, Scheme> {
 
 	/**
@@ -23,7 +25,7 @@ public interface SchemeService extends BaseService<Long, Scheme> {
 	 * @param schemeIds id列表
 	 * @return :
 	 */
-	List<Scheme> getSchemesByIds(List<Long> schemeIds);
+	List<Scheme> findByIds(List<Long> schemeIds);
 
 	/**
 	 * 根据班级id找作业表List
@@ -40,16 +42,23 @@ public interface SchemeService extends BaseService<Long, Scheme> {
 	List<Scheme> findByCourseArrangeId(Long courseArrangeId);
 
     /**
-     * 获取学生答案
-     * @param exerciseId 答案id
+     * 获取学生exercise
+     * @param exerciseId 获取学生exerciseid
      * @return 学生答案的json
      * @throws DocumentException :
      */
-	JSONObject getExercise(Long exerciseId) throws DocumentException;
+	JSONObject getCodeExercise(Long exerciseId) throws DocumentException;
+
+	/**
+	 * 获取学生实验题答案
+	 * @param exerciseId 答案id
+	 * @return 学生答案的json
+     * @throws DocumentException:
+	 */
+	JSONObject getLabExercise(Long exerciseId) throws DocumentException;
 
 
 
-    List<Scheme> findByParams(Map<String,Object> params);
-
+    List<Scheme> findByParams(Map<String, Object> params);
 
 }

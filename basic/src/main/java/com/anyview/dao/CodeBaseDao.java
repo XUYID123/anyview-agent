@@ -45,7 +45,7 @@ public interface CodeBaseDao extends BaseDao<Long, CodeBase> {
      * @param pid
      * @return
      */
-    List<CodeBase>  getAllByPid (@Param("pid") Integer pid);
+    List<CodeBase>  getAllByPid(@Param("pid") Integer pid);
 
 
     /**
@@ -54,7 +54,7 @@ public interface CodeBaseDao extends BaseDao<Long, CodeBase> {
      * @param lid
      * @return
      */
-    List<CodeBase>  getAllByLidAndPid(@Param("pid") Integer pid,@Param("lid") Integer lid);
+    List<CodeBase>  getAllByLidAndPid(@Param("pid") Integer pid, @Param("lid") Integer lid);
 
 
 

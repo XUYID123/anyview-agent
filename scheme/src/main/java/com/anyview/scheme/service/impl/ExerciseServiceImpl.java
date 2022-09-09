@@ -4,11 +4,10 @@ import com.anyview.dao.ExerciseDao;
 import com.anyview.entity.Exercise;
 import com.anyview.scheme.service.ExerciseService;
 import com.anyview.service.impl.BaseServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +16,7 @@ import java.util.Map;
 @Transactional
 public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> implements ExerciseService {
 
-    @Autowired
+    @Resource
     private ExerciseDao exerciseDao;
 
     @Override

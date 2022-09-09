@@ -19,9 +19,9 @@ public interface CourseAndSystemCourseDao extends BaseDao<Long, CourseAndSystemC
 	 * @param saveSystemCourseIds 需要保存的systemCourse的id的List
 	 */
 	void deleteNotInScIds(
-			@Param("courseId") Long courseId,
-			@Param("wantToSaveSystemCourseIds") Long[] saveSystemCourseIds
-	);
+            @Param("courseId") Long courseId,
+            @Param("wantToSaveSystemCourseIds") Long[] saveSystemCourseIds
+    );
 
 	/**
 	 * 根据课程id来获取系统课程id

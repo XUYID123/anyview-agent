@@ -12,11 +12,11 @@ import java.util.List;
 
 public interface DetectionSingleDao extends BaseDao<String, DetectionSingle> {
 
-    Long clear(@Param("id")String id);
+    Long clear(@Param("id") String id);
 
-    Long isClearing(@Param("id")String id);
+    Long isClearing(@Param("id") String id);
 
-    Long isDetecting(@Param("id")String id);
+    Long isDetecting(@Param("id") String id);
 
     Long updateData(DetectionSingle single);
 

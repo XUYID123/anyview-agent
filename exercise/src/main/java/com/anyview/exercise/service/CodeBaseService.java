@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * @author dyr
- * @data 2022/2/20
+ * @date 2022/2/20
  * @apiNote
  */
 public interface CodeBaseService extends BaseService<Long, CodeBase> {
@@ -19,59 +19,47 @@ public interface CodeBaseService extends BaseService<Long, CodeBase> {
     /**
      * 批量检测存量数据(前)
      * @param status 存量检测阶段参数，0代表开始时间之前的检测,1代表开始之后的检测
-     * @return
      */
-    ResultDto batchInspection(Integer status);
-
+    ResultDto<?> batchInspection(Integer status);
 
     /**
      * 批量检测存量数据(后)
      * @param status
      * @param date
-     * @return
      * @throws ParseException
      */
-     ResultDto batchInspectionAfterTime(Integer status,String date) throws ParseException;
-
-
-
+     ResultDto<?> batchInspectionAfterTime(Integer status, String date) throws ParseException;
 
     /**
      * 增量检测存数据，并且将最高相似度返回
      * @param eid
-     * @return
      */
     void  incrementalDetection(Long eid);
-
 
     /**
      * 撤销某道题目的代码库内容
      * @param pid
-     * @return
      */
-     ResultDto changeCodeBaseStatus(Integer pid);
+     ResultDto<?> changeCodeBaseStatus(Integer pid);
 
 
     /**
      * 初始化最高相似度为-1；
-     * @return
      */
-     ResultDto changeMostSimilarityStatus();
+     ResultDto<?> changeMostSimilarityStatus();
 
 
     /**
      * 获取两个比较得出的相似度代码相同部分高亮显示
-     * @return
      */
-    ResultDto getSimilarityContent(Long eid1, Long eid2,Long createId) throws DocumentException;
+    ResultDto<?> getSimilarityContent(Long eid1, Long eid2, Long createId) throws DocumentException;
 
 
     /**
      * 获取对应最高相似度的学生信息
      * @param eid
-     * @return
      */
-    ResultDto getMostSimilarityStudents(List<Integer> eid);
+    ResultDto<?> getMostSimilarityStudents(List<Integer> eid);
 
 
     /**
@@ -82,14 +70,12 @@ public interface CodeBaseService extends BaseService<Long, CodeBase> {
 
     /**
      * 存量检测补丁
-     * @return
      */
-    ResultDto completeResult();
+    ResultDto<?> completeResult();
 
     /**
      *测试接口
-     * @return
      */
-    ResultDto test();
+    ResultDto<?> test();
 
 }

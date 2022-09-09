@@ -20,6 +20,7 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
      * @return 返回修改结果
      */
     ResultDto<?> updateCommentStatus(Long eId);
+
     /**
      * 给某道题的答案添加批注
      *
@@ -27,6 +28,7 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
      * @return 返回提示信息
      */
     ResultDto<?> saveComment(CommentBo commentBo);
+
     /**
      * 一道题目的完成情况、平均次数、做题时长
      * 分为 已完成学生、所有学生、
@@ -38,6 +40,7 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
 
     /**
      * 根据班级id和题目id获取该班所有学生该题的答案
+     *
      * @param cId 班级id
      * @param pId 题目id
      * @return
@@ -75,68 +78,73 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
     /**
      * 根据作业表id和课程编排id, 获取作业表的全部题目数据.
      * 数据包括教师的作业表下, 其相关班级学生的做题结果总结:
-     *     已完成人数, 平均编译正确/错误次数, 平均运行正确/错误次数, 平均做题时长
-     * @param teacherId 教师id。null时为管理员调用
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param term 学期。"全部学期"：全部学期；其他：指定学期
-     * @param search 模糊查询: 题目编号, 题目简介
+     * 已完成人数, 平均编译正确/错误次数, 平均运行正确/错误次数, 平均做题时长
+     *
+     * @param teacherId        教师id。null时为管理员调用
+     * @param courseId         课程id
+     * @param schemeId         作业表id
+     * @param term             学期。"全部学期"：全部学期；其他：指定学期
+     * @param search           模糊查询: 题目编号, 题目简介
      * @param sortPropertyName 排序关键字
-     * @param sortRule 排序规则
-     * @param pageNumber 分页的页码
-     * @param pageSize 分页的大小
+     * @param sortRule         排序规则
+     * @param pageNumber       分页的页码
+     * @param pageSize         分页的大小
      * @return 题目数据总结列表
      */
     AnyviewPageInfo<SchemeDetailDto> problemDataListOfHomework(Long teacherId, Long courseId, Long schemeId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
 
     /**
      * 题目平均数据。包括只统计已通过的，全部两类
+     *
      * @param teacherId 教师id
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param term 学期
+     * @param courseId  课程id
+     * @param schemeId  作业表id
+     * @param term      学期
      * @param problemId 题目id
-     * @param classId 班级id
+     * @param classId   班级id
      * @return 平均数据的map集
      */
     Map<String, Object> problemDataAvg(Long teacherId, Long courseId, Long schemeId, String term, Long problemId, Long classId);
 
     /**
      * 指定学期、教师、作业表、题目、班级下学生的做题结果列表
-     * @param teacherId 教师id
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param problemId 题目id
-     * @param classId 班级id
-     * @param term 学期。null：全部学期；其他：指定学期
-     * @param search 模糊查询：班级名，学生学号，学生姓名
+     *
+     * @param teacherId        教师id
+     * @param courseId         课程id
+     * @param schemeId         作业表id
+     * @param problemId        题目id
+     * @param classId          班级id
+     * @param term             学期。null：全部学期；其他：指定学期
+     * @param search           模糊查询：班级名，学生学号，学生姓名
      * @param sortPropertyName 排序关键字
-     * @param sortRule 排序规则
-     * @param pageNumber 分页的页码
-     * @param pageSize 分页的大小
+     * @param sortRule         排序规则
+     * @param pageNumber       分页的页码
+     * @param pageSize         分页的大小
      * @return 做题结果列表
      */
     AnyviewPageInfo<ExerciseDetail> studentDataListOfProblem(Long teacherId, Long courseId, Long schemeId, Long problemId, Long classId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
 
     /**
      * 指定教师、作业表下，相关班级的每个章节数据总结列表
-     * @param teacherId 教师id
-     * @param schemeId 作业表id
-     * @param term 学期. null: 全部学期, 其他: 指定学期
-     * @param proportion 百分之proportion的学生已完成题数
-     * @param search 模糊查询：班级名
+     *
+     * @param teacherId        教师id
+     * @param schemeId         作业表id
+     * @param term             学期. null: 全部学期, 其他: 指定学期
+     * @param proportion       百分之proportion的学生已完成题数
+     * @param search           模糊查询：班级名
      * @param sortPropertyName 排序关键字
-     * @param sortRule 排序规则
-     * @param pageNumber 分页的页码
-     * @param pageSize 分页的大小
+     * @param sortRule         排序规则
+     * @param pageNumber       分页的页码
+     * @param pageSize         分页的大小
      * @return 班级数据总结列表
      */
     AnyviewPageInfo<SchemeClassDto> classDataListOfHomework(Long teacherId, Long courseId, Long schemeId, String term, Integer proportion, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
 
     /**
      * 获取多个班级平均数据
-     * @param teacherId 教师id
-     * @param schemeId 作业表id
+     *
+     * @param teacherId   教师id
+     * @param schemeId    作业表id
      * @param classIdList 班级id列表
      * @return 平均质量分、平均过程分、平均在线时长、平均完成题数
      */
@@ -144,13 +152,14 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
 
     /**
      * 指定教师、作业表、学期下，某些班级的全部学生的章节做题清空列表
-     * @param schemeId 作业表id
-     * @param classIds 班级id列表
-     * @param search 模糊查询：班级名、学生学号、学生姓名
+     *
+     * @param schemeId         作业表id
+     * @param classIds         班级id列表
+     * @param search           模糊查询：班级名、学生学号、学生姓名
      * @param sortPropertyName 排序关键字
-     * @param sortRule 排序规则
-     * @param pageNumber 分页的页码
-     * @param pageSize 分页的大小
+     * @param sortRule         排序规则
+     * @param pageNumber       分页的页码
+     * @param pageSize         分页的大小
      * @return 学生章节数据列表
      */
     AnyviewPageInfo<StuScore> studentDataListOfHomework(Long teacherId, String term, Long courseId, Long schemeId, List<Long> classIds, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
@@ -199,9 +208,10 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
 
     /**
      * 修改分数
+     *
      * @param eid
      * @param score
-     * @param type 1过程分；2质量分
+     * @param type  1过程分；2质量分
      * @return
      */
     long updateScore(Long eid, Float score, Integer type);
@@ -209,6 +219,7 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
     /**
      * 单个班级，全部题目/某题目做题数据自动评分并异步更新
      * 如果长期未更新，那么耗时巨大，需要几分钟，所以进行异步操作
+     *
      * @param exercises
      * @param schemeId
      * @param classId
@@ -217,6 +228,7 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
 
     /**
      * 单个班级，全部题目/某题目做题数据自动评分并更新
+     *
      * @param exercises
      * @param schemeId
      * @param classId
@@ -225,6 +237,7 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
 
     /**
      * 设置某作业帮全班的做题数据为自动评分，包括质量分、过程分
+     *
      * @param schemeId
      * @param classId
      * @return
@@ -233,11 +246,12 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
 
     /**
      * 作业表图形概况
-     * @param schemeId 作业表id
+     *
+     * @param schemeId   作业表id
      * @param proportion 百分之几的学生完成
      * @return 有序的图形数组
      */
-    List<VisualDto<Integer,Integer>> visualScheme(Long schemeId, List<Long> classIds, int proportion);
+    List<VisualDto<Integer, Integer>> visualScheme(Long schemeId, List<Long> classIds, int proportion);
 
     List<VisualDto<Long, Integer>> visualSchemeChapter(Long schemeId, List<Long> classIds, Integer chapter);
 

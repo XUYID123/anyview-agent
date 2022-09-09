@@ -1,11 +1,8 @@
 package com.anyview.scheme.service;
 
-import com.anyview.entity.ClassAndStudent;
 import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.service.BaseService;
-
 import java.util.List;
-import java.util.Map;
 
 public interface CourseArrangeAndSchemeService extends BaseService<Long,CourseArrangeAndScheme> {
 

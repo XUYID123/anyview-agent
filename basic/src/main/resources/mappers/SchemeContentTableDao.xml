@@ -261,11 +261,20 @@
 		and PID=#{questionId}
 	</delete>
 
-	<select id="getCountBySchemeId" resultType="int">
+
+    <select id="getCountBySchemeId" resultType="int">
 		SELECT count(*)
 		FROM SchemeContentTable
 		WHERE Enabled = 1
 		  AND VID = #{schemeId}
+	</select>
+
+	<!-- int getLabCountBySchemeId(@Param("schemeId") Long schemeId); -->
+    <select id="getLabCountBySchemeId" resultType="int">
+		SELECT count(*)
+		FROM t_lab_scheme_content
+		WHERE Enabled = 1
+		  AND scheme_id = #{schemeId}
 	</select>
 
 	<select id="getCountBySchoolId" resultType="int">

@@ -1,6 +1,7 @@
 package com.anyview.scheme.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.constants.FileEnum;
 import com.anyview.dao.FileInformationDao;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.FileInformation;
@@ -10,11 +11,11 @@ import com.anyview.scheme.util.SchemeFileUtil;
 import com.anyview.utils.ftp.FtpUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import javax.annotation.Resource;
 import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -27,18 +28,17 @@ import java.util.*;
  */
 
 @Slf4j
-
 @Service
 @Transactional
 public class FileServiceImpl implements FileService {
 
-    @Autowired
+    @Resource
     private FileInformationDao fileInformationDao;
 
     @Value("${file.readUrl}")
     private String readUrl;
 
-    @Autowired
+    @Resource
     private FtpUtil ftpUtil;
 
     @Override
@@ -55,42 +55,41 @@ public class FileServiceImpl implements FileService {
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM");
         String time = format.format(new Date());
         //保存文件
+        boolean isSuccess = true;
         if (isPicture(realityName) || isVideo(realityName) || isVoice(realityName)) {
-            try {
-                ftpUtil.uploadFile(realityName,"/" +time,multipartFile.getInputStream());
-                //存储文件信息到数据库
+            try (InputStream inputStream = multipartFile.getInputStream()){
+                ftpUtil.uploadFile(realityName,"/" +time,inputStream);
                 insertFileInformation(realityName, filename);
             } catch (IOException e) {
+                isSuccess = false;
                 log.warn("warn",e);
             }
         }
 
         //根据不同类型返回不同result
-        if (isPicture(realityName)) {
-            JSONObject object = new JSONObject();
-            object.put("url",readUrl + time + "/" + realityName);
-            object.put("alt", "");
-            object.put("href", "");
-            List<JSONObject> list = new LinkedList<>();
-            list.add(object);
-            JSONObject jsonObject = new JSONObject();
-            jsonObject.put("errno", 0);
-            jsonObject.put("data",list);
-            return jsonObject;
+        JSONObject object = new JSONObject();
+        object.put("url",readUrl + time + "/" + realityName);
+        object.put("type", getFileType(filename));
+        object.put("isSuccess",isSuccess && Objects.nonNull(getFileType(filename)));
+        return object;
+    }
 
-        }else if (isVideo(realityName) || isVoice(realityName)) {
-            JSONObject object = new JSONObject();
-            object.put("url", readUrl + time + "/" + realityName);
-            JSONObject jsonObject = new JSONObject();
-            jsonObject.put("errno",0);
-            jsonObject.put("data",object);
-            return jsonObject;
+
+    @Override
+    public String saveFile(InputStream inputStream,String filename) {
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM");
+        String time = format.format(new Date());
+        //获取文件后缀名
+        String extension = FilenameUtils.getExtension(filename);
+        String realityName;
+        if ("".equals(extension)) {
+            throw new RuntimeException("图片上传失败");
         } else {
-            JSONObject jsonObject = new JSONObject();
-            jsonObject.put("errno",1);
-            jsonObject.put("object","");
-            return jsonObject;
+            realityName = SchemeFileUtil.getFileName("." + extension);
         }
+        insertFileInformation(realityName, filename);
+        ftpUtil.uploadFile(realityName,"/" +time,inputStream);
+        return readUrl + time + "/" + realityName;
     }
 
     /**
@@ -128,7 +127,7 @@ public class FileServiceImpl implements FileService {
     }
 
     /** 存储文件信息到数据库*/
-    private void insertFileInformation(String realityName, String filename) {
+    public void insertFileInformation(String realityName, String filename) {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         FileInformation fileInformation = new FileInformation();
         fileInformation.setCreatedUserData(userInfo);
@@ -178,4 +177,16 @@ public class FileServiceImpl implements FileService {
         return filename.matches(videoType);
     }
 
+    private Integer getFileType(String filename) {
+        if (isPicture(filename)) {
+            return FileEnum.contentKind.PICTURE.getValue();
+        }
+        if (isVideo(filename)) {
+            return FileEnum.contentKind.VIDEO.getValue();
+        }
+        if (isVoice(filename)) {
+            return FileEnum.contentKind.VOICE.getValue();
+        }
+        return null;
+    }
 }

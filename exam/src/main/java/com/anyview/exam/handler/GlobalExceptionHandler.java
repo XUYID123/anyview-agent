@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
 /**
- * @Author CZM
- * @create 2020/10/27
+ * @author CZM
+ * @date   2020/10/27
  */
 @RestControllerAdvice
 @Slf4j

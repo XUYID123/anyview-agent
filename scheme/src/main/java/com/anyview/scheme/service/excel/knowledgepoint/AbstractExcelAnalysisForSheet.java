@@ -6,7 +6,7 @@ import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.exception.ExcelDataConvertException;
 import com.alibaba.excel.read.metadata.ReadSheet;
 import com.anyview.scheme.exception.ImportantErrorException;
-import com.anyview.scheme.service.excel.questionBank.AnalysisEventListenerAdapter;
+import com.anyview.scheme.service.excel.codequestion.AnalysisEventListenerAdapter;
 
 import java.util.*;
 
@@ -15,7 +15,7 @@ import java.util.*;
  * @author dada fzw
  * @date 2021/7/15-20:04
  */
-public abstract class AbstractExcelAnalysisForSheet<T, DTO extends T> {
+public abstract class AbstractExcelAnalysisForSheet<T, DTO> {
 
     protected final String sheetName;
     protected final Integer headColLength;

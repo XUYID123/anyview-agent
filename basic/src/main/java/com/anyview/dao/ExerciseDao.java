@@ -390,9 +390,9 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      */
     List<Exercise> getAllByPidMaster(@Param("pid") Integer pid);
 
-    List<Exercise> getAllByPid( @Param("pid") Integer pid);
+    List<Exercise> getAllByPid(@Param("pid") Integer pid);
 
-    List<Exercise> getAllByPid2( @Param("pid") Integer pid);
+    List<Exercise> getAllByPid2(@Param("pid") Integer pid);
 
     /**
      * 获取exercise的所有pid
@@ -405,9 +405,9 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      *
      * @param eid  exercise的主键
      */
-    void updateTheMostSimilarity(@Param("eid") Long eid,@Param("mostSimilarity") Long mostSimilarity);
+    void updateTheMostSimilarity(@Param("eid") Long eid, @Param("mostSimilarity") Long mostSimilarity);
 
-    void updateTheMostSimilarityMaster(@Param("eid") Long eid,@Param("mostSimilarity") Long mostSimilarity);
+    void updateTheMostSimilarityMaster(@Param("eid") Long eid, @Param("mostSimilarity") Long mostSimilarity);
 
     /**
      * 获取所有exercise的最高相似度

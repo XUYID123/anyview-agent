@@ -2,12 +2,8 @@ package com.anyview.scheme.util;
 
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.web.multipart.MultipartFile;
-
 import javax.servlet.http.HttpServletRequest;
 import java.io.File;
-import java.lang.reflect.Array;
-import java.util.Arrays;
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -17,68 +13,57 @@ import java.util.UUID;
  */
 public class SchemeFileUtil {
 
-	public final static  String SIZE_B = "B";
+    public final static  String SIZE_B = "B";
 
-	public final static String SIZE_M = "M";
+    public final static String SIZE_M = "M";
 
-	public final static String SIZE_G = "G";
+    public final static String SIZE_G = "G";
 
-	public final static String SIZE_K = "K";
+    public final static String SIZE_K = "K";
 
-	public final static String SIZE_T = "T";
+    public final static String SIZE_T = "T";
 
-	private static final List<String> ATTR_EXCEL_LIST = Arrays.asList("Attr.xlsx", "Attr.xls");
-
-	/**
-	 * 是否为Attr.xls(x)
-	 * @param filename 文件名称
-	 * @return 是否是attr.xls(x)文件
-	 */
-	public static boolean isAttrExcel(String filename) {
-		return ATTR_EXCEL_LIST.contains(filename);
-	}
-
-	/**
-	 * 判断filename是否是fileType类型中的一种
-	 * @param filename 文件名称
-	 */
+    /**
+     * 判断filename是否是fileType类型中的一种
+     * @param filename 文件名称
+     */
 	public static boolean isFileType(String filename, String... fileType) {
-		//判断是否含有.
-		int typeBeginIndex = filename.lastIndexOf(".");
-		if (typeBeginIndex == -1) {
-			return false;
-		} else {
-			for (String isType : fileType){
-				if (filename.substring(typeBeginIndex + 1).equals(isType)){
-					return true;
-				}
-			}
-			return false;
-		}
-	}
+	    //判断是否含有.
+        int typeBeginIndex = filename.lastIndexOf(".");
+        if (typeBeginIndex == -1) {
+            return false;
+        } else {
+            for (String isType : fileType){
+                if (filename.substring(typeBeginIndex + 1).equals(isType)){
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
-	/**
-	 * 检查文件大小
-	 * @param len 文件的len,B为单位的
-	 * @param size 文件需要的大小
-	 * @param unit size的单位
-	 * @return len的大小是否小于size.unit
-	 */
-	public static boolean checkFileSize(Long len,Double size, String unit) {
-		double fileSize = 0.0;
-		if (SIZE_G.equals(unit)) {
-			fileSize = (double)len / (1024 * 1024 * 1024);
-		} else if (SIZE_M.equals(unit)) {
-			fileSize = (double)len / (1024 * 1024);
-		} else if (SIZE_K.equals(unit)) {
-			fileSize = (double)len / 1024 ;
-		} else if (SIZE_B.equals(unit)) {
-			fileSize = (double)len ;
-		}
-		return fileSize <= size;
-	}
+    /**
+     * 检查文件大小
+     * @param len 文件的len,B为单位的
+     * @param size 文件需要的大小
+     * @param unit size的单位
+     * @return len的大小是否小于size.unit
+     */
+    public static boolean checkFileSize(Long len,Double size, String unit) {
+	    double fileSize = 0.0;
+        if (SIZE_G.equals(unit)) {
+            fileSize = (double)len / (1024 * 1024 * 1024);
+        } else if (SIZE_M.equals(unit)) {
+            fileSize = (double)len / (1024 * 1024);
+        } else if (SIZE_K.equals(unit)) {
+            fileSize = (double)len / 1024 ;
+        } else if (SIZE_B.equals(unit)) {
+            fileSize = (double)len ;
+        }
+        return fileSize <= size;
+    }
 
-	/**
+    /**
 	 * 删除指定文件 , 不能是文件夹
 	 * @param file 是一个文件
 	 * @return
@@ -115,8 +100,8 @@ public class SchemeFileUtil {
 			// 具体上传路径
 			String destPath = request.getServletContext().getRealPath(
 					File.separator + "upload" +
-							File.separator + extension +
-							File.separator + UUID.randomUUID() + "." + extension
+					File.separator + extension +
+					File.separator + UUID.randomUUID() + "." + extension
 			);
 
 			// 路径对应的File对象
@@ -136,17 +121,17 @@ public class SchemeFileUtil {
 		return null;
 	}
 
-	/**
-	 * 生成文件名称
-	 * @param filename 原始文件名称或类型
-	 * @return 生成的文件名称
-	 */
-	public static String getFileName(String filename){
-		return getFileName()+filename;
-	}
+    /**
+     * 生成文件名称
+     * @param filename 原始文件名称或类型
+     * @return 生成的文件名称
+     */
+    public static String getFileName(String filename){
+        return getFileName()+filename;
+    }
 
-	public static String getFileName() {
-		return UUID.randomUUID().toString().replace("-","");
-	}
+    public static String getFileName() {
+        return UUID.randomUUID().toString().replace("-","");
+    }
 
 }

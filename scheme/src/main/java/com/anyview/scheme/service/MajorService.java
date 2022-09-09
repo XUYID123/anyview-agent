@@ -2,7 +2,6 @@ package com.anyview.scheme.service;
 
 import com.anyview.entity.Major;
 import com.anyview.service.BaseService;
-
 import java.util.List;
 
 /**

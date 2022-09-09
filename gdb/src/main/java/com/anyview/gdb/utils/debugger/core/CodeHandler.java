@@ -1,10 +1,13 @@
 package com.anyview.gdb.utils.debugger.core;
 
-import com.anyview.gdb.utils.debugger.GDB.GdbCodeHandler;
-import com.anyview.gdb.utils.debugger.PDB.PdbCodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.*;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
-import com.anyview.gdb.utils.debugger.core.enums.LanguageEnum;
+import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
@@ -37,8 +40,18 @@ public abstract class CodeHandler {
 
     /** 随机数种子 */
     protected long randomSeed = 0;
+    /**
+     * 作业类型
+     * 0 原始性 即实验题
+     * 1 Oj作业
+     */
+    protected int workType;
     /** 题目内容id */
     protected Integer eid;
+    /**
+     * 实验题做题数据id
+     */
+    protected Long labExerciseId;
     /** 用户名 */
     protected String username;
     /** 错误数据 */
@@ -47,6 +60,10 @@ public abstract class CodeHandler {
     protected String questionName;
     /** 用户代码内容 */
     protected String studentCode;
+    /**
+     * 用户代码信息
+     */
+    protected List<CodingFileInfo> codingFileInfos;
     /** 调试时标识符 */
     protected boolean debugging;
     /** handler最近使用时间戳 */
@@ -54,7 +71,7 @@ public abstract class CodeHandler {
     /** 最新编译时间 */
     protected long lastDebugDate;
     /** 线程睡眠时间 */
-    protected final int sleepTime = 1000 * 10;
+    protected final int sleepTime = 1000 * 100;
     /** Handler最长存在时间 */
     protected final static long HANDLER_OUTDATED_TIMESTAMP = TimeUnit.MINUTES.toMillis(40);
     /** 调试线程最长存在时间 */
@@ -64,9 +81,21 @@ public abstract class CodeHandler {
      * 开始编译
      *
      * @param compileFormat 编译数据结构
-     * @return
+     * @return 编译结果
      */
-    public abstract String compile(CompileFormat compileFormat);
+    public String compile(CompileFormat compileFormat){
+        throw new UnsupportedOperationException("compile");
+    }
+
+    /**
+     * 开始编译
+     *
+     * @param compileInfo 编译数据结构
+     * @return 编译结果
+     */
+    public String compileLab(CompileInfo compileInfo){
+        throw new UnsupportedOperationException("compileLab");
+    }
 
     /**
      * 中断编译
@@ -74,12 +103,22 @@ public abstract class CodeHandler {
     public abstract void interruptCompile();
 
     /**
-     * 开始运行
-     *
+     * 开始成组运行
      * @param runFormat 运行数据结构
-     * @return
+     * @return 运行结果
      */
-    public abstract Data runGroup(RunFormat runFormat);
+    public Data runGroup(RunFormat runFormat){
+        throw new UnsupportedOperationException("runGroup");
+    }
+
+    /**
+     * 开始运行
+     * @param runInfo 运行数据
+     * @return gdb中运行和调试的结果
+     */
+    public Data runLab(RunInfo runInfo){
+        throw new UnsupportedOperationException("runLab");
+    }
 
     /**
      * 中断运行
@@ -94,7 +133,30 @@ public abstract class CodeHandler {
      * @param watchPoints 观察点
      * @return 运行后的Data信息
      */
-    public abstract Data startDebug(DebugFormat debugFormat, List<VisualData> visualData, List<String> watchPoints);
+    public Data startDebug(DebugFormat debugFormat, List<VisualData> visualData, List<String> watchPoints){
+        throw new UnsupportedOperationException("startDebug");
+    }
+
+    /**
+     * 开始调试
+     *
+     * @param debugInfo 调试数据结构
+     * @param visualData  变量可视化数据表
+     * @param watchPoints 观察点
+     * @return 运行后的Data信息
+     */
+    public Data startDebugLab(DebugInfo debugInfo, List<VisualData> visualData, List<String> watchPoints){
+        throw new UnsupportedOperationException("startDebugLab");
+    }
+    /**
+     * 调试——下一步
+     *
+     * @param cmd next\step\continue
+     * @return 运行后的Data信息
+     */
+    public Data nextStepOj(String cmd){
+        throw new UnsupportedOperationException("nextStepOj");
+    }
 
     /**
      * 调试——下一步
@@ -102,14 +164,27 @@ public abstract class CodeHandler {
      * @param cmd next\step\continue
      * @return 运行后的Data信息
      */
-    public abstract Data nextStep(String cmd);
+    public Data nextStepLab(String cmd){
+        throw new UnsupportedOperationException("nextStepLab");
+    }
 
     /**
      * 退出调试
      *
      * @return 运行后的Data信息
      */
-    public abstract Data quitDebug();
+    public Data quitDebugOj(){
+        throw new UnsupportedOperationException("quitDebugOj");
+    }
+
+    /**
+     * 退出调试
+     *
+     * @return 运行后的Data信息
+     */
+    public Data quitDebugLab(){
+        throw new UnsupportedOperationException("quitDebugLab");
+    }
 
     /**
      * 修改断点信息
@@ -117,15 +192,38 @@ public abstract class CodeHandler {
      * @param breakPointOrWatchpointFormat 断点数据结构
      * @return Socket信息
      */
-    public abstract SocketMsg changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
+    public SocketMsg<?> changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat){
+        throw new UnsupportedOperationException("changeBreakPoint");
+    }
+    /**
+     * 修改断点信息
+     *
+     * @param breakPointInfo 断点信息
+     * @return Socket信息
+     */
+    public SocketMsg<?> changeBreakPointLab(BreakPointInfo breakPointInfo){
+        throw new UnsupportedOperationException("changeBreakPointLab");
+    }
 
     /**
      * 设定观察点给gdb，将设定完后返回的信息保存到SocketMsg并返回
      *
-     * @param breakPointOrWatchpointFormat
+     * @param breakPointOrWatchpointFormat 断点或观察点信息
      * @return Socket信息
      */
-    public abstract SocketMsg<Map<String, Object>> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat);
+    public SocketMsg<Map<String, Object>> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat){
+        throw new UnsupportedOperationException("setWatchPoint");
+    }
+
+    /**
+     * 设定观察点给gdb，将设定完后返回的信息保存到SocketMsg并返回
+     *
+     * @param watchPointInfo 观察点信息
+     * @return Socket信息
+     */
+    public SocketMsg<Map<String, Object>> setWatchPointLab(WatchPointInfo watchPointInfo){
+        throw new UnsupportedOperationException("setWatchPointLab");
+    }
 
     /**
      * 获取进程中指定变量的信息，返回给前端
@@ -133,35 +231,48 @@ public abstract class CodeHandler {
      * @param name 要查询的变量名
      * @return Socket信息
      */
-    public abstract SocketMsg getFollowVariate(String name);
+    public abstract SocketMsg<?> getFollowVariate(String name);
 
+
+    // todo 需要分离
     /**
      * 设置随机数种子和未通过测试数据
      *
      * @param randomSeed 随机数种子
      * @param errorOrder 未通过测试数据
      */
-    public abstract void setRandomSeedAndErrorOrder(long randomSeed, Map<String, String> errorOrder);
+    public void setRandomSeedAndErrorOrder(long randomSeed, Map<String, String> errorOrder){
+        throw new UnsupportedOperationException();
+    }
 
+    // TODO需要分离
     /**
      * 设置随机数种子和未通过测试数据
      *
      * @param data 携带随机数种子和未通过测试数据的Data
      */
-    public abstract void setRandomSeedAndErrorOrder(Data data);
+    public void setRandomSeedAndErrorOrder(Data data){
+        throw new UnsupportedOperationException("setRandomSeedAndErrorOrder");
+    }
 
+    // TODO 需要分离
     /**
      * 清除随机数种子和未通过测试数据
      */
-    public abstract void clearRandomSeedAndErrorOrder();
+    public void clearRandomSeedAndErrorOrder(){
+        throw new UnsupportedOperationException("clearRandomSeedAndErrorOrder");
+    }
 
+    // TODO 需要分离
     /**
-     * @param order
-     * @param action
-     * @param errorOrder
-     * @return
+     * @param order 测试数据
+     * @param action 操作类型
+     * @param errorOrder 错误测试数据
+     * @return 操作后的错误数据
      */
-    public abstract Map<String, String> handleErrorOrder(String order, String action, Map<String, String> errorOrder);
+    public Map<String, String> handleErrorOrder(String order, String action, Map<String, String> errorOrder){
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * 处理用户输入
@@ -223,39 +334,6 @@ public abstract class CodeHandler {
     public abstract boolean isDebugging();
 
     /**
-     * 通过语言id获取不同实现的CoedHandler
-     * @param languageId 语言id
-     * @param id id
-     * @return CodeHandler
-     */
-    public static CodeHandler getCodeHandlerByLanguageId(Integer languageId, String  id) {
-        String language = new LanguageEnum().getLanguageByValue(languageId);
-        switch (language) {
-            case "C":
-            case "C++":
-                return new GdbCodeHandler(id);
-            case "Python":
-                return new PdbCodeHandler(id);
-            case "Java":
-                return null;
-            case "JavaScript":
-                return null;
-            case "C#":
-                return null;
-            default:
-                return null;
-        }
-    }
-
-    public static CodeHandler getCodeHandlerByLanguageId(Integer languageId, String  id, String username){
-        CodeHandler codeHandler = getCodeHandlerByLanguageId(languageId, id);
-        if(codeHandler != null){
-            codeHandler.setUsername(username);
-        }
-        return codeHandler;
-    }
-
-    /**
      * 清除linux_any中原有文件（用于重启使用）
      */
     public static void cleanAllFiles() {
@@ -282,5 +360,13 @@ public abstract class CodeHandler {
 
     public void setUsername(String username){
         this.username = username;
+    }
+
+    public int getWorkType(){
+        return this.workType;
+    }
+
+    public void setWorkType(int workType){
+        this.workType = workType;
     }
 }

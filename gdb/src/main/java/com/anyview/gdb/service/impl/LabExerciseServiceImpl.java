@@ -1,0 +1,130 @@
+package com.anyview.gdb.service.impl;
+
+import com.alibaba.fastjson.JSON;
+import com.anyview.dao.CodeContentDao;
+import com.anyview.dao.LabExerciseDao;
+import com.anyview.dto.ResultDto;
+import com.anyview.entity.CodeContent;
+import com.anyview.entity.LabExercise;
+import com.anyview.gdb.service.LabExerciseService;
+import com.anyview.gdb.utils.XMLUtil;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
+
+import javax.annotation.Resource;
+import javax.xml.transform.TransformerConfigurationException;
+import java.util.List;
+import java.util.Optional;
+
+import static com.anyview.gdb.constant.DebugConstants.COMMA;
+
+/**
+ * @author ojj
+ */
+@Service
+public class LabExerciseServiceImpl implements LabExerciseService {
+
+    @Resource
+    LabExerciseDao labExerciseDao;
+
+    @Resource
+    CodeContentDao codeContentDao;
+
+    @Override
+    public ResultDto<List<CodeContent>> getCode(Long labExerciseId) {
+        return ResultDto.buildSuccessData(codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId));
+    }
+
+    @Override
+    // todo 实现
+    public ResultDto<?> saveRunResult(Data data,LabExercise labExercise) {
+        return null;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Throwable.class)
+    public ResultDto<?> saveCode(Long labExerciseId, List<CodingFileInfo> codeInfo) {
+        List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId);
+        if(codeContentList.isEmpty()){
+            // 插入代码的逻辑
+            for (CodingFileInfo info : codeInfo) {
+                CodeContent codeContent = new CodeContent();
+                try {
+                    codeContent.setEContent(new XMLUtil().stringToXML_String(info.getCodeContent()));
+                } catch (TransformerConfigurationException e) {
+                    e.printStackTrace();
+                    return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                }
+                codeContent.setLabExerciseId(labExerciseId);
+                Optional.ofNullable(info.getBreakPoints())
+                        .ifPresent(
+                                breakPoints -> codeContent.setBreakPoint(JSON.toJSONString(breakPoints.split(COMMA)))
+                        );
+                codeContent.setPath(info.getPath());
+                codeContentList.add(codeContent);
+            }
+            for (CodeContent codeContent : codeContentList) {
+                if(codeContentDao.insert(codeContent) <= 0) {
+                    // 回滚
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                    return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                }
+            }
+        } else {
+            // 修改代码的逻辑
+            for (CodingFileInfo info : codeInfo) {
+                for(CodeContent content : codeContentList){
+                    content.setLabExerciseId(labExerciseId);
+                    if(content.getPath().equals(info.getPath())){
+                        Optional.ofNullable(info.getBreakPoints())
+                                .ifPresent(
+                                        breakPoints -> content.setBreakPoint(JSON.toJSONString(breakPoints.split(COMMA)))
+                                );
+                        try {
+                            content.setEContent(new XMLUtil().stringToXML_String(info.getCodeContent()));
+                        } catch (TransformerConfigurationException e) {
+                            e.printStackTrace();
+                            return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                        }
+                        break;
+                    }
+                    if(codeContentDao.update(content) < 0){
+                        return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                    }
+                }
+            }
+        }
+        return ResultDto.buildSuccessResult();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public LabExercise getExercise(Long labExerciseId) {
+        LabExercise labExercise = labExerciseDao.getExerciseByEid(labExerciseId);
+        labExercise.setCodeContentList(codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId));
+        return labExercise;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Throwable.class)
+    public LabExercise getDetailLabExercise(Long labExerciseId) {
+        List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId);
+        LabExercise labExercise = labExerciseDao.getExerciseByEid(labExerciseId);
+        labExercise.setCodeContentList(codeContentList);
+        return labExercise;
+    }
+
+    @Override
+    public ResultDto<?> updateDetailLabExercise(LabExercise labExercise) {
+        return null;
+    }
+
+    @Override
+    public ResultDto<Void> saveWatchPoint(LabExercise labExercise) {
+        labExerciseDao.saveWatchPoints(labExercise);
+        return ResultDto.buildSuccessResult();
+    }
+}

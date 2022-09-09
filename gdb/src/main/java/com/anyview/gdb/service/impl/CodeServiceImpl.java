@@ -3,10 +3,7 @@ package com.anyview.gdb.service.impl;
 import com.alibaba.fastjson.JSON;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
-import com.anyview.dto.ExamReInfo;
-import com.anyview.dto.ExamRedisMsg;
-import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
+import com.anyview.dto.*;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.gdb.service.CodeService;
@@ -18,6 +15,7 @@ import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
 import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
+import com.anyview.gdb.utils.debugger.core.dto.lab.InitInfo;
 import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +34,7 @@ import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.ExeInputConstants.RUN;
 import static com.anyview.gdb.constant.DebugConstants.RESULT;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
+import static com.anyview.gdb.factory.XdbCodeHandlerFactory.createCodeHandler;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 /**
@@ -59,10 +58,11 @@ public class CodeServiceImpl implements CodeService {
      * todo 取消初始化，容器内元素主键改为 身份组_用户id_题目编号/题目id，改为在每一步xdb操作时，查找题目编号/题目id，若未找到再创建handler
      */
     @Override
-    public ResultDto<?> executeInitDebugger(Integer languageId) {
+    public ResultDto<?> executeInitDebugger(InitInfo initInfo) {
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();
-        cleanCodeHandler(codeHandlerId);
-        createAndPutCodeHandler(languageId, codeHandlerId);
+//        cleanCodeHandler(codeHandlerId);
+        CodeHandler codeHandler = createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
+        putCodeHandler(codeHandlerId, codeHandler);
         return ResultDto.buildSuccessResult();
     }
 

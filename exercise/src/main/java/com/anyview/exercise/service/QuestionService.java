@@ -10,7 +10,10 @@ import java.util.Map;
 
 public interface QuestionService extends BaseService<Long, Question> {
 
-    // 根据多个题目pid查询
+    /**
+     * 根据多个题目pid查询
+     * @param pids pids
+     */
     List<Question> simpleFindByPids(List<Long> pids);
 
     /**

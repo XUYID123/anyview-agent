@@ -10,6 +10,7 @@ import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
 import com.anyview.gdb.utils.debugger.core.dto.ExeInputFormat;
+import com.anyview.gdb.utils.debugger.core.dto.lab.InitInfo;
 import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -47,13 +48,13 @@ public class CodeController {
 
     /**
      * 初始化CodeHandler
-     * @param languageId 编程语言类型id
+     * @param initInfo 初始化信息
      * @return ResultDto
      */
     @PutMapping("/init")
     @XdbControllerLog(description = "用户请求初始化CodeHandler")
-    public ResultDto<?> init(@RequestParam("languageId") Integer languageId){
-        return codeService.executeInitDebugger(languageId);
+    public ResultDto<?> init(InitInfo initInfo){
+        return codeService.executeInitDebugger(initInfo);
     }
 
     /**

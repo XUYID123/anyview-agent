@@ -12,6 +12,11 @@ public class Data {
 
     private String lineNum = "";//行号
 
+    /**
+     * 文件路径
+     */
+    private String path = "";
+
     private List<Variable> variables = new ArrayList<>();//局部变量
 
     private StringBuilder output = new StringBuilder();//标准输出，只获取代码的输出，不获取gdb的输出
@@ -30,10 +35,19 @@ public class Data {
 
     private long randomSeed = 0;
 
+    /**
+     * oj测试数据组别
+     */
     private int order;
 
+    /**
+     * 运行是否结束标志位
+     */
     private boolean end = false;
 
+    /**
+     * 是否需要输入
+     */
     private boolean needInput = false;
 
     private String status = "";
@@ -59,6 +73,14 @@ public class Data {
 
     public String getLineNum() {
         return lineNum;
+    }
+
+    public String getPath() {
+        return path;
+    }
+
+    public void setPath(String path) {
+        this.path = path;
     }
 
     public void setVariables(List<Variable> variables) {

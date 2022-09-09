@@ -12,9 +12,7 @@ import java.util.TimeZone;
  */
 public class DateFormatTransformUtil {
 
-    /**
-     * 存储至xml的格式
-     */
+    /** 存储至xml的格式*/
     private static final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
     /**

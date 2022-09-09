@@ -6,6 +6,11 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 import java.util.Map;
 
+
+/**
+ * 学生做题目录获取
+ * @author fzw
+ */
 public interface CatalogDao extends BaseDao<Long,CatalogInfo>{
 
     /**
@@ -13,7 +18,16 @@ public interface CatalogDao extends BaseDao<Long,CatalogInfo>{
      * @param schemeId 作业表id
      * @param sid 学生id
      * @param cid 班级id
-     * @return
+     * @return :
      */
-    List<CatalogInfo> getCatalogs(@Param("vid") Long schemeId, @Param("sid") Long sid, @Param("cid") Long cid);
+    List<CatalogInfo> getCodeCatalogs(@Param("vid") Long schemeId, @Param("sid") Long sid, @Param("cid") Long cid);
+
+    /**
+     * 实验题虚拟作业表 获取学生做题详细信息
+     * @param schemeId 作业表id
+     * @param sid 学生id
+     * @param cid 班级id
+     * @return :
+     */
+    List<CatalogInfo> getLabCatalogs(@Param("vid") Long schemeId, @Param("sid") Long sid, @Param("cid") Long cid);
 }

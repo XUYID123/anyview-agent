@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.LabSchemePracticeQuestionFinishTimeDao">
+
+    <resultMap id="LabSchemePracticeQuestionFinishTimeMap" type="com.anyview.entity.LabSchemePracticeQuestionFinishTime">
+        <result property="schemeId" column="scheme_id"/>
+        <result property="practiceQuestionId" column="practice_question_id"/>
+        <result property="finishTime" column="FinishTime"/>
+    </resultMap>
+
+
+    <insert id="insertBatch">
+        INSERT INTO t_lab_scheme_practice_question_finish_time
+		(scheme_id,practice_question_id, FinishTime)
+		VALUES
+        <foreach collection="labSchemeContentPracticeQuestions" separator="," item="item">
+            (#{item.schemeId}, #{item.practiceQuestionId}, #{item.finishTime})
+        </foreach>
+    </insert>
+
+    <insert id="insert">
+        INSERT INTO t_lab_scheme_practice_question_finish_time
+		(scheme_id,practice_question_id, FinishTime)
+		VALUES
+		(#{labSchemePracticeQuestionFinishTime.schemeId},
+		#{labSchemePracticeQuestionFinishTime.practiceQuestionId},
+		#{labSchemePracticeQuestionFinishTime.finishTime})
+    </insert>
+
+    <delete id="deleteByPracticeQuestionId">
+        DELETE FROM t_lab_scheme_practice_question_finish_time
+        WHERE practice_question_id = #{practiceQuestionId}
+    </delete>
+
+    <delete id="deleteBySchemeIdAndLabQuestionId">
+        DELETE tl FROM t_lab_scheme_practice_question_finish_time AS tl
+        LEFT JOIN conn_lab_select_content_question AS cl ON cl.practice_question_id = tl.practice_question_id
+        WHERE tl.scheme_id = #{schemeId} AND cl.lab_question_id=#{labQuestionId}
+    </delete>
+
+    <delete id="deleteBySchemeIdAndPracticeQuestionId">
+        DELETE
+        FROM t_lab_scheme_practice_question_finish_time
+        WHERE scheme_id = #{schemeId} AND practice_question_id=#{practiceQuestionId}
+    </delete>
+
+    <select id="findBySchemeIdAndLabQuestionId"
+            resultMap="LabSchemePracticeQuestionFinishTimeMap">
+        SELECT *
+        FROM t_lab_scheme_practice_question_finish_time AS tl
+        LEFT JOIN conn_lab_select_content_question AS cl ON cl.practice_question_id = tl.practice_question_id
+        WHERE tl.scheme_id = #{schemeId} AND cl.lab_question_id=#{labQuestionId}
+    </select>
+
+
+    <!-- LabSchemePracticeQuestionFinishTime findBySchemeIdAndPracticeQuestionId(Long schemeId, Long practiceQuestionId); -->
+    <select id="findBySchemeIdAndPracticeQuestionId" resultMap="LabSchemePracticeQuestionFinishTimeMap">
+        SELECT f.scheme_id, f.practice_question_id, f.FinishTime
+        FROM t_lab_scheme_practice_question_finish_time f
+        WHERE f.scheme_id = #{schemeId} AND f.practice_question_id=#{practiceQuestionId}
+    </select>
+
+</mapper>

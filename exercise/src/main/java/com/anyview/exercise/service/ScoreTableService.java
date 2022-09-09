@@ -14,7 +14,7 @@ import java.util.Map;
 
 public interface ScoreTableService extends BaseService<Long, ScoreTable> {
 
-    ScoreTable findBySVC(Long studentId,Long schemeId,Long classId);
+    ScoreTable findBySVC(Long studentId, Long schemeId, Long classId);
 
     List<ScoreTable> findByVidAndCid(Long vid, Long cid);
 

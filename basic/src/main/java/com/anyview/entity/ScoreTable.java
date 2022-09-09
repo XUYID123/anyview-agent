@@ -8,6 +8,7 @@ import java.util.Date;
 
 /**
  * 综合评分
+ * @author Makonike
  */
 @Data
 @NoArgsConstructor

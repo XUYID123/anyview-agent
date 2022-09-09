@@ -1,11 +1,9 @@
 package com.anyview.scheme.service;
 
 
-import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.QuestionAndKnowledgePoint;
 import com.anyview.service.BaseService;
 
-import java.util.List;
 
 public interface QuestionAndKnowledgePointService extends BaseService<Long, QuestionAndKnowledgePoint> {
 

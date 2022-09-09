@@ -12,9 +12,9 @@ import java.util.List;
 
 public interface DetectionPairDao extends BaseDao<Long, DetectionPair> {
 
-    Long clear(@Param("id")Long id);
+    Long clear(@Param("id") Long id);
 
-    Long isClearing(@Param("id")Long id);
+    Long isClearing(@Param("id") Long id);
 
     List<DetectionPair> findByCreateId(@Param("createId") Long createId, @Param("status") Integer status);
 

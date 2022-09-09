@@ -1,36 +1,52 @@
 package com.anyview.scheme.service.impl;
 
+import com.anyview.constants.QuestionEnum;
+import com.anyview.dao.QuestionDao;
 import com.anyview.dao.SchemeContentTableDao;
-import com.anyview.entity.CourseArrange;
+import com.anyview.dao.SchemeDao;
+import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.dto.AnyviewPageable;
+import com.anyview.entity.Question;
+import com.anyview.entity.Scheme;
 import com.anyview.entity.SchemeContentTable;
-import com.anyview.scheme.service.CourseArrangeAndSchemeService;
-import com.anyview.scheme.service.CourseArrangeService;
-import com.anyview.scheme.service.SchemeContentService;
-import com.anyview.scheme.service.SchemeService;
+import com.anyview.scheme.service.*;
+import com.anyview.scheme.util.PublicUtil;
+import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author jingshanccc
- * @description:
- * @create: 2019-03-18 23:20
+ * @date 2019-03-18 23:20
  */
 @Service
 @Transactional
-public class SchemeContentServiceImpl extends BaseServiceImpl<Long,SchemeContentTable> implements SchemeContentService {
+public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeContentTable> implements SchemeContentService {
 
-    @Autowired
-    private  SchemeContentTableDao schemeContentTableDao;
-    @Autowired
+    @Resource
+    private SchemeContentTableDao schemeContentTableDao;
+    @Resource
+    private SchemeDao schemeDao;
+    @Resource
+    private UserFeignService userFeignService;
+    @Resource
+    private ClassService classService;
+    @Resource
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
-    @Autowired
+    @Resource
     private SchemeService schemeService;
+    @Resource
+    private QuestionDao questionDao;
+    @Resource
+    private PublicUtil publicUtil;
 
     @Override
     @PostConstruct
@@ -42,6 +58,48 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long,SchemeContent
     public List<SchemeContentTable> getContentBySchemeId(Long schemeId) {
         return schemeContentTableDao.getContentBySchemeId(schemeId);
     }
+
+    @Override
+    public Integer addQuestionToScheme(Long schemeId,List<Long> questionIds,List<Float> scores) {
+        //检验作业表类型
+        checkSchemeType(schemeId, QuestionEnum.questionKind.CODE_QUESTION.getValue());
+        Integer num = 0;
+        for (int i = 0; i < questionIds.size(); i++) {
+            SchemeContentTable schemeContentTable = new SchemeContentTable();
+            schemeContentTable.setVid(schemeId);
+            schemeContentTable.setPid(questionIds.get(i));
+            schemeContentTable.setScore(scores.get(i));
+            super.insert(schemeContentTable);
+            num++;
+        }
+        List<Long> classIdList = classService.findBySchemeId(schemeId);
+        if(classIdList!=null && classIdList.size()>0) {
+            classIdList.forEach(e -> {
+                userFeignService.reloadClassExercise(e);
+            });
+        }
+        Scheme scheme = new Scheme();
+        scheme.setId(schemeId);
+        scheme.setUpdatedUserData(SchemeApplicationHelper.getCurrentUserInfo());
+        schemeService.update(scheme);
+        return num;
+    }
+
+    private void checkSchemeType(Long schemeId, Integer type1) {
+        //获取scheme类型
+        Integer type = schemeDao.findQuestionTypeById(schemeId);
+        if (!type1.equals(type)) {
+            if (type1.equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())) {
+                throw new RuntimeException("添加的题目不是编程题");
+            } else if (!type1.equals(QuestionEnum.questionKind.PRACTICE_QUESTION.getValue())) {
+                throw new RuntimeException("添加的题目不是练习题");
+            } else if (!type1.equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())) {
+                throw new RuntimeException("添加的题目不是实验题");
+            }
+        }
+
+    }
+
     @Override
     public void deleteAll(Long schemeId, List<Long> questionIdList) {
         if(courseArrangeAndSchemeService.findBySchemeId(schemeId).size()>0){
@@ -65,34 +123,15 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long,SchemeContent
         }
 
     }
-    /*
-     * @Description: 按章节题目名排序(升序)
-     * @param schemeId 作业表id
-     * @return: 作业表内容
-     */
-/*    @Override
-    public List<SchemeContent> getSortedContentBySchemeId(Long schemeId) {
 
-        Specification<SchemeContent> specification = new Specification<SchemeContent>() {
-            @Override
-            public Predicate toPredicate(Root<SchemeContent> root, CriteriaQuery<?> query, CriteriaBuilder criteriaBuilder) {
-                List<Predicate> conditionList = new ArrayList<>();
-                conditionList.add(criteriaBuilder.equal((root.get("status")), 1));
-                conditionList.add(criteriaBuilder.and(criteriaBuilder.equal((root.get("schemeId")), schemeId)));
+    @Override
+    public PageInfo<Question> findCodeSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+        //创建对象时已经检查了是否分页安全
+        AnyviewPageable anyviewPageable=new AnyviewPageable(pageNumber,pageSize,params);
 
-                Predicate[] pre = new Predicate[conditionList.size()];
-                //conditionList.toArray(pre);
-                query.where(conditionList.toArray(pre));
-                query.orderBy(criteriaBuilder.asc(root.get("VChapName")), criteriaBuilder.asc(root.get("VPName")));
-                return null;
-            }
-        };
+        PageHelper.startPage(pageNumber,pageSize);
+        return new AnyviewPageInfo<>(questionDao.findBySchemeIdAndQuestionName(params));
+    }
 
-        return schemeContentRepository.findAll(specification);
-    }*/
 
-//    @Override
-//    public List<Map<Integer, String>> getSchemeContentList(Integer schemeId) {
-//        return schemeContentDao.getSchemeContentList(schemeId);
-//    }
 }

@@ -276,6 +276,7 @@ public class ScoreTableController {
 
     /**
      * 获取练习分占比
+     *
      * @param schemeId
      * @param classId
      * @return
@@ -287,6 +288,7 @@ public class ScoreTableController {
 
     /**
      * 获取过程分占比
+     *
      * @param schemeId
      * @param classId
      * @return
@@ -402,7 +404,7 @@ public class ScoreTableController {
 
     // 自动生成文件名，后缀为：.xls
     public synchronized String createFileName() {
-        java.util.Date dt = new java.util.Date(System.currentTimeMillis());
+        Date dt = new Date(System.currentTimeMillis());
         SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMddHHmmssSSS");
         String fileName = fmt.format(dt);
         fileName = fileName + ".xls";

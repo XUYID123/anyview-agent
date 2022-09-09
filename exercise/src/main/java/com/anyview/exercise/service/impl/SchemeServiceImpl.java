@@ -1,13 +1,12 @@
 package com.anyview.exercise.service.impl;
 
+import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.SchemeDao;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.entity.Scheme;
-import com.anyview.exercise.service.ClassAndStudentService;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.CourseArrangeAndSchemeDao;
 import com.anyview.dao.CourseArrangeDao;
-import com.anyview.exercise.service.CommonService;
 import com.anyview.entity.CourseArrange;
 import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.exercise.service.CourseArrangeAndSchemeService;
@@ -23,23 +22,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements SchemeService {
 
-    @Autowired
+    @Resource
     private SchemeDao schemeDao;
 
     @Autowired
-    private CommonService commonService;
-
-    @Autowired
     private SchemeContentTableService schemeContentTableService;
-
-    @Autowired
-    private ClassAndStudentService classAndStudentService;
 
     @Autowired
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
@@ -47,10 +41,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     @Autowired
     private CourseArrangeService courseArrangeService;
 
-    @Autowired
-    private CourseArrangeAndSchemeDao courseArrangeAndSchemeDao;
-
-    @Autowired
+    @Resource
     private CourseArrangeDao courseArrangeDao;
 
     @Override
@@ -90,7 +81,12 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         }
         // 题数
         for (Scheme scheme : schemes) {
-            long count = schemeContentTableService.getCountByVid(scheme.getId());
+            long count = 0;
+            if (QuestionEnum.questionKind.CODE_QUESTION.getValue().equals(scheme.getQuestionType())) {
+                count = schemeContentTableService.getCountByVid(scheme.getId());
+            } else if (QuestionEnum.questionKind.LAB_QUESTION.getValue().equals(scheme.getQuestionType())) {
+                count = schemeContentTableService.getLabCountByVid(scheme.getId());
+            }
             scheme.setQuestionCount(count);
         }
         schemes.sort(new SortComparator(Scheme.class, sortPropertyName, sortRule, "courseName"));

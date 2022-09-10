@@ -229,6 +229,7 @@
         WHERE le.Enabled = 1
         AND le.student_id = #{studentId}
         AND lscq.practice_question_id = #{practiceQuestionId}
+        LIMIT 1
     </select>
 
     <!-- Long findIdByPracticeQuestionAndStudentId(Long practiceQuestionId, Long studentId); -->
@@ -239,6 +240,7 @@
         WHERE LE.Enabled = 1
         AND le.`student_id` = #{studentId}
         AND lscq.`practice_question_id` = #{practiceQuestionId}
+        LIMIT 1
     </select>
 
 
@@ -317,6 +319,7 @@
             and tle.question_id = #{labQuestionId}
         </if>
         GROUP BY tle.id
+        limit 1
     </select>
 
 </mapper>

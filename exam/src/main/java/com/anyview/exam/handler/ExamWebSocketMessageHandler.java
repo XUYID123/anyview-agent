@@ -63,9 +63,6 @@ public class ExamWebSocketMessageHandler {
     @Autowired
     private ManagerService managerService;
 
-    @Autowired
-    private RedisUtil redisUtil;
-
     @ExamType(type = 117)
     public void heartBeat(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
         websocketServer.
@@ -87,7 +84,7 @@ public class ExamWebSocketMessageHandler {
         List<ExamPlan> currentExamPlans = new ArrayList<>();
         //解决存在多班级情况
         studentService.findClassBySid(websocketServer.getUserId()).forEach(classId -> {
-            ExamPlan examPlan = (ExamPlan) redisUtil.get(ExamplanEnum.EXAMPLAN_REDIS_PRE + classId);
+            ExamPlan examPlan = (ExamPlan) RedisUtil.get(ExamplanEnum.EXAMPLAN_REDIS_PRE + classId);
             if (examPlan != null) {
                 //当前学生对应这场测验的班级id
                 examPlan.setClassId(classId);
@@ -310,13 +307,12 @@ public class ExamWebSocketMessageHandler {
         // 上线计时
         if(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType().equals(examSocketMsg.getType())){
             student.setLastLoginDate(new Date());
-            redisUtil.hset(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId()+"_"+websocketServer.getUserId(), System.currentTimeMillis());
-            redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis() + RedisConstants.TOKEN_LIVE_TIME);
+            RedisUtil.hset(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId()+"_"+websocketServer.getUserId(), System.currentTimeMillis());
+            RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis() + RedisConstants.TOKEN_LIVE_TIME);
             mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(RedisConstants.TOKEN_LIVE_TIME, websocketServer.getRoleId()+"_"+websocketServer.getUserId());
-//            redisService.setIfAbsent(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis(), RedisConstants.TOKEN_LIVE_TIME);
         } else if(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType().equals(examSocketMsg.getType())){
             // 开始时间
-            Object startTimeObj = redisUtil.hget(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId());
+            Object startTimeObj = RedisUtil.hget(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId());
             Long startTime = (Long) startTimeObj;
             if(startTime != null){
                 // 计时结束时间戳
@@ -324,9 +320,8 @@ public class ExamWebSocketMessageHandler {
                 // 结束时间
                 Long accuTime = (currentTime - startTime) / 1000;
                 student.setOnlineTime(student.getOnlineTime() + accuTime.intValue());
-                redisUtil.hdel(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId());
-//                redisService.delete(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId());
-                redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId());
+                RedisUtil.hdel(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId());
+                RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId());
                 log.info("学生:{}下线，本次在线时长共计:{}s", websocketServer.getUserId(), accuTime);
             }
         }
@@ -350,7 +345,7 @@ public class ExamWebSocketMessageHandler {
             return ;
         }
         // 结束当前计时并累加
-        String value = (String) redisUtil.hget(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId());
+        String value = (String) RedisUtil.hget(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId());
         if(value != null && !"".equals(value)){
             String[] split = StringUtils.split(value, ";");
             if(split != null && split.length == 2){
@@ -370,7 +365,7 @@ public class ExamWebSocketMessageHandler {
                     exerciseService.updateExerciseTime(exercise);
                     log.info("用户:'{}'结束本次做题:'{}', 本次做题用时:'{}'秒", websocketServer.getUserId(), exerciseId, accuTime);
                 }
-                redisUtil.hdel(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId());
+                RedisUtil.hdel(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId());
             }
         }
         // 再次计时 如果是已通过则不再计时
@@ -383,7 +378,7 @@ public class ExamWebSocketMessageHandler {
             Exercise exercise = exerciseService.find(exerciseId);
             // 已通过题目不再计时
             if(exercise != null && !ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())) {
-                redisUtil.hset(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId(), System.currentTimeMillis() + ";" + examSocketMsg.getContent());
+                RedisUtil.hset(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" +websocketServer.getUserId(), System.currentTimeMillis() + ";" + examSocketMsg.getContent());
                 // 将题目未开始变成进行中
                 if(exercise.getExerciseStatus() == 0){
                     log.info("用户:'{}',开始做题:'{}',做题状态改变0 to 1", websocketServer.getUserId(), exerciseId);
@@ -410,13 +405,10 @@ public class ExamWebSocketMessageHandler {
 
     @ExamType(type = 402)
     public void flushTokenLive(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
-        if(!redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId())){
-            redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis() + RedisConstants.TOKEN_LIVE_TIME);
+        if(!RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId())){
+            RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis() + RedisConstants.TOKEN_LIVE_TIME);
             mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(RedisConstants.TOKEN_LIVE_TIME, websocketServer.getRoleId()+"_"+websocketServer.getUserId());
         }
-//        if(!redisService.setIfAbsent(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis(), RedisConstants.TOKEN_LIVE_TIME)){
-//            redisService.expire(RedisConstants.ONLINE_TOKEN_CHECK+websocketServer.getUserId()+";"+websocketServer.getRoleId(), RedisConstants.TOKEN_LIVE_TIME);
-//        }
     }
 
     @ExamType(type = 403)

@@ -79,7 +79,7 @@ public class LabDebugController {
      */
     @PostMapping("/setWatchPoint")
     @XdbControllerLog(description = "用户请求修改观察点操作")
-    public ResultDto<?> setWatchPoint(WatchPointInfo watchPointInfo){
+    public ResultDto<?> setWatchPoint(@RequestBody WatchPointInfo watchPointInfo){
         watchPointInfo.setTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeSetWatchPoint(watchPointInfo);
     }

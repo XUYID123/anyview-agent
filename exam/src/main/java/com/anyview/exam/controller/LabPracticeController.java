@@ -3,11 +3,17 @@ package com.anyview.exam.controller;
 import com.anyview.constants.EnumConstants;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.entity.LabPracticeContent;
 import com.anyview.entity.PracticeQuestionExercise;
+import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.exam.util.RedisUtil;
+import org.apache.commons.collections4.IterableUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * @author Makonike
@@ -64,7 +70,23 @@ public class LabPracticeController {
     @GetMapping("/get/question/{schemeId}/{labQuestionId}")
     public ResultDto<?> getPracticeQuestionsForOneLab(@PathVariable("labQuestionId") Long lqId, @PathVariable("schemeId") Long schemeId) {
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        return practiceExerciseService.getLabPracticeQuestions(user, lqId, schemeId);
+        List<LabPracticeContent> resultDto = (List<LabPracticeContent>) RedisUtil.hget(RedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,  lqId + "_" + schemeId);
+        if (!IterableUtils.isEmpty(resultDto)) {
+            RedisUtil.hset(
+                    RedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,
+                    lqId + "_" + schemeId,
+                    resultDto,
+                    RedisConstants.COMMON_CACHE_TIME);
+            return ResultDto.buildSuccessData(resultDto);
+        }
+        ResultDto<List<LabPracticeContent>> results = practiceExerciseService.getLabPracticeQuestions(user, lqId, schemeId);
+        if (results.isSuccessResult()) {
+            RedisUtil.hset(
+                    RedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,
+                    lqId + "_" + schemeId,
+                    results.getData(), RedisConstants.COMMON_CACHE_TIME);
+        }
+        return results;
     }
 
     /**

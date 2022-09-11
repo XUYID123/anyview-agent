@@ -33,9 +33,6 @@ import java.util.Set;
 public class NotifyTask {
 
     @Resource
-    private RedisUtil redisUtil;
-
-    @Resource
     private PracticeService practiceService;
 
     @Resource
@@ -53,7 +50,7 @@ public class NotifyTask {
      */
     public void notifyOnlineTokenCheck(String lockKey){
 
-        while(!redisUtil.setIfAbsent(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY,
+        while(!RedisUtil.setIfAbsent(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY,
                 RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
             // 锁已经存在， 返回
             try {
@@ -68,7 +65,7 @@ public class NotifyTask {
         Object object = pull(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK);
 
         // 释放锁
-        redisUtil.del(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY);
+        RedisUtil.del(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY);
 
         if(object == null){
             log.info("任务'notifyOnlineTokenCheck'执行完成，未处理任何事件");
@@ -92,7 +89,7 @@ public class NotifyTask {
      * @param lockKey 锁key
      */
     public void notifyPracticeStatusFinish(String lockKey){
-        while (!redisUtil.setIfAbsent(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY,
+        while (!RedisUtil.setIfAbsent(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY,
                 RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
             // 锁已经存在
             try {
@@ -106,7 +103,7 @@ public class NotifyTask {
         Object object = pull(RedisConstants.Z_SET_KEY_FOR_PRACTICE);
 
         // 释放锁
-        redisUtil.del(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY);
+        RedisUtil.del(RedisConstants.PRACTICE_STATUS_CHANGE_LOCK_KEY);
 
         if(object == null){
             log.info("任务'notifyPracticeStatusFinish'执行完成，未处理任何事件");
@@ -164,7 +161,7 @@ public class NotifyTask {
      */
     public synchronized Object pull(String key){
         // 获取序列，目前一次处理一条数据
-        Set<ZSetOperations.TypedTuple<Object>> objects = redisUtil.zSetRangeWithScore(key, 0, System.currentTimeMillis(), 0, 1);
+        Set<ZSetOperations.TypedTuple<Object>> objects = RedisUtil.zSetRangeWithScore(key, 0, System.currentTimeMillis(), 0, 1);
         // 判空
         if(objects == null || objects.size() == 0){
             // 这种情况是延迟队列的消息是无效消息，延期更改了或者其他原因
@@ -176,7 +173,7 @@ public class NotifyTask {
                 // 获取延期事件成功
                 log.info("start to handle delayed event:'{}', delay time:'{}'", object.getValue(), Objects.requireNonNull(object.getScore()).longValue());
                 // 防止重复提醒
-                redisUtil.zSetRemove(key, object.getValue());
+                RedisUtil.zSetRemove(key, object.getValue());
                 return object.getValue();
             }
         }

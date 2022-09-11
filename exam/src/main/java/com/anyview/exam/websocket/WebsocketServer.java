@@ -61,17 +61,9 @@ public class WebsocketServer {
 
     public static AccessControlService accessControlService;
 
-    public static RedisUtil redisUtil;
-
     @Autowired
     public void setWebsocketController(WebsocketController websocketController) {
         WebsocketServer.websocketController = websocketController;
-    }
-
-    @Autowired
-    public void setRedisUtil(RedisUtil redisUtil){
-        WebsocketServer.redisUtil = redisUtil;
-        // 初始化为了防止重复初始化，在redisConfig中执行
     }
 
     static {
@@ -100,13 +92,13 @@ public class WebsocketServer {
         log.info("{},{} 建立连接", roleId, userId);
         userSessions.get(roleId).put(userId, session);
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-            redisUtil.incr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+            RedisUtil.incr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         } else if(EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-            redisUtil.incr(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+            RedisUtil.incr(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-            redisUtil.incr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+            RedisUtil.incr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         } else {
-            redisUtil.incr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+            RedisUtil.incr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         }
         // 学生上线，给教师端发信息
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
@@ -195,13 +187,13 @@ public class WebsocketServer {
             try {
                 session.close();
                 if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-                    redisUtil.decr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+                    RedisUtil.decr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
                 } else if(EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-                    redisUtil.decr(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+                    RedisUtil.decr(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
                 } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-                    redisUtil.decr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+                    RedisUtil.decr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
                 } else {
-                    redisUtil.decr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+                    RedisUtil.decr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
                 }
                 log.info("---超  管websocket连接数---{}", countUser(EnumConstants.authorityEnum.superManager.getValue()));
                 log.info("---管理员websocket连接数---{}", countUser(EnumConstants.authorityEnum.schoolManager.getValue()));
@@ -284,13 +276,13 @@ public class WebsocketServer {
      */
     public synchronized Integer countUser(Long roleId){
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-            return (Integer) redisUtil.get(RedisConstants.ONLINE_STUDENT_COUNT);
+            return (Integer) RedisUtil.get(RedisConstants.ONLINE_STUDENT_COUNT);
         } else if(EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-            return (Integer) redisUtil.get(RedisConstants.ONLINE_TEACHER_COUNT);
+            return (Integer) RedisUtil.get(RedisConstants.ONLINE_TEACHER_COUNT);
         } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-            return (Integer) redisUtil.get(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT);
+            return (Integer) RedisUtil.get(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT);
         } else {
-            return (Integer) redisUtil.get(RedisConstants.ONLINE_SUPER_MANAGER_COUNT);
+            return (Integer) RedisUtil.get(RedisConstants.ONLINE_SUPER_MANAGER_COUNT);
         }
     }
 

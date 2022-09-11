@@ -8,7 +8,7 @@ spring:
     name: user-service
   # profile
   profiles:
-    active: dev-res  # dev | product
+    active: develop  # dev | product
 
   # datesource
   datasource:
@@ -48,11 +48,6 @@ pagehelper:
   rowBoundsWithCount: true
   reasonable: true
   support-methods-arguments: true
-
-# dao包debug
-logging:
-  level:
-    com.anyview.dao: debug
 
 default-password:
   manager: zz123+

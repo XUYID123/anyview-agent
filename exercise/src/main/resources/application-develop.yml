@@ -16,6 +16,11 @@ spring:
       discovery:
         server-addr: 61.174.243.15:8848
 
+# dao包debug
+logging:
+  level:
+    com.anyview.dao: debug
+
 
   rabbitmq:
     host: 61.174.243.15

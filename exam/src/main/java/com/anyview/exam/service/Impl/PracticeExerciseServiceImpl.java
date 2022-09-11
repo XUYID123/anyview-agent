@@ -356,10 +356,11 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             if (pqe == null) {
                 pqe = initLabPracticeExercise(e.getPracticeQuestionId(), user);
             }
+            pqe.setIsTempSaved(pqe.getSubmitTime() == null);
             e.setPqe(pqe);
             e.setFinishTime(dateMap.getOrDefault(pqe.getPracticeQuestionId(), null));
             // 如果是已批改的，顺便将正确答案也一并返回
-            if (isTeacher || PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(pqe.getIsCorrect())) {
+            if (isTeacher || PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(pqe.getIsCorrect()) || !pqe.getIsTempSaved()) {
                 // 获取正确答案
                 practiceQuestionService.addSolution(pql, e.getPracticeQuestionId());
             } else {
@@ -388,6 +389,16 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // 懒加载初始化
         if (exercise == null) {
             exercise = initLabPracticeExercise(questionId, user);
+        }
+        exercise.setIsTempSaved(exercise.getSubmitTime() == null);
+        if (!exercise.getIsTempSaved()) {
+            Map<String, Object> params = Collections.singletonMap("practiceQuestionId", exercise.getPracticeQuestionId());
+            List<PracticeQuestionSolution> practiceQuestionSolutions = practiceQuestionSolutionDao.findByParams(params);
+            if (!IterableUtils.isEmpty(practiceQuestionSolutions)) {
+                exercise.setPracticeQuestionSolution(practiceQuestionSolutions.get(0));
+            } else {
+                exercise.setPracticeQuestionSolution(new PracticeQuestionSolution());
+            }
         }
         return ResultDto.buildSuccessData(exercise);
     }
@@ -418,7 +429,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     }
 
     @Override
-    public ResultDto<?> getLabPracticeQuestions(UserInfo user, Long labQuestionId, Long schemeId) {
+    public ResultDto<List<LabPracticeContent>> getLabPracticeQuestions(UserInfo user, Long labQuestionId, Long schemeId) {
         List<LabPracticeContent> contents = labPracticeContentDao.findByLabQuestionId(labQuestionId);
         List<LabSchemePracticeQuestionFinishTime> finishTimeList = labSchemePracticeQuestionFinishTimeDao.findBySchemeIdAndLabQuestionId(schemeId, labQuestionId);
         Map<Long, Date> dateMap = finishTimeList.stream().collect(

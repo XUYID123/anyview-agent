@@ -11,3 +11,8 @@ spring:
     nacos:
       discovery:
         server-addr: 61.174.243.25:8848
+
+# dao包debug
+logging:
+  level:
+    com.anyview.dao: debug

@@ -7,7 +7,7 @@ spring:
     name: exercise-service
 
   profiles:
-    active: dev-res
+    active: develop
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     username: root
@@ -26,8 +26,3 @@ spring:
 mybatis-plus:
   mapperLocations: classpath*:/mappers/*.xml
   typeAliasesPackage: com.anyview.entity
-
-  # dao包debug
-logging:
-  level:
-    com.anyview.dao: debug

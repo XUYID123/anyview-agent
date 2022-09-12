@@ -164,7 +164,7 @@ public class GdbLabCodeHandler extends CodeHandler {
                     }
                     if (StringUtils.isEmpty(codeContent)) {
                         cmpResult.set("编译失败：编译内容为空!<br>");
-                        break;
+                        return;
                     }
                     //学生答案要加回车符
                     if (!codeContent.endsWith("\n")) {

@@ -85,6 +85,7 @@ public class PracticeExerciseServiceTest {
         PracticeQuestionExercise pqe = new PracticeQuestionExercise();
         pqe.setPracticeQuestionId(1L);
         pqe.setIsTempSaved(false);
+        pqe.setExerciseContent("test,test");
         Long leId = 1L;
         Long lqId = 1L;
         LabPracticeContent lpc = new LabPracticeContent();
@@ -111,6 +112,16 @@ public class PracticeExerciseServiceTest {
 
         ResultDto<?> resultDto = practiceExerciseService.submitForLab(user, pqe);
         Assertions.assertEquals(200, resultDto.getCode());
+
+        pqe.setExerciseContent("[false,false,false,false]");
+        Mockito.when(practiceQuestionDao.findType(pqe.getPracticeQuestionId())).thenReturn(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue());
+        ResultDto<?> resultDto1 = practiceExerciseService.submitForLab(user, pqe);
+        Assertions.assertEquals(1, resultDto1.getCode());
+        Assertions.assertEquals("请确保至少输入了一个非空格字符 or 上传了一张图片 or 上传了一个视频 or 上传了一个附件", resultDto1.getMessage());
+
+        pqe.setExerciseContent("[false,false,true,false]");
+        ResultDto<?> resultDto2 = practiceExerciseService.submitForLab(user, pqe);
+        Assertions.assertEquals(200, resultDto2.getCode());
     }
 
 

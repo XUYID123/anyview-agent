@@ -345,7 +345,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                         , pqe.getExerciseContent());
             }
         }
-        return  studentSolutions.size() != 0
+        return  (studentSolutions.stream().filter(e->e.equals(true)).toArray().length > 0)
                 || (!isSelect && pqe.getExerciseContent() != null && !"".equals(pqe.getExerciseContent()))
                 || !IterableUtils.isEmpty(pqe.getFileWithExerciseAttachments());
     }

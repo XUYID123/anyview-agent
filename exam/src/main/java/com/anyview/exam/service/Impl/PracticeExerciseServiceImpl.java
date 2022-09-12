@@ -269,14 +269,14 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         if (finishTime != null && finishTime.getFinishTime() != null && finishTime.getFinishTime().before(new Date())) {
             return ResultDto.buildSimpleErrorMessage("本题答题时间已截止，提交失败！");
         }
-        // 校验提交有效性
-        if (!isValidSubmit(pqe)) {
-            return ResultDto.buildSimpleErrorMessage("请确保至少输入了一个非空格字符 or 上传了一张图片 or 上传了一个视频 or 上传了一个附件");
-        }
         // 如果是选择题则只允许提交一次，且提交后自动判分
         if (QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(type) || QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(type)) {
             // 查看是否已存在，存在提交记录就直接返回
             isSelect = true;
+        }
+        // 校验提交有效性
+        if (!isValidSubmit(pqe, isSelect)) {
+            return ResultDto.buildSimpleErrorMessage("请确保至少输入了一个非空格字符 or 上传了一张图片 or 上传了一个视频 or 上传了一个附件");
         }
         if (isSelect && !pqe.getIsTempSaved()) {
             // 自动判分
@@ -329,8 +329,24 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
      * @param pqe 练习题答案
      * @return 是否有效
      */
-    private boolean isValidSubmit(PracticeQuestionExercise pqe) {
-        return (pqe.getExerciseContent() != null && !"".equals(pqe.getExerciseContent()))
+    private boolean isValidSubmit(PracticeQuestionExercise pqe, Boolean isSelect) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        List<Boolean> studentSolutions = new ArrayList<>();
+        if (isSelect) {
+            // 获取学生答案
+            try {
+                if (pqe.getExerciseContent() != null && !"".equals(pqe.getExerciseContent())) {
+                    // 将json string转为object
+                    studentSolutions = objectMapper.readValue(pqe.getExerciseContent(), List.class);
+                }
+            } catch (JsonProcessingException ex) {
+                log.warn(">> json格式转换obj失败！ > exerciseId:{} > optionSolutionJson:{}"
+                        , pqe.getId()
+                        , pqe.getExerciseContent());
+            }
+        }
+        return  studentSolutions.size() != 0
+                || (!isSelect && pqe.getExerciseContent() != null && !"".equals(pqe.getExerciseContent()))
                 || !IterableUtils.isEmpty(pqe.getFileWithExerciseAttachments());
     }
 

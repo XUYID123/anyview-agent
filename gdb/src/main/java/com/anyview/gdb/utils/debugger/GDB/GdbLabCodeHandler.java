@@ -427,7 +427,7 @@ public class GdbLabCodeHandler extends CodeHandler {
                 try {
                     debugging = true;
                     changeLastDebugDate(System.currentTimeMillis());
-                    data.set(gdb.startLab(formatCodeFileInfoToMap(debugInfo.getBreakPointInfo()), path, "Debug", visualData, watchPoints));
+                    data.set(gdb.startLab(formatCodeFileInfoToMapAndFilterEmptyBreakPointFile(debugInfo.getBreakPointInfo()), path, "Debug", visualData, watchPoints));
                     if (timer.isAlive()) {
                         timer.interrupt();
                     }
@@ -469,9 +469,12 @@ public class GdbLabCodeHandler extends CodeHandler {
      * @param codingFileInfos 代码信息
      * @return Map格式
      */
-    private Map<String, List<String>> formatCodeFileInfoToMap(List<CodingFileInfo> codingFileInfos){
+    private Map<String, List<String>> formatCodeFileInfoToMapAndFilterEmptyBreakPointFile(List<CodingFileInfo> codingFileInfos){
         Map<String, List<String>> fileNameToBreakPoints = new HashMap<>();
         for (CodingFileInfo codingFileInfo : codingFileInfos) {
+            if(StringUtils.isEmpty(codingFileInfo.getBreakPoints())){
+                continue;
+            }
             List<String> breakPoints = new ArrayList<>();
             //前端传过来的断点是以，为分隔符的字符串，所以此处需要对断点进行切割
             String[] bps = codingFileInfo.getBreakPoints().split(",");

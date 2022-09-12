@@ -9,19 +9,6 @@ spring:
     host: 61.174.243.15
     password: ANYview123456.*.
     port: 9008
-
-
-  cloud:
-    nacos:
-      discovery:
-        server-addr: 61.174.243.15:8848
-
-# dao包debug
-logging:
-  level:
-    com.anyview.dao: debug
-
-
   rabbitmq:
     host: 61.174.243.15
     username: admin
@@ -36,6 +23,17 @@ logging:
         acknowledge-mode: manual
         concurrency: 5
         max-concurrency: 10
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 61.174.243.15:8848
+
+# dao包debug
+logging:
+  level:
+    com.anyview.dao: debug
+
 #配置常量
 detection:
   path: /var/my_anyview1/detection-file/

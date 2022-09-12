@@ -89,10 +89,10 @@ public class LabExerciseServiceImpl implements LabExerciseService {
                             e.printStackTrace();
                             return ResultDto.buildSimpleErrorMessage("保存代码失败");
                         }
+                        if(codeContentDao.update(content) < 0){
+                            return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                        }
                         break;
-                    }
-                    if(codeContentDao.update(content) < 0){
-                        return ResultDto.buildSimpleErrorMessage("保存代码失败");
                     }
                 }
             }

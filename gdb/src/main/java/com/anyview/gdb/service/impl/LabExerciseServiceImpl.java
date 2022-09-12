@@ -48,51 +48,53 @@ public class LabExerciseServiceImpl implements LabExerciseService {
     @Transactional(rollbackFor = Throwable.class)
     public ResultDto<?> saveCode(Long labExerciseId, List<CodingFileInfo> codeInfo) {
         List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId);
-        if(codeContentList.isEmpty()){
-            // 插入代码的逻辑
-            for (CodingFileInfo info : codeInfo) {
-                CodeContent codeContent = new CodeContent();
-                try {
-                    codeContent.setEContent(new XMLUtil().stringToXML_String(info.getCodeContent()));
-                } catch (TransformerConfigurationException e) {
-                    e.printStackTrace();
-                    return ResultDto.buildSimpleErrorMessage("保存代码失败");
+
+        for (CodingFileInfo info : codeInfo) {
+            for(CodeContent content : codeContentList){
+                content.setLabExerciseId(labExerciseId);
+                // 修改代码的逻辑
+                if(content.getPath().equals(info.getPath())){
+                    Optional.ofNullable(info.getBreakPoints())
+                            .ifPresent(
+                                    breakPoints -> content.setBreakPoint(JSON.toJSONString(breakPoints.split(COMMA)))
+                            );
+                    try {
+                        content.setEContent(new XMLUtil().stringToXML_String(info.getCodeContent()));
+                    } catch (TransformerConfigurationException e) {
+                        e.printStackTrace();
+                        // 回滚
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                    }
+                    if(codeContentDao.update(content) < 0){
+                        // 回滚
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                    }
+                    break;
+
                 }
-                codeContent.setLabExerciseId(labExerciseId);
-                Optional.ofNullable(info.getBreakPoints())
-                        .ifPresent(
-                                breakPoints -> codeContent.setBreakPoint(JSON.toJSONString(breakPoints.split(COMMA)))
-                        );
-                codeContent.setPath(info.getPath());
-                codeContentList.add(codeContent);
-            }
-            for (CodeContent codeContent : codeContentList) {
-                if(codeContentDao.insert(codeContent) <= 0) {
-                    // 回滚
-                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-                    return ResultDto.buildSimpleErrorMessage("保存代码失败");
-                }
-            }
-        } else {
-            // 修改代码的逻辑
-            for (CodingFileInfo info : codeInfo) {
-                for(CodeContent content : codeContentList){
-                    content.setLabExerciseId(labExerciseId);
-                    if(content.getPath().equals(info.getPath())){
-                        Optional.ofNullable(info.getBreakPoints())
-                                .ifPresent(
-                                        breakPoints -> content.setBreakPoint(JSON.toJSONString(breakPoints.split(COMMA)))
-                                );
-                        try {
-                            content.setEContent(new XMLUtil().stringToXML_String(info.getCodeContent()));
-                        } catch (TransformerConfigurationException e) {
-                            e.printStackTrace();
-                            return ResultDto.buildSimpleErrorMessage("保存代码失败");
-                        }
-                        if(codeContentDao.update(content) < 0){
-                            return ResultDto.buildSimpleErrorMessage("保存代码失败");
-                        }
-                        break;
+                // 插入逻辑
+                else {
+                    CodeContent codeContent = new CodeContent();
+                    try {
+                        codeContent.setEContent(new XMLUtil().stringToXML_String(info.getCodeContent()));
+                    } catch (TransformerConfigurationException e) {
+                        e.printStackTrace();
+                        // 回滚
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                    }
+                    codeContent.setLabExerciseId(labExerciseId);
+                    Optional.ofNullable(info.getBreakPoints())
+                            .ifPresent(
+                                    breakPoints -> codeContent.setBreakPoint(JSON.toJSONString(breakPoints.split(COMMA)))
+                            );
+                    codeContent.setPath(info.getPath());
+                    if(codeContentDao.insert(codeContent) <= 0) {
+                        // 回滚
+                        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                        return ResultDto.buildSimpleErrorMessage("保存代码失败");
                     }
                 }
             }

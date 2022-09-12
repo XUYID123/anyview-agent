@@ -551,7 +551,6 @@ steps:
       command_timeout: 15m
       script:
         - echo ----------暂停容器----------
-        - docker stop fe_all
         - docker rm -f `docker ps -a | grep be2 | awk '{print $1}'`
         - docker images|grep none|awk '{print $3}'|xargs docker rmi
         - echo ----------准备部署----------
@@ -574,30 +573,6 @@ steps:
       event:
         - push
 
-
-  - name: post-deploy
-    image: appleboy/drone-ssh
-    settings:
-      host:
-        from_secret: ssh_host_develop
-      username:
-        from_secret: ssh_username_develop
-      password:
-        from_secret: ssh_password_develop
-      port:
-        from_secret: ssh_port_develop
-      command_timeout: 15m
-      script:
-        - echo ----------部署成功----------
-        - docker start fe_all
-    depends_on:
-      - pre-deploy
-    when:
-      branch:
-        - develop
-      event:
-        - push
-
     # ===============================send===============================
     # ===============================send===============================
     # ===============================send===============================
@@ -614,7 +589,7 @@ steps:
           }
         }
     depends_on:
-      - post-deploy
+      - pre-deploy
     when:
       status:
         - success
@@ -632,7 +607,7 @@ steps:
           }
         }
     depends_on:
-      - post-deploy
+      - pre-deploy
     when:
       status:
         - failure

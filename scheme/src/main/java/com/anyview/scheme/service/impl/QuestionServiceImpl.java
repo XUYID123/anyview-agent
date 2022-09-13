@@ -335,7 +335,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	}
 
 	@Override
-	public String getTemplateByExerciseId(Long exerciseId) {
+	public String getCodeTemplateByExerciseId(Long exerciseId) {
 		return questionDao.getStudentAnswerTemplateByExerciseId(exerciseId);
 	}
 

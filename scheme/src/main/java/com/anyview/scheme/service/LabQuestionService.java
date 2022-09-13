@@ -10,6 +10,7 @@ import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.service.BaseService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
+import org.dom4j.DocumentException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Date;
@@ -106,4 +107,11 @@ public interface LabQuestionService  extends BaseService<Long, LabQuestion> {
      * @return 题目数量
      */
     Long findQuestionCountBySchemeId(Long schemeId);
+
+    /**
+     * 获取实验题初始模板
+     * @param exerciseId 学生做题数据id
+     * @return 初始模板
+     */
+    List<FileDto> getLabTemplateByExerciseId(Long exerciseId) throws DocumentException;
 }

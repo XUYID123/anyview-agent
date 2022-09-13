@@ -2,11 +2,13 @@ package com.anyview.scheme.controller;
 
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.ResultCodeEnum;
+import com.anyview.dto.FileDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.scheme.service.ExerciseService;
+import com.anyview.scheme.service.LabQuestionService;
 import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.SchemeService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static com.anyview.constants.ResultCodeEnum.QuestionRes;
@@ -39,6 +42,9 @@ public class SchemeStudentController {
 
     @Resource
     private QuestionService questionService;
+
+    @Resource
+    private LabQuestionService labQuestionService;
 
     /**
      * 学生端的作业表获取
@@ -113,7 +119,16 @@ public class SchemeStudentController {
      */
     @GetMapping("/getQuestionTemplate/student/{exerciseId}")
     public ResultDto<String> getCodeTemplateByEid(@PathVariable("exerciseId") Long exerciseId)  {
-        String studentAnswer = questionService.getTemplateByExerciseId(exerciseId);
+        String studentAnswer = questionService.getCodeTemplateByExerciseId(exerciseId);
+        return ResultDto.buildSuccessData(studentAnswer);
+    }
+
+    /**
+     * 通过eid来获取该编程题目的初始模板
+     */
+    @GetMapping("/getQuestionTemplate/lab/student/{exerciseId}")
+    public ResultDto<List<FileDto>> getLabTemplateByEid(@PathVariable("exerciseId") Long exerciseId) throws DocumentException {
+        List<FileDto> studentAnswer = labQuestionService.getLabTemplateByExerciseId(exerciseId);
         return ResultDto.buildSuccessData(studentAnswer);
     }
 }

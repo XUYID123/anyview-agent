@@ -69,4 +69,18 @@ public interface LabQuestionDao extends BaseDao<Long, LabQuestion> {
      */
     Long findQuestionCountBySchemeId(Long schemeId);
 
+    /**
+     * 根据学生做题数据id获取题目文件内容xml
+     * @param exerciseId exerciseId
+     * @return 题目文件的xml
+     */
+    String findQuestionContentByExerciseId(Long exerciseId);
+
+    /**
+     * 根据学生做题数据id获取题目类型
+     * @param exerciseId exerciseId
+     * @return 题目类型
+     */
+    Integer findLanguageByExerciseId(Long exerciseId);
+
 }

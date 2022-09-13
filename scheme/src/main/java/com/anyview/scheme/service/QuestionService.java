@@ -113,7 +113,6 @@ public interface QuestionService extends BaseService<Long, Question> {
      * @param exerciseId eid
      * @return 原始模板
      */
-    String getTemplateByExerciseId(Long exerciseId);
-
+    String getCodeTemplateByExerciseId(Long exerciseId);
 
 }

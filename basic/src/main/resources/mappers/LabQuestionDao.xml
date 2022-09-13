@@ -460,4 +460,24 @@
         AND s.VID = #{schemeId}
         GROUP BY p.id
     </select>
+
+    <select id="findQuestionContentByExerciseId" resultType="java.lang.String">
+        SELECT
+        question_content
+        FROM t_lab_question AS p
+        INNER JOIN t_lab_exercise AS le ON le.question_id = p.id
+        WHERE le.Enabled = 1
+        AND p.Enabled = 1
+        AND le.id = #{exerciseId}
+    </select>
+
+    <select id="findLanguageByExerciseId" resultType="java.lang.Integer">
+        SELECT
+        `language`
+        FROM t_lab_question AS p
+        INNER JOIN t_lab_exercise AS le ON le.question_id = p.id
+        WHERE le.Enabled = 1
+        AND p.Enabled = 1
+        AND le.id = #{exerciseId}
+    </select>
 </mapper>

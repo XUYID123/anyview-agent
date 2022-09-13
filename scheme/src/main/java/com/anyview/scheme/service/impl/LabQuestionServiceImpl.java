@@ -11,8 +11,10 @@ import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.LabQuestionService;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.service.QuestionBankService;
+import com.anyview.scheme.service.excel.codequestion.processor.FileAndXmlProcessorUtil;
 import com.anyview.scheme.service.excel.labquestion.LabQuestionExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.labquestion.LabHtmlFileUtil;
+import com.anyview.scheme.service.excel.labquestion.processor.LabCFileAndXmlProcessor;
 import com.anyview.scheme.service.excel.labquestion.processor.LabFileAndXmlProcessorUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
@@ -619,7 +621,17 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
 
     @Override
     public Long findQuestionCountBySchemeId(Long schemeId) {
-        return null;
+        return labQuestionDao.findQuestionCountBySchemeId(schemeId);
+    }
+
+    @Override
+    public List<FileDto> getLabTemplateByExerciseId(Long exerciseId) throws DocumentException {
+        String questionContentXml = labQuestionDao.findQuestionContentByExerciseId(exerciseId);
+        //获取题目的语言
+        Integer language = labQuestionDao.findLanguageByExerciseId(exerciseId);
+        FileAndXmlProcessor<LabQuestionDto> fileAndXmlProcessor= LabFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(language);
+        List<FileDto> fileDtos = fileAndXmlProcessor.getFiles(questionContentXml);
+        return fileDtos;
     }
 
 

@@ -236,7 +236,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                         for (PracticeQuestion lpq : lpqs) {
                             // TODO: 一次将所有的数据搜索出来，进行整理。减少mysql I/O
                             PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(student.getId(), lpq.getId());
-                            if (Objects.isNull(pqe)) {
+                            if (Objects.isNull(pqe) || pqe.getSubmitTime() == null) {
                                 continue;
                             }
                             if (PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(pqe.getIsCorrect())) {
@@ -555,7 +555,9 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         LabExercise labExercise = labExerciseDao.findByLabQuestionIdAndStudentId(schemeId, labQuestionId, studentId);
         List<LabPracticeContent> contents = labPracticeContentDao.findByLabQuestionId(labQuestionId);
         for (LabPracticeContent content : contents) {
-            content.setPqe(practiceExerciseDao.findByStudentIdAndPracticeQuestionId(studentId, content.getPracticeQuestionId()));
+            PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(studentId, content.getPracticeQuestionId());
+            pqe.setIsTempSaved(pqe.getSubmitTime() == null);
+            content.setPqe(pqe);
         }
         result.setContentList(contents);
         LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), studentId);
@@ -619,8 +621,8 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                 psd.getStudentId(), psd.getPracticeQuestionId());
         LabPracticeContent pc = labPracticeContentDao.findByPracticeQuestionId(psd.getPracticeQuestionId());
 
-        // 缺交练习，这种情况和测验缺考差不多
-        if (Objects.isNull(practiceExercise)) {
+        // 缺交练习，这种情况和测验缺考差不多 || 只暂存未保存
+        if (Objects.isNull(practiceExercise) || practiceExercise.getSubmitTime() == null) {
             return ResultDto.buildSimpleErrorMessage("该学生缺交练习，无法赋分!");
         }
         // 分值小于0或超过题目最大分值

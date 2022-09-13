@@ -246,6 +246,7 @@
         WHERE pqe.`student_id` = #{studentId}
         AND pc.`id` = #{practiceContentId}
         AND pqe.`Enabled` = 1
+        LIMIT 1
     </select>
 
     <select id="findByPracticeContentId" resultMap="exerciseMap">
@@ -298,6 +299,7 @@
         WHERE pqe.`student_id` = #{studentId}
         AND pc.`id` = #{contentId}
         AND pqe.`Enabled` = 1
+        LIMIT 1
     </select>
 
     <!-- List<PracticeQuestionExercise> findForTypeForPracticeIdForStudentId(Integer type, Long practiceId, Long studentId); -->
@@ -353,6 +355,7 @@
         WHERE pqe.`student_id` = #{studentId}
         AND pqe.`practice_question_id` = #{practiceQuestionId}
         AND pqe.`Enabled` = 1
+        LIMIT 1
     </select>
 
     <delete id="deleteByPracticeQuestionIds">

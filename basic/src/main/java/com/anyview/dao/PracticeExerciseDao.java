@@ -221,5 +221,4 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice> {
      */
     Integer countFinishNumByPracticeQuestionId(Long practiceQuestionId);
 
-
 }

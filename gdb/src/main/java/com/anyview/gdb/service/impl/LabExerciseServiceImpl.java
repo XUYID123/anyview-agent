@@ -71,8 +71,6 @@ public class LabExerciseServiceImpl implements LabExerciseService {
                     TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
                     return ResultDto.buildSimpleErrorMessage("保存代码失败");
                 }
-                break;
-
             }
             // 插入逻辑
             else {

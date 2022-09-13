@@ -468,7 +468,7 @@
         INNER JOIN t_lab_exercise AS le ON le.question_id = p.id
         WHERE le.Enabled = 1
         AND p.Enabled = 1
-        AND le.id = {exerciseId}
+        AND le.id = #{exerciseId}
     </select>
 
     <select id="findLanguageByExerciseId" resultType="java.lang.Integer">
@@ -478,6 +478,6 @@
         INNER JOIN t_lab_exercise AS le ON le.question_id = p.id
         WHERE le.Enabled = 1
         AND p.Enabled = 1
-        AND le.id = {exerciseId}
+        AND le.id = #{exerciseId}
     </select>
 </mapper>

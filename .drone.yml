@@ -15,7 +15,7 @@ trigger:
 volumes:
   - name: deps
     temp: {}
-  - name: maven-cache # todo: 包管理
+  - name: maven-cache #  todo: 包管理
     host:
       path: /data/cache/develop/maven
   - name: image-cache # 镜像缓存

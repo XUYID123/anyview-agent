@@ -51,8 +51,9 @@ public class LabExerciseServiceImpl implements LabExerciseService {
 
         for (CodingFileInfo info : codeInfo) {
             // 修改代码的逻辑
-            if(codeContentList.stream().anyMatch(codeContent -> codeContent.getPath().equals(info.getPath()))){
-                CodeContent content = new CodeContent();
+            Optional<CodeContent> codeContentOptional = codeContentList.stream().filter(codeContent -> codeContent.getPath().equals(info.getPath())).findAny();
+            if(codeContentOptional.isPresent()){
+                CodeContent content = codeContentOptional.get();
                 content.setLabExerciseId(labExerciseId);
                 Optional.ofNullable(info.getBreakPoints())
                         .ifPresent(

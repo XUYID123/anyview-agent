@@ -102,6 +102,12 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
         scheme.setId(schemeId);
         scheme.setUpdatedUserData(SchemeApplicationHelper.getCurrentUserInfo());
         schemeService.update(scheme);
+        // 暂时暴力限制下，应该没啥问题
+        try {
+            this.wait(100);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
         List<Long> classIdList = classService.findBySchemeId(schemeId);
         if(classIdList!=null && classIdList.size()>0) {
             classIdList.forEach(userFeignService::reloadClassExercise);

@@ -97,15 +97,15 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
             insert(labSchemeContent);
             num++;
         }
-        List<Long> classIdList = classService.findBySchemeId(schemeId);
-        if(classIdList!=null && classIdList.size()>0) {
-            classIdList.forEach(userFeignService::reloadClassExercise);
-        }
         //更新作业表
         Scheme scheme = new Scheme();
         scheme.setId(schemeId);
         scheme.setUpdatedUserData(SchemeApplicationHelper.getCurrentUserInfo());
         schemeService.update(scheme);
+        List<Long> classIdList = classService.findBySchemeId(schemeId);
+        if(classIdList!=null && classIdList.size()>0) {
+            classIdList.forEach(userFeignService::reloadClassExercise);
+        }
         return num;
     }
 

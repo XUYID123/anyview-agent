@@ -35,7 +35,6 @@ import java.util.stream.Collectors;
  * @date 2022-05-16 16:41
  */
 @Service
-@Transactional
 public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabSchemeContent> implements LabSchemeContentService {
 
     @Resource
@@ -68,6 +67,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     }
 
     @Override
+    @Transactional(rollbackFor = {Exception.class, Error.class})
     public Integer updateSchemeContent(List<LabSchemeContent> schemeContents, UserInfo userInfo) {
         checkSchemeType(schemeContents.get(0).getSchemeId());
         Integer num = 0;
@@ -102,12 +102,6 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
         scheme.setId(schemeId);
         scheme.setUpdatedUserData(SchemeApplicationHelper.getCurrentUserInfo());
         schemeService.update(scheme);
-        // 暂时暴力限制下，应该没啥问题
-        try {
-            this.wait(100);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
         List<Long> classIdList = classService.findBySchemeId(schemeId);
         if(classIdList!=null && classIdList.size()>0) {
             classIdList.forEach(userFeignService::reloadClassExercise);
@@ -124,6 +118,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     }
 
     @Override
+    @Transactional(rollbackFor = {Exception.class, Error.class})
     public void deleteAll(Long schemeId, List<Long> questionIdList) {
         if (courseArrangeAndSchemeService.findBySchemeId(schemeId).size() > 0) {
             throw new RuntimeException("请先取消与" + schemeService.find(schemeId).getName() + "关联的课程编排！");
@@ -189,6 +184,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     }
 
     @Override
+    @Transactional(rollbackFor = {Exception.class, Error.class})
     public Integer updatePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId, Date finishTime) {
         //删除并添加
         labSchemePracticeQuestionFinishTimeDao
@@ -207,6 +203,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
 
 
     @Override
+    @Transactional(rollbackFor = {Exception.class, Error.class})
     public Integer deletePracticeQuestionFinishTime(Long schemeId, Long practiceQuestionId) {
         //删除并添加
         return labSchemePracticeQuestionFinishTimeDao

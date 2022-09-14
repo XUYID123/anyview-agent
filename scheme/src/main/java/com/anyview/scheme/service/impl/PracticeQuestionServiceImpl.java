@@ -343,18 +343,14 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
     private PracticeQuestionSolution getSolutionByPracticeQuestionDto(PracticeQuestionDto practiceQuestionDto) {
         PracticeQuestionSolution solution = new PracticeQuestionSolution();
         //添加答案
-        boolean flag = Objects.nonNull(practiceQuestionDto.getSolutionContent()) && !"".equals(practiceQuestionDto.getSolutionContent());
-        if (flag) {
-            Long solutionId = practiceQuestionSolutionDao.findIdByPracticeQuestionId(practiceQuestionDto.getId());
-            solution.setId(solutionId);
-            solution.setOptionSolution(practiceQuestionDto.getOptionSolution());
-            solution.setPracticeQuestionId(practiceQuestionDto.getId());
-            solution.setOptionSolutionJson(practiceQuestionDto.getOptionSolutionJson());
-            //设置解析内容
-            solution.setSolutionContent(practiceQuestionDto.getSolutionContent());
-            return solution;
-        }
-        return null;
+        Long solutionId = practiceQuestionSolutionDao.findIdByPracticeQuestionId(practiceQuestionDto.getId());
+        solution.setId(solutionId);
+        solution.setOptionSolution(practiceQuestionDto.getOptionSolution());
+        solution.setPracticeQuestionId(practiceQuestionDto.getId());
+        solution.setOptionSolutionJson(practiceQuestionDto.getOptionSolutionJson());
+        //设置解析内容
+        solution.setSolutionContent(practiceQuestionDto.getSolutionContent());
+        return solution;
     }
 
     /**

@@ -271,7 +271,9 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         //获取该实验题id中所有练习题名称
         List<String> practiceQuestionNames = practiceQuestionDao.findNamesByLabQuestionId(labQuestion.getId());
         Set<String> nameSet = new HashSet<>(practiceQuestionNames);
+        //需要更新的练习题列表
         List<PracticeQuestionDto> updatePracticeQuestions = new ArrayList<>();
+        //需要插入的练习题列表
         List<PracticeQuestionDto> insertPracticeQuestions = new ArrayList<>();
         for (PracticeQuestionDto practiceQuestion : labQuestion.getPracticeQuestions()) {
             if (nameSet.contains(practiceQuestion.getName())) {

@@ -94,7 +94,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
             labSchemeContent.setSchemeId(schemeId);
             labSchemeContent.setQuestionId(questionIds.get(i));
             labSchemeContent.setScore(scores.get(i));
-            super.insert(labSchemeContent);
+            insert(labSchemeContent);
             num++;
         }
         List<Long> classIdList = classService.findBySchemeId(schemeId);

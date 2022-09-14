@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.OptionSelectDao">
+
+    <resultMap id="optionMap" type="com.anyview.entity.OptionSelect">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="practiceQuestionId" column="practice_question_id" jdbcType="BIGINT"/>
+        <result property="content" column="content" jdbcType="VARCHAR"/>
+        <result property="order" column="order" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!-- boolean insertBatch(List<OptionSelect> options); -->
+    <insert id="insertBatch" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
+        INSERT INTO `t_option_select_question`
+        (id, `practice_question_id`, `order`, `content`) VALUES
+        <foreach collection="options" separator="," item="item">
+            (#{item.id}, #{item.practiceQuestionId}, #{item.order}, #{item.content})
+        </foreach>
+    </insert>
+
+    <!-- void dropAllByQuestionId(Long practiceQuestionId); -->
+    <update id="dropAllByQuestionId">
+        UPDATE t_option_select_question
+        SET enabled = 0
+        WHERE practice_question_id = #{practiceQuestionId} AND enabled = 1
+    </update>
+
+    <!-- List<OptionSelect> findListByLabPracticeQuestionId(Long practiceQuestionId); -->
+    <select id="findListByLabPracticeQuestionId" resultMap="optionMap">
+        SELECT id, practice_question_id, content, `order`
+        FROM t_option_select_question
+        WHERE practice_question_id = #{practiceQuestionId} AND enabled = 1
+    </select>
+
+    <select id="findOptionsNumberByQuestionId" resultType="java.lang.Integer">
+        SELECT COUNT(id ) FROM t_option_select_question
+        WHERE enabled = 1
+        AND practice_question_id = #{practiceQuestionId}
+    </select>
+
+</mapper>

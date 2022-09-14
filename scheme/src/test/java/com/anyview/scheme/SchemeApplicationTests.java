@@ -10,7 +10,6 @@ import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.SchoolService;
 import com.anyview.utils.JwtUtil;
 import lombok.extern.java.Log;
-import org.checkerframework.checker.units.qual.A;
 import org.dom4j.DocumentException;
 import org.json.JSONException;
 import org.junit.jupiter.api.Test;

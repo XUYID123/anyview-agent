@@ -62,4 +62,9 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         scheme.setCatalogs(catalogInfos);
         return scheme;
     }
+
+    @Override
+    public List<Scheme> findByClassId(Long classId) {
+        return schemeDao.findByClassId(classId);
+    }
 }

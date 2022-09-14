@@ -14,12 +14,15 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class PracticeScoreDto {
 
-    /** 练习内容id-实体包括练习id和练习题id **/
-    private Long practiceContentId;
+    /** 练习题id **/
+    private Long practiceQuestionId;
 
     /** 学生id **/
     private Long studentId;
 
     /** 分数 **/
     private Integer score;
+
+    /** 实验题答案id，用于查找分数表 **/
+        private Long labExerciseId;
 }

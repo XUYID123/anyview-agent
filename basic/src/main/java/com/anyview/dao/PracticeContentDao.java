@@ -18,6 +18,13 @@ public interface PracticeContentDao{
     void deleteAllByPracticeId(@Param("practiceId") Long practiceId);
 
     /**
+     * 通过练习内容id查找练习题id
+     * @param contentId 练习内容id
+     * @return 练习题id
+     */
+    Long findIdByPracticeQuestionContentId(@Param("contentId") Long contentId);
+
+    /**
      * 插入已选择的题目
      * @param practiceContents 已选择题目集合
      */
@@ -34,7 +41,7 @@ public interface PracticeContentDao{
      * @param practiceQuestionId 题目id
      * @param practiceId         作业id
      */
-    void delete(@Param("practiceQuestionId") Long practiceQuestionId,@Param("practiceId") Long practiceId);
+    void delete(@Param("practiceQuestionId") Long practiceQuestionId, @Param("practiceId") Long practiceId);
 
     /**
      * 查找某个练习的练习内容
@@ -56,4 +63,12 @@ public interface PracticeContentDao{
      * @return 练习内容
      */
     PracticeContent findByPracticeContentId(Long practiceContentId);
+
+    /**
+     * 根据练习id和练习题id找练习内容
+     * @param pId   练习id
+     * @param pqId  练习题目id
+     * @return  练习内容
+     */
+    PracticeContent findByPracticeIdAndPracticeQuestionId(Long pId, Long pqId);
 }

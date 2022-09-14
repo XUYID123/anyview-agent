@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -19,10 +20,10 @@ import java.util.List;
 @Service
 public class SectionServiceImpl extends BaseServiceImpl<Long, Section> implements SectionService {
 
-	@Autowired
+	@Resource
 	private SectionDao sectionDao;
 
-	@Autowired
+	@Resource
 	private KnowledgePointService knowledgePointService;
 
 	@Override

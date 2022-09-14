@@ -24,8 +24,8 @@ public class ZipFileUtil {
 
     /**
      * 判断该entry是否为文件夹
-     * @param zipEntry
-     * @return
+     * @param zipEntry :
+     * @return :
      */
     public static boolean isDirectory(ZipEntry zipEntry) {
         return zipEntry.getName().endsWith("/");
@@ -33,8 +33,8 @@ public class ZipFileUtil {
 
     /**
      * 判断该entry是否为文件
-     * @param zipEntry
-     * @return
+     * @param zipEntry :
+     * @return :
      */
     public static boolean isFile(ZipEntry zipEntry) {
         return !zipEntry.getName().endsWith("/");
@@ -42,8 +42,8 @@ public class ZipFileUtil {
 
     /**
      * 获取该entry深度 以最外的压缩包为第0层
-     * @param zipEntry
-     * @return
+     * @param zipEntry :
+     * @return :
      */
     public static int getDepth(ZipEntry zipEntry) {
         return zipEntry.getName().split("/").length -1;
@@ -51,8 +51,8 @@ public class ZipFileUtil {
 
     /**
      * 判断该entry是否为目标深度 以最外的压缩包为第0层
-     * @param zipEntry
-     * @return
+     * @param zipEntry :
+     * @return :
      */
     public static boolean isTargetDepth(ZipEntry zipEntry, int targetDepth) {
         return getDepth(zipEntry) == targetDepth;
@@ -60,8 +60,8 @@ public class ZipFileUtil {
 
     /**
      * 获取父目录名
-     * @param zipEntry
-     * @return
+     * @param zipEntry :
+     * @return :
      */
     public static String getFatherDirectoryName(ZipEntry zipEntry) {
         String[] names = zipEntry.getName().split("/");
@@ -74,8 +74,8 @@ public class ZipFileUtil {
     /**
      * 判断父目录是否为目标目录
      * 支持正则表达式
-     * @param zipEntry
-     * @return
+     * @param zipEntry :
+     * @return :
      */
     public static boolean isTargetFatherDirectoryName(ZipEntry zipEntry,String targetFatherDirectoryName) {
         String[] names = zipEntry.getName().split("/");
@@ -89,8 +89,8 @@ public class ZipFileUtil {
      * 判断父目录是否为目标目录
      * 且判断是否是目标深度
      * 支持正则表达式
-     * @param zipEntry
-     * @return
+     * @param zipEntry :
+     * @return :
      */
     public static boolean isTargetFatherDirectoryNameAndDepth(ZipEntry zipEntry,String targetFatherDirectoryName,int targetDepth) {
         String[] names = zipEntry.getName().split("/");
@@ -103,8 +103,8 @@ public class ZipFileUtil {
      * 获取文件原来内容
      * @param zipEntry zip条目
      * @param zipFile  zip文件
-     * @return
-     * @throws IOException
+     * @return ：
+     * @throws IOException ：
      */
     public static String getFileString(ZipEntry zipEntry, ZipFile zipFile) throws IOException {
         return new String(getFileByteArray(zipEntry, zipFile));
@@ -114,8 +114,8 @@ public class ZipFileUtil {
      * 获取zipEntry对应的字节数组
      * @param zipEntry zip条目
      * @param zipFile  zip文件
-     * @return
-     * @throws IOException
+     * @return :
+     * @throws IOException ：
      */
     public static byte[] getFileByteArray(ZipEntry zipEntry, ZipFile zipFile) throws IOException {
         InputStream inputStream = zipFile.getInputStream(zipEntry);
@@ -126,8 +126,8 @@ public class ZipFileUtil {
      * 获取zipEntry字节数组字符串
      * @param zipEntry zip条目
      * @param zipFile  zip文件
-     * @return
-     * @throws IOException
+     * @return :
+     * @throws IOException :
      */
     public static String getFileByteArrayString(ZipEntry zipEntry, ZipFile zipFile) throws IOException {
         return Arrays.toString(getFileByteArray(zipEntry, zipFile)).replace(" ","");
@@ -137,7 +137,7 @@ public class ZipFileUtil {
      * 获取文件原来内容
      * @param inputStream 文件输入流
      * @return 文件对应字符串
-     * @throws IOException
+     * @throws IOException ：
      */
     public static String getFileString(InputStream inputStream) throws IOException {
         return new String(getFileByteArray(inputStream));
@@ -147,7 +147,7 @@ public class ZipFileUtil {
      * 获取文件字节数组字符串
      * @param inputStream 文件输入流
      * @return 字节数组的字符串
-     * @throws IOException
+     * @throws IOException ：
      */
     public static String getFileByteArrayString(InputStream inputStream) throws IOException {
         return Arrays.toString(getFileByteArray(inputStream)).replace(" ","");
@@ -157,7 +157,7 @@ public class ZipFileUtil {
      * 获取zipEntry对应的子节数组
      * @param inputStream 文件输入流
      * @return 文件对应字节数组
-     * @throws IOException
+     * @throws IOException ：
      */
     public static byte[] getFileByteArray(InputStream inputStream) throws IOException {
         return org.apache.commons.io.IOUtils.toByteArray(inputStream);
@@ -165,7 +165,7 @@ public class ZipFileUtil {
 
     /**
      * 根据entry获取是否为对应类型
-     * @param zipEntry
+     * @param zipEntry ：
      * @param type 文件类型
      * @return 判断zipEntry对应条目名称对应的文件名是否是type类型
      */
@@ -175,7 +175,7 @@ public class ZipFileUtil {
 
     /**
      * 根据entry获取是否是对应的文件
-     * @param zipEntry
+     * @param zipEntry ：
      * @param targetFile 目标文件
      * @return 判断zipEntry对应条目名称对应的文件名是否是目标文件名
      */
@@ -200,7 +200,7 @@ public class ZipFileUtil {
      * 判断是否为对应文件种类
      * @param fileName 文件名
      * @param type 文件种类
-     * @return
+     * @return ：
      */
     public static boolean isType(String fileName, String type) {
         int lastIndexOfPoint = fileName.lastIndexOf(".");
@@ -214,7 +214,7 @@ public class ZipFileUtil {
      * 判断是否为对应目标文件（支持正则匹配）
      * @param queriedFileName 传入文件名
      * @param targetFileName 目标文件名
-     * @return
+     * @return ：
      */
     public static boolean isTargetFile(String queriedFileName, String targetFileName) {
         int lastIndexOfPointOfTargetFileName = targetFileName.lastIndexOf(".");
@@ -239,8 +239,8 @@ public class ZipFileUtil {
 
     /**
      * 获取对应zipEntry对应的名称
-     * @param zipEntry
-     * @return
+     * @param zipEntry ：
+     * @return ：
      */
     public static String getFileName(ZipEntry zipEntry) {
         String zipEntryName = zipEntry.getName();

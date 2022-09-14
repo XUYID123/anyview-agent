@@ -52,7 +52,7 @@ public class CourseArrangeAndSchemeServiceImpl extends BaseServiceImpl<Long, Cou
 
     @Override
     public List<CourseArrangeAndScheme> findByCId(Long cId) {
-        Map<String,Object> map = new HashMap<>();
+        Map<String,Object> map = new HashMap<>(1);
         map.put("classId", cId);
         return courseArrangeAndSchemeDao.findByParams(map);
     }

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.apache.commons.pool2.PooledObjectFactory;
 
 import java.io.IOException;
+import java.util.Objects;
 
 /**
  * ftp连接工厂，用于创建ftp连接
@@ -51,7 +52,6 @@ public class FtpClientFactory implements PooledObjectFactory<FTPClient> {
     public PooledObject<FTPClient> makeObject() {
         //创建客户端实例
         FTPClient ftpClient = new FTPClient();
-        log.info("创建连接:"+ ftpClient.getReplyString());
         return new DefaultPooledObject<>(ftpClient);
     }
 
@@ -102,6 +102,7 @@ public class FtpClientFactory implements PooledObjectFactory<FTPClient> {
         ftpClient.changeWorkingDirectory(ftpBasePath);
         //设置上传文件类型为二进制，否则将无法打开文件
         ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
+        log.info("初始化连接:"+ ftpClient.getReplyString());
     }
 
     /**
@@ -117,7 +118,7 @@ public class FtpClientFactory implements PooledObjectFactory<FTPClient> {
                 ftpClient.disconnect();
             }
         } catch (IOException e) {
-            log.warn("无法销毁ftp连接",e);
+            log.warn("无法钝化ftp连接",e);
         }
     }
 }

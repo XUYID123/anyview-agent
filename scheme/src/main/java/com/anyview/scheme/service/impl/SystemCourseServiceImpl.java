@@ -17,12 +17,12 @@ import com.anyview.scheme.service.excel.knowledgepoint.SectionSheetAnalysis;
 import com.anyview.scheme.util.SchemeFileUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -38,24 +38,14 @@ import java.util.stream.Collectors;
 
 public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse> implements SystemCourseService {
 
-	@Autowired
+	@Resource
 	private SystemCourseDao systemCourseDao;
-	@Autowired
+	@Resource
 	private ChapterService chapterService;
-	@Autowired
-	private ChapterDao chapterDao;
-	@Autowired
-	private SectionService sectionService;
-	@Autowired
-	private SectionDao sectionDao;
-	@Autowired
+	@Resource
 	private KnowledgePointDao knowledgePointDao;
-	@Autowired
+	@Resource
 	private CourseAndSystemCourseDao courseAndSystemCourseDao;
-	@Autowired
-	private KnowledgePointRelationDao knowledgePointRelationDao;
-	@Autowired
-	private KnowledgePointService knowledgePointService;
 
 	@Override
 	@PostConstruct
@@ -65,14 +55,14 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 
 	@Override
 	public ResultDto updateOrInsert(SystemCourse systemCourse,
-                                    MultipartFile file) {
+									MultipartFile file) {
 		// 添加 , 还是修改
 		boolean isEdit = systemCourse.getId() != null && !systemCourse.getId().equals(0L);
 		// 是否上传了文件
 		boolean isFileUploaded = file != null && !file.isEmpty();
 		//判断是否是xlsx文件
 		if (isFileUploaded) {
-            isXlsxFile(file.getOriginalFilename());
+			isXlsxFile(file.getOriginalFilename());
 		}
 		//更新和修改允许不上传文件。
 		if (isEdit) {
@@ -88,24 +78,19 @@ public class SystemCourseServiceImpl extends BaseServiceImpl<Long, SystemCourse>
 			try {
                 excelReader = EasyExcel.read(file.getInputStream()).build();
                 //处理章数据,进行添加和更新操作
-				ChapterSheetAnalysis analysisForChapter = new ChapterSheetAnalysis(chapterDao, systemCourse.getId());
+				ChapterSheetAnalysis analysisForChapter = new ChapterSheetAnalysis(systemCourse.getId());
                 analysisForChapter.read(excelReader);
                 //处理节数据，进行添加和更新操作
-				SectionSheetAnalysis analysisForSection = new SectionSheetAnalysis(chapterDao,
-                        sectionDao,
-                        analysisForChapter.getData(),
+				SectionSheetAnalysis analysisForSection = new SectionSheetAnalysis(analysisForChapter.getData(),
                         systemCourse.getId());
 				analysisForSection.read(excelReader);
                 //处理知识点数据，进行添加和更新操作
-				KnowledgePointSheetAnalysis analysisForKnowledgePoint = new KnowledgePointSheetAnalysis(chapterDao,
-                        sectionDao,
-                        knowledgePointDao,
-                        analysisForSection.getData(),
+				KnowledgePointSheetAnalysis analysisForKnowledgePoint = new KnowledgePointSheetAnalysis(analysisForSection.getData(),
                         systemCourse.getId());
 				analysisForKnowledgePoint.read(excelReader);
 				//处理知识点关系数据，并存储到数据库
                 KnowledgePointRelationSheetAnalysis analysisForRelation = new KnowledgePointRelationSheetAnalysis(
-                        analysisForKnowledgePoint.getData(),systemCourse.getId(),knowledgePointDao, knowledgePointRelationDao);
+                        analysisForKnowledgePoint.getData(),systemCourse.getId());
                 analysisForRelation.read(excelReader);
 				Set<KnowledgePoint> wantedDeleteKnowledgePoints = getWantedDeleteKnowledgePoint(analysisForChapter, analysisForSection, analysisForKnowledgePoint);
 				//把将要删除的知识点返回前端

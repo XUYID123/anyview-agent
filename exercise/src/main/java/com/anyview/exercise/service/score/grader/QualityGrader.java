@@ -27,6 +27,8 @@ public abstract class QualityGrader extends BaseGrader {
 
         /**
          * TODO: 代码可读性
+         * <br/> <a href="https://www.freesion.com/article/9744817071/">认知复杂度</a>> <br/>
+         * <a href="https://docs.codeclimate.com/docs/cognitive-complexity">code-climate</a>>
          * @param code 代码
          * @return 分数[0,100]
          */

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.LabQuestionWorkDao">
+
+    <resultMap id="LabQuestionWorkResultMap" type="com.anyview.entity.LabQuestionWork">
+        <id property="id" column="id"/>
+        <result property="labQuestionId" column="lab_question_id"/>
+        <result property="name" column="name"/>
+        <result property="content" column="content"/>
+    </resultMap>
+
+    <!-- 排序规则 -->
+    <sql id="order_rule">
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+    </sql>
+
+    <sql id="base_column">
+        id
+        ,lab_question_id
+        ,name
+        ,content
+    </sql>
+
+
+    <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
+        INSERT INTO t_lab_question_work
+        (id,lab_question_id,name,content)
+        VALUES(#{id},#{labQuestionId},#{name},#{content})
+    </insert>
+
+    <select id="findByLabQuestionId" resultMap="LabQuestionWorkResultMap">
+        SELECT id, lab_question_id, name, content
+        FROM t_lab_question_work
+        WHERE lab_question_id = #{labQuestionId}
+    </select>
+
+    <delete id="deleteByLabQuestionId">
+        DELETE FROM t_lab_question_work
+        WHERE lab_question_id = #{labQuestionId}
+    </delete>
+</mapper>

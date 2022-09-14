@@ -43,3 +43,8 @@ xxl:
 detection:
   path: /var/anyview/detection-file/
   location: file:/var/anyview/
+
+# dao包debug
+logging:
+  level:
+    com.anyview.dao: debug

@@ -7,7 +7,7 @@ package com.anyview.constants;
 public class VisualTypeEnum {
 
     public  enum  languageEnum {
-
+        /** 语言 */
         C("C",1),
         CTwo("C++",2),
         Python("Python",3),

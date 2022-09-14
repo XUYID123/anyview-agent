@@ -2,8 +2,6 @@ package com.anyview.scheme.service;
 
 import com.alibaba.fastjson.JSONObject;
 import org.springframework.web.multipart.MultipartFile;
-import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
@@ -21,6 +19,11 @@ public interface FileService {
      */
     JSONObject saveFile(MultipartFile multipartFile);
 
+    /**
+     * 保存文件并放回访问该文件的url
+     * @param inputStream 文件输入流
+     */
+    String saveFile(InputStream inputStream, String filename);
 
     /**
      * 读取一个文件的内容

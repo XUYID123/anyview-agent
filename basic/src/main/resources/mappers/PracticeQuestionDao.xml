@@ -10,12 +10,11 @@
         <result property="remark" column="remark"/>
         <result property="chapter" column="chapter"/>
         <result property="questionStem" column="question_stem"/>
-        <result property="optionsJson" column="options"/>
         <result property="type" column="type"/>
         <result property="bankId" column="question_lib_id"/>
         <result property="name" column="name"/>
-        <result property="canSubmitArchive" column="can_submit_archive"/>
         <result property="publicLevel" column="public_level"/>
+        <result property="canSubmitArchive" column="can_submit_archive"/>
         <result property="enabled" column="Enable"/>
         <result property="createdDate" column="CreateTime"/>
         <result property="idOfCreatedBy" column="CreatePersonId"/>
@@ -25,6 +24,7 @@
         <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
         <result property="updatedBy" column="UpdatePerson"/>
         <result property="createdBy" column="CreatePerson"/>
+        <result property="order" column="order"/>
     </resultMap>
 
     <sql id="base_column">
@@ -33,7 +33,6 @@
         remark,
         chapter,
         question_stem,
-        options,
         type,
         public_level,
         question_lib_id,
@@ -48,13 +47,33 @@
         UpdatePersonRoleId
     </sql>
 
+    <sql id="base_column_specify">
+        pq.id,
+        pq.difficulty,
+        pq.remark,
+        pq.chapter,
+        pq.question_stem,
+        pq.options,
+        pq.type,
+        pq.public_level,
+        pq.question_lib_id,
+        pq.name,
+        pq.can_submit_archive,
+        pq.Enabled,
+        pq.CreateTime,
+        pq.CreatePersonId,
+        pq.CreatePersonRoleId,
+        pq.UpdateTime,
+        pq.UpdatePersonId,
+        pq.UpdatePersonRoleId
+    </sql>
+
     <sql id="base_value_column">
         #{id},
         #{difficulty},
         #{remark},
         #{chapter},
         #{questionStem},
-        #{optionsJson},
         #{type},
         #{publicLevel},
         #{bankId},
@@ -76,7 +95,6 @@
         p.remark,
         p.chapter,
         p.question_stem,
-        p.options,
         p.type,
         p.public_level,
         p.question_lib_id,
@@ -105,7 +123,6 @@
             <when test="sortPropertyName=='difficulty' ">p.difficulty</when>
             <when test="sortPropertyName=='name' ">p.name</when>
             <when test="sortPropertyName=='createdDate' ">p.CreateTime</when>
-            <when test="sortPropertyName=='updatedDate' ">p.UpdateTime</when>
             <when test="sortPropertyName=='updatedDate' ">p.UpdateTime</when>
             <otherwise>p.name</otherwise>
         </choose>
@@ -323,6 +340,20 @@
         SELECT CreateTime, CreatePersonId, CreatePersonRoleId FROM practice_question WHERE id = #{practiceQuestionId} AND Enabled = 1
     </select>
 
+    <select id="findNames" resultType="java.lang.String">
+        SELECT `name` FROM practice_question WHERE `name` LIKE CONCAT('%', #{name}, '%')
+    </select>
+
+    <!-- List<PracticeQuestion> findByLabLqId(Long labQuestionId) -->
+    <select id="findByLabLqId" resultMap="practiceQuestionMap">
+        SELECT <include refid="base_column_specify"/>
+        ,pcq.order
+        FROM conn_lab_select_content_question pcq
+        LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
+        WHERE pcq.lab_question_id = #{labQuestionId}
+        AND pq.Enabled = 1
+    </select>
+
     <!-- PracticeQuestion findByExerciseId(Long exerciseId); -->
     <select id="findByExerciseId" resultMap="practiceQuestionMap">
         SELECT pq.* FROM practice_content pc
@@ -335,12 +366,55 @@
         AND pqe.id = #{exerciseId}
     </select>
 
+    <select id="findNamesByLabQuestionId" resultType="java.lang.String">
+        SELECT pq.`name` FROM conn_lab_select_content_question pcq
+        LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
+        WHERE pcq.lab_question_id = #{labQuestionId}
+        AND pq.Enabled = 1
+    </select>
+
+
+    <select id="findIdsByNamesAndLabQuestionId" resultType="java.lang.Long">
+        SELECT pq.`id` FROM conn_lab_select_content_question pcq
+        LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
+        WHERE pq.Enabled = 1
+        AND pcq.lab_question_id = #{labQuestionId}
+        AND pq.`name`  IN
+        <foreach collection="practiceQuestionNames" item="practiceQuestionName" open="(" close=")" separator=",">
+            #{practiceQuestionName}
+        </foreach>
+    </select>
+
+    <select id="findIdByNameAndLabQuestionId" resultType="java.lang.Long">
+        SELECT pq.`id` FROM conn_lab_select_content_question pcq
+        LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
+        WHERE pq.Enabled = 1
+        AND pcq.`lab_question_id` = #{labQuestionId}
+        AND pq.`name`  = #{name}
+    </select>
+
+    <select id="findSimplePracticeQuestionByLabQuestionId" resultMap="practiceQuestionMap">
+        SELECT
+        pq.id,
+        pq.difficulty,
+        pq.remark,
+        pq.question_stem,
+        pq.type,
+        pq.name,
+        pq.can_submit_archive,
+        pcq.order
+        FROM conn_lab_select_content_question pcq
+        LEFT JOIN practice_question pq ON pcq.practice_question_id = pq.id
+        WHERE pcq.lab_question_id = #{labQuestionId}
+        AND pq.Enabled = 1
+    </select>
+
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
         INSERT INTO practice_question
         (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)
     </insert>
 
-    <insert id="insertAll">
+    <insert id="insertAll" useGeneratedKeys="true"  keyProperty="id">
         INSERT INTO practice_question
         (<include refid="base_column"/>)VALUE
         <foreach collection="list" item="item" separator = ",">
@@ -349,7 +423,6 @@
             #{item.remark},
             #{item.chapter},
             #{item.questionStem},
-            #{item.optionsJson},
             #{item.type},
             #{item.publicLevel},
             #{item.bankId},
@@ -379,9 +452,6 @@
             </if>
             <if test="questionStem != null">
                 question_stem = #{questionStem},
-            </if>
-            <if test="optionsJson != null">
-                options = #{optionsJson},
             </if>
             <if test="type != null">
                 type = #{type},
@@ -415,7 +485,7 @@
     </update>
 
     <update id="delete">
-        UPDATE practice_question SET Enabled = 0 WHERE id = #{id}
+        UPDATE practice_question SET Enabled = 0 ,`name` = CONCAT(name,'(',id,')') WHERE id = #{id}
     </update>
 
     <update id="updateName">
@@ -427,4 +497,12 @@
     </update>
 
 
+    <update id="deletes">
+        UPDATE practice_question
+        SET Enabled = 0 ,`name` = CONCAT(name,'(',id,')')
+        WHERE
+        <foreach collection="practiceQuestionIds" item="practiceQuestionId" separator="or">
+            id = #{practiceQuestionId}
+        </foreach>
+    </update>
 </mapper>

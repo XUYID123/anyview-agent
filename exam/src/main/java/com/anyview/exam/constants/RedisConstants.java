@@ -44,6 +44,14 @@ public class RedisConstants {
     /** 滞留时间 有效时长 30分钟 */
     public static final Integer TOKEN_LIVE_TIME = 30 * 60 * 1000;
 
+    /**
+     * 计划是使用
+     * 1. 每5mins执行一次清扫任务，将空闲时间标记为2mins，进行清扫
+     * 2. 可能会oom
+     * TODO: 当大量压力测试时，由于清扫时间过长，可能会导致session堆积过量。需要有一个探针去探测session总量，及时的进行清除
+     */
+    public static final Integer FLUSH_CLEAN_SESSION_TIME = 2 * 60 * 1000;
+
     /** 无特殊意义 */
     public static final String LOCK_KEY_VALUE = "1";
 
@@ -76,5 +84,11 @@ public class RedisConstants {
 
     /** 存储检测练习结束状态的延迟任务zSet-key **/
     public static final String Z_SET_KEY_FOR_PRACTICE = "delay:practiceFinishStatus";
+
+    /** 通用缓存：5mins */
+    public static final long COMMON_CACHE_TIME = 5 * 1000;
+
+    /** 实验练习题缓存 **/
+    public static final String REDIS_LAB_PRACTICE_QUESTION_CACHE = "lab:practice_question:";
 
 }

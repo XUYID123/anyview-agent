@@ -6,17 +6,16 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
-import com.anyview.scheme.model.InsertAndUpdateQuestionInfo;
-import com.anyview.scheme.model.QuestionListDto;
+import com.anyview.scheme.model.dto.QuestionDto;
+import com.anyview.scheme.model.dto.QuestionListDto;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -33,10 +32,9 @@ import java.util.*;
 @RequestMapping("/question")
 public class QuestionController {
 
-    @Autowired
+    @Resource
     private QuestionService questionService;
-
-    @Autowired
+    @Resource
     private QuestionBankService questionBankService;
 
     /**
@@ -66,16 +64,12 @@ public class QuestionController {
 
     /**
      * 添加或更新题目
-     * @param info 接收题目
+     * @param questionDto 接收题目
      */
     @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
-    public ResultDto insertQuestion(@RequestBody InsertAndUpdateQuestionInfo info) {
+    public ResultDto insertQuestion(@RequestBody QuestionDto questionDto) {
         try {
-            if (info.getSchoolIds() == null) {
-                info.setSchoolIds(new LinkedList<>());
-            }
-            questionService.saveQuestion(info.getSchoolIds(), SchemeApplicationHelper.getCurrentUserInfo()
-                , info.getFiles(), info.getQuestion());
+            questionService.saveQuestion(questionDto);
         } catch (RuntimeException e) {
             log.info("WARN", e);
             return ResultDto.buildImportantErrorMessage(e.getMessage());
@@ -109,9 +103,8 @@ public class QuestionController {
     ) {
         Map<String, Object> params = new HashMap<>(10);
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-
-        params.put("user", userInfo);
         params.put("bankId", bankId);
+        params.put("user", userInfo);
         params.putAll(pageParams);
         return ResultDto.buildSuccessData(questionService.findByPage(pageNumber, pageSize, params));
     }
@@ -149,29 +142,7 @@ public class QuestionController {
         return ResultDto.buildSuccessData(fileDtos);
     }
 
-    /**
-     * 查询某张作业表的题目，接口分类在schemeContent上才对
-     */
-    @GetMapping("/homework" + CommonOperation.LIST + "FromScheme")
-    public ResultDto<?> listBySchemeId(
-            @RequestParam("schemeId") Long schemeId,
-            String questionName,
-            String sortPropertyName,
-            String sortRule,
-            @RequestParam("pageNumber") Integer pageNumber,
-            @RequestParam("pageSize") Integer pageSize
-    ) {
-        Map<String, Object> params = new HashMap<>();
-        //作业表id
-        params.put("schemeId", schemeId);
-        //搜索框参数
-        params.put("questionName", questionName);
-        //排序参数
-        params.put("sortPropertyName", sortPropertyName);
-        params.put("sortRule", sortRule);
 
-        return ResultDto.buildSuccessData(questionService.findByVIDAndPname(pageNumber, pageSize, params));
-    }
 
     /**
      * 添加题目进去作业表时，题目列表查询
@@ -197,9 +168,7 @@ public class QuestionController {
         params.put("sortPropertyName", sortPropertyName);
         params.put("sortRule", sortRule);
         //作业表id
-        if (questionBankName != null && !"".equals(questionBankName)) {
-            params.put("schemeId", schemeId);
-        }
+        params.put("schemeId", schemeId);
         return ResultDto.buildSuccessData(questionService.findPageAnother(pageNumber, pageSize, params));
     }
 

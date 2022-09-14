@@ -2,14 +2,13 @@ package com.anyview.scheme.service.excel.knowledgepoint;
 
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.exception.ExcelAnalysisException;
-import com.anyview.dao.KnowledgePointDao;
-import com.anyview.dao.KnowledgePointRelationDao;
 import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.KnowledgePointRelation;
 import com.anyview.scheme.service.excel.knowledgepoint.analysis.KnowledgePointRelationAnalysisUtil;
 import com.anyview.scheme.service.excel.knowledgepoint.receiver.KnowledgePointRelationReceiver;
 import java.util.*;
 import java.util.stream.Collectors;
+import static com.anyview.scheme.provider.BeanProvider.*;
 
 
 /**
@@ -24,20 +23,13 @@ public class KnowledgePointRelationSheetAnalysis extends AbstractExcelAnalysisFo
     /** number到id的map*/
     private Map<String, Long> knowledgeNumberToId = new HashMap<>();
     private StringBuilder numberExistMessage = new StringBuilder();
-    private KnowledgePointRelationDao knowledgePointRelationDao;
-    private KnowledgePointDao knowledgePointDao;
     private Long systemCourseId;
     private String split = "、";
 
-    public KnowledgePointRelationSheetAnalysis(List<KnowledgePoint> knowledgePoints,
-                                               Long systemCourseId,
-                                               KnowledgePointDao knowledgePointDao,
-                                               KnowledgePointRelationDao knowledgePointRelationDao) {
+    public KnowledgePointRelationSheetAnalysis(List<KnowledgePoint> knowledgePoints, Long systemCourseId) {
         super("kp_relation", 2, KnowledgePointRelationReceiver.class);
         relationAnalysisUtil = new KnowledgePointRelationAnalysisUtil();
         knowledgePoints.forEach(x-> this.knowledgeNumberToId.put(x.getNumber(),x.getId()));
-        this.knowledgePointRelationDao = knowledgePointRelationDao;
-        this.knowledgePointDao = knowledgePointDao;
         this.systemCourseId = systemCourseId;
     }
 

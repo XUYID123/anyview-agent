@@ -1,7 +1,7 @@
 package com.anyview.scheme.service.excel.knowledgepoint.analysis;
 
 /**
- * 分析工具的父类
+ * 分析工具的接口
  * @author fzw
  * @date 2021-11-25 11:29
  */

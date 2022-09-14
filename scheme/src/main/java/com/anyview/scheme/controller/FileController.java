@@ -6,9 +6,9 @@ import com.anyview.dto.ResultDto;
 import com.anyview.scheme.service.FileService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -25,13 +25,13 @@ import java.io.*;
 @RequestMapping("/practiceFile")
 public class FileController {
 
-    @Autowired
+    @Resource
     private FileService fileService;
 
 
     @RequestMapping(value = CommonOperation.OPERATE,method={RequestMethod.POST,RequestMethod.PUT})
-    public JSONObject saveFile(@RequestParam("file") MultipartFile file)  {
-        return fileService.saveFile(file);
+    public ResultDto<?> saveFile(@RequestParam("file") MultipartFile file)  {
+        return ResultDto.buildSuccessData(fileService.saveFile(file));
     }
 
 
@@ -44,20 +44,10 @@ public class FileController {
         String extension = FilenameUtils.getExtension(fileName);
         String mimeType = httpServletRequest.getSession().getServletContext().getMimeType("." + extension);
         httpServletResponse.setHeader("content-type", mimeType);
-        ServletOutputStream servletOutputStream = null;
-        try {
-            servletOutputStream = httpServletResponse.getOutputStream();
+        try (ServletOutputStream servletOutputStream = httpServletResponse.getOutputStream()){
             fileService.readFile(time, fileName, servletOutputStream);
         } catch (IOException ex) {
-            ex.printStackTrace();
-        }finally {
-            if (servletOutputStream != null) {
-                try {
-                    servletOutputStream.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
+            log.warn("warn",ex);
         }
     }
 

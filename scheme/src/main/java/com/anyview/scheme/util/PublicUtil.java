@@ -4,9 +4,8 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.dao.SchoolDao;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.base.MultiRoleControllable;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -19,7 +18,7 @@ import java.util.List;
 public class PublicUtil {
 
 
-    @Autowired
+    @Resource
     private SchoolDao schoolDao;
 
     /**
@@ -30,6 +29,9 @@ public class PublicUtil {
      * @param schoolIds 部分公开的大学id列表
      */
     public Integer getRealPublicLevel(Integer publicLevel, List<Long> schoolIds) {
+        if (EnumConstants.publiclevelEnum.openAll.getValue() == publicLevel) {
+            return publicLevel;
+        }
         if (EnumConstants.publiclevelEnum.schoolOpen.getValue() == publicLevel) {
             //获取所有大学的数量
             Integer allSchools = schoolDao.countAllSchools();
@@ -51,9 +53,11 @@ public class PublicUtil {
     }
 
     /**
-     * 设置题库是否可写
+     * 检验该线程用户是否可以写该权限控制的对象
+     * @param object ：
+     * @param schoolId : 该object所属学校id
      */
-    public boolean canWriter(MultiRoleControllable questionBank, Long schoolId) {
+    public boolean canWriter(MultiRoleControllable object, Long schoolId) {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         //如果是超级管理员，必然可以写
         if (userInfo.isSuperManager()) {
@@ -61,12 +65,12 @@ public class PublicUtil {
         }
         //如果是学校管理员，判断是否是本校老师创建。或者是学校管理员自己创建的，则可写
         if (userInfo.isSchoolManager()) {
-            return (questionBank.createPersonIsTeacher() && schoolId.equals(userInfo.getSchoolId()))
-                    || questionBank.getIdOfCreatedBy().equals(userInfo.getId());
+            return (object.createPersonIsTeacher() && schoolId.equals(userInfo.getSchoolId()))
+                    || object.getIdOfCreatedBy().equals(userInfo.getId());
         }
         //如果是老师，则判断这个题库是否是它自己创建的
         if (userInfo.isTeacher()) {
-            return questionBank.getIdOfCreatedBy().equals(userInfo.getId()) && questionBank.createPersonIsTeacher();
+            return object.getIdOfCreatedBy().equals(userInfo.getId()) && object.createPersonIsTeacher();
         }
         return false;
     }

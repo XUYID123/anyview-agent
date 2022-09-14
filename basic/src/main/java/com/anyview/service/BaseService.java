@@ -81,9 +81,9 @@ public interface BaseService<PK, T extends AnyviewEntity> {
 	 * @see {@link BaseDao#findByParams(Map)}
 	 */
 	T find(
-			String key,
-			Object value
-	);
+            String key,
+            Object value
+    );
 
 	/**
 	 * 根据条件查询
@@ -101,9 +101,9 @@ public interface BaseService<PK, T extends AnyviewEntity> {
 	 * @see {@link BaseDao#findByParams(Map)}
 	 */
 	T find(
-			Map<String, Object> params,
-			Boolean useEnabled
-	);
+            Map<String, Object> params,
+            Boolean useEnabled
+    );
 
 	/**
 	 * 根据条件查询
@@ -113,9 +113,9 @@ public interface BaseService<PK, T extends AnyviewEntity> {
 	 * @see {@link BaseDao#findByParams(Map)}
 	 */
 	List<T> findList(
-			String key,
-			Object value
-	);
+            String key,
+            Object value
+    );
 
 	/**
 	 * 根据条件查询
@@ -133,9 +133,9 @@ public interface BaseService<PK, T extends AnyviewEntity> {
 	 * @see {@link BaseDao#findByParams(Map)}
 	 */
 	List<T> findList(
-			Map<String, Object> params,
-			Boolean useEnabled
-	);
+            Map<String, Object> params,
+            Boolean useEnabled
+    );
 
 	/**
 	 * 无参的findList
@@ -177,10 +177,10 @@ public interface BaseService<PK, T extends AnyviewEntity> {
 	 * @see {@link BaseDao#findByPage(Map)}
 	 */
 	PageInfo<T> findByPage(
-			Integer pageNumber,
-			Integer pageSize,
-			Map<String, Object> params
-	);
+            Integer pageNumber,
+            Integer pageSize,
+            Map<String, Object> params
+    );
 
 
 	/**

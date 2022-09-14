@@ -2,14 +2,13 @@ package com.anyview.scheme.service.excel.knowledgepoint;
 
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.exception.ExcelAnalysisException;
-import com.anyview.dao.ChapterDao;
-import com.anyview.dao.SectionDao;
 import com.anyview.entity.Chapter;
 import com.anyview.entity.Section;
 import com.anyview.scheme.service.excel.knowledgepoint.analysis.SectionAnalysisUtil;
 import com.anyview.scheme.service.excel.knowledgepoint.receiver.SectionReceiver;
 import java.util.*;
 import java.util.stream.Collectors;
+import static com.anyview.scheme.provider.BeanProvider.*;
 
 /**
  * 节sheet分析
@@ -18,8 +17,6 @@ import java.util.stream.Collectors;
  */
 public class SectionSheetAnalysis extends AbstractExcelAnalysisForSheet<Section, SectionReceiver> {
 
-    private ChapterDao chapterDao;
-    private SectionDao sectionDao;
     private Map<String, Long> chapterNumberToId;
     private final Long systemCourseId;
     private SectionAnalysisUtil sectionAnalysisUtil;
@@ -29,12 +26,10 @@ public class SectionSheetAnalysis extends AbstractExcelAnalysisForSheet<Section,
     private StringBuilder numberRepeatMessage = new StringBuilder();
 
 
-    public SectionSheetAnalysis(ChapterDao chapterDao, SectionDao sectionDao,List<Chapter> newChapters, Long systemCourseId) {
+    public SectionSheetAnalysis(List<Chapter> newChapters, Long systemCourseId) {
         super("section", 2, SectionReceiver.class);
         this.systemCourseId = systemCourseId;
 
-        this.chapterDao = chapterDao;
-        this.sectionDao = sectionDao;
         //把表上的chapter中的id与number对应起来
         chapterNumberToId = new HashMap<>(newChapters.size());
         for (Chapter chapter : newChapters) {

@@ -4,7 +4,7 @@ import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.AnyviewPageable;
 import com.anyview.entity.*;
-import com.anyview.scheme.model.KnowledgePointRelationDto;
+import com.anyview.scheme.model.dto.KnowledgePointRelationDto;
 import com.anyview.scheme.model.map.KnowledgePointEdge;
 import com.anyview.scheme.model.map.KnowledgePointMapDto;
 import com.anyview.scheme.model.map.KnowledgePointNode;
@@ -16,10 +16,10 @@ import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.dozer.DozerBeanMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -31,21 +31,21 @@ import java.util.stream.Collectors;
 @Transactional(rollbackFor = Exception.class)
 public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePoint> implements KnowledgePointService {
 
-	@Autowired
+	@Resource
 	private KnowledgePointDao knowledgePointDao;
-    @Autowired
+    @Resource
     private QuestionAndKnowledgePointDao questionAndKnowledgePointDao;
-    @Autowired
+    @Resource
     private SectionDao sectionDao;
-    @Autowired
+    @Resource
     private ChapterDao chapterDao;
-	@Autowired
+	@Resource
 	private SystemCourseService systemCourseService;
-	@Autowired
+	@Resource
 	private ChapterService chapterService;
-	@Autowired
+	@Resource
 	private SectionService sectionService;
-	@Autowired
+	@Resource
 	private KnowledgePointRelationDao knowledgePointRelationDao;
 
 
@@ -288,6 +288,49 @@ public class KnowledgePointServiceImpl extends BaseServiceImpl<Long, KnowledgePo
         } else {
             return "添加失败";
         }
+    }
+
+    @Override
+    public void knowledgePointsIsExist (List<KnowledgePoint> knowledgePoints) {
+        boolean flag = true;
+        StringBuilder massage = new StringBuilder();
+        //判断知识点集合是否存在
+        //判断是否存在的知识点集合
+        for (KnowledgePoint knowledgePoint : knowledgePoints) {
+            Map<String,Object> map = new HashMap<>(2);
+            map.put("number", knowledgePoint.getNumber());
+            map.put("id", knowledgePoint.getId());
+            List<KnowledgePoint> points = knowledgePointDao.findByParams(map);
+            if (points.size() <= 0) {
+                //知识点不存在则添加信息
+                massage.append("number为[").
+                        append(knowledgePoint.getNumber()).
+                        append("]的知识点不存在\n");
+                flag = false;
+            }
+        }
+        if (!flag) {
+            throw new RuntimeException(massage.toString());
+        }
+    }
+
+    @Override
+    public List<KnowledgePoint> setKnowledgePointByNumbers(List<KnowledgePoint> knowledgePoints) {
+        List<KnowledgePoint> knowledgePointListWithConcreteContent = new LinkedList<>();
+        knowledgePoints.forEach(knowledgePoint -> {
+            String number = knowledgePoint.getNumber();
+            //根据excel表格中知识点的编号获取知识点
+            //从数据库中找是否有该知识点 若没有则报错 有则获取到并添加到新列表
+            KnowledgePoint knowledgeFindByNumber = super.find("number",number);
+            if (knowledgeFindByNumber == null) {
+                throw new RuntimeException("找不到编号为["+ number +"]的知识点");
+            }
+            //赋值原先的权重
+            knowledgeFindByNumber.setWeight(knowledgePoint.getWeight());
+            knowledgePointListWithConcreteContent.add(knowledgeFindByNumber);
+        });
+        //重新赋值
+        return knowledgePointListWithConcreteContent;
     }
 
 

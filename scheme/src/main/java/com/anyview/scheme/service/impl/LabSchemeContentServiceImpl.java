@@ -85,7 +85,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     }
 
     @Override
-    public Integer addLabQuestionToScheme(Long schemeId,List<Long> questionIds,List<Float> scores)  {
+    public synchronized Integer addLabQuestionToScheme(Long schemeId,List<Long> questionIds,List<Float> scores)  {
         //检验作业表类型
         checkSchemeType(schemeId);
         Integer num = 0;

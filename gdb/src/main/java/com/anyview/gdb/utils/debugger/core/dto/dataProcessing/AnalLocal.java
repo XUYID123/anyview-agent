@@ -42,6 +42,7 @@ public class AnalLocal {
     /** 多sizeName的固定分隔符 */
     private final static String multiSizeNameSplitter = "/";
 
+
     /**
      * 构造方法，初始化成员变量
      *
@@ -200,27 +201,6 @@ public class AnalLocal {
                 }
                 visualVariate.setPointers(pointers);
 
-                //数据域长度变量名
-                Map<String, String> sizeName = null;
-                if (v.getSizeName() != null) {
-                    //sizeName = JSON.toJavaObject(JSON.parseObject(v.getSizeName()), Map.class);
-                    for(Map<String, String> map: analyzeSizeName(v.getSizeName())) {
-                        if(map.get(v.getSizeName()) != null) {
-                            sizeName = map;
-                        }
-                    }
-                }
-                visualVariate.setSizeName(sizeName);
-
-                //备注
-                String comments = null;
-                if(v.getComment()!=null)
-                    //comments = JSON.toJavaObject(JSON.parseObject(visualization.getComment()), String.class);
-                {
-                    comments = v.getComment();
-                }
-                visualVariate.setComment(comments);
-
                 break;
             }
         }
@@ -307,13 +287,15 @@ public class AnalLocal {
                 int index = variate.indexOf("=");
                 //根据等号分离变量名称与值
                 if (index != -1) {
-                    String name = variate.substring(0, index).trim();//变量名称
+                    //变量名称
+                    String name = variate.substring(0, index).trim();
                     var.setName(name.trim());
-
-                    String value = variate.substring(index + 1).trim();//变量的值
+                    //变量的值
+                    String value = variate.substring(index + 1).trim();
                     var.setValue(value.trim());
+                    //变量类型
                     //通过执行whatis获取当前这个变量的类型，注意和后面的ptype命令做区分
-                    writer.write("whatis " + name + "\n");//变量类型
+                    writer.write("whatis " + name + "\n");
                     writer.flush();
                     var.setType(gdbReader.read(data).replace("type = ", "").trim());
                     if(var.getType().contains("&")) {
@@ -355,112 +337,122 @@ public class AnalLocal {
             String rawType = var.getType();
             type += rawType.substring(rawType.indexOf("["), rawType.lastIndexOf("]") + 1);
         }
-        //说明是简单的变量，不需要再分析innerobj是什么了
-        if (type.contains("void (")) {
-            return var;
-        }
-        //结构体或联合体，里面再分具体是结构体？结构体指针？结构体数组？
-        if (type.contains("struct") || type.contains("union")) {
-            //把type用换行符切割，便于分析它是结构体or结构体指针or结构体数组
-            String[] typeLines = type.split("\n");
-            int lastIndex = typeLines.length - 1;
+        //若是简单的变量，不需要再分析innerobj是什么了
+        if (!type.contains("void (")) {
+            //结构体或联合体，里面再分具体是结构体？结构体指针？结构体数组？
+            if (type.contains("struct") || type.contains("union")) {
+                //把type用换行符切割，便于分析它是结构体or结构体指针or结构体数组
+                String[] typeLines = type.split("\n");
+                int lastIndex = typeLines.length - 1;
 
-            // 结构体指针
-            if (typeLines[lastIndex].contains("*")) {
-                // 判断名字中带[0]的原因是因为数组指针其本身等于其指向的第一个单位，拥有相同的地址导致第一个单位的innerObj变成数组指针的innerObj
-                // 两者没有变化则没有问题，但当第一个单位的属性发生变化时，被赋予的innerObj是未发生变化的数据，产生问题
-                // 存在循环结构或超出最大长度
-                if ((   addressMap.isExist(var) &&
-                        typeLines[0].contains("struct")) &&
-                        !var.getName().endsWith("[0]") ||
-                        addressMap.size() > 200
-                ) {
-                    if(addressMap.getVariate(var.getValue()) != null){
-                        Variate cvar =(Variate)clone(addressMap.getVariate(var.getValue()));
-                        if(cvar.getInnerObj()!=null){
-                            if(cvar.getValue().contains("freed"))
-                                var.setValue(cvar.getValue());
-                            var.setInnerObj(cvar.getInnerObj());
-                        }else{
-                            var.setInnerObj(cvar);
-                        }
-                        return var;
-                    }else {
-                        var.setInnerObj(null);
-                    }
-                } else {
-                    //把这个结构体指针的地址存到idList，来做是否循环结构的判断，后续又遇到这个地址的话，说明之前已经分析过了，不用再分析了
-                    String id = var.getValue();
-                    addressMap.put(id, null, var.getName());
-                    //对结构体指针进行处理，主要对它的innerobj赋值
-                    var = dealPointer(var);
-                    addressMap.put(id, var, var.getName());
-                    if (var.getInnerObj() != null) {
-                        try {
-                            //dealPointer之后的innerobj是一个variate，里面包含了name，type，value。但我们只要它的innerobj，所以执行下面操作。
-                            if(var.getInnerObj() instanceof List){
-                                var.setInnerObj(var.getInnerObj());
-                            }
-                            else {
-                              var.setInnerObj(((Variate) var.getInnerObj()).getInnerObj());}
-                        } catch (ClassCastException e) {
-                            StringWriter errors = new StringWriter();
-                            e.printStackTrace(new PrintWriter(errors));
-                            log.warn("exeInput Exception: {}", errors);
-                        }
-                    }
-                }
-            } else if (typeLines[lastIndex].contains("[")) {//结构体数组
-                var = dealArray(var);
-            } else {
-                var = dealStructOrUnion(var);//结构体变量
-            }
-
-        }
-        //指针或数组
-        else if (type.contains("*") || type.contains("[")) {
-            //不一定有*就是指针变量的吼
-            if (type.contains("*")) {
-                //数组指针(指向数组的指针)
-                if (type.contains("[")) {
-                    if (type.contains("(")) { //比如Student(*)这个就是结构体指针，没有(说明是简单的数组
-                        String id = var.getValue();
-                        addressMap.put(id, null, var.getName());
-                        var = dealPointer(var);
-                        addressMap.put(id, var, var.getName());
-                    }
-                    else {
-                        var = dealArray(var);//指针数组
-                    }
-                }
-                else {//指针
-                    if (addressMap.isExist(var)) {//循环结构
-                        if(addressMap.getVariate(var.getValue())!=null){
-                            Variate cvar =(Variate)clone(addressMap.getVariate(var.getValue()));
-                            if(cvar.getInnerObj()!=null){
-                                if(cvar.getValue().contains("freed"))
-                                    var.setValue(cvar.getValue());
+                // 结构体指针
+                if (typeLines[lastIndex].contains("*")) {
+                    // 判断名字中带[0]的原因是因为数组指针其本身等于其指向的第一个单位，拥有相同的地址导致第一个单位的innerObj变成数组指针的innerObj
+                    // 两者没有变化则没有问题，但当第一个单位的属性发生变化时，被赋予的innerObj是未发生变化的数据，产生问题
+                    // 存在循环结构或超出最大长度
+                    if ((addressMap.isExist(var) && typeLines[0].contains("struct")) && !var.getName().endsWith("[0]") || addressMap.size() > 200) {
+                        if (addressMap.getVariate(var.getValue()) != null) {
+                            Variate cvar = (Variate) clone(addressMap.getVariate(var.getValue()));
+                            if (cvar.getInnerObj() != null) {
+                                if (cvar.getValue().contains("freed")) var.setValue(cvar.getValue());
                                 var.setInnerObj(cvar.getInnerObj());
-                            }else{
+                            } else {
                                 var.setInnerObj(cvar);
                             }
                             return var;
-                        }
-                        else {
+                        } else {
                             var.setInnerObj(null);
                         }
                     } else {
+                        //把这个结构体指针的地址存到idList，来做是否循环结构的判断，后续又遇到这个地址的话，说明之前已经分析过了，不用再分析了
                         String id = var.getValue();
                         addressMap.put(id, null, var.getName());
+                        //对结构体指针进行处理，主要对它的innerobj赋值
                         var = dealPointer(var);
                         addressMap.put(id, var, var.getName());
+                        if (var.getInnerObj() != null) {
+                            try {
+                                //dealPointer之后的innerobj是一个variate，里面包含了name，type，value。但我们只要它的innerobj，所以执行下面操作。
+                                if (var.getInnerObj() instanceof List) {
+                                    var.setInnerObj(var.getInnerObj());
+                                } else {
+                                    var.setInnerObj(((Variate) var.getInnerObj()).getInnerObj());
+                                }
+                            } catch (ClassCastException e) {
+                                StringWriter errors = new StringWriter();
+                                e.printStackTrace(new PrintWriter(errors));
+                                log.warn("exeInput Exception: {}", errors);
+                            }
+                        }
                     }
+                } else if (typeLines[lastIndex].contains("[")) {//结构体数组
+                    var = dealArray(var);
+                } else {
+                    var = dealStructOrUnion(var);//结构体变量
+                }
+
+            }
+            //指针或数组
+            else if (type.contains("*") || type.contains("[")) {
+                //不一定有*就是指针变量的吼
+                if (type.contains("*")) {
+                    //数组指针(指向数组的指针)
+                    if (type.contains("[")) {
+                        if (type.contains("(")) { //比如Student(*)这个就是结构体指针，没有(说明是简单的数组
+                            String id = var.getValue();
+                            addressMap.put(id, null, var.getName());
+                            var = dealPointer(var);
+                            addressMap.put(id, var, var.getName());
+                        } else {
+                            var = dealArray(var);//指针数组
+                        }
+                    } else {//指针
+                        if (addressMap.isExist(var)) {//循环结构
+                            if (addressMap.getVariate(var.getValue()) != null) {
+                                Variate cvar = (Variate) clone(addressMap.getVariate(var.getValue()));
+                                if (cvar.getInnerObj() != null) {
+                                    if (cvar.getValue().contains("freed")) {
+                                        var.setValue(cvar.getValue());
+                                    }
+                                    var.setInnerObj(cvar.getInnerObj());
+                                } else {
+                                    var.setInnerObj(cvar);
+                                }
+                                return var;
+                            } else {
+                                var.setInnerObj(null);
+                            }
+                        } else {
+                            String id = var.getValue();
+                            addressMap.put(id, null, var.getName());
+                            var = dealPointer(var);
+                            addressMap.put(id, var, var.getName());
+                        }
+                    }
+                } else {
+                    var = dealArray(var);//数组
                 }
             }
-            else {
-                var = dealArray(var);//数组
-            }
         }
+
+        //变量的内存大小
+        writer.write("print sizeof(" + var.getName() + ")\n");
+        writer.flush();
+        String capacity = gdbReader.read(data).trim();
+        int index = capacity.indexOf("=");
+        if(index != -1) {
+            capacity = capacity.substring(index + 2);
+        }
+        try {
+            var.setCapacity(Integer.parseInt(capacity));
+        } catch (NumberFormatException e) {
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.warn("数据{}的capacity数字解析错误：{}", var.getName(), capacity);
+            log.warn("Integer parse Exception: {}", errors);
+            var.setCapacity(-1);
+        }
+
         //其他变量（即简单变量）不需做特殊处理，直接返回
         return var;
     }
@@ -512,6 +504,7 @@ public class AnalLocal {
         }
         //获取这个指针的type，和可视化相关
         writer.write("whatis " + rootVar + "\n");
+        System.out.println("whatis " + rootVar + "\n");
         writer.flush();
         String type = gdbReader
                 .read(data)
@@ -648,7 +641,9 @@ public class AnalLocal {
         ptObj.setIsCite(pointer.getIsCite());
         //获取这个指针所指向对象的具体内容(例 print *p)
         writer.write("p " + ptObj.getName() + "\n");//值
+        System.out.println("p " + ptObj.getName() + "\n");
         writer.flush();
+        System.out.println("repeat");
         value = gdbReader.read(data).trim();
 
         if (!value.equals("")) {
@@ -740,7 +735,12 @@ public class AnalLocal {
         }
 
         if (!shape.isEmpty()) {//高维度元素
-            writer.write("p &" + varName + "\n");
+            if(type.contains("*")) {
+                // 若var是指针，原先else块中的指令会获得指向这个指针的指针地址，而不是这个指针本身的地址
+                writer.write("p " + varName + "\n");
+            } else {
+                writer.write("p &" + varName + "\n");
+            }
             writer.flush();
             value = gdbReader.read(data).trim();
             start = value.lastIndexOf(")");
@@ -764,7 +764,6 @@ public class AnalLocal {
 
                 shape = new ArrayList<>(shapeCopy);//恢复数组形状
             }
-
             array.setInnerObj(nextList);
         } else {//数组对象的基本元素（最后一维）比如a[0][1]这样，a[0][1]是在getArrayElem(<6>, a[0])里面的 for (i = 0; i < length; i++) 训练里面的nextList.add(getArrayElem(null, a[0][1]));//获取下一维元素
             writer.write("p " + varName + "\n");

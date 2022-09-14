@@ -32,15 +32,15 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 
 	/**
 	 * 根据班级id
-	 * @param classId
-	 * @return
+	 * @param classId ：
+	 * @return ：
 	 */
 	List<Scheme> findByClassId(Long classId);
 
 	/**
 	 * 根据课程编排id找作业表List
-	 * @param courseArrangeId
-	 * @return
+	 * @param courseArrangeId ：
+	 * @return ：
 	 */
 	List<Scheme> findSchemesOfHomeworkByCourseArrangeId(@Param("courseArrangeId") Long courseArrangeId);
 
@@ -49,34 +49,41 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	int findNumOfVid(Long vid);
 
 	/**
-	 * 根据学生id获取作业表
+	 * 根据学生id获取编程题作业表
 	 * @param studentId 学生id
-	 * @return
+	 * @return ：
 	 */
-	List<Scheme> findSchemesOfHomeworkBySchemeIds(@Param("studentId") Long studentId);
+	List<Scheme> findCodeSchemesOfHomeworkByStudentId(@Param("studentId") Long studentId);
+
+    /**
+     * 根据学生id获取实验题作业表
+     * @param studentId 学生id
+     * @return :
+     */
+	List<Scheme> findLabSchemesOfHomeworkByStudentId(@Param("studentId") Long studentId);
 
 	/**
 	 * 根据学校id、学期、课程id、公开方式获取作业表
-	 * @param param
-	 * @return
+	 * @param param ：
+ 	 * @return ：
 	 */
-	List<Scheme> findSchemeByUnIdAndCourseIdAndTerm(Map<String,Object> param);
+	List<Scheme> findSchemeByUnIdAndCourseIdAndTerm(Map<String, Object> param);
 
 	/**
 	 * 列表
 	 * @param schemeIds 作业表id
 	 * @param schemeName 模糊查询: 作业表名
 	 * @param enabled 是否有效
-	 * @return
+	 * @return ：
 	 */
     List<Scheme> findListBySchemeIdsAndSchemeName(@Param("schemeIds") List<Long> schemeIds,
-											@Param("schemeName") String schemeName,
-											@Param("enabled") boolean enabled);
+                                                  @Param("schemeName") String schemeName,
+                                                  @Param("enabled") boolean enabled);
 
 	/**
 	 * 获取学院全部的作业表
-	 * @param collegeId
-	 * @return
+	 * @param collegeId ：
+	 * @return ：
 	 */
 	List<Scheme> findSchemesOfHomeWorkByCollegeId(@Param("collegeId") Long collegeId);
 
@@ -95,6 +102,13 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	 * @return 作业表的数目
 	 */
 	int getCountByCollegeId(@Param("collegeId") Long collegeId, @Param("type") Integer type);
+
+    /**
+     * 根据schemeid获取作业表题目类型
+     * @param id :schemeId
+     * @return 题目类型
+     */
+	int findQuestionTypeById(@Param("id") Long id);
 
 	/**
 	 * 指定教师下，有课程编排的、不超过当前学期的全部作业表列表

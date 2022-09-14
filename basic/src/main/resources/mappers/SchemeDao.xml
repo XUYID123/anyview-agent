@@ -8,21 +8,20 @@
         <id property="id" column="VID"/>
         <result property="name" column="VName"/>
         <result property="type" column="Kind"/>
+        <result property="questionType" column="question_type"/>
         <result property="courseId" column="CourseID"/>
         <result property="publicLevel" column="Visit"/>
         <result property="status" column="Status"/>
         <result property="updatedDate" column="UpdateTime"/>
         <result property="createdDate" column="CreateTime"/>
-
         <result property="courseName" column="CourseName"/>
         <result property="collegeName" column="CeName"/>
         <result property="schoolName" column="UnName"/>
         <result property="term" column="Term"/>
-
-        <result property="createPersonId" column="CreatePersonId"/>
-        <result property="createPersonRoleId" column="CreatePersonRoleId"/>
-        <result property="updatePersonId" column="UpdatePersonId"/>
-        <result property="updatePersonRoleId" column="UpdatePersonRoleId"/>
+        <result property="idOfCreatedBy" column="CreatePersonId"/>
+        <result property="roleIdOfCreatedBy" column="CreatePersonRoleId"/>
+        <result property="idOfUpdatedBy" column="UpdatePersonId"/>
+        <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
         <result property="enabled" column="Enabled"/>
 
         <result property="questionCount" column="questionCount"/>
@@ -31,13 +30,14 @@
         <result property="totalChapterNum" column="totalChapterNum"/>
         <result property="totalExerciseNum" column="totalExerciseNum"/>
         <result property="classId" column="classId"/>
-        <result property="createdBy" column="creator"></result>
-        <result property="updatedBy" column="updater"></result>
+        <result property="createdBy" column="creator"/>
+        <result property="updatedBy" column="updater"/>
     </resultMap>
 
     <sql id="base_column">
 		VName
 		,Kind
+		,question_type
 		,CourseID
 		,Visit
 		,Status
@@ -52,15 +52,16 @@
     <sql id="values_column">
 		#{name}
 		,#{type}
+		,#{questionType}
 		,#{courseId}
 		,#{publicLevel}
 		,#{status}
 		,#{createdDate}
 		,#{updatedDate}
-		,#{createPersonId}
-		,#{createPersonRoleId}
-		,#{updatePersonId}
-		,#{updatePersonRoleId}
+		,#{idOfCreatedBy}
+		,#{roleIdOfCreatedBy}
+		,#{idOfUpdatedBy}
+		,#{roleIdOfUpdatedBy}
 	</sql>
 
     <sql id="set_column">
@@ -69,6 +70,9 @@
         </if>
         <if test="type != null">
             Kind = #{type},
+        </if>
+        <if test="questionType != null">
+            question_type = #{questionType},
         </if>
         <if test="courseId != null ">
             CourseID = #{courseId},
@@ -82,17 +86,17 @@
         <if test="updatedDate != null">
             UpdateTime = #{updatedDate},
         </if>
-        <if test="createPersonId != null and createPersonId > 0">
-            CreatePersonId = #{createPersonId},
+        <if test="idOfCreatedBy != null and idOfCreatedBy > 0">
+            CreatePersonId = #{idOfCreatedBy},
         </if>
-        <if test="createPersonRoleId != null">
-            CreatePersonRoleId = #{createPersonRoleId},
+        <if test="roleIdOfCreatedBy != null">
+            CreatePersonRoleId = #{roleIdOfCreatedBy},
         </if>
-        <if test="updatePersonId != null and updatePersonId > 0">
-            UpdatePersonId = #{updatePersonId},
+        <if test="idOfUpdatedBy != null and idOfUpdatedBy > 0">
+            UpdatePersonId = #{idOfUpdatedBy},
         </if>
-        <if test="updatePersonRoleId != null">
-            UpdatePersonRoleId = #{updatePersonRoleId},
+        <if test="roleIdOfUpdatedBy != null">
+            UpdatePersonRoleId = #{roleIdOfUpdatedBy},
         </if>
     </sql>
 
@@ -116,6 +120,7 @@
         scheme.*,
         college.CeName,
         school.UnName,
+        school.UnID,
         course.CourseName,
         <!-- count函数只会计算非NULL的行数 -->
         COUNT(NULLIF(sc.Enabled, 0)) AS questionCount
@@ -168,14 +173,22 @@
         school.UnID,
         course.CourseName,
         <!-- count函数只会计算非NULL的行数 -->
-        COUNT(NULLIF(sc.Enabled, 0)) AS questionCount,
+        (
+            CASE scheme.question_type
+            WHEN 1 THEN
+            COUNT(sc.VID)
+            ELSE
+            COUNT(lsc.scheme_content_id)
+            END
+        )  AS questionCount,
         IFNULL(t1.TName,m1.Name) AS creator,
         IFNULL(t2.TName,m2.Name) AS updater
         FROM schemetable AS scheme
         INNER JOIN CourseTable AS course ON course.CourseID = scheme.CourseID
         INNER JOIN CollegeTable AS college ON college.CeID = course.CeID
         INNER JOIN UniversityTable AS school ON school.UnID = college.UnID
-        LEFT JOIN schemecontenttable AS sc ON sc.VID = scheme.VID
+        LEFT JOIN schemecontenttable AS sc ON sc.VID = scheme.VID AND sc.Enabled = 1
+        LEFT JOIN t_lab_scheme_content AS lsc ON lsc.scheme_id = scheme.VID AND lsc.Enabled = 1
         LEFT JOIN teachertable AS t1 ON scheme.CreatePersonRoleId = 0 AND t1.TID=scheme.CreatePersonId
         LEFT JOIN managertable AS m1 ON (scheme.CreatePersonRoleId = 1 OR scheme.CreatePersonRoleId = -1) AND
         m1.MID = scheme.CreatePersonId
@@ -271,8 +284,10 @@
 		SELECT scheme.*
 		FROM schemetable 					AS scheme
 		INNER JOIN scheme_course_arrange 	AS ccs 		ON ccs.VID = scheme.VID
+		INNER JOIN course_arrange           AS ca       ON ca.ID = ccs.CTCID
 		INNER JOIN classtable 				AS class 	ON ccs.CID = class.CID
 		WHERE scheme.Enabled = 1
+		AND ca.Enabled = 1
 		AND class.CID = #{classId}
 	</select>
 
@@ -301,7 +316,7 @@
 		SELECT * FROM schemetable WHERE Enabled = 1 AND VID = #{vid}
 	</select>
 
-    <select id="findSchemesOfHomeworkBySchemeIds" resultMap="SchemeResultMap">
+    <select id="findCodeSchemesOfHomeworkByStudentId" resultMap="SchemeResultMap">
         SELECT
         s.*
         ,e.CID AS classId
@@ -310,7 +325,6 @@
         ,COUNT(DISTINCT p.chapter) AS totalChapterNum
         ,COUNT(DISTINCT e.EID) AS totalExerciseNum
         FROM schemetable AS s
-        LEFT JOIN schemecontenttable AS sc ON s.VID = sc.VID
         LEFT JOIN exercisetable AS e ON e.VID = s.VID
         LEFT JOIN problemtable AS p ON e.PID = p.PID
         LEFT JOIN coursetable AS course ON course.CourseID = s.CourseID
@@ -323,6 +337,29 @@
             AND e.SID = #{studentId}
         </if>
         GROUP BY s.VID,e.CID
+    </select>
+
+    <select id="findLabSchemesOfHomeworkByStudentId" resultMap="SchemeResultMap">
+        SELECT
+        s.*
+        ,e.class_id AS classId
+        ,e.student_id
+        ,course.CourseName
+        ,COUNT(DISTINCT p.chapter) AS totalChapterNum
+        ,COUNT(DISTINCT e.id) AS totalExerciseNum
+        FROM schemetable AS s
+        LEFT JOIN t_lab_exercise AS e ON e.scheme_id = s.VID
+        LEFT JOIN t_lab_question AS p ON e.question_id = p.id
+        LEFT JOIN coursetable AS course ON course.CourseID = s.CourseID
+        WHERE s.Kind = 0
+        AND s.Enabled = 1
+        AND s.Status = 1
+        AND e.Enabled = 1
+        AND p.Enabled = 1
+        <if test="studentId != null">
+            AND e.student_id = #{studentId}
+        </if>
+        GROUP BY s.VID,e.class_id
     </select>
 
     <select id="findSchemeByUnIdAndCourseIdAndTerm" resultMap="SchemeResultMap">
@@ -427,6 +464,7 @@
         scheme.VName,
         scheme.Status,
         scheme.UpdateTime,
+        scheme.question_type,
         ca.ID courseArrangeId,
         ca.Term,
         course.CourseID,
@@ -457,6 +495,7 @@
         scheme.VName,
         scheme.Status,
         scheme.UpdateTime,
+        scheme.question_type,
         ca.ID courseArrangeId,
         ca.Term,
         course.CourseID,
@@ -480,5 +519,10 @@
         </if>
         GROUP BY ca.Term, scheme.VID
     </select>
+
+    <select id="findQuestionTypeById" resultType="java.lang.Integer">
+        SELECT question_type FROM schemetable WHERE VID = #{id} AND Enabled = 1
+    </select>
+
 
 </mapper>

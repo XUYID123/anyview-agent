@@ -1,6 +1,5 @@
 package com.anyview.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,8 +8,8 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * xql
  * 返回给前端的作业表-班级做题详情dto
+ * @author xql
  */
 @Data
 @NoArgsConstructor
@@ -18,17 +17,17 @@ import java.util.List;
 public class SchemeClassDto implements Serializable {
 
 //    private static final long serialVersionUID = 8801879234825687445L;
-    /* 班级id */
+    /** 班级id **/
     private Long cid;
-    /* 作业表id */
+    /** 作业表id **/
     private Long vid;
-    /* 班级名称 */
+    /** 班级名称 **/
     private String className;
-    /* 班级人数 */
+    /** 班级人数 **/
     private Integer studentAmount;
-    /* 已完成题目数 格式：15/28 */
+    /** 已完成题目数 格式：15/28 **/
     private String passNum;
-    /* 章节情况 */
+    /** 章节情况 **/
     private List<String> chapters;
 
     /**

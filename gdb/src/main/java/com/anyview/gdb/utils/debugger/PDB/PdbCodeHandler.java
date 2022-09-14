@@ -6,6 +6,8 @@ import com.anyview.gdb.utils.debugger.PDB.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import com.anyview.gdb.utils.debugger.core.enums.SocketMsgEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import org.dom4j.DocumentException;
@@ -63,8 +65,20 @@ public class PdbCodeHandler  extends CodeHandler {
         ID=id;
         pdb=new Pdb(id);
     }
+
+    public PdbCodeHandler(String id, Integer workType){
+        ID=id;
+        this.workType = workType;
+        pdb=new Pdb(id);
+    }
+
     @Override
     public String compile(CompileFormat compileFormat) {
+        return null;
+    }
+
+    @Override
+    public String compileLab(CompileInfo compileInfo) {
         return null;
     }
 
@@ -151,6 +165,11 @@ public class PdbCodeHandler  extends CodeHandler {
         p_run = data.get().getP();
         data.get().setOutput(data.get().getOutput().replace("\r\n","<br>"));
         return data.get();
+    }
+
+    @Override
+    public Data runLab(RunInfo runInfo) {
+        return null;
     }
 
     public boolean creatFile(String econtent) {
@@ -264,7 +283,7 @@ public class PdbCodeHandler  extends CodeHandler {
     }
 
     @Override
-    public Data nextStep(String cmd) {
+    public Data nextStepOj(String cmd) {
         data= new AtomicReference<>(new Data());
         if (p_debug != null && p_debug.isAlive()) {
             Thread timer =new Thread(()->{
@@ -321,7 +340,12 @@ public class PdbCodeHandler  extends CodeHandler {
     }
 
     @Override
-    public Data quitDebug() {
+    public Data nextStepLab(String cmd) {
+        return null;
+    }
+
+    @Override
+    public Data quitDebugOj() {
         Data data = new Data();
         try {
             if (debugThread.isAlive()) {
@@ -336,6 +360,11 @@ public class PdbCodeHandler  extends CodeHandler {
             e.printStackTrace(new PrintWriter(errors));
         }
         return data;
+    }
+
+    @Override
+    public Data quitDebugLab() {
+        return null;
     }
 
     @Override

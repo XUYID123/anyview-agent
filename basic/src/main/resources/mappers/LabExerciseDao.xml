@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.anyview.dao.LabExerciseDao">
+
+    <resultMap id="labExerciseMap" type="com.anyview.entity.LabExercise">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="studentId" column="student_id" jdbcType="INTEGER"/>
+        <result property="classId" column="class_id" jdbcType="INTEGER"/>
+        <result property="schemeId" column="scheme_id" jdbcType="INTEGER"/>
+        <result property="questionId" column="question_id" jdbcType="INTEGER"/>
+        <result property="exerciseComment" column="exercise_comment" jdbcType="CHAR"/>
+        <result property="accumTime" column="accum_time" jdbcType="TIMESTAMP_WITH_TIMEZONE"/>
+        <result property="score" column="score" jdbcType="INTEGER"/>
+        <result property="runCount" column="RunCount" jdbcType="INTEGER"/>
+        <result property="runErrorCount" column="RunErrCount" jdbcType="INTEGER"/>
+        <result property="runRightCount" column="RunRightCount" jdbcType="INTEGER"/>
+        <result property="cmpCount" column="CmpCount" jdbcType="INTEGER"/>
+        <result property="cmpRightCount" column="CmpRightCount" jdbcType="INTEGER"/>
+        <result property="cmpErrorCount" column="CmpErrorCount" jdbcType="INTEGER"/>
+        <result property="debugCount" column="DebugCount" jdbcType="INTEGER"/>
+        <result property="lastTime" column="LastTime" jdbcType="TIMESTAMP_WITH_TIMEZONE"/>
+        <result property="createTime" column="CreateTime" jdbcType="TIMESTAMP_WITH_TIMEZONE"/>
+        <result property="enabled" column="Enabled" jdbcType="TINYINT"/>
+        <result property="pageScore" column="pageScore" jdbcType="INTEGER"/>
+        <result property="attitudeScore" column="attitudeScore" jdbcType="INTEGER"/>
+        <result property="watchPoints" column="watchpoints" jdbcType="INTEGER"/>
+        <result property="exceptionCount" column="ExceptionCount" jdbcType="INTEGER"/>
+        <result property="manualPaperScore" column="ManualPaperScore" jdbcType="INTEGER"/>
+        <result property="manualAttitudeScore" column="ManualAttitudeScore" jdbcType="INTEGER"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="exerciseStatus" column="ExerciseStatus" jdbcType="INTEGER"/>
+        <result property="commentStatus" column="commentStatus" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!-- 通用的set sql，需要在前面加个UPDATE之类的作为第一个更新值 -->
+    <sql id="selectToUpdate">
+        <if test="studentId != null">
+            , student_id = #{studentId}
+        </if>
+        <if test="classId != null">
+            , class_id = #{classId}
+        </if>
+        <if test="schemeId != null">
+            , scheme_id = #{schemeId}
+        </if>
+        <if test="questionId != null">
+            , question_id = #{questionId}
+        </if>
+        <if test="exerciseComment != null">
+            , exercise_comment = #{exerciseComment}
+        </if>
+        <if test="accumTime != null">
+            , accum_time = #{accumTime}
+        </if>
+        <if test="score != null">
+            , score = #{score}
+        </if>
+        <if test="runCount != null">
+            , RunCount = #{runCount}
+        </if>
+        <if test="runErrorCount != null">
+            , RunErrCount = #{runErrorCount}
+        </if>
+        <if test="runRightCount != null">
+            , RunRightCount = #{runRightCount}
+        </if>
+        <if test="cmpCount != null">
+            , CmpCount = #{cmpCount}
+        </if>
+        <if test="cmpRightCount != null">
+            , CmpRightCount = #{cmpRightCount}
+        </if>
+        <if test="cmpErrorCount != null">
+            , CmpErrorCount = #{cmpErrorCount}
+        </if>
+        <if test="debugCount != null">
+            , DebugCount = #{debugCount}
+        </if>
+        <if test="lastTime != null">
+            , LastTime = #{lastTime}
+        </if>
+        <if test="createTime != null">
+            , CreateTime = #{createTime}
+        </if>
+        <if test="pageScore != null">
+            , pageScore = #{pageScore}
+        </if>
+        <if test="attitudeScore != null">
+            , attitudeScore = #{attitudeScore}
+        </if>
+        <if test="watchPoints != null">
+            , watchpoints = #{watchPoints}
+        </if>
+        <if test="exceptionCount != null">
+            , ExceptionCount = #{exceptionCount}
+        </if>
+        <if test="manualPaperScore != null">
+            , ManualPaperScore = #{manualPaperScore}
+        </if>
+        <if test="manualAttitudeScore != null">
+            , ManualAttitudeScore = #{manualAttitudeScore}
+        </if>
+        <if test="exerciseStatus != null">
+            , ExerciseStatus = #{exerciseStatus}
+        </if>
+        <if test="commentStatus != null">
+            , commentStatus = #{commentStatus}
+        </if>
+    </sql>
+
+    <sql id="basic_column">
+        id,
+        student_id,
+        class_id,
+        scheme_id,
+        question_id,
+        exercise_comment,
+        accum_time,
+        score,
+        RunCount,
+        RunErrCount,
+        RunRightCount,
+        CmpCount,
+        CmpRightCount,
+        CmpErrorCount,
+        DebugCount,
+        LastTime,
+        CreateTime,
+        pageScore,
+        attitudeScore,
+        watchpoints,
+        ExceptionCount,
+        ManualPaperScore,
+        ManualAttitudeScore,
+        update_time,
+        commentStatus,
+        ExerciseStatus
+    </sql>
+
+    <sql id="basic_value">
+        #{id},
+        #{studentId},
+        #{classId},
+        #{schemeId},
+        #{questionId},
+        #{exerciseComment},
+        #{accumTime},
+        #{score},
+        #{runCount},
+        #{runErrorCount},
+        #{runRightCount},
+        #{cmpCount},
+        #{cmpRightCount},
+        #{cmpErrorCount},
+        #{debugCount},
+        #{lastTime},
+        #{createTime},
+        #{pageScore},
+        #{attitudeScore},
+        #{watchPoints},
+        #{exceptionCount},
+        #{manualPaperScore},
+        #{manualAttitudeScore},
+        #{updateTime},
+        #{commentStatus},
+        #{exerciseStatus}
+    </sql>
+
+    <!-- Following columns have no computed/default value and must be listed explicitly:
+         scheme_id, question_id, student_id -->
+    <insert id="insert">
+        insert into t_lab_exercise
+        (<include refid="basic_column"/>)
+        VALUES (<include refid="basic_value"/>)
+    </insert>
+
+    <select id="findByParams" resultMap="labExerciseMap">
+        SELECT et.*
+        FROM t_lab_exercise AS et
+        INNER JOIN studenttable AS st ON st.SID = et.student_id
+        <where>
+            st.Enabled = 1
+            <if test="enabled == true">
+                AND et.Enabled = 1
+            </if>
+            <if test="id != null and id !=''">
+                AND et.id = #{id}
+            </if>
+            <if test="questionId != null and questionId !=''">
+                AND et.question_id = #{questionId}
+            </if>
+            <if test="schemeId != null">
+                AND et.scheme_id = #{schemeId}
+            </if>
+            <if test="studentId != null">
+                AND et.student_id = #{studentId}
+            </if>
+            <if test="classId != null">
+                AND et.class_id = #{classId}
+            </if>
+            <if test="exerciseStatus != null">
+                AND et.ExerciseStatus = #{exerciseStatus}
+            </if>
+        </where>
+    </select>
+
+    <update id="update">
+        UPDATE t_lab_exercise
+        SET update_time = #{updateTime}
+        <include refid="selectToUpdate"/>
+        WHERE enabled = 1
+        AND id = #{id}
+    </update>
+
+    <select id="getExerciseByEid" parameterType="LONG" resultMap="labExerciseMap">
+        select *
+        from t_lab_exercise le
+        where id = #{labExerciseId}
+    </select>
+
+    <!-- LabExercise findByPracticeQuestionAndStudentId(Long practiceQuestionId, Long studentId); -->
+    <select id="findByPracticeQuestionAndStudentId" resultMap="labExerciseMap">
+        SELECT * FROM t_lab_exercise le
+        LEFT JOIN conn_lab_select_content_question lscq
+        ON le.question_id = lscq.lab_question_id
+        WHERE le.Enabled = 1
+        AND le.student_id = #{studentId}
+        AND lscq.practice_question_id = #{practiceQuestionId}
+        LIMIT 1
+    </select>
+
+    <!-- Long findIdByPracticeQuestionAndStudentId(Long practiceQuestionId, Long studentId); -->
+    <select id="findIdByPracticeQuestionAndStudentId" resultType="java.lang.Long">
+        SELECT le.id FROM `t_lab_exercise` le
+        LEFT JOIN `conn_lab_select_content_question` lscq
+        ON le.`question_id` = lscq.`lab_question_id`
+        WHERE LE.Enabled = 1
+        AND le.`student_id` = #{studentId}
+        AND lscq.`practice_question_id` = #{practiceQuestionId}
+        LIMIT 1
+    </select>
+
+
+    <!-- Long findQuestionIdByLabExerciseId(Long labExerciseId); -->
+    <select id="findQuestionIdByLabExerciseId" resultType="java.lang.Long">
+        SELECT le.`question_id` FROM `t_lab_exercise` le
+        WHERE le.`Enabled` = 1
+        AND le.id = #{labExerciseId}
+    </select>
+
+    <!-- LabExercise find(PK id); -->
+    <select id="find" resultMap="labExerciseMap">
+        SELECT * FROM t_lab_exercise le
+        WHERE le.Enabled = 1
+        AND le.id = #{id}
+    </select>
+
+    <select id="countNewCommentByVs" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM t_lab_exercise
+        WHERE scheme_id = #{vId}
+          AND commentStatus = 0
+          AND student_id = #{sId}
+    </select>
+
+    <update id="saveWatchPoints">
+        UPDATE t_lab_exercise
+        SET
+            watchpoints = #{watchPoints}
+        WHERE id = #{id}
+    </update>
+
+
+    <select id="simpleFindList" resultMap="labExerciseMap">
+        SELECT tle.* FROM course_arrange ca
+        INNER JOIN scheme_course_arrange sca on ca.ID = sca.CTCID
+        INNER JOIN t_lab_exercise tle on tle.class_id = ca.CID AND sca.VID = tle.scheme_id
+        WHERE ca.Enabled = 1 AND tle.Enabled = 1
+        <if test="term != null and term != ''">
+            AND ca.Term = #{term}
+        </if>
+        <if test="teacherId != null">
+            and ca.TID = #{teacherId}
+        </if>
+        <if test="courseId != null">
+            and ca.CourseID = #{courseId}
+        </if>
+        <if test="studentId != null">
+            and tle.student_id = #{studentId}
+        </if>
+        <if test="classId != null">
+            and ca.CID = #{classId}
+        </if>
+        <if test="schemeId != null">
+            and sca.VID = #{schemeId}
+        </if>
+        <if test="questionId != null">
+            and tle.question_id = #{questionId}
+        </if>
+        GROUP BY tle.id
+    </select>
+
+    <!-- LabExercise findByLabQuestionIdAndStudentId(Long schemeId, Long labQuestionId, Long studentId); -->
+    <select id="findByLabQuestionIdAndStudentId" resultMap="labExerciseMap">
+        SELECT tle.* FROM course_arrange ca
+        INNER JOIN scheme_course_arrange sca on ca.ID = sca.CTCID
+        INNER JOIN t_lab_exercise tle on tle.class_id = ca.CID AND sca.VID = tle.scheme_id
+        WHERE ca.Enabled = 1 AND tle.Enabled = 1
+        <if test="studentId != null">
+            and tle.student_id = #{studentId}
+        </if>
+        <if test="schemeId != null">
+            and sca.VID = #{schemeId}
+        </if>
+        <if test="labQuestionId != null">
+            and tle.question_id = #{labQuestionId}
+        </if>
+        GROUP BY tle.id
+        limit 1
+    </select>
+
+</mapper>

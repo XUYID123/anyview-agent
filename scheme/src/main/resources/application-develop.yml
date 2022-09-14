@@ -24,6 +24,8 @@ logging:
     max-history: 15
     name: scheme.log
     max-size: 20MB
+  level:
+    com.anyview.dao: debug
 
 #ftp相关配置
 ftp:
@@ -41,3 +43,4 @@ ftpPool:
   maxWaitMillis: 3000
 file:
   readUrl: https://dsvision.net/api/scheme-service/practiceFile/read/
+

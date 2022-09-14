@@ -30,25 +30,29 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 
 	/**
 	 * 根据题库id找题目List
-	 *
-	 * @param bankId
-	 *
-	 * @return
+	 * @param bankId :
+	 * @return :
 	 */
 	List<Question> findByBankId(Long bankId);
 
 	/**
 	 * 根据作业表id找题目List
-	 * @param schemeId
-	 * @return
+	 * @param schemeId :
+	 * @return :
 	 */
 	List<Question> findBySchemeId(Long schemeId);
 
+    /**
+     * 获取某个作业表关联的所有题目的数目
+     * 这里的problemtable的Enabled = 0；
+     * @param schemeId 作业表id
+     * @return 题目数量
+     */
+    Long findQuestionCountBySchemeId(Long schemeId);
+
 	/**
 	 * 根据主键pk找content字段
-	 *
-	 * @param pk
-	 *
+	 * @param pk :题目id
 	 * @return 返回content字段内容
 	 */
 	String findContentById(Long pk);
@@ -67,10 +71,22 @@ public interface QuestionDao extends BaseDao<Long, Question>{
      * @param knowledgePointId :知识点id
      * @return :
      */
-	List<Question> listByKnowledgePointId(@Param("user") UserInfo user,@Param("knowledgePointId") Long knowledgePointId);
+	List<Question> listByKnowledgePointId(@Param("user") UserInfo user, @Param("knowledgePointId") Long knowledgePointId);
 
+    /**
+     * 添加题目进去作业表时，题目列表查询
+     * 只需要获取指定数目信息：
+     *  题目id，题目名称，章节，难度，简介，题库名称
+     * @param params: 作业表名称或题库名称
+     * @return : 题目列表
+     */
 	List<Question> findByPageAnother(Map<String, Object> params);
 
+    /**
+     * 根据题目id获取pContent
+     * @param pid 题目id
+     * @return pcontent为xml
+     */
 	String getPContent(Integer pid);
 
 	String selectPContentById(int pid);
@@ -79,7 +95,13 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 
     List<Question> simpleFindByIds(List<Long> ids);
 
-	List<Question> findByVIDAndPname(Map<String, Object> params);
+    /**
+     * 根据作业表名称和题目名称获取题目列表
+     * 在获取编程作业表的题目列表中用到
+     * @param params schemeId 和 questionName
+     * @return :
+     */
+	List<Question> findBySchemeIdAndQuestionName(Map<String, Object> params);
 
 	/**
 	 * 根据作业表id和关键字模糊查询
@@ -119,6 +141,5 @@ public interface QuestionDao extends BaseDao<Long, Question>{
      * @param exerciseId 学生做题信息id
      * @return :
      */
-	String getStudentAnswerTemplateByExerciseId(@Param("exerciseId")Long exerciseId);
-
+	String getStudentAnswerTemplateByExerciseId(@Param("exerciseId") Long exerciseId);
 }

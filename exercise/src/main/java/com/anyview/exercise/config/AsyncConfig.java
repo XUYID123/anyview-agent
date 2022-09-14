@@ -9,8 +9,8 @@ import java.util.concurrent.*;
 
 /**
  * 线程池配置
- * @Author hwy
- * @Date 2021/4/23
+ * @author hwy
+ * @date 2021/4/23
  */
 
 @Configuration

@@ -18,7 +18,7 @@ public interface PracticeQuestionAndSchoolDao {
      * @param schoolId:
      * @return :
      */
-    int delete(@Param("practiceQuestionId") Long practiceQuestionId,@Param("schoolId") Long schoolId);
+    int delete(@Param("practiceQuestionId") Long practiceQuestionId, @Param("schoolId") Long schoolId);
 
 
     /**
@@ -34,7 +34,7 @@ public interface PracticeQuestionAndSchoolDao {
      * @param schoolId:
      * @return :
      */
-    int insert(@Param("practiceQuestionId") Long practiceQuestionId,@Param("schoolId") Long schoolId);
+    int insert(@Param("practiceQuestionId") Long practiceQuestionId, @Param("schoolId") Long schoolId);
 
     /**
      * 添加多个练习题-学校关系
@@ -42,7 +42,7 @@ public interface PracticeQuestionAndSchoolDao {
      * @param schoolIds :
      * @return :
      */
-    int inserts(@Param("practiceQuestionId") Long practiceQuestionId,@Param("schoolIds") List<Long> schoolIds);
+    int inserts(@Param("practiceQuestionId") Long practiceQuestionId, @Param("schoolIds") List<Long> schoolIds);
 
     /**
      * 根据练习题id来获取对该练习题公开的学校名称

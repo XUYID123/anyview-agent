@@ -2,12 +2,8 @@ package com.anyview.scheme.util;
 
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.web.multipart.MultipartFile;
-
 import javax.servlet.http.HttpServletRequest;
 import java.io.File;
-import java.lang.reflect.Array;
-import java.util.Arrays;
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -26,17 +22,6 @@ public class SchemeFileUtil {
     public final static String SIZE_K = "K";
 
     public final static String SIZE_T = "T";
-
-	private static final List<String> ATTR_EXCEL_LIST = Arrays.asList("Attr.xlsx", "Attr.xls");
-
-	/**
-	 * 是否为Attr.xls(x)
-	 * @param filename 文件名称
-	 * @return 是否是attr.xls(x)文件
-	 */
-	public static boolean isAttrExcel(String filename) {
-		return ATTR_EXCEL_LIST.contains(filename);
-	}
 
     /**
      * 判断filename是否是fileType类型中的一种
@@ -65,7 +50,6 @@ public class SchemeFileUtil {
      * @return len的大小是否小于size.unit
      */
     public static boolean checkFileSize(Long len,Double size, String unit) {
-
 	    double fileSize = 0.0;
         if (SIZE_G.equals(unit)) {
             fileSize = (double)len / (1024 * 1024 * 1024);

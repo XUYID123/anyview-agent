@@ -2,6 +2,7 @@ package com.anyview.exam.service.Impl;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.PracticeEnum;
+import com.anyview.dao.*;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.PracticeContentDao;
 import com.anyview.dao.PracticeDao;
@@ -11,7 +12,6 @@ import com.anyview.dto.PracticeQuestionInfo;
 import com.anyview.dto.PracticeQuestionListDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
-import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.service.PracticeQuestionService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -20,10 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author Makonike
@@ -45,12 +42,12 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
     @Resource
     private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
 
-    /**
-     * 获取某个练习下的所有练习题
-     * @param practiceId     练习id
-     * @param isAutoEvaluate 是否是自动批改
-     * @return 某个练习下的所有练习题
-     */
+    @Resource
+    private OptionSelectDao optionSelectDao;
+
+    @Resource
+    private PracticeQuestionAndKnowledgePointDao practiceQuestionAndKnowledgePointDao;
+
     @Override
     public PracticeQuestionInfo getById(Long practiceId, Boolean isAutoEvaluate){
 
@@ -69,7 +66,6 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
         }
 
         List<PracticeContent> practiceContents = practiceContentDao.selectByPracticeId(practiceId);
-        ObjectMapper objectMapper = new ObjectMapper();
         if(practiceContents != null && practiceContents.size() > 0){
             UserInfo finalUser = user;
             practiceContents.forEach(e -> {
@@ -92,14 +88,8 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
                 }
 
                 if(practiceQuestion != null){
-                    // 转换题干和选项 json为obj
-                    try {
-                        if (practiceQuestion.getOptionsJson() != null) {
-                            practiceQuestion.setOptions(objectMapper.readValue(practiceQuestion.getOptionsJson(), List.class));
-                        }
-                    } catch (JsonProcessingException ex) {
-                        log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionJson:{}", e.getId(), practiceQuestion.getOptionsJson());
-                    }
+                    // 获取选择题选项
+                    practiceQuestion.setOptionSelects(getOptionSelectList(practiceQuestion.getId()));
                     practiceQuestionListDto.setPracticeQuestion(practiceQuestion);
                     practiceQuestionList.add(practiceQuestionListDto);
                 }
@@ -113,11 +103,11 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
     public PracticeQuestionExercise initSingle(PracticeContent e, Long studentId) {
         PracticeQuestionExercise pqe = new PracticeQuestionExercise();
         Integer type = practiceQuestionDao.findType(e.getPracticeQuestionId());
-        if (Integer.valueOf(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue()).equals(type)) {
-            // 填空题初始化
-            pqe.setExerciseContent(PracticeConstants.EMPTY_EXERCISE_CONTENT);
+        if (pqe.isSelect(type)) {
+            pqe.setExerciseContent(PracticeEnum.EMPTY_OPTION_CONTENT);
         } else {
-            pqe.setExerciseContent(PracticeConstants.EMPTY_OPTION_CONTENT);
+            // 填空题初始化
+            pqe.setExerciseContent(PracticeEnum.EMPTY_EXERCISE_CONTENT);
         }
         pqe.setIsCorrect(PracticeEnum.ExerciseCorrectEnum.notCorrect.getValue());
         pqe.setSubmitTime(null);
@@ -128,23 +118,32 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
         return pqe;
     }
 
+
+
+    @Override
+    public List<OptionSelect> getOptionSelectList(Long pqId){
+        List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pqId);
+        os.sort(Comparator.comparingInt(OptionSelect::getOrder));
+        return os;
+    }
+
     /**
      * 添加题目解析
-     * @param practiceQuestionListDto 传输数据dto
+     * @param pqld 传输数据dto
      * @param pqId 练习题id
      */
     @Override
-    public void addSolution(PracticeQuestionListDto practiceQuestionListDto, Long pqId){
+    public void addSolution(PracticeQuestionListDto pqld, Long pqId){
         ObjectMapper objectMapper = new ObjectMapper();
         // 添加答案解析
         Map<String, Object> params = Collections.singletonMap("practiceQuestionId", pqId);
         List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
         if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
             PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
-            practiceQuestionListDto.setSolutionContent("");
+            pqld.setSolutionContent("");
             String solutionContent = practiceQuestionSolution.getSolutionContent();
             if (solutionContent != null && !"null".equals(solutionContent) && !"[]".equals(solutionContent)){
-                practiceQuestionListDto.setSolutionContent(solutionContent);
+                pqld.setSolutionContent(solutionContent);
             }
             List<Boolean> studentSolutions = new ArrayList<>();
             try {
@@ -153,16 +152,59 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
                 if(practiceQuestionSolution.getOptionSolutionJson() != null){
                     studentSolutions = objectMapper.readValue(practiceQuestionSolution.getOptionSolutionJson(), List.class);
                 }
-                practiceQuestionListDto.setOptionSolution(studentSolutions);
+                pqld.setOptionSolution(studentSolutions);
             } catch (JsonProcessingException ex) {
                 log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionSolutionJson:{}"
-                        , practiceQuestionListDto.getPracticeQuestion().getId()
+                        , pqld.getPracticeQuestion().getId()
                         , practiceQuestionSolution.getOptionSolutionJson());
             }
         } else {
-            practiceQuestionListDto.setSolutionContent("");
-            practiceQuestionListDto.setOptionSolution(new ArrayList<>());
+            pqld.setSolutionContent("");
+            pqld.setOptionSolution(new ArrayList<>());
         }
+    }
+
+    @Override
+    public void copyOptionSelect(Long srcId, Long destId) {
+        List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(srcId);
+        if (os.size() == 0) {
+            return;
+        }
+        os.forEach(o -> {
+            o.setPracticeQuestionId(destId);
+            o.setId(null);
+        });
+        optionSelectDao.insertBatch(os);
+    }
+
+    @Override
+    public void copyKnowledgePoint(Long srcId, Long destId) {
+        List<KnowledgePoint> pk = practiceQuestionAndKnowledgePointDao.findKnowledgePointByPracticeQuestionId(srcId);
+        if (pk != null && pk.size() != 0) {
+            practiceQuestionAndKnowledgePointDao.insertList(destId, pk);
+        }
+    }
+
+    @Override
+    public Long copy(Long id) {
+        PracticeQuestion pq = practiceQuestionDao.find(id);
+
+        pq.setId(null);
+        practiceQuestionDao.insert(pq);
+        // 获取答案
+        Map<String, Object> params = Collections.singletonMap("practiceQuestionId", id);
+        List<PracticeQuestionSolution> list =  practiceQuestionSolutionDao.findByParams(params);
+        if (list != null && list.size() == 1) {
+            PracticeQuestionSolution pqs = list.get(0);
+            pqs.setPracticeQuestionId(pq.getId());
+            pqs.setId(null);
+            practiceQuestionSolutionDao.insert(pqs);
+        }
+        // 拷贝选项
+        copyOptionSelect(id, pq.getId());
+        // 拷贝关联知识点
+        copyKnowledgePoint(id, pq.getId());
+        return pq.getId();
     }
 
 

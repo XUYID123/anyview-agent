@@ -1,0 +1,47 @@
+package com.anyview.user.service.impl;
+
+import com.anyview.dao.ExerciseDao;
+import com.anyview.dao.LabExerciseDao;
+import com.anyview.entity.LabExercise;
+import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.user.service.LabExerciseService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.PostConstruct;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @author Makonike
+ * @date 2022-06-01 16:57
+ **/
+@Service
+public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> implements LabExerciseService {
+
+    @Autowired
+    private LabExerciseDao labExerciseDao;
+
+    @Override
+    @PostConstruct
+    protected void setBaseDao() {
+        this.baseDao = labExerciseDao;
+    }
+
+    @Override
+    public void insertWithNotCheck(LabExercise labExercise) {
+        labExerciseDao.insert(labExercise);
+    }
+
+    @Override
+    public List<LabExercise> findBySCV(Long studentId, Long classId, Long schemeId) {
+        Map<String, Object> params = new HashMap<>(3);
+        params.put("studentId", studentId);
+        params.put("classId", classId);
+        params.put("schemeId", schemeId);
+        return findList(params, false);
+    }
+
+
+}

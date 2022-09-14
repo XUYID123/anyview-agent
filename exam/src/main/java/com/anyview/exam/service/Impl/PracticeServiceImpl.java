@@ -1,19 +1,17 @@
 package com.anyview.exam.service.Impl;
 
-import com.anyview.constants.EnumConstants;
-import com.anyview.constants.OperateMessage;
-import com.anyview.constants.PracticeEnum;
-import com.anyview.constants.SchemeEnum;
+import com.anyview.constants.*;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
-import com.anyview.exam.constants.PracticeConstants;
 import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.RedisUtil;
 import com.anyview.service.impl.BaseServiceImpl;
-import com.anyview.utils.AnyviewSystemUtil;
+import com.anyview.utils.qrcode.CodeUtil;
+import com.anyview.utils.qrcode.qrcodegen.QrCode;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
@@ -22,9 +20,13 @@ import org.bouncycastle.util.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.*;
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -56,9 +58,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     private ClassService classService;
 
     @Resource
-    private RedisUtil redisUtil;
-
-    @Resource
     private StudentDao studentDao;
 
     @Resource
@@ -69,6 +68,12 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     @Resource
     private CourseDao courseDao;
+
+    @Resource
+    private FileService fileService;
+
+    @Resource
+    private PracticeQrCodeDao practiceQrCodeDao;
 
     @Override
     @PostConstruct
@@ -122,19 +127,19 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         if(insert > 0){
             // 插入班级联系
             practiceDao.insertPracticeClass(practice.getId(), practice.getClassIds());
-            practice.getPracticeContents().forEach(e -> e.setPracticeId(practice.getId()));
+            practice.getPracticeContents().forEach(e -> {
+                e.setPracticeId(practice.getId());
+                // 先获取所有题目详情，复制拷贝一份，再插入
+                Long destId = practiceQuestionService.copy(e.getPracticeQuestionId());
+                e.setPracticeQuestionId(destId);
+            });
             // 插入题目联系
             practiceContentDao.insert(practice.getPracticeContents());
-            return ResultDto.buildSuccessMessage("添加练习:'" + practice.getName() + "'成功！");
+            return ResultDto.buildSuccessData(practice.getId());
         }
         return ResultDto.buildSimpleErrorMessage("添加练习:'" + practice.getName() + "'失败！");
     }
 
-    /**
-     * 更新练习，包括修改班级关系、课程编排关系和题目关系
-     * 新增已进行的练习也可以修改
-     * @param practice 练习实体
-     */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> updatePractice(Practice practice) {
@@ -338,40 +343,25 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return resList;
     }
 
-    /**
-     * 有人交卷时自增提交人数
-     * @param practiceId 练习id
-     */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public void incrSubmitNumber(Long practiceId) {
         practiceDao.increSubmitNumber(practiceId);
     }
 
-    /**
-     * 获取某练习的题目数
-     * @param practiceId 练习id
-     * @return 某练习的题目数
-     */
     @Override
     public Integer getQuestionNumber(Long practiceId) {
         return practiceDao.selectQuestionNumber(practiceId);
     }
 
-    /**
-     * 当前学期，单个教师对于同一个班级的练习名不可重复
-     * @param practice 练习实体
-     * @param num      存在数量
-     * @return if not exist return true else return false
-     */
     @Override
     public boolean checkNameIsSimilar(Practice practice, Integer num) {
-        Map<String, Object> param = new HashMap<>(3);
+        Map<String, Object> param = new HashMap<>(4);
         param.put("name", practice.getName());
         param.put("createPersonId", practice.getIdOfCreatedBy());
         param.put("createPersonRoleId", practice.getRoleIdOfCreatedBy());
         // 添加练习只能是为当前学期课程编排添加
-        param.put("term", AnyviewSystemUtil.getThisTerm());
+        param.put("courseId", practice.getCourseId());
         List<Practice> byParams = practiceDao.findByCheckNameSimilar(param);
         // 添加练习的练习名查重不允许有相同名的练习存在
         if(num == 0){
@@ -420,6 +410,11 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     }
 
     @Override
+    public ResultDto<?> getOne(Long id) {
+        return ResultDto.buildSuccessData(getOnePractice(id));
+    }
+
+    @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> publishPractice(Practice practice){
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
@@ -450,7 +445,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
         oldPractice.setUpdatedDate(currentTime);
         // 记录一下结束通知事件
-        redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
+        RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
         // 发送延迟通知
         mqMessageService.sendMessageToDelayExchangeForPractice(new Long(between.toMillis()).intValue(), practice.getId().toString());
         log.info("练习:'{}'被发布, 操作人:'{}'", practice.getId(), user.getId());
@@ -460,11 +455,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 : ResultDto.buildSimpleErrorMessage("发布练习:'" + oldPractice.getName() + "'失败, 请联系相关管理员!");
     }
 
-    /**
-     * 手动结束练习
-     * @param practiceId 练习id
-     * @return 成功 > 0
-     */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> finishPractice(Long practiceId) {
@@ -492,7 +482,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setRoleIdOfUpdatedBy(user.getRoleId());
         practice.setUpdatedDate(currentTime);
         // 手动结束的话就不用再记录了，直接删除
-        redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practiceId);
+        RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practiceId);
         log.info("练习:'{}'被手动结束, 操作人:'{}'", practice.getId(), user.getId());
         if(update(practice) > 0){
             autoEvaluatePractice(practiceId);
@@ -535,9 +525,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             oldPractice.setDuration(oldPractice.getDuration() + time);
         }
         // 先删除
-        redisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId());
+        RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId());
         // 再插入
-        redisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
+        RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
         // 发送延迟通知
         mqMessageService.sendMessageToDelayExchangeForPractice(new Long(nowBetween.toMillis()).intValue(), practice.getId().toString());
 
@@ -564,23 +554,19 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         }
     }
 
-    /**
-     * 更新练习分数
-     * @param practiceScoreDto 包含批改数据的传输对象
-     * @return resultDto
-     */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> updatePracticeScore(PracticeScoreDto practiceScoreDto) {
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        PracticeQuestionExercise practiceExercise = getPracticeQuestionExerciseForExerciseId(practiceScoreDto.getStudentId()
-                , practiceScoreDto.getPracticeContentId());
+        PracticeQuestionExercise practiceExercise = getPracticeExerciseForQuestionId(practiceScoreDto.getStudentId()
+                , practiceScoreDto.getPracticeQuestionId());
         // 缺交练习，这种情况和测验缺考差不多
         if(practiceExercise == null){
             return ResultDto.buildSimpleErrorMessage("该学生缺交练习，无法赋分!");
         }
         // 分值小于0或超过题目最大分值
-        if(practiceScoreDto.getScore() < 0 || practiceScoreDto.getScore() > practiceExercise.getPracticeContent().getPoint()){
+        if(practiceScoreDto.getScore() < 0
+            || practiceScoreDto.getScore() > practiceExercise.getPracticeContent().getPoint()){
             return ResultDto.buildSimpleErrorMessage("评分失败，所赋分值不合理!");
         }
         PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(
@@ -609,15 +595,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return ResultDto.buildSimpleErrorMessage("修改失败，请联系管理员！");
     }
 
-    /**
-     * practice || class
-     * || studentData
-     * -> score || exercise
-     * @param practiceId        练习id
-     * @param sortPropertyName  排序字段
-     * @param sortRule          asc/desc
-     * @return resultDto
-     */
     @Override
     public ResultDto<?> getCorrectList(Long practiceId, String sortPropertyName, String sortRule) {
 
@@ -634,15 +611,18 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             List<Student> students = studentDao.findByClassId(aClass.getClassId());
             students.forEach(e -> {
                 // student data (contain score and exercise)
-                PracticeExerciseScore practiceExerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), e.getId());
+                PracticeExerciseScore practiceExerciseScore =
+                        practiceExerciseScoreDao.findByPracticeIdAndStudentId(practice.getId(), e.getId());
                 if (practiceExerciseScore == null){
                     practiceExerciseScore = new PracticeExerciseScore();
                 }
-                List<PracticeQuestionExercise> practiceQuestionExercises = getPracticeQuestionExerciseList(practice.getId(), e.getId());
+                List<PracticeQuestionExercise> practiceQuestionExercises =
+                        getPracticeQuestionExerciseList(practice.getId(), e.getId());
                 int completeNum = 0;
                 for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
                     if (pqe != null && pqe.getExerciseContent() != null){
-                        if (!PracticeConstants.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent()) && !PracticeConstants.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
+                        if (!PracticeEnum.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent())
+                                && !PracticeEnum.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())) {
                             completeNum++;
                         }
                     }
@@ -654,7 +634,8 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                     return 0;
                 });
                 // 封装成要展示的table
-                PracticeStudentCorrect practiceStudentCorrect = new PracticeStudentCorrect(e.getId(), aClass.getClassId(), aClass.getClassName(), e.getUsername(), e.getName(),
+                PracticeStudentCorrect practiceStudentCorrect = new PracticeStudentCorrect(
+                        e.getId(), aClass.getClassId(), aClass.getClassName(), e.getUsername(), e.getName(),
                         e.getSex(), practiceExerciseScore, completeNum, practiceQuestionExercises);
 
                 if (!studentDataList.contains(practiceStudentCorrect)){
@@ -662,7 +643,8 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 }
             });
         }
-        List<PracticeQuestionListDto> practiceQuestionList = practiceQuestionService.getById(practiceId, false).getPracticeQuestionList();
+        List<PracticeQuestionListDto> practiceQuestionList =
+                practiceQuestionService.getById(practiceId, false).getPracticeQuestionList();
         // add solution
         for (PracticeQuestionListDto practiceQuestionListDto : practiceQuestionList) {
             practiceQuestionListDto.setType(practiceQuestionListDto.getPracticeQuestion().getType());
@@ -776,20 +758,30 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return ResultDto.buildSuccessResult(OperateMessage.OPERATE_SUCCESS, result);
     }
 
-    private List<PracticeQuestionExercise> getPracticeQuestionExerciseList(Long practiceId, Long studentId){
-        List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(practiceId, studentId);
+    private List<PracticeQuestionExercise> getPracticeQuestionExerciseList(Long pId, Long sId){
+        List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(pId, sId);
         for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
             if(pqe != null){
-                pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+                pqe.setPracticeContent(practiceContentDao.findByPracticeIdAndPracticeQuestionId(pId, pqe.getPracticeQuestionId()));
             }
         }
         return practiceQuestionExercises;
     }
 
-    private PracticeQuestionExercise getPracticeQuestionExerciseForExerciseId(Long studentId, Long practiceContentId){
-        PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeContentId(studentId, practiceContentId);
+    private PracticeQuestionExercise getPracticeExerciseForExerciseId(Long sId, Long pcId){
+        PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeContentId(sId, pcId);
         if(pqe != null){
-            pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+            pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pcId));
+        }
+        return pqe;
+    }
+
+    private PracticeQuestionExercise getPracticeExerciseForQuestionId(Long sId, Long pqId) {
+        PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(sId, pqId);
+        if (pqe != null) {
+            pqe.setPracticeContent(practiceContentDao.findByPracticeIdAndPracticeQuestionId(
+                    pqe.getPracticeContent().getPracticeId(),
+                    pqe.getPracticeQuestionId()));
         }
         return pqe;
     }
@@ -810,11 +802,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return practice;
     }
 
-    /**
-     * 不带验证获取单个练习
-     * @param practiceId 练习id
-     * @return 练习
-     */
     @Override
     public Practice getPracticeWithoutCheck(Long practiceId){
         Map<String, Object> map = new HashMap<>(1);
@@ -878,11 +865,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return practiceExerciseScores;
     }
 
-    /**
-     * 自动批改练习（选择题）
-     * @param practiceId 练习id
-     * @return 是否成功
-     */
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public boolean autoEvaluatePractice(Long practiceId) {
@@ -901,7 +883,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         questionList.forEach(e -> {
             PracticeQuestion practiceQuestion = e.getPracticeQuestion();
             // 过滤掉选择题以外的题目
-            if(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue() != practiceQuestion.getType()){
+            if(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue() != practiceQuestion.getType()){
                 Map<String, Object> params = Collections.singletonMap("practiceQuestionId", practiceQuestion.getId());
                 List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
                 if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
@@ -980,11 +962,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         return true;
     }
 
-    /**
-     * 整理需要导出的数据
-     * @param practiceCorrectExcelDataDtoList 可获取的信息
-     * @return 返回整理好的数据
-     */
     @Override
     public List<Map<String, Object>> solveExcelData(List<ExamCorrectExcelDataDto> practiceCorrectExcelDataDtoList) {
         // 先根据班级id获取学生数据，再结合学生数据和练习id去获取分数表，封装即可
@@ -1062,5 +1039,34 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             res.add(trueRes);
         }
         return res;
+    }
+
+    @Override
+    public void getQrCode(String prefixUrl, Long practiceId, OutputStream outputStream) {
+        // check if exists
+        String content = prefixUrl;
+        String fileName = "practice-" + practiceId + ".png";
+        String realityName = null;
+        PracticeQrCode content1 = practiceQrCodeDao.selectOne(new QueryWrapper<PracticeQrCode>().eq("content", content));
+        if (content1 == null) {
+            try {
+                QrCode.Ecc errCorLvl = QrCode.Ecc.LOW;
+                QrCode qr = QrCode.encodeText(content, errCorLvl);
+                BufferedImage img = CodeUtil.toImage(qr, 10, 4);
+                File imgFile = new File(fileName);
+                ImageIO.write(img, "png", imgFile);
+                MultipartFile file = CodeUtil.getMultipartFile(imgFile);
+                UploadArchiveDto uploadArchiveDto = fileService.saveFile(file, "practice-pic", SchemeEnum.LimitFileTypeEnum.picture.getValue());
+                practiceQrCodeDao.insert(new PracticeQrCode(null, practiceId, uploadArchiveDto.getFileRealName(), prefixUrl, content));
+                realityName = uploadArchiveDto.getFileRealName();
+            } catch (Exception e) {
+                e.printStackTrace();
+                log.warn("保存'{}'图片失败！", content);
+            }
+        } else {
+            realityName = content1.getRealityName();
+        }
+        // read file
+        fileService.readFile("practice-pic", realityName, outputStream);
     }
 }

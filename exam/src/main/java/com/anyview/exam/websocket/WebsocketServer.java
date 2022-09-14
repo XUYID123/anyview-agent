@@ -27,11 +27,12 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * @Author CZM & cjf
- * @create 2020/11/1
+ * @author CZM & cjf & Makonike
+ * @date 2020/11/1
  */
 @Slf4j
 @Component
@@ -60,17 +61,9 @@ public class WebsocketServer {
 
     public static AccessControlService accessControlService;
 
-    public static RedisUtil redisUtil;
-
     @Autowired
     public void setWebsocketController(WebsocketController websocketController) {
         WebsocketServer.websocketController = websocketController;
-    }
-
-    @Autowired
-    public void setRedisUtil(RedisUtil redisUtil){
-        WebsocketServer.redisUtil = redisUtil;
-        // 初始化为了防止重复初始化，在redisConfig中执行
     }
 
     static {
@@ -99,13 +92,13 @@ public class WebsocketServer {
         log.info("{},{} 建立连接", roleId, userId);
         userSessions.get(roleId).put(userId, session);
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-            redisUtil.incr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+            RedisUtil.incr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         } else if(EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-            redisUtil.incr(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+            RedisUtil.incr(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-            redisUtil.incr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+            RedisUtil.incr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         } else {
-            redisUtil.incr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+            RedisUtil.incr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
         }
         // 学生上线，给教师端发信息
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
@@ -142,7 +135,7 @@ public class WebsocketServer {
 
     @OnError
     public void OnError(Throwable error) {
-        log.error("websocket异常关闭：{}, error {}",session, error);
+        log.error("websocket异常关闭:'{}', errorMessage:'{}', cause:'{}'", session, error.getMessage(), error.getCause());
         // 学生 断网下线，当作正常下线一般也向教师发送信息
     }
 
@@ -163,6 +156,10 @@ public class WebsocketServer {
 
         if(examSocketMsg.getType().equals(ExamplanEnum.ExamSocketMsgType.receivedSuccessfully.getType())) {
             return;
+        }
+        // 心跳包刷新空闲时间
+        if (ExamplanEnum.ExamSocketMsgType.heartBeatReq.getType().equals(examSocketMsg.getType())) {
+            this.session.setMaxIdleTimeout(RedisConstants.TOKEN_LIVE_TIME);
         }
 
         // 用户有行动，刷新一下缓存
@@ -190,13 +187,13 @@ public class WebsocketServer {
             try {
                 session.close();
                 if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-                    redisUtil.decr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+                    RedisUtil.decr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
                 } else if(EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-                    redisUtil.decr(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+                    RedisUtil.decr(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
                 } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-                    redisUtil.decr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+                    RedisUtil.decr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
                 } else {
-                    redisUtil.decr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
+                    RedisUtil.decr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
                 }
                 log.info("---超  管websocket连接数---{}", countUser(EnumConstants.authorityEnum.superManager.getValue()));
                 log.info("---管理员websocket连接数---{}", countUser(EnumConstants.authorityEnum.schoolManager.getValue()));
@@ -226,7 +223,7 @@ public class WebsocketServer {
             return ;
         }
         log.warn("用户id:{}，角色id:{}, 在同一页面停滞时间过长", userId, roleId);
-        // 给前端发条信息提示一下, 但是不主动关闭session
+        // 给前端发条信息提示一下，如果没有回应直接关闭session
         Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.expTokenLive.getType());
         if(method!=null){
             ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,null, websocketServer);
@@ -271,7 +268,6 @@ public class WebsocketServer {
         } catch (IOException e) {
             log.error("websocket发送消息:{} 失败,{}",message, e.getMessage());
         }
-
     }
 
     /**
@@ -280,15 +276,24 @@ public class WebsocketServer {
      */
     public synchronized Integer countUser(Long roleId){
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-            return (Integer) redisUtil.get(RedisConstants.ONLINE_STUDENT_COUNT);
+            return (Integer) RedisUtil.get(RedisConstants.ONLINE_STUDENT_COUNT);
         } else if(EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-            return (Integer) redisUtil.get(RedisConstants.ONLINE_TEACHER_COUNT);
+            return (Integer) RedisUtil.get(RedisConstants.ONLINE_TEACHER_COUNT);
         } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-            return (Integer) redisUtil.get(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT);
+            return (Integer) RedisUtil.get(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT);
         } else {
-            return (Integer) redisUtil.get(RedisConstants.ONLINE_SUPER_MANAGER_COUNT);
+            return (Integer) RedisUtil.get(RedisConstants.ONLINE_SUPER_MANAGER_COUNT);
         }
     }
 
-
+    public static synchronized void cleanSession() {
+        Set<Long> keySet = userSessions.keySet();
+        keySet.forEach(e -> {
+            Map<Long, Session> longSessionMap = userSessions.get(e);
+            longSessionMap.keySet().forEach(ks -> {
+                // 设置让其自动超时
+                longSessionMap.get(ks).setMaxIdleTimeout(RedisConstants.FLUSH_CLEAN_SESSION_TIME);
+            });
+        });
+    }
 }

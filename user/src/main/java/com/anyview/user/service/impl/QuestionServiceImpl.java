@@ -1,6 +1,8 @@
 package com.anyview.user.service.impl;
 
+import com.anyview.dao.LabQuestionDao;
 import com.anyview.dao.QuestionDao;
+import com.anyview.entity.LabQuestion;
 import com.anyview.entity.Question;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.user.service.QuestionService;
@@ -9,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -22,6 +25,9 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	@Autowired
 	private QuestionDao questionDao;
 
+	@Resource
+	private LabQuestionDao labQuestionDao;
+
 	@Override
 	@PostConstruct
 	protected void setBaseDao() {
@@ -31,5 +37,10 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	@Override
 	public List<Question> findBySchemeId(Long schemeId) {
 		return questionDao.findBySchemeId(schemeId);
+	}
+
+	@Override
+	public List<LabQuestion> findLabBySchemeId(Long schemeId) {
+		return labQuestionDao.findBySchemeId(schemeId);
 	}
 }

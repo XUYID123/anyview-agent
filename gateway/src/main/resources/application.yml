@@ -19,7 +19,7 @@ spring:
       discovery:
         locator:
           enabled: false
-          #表明gateway开启服务注册和发现的功能，
+          # 表明gateway开启服务注册和发现的功能，
           #并且spring cloud gateway自动根据服务发现为每一个服务创建了一个router，
           #这个router将以服务名开头的请求路径转发到对应的服务，true开启，false关闭，鉴于需要限流，需要使用自己的过滤规则，关闭
       routes:

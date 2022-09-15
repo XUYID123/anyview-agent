@@ -8,19 +8,26 @@ platform:
 
 trigger:
   event:
-    - push
-    - tag
-    - pull_request
+    include:
+      - push
+      - tag
+      - pull_request
 
 volumes:
   - name: deps
     temp: {}
-  - name: maven-cache # todo: 包管理
+  - name: maven-cache-master
     host:
       path: /data/cache/master/maven
-  - name: image-cache # 镜像缓存
+  - name: image-cache-master # 镜像缓存
     host:
       path: /data/cache/master/image
+  - name: image-cache-develop # 镜像缓存
+    host:
+      path: /data/cache/develop/image
+  - name: image-cache-dev-res # 镜像缓存
+    host:
+      path: /data/cache/dev-res/image
 
 # todo: test
 steps:
@@ -30,7 +37,7 @@ steps:
     image: maven:3.8-openjdk-8
     pull: if-not-exists
     volumes:
-      - name: maven-cache
+      - name: maven-cache-master
         path: /root/.m2
     commands:
       - echo prepare-backend-pom
@@ -52,14 +59,13 @@ steps:
     volumes:
       - name: deps
         path: /java
-      - name: maven-cache
+      - name: maven-cache-master
         path: /root/.m2
     commands:
       - cd exam
       - mvn clean package
       - cp ./target/exam-1.0.jar /java/exam.jar
       - cp Dockerfile /java/Dockerfile-exam
-      - cp start.sh /java/start-exam.sh
     depends_on: [ prepare-backend-pom ]
 
     # build-user
@@ -69,13 +75,12 @@ steps:
     volumes:
       - name: deps
         path: /java
-      - name: maven-cache
+      - name: maven-cache-master
         path: /root/.m2
     commands:
       - cd user
       - mvn clean package
       - cp ./target/user-1.0.jar /java/user.jar
-      - cp start.sh /java/start-user.sh
       - cp Dockerfile /java/Dockerfile-user
     depends_on: [ prepare-backend-pom ]
 
@@ -86,13 +91,12 @@ steps:
     volumes:
       - name: deps
         path: /java
-      - name: maven-cache
+      - name: maven-cache-master
         path: /root/.m2
     commands:
       - cd exercise
       - mvn clean package
       - cp ./target/exercise-1.0.jar /java/exercise.jar
-      - cp start.sh /java/start-exercise.sh
       - cp Dockerfile /java/Dockerfile-exercise
     depends_on: [ prepare-backend-pom ]
 
@@ -103,13 +107,12 @@ steps:
     volumes:
       - name: deps
         path: /java
-      - name: maven-cache
+      - name: maven-cache-master
         path: /root/.m2
     commands:
       - cd gateway
       - mvn clean package
       - cp ./target/gateway-1.0.jar /java/gateway.jar
-      - cp start.sh /java/start-gateway.sh
       - cp Dockerfile /java/Dockerfile-gateway
     depends_on: [ prepare-backend-pom ]
 
@@ -120,13 +123,12 @@ steps:
     volumes:
       - name: deps
         path: /java
-      - name: maven-cache
+      - name: maven-cache-master
         path: /root/.m2
     commands:
       - cd gdb
       - mvn clean package
       - cp ./target/gdb-1.0.jar /java/gdb.jar
-      - cp start.sh /java/start-gdb.sh
       - cp Dockerfile /java/Dockerfile-gdb
     depends_on: [ prepare-backend-pom ]
 
@@ -137,31 +139,78 @@ steps:
     volumes:
       - name: deps
         path: /java
-      - name: maven-cache
+      - name: maven-cache-master
         path: /root/.m2
     commands:
       - cd scheme
       - mvn clean package
       - cp ./target/scheme-1.0.jar /java/scheme.jar
-      - cp start.sh /java/start-scheme.sh
       - cp Dockerfile /java/Dockerfile-scheme
     depends_on: [ prepare-backend-pom ]
 
-#  todo: 包管理
-#  - name: package-upload
-#    image: alpine
-#    pull: if-not-exists
-#    volumes:
-#      - name: deps
-#        path: /java
-#    commands:
-#      - sed -i 's/dl-cdn.alpinelinux.org/mirrors.tuna.tsinghua.edu.cn/g' /etc/apk/repositories
-#      - apk add --update curl
-#      - echo "61.174.243.15 dsvision.net" >> /etc/hosts
-#      - cd /java
-#      - tar zcvf exam.jar.tar.gz exam.jar # 注意这里，jar文件上传后无法进行下载
-#      - curl --user lcf:zz123+ --upload-file /java/exam.jar.tar.gz https://dsvision.net/git/api/packages/Anyview/generic/anyview-backend/0.1.0/exam.jar.tar.gz
-#    depends_on: [ build ]
+  # copy ./start.sh
+  - name: build-sh-master
+    image: alpine
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+    commands:
+      - cp exam/start-master.sh /java/start-exam.sh
+      - cp user/start-master.sh /java/start-user.sh
+      - cp gateway/start-master.sh /java/start-gateway.sh
+      - cp scheme/start-master.sh /java/start-scheme.sh
+      - cp gdb/start-master.sh /java/start-gdb.sh
+      - cp exercise/start-master.sh /java/start-exercise.sh
+    depends_on: [ prepare-backend-pom ]
+    when:
+      branch:
+        - master
+      event:
+        - push
+
+  - name: build-sh-develop
+    image: alpine
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+      - name: maven-cache-master
+        path: /root/.m2
+    commands:
+      - cp exam/start-develop.sh /java/start-exam.sh
+      - cp user/start-develop.sh /java/start-user.sh
+      - cp gateway/start-develop.sh /java/start-gateway.sh
+      - cp scheme/start-develop.sh /java/start-scheme.sh
+      - cp gdb/start-develop.sh /java/start-gdb.sh
+      - cp exercise/start-develop.sh /java/start-exercise.sh
+    depends_on: [ prepare-backend-pom ]
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: build-sh-dev-res
+    image: alpine
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+    commands:
+      - cp exam/start-dev-res.sh /java/start-exam.sh
+      - cp user/start-dev-res.sh /java/start-user.sh
+      - cp gateway/start-dev-res.sh /java/start-gateway.sh
+      - cp scheme/start-dev-res.sh /java/start-scheme.sh
+      - cp gdb/start-dev-res.sh /java/start-gdb.sh
+      - cp exercise/start-dev-res.sh /java/start-exercise.sh
+    depends_on: [ prepare-backend-pom ]
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
 
     # ===============================prepare-docker-package===============================
     # ===============================prepare-docker-package===============================
@@ -214,11 +263,22 @@ steps:
     when:
       branch:
         - master
+        - develop
+        - dev-res
       event:
         - push
 
+    # ===============================docker-package===============================
+    # ===============================docker-package===============================
+    # ===============================docker-package===============================
+
+
+  ############################################### master ###############################################
+  ############################################### master ###############################################
+  ############################################### master ###############################################
+
   # 缓存镜像构建缓存, 需要管理员开启 trust 选项才能使用 volumes
-  - name: restore-cache
+  - name: restore-cache-master
     image: drillster/drone-volume-cache
     pull: if-not-exists
     settings:
@@ -226,7 +286,7 @@ steps:
       mount:
         - ./docker
     volumes:
-      - name: image-cache
+      - name: image-cache-master
         path: /cache
     depends_on:
       - prepare-docker-package
@@ -237,11 +297,7 @@ steps:
         - push
 
 
-    # ===============================docker-package===============================
-    # ===============================docker-package===============================
-    # ===============================docker-package===============================
-
-  - name: docker-package-exam
+  - name: docker-package-exam-master
     image: plugins/docker
     # 如果这里用挂载，会导致 Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
     settings:
@@ -258,14 +314,14 @@ steps:
       tags:
         - 1.0.0
     depends_on:
-      - restore-cache
+      - restore-cache-master
     when:
       branch:
         - master
       event:
         - push
 
-  - name: docker-package-user
+  - name: docker-package-user-master
     image: plugins/docker
     settings:
       registry: harbor.anyview.fun:442
@@ -281,14 +337,14 @@ steps:
       tags:
         - 1.0.0
     depends_on:
-      - restore-cache
+      - restore-cache-master
     when:
       branch:
         - master
       event:
         - push
 
-  - name: docker-package-exercise
+  - name: docker-package-exercise-master
     image: plugins/docker
     settings:
       registry: harbor.anyview.fun:442
@@ -304,14 +360,14 @@ steps:
       tags:
         - 1.0.0
     depends_on:
-      - restore-cache
+      - restore-cache-master
     when:
       branch:
         - master
       event:
         - push
 
-  - name: docker-package-gateway
+  - name: docker-package-gateway-master
     image: plugins/docker
     settings:
       registry: harbor.anyview.fun:442
@@ -327,14 +383,14 @@ steps:
       tags:
         - 1.0.0
     depends_on:
-      - restore-cache
+      - restore-cache-master
     when:
       branch:
         - master
       event:
         - push
 
-  - name: docker-package-scheme
+  - name: docker-package-scheme-master
     image: plugins/docker
     settings:
       registry: harbor.anyview.fun:442
@@ -350,14 +406,14 @@ steps:
       tags:
         - 1.0.0
     depends_on:
-      - restore-cache
+      - restore-cache-master
     when:
       branch:
         - master
       event:
         - push
 
-  - name: docker-package-gdb
+  - name: docker-package-gdb-master
     image: plugins/docker
     settings:
       registry: harbor.anyview.fun:442
@@ -373,7 +429,7 @@ steps:
       tags:
         - 1.0.0
     depends_on:
-      - restore-cache
+      - restore-cache-master
     when:
       branch:
         - master
@@ -381,6 +437,373 @@ steps:
         - push
 
   # 缓存镜像构建缓存
+  - name: rebuild-cache-master
+    image: drillster/drone-volume-cache
+    settings:
+      rebuild: true
+      mount:
+        - ./docker
+    volumes:
+      - name: image-cache-master
+        path: /cache
+    depends_on:
+      - docker-package-exam-master
+      - docker-package-user-master
+      - docker-package-exercise-master
+      - docker-package-scheme-master
+      - docker-package-gdb-master
+      - docker-package-gateway-master
+    when:
+      branch:
+        - master
+      event:
+        - push
+
+############################################### develop ###############################################
+############################################### develop ###############################################
+############################################### develop ###############################################
+
+  - name: restore-cache-develop
+    image: drillster/drone-volume-cache
+    pull: if-not-exists
+    settings:
+      restore: true
+      mount:
+        - ./docker
+    volumes:
+      - name: image-cache-develop
+        path: /cache
+    depends_on:
+      - prepare-docker-package
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: docker-package-exam-develop
+    image: plugins/docker
+    # 如果这里用挂载，会导致 Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/exam
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: exam_tmp/Dockerfile-exam
+      context: exam_tmp
+      storage_path: /drone/src/docker/exam
+      tags:
+        - latest
+    depends_on:
+      - restore-cache-develop
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: docker-package-user-develop
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/user
+      use_cache: true
+      username: lcf
+      insecure: true
+      dockerfile: user_tmp/Dockerfile-user
+      context: user_tmp
+      password:
+        from_secret: harbor_password
+      storage_path: /drone/src/docker/user
+      tags:
+        - latest
+    depends_on:
+      - restore-cache-develop
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: docker-package-exercise-develop
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/exercise
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: exercise_tmp/Dockerfile-exercise
+      context: exercise_tmp
+      storage_path: /drone/src/docker/exercise
+      tags:
+        - latest
+    depends_on:
+      - restore-cache-develop
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: docker-package-gateway-develop
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/gateway
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: gateway_tmp/Dockerfile-gateway
+      context: gateway_tmp
+      storage_path: /drone/src/docker/gateway
+      tags:
+        - latest
+    depends_on:
+      - restore-cache-develop
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: docker-package-scheme-develop
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/scheme
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: scheme_tmp/Dockerfile-scheme
+      context: scheme_tmp
+      storage_path: /drone/src/docker/scheme
+      tags:
+        - latest
+    depends_on:
+      - restore-cache-develop
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: docker-package-gdb-develop
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/gdb
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: gdb_tmp/Dockerfile-gdb
+      context: gdb_tmp
+      storage_path: /drone/src/docker/gdb
+      tags:
+        - latest
+    depends_on:
+      - restore-cache-develop
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  # 缓存镜像构建缓存
+  - name: rebuild-cache-develop
+    image: drillster/drone-volume-cache
+    settings:
+      rebuild: true
+      mount:
+        - ./docker
+    volumes:
+      - name: image-cache-develop
+        path: /cache
+    depends_on:
+      - docker-package-exam-develop
+      - docker-package-user-develop
+      - docker-package-exercise-develop
+      - docker-package-scheme-develop
+      - docker-package-gdb-develop
+      - docker-package-gateway-develop
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+############################################### dev-res ###############################################
+############################################### dev-res ###############################################
+############################################### dev-res ###############################################
+
+  - name: restore-cache-dev-res
+    image: drillster/drone-volume-cache
+    pull: if-not-exists
+    settings:
+      restore: true
+      mount:
+        - ./docker
+    volumes:
+      - name: image-cache-dev-res
+        path: /cache
+    depends_on:
+      - prepare-docker-package
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: docker-package-exam-dev-res
+    image: plugins/docker
+    # 如果这里用挂载，会导致 Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/exam
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: exam_tmp/Dockerfile-exam
+      context: exam_tmp
+      storage_path: /drone/src/docker/exam
+      tags:
+        - 1.1.1
+    depends_on:
+      - restore-cache-dev-res
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: docker-package-user-dev-res
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/user
+      use_cache: true
+      username: lcf
+      insecure: true
+      dockerfile: user_tmp/Dockerfile-user
+      context: user_tmp
+      password:
+        from_secret: harbor_password
+      storage_path: /drone/src/docker/user
+      tags:
+        - 1.1.1
+    depends_on:
+      - restore-cache-dev-res
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: docker-package-exercise-dev-res
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/exercise
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: exercise_tmp/Dockerfile-exercise
+      context: exercise_tmp
+      storage_path: /drone/src/docker/exercise
+      tags:
+        - 1.1.1
+    depends_on:
+      - restore-cache-dev-res
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: docker-package-gateway-dev-res
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/gateway
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: gateway_tmp/Dockerfile-gateway
+      context: gateway_tmp
+      storage_path: /drone/src/docker/gateway
+      tags:
+        - 1.1.1
+    depends_on:
+      - restore-cache-dev-res
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: docker-package-scheme-dev-res
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/scheme
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: scheme_tmp/Dockerfile-scheme
+      context: scheme_tmp
+      storage_path: /drone/src/docker/scheme
+      tags:
+        - 1.1.1
+    depends_on:
+      - restore-cache-dev-res
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: docker-package-gdb-dev-res
+    image: plugins/docker
+    settings:
+      registry: harbor.anyview.fun:442
+      repo: harbor.anyview.fun:442/anyview-backend/gdb
+      use_cache: true
+      username: lcf
+      insecure: true
+      password:
+        from_secret: harbor_password
+      dockerfile: gdb_tmp/Dockerfile-gdb
+      context: gdb_tmp
+      storage_path: /drone/src/docker/gdb
+      tags:
+        - 1.1.1
+    depends_on:
+      - restore-cache-dev-res
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
   - name: rebuild-cache
     image: drillster/drone-volume-cache
     settings:
@@ -388,25 +811,25 @@ steps:
       mount:
         - ./docker
     volumes:
-      - name: image-cache
+      - name: image-cache-dev-res
         path: /cache
     depends_on:
-      - docker-package-exam
-      - docker-package-user
-      - docker-package-exercise
-      - docker-package-scheme
-      - docker-package-gdb
-      - docker-package-gateway
+      - docker-package-exam-dev-res
+      - docker-package-user-dev-res
+      - docker-package-exercise-dev-res
+      - docker-package-scheme-dev-res
+      - docker-package-gdb-dev-res
+      - docker-package-gateway-dev-res
     when:
       branch:
-        - master
+        - dev-res
       event:
         - push
 
 ---
 kind: pipeline
 type: docker
-name: deploy-pipeline
+name: deploy-pipeline-master
 
 platform:
   os: linux
@@ -418,9 +841,12 @@ clone:
 depends_on:
   - build-pipeline
 
-# ===============================deploy===============================
-# ===============================deploy===============================
-# ===============================deploy===============================
+trigger:
+  branch:
+    - master
+  event:
+    - pull_request
+    - push
 
 steps:
   - name: deploy-exam
@@ -543,7 +969,7 @@ steps:
       event:
         - push
 
-  - name: pre-deploy
+  - name: pre-deploy-master
     image: appleboy/drone-ssh
     settings:
       host:
@@ -601,7 +1027,7 @@ steps:
         - docker run --name=be_user_test --restart=always -di -p 9001:9001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.0.0
         - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 8892:8892 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.0.0
     depends_on:
-      - pre-deploy
+      - pre-deploy-master
     when:
       branch:
         - master
@@ -634,17 +1060,399 @@ steps:
 ---
 kind: pipeline
 type: docker
-name: notify-pipeline
+name: deploy-pipeline-develop
+
+platform:
+  os: linux
+  arch: amd64
 
 clone:
   disable: true
 
 depends_on:
-  - deploy-pipeline
   - build-pipeline
-# ===============================send===============================
-# ===============================send===============================
-# ===============================send===============================
+
+trigger:
+  branch:
+    - develop
+  event:
+    - pull_request
+    - push
+
+steps:
+  - name: deploy-exam-develop
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_develop
+      username:
+        from_secret: ssh_username_develop
+      password:
+        from_secret: ssh_password_develop
+      port:
+        from_secret: ssh_port_develop
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/exam:latest
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: deploy-user-develop
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_develop
+      username:
+        from_secret: ssh_username_develop
+      password:
+        from_secret: ssh_password_develop
+      port:
+        from_secret: ssh_port_develop
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/user:latest
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: deploy-exercise-develop
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_develop
+      username:
+        from_secret: ssh_username_develop
+      password:
+        from_secret: ssh_password_develop
+      port:
+        from_secret: ssh_port_develop
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/exercise:latest
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: deploy-gdb-develop
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_develop
+      username:
+        from_secret: ssh_username_develop
+      password:
+        from_secret: ssh_password_develop
+      port:
+        from_secret: ssh_port_develop
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/gdb:latest
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: deploy-gateway-develop
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_develop
+      username:
+        from_secret: ssh_username_develop
+      password:
+        from_secret: ssh_password_develop
+      port:
+        from_secret: ssh_port_develop
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/gateway:latest
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: deploy-scheme-develop
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_develop
+      username:
+        from_secret: ssh_username_develop
+      password:
+        from_secret: ssh_password_develop
+      port:
+        from_secret: ssh_port_develop
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/scheme:latest
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: pre-deploy-develop
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_develop
+      username:
+        from_secret: ssh_username_develop
+      password:
+        from_secret: ssh_password_develop
+      port:
+        from_secret: ssh_port_develop
+      command_timeout: 15m
+      script:
+        - echo ----------暂停容器----------
+        - docker rm -f `docker ps -a | grep be2 | awk '{print $1}'`
+        - docker images|grep none|awk '{print $3}'|xargs docker rmi
+        - echo ----------准备部署----------
+        - docker run --name=be2_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:latest
+        - docker run --name=be2_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:latest
+        - docker run --name=be2_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:latest
+        - docker run --name=be2_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:latest
+        - docker run --name=be2_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:latest
+        - docker run --name=be2_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb /usr/sbin/init
+    depends_on:
+      - deploy-exam-develop
+      - deploy-user-develop
+      - deploy-exercise-develop
+      - deploy-gdb-develop
+      - deploy-scheme-develop
+      - deploy-gateway-develop
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+---
+kind: pipeline
+type: docker
+name: deploy-pipeline-dev-res
+
+platform:
+  os: linux
+  arch: amd64
+
+clone:
+  disable: true
+
+depends_on:
+  - build-pipeline
+
+trigger:
+  branch:
+    - dev-res
+  event:
+    - pull_request
+    - push
+steps:
+  - name: deploy-exam-dev-res
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/exam:1.1.1
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: deploy-user-dev-res
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/user:1.1.1
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: deploy-exercise-dev-res
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/exercise:1.1.1
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: deploy-gdb-dev-res
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/gdb:1.1.1
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: deploy-gateway-dev-res
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/gateway:1.1.1
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: deploy-scheme-dev-res
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - docker pull harbor.anyview.fun:442/anyview-backend/scheme:1.1.1
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: pre-deploy-dev-res
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - echo ----------暂停容器----------
+        - docker stop fe_all
+        - docker rm -f `docker ps -a | grep test | awk '{print $1}'`
+        - docker images|grep none|awk '{print $3}'|xargs docker rmi
+        - echo ----------准备部署----------
+        - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.1.1
+        - docker run --name=be_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.1.1
+        - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.1.1 /usr/sbin/init
+        - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.1.1
+        - docker run --name=be_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.1.1
+        - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.1.1
+    depends_on:
+      - deploy-exam-dev-res
+      - deploy-user-dev-res
+      - deploy-exercise-dev-res
+      - deploy-gdb-dev-res
+      - deploy-scheme-dev-res
+      - deploy-gateway-dev-res
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+  - name: post-deploy-dev-res
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_host_dev-res
+      username:
+        from_secret: ssh_username_dev-res
+      password:
+        from_secret: ssh_password_dev-res
+      port:
+        from_secret: ssh_port_dev-res
+      command_timeout: 15m
+      script:
+        - echo ----------部署成功----------
+        - docker start fe_all
+    depends_on:
+      - pre-deploy-dev-res
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
+---
+kind: pipeline
+type: docker
+name: notify-pipeline-master
+
+clone:
+  disable: true
+
+depends_on:
+  - deploy-pipeline-master
+  - build-pipeline
+
+trigger:
+  branch:
+    - master
 
 steps:
   - name: send-success
@@ -673,6 +1481,105 @@ steps:
           "msg_type":"text",
           "content":{
             "text":"堡垒机(master)-执行失败"
+          }
+        }
+    when:
+      status:
+        - failure
+
+---
+kind: pipeline
+type: docker
+name: notify-pipeline-develop
+
+clone:
+  disable: true
+
+depends_on:
+  - deploy-pipeline-develop
+  - build-pipeline
+
+trigger:
+  branch:
+    - develop
+
+steps:
+  - name: send-success
+    image: plugins/webhook
+    settings:
+      urls: https://open.feishu.cn/open-apis/bot/v2/hook/7020cd24-bd0d-495b-b4bd-06f91a62df93
+      content_type: application/json
+      template: |
+        {
+          "msg_type":"text",
+          "content":{
+            "text":"测试环境(develop:15)-执行成功"
+          }
+        }
+    when:
+      status:
+        - success
+
+  - name: send-failure
+    image: plugins/webhook
+    settings:
+      urls: https://open.feishu.cn/open-apis/bot/v2/hook/7020cd24-bd0d-495b-b4bd-06f91a62df93
+      content_type: application/json
+      template: |
+        {
+          "msg_type":"text",
+          "content":{
+            "text":"测试环境(develop:15)-执行失败"
+          }
+        }
+    when:
+      status:
+        - failure
+
+
+---
+kind: pipeline
+type: docker
+name: notify-pipeline-dev-res
+
+clone:
+  disable: true
+
+depends_on:
+  - deploy-pipeline-develop
+  - build-pipeline
+
+trigger:
+  branch:
+    - dev-res
+
+steps:
+  - name: send-success
+    image: plugins/webhook
+    settings:
+      urls: https://open.feishu.cn/open-apis/bot/v2/hook/7020cd24-bd0d-495b-b4bd-06f91a62df93
+      content_type: application/json
+      template: |
+        {
+          "msg_type":"text",
+          "content":{
+            "text":"开发环境(dev-res:25)-执行成功"
+          }
+        }
+    when:
+      status:
+        - success
+
+  - name: send-failure
+    image: plugins/webhook
+    settings:
+      urls: https://open.feishu.cn/open-apis/bot/v2/hook/7020cd24-bd0d-495b-b4bd-06f91a62df93
+      content_type: application/json
+      template: |
+        {
+          "msg_type":"text",
+          "content":{
+            "text":"开发环境(dev-res:25)-执行失败"
           }
         }
     when:

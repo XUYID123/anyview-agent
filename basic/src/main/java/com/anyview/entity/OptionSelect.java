@@ -26,7 +26,6 @@ public class OptionSelect extends Recoverable {
     /** 选项内容html **/
     private String content;
 
-    @JsonIgnore
     private Integer enabled;
 
 }

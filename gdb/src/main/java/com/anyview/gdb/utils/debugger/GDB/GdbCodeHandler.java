@@ -680,6 +680,8 @@ public class GdbCodeHandler extends CodeHandler {
         Data data = new Data();
         gdb.gdbReader.setInterrupted(true);
         try {
+            // 重置调试时间
+            changeLastDebugDate(0);
             if (debugThread.isAlive()) {
                 kill();
                 debugThread.interrupt();
@@ -953,8 +955,12 @@ public class GdbCodeHandler extends CodeHandler {
         if(Objects.nonNull(inputThread) && inputThread.isAlive()){
             inputThread.interrupt();
         }
-        gdb.getReader().close();
-        gdb.getWriter().close();
+        if(Objects.nonNull(gdb.getReader())){
+            gdb.getReader().close();
+        }
+        if(Objects.nonNull(gdb.getReader())){
+            gdb.getWriter().close();
+        }
     }
 
     public void handleOutTimeOrder(){

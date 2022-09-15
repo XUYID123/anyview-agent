@@ -139,6 +139,8 @@ steps:
     volumes:
       - name: deps
         path: /java
+      - name: maven-cache-master
+        path: /root/.m2
     commands:
       - cd scheme
       - mvn clean package

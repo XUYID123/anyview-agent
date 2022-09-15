@@ -15,6 +15,7 @@ import org.dom4j.DocumentException;
 import java.io.*;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -508,6 +509,27 @@ public class PdbCodeHandler  extends CodeHandler {
     @Override
     public boolean isDebugging() {
         return false;
+    }
+
+    @Override
+    public void cleanAllResource() throws IOException {
+        if(Objects.nonNull(p_debug) && p_debug.isAlive()){
+            p_debug.destroy();
+        }
+        if(Objects.nonNull(p_run) && p_run.isAlive()){
+            p_run.destroy();
+        }
+        if(Objects.nonNull(runThread) && runThread.isAlive()){
+            runThread.interrupt();
+        }
+        if(Objects.nonNull(debugThread) && debugThread.isAlive()){
+            debugThread.interrupt();
+        }
+        if(Objects.nonNull(inputThread) && inputThread.isAlive()){
+            inputThread.interrupt();
+        }
+        pdb.getReader().close();
+        pdb.getWriter().close();
     }
 
     public Pdb getPdb() {

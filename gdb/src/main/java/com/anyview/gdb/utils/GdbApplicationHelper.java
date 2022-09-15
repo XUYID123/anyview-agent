@@ -7,6 +7,7 @@ import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -126,5 +127,19 @@ public abstract class GdbApplicationHelper {
 			getHandlerByIdNotNull(id).setHandlerLastUsedTimeStamp(System.currentTimeMillis());
 		}
 
+		public static boolean isContain(String id){
+			if(Objects.nonNull(ID_TO_CODE_HANDLER.get(id))) {
+				return true;
+			}
+			return false;
+		}
+
+		public static void cleanAllResource(String id){
+			try {
+				getHandlerByIdNotNull(id).cleanAllResource();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
 	}
 }

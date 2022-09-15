@@ -966,4 +966,12 @@ public class Pdb {
 
         return data;
     }
+
+    public BufferedWriter getWriter() {
+        return writer;
+    }
+
+    public BufferedReader getReader() {
+        return reader;
+    }
 }

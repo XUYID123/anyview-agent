@@ -525,4 +525,12 @@ public class GdbLab {
     public void setPath(String path) {
         this.path = path;
     }
+
+    public BufferedWriter getWriter() {
+        return writer;
+    }
+
+    public BufferedReader getReader() {
+        return reader;
+    }
 }

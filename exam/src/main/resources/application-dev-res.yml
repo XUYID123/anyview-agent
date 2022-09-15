@@ -53,3 +53,7 @@ ftpPool:
   minIdle: 2
   maxIdle: 5
   maxWaitMillis: 3000
+
+logging:
+  level:
+    com.anyview.dao: debug

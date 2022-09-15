@@ -1,6 +1,7 @@
 package com.anyview.entity;
 
 import com.anyview.entity.base.Recoverable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,5 +25,4 @@ public class OptionSelect extends Recoverable {
 
     /** 选项内容html **/
     private String content;
-
 }

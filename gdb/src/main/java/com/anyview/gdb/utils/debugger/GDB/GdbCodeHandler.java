@@ -953,8 +953,12 @@ public class GdbCodeHandler extends CodeHandler {
         if(Objects.nonNull(inputThread) && inputThread.isAlive()){
             inputThread.interrupt();
         }
-        gdb.getReader().close();
-        gdb.getWriter().close();
+        if(Objects.nonNull(gdb.getReader())){
+            gdb.getReader().close();
+        }
+        if(Objects.nonNull(gdb.getReader())){
+            gdb.getWriter().close();
+        }
     }
 
     public void handleOutTimeOrder(){

@@ -205,6 +205,8 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
                 num += practiceQuestionDao.setBankIdNull(id);
             } else {
                 num += practiceQuestionDao.delete(id);
+                //删除选项
+                optionSelectDao.dropAllByQuestionId(id);
                 //删除和知识点的关系
                 practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(id);
                 //删除学校关系

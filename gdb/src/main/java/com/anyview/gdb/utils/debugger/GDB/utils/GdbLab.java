@@ -113,7 +113,7 @@ public class GdbLab {
 
 
         //启动gdb
-        ProcessBuilder processBuilder = new ProcessBuilder("gdb", "-x", "-g", "init.gdb", dir + "Dx");
+        ProcessBuilder processBuilder = new ProcessBuilder("gdb", "-x", "init.gdb", dir + "Dx");
         processBuilder.directory(new File(dir));
         p = processBuilder.start();
         //输出流，往GDB里面写命令，字符流

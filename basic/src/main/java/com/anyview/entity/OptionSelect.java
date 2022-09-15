@@ -25,7 +25,4 @@ public class OptionSelect extends Recoverable {
 
     /** 选项内容html **/
     private String content;
-
-    private Integer enabled;
-
 }

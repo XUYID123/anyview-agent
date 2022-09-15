@@ -1,5 +1,6 @@
 package com.anyview.gdb.controller;
 
+import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.gdb.utils.debugger.core.dto.DebugFormat;
@@ -38,6 +39,7 @@ public class DebugController {
      */
     @PostMapping("/start")
     @XdbControllerLog(description = "用户请求开始调试操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> startDebugger(DebugFormat debugFormat){
         debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeStartDebug(debugFormat);
@@ -50,6 +52,7 @@ public class DebugController {
      */
     @PostMapping("/nextStep")
     @XdbControllerLog(description = "用户请求调试下一行/继续调试操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> nextStep(NextStepFormat nextStepFormat){
         nextStepFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeNextStep(nextStepFormat);
@@ -62,6 +65,7 @@ public class DebugController {
      */
     @PostMapping("/quit")
     @XdbControllerLog(description = "用户请求终止调试操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> quitDebug(QuitDebugFormat quitDebugFormat){
         quitDebugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeQuitDebug(quitDebugFormat);
@@ -74,6 +78,7 @@ public class DebugController {
      */
     @GetMapping("/followVariate")
     @XdbControllerLog(description = "用户请求继续展开变量信息操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> getFollowVariate(String name){
         return debugService.executeGetFollowVariate(name);
     }
@@ -85,6 +90,7 @@ public class DebugController {
      */
     @PostMapping("/setWatchPoint")
     @XdbControllerLog(description = "用户请求修改观察点操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat){
         breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeSetWatchPoint(breakPointOrWatchpointFormat);

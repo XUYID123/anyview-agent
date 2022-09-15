@@ -933,6 +933,30 @@ public class GdbCodeHandler extends CodeHandler {
         randomSeed = 0;
     }
 
+    @Override
+    public void cleanAllResource() throws IOException {
+        if(Objects.nonNull(p_debug) && p_debug.isAlive()){
+            p_debug.destroy();
+        }
+        if(Objects.nonNull(p_run) && p_run.isAlive()){
+            p_run.destroy();
+        }
+        if(Objects.nonNull(cmpThread) && cmpThread.isAlive()){
+            cmpThread.interrupt();
+        }
+        if(Objects.nonNull(runThread) && runThread.isAlive()){
+            runThread.interrupt();
+        }
+        if(Objects.nonNull(debugThread) && debugThread.isAlive()){
+            debugThread.interrupt();
+        }
+        if(Objects.nonNull(inputThread) && inputThread.isAlive()){
+            inputThread.interrupt();
+        }
+        gdb.getReader().close();
+        gdb.getWriter().close();
+    }
+
     public void handleOutTimeOrder(){
         Map<String,String> errorOrder = this.gdb.getErrorOrder();
         //获取当前超时的错误数据下标

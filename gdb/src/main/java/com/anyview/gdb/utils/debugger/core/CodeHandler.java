@@ -313,6 +313,11 @@ public abstract class CodeHandler {
     }
 
     /**
+     * 清除所有占用的资源
+     */
+    public abstract void cleanAllResource() throws IOException;
+
+    /**
      * 确认Handler运行是否超时
      *
      * @return 超时返回true，反之为false
@@ -369,4 +374,13 @@ public abstract class CodeHandler {
     public void setWorkType(int workType){
         this.workType = workType;
     }
+
+    public void setHandlerLastUsedTimeStamp(long handlerLastUsedTimeStamp){
+        this.handlerLastUsedTimeStamp = handlerLastUsedTimeStamp;
+    }
+
+    public long getHandlerOutdatedTimestamp(){
+        return this.handlerLastUsedTimeStamp;
+    }
+
 }

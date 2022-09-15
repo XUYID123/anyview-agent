@@ -66,7 +66,7 @@ public class FtpUtil {
             ftpClient.retrieveFile(fileName,outputStream);
             log.info("读取文件：" + ftpClient.getReplyString());
         } catch (IOException e) {
-            e.printStackTrace();
+            log.warn("fileWarn",e);
         }finally {
             ftpPool.returnFtpClient(ftpClient);
         }
@@ -82,7 +82,7 @@ public class FtpUtil {
             ftpClient.dele(fileName);
             log.info("删除文件：" + ftpClient.getReplyString());
         } catch (IOException e) {
-            e.printStackTrace();
+            log.warn("fileWarn",e);
         }finally {
             ftpPool.returnFtpClient(ftpClient);
         }

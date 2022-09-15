@@ -66,7 +66,6 @@ steps:
       - mvn clean package
       - cp ./target/exam-1.0.jar /java/exam.jar
       - cp Dockerfile /java/Dockerfile-exam
-      - cp start.sh /java/start-exam.sh
     depends_on: [ prepare-backend-pom ]
 
     # build-user
@@ -82,7 +81,6 @@ steps:
       - cd user
       - mvn clean package
       - cp ./target/user-1.0.jar /java/user.jar
-      - cp start.sh /java/start-user.sh
       - cp Dockerfile /java/Dockerfile-user
     depends_on: [ prepare-backend-pom ]
 
@@ -99,7 +97,6 @@ steps:
       - cd exercise
       - mvn clean package
       - cp ./target/exercise-1.0.jar /java/exercise.jar
-      - cp start.sh /java/start-exercise.sh
       - cp Dockerfile /java/Dockerfile-exercise
     depends_on: [ prepare-backend-pom ]
 
@@ -116,7 +113,6 @@ steps:
       - cd gateway
       - mvn clean package
       - cp ./target/gateway-1.0.jar /java/gateway.jar
-      - cp start.sh /java/start-gateway.sh
       - cp Dockerfile /java/Dockerfile-gateway
     depends_on: [ prepare-backend-pom ]
 
@@ -133,7 +129,6 @@ steps:
       - cd gdb
       - mvn clean package
       - cp ./target/gdb-1.0.jar /java/gdb.jar
-      - cp start.sh /java/start-gdb.sh
       - cp Dockerfile /java/Dockerfile-gdb
     depends_on: [ prepare-backend-pom ]
 
@@ -144,15 +139,76 @@ steps:
     volumes:
       - name: deps
         path: /java
-      - name: maven-cache-master
-        path: /root/.m2
     commands:
       - cd scheme
       - mvn clean package
       - cp ./target/scheme-1.0.jar /java/scheme.jar
-      - cp start.sh /java/start-scheme.sh
       - cp Dockerfile /java/Dockerfile-scheme
     depends_on: [ prepare-backend-pom ]
+
+  # copy ./start.sh
+  - name: build-sh-master
+    image: alpine
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+    commands:
+      - cp exam/start-master.sh /java/start-exam.sh
+      - cp user/start-master.sh /java/start-user.sh
+      - cp gateway/start-master.sh /java/start-gateway.sh
+      - cp scheme/start-master.sh /java/start-scheme.sh
+      - cp gdb/start-master.sh /java/start-gdb.sh
+      - cp exercise/start-master.sh /java/start-exercise.sh
+    depends_on: [ prepare-backend-pom ]
+    when:
+      branch:
+        - master
+      event:
+        - push
+
+  - name: build-sh-develop
+    image: alpine
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+      - name: maven-cache-master
+        path: /root/.m2
+    commands:
+      - cp exam/start-develop.sh /java/start-exam.sh
+      - cp user/start-develop.sh /java/start-user.sh
+      - cp gateway/start-develop.sh /java/start-gateway.sh
+      - cp scheme/start-develop.sh /java/start-scheme.sh
+      - cp gdb/start-develop.sh /java/start-gdb.sh
+      - cp exercise/start-develop.sh /java/start-exercise.sh
+    depends_on: [ prepare-backend-pom ]
+    when:
+      branch:
+        - develop
+      event:
+        - push
+
+  - name: build-sh-dev-res
+    image: alpine
+    pull: if-not-exists
+    volumes:
+      - name: deps
+        path: /java
+    commands:
+      - cp exam/start-dev-res.sh /java/start-exam.sh
+      - cp user/start-dev-res.sh /java/start-user.sh
+      - cp gateway/start-dev-res.sh /java/start-gateway.sh
+      - cp scheme/start-dev-res.sh /java/start-scheme.sh
+      - cp gdb/start-dev-res.sh /java/start-gdb.sh
+      - cp exercise/start-dev-res.sh /java/start-exercise.sh
+    depends_on: [ prepare-backend-pom ]
+    when:
+      branch:
+        - dev-res
+      event:
+        - push
+
 
     # ===============================prepare-docker-package===============================
     # ===============================prepare-docker-package===============================
@@ -561,9 +617,6 @@ steps:
         - develop
       event:
         - push
-    # ===============================deploy===============================
-    # ===============================deploy===============================
-    # ===============================deploy===============================
 
   # 缓存镜像构建缓存
   - name: rebuild-cache-develop

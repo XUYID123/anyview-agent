@@ -207,6 +207,8 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
                 num += practiceQuestionDao.delete(id);
                 //删除和知识点的关系
                 practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(id);
+                //删除学校关系
+                practiceQuestionAndSchoolDao.deleteByPracticeQuestionId(id);
                 //删除答案
                 practiceQuestionSolutionDao.delete(id);
             }

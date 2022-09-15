@@ -1501,7 +1501,7 @@ steps:
 ---
 kind: pipeline
 type: docker
-name: notify-pipeline-develop
+name: notify-pipeline-dev-res
 
 clone:
   disable: true

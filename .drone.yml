@@ -8,9 +8,10 @@ platform:
 
 trigger:
   event:
-    - push
-    - tag
-    - pull_request
+    include:
+      - push
+      - tag
+      - pull_request
 
 volumes:
   - name: deps

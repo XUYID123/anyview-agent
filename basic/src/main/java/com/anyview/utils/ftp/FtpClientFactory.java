@@ -86,6 +86,7 @@ public class FtpClientFactory implements PooledObjectFactory<FTPClient> {
         try {
             return ftpClient.sendNoOp();
         } catch (IOException e) {
+            log.warn("warn",e);
             return false;
         }
     }

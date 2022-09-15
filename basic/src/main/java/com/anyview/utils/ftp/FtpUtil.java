@@ -46,9 +46,10 @@ public class FtpUtil {
             ftpClient.storeFile(fileName,inputStream);
             ftpClient.enterLocalActiveMode();
             log.info("上传文件：" + ftpClient.getReplyString());
-            ftpPool.returnFtpClient(ftpClient);
         } catch (IOException e) {
             log.warn("fileWarn",e);
+        }finally {
+            ftpPool.returnFtpClient(ftpClient);
         }
     }
 
@@ -64,9 +65,10 @@ public class FtpUtil {
             ftpClient.enterLocalPassiveMode();
             ftpClient.retrieveFile(fileName,outputStream);
             log.info("读取文件：" + ftpClient.getReplyString());
-            ftpPool.returnFtpClient(ftpClient);
         } catch (IOException e) {
             e.printStackTrace();
+        }finally {
+            ftpPool.returnFtpClient(ftpClient);
         }
     }
 
@@ -79,9 +81,10 @@ public class FtpUtil {
             ftpClient.changeWorkingDirectory(ftpBasePath + path);
             ftpClient.dele(fileName);
             log.info("删除文件：" + ftpClient.getReplyString());
-            ftpPool.returnFtpClient(ftpClient);
         } catch (IOException e) {
             e.printStackTrace();
+        }finally {
+            ftpPool.returnFtpClient(ftpClient);
         }
     }
 }

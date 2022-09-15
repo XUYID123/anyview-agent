@@ -1,4 +1,5 @@
 package com.anyview.utils.ftp;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.pool2.impl.GenericObjectPool;
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
@@ -14,6 +15,7 @@ import java.util.Objects;
  * @date 2022-04-23 13:18
  */
 
+@Slf4j
 @Component
 public class FtpPool {
 
@@ -42,7 +44,7 @@ public class FtpPool {
         try {
             return internalPool.borrowObject();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("warn",e);
             return null;
         }
     }
@@ -54,7 +56,7 @@ public class FtpPool {
         try {
             internalPool.returnObject(ftpClient);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("warn",e);
         }
     }
     /**
@@ -64,7 +66,7 @@ public class FtpPool {
         try {
             internalPool.close();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("warn",e);
         }
     }
 }

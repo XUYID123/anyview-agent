@@ -23,7 +23,7 @@ public class XDBControllerUpdateTimeAspect {
 
     @Around("updateXdbLastOperateTime()")
     public Object doAround(ProceedingJoinPoint proceedingJoinPoint) throws Throwable {
-        return new XdbControllerLogger().doAopLog(proceedingJoinPoint);
+        return doUpdate(proceedingJoinPoint);
     }
 
     public Object doUpdate(ProceedingJoinPoint proceedingJoinPoint) throws Throwable{

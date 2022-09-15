@@ -680,6 +680,8 @@ public class GdbCodeHandler extends CodeHandler {
         Data data = new Data();
         gdb.gdbReader.setInterrupted(true);
         try {
+            // 重置调试时间
+            changeLastDebugDate(0);
             if (debugThread.isAlive()) {
                 kill();
                 debugThread.interrupt();

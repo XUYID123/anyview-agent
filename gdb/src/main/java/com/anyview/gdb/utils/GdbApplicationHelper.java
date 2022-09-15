@@ -121,5 +121,10 @@ public abstract class GdbApplicationHelper {
 			}
 			return currentUser.getRoleId() + "_" + currentUser.getId();
 		}
+
+		public static void updateHandlerLastOperateTime(String id){
+			getHandlerByIdNotNull(id).setHandlerLastUsedTimeStamp(System.currentTimeMillis());
+		}
+
 	}
 }

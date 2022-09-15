@@ -369,4 +369,13 @@ public abstract class CodeHandler {
     public void setWorkType(int workType){
         this.workType = workType;
     }
+
+    public void setHandlerLastUsedTimeStamp(long handlerLastUsedTimeStamp){
+        this.handlerLastUsedTimeStamp = handlerLastUsedTimeStamp;
+    }
+
+    public long getHandlerOutdatedTimestamp(){
+        return this.handlerLastUsedTimeStamp;
+    }
+
 }

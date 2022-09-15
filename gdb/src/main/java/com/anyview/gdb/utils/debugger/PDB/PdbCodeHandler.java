@@ -528,8 +528,12 @@ public class PdbCodeHandler  extends CodeHandler {
         if(Objects.nonNull(inputThread) && inputThread.isAlive()){
             inputThread.interrupt();
         }
-        pdb.getReader().close();
-        pdb.getWriter().close();
+        if(Objects.nonNull(pdb.getReader())){
+            pdb.getReader().close();
+        }
+        if(Objects.nonNull(pdb.getReader())){
+            pdb.getWriter().close();
+        }
     }
 
     public Pdb getPdb() {

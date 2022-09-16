@@ -37,36 +37,35 @@ public class XdbControllerLogger {
         // 获取 @WebLog 注解的描述信息
         String methodDescription = getAspectLogDescription(proceedingJoinPoint);
 
-
+        StringBuilder sb = new StringBuilder();
         // 打印请求相关参数
-        log.info("========================================== Start ==========================================");
+        sb.append("========================================== Start ==========================================");
         // 打印请求 url
-        log.info("URL            : {}", request.getRequestURL().toString());
+        sb.append("URL            : ").append(request.getRequestURL().toString());
         // 打印描述信息
-        log.info("Description    : {}", methodDescription);
+        sb.append("Description    : ").append(methodDescription);
         // 打印 Http method
-        log.info("HTTP Method    : {}", request.getMethod());
+        sb.append("HTTP Method    : {}").append(request.getMethod());
         // 打印调用 controller 的全路径以及执行方法
-        log.info("Class Method   : {}.{}", proceedingJoinPoint.getSignature().getDeclaringTypeName(), proceedingJoinPoint.getSignature().getName());
+        sb.append("Class Method   : ").append(proceedingJoinPoint.getSignature().getDeclaringTypeName()).append(".").append(proceedingJoinPoint.getSignature().getName());
         // 打印请求的 IP
-        log.info("IP             : {}", request.getRemoteAddr());
+        sb.append("IP             : ").append(request.getRemoteAddr());
         // 打印请求的用户信息
-        log.info("User           : {}","姓名:" + currentUser.getName() + ",ID:" + currentUser.getId());
+        sb.append("User           : 姓名:").append(currentUser.getName()).append(",ID:").append(currentUser.getId());
         // 打印请求入参
-        log.info("Request Args   : {}", new Gson().toJson(proceedingJoinPoint.getArgs()));
+        sb.append("Request Args   : ").append(new Gson().toJson(proceedingJoinPoint.getArgs()));
 
         // 执行Target方法
         long startTime = System.currentTimeMillis();
         Object result = proceedingJoinPoint.proceed();
 
-
         // 打印出参
-        log.info("Response Args  : {}", new Gson().toJson(result));
+        sb.append("Response Args  : ").append(new Gson().toJson(result));
         // 打印耗时
-        log.info("Time-Consuming : {}ms",System.currentTimeMillis() - startTime);
+        sb.append("Time-Consuming : ").append(System.currentTimeMillis() - startTime).append("ms");
         // 方法结束分割
-        log.info("=========================================== End ===========================================");
-
+        sb.append("=========================================== End ===========================================");
+        log.info(sb.toString());
         return result;
     }
 

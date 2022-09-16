@@ -71,4 +71,28 @@ public class PracticeQuestionExercise implements AnyviewEntity {
         return value == SchemeEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue() || value == SchemeEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue();
     }
 
+    public static Integer  calculateScore(List<Boolean> stuContent , List<Boolean> standardAnswers,Integer totalScore){
+        if(stuContent.isEmpty()) {
+            return 0;
+        }
+        int right=0,error=0,totalTrue=0;
+        for (int i = 0; i < standardAnswers.size(); i++) {
+            if(standardAnswers.get(i).equals(true)) {
+                totalTrue++;
+            }
+            if(standardAnswers.get(i).equals(true) && stuContent.get(i).equals(standardAnswers.get(i))) {
+                right++;
+            }else if(stuContent.get(i).equals(true)){
+                error++;
+            }
+        }
+        int k1,k2=0,k3,k;
+        k1=right*totalScore/totalTrue;
+        if(standardAnswers.size()-totalTrue!=0) {
+            k2=error*totalScore/(standardAnswers.size()-totalTrue);
+        }
+        k3=(totalTrue-right)*totalScore/totalTrue;
+        k=k1-k2-k3;
+        return Math.max(k, 0);
+    }
 }

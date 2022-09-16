@@ -1033,4 +1033,13 @@ public class Gdb {
     public int getErrorOrderIndex() {
         return errorOrder;
     }
+
+
+    public BufferedWriter getWriter() {
+        return writer;
+    }
+
+    public BufferedReader getReader() {
+        return reader;
+    }
 }

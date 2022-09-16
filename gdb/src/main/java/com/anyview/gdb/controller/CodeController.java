@@ -3,6 +3,7 @@ package com.anyview.gdb.controller;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.DebugService;
@@ -63,6 +64,7 @@ public class CodeController {
      */
     @PostMapping("/release")
     @XdbControllerLog(description = "用户请求释放CodeHandler资源")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> release(){
         UserInfo currentUser = CurrentUserInfo.get();
         String userInfoLogString = "ID:" + currentUser.getId() + ",姓名:" + currentUser.getName() + ",RoleId:" + currentUser.getRoleId();
@@ -84,6 +86,7 @@ public class CodeController {
      */
     @PostMapping("/compile")
     @XdbControllerLog(description = "用户请求执行编译操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
         return codeService.executeCompile(compileFormat);
     }
@@ -95,6 +98,7 @@ public class CodeController {
      */
     @PostMapping("/runGroup")
     @XdbControllerLog(description = "用户请求执行成组运行操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> runGroup(RunFormat runFormat) throws TransformerConfigurationException {
         return codeService.executeRunGroup(runFormat);
     }
@@ -106,6 +110,7 @@ public class CodeController {
      */
     @PostMapping("/exeInput")
     @XdbControllerLog(description = "用户请求执行程序输入操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> exeInput(ExeInputFormat exeInputFormat) {
         exeInputFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return codeService.executeExeInput(exeInputFormat);
@@ -117,6 +122,7 @@ public class CodeController {
      */
     @PostMapping("/interruptInput")
     @XdbControllerLog(description = "用户请求执行中断程序输入操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> interruptInput() {
         return codeService.executeInterruptInput();
     }

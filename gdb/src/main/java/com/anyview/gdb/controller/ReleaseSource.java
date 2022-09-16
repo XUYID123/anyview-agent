@@ -20,14 +20,15 @@ public class ReleaseSource {
 
     private static final ScheduledExecutorService SCHEDULED_EXECUTOR_SERVICE = Executors.newScheduledThreadPool(1);
 
+    private static int preCodeHandlerNum = 0;
+
+    private static int preRemoveNum = 0;
+
     public static void releaseDebugService(){
         SCHEDULED_EXECUTOR_SERVICE.scheduleAtFixedRate(()->{
 
             int removeNum = 0;
             int totalNum = 0;
-            // 记录之前的数值,若无变动则不进行重复次的日志输出
-            int preRemoveNum = removeNum;
-            int preTotalNum = totalNum;
             // 清楚过期handler
             Map<String, CodeHandler> codeHandlerMap = getCodeHandlerContainer();
             totalNum += codeHandlerMap.size();
@@ -41,14 +42,16 @@ public class ReleaseSource {
                 //调试超时
                 codeHandler.judgeDebugOutDatedAndReleaseDebug();
             }
-            // 若数值无变化,则不进行重复次的日志输出
-            if(preRemoveNum == removeNum && preTotalNum == totalNum){
+            // 一样的数据不进行日志输出
+            if(totalNum == preCodeHandlerNum && removeNum == preRemoveNum){
                 return;
             }
             String errorTip = "\n-------------------CODE_HANDLER数据报告-------------------\n" +
                     "当前CodeHandler数量:" + totalNum + "\n" +
                     "过期数量(已清除):" + removeNum + "\n";
             log.info(errorTip);
+            preCodeHandlerNum = totalNum;
+            preRemoveNum = removeNum;
         },0,2,TimeUnit.MINUTES);
 
     }

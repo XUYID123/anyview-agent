@@ -10,6 +10,7 @@
         <result property="practiceQuestionId" column="practice_question_id" jdbcType="BIGINT"/>
         <result property="content" column="content" jdbcType="VARCHAR"/>
         <result property="order" column="order" jdbcType="INTEGER"/>
+        <result property="enabled" column="enabled" jdbcType="INTEGER"/>
     </resultMap>
 
     <!-- boolean insertBatch(List<OptionSelect> options); -->

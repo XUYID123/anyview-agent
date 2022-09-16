@@ -680,6 +680,8 @@ public class GdbCodeHandler extends CodeHandler {
         Data data = new Data();
         gdb.gdbReader.setInterrupted(true);
         try {
+            // 重置调试时间
+            changeLastDebugDate(0);
             if (debugThread.isAlive()) {
                 kill();
                 debugThread.interrupt();
@@ -931,6 +933,34 @@ public class GdbCodeHandler extends CodeHandler {
     public void clearRandomSeedAndErrorOrder() {
         errorOrder = new HashMap<>();
         randomSeed = 0;
+    }
+
+    @Override
+    public void cleanAllResource() throws IOException {
+        if(Objects.nonNull(p_debug) && p_debug.isAlive()){
+            p_debug.destroy();
+        }
+        if(Objects.nonNull(p_run) && p_run.isAlive()){
+            p_run.destroy();
+        }
+        if(Objects.nonNull(cmpThread) && cmpThread.isAlive()){
+            cmpThread.interrupt();
+        }
+        if(Objects.nonNull(runThread) && runThread.isAlive()){
+            runThread.interrupt();
+        }
+        if(Objects.nonNull(debugThread) && debugThread.isAlive()){
+            debugThread.interrupt();
+        }
+        if(Objects.nonNull(inputThread) && inputThread.isAlive()){
+            inputThread.interrupt();
+        }
+        if(Objects.nonNull(gdb.getReader())){
+            gdb.getReader().close();
+        }
+        if(Objects.nonNull(gdb.getReader())){
+            gdb.getWriter().close();
+        }
     }
 
     public void handleOutTimeOrder(){

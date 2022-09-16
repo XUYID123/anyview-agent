@@ -1,6 +1,7 @@
 package com.anyview.gdb.controller;
 
 import com.anyview.dto.ResultDto;
+import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.LabCodeService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
@@ -30,12 +31,14 @@ public class LabCodeController {
 
     @PostMapping("/compile")
     @XdbControllerLog(description = "用户请求执行编译操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> compile(@RequestBody CompileInfo compileInfo) throws TransformerConfigurationException {
         return labCodeService.executeCompile(compileInfo);
     }
 
     @PostMapping("/run")
     @XdbControllerLog(description = "用户请求执行编译操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> run(RunInfo runInfo) throws TransformerConfigurationException {
         return labCodeService.executeRun(runInfo);
     }
@@ -46,6 +49,7 @@ public class LabCodeController {
      */
     @PostMapping("/exeInput")
     @XdbControllerLog(description = "用户请求执行程序输入操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> exeInput(ExeInputInfo exeInputInfo) {
         exeInputInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labCodeService.executeExeInput(exeInputInfo);
@@ -57,6 +61,7 @@ public class LabCodeController {
      */
     @PostMapping("/interruptInput")
     @XdbControllerLog(description = "用户请求执行中断程序输入操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> interruptInput() {
         return labCodeService.executeInterruptInput();
     }

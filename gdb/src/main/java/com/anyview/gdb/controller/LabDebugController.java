@@ -1,6 +1,7 @@
 package com.anyview.gdb.controller;
 
 import com.anyview.dto.ResultDto;
+import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.LabDebugService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
@@ -32,6 +33,7 @@ public class LabDebugController {
      */
     @PostMapping("/start")
     @XdbControllerLog(description = "用户请求开始调试操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> startDebugger(@RequestBody DebugInfo debugInfo){
         debugInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeStartDebug(debugInfo);
@@ -44,6 +46,7 @@ public class LabDebugController {
      */
     @PostMapping("/nextStep")
     @XdbControllerLog(description = "用户请求调试下一行/继续调试操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> nextStep(NextStepInfo nextStepInfo){
         nextStepInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeNextStep(nextStepInfo);
@@ -56,6 +59,7 @@ public class LabDebugController {
      */
     @PostMapping("/quit")
     @XdbControllerLog(description = "用户请求终止调试操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> quitDebug(QuitDebugInfo quitDebugInfo){
         quitDebugInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeQuitDebug(quitDebugInfo);
@@ -68,6 +72,7 @@ public class LabDebugController {
      */
     @GetMapping("/followVariate")
     @XdbControllerLog(description = "用户请求继续展开变量信息操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> getFollowVariate(String name){
         return labDebugService.executeGetFollowVariate(name);
     }
@@ -79,6 +84,7 @@ public class LabDebugController {
      */
     @PostMapping("/setWatchPoint")
     @XdbControllerLog(description = "用户请求修改观察点操作")
+    @UpdateXdbLastOperateTime
     public ResultDto<?> setWatchPoint(@RequestBody WatchPointInfo watchPointInfo){
         watchPointInfo.setTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeSetWatchPoint(watchPointInfo);

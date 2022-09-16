@@ -71,7 +71,7 @@ public abstract class CodeHandler {
     /** 最新编译时间 */
     protected long lastDebugDate;
     /** 线程睡眠时间 */
-    protected final int sleepTime = 1000 * 100;
+    protected final int sleepTime = 1000 * 30;
     /** Handler最长存在时间 */
     protected final static long HANDLER_OUTDATED_TIMESTAMP = TimeUnit.MINUTES.toMillis(10);
     /** 调试线程最长存在时间 */

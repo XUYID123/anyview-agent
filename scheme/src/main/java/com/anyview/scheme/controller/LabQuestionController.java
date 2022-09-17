@@ -95,13 +95,11 @@ public class LabQuestionController {
             if (Objects.nonNull(labQuestionId)) {
                 //更新需要删除练习题缓存
                 Set<String> keys = redisTemplate.<String,List>opsForHash().keys(QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE);
-                Set<String> dKeys = new HashSet<>();
                 keys.forEach(s -> {
                     if (s.startsWith(labQuestionId + "_")) {
-                        dKeys.add(s);
+                        redisTemplate.opsForHash().delete(QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE, s);
                     }
                 });
-                redisTemplate.opsForHash().delete(QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE, dKeys);
                 log.info("已删除实验题[" + labQuestionId + "]缓存");
             }
         } catch (RuntimeException e) {

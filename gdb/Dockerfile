@@ -5,7 +5,10 @@ MAINTAINER LvChengFeng 1694585033@qq.com
 RUN mkdir -p /app \
     && mv -f /etc/localtime /etc/localtime_bak \
     && cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
-    && echo "Asia/Shanghai" > /etc/timezone
+    && echo "Asia/Shanghai" > /etc/timezone \
+    && cp -f ./CentOS-Linux-Debuginfo.repo /etc/yum.repos.d \
+    && yum debuginfo-install glibc-2.28-164.el8.x86_64 \
+    && yum debuginfo-install libgcc-8.5.0-4.el8_5.x86_64 libstdc++-8.5.0-4.el8_5.x86_64
 
 COPY ./gdb.jar /app/gdb.jar
 COPY ./start.sh /app/start.sh

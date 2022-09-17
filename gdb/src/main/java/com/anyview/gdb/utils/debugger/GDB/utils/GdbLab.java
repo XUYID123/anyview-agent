@@ -441,6 +441,7 @@ public class GdbLab {
      */
     private void dealOutput() {
         String outputText = data.getOutput();
+        log.info(outputText);
         String[] regex = new String[]{"", "", "", "", "Continuing."};
         int i, start, end;
 

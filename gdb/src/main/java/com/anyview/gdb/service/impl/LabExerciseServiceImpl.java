@@ -51,9 +51,12 @@ public class LabExerciseServiceImpl implements LabExerciseService {
 
         for (CodingFileInfo info : codeInfo) {
             // 修改代码的逻辑
+            // 寻找数据库中与info.path相同的数据
             Optional<CodeContent> codeContentOptional = codeContentList.stream().filter(codeContent -> codeContent.getPath().equals(info.getPath())).findAny();
             if(codeContentOptional.isPresent()){
                 CodeContent content = codeContentOptional.get();
+                // 从codeContentList删除，之后要从数据库中删除codeContentList多出来的数据
+                codeContentList.remove(content);
                 content.setLabExerciseId(labExerciseId);
                 Optional.ofNullable(info.getBreakPoints())
                         .ifPresent(
@@ -97,7 +100,19 @@ public class LabExerciseServiceImpl implements LabExerciseService {
                 }
             }
         }
+        // 删除逻辑
+        for (CodeContent codeContent : codeContentList) {
+            codeContentDao.delete(codeContent.getCodeContentId());
+        }
         return ResultDto.buildSuccessResult();
+    }
+
+    @Override
+    public ResultDto<?> deleteExerciseAllCodeContent(Long labExerciseId) {
+            if(codeContentDao.deleteAllLabExerciseCode(labExerciseId) < 0){
+                return ResultDto.buildSimpleErrorMessage("删除代码信息失败 labExerciseId: " + labExerciseId);
+            }
+            return ResultDto.buildSuccessResult();
     }
 
     @Override

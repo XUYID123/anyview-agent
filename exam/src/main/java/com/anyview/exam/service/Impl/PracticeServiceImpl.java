@@ -566,7 +566,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         }
         // 分值小于0或超过题目最大分值
         if(practiceScoreDto.getScore() < 0
-            || practiceScoreDto.getScore() > practiceExercise.getPracticeContent().getPoint()){
+                || practiceScoreDto.getScore() > practiceExercise.getPracticeContent().getPoint()){
             return ResultDto.buildSimpleErrorMessage("评分失败，所赋分值不合理!");
         }
         PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(
@@ -664,7 +664,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                     result.put("studentDataList", studentDataList.stream()
                             .sorted((o1, o2) -> flag ?
                                     o1.getClassName().compareTo(o2.getClassName())
-                                  : o2.getClassName().compareTo(o1.getClassName()))
+                                    : o2.getClassName().compareTo(o1.getClassName()))
                             .collect(Collectors.toList()));
                     break;
                 }
@@ -762,7 +762,11 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         List<PracticeQuestionExercise> practiceQuestionExercises = practiceExerciseDao.selectList(pId, sId);
         for (PracticeQuestionExercise pqe : practiceQuestionExercises) {
             if(pqe != null){
-                pqe.setPracticeContent(practiceContentDao.findByPracticeIdAndPracticeQuestionId(pId, pqe.getPracticeQuestionId()));
+                if (pqe.getPracticeQuestionId() == null && pqe.getPracticeContentId() != null) {
+                    pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+                } else {
+                    pqe.setPracticeContent(practiceContentDao.findByPracticeIdAndPracticeQuestionId(pId, pqe.getPracticeQuestionId()));
+                }
             }
         }
         return practiceQuestionExercises;
@@ -779,9 +783,13 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     private PracticeQuestionExercise getPracticeExerciseForQuestionId(Long sId, Long pqId) {
         PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(sId, pqId);
         if (pqe != null) {
-            pqe.setPracticeContent(practiceContentDao.findByPracticeIdAndPracticeQuestionId(
-                    pqe.getPracticeContent().getPracticeId(),
-                    pqe.getPracticeQuestionId()));
+            if (pqe.getPracticeQuestionId() == null && pqe.getPracticeContentId() != null) {
+                pqe.setPracticeContent(practiceContentDao.findByPracticeContentId(pqe.getPracticeContentId()));
+            } else {
+                pqe.setPracticeContent(practiceContentDao.findByPracticeIdAndPracticeQuestionId(
+                        pqe.getPracticeContent().getPracticeId(),
+                        pqe.getPracticeQuestionId()));
+            }
         }
         return pqe;
     }

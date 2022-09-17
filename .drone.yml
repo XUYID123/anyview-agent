@@ -130,6 +130,7 @@ steps:
       - mvn clean package
       - cp ./target/gdb-1.0.jar /java/gdb.jar
       - cp Dockerfile /java/Dockerfile-gdb
+      - cp CentOS-Linux-Debuginfo.repo /java/CentOS-Linux-Debuginfo.repo
     depends_on: [ prepare-backend-pom ]
 
     # build-scheme
@@ -253,6 +254,7 @@ steps:
       - mv /java/gdb.jar /drone/src/gdb_tmp/gdb.jar
       - mv /java/Dockerfile-gdb /drone/src/gdb_tmp/Dockerfile-gdb
       - mv /java/start-gdb.sh /drone/src/gdb_tmp/start.sh
+      - mv /java/CentOS-Linux-Debuginfo.repo /drone/src/gdb_tmp/start.sh
       # scheme
       - cd /drone/src
       - mkdir scheme_tmp

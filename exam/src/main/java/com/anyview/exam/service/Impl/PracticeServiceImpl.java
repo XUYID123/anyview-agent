@@ -917,7 +917,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             List<Long> studentIds = studentDao.selectAllStudentIdByClassId(aClass.getClassId());
             studentIds.forEach(id -> {
                 List<PracticeQuestionExercise> exercises = getPracticeQuestionExerciseList(practiceId, id);
-                PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, id);
+                PracticeExerciseScore exerciseScore = findInitByPracticeIdAndStudentId(practiceId, id);
                 // TODO: 防止缺考者
                 if(exercises != null && exercises.size() > 0){
                     exercises.forEach(exercise -> {
@@ -968,6 +968,26 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             });
         }
         return true;
+    }
+
+    private PracticeExerciseScore findInitByPracticeIdAndStudentId(Long practiceId, Long id) {
+        PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, id);
+        // 后加入班级的人，没有经过publish阶段，因此没有初始化exerciseScore。这里补充
+        if (exerciseScore == null) {
+            exerciseScore = new PracticeExerciseScore(id, practiceId, 0, 0, 0);
+            exerciseScore.setIsSubmit(PracticeEnum.ExerciseSubmitEnum.notSubmit.getValue());
+            exerciseScore.setCreatedDate(new Date());
+            exerciseScore.setUpdatedDate(new Date());
+            exerciseScore.setIdOfCreatedBy(id);
+            exerciseScore.setIdOfUpdatedBy(id);
+            exerciseScore.setRoleIdOfCreatedBy(EnumConstants.authorityEnum.student.getValue());
+            exerciseScore.setRoleIdOfUpdatedBy(EnumConstants.authorityEnum.student.getValue());
+            exerciseScore.setEnabled(true);
+            List<PracticeExerciseScore> res = new ArrayList<>(1);
+            res.add(exerciseScore);
+            practiceExerciseScoreDao.insertBatchExerciseScore(res);
+        }
+        return exerciseScore;
     }
 
     @Override

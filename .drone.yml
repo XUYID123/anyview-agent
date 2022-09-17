@@ -254,7 +254,7 @@ steps:
       - mv /java/gdb.jar /drone/src/gdb_tmp/gdb.jar
       - mv /java/Dockerfile-gdb /drone/src/gdb_tmp/Dockerfile-gdb
       - mv /java/start-gdb.sh /drone/src/gdb_tmp/start.sh
-      - mv /java/CentOS-Linux-Debuginfo.repo /drone/src/gdb_tmp/start.sh
+      - mv /java/CentOS-Linux-Debuginfo.repo /drone/src/gdb_tmp/CentOS-Linux-Debuginfo.repo
       # scheme
       - cd /drone/src
       - mkdir scheme_tmp

@@ -88,7 +88,4 @@ public class RedisConstants {
     /** 通用缓存：5mins */
     public static final long COMMON_CACHE_TIME = 5 * 1000;
 
-    /** 实验练习题缓存 **/
-    public static final String REDIS_LAB_PRACTICE_QUESTION_CACHE = "lab:practice_question:";
-
 }

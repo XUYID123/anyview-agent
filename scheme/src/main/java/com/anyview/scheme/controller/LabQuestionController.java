@@ -102,6 +102,7 @@ public class LabQuestionController {
                     }
                 });
                 redisTemplate.opsForHash().delete(QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE, dKeys);
+                log.info("已删除实验题[" + labQuestionId + "]缓存");
             }
         } catch (RuntimeException e) {
             log.info("WARN", e);

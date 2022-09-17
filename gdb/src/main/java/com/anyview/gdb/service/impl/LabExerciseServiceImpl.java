@@ -99,10 +99,10 @@ public class LabExerciseServiceImpl implements LabExerciseService {
                     return ResultDto.buildSimpleErrorMessage("保存代码失败");
                 }
             }
-            // 删除逻辑
-            for (CodeContent codeContent : codeContentList) {
-                codeContentDao.delete(codeContent.getCodeContentId());
-            }
+        }
+        // 删除逻辑
+        for (CodeContent codeContent : codeContentList) {
+            codeContentDao.delete(codeContent.getCodeContentId());
         }
         return ResultDto.buildSuccessResult();
     }

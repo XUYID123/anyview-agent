@@ -154,7 +154,6 @@ public class GdbLabCodeHandler extends CodeHandler {
         });
         cmpThread = new Thread(() -> {
             try {
-                cleanFiles();
                 // 遍历代码 往当前用户对应这道题的文件夹中的Stu.cpp写入用户自己的答案
                 for (CodingFileInfo answerCodeInfo : answerCodeInfos) {
                     String codeContent = answerCodeInfo.getCodeContent();
@@ -373,6 +372,8 @@ public class GdbLabCodeHandler extends CodeHandler {
             log.info("labExerciseId{}的用户关于实验题{}的编译文件最新时间为: {}", compileInfo.getLabExerciseId(), fullName, folderLastModified);
             Date questionLastUpdated = compileInfo.getQuestionLastUpdated();
             log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
+            // 删除文件，避免之前的编译文件残留
+            cleanFiles();
             // 存在且晚于题目更新时间
             if(questionLastUpdated.before(folderLastModified)){
                 //用户之前已经编译过，执行此函数

@@ -1,6 +1,7 @@
 package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
+import com.anyview.constants.QuestionRedisConstants;
 import com.anyview.dto.FileDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.LabQuestion;
@@ -11,6 +12,7 @@ import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -31,6 +33,8 @@ public class LabQuestionController {
     @Resource
     private LabQuestionService labQuestionService;
 
+    @Resource
+    private RedisTemplate<String, Object> redisTemplate;
 
     /**
      * 根据题目id获取题目信息
@@ -73,7 +77,7 @@ public class LabQuestionController {
      * @param ids 题目id数组
      */
     @DeleteMapping(CommonOperation.OPERATE)
-    public ResultDto deleteQuestions(@RequestParam("ids") List<Long> ids) {
+    public ResultDto<String> deleteQuestions(@RequestParam("ids") List<Long> ids) {
         Long deleteNum = labQuestionService.deleteAll(ids);
         return ResultDto.buildSuccessData("删除成功," + "共删除了" + deleteNum + "条数据");
     }
@@ -86,7 +90,19 @@ public class LabQuestionController {
     @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
     public ResultDto insertQuestion(@RequestBody LabQuestionDto labQuestionDto) throws JsonProcessingException {
         try {
+            Long labQuestionId = labQuestionDto.getId();
             labQuestionService.saveQuestion(labQuestionDto);
+            if (Objects.nonNull(labQuestionId)) {
+                //更新需要删除练习题缓存
+                Set<String> keys = redisTemplate.<String,List>opsForHash().keys(QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE);
+                Set<String> dKeys = new HashSet<>();
+                keys.forEach(s -> {
+                    if (s.startsWith(labQuestionId + "_")) {
+                        dKeys.add(s);
+                    }
+                });
+                redisTemplate.opsForHash().delete(QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE, dKeys);
+            }
         } catch (RuntimeException e) {
             log.info("WARN", e);
             return ResultDto.buildImportantErrorMessage(e.getMessage());

@@ -154,6 +154,7 @@ public class GdbLabCodeHandler extends CodeHandler {
         });
         cmpThread = new Thread(() -> {
             try {
+                cleanFiles();
                 // 遍历代码 往当前用户对应这道题的文件夹中的Stu.cpp写入用户自己的答案
                 for (CodingFileInfo answerCodeInfo : answerCodeInfos) {
                     String codeContent = answerCodeInfo.getCodeContent();

@@ -28,6 +28,13 @@ public interface LabExerciseService {
     ResultDto<List<CodeContent>> getCode(Long labExerciseId);
 
     /**
+     * 删除做题数据的所有代码
+     * @param labExerciseId labExerciseId
+     * @return 统一返回
+     */
+    ResultDto<?> deleteExerciseAllCodeContent(Long labExerciseId);
+
+    /**
      * 保存代码信息
      * @param labExerciseId     labExerciseId
      * @param codeInfo          代码信息集合

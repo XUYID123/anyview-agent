@@ -365,27 +365,14 @@ public class GdbLabCodeHandler extends CodeHandler {
         String cmpResult;
         boolean isTeacher = compileInfo.getIsTeacher();
         File filePath = new File(path);
-        // todo 内外if 反转
-        if (filePath.exists()) {
-            //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
-            Date folderLastModified = new Date(filePath.lastModified());
-            log.info("labExerciseId{}的用户关于实验题{}的编译文件最新时间为: {}", compileInfo.getLabExerciseId(), fullName, folderLastModified);
-            Date questionLastUpdated = compileInfo.getQuestionLastUpdated();
-            log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
-            // 删除文件，避免之前的编译文件残留
-            cleanFiles();
-            // 存在且晚于题目更新时间
-            if(questionLastUpdated.before(folderLastModified)){
-                //用户之前已经编译过，执行此函数
-                cmpResult = runCompileLab(compileInfo);
-            }else{
-                //题库最新版本比学生编译历史要新，重新生成学生编译的文件
-                cmpResult = runCompileLab(compileInfo, compileInfo.getContent());
-            }
-        } else {
-            // 此前沒有编译过
-            cmpResult = runCompileLab(compileInfo, compileInfo.getContent());
-        }
+        //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
+        Date folderLastModified = new Date(filePath.lastModified());
+        log.info("labExerciseId{}的用户关于实验题{}的编译文件最新时间为: {}", compileInfo.getLabExerciseId(), fullName, folderLastModified);
+        Date questionLastUpdated = compileInfo.getQuestionLastUpdated();
+        log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
+        // 删除文件，避免之前的编译文件残留
+        cleanFiles();
+        cmpResult = runCompileLab(compileInfo, compileInfo.getContent());
         return cmpResult;
     }
 

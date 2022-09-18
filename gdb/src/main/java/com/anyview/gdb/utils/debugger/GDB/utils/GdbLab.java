@@ -485,6 +485,8 @@ public class GdbLab {
             }
         }
 
+        regex.add("Continuing.");
+
         for (i = 0; i < regex.size(); i++) {
             outputText = outputText.replace(regex.get(i), "");
         }

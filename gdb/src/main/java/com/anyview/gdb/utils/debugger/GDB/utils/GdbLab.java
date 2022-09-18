@@ -442,31 +442,53 @@ public class GdbLab {
     private void dealOutput() {
         String outputText = data.getOutput();
         log.info(outputText);
-        String[] regex = new String[]{"", "", "", "", "Continuing."};
+        List<String> regex = new ArrayList<>();
         int i, start, end;
 
-        if ((start = outputText.indexOf("Starting program:")) != -1) {
-            end = outputText.indexOf("\n", start);
-            regex[0] = outputText.substring(start, end + 1);
+        if ((start = outputText.indexOf("[Inferior")) != -1) {
+            regex.add(outputText.substring(start));
         }
 
         if ((start = outputText.indexOf("[New Thread")) != -1) {
             end = outputText.lastIndexOf("[New Thread");
             end = outputText.indexOf("\n", end);
-            regex[1] = outputText.substring(start, end + 1);
+            regex.add(outputText.substring(start, end + 1));
         }
 
-        if ((start = outputText.indexOf("[Inferior")) != -1) {
-            regex[2] = outputText.substring(start);
-        }
 
         if ((start = outputText.indexOf("[Thread")) != -1) {
             end = outputText.indexOf("\n", start);
-            regex[3] = outputText.substring(start, end + 1);
+            regex.add(outputText.substring(start, end + 1));
         }
 
-        for (i = 0; i < 5; i++) {
-            outputText = outputText.replace(regex[i], "");
+        if ((start = outputText.indexOf("Missing")) != -1){
+            end = outputText.indexOf("\n",start);
+            regex.add(outputText.substring(start, end+1));
+            while ((start = outputText.indexOf("Missing", end)) != -1){
+                end = outputText.indexOf("\n", start);
+                regex.add(outputText.substring(start, end+1));
+            }
+        }
+
+        if ((start = outputText.indexOf("Starting program:")) != -1) {
+            end = outputText.indexOf("\n", start);
+            regex.add(outputText.substring(start, end + 1));
+        }
+
+        //用户打多个断点时，会输出信息中会出现多个 "Breakpoint...."
+        if ((start = outputText.indexOf("Breakpoint")) != -1) {
+            end = outputText.indexOf("\n", outputText.indexOf("\n",start) + 2);
+            regex.add(outputText.substring(start, end + 1));
+            while ((start = outputText.indexOf("Breakpoint", end)) != -1) {
+                end = outputText.indexOf("\n", outputText.indexOf("\n",start) + 2);
+                regex.add(outputText.substring(start, end + 1));
+            }
+        }
+
+        regex.add("Continuing.");
+
+        for (i = 0; i < regex.size(); i++) {
+            outputText = outputText.replace(regex.get(i), "");
         }
 
         data.replaceOutput(outputText);

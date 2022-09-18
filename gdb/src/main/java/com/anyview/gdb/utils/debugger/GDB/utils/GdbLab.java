@@ -442,12 +442,17 @@ public class GdbLab {
     private void dealOutput() {
         String outputText = data.getOutput();
         log.info(outputText);
-        String[] regex = new String[]{"", "", "", "", "Continuing."};
+        String[] regex = new String[]{"", "", "", "", "", "Continuing."};
         int i, start, end;
 
-        if ((start = outputText.indexOf("Starting program:")) != -1) {
-            end = outputText.indexOf("\n", start);
-            regex[0] = outputText.substring(start, end + 1);
+        //调试状态下，不给前端输出信息
+        if (data.getStatus().contains("Debug")){
+            data.setOutput("");
+            return;
+        }
+
+        if ((start = outputText.indexOf("[Inferior")) != -1) {
+            regex[0] = outputText.substring(start);
         }
 
         if ((start = outputText.indexOf("[New Thread")) != -1) {
@@ -456,16 +461,23 @@ public class GdbLab {
             regex[1] = outputText.substring(start, end + 1);
         }
 
-        if ((start = outputText.indexOf("[Inferior")) != -1) {
-            regex[2] = outputText.substring(start);
-        }
 
         if ((start = outputText.indexOf("[Thread")) != -1) {
             end = outputText.indexOf("\n", start);
-            regex[3] = outputText.substring(start, end + 1);
+            regex[2] = outputText.substring(start, end + 1);
         }
 
-        for (i = 0; i < 5; i++) {
+        if ((start = outputText.indexOf("Missing")) != -1){
+            end = outputText.indexOf("\n",start);
+            regex[3] = outputText.substring(start, end+1);
+        }
+
+        if ((start = outputText.indexOf("Starting program:")) != -1) {
+            end = outputText.indexOf("\n", start);
+            regex[4] = outputText.substring(start, end + 1);
+        }
+
+        for (i = 0; i < 6; i++) {
             outputText = outputText.replace(regex[i], "");
         }
 

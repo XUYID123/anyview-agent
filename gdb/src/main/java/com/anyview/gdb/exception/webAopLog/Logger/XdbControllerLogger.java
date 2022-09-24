@@ -39,32 +39,32 @@ public class XdbControllerLogger {
 
         StringBuilder sb = new StringBuilder();
         // 打印请求相关参数
-        sb.append("========================================== Start ==========================================");
+        sb.append("========================================== Start ==========================================").append("\n");
         // 打印请求 url
-        sb.append("URL            : ").append(request.getRequestURL().toString());
+        sb.append("URL            : ").append(request.getRequestURL().toString()).append("\n");
         // 打印描述信息
-        sb.append("Description    : ").append(methodDescription);
+        sb.append("Description    : ").append(methodDescription).append("\n");
         // 打印 Http method
-        sb.append("HTTP Method    : {}").append(request.getMethod());
+        sb.append("HTTP Method    : {}").append(request.getMethod()).append("\n");
         // 打印调用 controller 的全路径以及执行方法
-        sb.append("Class Method   : ").append(proceedingJoinPoint.getSignature().getDeclaringTypeName()).append(".").append(proceedingJoinPoint.getSignature().getName());
+        sb.append("Class Method   : ").append(proceedingJoinPoint.getSignature().getDeclaringTypeName()).append(".").append(proceedingJoinPoint.getSignature().getName()).append("\n");
         // 打印请求的 IP
-        sb.append("IP             : ").append(request.getRemoteAddr());
+        sb.append("IP             : ").append(request.getRemoteAddr()).append("\n");
         // 打印请求的用户信息
-        sb.append("User           : 姓名:").append(currentUser.getName()).append(",ID:").append(currentUser.getId());
+        sb.append("User           : 姓名:").append(currentUser.getName()).append(",ID:").append(currentUser.getId()).append("\n");
         // 打印请求入参
-        sb.append("Request Args   : ").append(new Gson().toJson(proceedingJoinPoint.getArgs()));
+        sb.append("Request Args   : ").append(new Gson().toJson(proceedingJoinPoint.getArgs())).append("\n");
 
         // 执行Target方法
         long startTime = System.currentTimeMillis();
         Object result = proceedingJoinPoint.proceed();
 
         // 打印出参
-        sb.append("Response Args  : ").append(new Gson().toJson(result));
+        sb.append("Response Args  : ").append(new Gson().toJson(result)).append("\n");
         // 打印耗时
-        sb.append("Time-Consuming : ").append(System.currentTimeMillis() - startTime).append("ms");
+        sb.append("Time-Consuming : ").append(System.currentTimeMillis() - startTime).append("ms").append("\n");
         // 方法结束分割
-        sb.append("=========================================== End ===========================================");
+        sb.append("=========================================== End ===========================================").append("\n");
         log.info(sb.toString());
         return result;
     }

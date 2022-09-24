@@ -106,7 +106,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
                 return "添加成功";
             }
             //判断是否符合编程题库和和练习题库的规则，练习题库不需要添加zip
-            return parseZipAnsSaveQuestions(questionBank,zip,schoolIds,userInfo);
+            return parseZipAndSaveQuestions(questionBank,zip,schoolIds,userInfo);
         } catch (IOException e) {
             log.error("ERROR", e);
             throw new RuntimeException("系统异常");
@@ -136,14 +136,14 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
 
             QuestionBank checkBank = questionBankDao.find(questionBank.getId());
             //更新题目
-            return parseZipAnsSaveQuestions(checkBank,zip,schoolIds,userInfo);
+            return parseZipAndSaveQuestions(checkBank,zip,schoolIds,userInfo);
         } catch (IOException e) {
             log.error("ERROR", e);
             throw new RuntimeException("系统异常");
         }
     }
 
-    private String parseZipAnsSaveQuestions(QuestionBank questionBank,File zip,List<Long> schoolIds,UserInfo userInfo) throws IOException {
+    private String parseZipAndSaveQuestions(QuestionBank questionBank,File zip,List<Long> schoolIds,UserInfo userInfo) throws IOException {
         //更新题目
         if(questionBank.getKind().equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())) {
             //获取题目列表

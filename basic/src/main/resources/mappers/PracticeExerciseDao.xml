@@ -358,6 +358,20 @@
         LIMIT 1
     </select>
 
+    <select id="findByClassIdAndLabQuestionId" resultMap="exerciseMap">
+        SELECT <include refid="exercise_basic_column"/>, pqe.`practice_question_id`, pqe.`score`
+        FROM `practice_question_exercise` pqe
+        WHERE pqe.`student_id` IN (
+            SELECT SID
+            FROM class_studenttable cs
+            WHERE CID = #{classId})
+        AND pqe.`practice_question_id` IN (
+            SELECT practice_question_id
+            FROM conn_lab_select_content_question
+            WHERE lab_question_id = #{labQuestionId})
+        AND pqe.`Enabled` = 1
+    </select>
+
     <delete id="deleteByPracticeQuestionIds">
         UPDATE `practice_question_exercise` pqe
         SET pqe.`Enabled` = 0

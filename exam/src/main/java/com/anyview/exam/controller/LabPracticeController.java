@@ -1,6 +1,7 @@
 package com.anyview.exam.controller;
 
 import com.anyview.constants.EnumConstants;
+import com.anyview.constants.QuestionRedisConstants;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.LabPracticeContent;
@@ -70,10 +71,10 @@ public class LabPracticeController {
     @GetMapping("/get/question/{schemeId}/{labQuestionId}")
     public ResultDto<?> getPracticeQuestionsForOneLab(@PathVariable("labQuestionId") Long lqId, @PathVariable("schemeId") Long schemeId) {
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        List<LabPracticeContent> resultDto = (List<LabPracticeContent>) RedisUtil.hget(RedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,  lqId + "_" + schemeId);
+        List<LabPracticeContent> resultDto = (List<LabPracticeContent>) RedisUtil.hget(QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,  lqId + "_" + schemeId);
         if (!IterableUtils.isEmpty(resultDto)) {
             RedisUtil.hset(
-                    RedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,
+                    QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,
                     lqId + "_" + schemeId,
                     resultDto,
                     RedisConstants.COMMON_CACHE_TIME);
@@ -82,7 +83,7 @@ public class LabPracticeController {
         ResultDto<List<LabPracticeContent>> results = practiceExerciseService.getLabPracticeQuestions(user, lqId, schemeId);
         if (results.isSuccessResult()) {
             RedisUtil.hset(
-                    RedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,
+                    QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,
                     lqId + "_" + schemeId,
                     results.getData(), RedisConstants.COMMON_CACHE_TIME);
         }

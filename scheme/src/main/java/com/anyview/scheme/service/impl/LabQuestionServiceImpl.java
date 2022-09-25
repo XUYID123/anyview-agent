@@ -321,7 +321,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         if (nameSet.size() != 0) {
             List<Long> deleteIds = practiceQuestionDao.findIdsByNamesAndLabQuestionId(new ArrayList<>(nameSet),labQuestion.getId());
             practiceExerciseDao.deleteByPracticeQuestionIds(deleteIds);
-            practiceQuestionDao.deletes(deleteIds);
+            practiceQuestionService.deletes(deleteIds);
         }
         //添加
         if (insertPracticeQuestions.size() != 0) {

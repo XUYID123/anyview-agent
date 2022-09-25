@@ -2,6 +2,7 @@ package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.QuestionEnum;
+import com.anyview.constants.QuestionRedisConstants;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.UserInfo;
@@ -15,6 +16,7 @@ import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.excel.codequestion.CodeQuestionBankUtil;
 import com.anyview.scheme.service.excel.labquestion.LabQuestionBankUtil;
 import com.anyview.scheme.util.PublicUtil;
+import com.anyview.scheme.util.RedisUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -56,9 +58,11 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     @Resource
     private LabQuestionService labQuestionService;
     @Resource
+    private LabQuestionDao labQuestionDao;
+    @Resource
     private PublicUtil publicUtil;
-
-
+    @Resource
+    private RedisUtil redisUtil;
 
     @Override
     @PostConstruct
@@ -106,7 +110,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
                 return "添加成功";
             }
             //判断是否符合编程题库和和练习题库的规则，练习题库不需要添加zip
-            return parseZipAnsSaveQuestions(questionBank,zip,schoolIds,userInfo);
+            return parseZipAndSaveQuestions(questionBank,zip,schoolIds,userInfo);
         } catch (IOException e) {
             log.error("ERROR", e);
             throw new RuntimeException("系统异常");
@@ -136,14 +140,14 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
 
             QuestionBank checkBank = questionBankDao.find(questionBank.getId());
             //更新题目
-            return parseZipAnsSaveQuestions(checkBank,zip,schoolIds,userInfo);
+            return parseZipAndSaveQuestions(checkBank,zip,schoolIds,userInfo);
         } catch (IOException e) {
             log.error("ERROR", e);
             throw new RuntimeException("系统异常");
         }
     }
 
-    private String parseZipAnsSaveQuestions(QuestionBank questionBank,File zip,List<Long> schoolIds,UserInfo userInfo) throws IOException {
+    private String parseZipAndSaveQuestions(QuestionBank questionBank,File zip,List<Long> schoolIds,UserInfo userInfo) throws IOException {
         //更新题目
         if(questionBank.getKind().equals(QuestionEnum.questionKind.CODE_QUESTION.getValue())) {
             //获取题目列表
@@ -302,6 +306,22 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
         questionBank.setIsWritable(publicUtil.canWriter(questionBank, questionBank.getSchoolId()));
         questionBank.setSchoolIds(schoolIds);
         return questionBank;
+    }
+
+
+    @Override
+    public void deleteCache(Long questionBankId) {
+        //检验题库类型
+        QuestionBank questionBank = questionBankDao.find(questionBankId);
+        if(QuestionEnum.questionKind.LAB_QUESTION.getValue().equals(questionBank.getKind())) {
+            //获取所有题目
+            List<Long> labQuestionIds = labQuestionDao.findIdByBankId(questionBankId);
+            for (Long questionId : labQuestionIds) {
+                //更新需要删除练习题缓存
+                redisUtil.hDelByKeyAndPreHkey(QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE, questionId + "_");
+                log.info("已删除实验题[" + questionId + "]缓存");
+            }
+        }
     }
 
 }

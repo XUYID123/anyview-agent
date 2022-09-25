@@ -26,7 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
-
+import static com.anyview.gdb.utils.debugger.GDB.constant.FileSuffixConstants.*;
 import static com.anyview.gdb.utils.debugger.core.constants.PointOperateConstant.ADD;
 import static com.anyview.gdb.utils.debugger.core.constants.PointOperateConstant.DEL;
 
@@ -101,16 +101,14 @@ public class GdbLabCodeHandler extends CodeHandler {
             files = XMLUtil.getFiles(questionContent);
             log.info("从数据库中获取题目文件: {}", files.keySet());
             for (String fileName : files.keySet()) {
-                //找到所有以.o为结尾的文件，用gdb来编译，生成本道题目的Dx.exe文件
-                if (fileName.endsWith(".o")) {
+                // 找到所有以.o为结尾的文件，用gdb来编译，生成本道题目的Dx.exe文件
+                // 实验题只需要.o
+                if (fileName.endsWith(O)) {
                     //获取当前.o文件的内容
                     String fileContent = files.get(fileName);
                     byte[] bytes = JSON.toJavaObject(JSON.parseArray(fileContent), byte[].class);
                     //往目标路径写入当前这个文件
                     Files.write(Paths.get(path + fileName), bytes);
-                } else {
-                    //非.o文件也要写入对应路径，因为非.o文件不是二进制，而是字符的。所有.o文件和非.o文件要分开处理
-                    Files.write(Paths.get(path + fileName), files.get(fileName).trim().getBytes());
                 }
             }
         } catch (DocumentException | IOException e) {
@@ -159,7 +157,7 @@ public class GdbLabCodeHandler extends CodeHandler {
                 // 遍历代码 往当前用户对应这道题的文件夹中的Stu.cpp写入用户自己的答案
                 for (CodingFileInfo answerCodeInfo : answerCodeInfos) {
                     String codeContent = answerCodeInfo.getCodeContent();
-                    if(!answerCodeInfo.getPath().endsWith(".cpp")){
+                    if(!answerCodeInfo.getPath().endsWith(CPP) && !answerCodeInfo.getPath().endsWith(H)){
                         continue;
                     }
                     if (StringUtils.isEmpty(codeContent)) {
@@ -179,7 +177,7 @@ public class GdbLabCodeHandler extends CodeHandler {
                 for (File file : dir.listFiles()) {
                     String fileName = file.getName();
                     //编译所有.o文件和.cpp文件
-                    if (fileName.endsWith(".o") || fileName.endsWith(".cpp")) {
+                    if (fileName.endsWith(O) || fileName.endsWith(CPP)) {
                         cmdList.add(fileName);
                     }
                 }
@@ -367,25 +365,14 @@ public class GdbLabCodeHandler extends CodeHandler {
         String cmpResult;
         boolean isTeacher = compileInfo.getIsTeacher();
         File filePath = new File(path);
-        // todo 内外if 反转
-        if (filePath.exists()) {
-            //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
-            Date folderLastModified = new Date(filePath.lastModified());
-            log.info("labExerciseId{}的用户关于实验题{}的编译文件最新时间为: {}", compileInfo.getLabExerciseId(), fullName, folderLastModified);
-            Date questionLastUpdated = compileInfo.getQuestionLastUpdated();
-            log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
-            // 存在且晚于题目更新时间
-            if(questionLastUpdated.before(folderLastModified)){
-                //用户之前已经编译过，执行此函数
-                cmpResult = runCompileLab(compileInfo);
-            }else{
-                //题库最新版本比学生编译历史要新，重新生成学生编译的文件
-                cmpResult = runCompileLab(compileInfo, compileInfo.getContent());
-            }
-        } else {
-            // 此前沒有编译过
-            cmpResult = runCompileLab(compileInfo, compileInfo.getContent());
-        }
+        //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
+        Date folderLastModified = new Date(filePath.lastModified());
+        log.info("labExerciseId{}的用户关于实验题{}的编译文件最新时间为: {}", compileInfo.getLabExerciseId(), fullName, folderLastModified);
+        Date questionLastUpdated = compileInfo.getQuestionLastUpdated();
+        log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
+        // 删除文件，避免之前的编译文件残留
+        cleanFiles();
+        cmpResult = runCompileLab(compileInfo, compileInfo.getContent());
         return cmpResult;
     }
 
@@ -571,6 +558,8 @@ public class GdbLabCodeHandler extends CodeHandler {
         Data data = new Data();
         gdb.gdbReader.setInterrupted(true);
         try {
+            // 重置调试时间
+            changeLastDebugDate(0);
             if (debugThread.isAlive()) {
                 kill();
                 debugThread.interrupt();
@@ -792,7 +781,35 @@ public class GdbLabCodeHandler extends CodeHandler {
         return socketMsg;
     }
 
-//    public void handleOutTimeOrder(){
+    @Override
+    public void cleanAllResource() throws IOException {
+        if(Objects.nonNull(p_debug) && p_debug.isAlive()){
+            p_debug.destroy();
+        }
+        if(Objects.nonNull(p_run) && p_run.isAlive()){
+            p_run.destroy();
+        }
+        if(Objects.nonNull(cmpThread) && cmpThread.isAlive()){
+            cmpThread.interrupt();
+        }
+        if(Objects.nonNull(runThread) && runThread.isAlive()){
+            runThread.interrupt();
+        }
+        if(Objects.nonNull(debugThread) && debugThread.isAlive()){
+            debugThread.interrupt();
+        }
+        if(Objects.nonNull(inputThread) && inputThread.isAlive()){
+            inputThread.interrupt();
+        }
+        if(Objects.nonNull(gdb.getReader())){
+            gdb.getReader().close();
+        }
+        if(Objects.nonNull(gdb.getReader())){
+            gdb.getWriter().close();
+        }
+    }
+
+    //    public void handleOutTimeOrder(){
 //        Map<String,String> errorOrder = this.gdb.getErrorOrder();
 //        //获取当前超时的错误数据下标
 //        int order=this.gdb.getOrder()+1;

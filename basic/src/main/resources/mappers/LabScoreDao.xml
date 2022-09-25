@@ -108,5 +108,24 @@
         LIMIT 1
     </select>
 
+    <!-- List<LabScore> findByClassIdAndLabQuestionId(Long classId, Long labQuestionId); -->
+    <select id="findByClassIdAndLabQuestionId" resultMap="labScoreMap">
+        SELECT practice_score, score, submit_number, submit_time,
+               update_person_role_id, update_person_id,
+               update_time, create_person_role_id, create_person_id,
+               create_time, id, student_id, lab_exercise_id
+        FROM t_lab_score ts
+        WHERE ts.enabled = 1
+          AND ts.student_id IN (
+              SELECT SID
+              FROM class_studenttable cs
+              WHERE CID = #{classId})
+          AND ts.lab_exercise_id IN (
+              SELECT tle.id
+              FROM t_lab_exercise tle
+              WHERE tle.question_id = #{labQuestionId}
+              AND tle.Enabled = 1)
+    </select>
+
 
 </mapper>

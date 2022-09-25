@@ -458,7 +458,6 @@
         WHERE p.Enabled = 1
         AND sc.Enabled = 1
         AND s.VID = #{schemeId}
-        GROUP BY p.id
     </select>
 
     <select id="findQuestionContentByExerciseId" resultType="java.lang.String">
@@ -479,5 +478,12 @@
         WHERE le.Enabled = 1
         AND p.Enabled = 1
         AND le.id = #{exerciseId}
+    </select>
+
+    <select id="findIdByBankId" resultType="java.lang.Long">
+        SELECT
+        p.id
+        FROM t_lab_question  AS p
+        WHERE p.Enabled = 1 AND p.bank_id = #{questionBankId}
     </select>
 </mapper>

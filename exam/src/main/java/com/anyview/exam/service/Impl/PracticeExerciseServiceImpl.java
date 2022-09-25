@@ -500,22 +500,10 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 }
             }
         }
-        // 遍历判分
-        int i = 0;
-        if (studentSolutions != null && solutions != null) {
-            for (i = 0; i < solutions.size(); i++) {
-                if (!solutions.get(i).equals(studentSolutions.get(i))) {
-                    break;
-                }
-            }
-        }
-        // 全对给满分, 少选漏选错选通通0分
-        if (solutions != null && i == solutions.size()) {
-            LabPracticeContent lpc = labPracticeContentDao.findByPracticeQuestionId(pqe.getPracticeQuestionId());
-            if (lpc != null) {
-                // 暂时
-                score = lpc.getPoint().intValue();
-            }
+
+        LabPracticeContent lpc = labPracticeContentDao.findByPracticeQuestionId(pqe.getPracticeQuestionId());
+        if (lpc != null && studentSolutions != null && solutions !=null) {
+            score = PracticeQuestionExercise.calculateScore(studentSolutions, solutions, lpc.getPoint().intValue());
         }
         return score;
     }

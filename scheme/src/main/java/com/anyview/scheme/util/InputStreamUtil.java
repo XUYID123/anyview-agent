@@ -26,9 +26,8 @@ public class InputStreamUtil {
         if (!isContainBOM(bytes)) {
             return new String(getByteArray(inputStream));
         }
-        ByteBuffer byteBuffer = ByteBuffer.wrap(bytes);
         byte[] contentAfterFirst3Bytes = new byte[bytes.length - 3];
-        byteBuffer.get(contentAfterFirst3Bytes, 0, contentAfterFirst3Bytes.length);
+        System.arraycopy(bytes,3, contentAfterFirst3Bytes,0,contentAfterFirst3Bytes.length);
         return new String(contentAfterFirst3Bytes);
     }
 

@@ -54,4 +54,11 @@ public interface QuestionBankService extends BaseService<Long, QuestionBank> {
      */
     QuestionBank findDetailQuestionBank(Long id);
 
+    /**
+     * 题库更改时需要删除的缓存
+     * @param id 题库id
+     * @return 是否删除成功
+     */
+    void deleteCache(Long id);
+
 }

@@ -2,6 +2,7 @@ package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.QuestionEnum;
+import com.anyview.constants.QuestionRedisConstants;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.UserInfo;
@@ -15,6 +16,7 @@ import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.excel.codequestion.CodeQuestionBankUtil;
 import com.anyview.scheme.service.excel.labquestion.LabQuestionBankUtil;
 import com.anyview.scheme.util.PublicUtil;
+import com.anyview.scheme.util.RedisUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -56,9 +58,11 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
     @Resource
     private LabQuestionService labQuestionService;
     @Resource
+    private LabQuestionDao labQuestionDao;
+    @Resource
     private PublicUtil publicUtil;
-
-
+    @Resource
+    private RedisUtil redisUtil;
 
     @Override
     @PostConstruct
@@ -302,6 +306,22 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long,QuestionBank> 
         questionBank.setIsWritable(publicUtil.canWriter(questionBank, questionBank.getSchoolId()));
         questionBank.setSchoolIds(schoolIds);
         return questionBank;
+    }
+
+
+    @Override
+    public void deleteCache(Long questionBankId) {
+        //检验题库类型
+        QuestionBank questionBank = questionBankDao.find(questionBankId);
+        if(QuestionEnum.questionKind.LAB_QUESTION.getValue().equals(questionBank.getKind())) {
+            //获取所有题目
+            List<Long> labQuestionIds = labQuestionDao.findIdByBankId(questionBankId);
+            for (Long questionId : labQuestionIds) {
+                //更新需要删除练习题缓存
+                redisUtil.hDelByKeyAndPreHkey(QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE, questionId + "_");
+                log.info("已删除实验题[" + questionId + "]缓存");
+            }
+        }
     }
 
 }

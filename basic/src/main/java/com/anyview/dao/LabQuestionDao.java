@@ -83,4 +83,11 @@ public interface LabQuestionDao extends BaseDao<Long, LabQuestion> {
      */
     Integer findLanguageByExerciseId(Long exerciseId);
 
+    /**
+     * 根据题库id获取该题库广联的所有题目
+     * @param questionBankId 题库id
+     * @return 所有题目id
+     */
+    List<Long> findIdByBankId(Long questionBankId);
+
 }

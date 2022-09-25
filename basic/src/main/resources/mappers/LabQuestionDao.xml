@@ -480,4 +480,11 @@
         AND p.Enabled = 1
         AND le.id = #{exerciseId}
     </select>
+
+    <select id="findIdByBankId" resultType="java.lang.Long">
+        SELECT
+        p.id
+        FROM t_lab_question  AS p
+        WHERE p.Enabled = 1 AND p.bank_id = #{questionBankId}
+    </select>
 </mapper>

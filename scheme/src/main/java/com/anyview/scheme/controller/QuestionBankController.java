@@ -1,6 +1,7 @@
 package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
+import com.anyview.constants.QuestionRedisConstants;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.QuestionBank;
@@ -63,6 +64,11 @@ public class QuestionBankController {
 	@DeleteMapping(CommonOperation.OPERATE)
 	public ResultDto deleteQuestionBanks(@RequestParam("ids")List<Long> ids) {
 		Long deleteNum = questionBankService.deleteAll(ids);
+		if (Objects.nonNull(ids) && ids.size() != 0) {
+		    for (Long id : ids) {
+		        questionBankService.deleteCache(id);
+            }
+        }
 		return ResultDto.buildSuccessData("删除成功,"+"共删除了"+ids.size()+"个题库，" + deleteNum + "条题目");
 	}
 
@@ -101,7 +107,6 @@ public class QuestionBankController {
 	public ResultDto updateQuestionBank(MultipartFile zip,
 										QuestionBank questionBank,
 										Long[] schoolIds) {
-
 		List<Long> schoolIdList = new LinkedList<>();
 		if (schoolIds != null) {
 			schoolIdList = Arrays.asList(schoolIds);
@@ -110,6 +115,10 @@ public class QuestionBankController {
 		if(zip == null) {
 			return ResultDto.buildSuccessMessage(questionBankService.updateQuestionBank(null, questionBank, userInfo, schoolIdList));
 		}
+		//删除缓存
+        if (Objects.nonNull(questionBank.getId())) {
+            questionBankService.deleteCache(questionBank.getId());
+        }
 		AnalyseTaskPool.submit(zip, SchemeApplicationHelper.getCurrentUserInfo(),
 				schoolIdList, questionBank, AnalyseTask.AnalyseType.UPDATE_BANK);
 

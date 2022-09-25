@@ -458,7 +458,6 @@
         WHERE p.Enabled = 1
         AND sc.Enabled = 1
         AND s.VID = #{schemeId}
-        GROUP BY p.id
     </select>
 
     <select id="findQuestionContentByExerciseId" resultType="java.lang.String">

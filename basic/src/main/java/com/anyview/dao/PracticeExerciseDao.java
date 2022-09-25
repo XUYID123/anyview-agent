@@ -90,6 +90,15 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice> {
                                                                   @Param("practiceQuestionId") Long practiceQuestionId);
 
     /**
+     * 根据班级id和实验题id查找练习答案
+     * @param classId   班级id
+     * @param labQuestionId 实验题题目id
+     * @return 练习答案集合
+     */
+    List<PracticeQuestionExercise> findByClassIdAndLabQuestionId(@Param("classId") Long classId,
+                                                           @Param("labQuestionId") Long labQuestionId);
+
+    /**
      * 根据学生id和练习题id查找练习答案
      *
      * @param studentId          学生id

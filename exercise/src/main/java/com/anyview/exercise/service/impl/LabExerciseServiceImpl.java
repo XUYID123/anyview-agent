@@ -672,6 +672,9 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         if (Objects.isNull(practiceExercise) || practiceExercise.getSubmitTime() == null) {
             return ResultDto.buildSimpleErrorMessage("该学生缺交练习，无法赋分!");
         }
+        if (Objects.isNull(psd.getScore())) {
+            psd.setScore(0);
+        }
         // 分值小于0或超过题目最大分值
         if (psd.getScore() < 0 || psd.getScore() > pc.getPoint()) {
             return ResultDto.buildSimpleErrorMessage("评分失败，所赋分值不合理!");

@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.*;
+import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
 
 import static com.anyview.exercise.util.ExerciseHelper.parseIfNull;
@@ -163,8 +164,12 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
             log.info("作业表{}没有题目", schemeId);
             throw new DataSimpleException("该作业表没有题目");
         }
-        Map<Integer, List<LabQuestion>> chapterQuesMap = questions.stream().collect(Collectors.groupingBy(LabQuestion::getChapter));
-        List<Integer> chapterList = chapterQuesMap.keySet().stream().sorted().collect(Collectors.toList());
+        Map<Integer, List<LabQuestion>> chapterQuesMap = questions.stream()
+                .collect(Collectors.groupingBy(LabQuestion::getChapter));
+        List<Integer> chapterList = chapterQuesMap.keySet()
+                .stream()
+                .sorted()
+                .collect(Collectors.toList());
         // 排序完成的labQuestion
         List<LabQuestion> resLabQuestionList = new ArrayList<>();
         for (Integer chapter : chapterList) {
@@ -178,6 +183,14 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         simpleFindParams.put("term", term);
         simpleFindParams.put("courseId", courseId);
         simpleFindParams.put("schemeId", schemeId);
+        Map<Long, List<Long>> praQuesMap = new HashMap<>();
+        List<Long> quesIds = questions.stream().map(LabQuestion::getId).collect(Collectors.toList());
+        quesIds.forEach(id -> {
+            praQuesMap.put(id, practiceQuestionDao.findByLabLqId(id)
+                    .stream()
+                    .map(PracticeQuestion::getId)
+                    .collect(Collectors.toList()));
+        });
 
         for (Long classId : classIds) {
             ClassEntity classEntity = classDao.find(classId);
@@ -199,9 +212,21 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
             }
             // TODO: 自动评分
 //            autoScoreUpdate(labExercises, schemeId, classId);
-            Map<Long, List<LabExercise>> stuExeMap = labExercises.stream().collect(Collectors.groupingBy(LabExercise::getStudentId));
             // 每个学生该作业表所有的题目直接罗列出来
             // >>因为实验题的题目一般不多，所以就不按照章节来罗列了
+            Map<Long, List<LabExercise>> stuExeMap = labExercises.stream()
+                    .collect(Collectors.groupingBy(LabExercise::getStudentId));
+            // 一次I/O获取学生的练习题答案
+            List<PracticeQuestionExercise> pqes = new ArrayList<>();
+            List<LabScore> stuLabScores = new ArrayList<>();
+            for (Long quesId : quesIds) {
+                pqes.addAll(practiceExerciseDao.findByClassIdAndLabQuestionId(classId, quesId));
+                stuLabScores.addAll(labScoreDao.findByClassIdAndLabQuestionId(classId, quesId));
+            }
+            Map<Long, List<PracticeQuestionExercise>> stuPraExeMap = pqes.stream()
+                    .collect(Collectors.groupingBy(PracticeQuestionExercise::getStudentId));
+            Map<Long, List<LabScore>> stuScoreMap = stuLabScores.stream()
+                    .collect(Collectors.groupingBy(LabScore::getStudentId));
             for (Student student : students) {
                 // 对每个学生进行总结（每个学生是一行数据）
                 List<LabExercise> list = stuExeMap.get(student.getId());
@@ -209,7 +234,19 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                     log.info("班级{}作业表{}学生{}没有做题数据", classId, schemeId, student.getId());
                     continue;
                 }
-                Map<Long, LabExercise> proExeMap = list.stream().collect(Collectors.toMap(LabExercise::getQuestionId, e -> e));
+                Map<Long, LabExercise> proExeMap = list.stream()
+                        .collect(Collectors.toMap(LabExercise::getQuestionId, e -> e));
+                Map<Long, LabScore> proScoreMap = null;
+                if (!IterableUtils.isEmpty(stuScoreMap.get(student.getId()))) {
+                    proScoreMap = stuScoreMap.get(student.getId())
+                        .stream()
+                        .distinct()
+                        .collect(Collectors.toMap(
+                                LabScore::getLabExerciseId,
+                                e -> e,
+                                BinaryOperator.maxBy(
+                                        (o1, o2) -> o1.getCreateTime().before(o2.getCreateTime()) ? 0 : -1)));
+                }
                 List<Integer> praQuestionPass = new ArrayList<>();
                 // 实时计算的总分：所有实验题分数综合/完成题数
                 Float totalScore = 0F;
@@ -232,28 +269,38 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                             log.info("班级'{}'作业表'{}'学生'{}'题目'{}'没有做题数据", classId, schemeId, student.getId(), labQuestion.getId());
                             continue;
                         }
-                        List<PracticeQuestion> lpqs = practiceQuestionDao.findByLabLqId(labQuestion.getId());
-                        for (PracticeQuestion lpq : lpqs) {
-                            // TODO: 一次将所有的数据搜索出来，进行整理。减少mysql I/O
-                            PracticeQuestionExercise pqe = practiceExerciseDao.findByStudentIdAndPracticeQuestionId(student.getId(), lpq.getId());
-                            if (Objects.isNull(pqe) || pqe.getSubmitTime() == null) {
-                                continue;
-                            }
-                            if (PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(pqe.getIsCorrect())) {
-                                correctNum++;
-                            }
-                            // 统计练习题提交个数
-                            if (Objects.nonNull(pqe.getSubmitTime())) {
-                                praQuestionSubmitNum++;
-                                if (!isSubmit) {
-                                    // 已做实验题数量
-                                    passNum++;
-                                    isSubmit = true;
+                        List<Long> pqIds = praQuesMap.get(labQuestion.getId());
+                        if (!IterableUtils.isEmpty(stuPraExeMap.get(student.getId()))) {
+                            Map<Long, PracticeQuestionExercise> stuPra = stuPraExeMap
+                                    .get(student.getId())
+                                    .stream()
+                                    .filter(Objects::nonNull)
+                                    .collect(Collectors.toMap(PracticeQuestionExercise::getPracticeQuestionId, e -> e));
+                            for (Long pqId : pqIds) {
+                                // DONE: 一次将所有的数据搜索出来，进行整理。减少mysql I/O
+                                PracticeQuestionExercise pqe = stuPra.getOrDefault(pqId, null);
+                                if (Objects.isNull(pqe) || pqe.getSubmitTime() == null) {
+                                    continue;
+                                }
+                                if (PracticeEnum.ExerciseCorrectEnum.correct.getValue().equals(pqe.getIsCorrect())) {
+                                    correctNum++;
+                                }
+                                // 统计练习题提交个数
+                                if (Objects.nonNull(pqe.getSubmitTime())) {
+                                    praQuestionSubmitNum++;
+                                    if (!isSubmit) {
+                                        // 已做实验题数量
+                                        passNum++;
+                                        isSubmit = true;
+                                    }
                                 }
                             }
                         }
                         // DONE: 初始化labScore
-                        LabScore labScore = labScoreDao.findByLabExerciseIdAndStudentId(labExercise.getId(), student.getId());
+                        LabScore labScore = null;
+                        if (proScoreMap != null) {
+                            labScore = proScoreMap.get(labExercise.getId());
+                        }
                         if (Objects.isNull(labScore)) {
                             labScore = new LabScore();
                             labScore.init(labExercise.getId(), student.getId());

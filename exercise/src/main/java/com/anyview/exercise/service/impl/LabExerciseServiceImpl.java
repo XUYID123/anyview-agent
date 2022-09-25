@@ -313,8 +313,9 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                         correctNums.add(correctNum);
                     }
                 }
-                totalScore /= list.size();
                 StuLabScore score = new StuLabScore();
+                score.setScore(totalScore);
+                totalScore /= list.size();
                 score.setSid(student.getId());
                 score.setCid(classId);
                 score.setClassName(classEntity.getName());

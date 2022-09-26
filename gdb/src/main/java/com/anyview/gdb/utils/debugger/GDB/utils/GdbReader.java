@@ -91,8 +91,7 @@ public class GdbReader {
             if (result.contains("Program terminated with signal")) {
                 //data.setOutput(result);
                 if (!interrupted) {
-                    data.setException("程序似乎存在死循环.");
-
+                    data.setException(result);
                 }
                 data.setEnd(true);
             }

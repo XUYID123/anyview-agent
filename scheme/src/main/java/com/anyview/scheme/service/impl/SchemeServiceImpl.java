@@ -11,6 +11,7 @@ import com.anyview.scheme.service.*;
 import com.anyview.scheme.service.excel.labquestion.LabHtmlFileUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
+import com.anyview.scheme.util.SchemeFileUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.SchemeXMLUtil;
 import com.github.pagehelper.PageInfo;
@@ -187,12 +188,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
                 List<FileDto> list = new ArrayList<>();
                 for (CodeContent c : codeContents) {
                     String path = c.getPath();
-                    String fileName;
-                    if (path.lastIndexOf("/") == -1) {
-                        fileName = path;
-                    } else {
-                        fileName = path.substring(path.lastIndexOf("/"));
-                    }
+                    String fileName = SchemeFileUtil.getNameByPath(path);
                     FileDto fileDto = new FileDto(fileName, new Date(), SchemeXMLUtil.exerciseContent(c.getEContent()));
                     if (fileDto.getFilename().endsWith(".o")) {
                         fileDto.setFileValue("");

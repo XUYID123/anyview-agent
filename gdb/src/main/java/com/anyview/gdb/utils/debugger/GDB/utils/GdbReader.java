@@ -92,7 +92,6 @@ public class GdbReader {
                 //data.setOutput(result);
                 if (!interrupted) {
                     data.setException(result);
-
                 }
                 data.setEnd(true);
             }

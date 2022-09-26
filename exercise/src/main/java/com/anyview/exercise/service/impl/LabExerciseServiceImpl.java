@@ -313,8 +313,9 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                         correctNums.add(correctNum);
                     }
                 }
-                totalScore /= list.size();
                 StuLabScore score = new StuLabScore();
+                score.setScore(totalScore);
+                totalScore /= list.size();
                 score.setSid(student.getId());
                 score.setCid(classId);
                 score.setClassName(classEntity.getName());
@@ -671,6 +672,9 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         // 缺交练习，这种情况和测验缺考差不多 || 只暂存未保存
         if (Objects.isNull(practiceExercise) || practiceExercise.getSubmitTime() == null) {
             return ResultDto.buildSimpleErrorMessage("该学生缺交练习，无法赋分!");
+        }
+        if (Objects.isNull(psd.getScore())) {
+            psd.setScore(0);
         }
         // 分值小于0或超过题目最大分值
         if (psd.getScore() < 0 || psd.getScore() > pc.getPoint()) {

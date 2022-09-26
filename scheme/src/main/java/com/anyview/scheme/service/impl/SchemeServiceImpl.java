@@ -52,6 +52,11 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     private CodeContentDao codeContentDao;
     @Resource
     private PublicUtil publicUtil;
+    @Resource
+    private CompleteDao completeDao;
+    @Resource
+    private LabCompleteDao labCompleteDao;
+
 
 
     @Override
@@ -133,11 +138,15 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         if (exercise.getEnabled()) {
             //获取题目
             Question question = questionService.find(exercise.getPid());
+            //获取题目的代码补全
+            List<Complete> completes = completeDao.findCompleteByPid(question.getId());
+
             //配置响应
             jsonObject.put("questionId",exercise.getPid());
             jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());
             jsonObject.put("doc", question.getSubject());
             jsonObject.put("language", question.getLanguage());
+            jsonObject.put("completes",completes);
             // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
             if (exercise.getContent() == null) {
                 //从题目模板中获取，由于python类型答案右前缀后缀，这里去除
@@ -161,6 +170,8 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             //获取题目,并解析出练习题
             LabQuestionDto question = labQuestionService.findLabQuestionDto(exercise.getQuestionId());
             LabHtmlFileUtil.practiceQuestionLabelReplace(question);
+            //获取代码补全
+            List<LabComplete> labCompletes = labCompleteDao.findByLabQuestionId(question.getId());
             //配置响应
             jsonObject.put("questionId",exercise.getQuestionId());
             jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());
@@ -169,6 +180,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             jsonObject.put("onClass",question.getOnClass());
             jsonObject.put("afterClass",question.getAfterClass());
             jsonObject.put("language", question.getLanguage());
+            jsonObject.put("completes",labCompletes);
             // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
             List<CodeContent> codeContents = codeContentDao.queryAllCodeContentByLabExerciseId(exerciseId);
             if (codeContents == null || codeContents.size() == 0) {

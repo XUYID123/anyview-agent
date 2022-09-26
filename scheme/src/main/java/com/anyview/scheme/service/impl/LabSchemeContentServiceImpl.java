@@ -149,8 +149,9 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     public PageInfo<LabQuestionDto> findLabSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
         //创建对象时已经检查了是否分页安全
         AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
-
-        PageHelper.startPage(pageNumber, pageSize);
+        if (anyviewPageable.isPageable()) {
+            PageHelper.startPage(pageNumber, pageSize);
+        }
         List<LabQuestion> labQuestions = labQuestionDao.findBySchemeIdAndQuestionName(params);
         List<LabQuestionDto> labQuestionDtos =  labQuestions.stream().map(p->{
             DozerBeanMapper dozerBeanMapper = new DozerBeanMapper();
@@ -158,7 +159,10 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
             labQuestionDto.setSchemeId((Long)params.get("schemeId"));
             return labQuestionDto;
         }).collect(Collectors.toList());
-        return new AnyviewPageInfo<>(labQuestionDtos);
+        PageInfo<LabQuestion> pageInfo = new PageInfo<>(labQuestions);
+        AnyviewPageInfo<LabQuestionDto> labQuestionPageInfo = new AnyviewPageInfo<>(labQuestionDtos);
+        labQuestionPageInfo.setTotal(pageInfo.getTotal());
+        return labQuestionPageInfo;
     }
 
     @Override

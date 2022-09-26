@@ -1,9 +1,11 @@
 package com.anyview.scheme.util;
 
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.web.multipart.MultipartFile;
 import javax.servlet.http.HttpServletRequest;
 import java.io.File;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -11,6 +13,7 @@ import java.util.UUID;
  * @author pyc fzw
  * @date 2020/11/6 15:36
  */
+@Slf4j
 public class SchemeFileUtil {
 
     public final static  String SIZE_B = "B";
@@ -121,6 +124,24 @@ public class SchemeFileUtil {
 		return null;
 	}
 
+    /**
+     * 根据文件路径获取文件名称
+     * @param path 文件路径
+     * @return 文件名称
+     */
+	public static String getNameByPath(String path) {
+	    if (Objects.isNull(path)) {
+	        log.warn("输入路径为空，无法解析出文件名称");
+	        return null;
+        }
+        String fileName;
+        if (path.lastIndexOf("/") == -1) {
+            fileName = path;
+        } else {
+            fileName = path.substring(path.lastIndexOf("/"));
+        }
+        return fileName;
+    }
     /**
      * 生成文件名称
      * @param filename 原始文件名称或类型

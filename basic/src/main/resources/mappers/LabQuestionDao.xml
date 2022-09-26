@@ -280,7 +280,7 @@
         p.chapter,
         p.difficulty,
         p.remark,
-        lib.LName,
+        lib.LName questionBankName,
         GROUP_CONCAT(s.VName) AS schemeNames
         FROM t_lab_question AS p
         INNER JOIN problemlibtable AS lib ON lib.LID = p.bank_id

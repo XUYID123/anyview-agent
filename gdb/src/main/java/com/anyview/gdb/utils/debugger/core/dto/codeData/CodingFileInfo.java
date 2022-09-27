@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotNull;
+
 /**
  * 编程单文件信息
  * @author ojj
@@ -17,6 +19,7 @@ public class CodingFileInfo {
     /**
      * 文件名
      */
+    @NotNull(message = "文件名不能为空")
     private String path;
     /**
      * 代码内容

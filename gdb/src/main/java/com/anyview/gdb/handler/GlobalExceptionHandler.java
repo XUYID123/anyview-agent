@@ -5,6 +5,8 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.gdb.exception.XdbHandlerUnExitException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
@@ -18,6 +20,13 @@ import static com.anyview.gdb.utils.GdbApplicationHelper.getCurrentUserInfo;
 @ControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResultDto<?> handleValidException(MethodArgumentNotValidException e){
+        ObjectError objectError = e.getBindingResult().getAllErrors().get(0);
+        log.error("入参异常: "+ e.getMessage() + "| " + objectError.toString());
+        return ResultDto.buildSimpleErrorMessage(objectError.getDefaultMessage());
+    }
 
     @ExceptionHandler(UnsupportedOperationException.class)
     public ResultDto<?> unsupportedOperationExceptionHandler(UnsupportedOperationException t){

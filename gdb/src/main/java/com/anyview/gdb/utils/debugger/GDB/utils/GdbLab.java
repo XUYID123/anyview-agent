@@ -1,5 +1,6 @@
 package com.anyview.gdb.utils.debugger.GDB.utils;
 
+import com.anyview.gdb.exception.NullBackTraceInfoException;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
@@ -37,6 +38,11 @@ public class GdbLab {
      * 文件路径
      */
     private String path;
+
+    /**
+     * 学生所有文件的文件名
+     */
+    private List<String> currentUserFileNameList;
 
     private String status;
 
@@ -245,8 +251,7 @@ public class GdbLab {
             function = end == -1 ? funcStr : funcStr.substring(0, end).trim();
 
         } else {
-            fileName = "Main.cpp";
-            function = "main";
+            throw new NullBackTraceInfoException("获取不到栈信息");
         }
 
         //gdb停留在scanf、getchar等函数处，判断用户是否需要输入
@@ -274,13 +279,10 @@ public class GdbLab {
         }
 
         //停在不属于学生的文件中
-        if (!fileName.endsWith(".cpp")) {
-            //停在C语言的库函数中，直接退出
-            if (fileName.endsWith(".c")) {
-                writer.write("finish\n");
-                writer.flush();
-                gdbReader.flush(data);
-            }
+        if (!currentUserFileNameList.contains(fileName)){
+            writer.write("finish\n");
+            writer.flush();
+            gdbReader.flush(data);
             //再次确认是否回到学生函数
             if (!data.isEnd()) {
                 redirect();
@@ -628,6 +630,10 @@ public class GdbLab {
 
     public void setPath(String path) {
         this.path = path;
+    }
+
+    public void setCurrentUserFileNameList(List<String> currentUserFileNameList){
+        this.currentUserFileNameList = currentUserFileNameList;
     }
 
     public BufferedWriter getWriter() {

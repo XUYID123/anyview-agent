@@ -3,13 +3,16 @@ package com.anyview.gdb.service.impl;
 import com.alibaba.fastjson.JSON;
 import com.anyview.dao.CodeContentDao;
 import com.anyview.dao.LabExerciseDao;
+import com.anyview.dao.LabQuestionDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.CodeContent;
 import com.anyview.entity.LabExercise;
+import com.anyview.entity.LabQuestion;
 import com.anyview.gdb.service.LabExerciseService;
 import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
@@ -26,6 +29,9 @@ import static com.anyview.gdb.constant.DebugConstants.COMMA;
  */
 @Service
 public class LabExerciseServiceImpl implements LabExerciseService {
+
+    @Resource
+    LabQuestionDao labQuestionDao;
 
     @Resource
     LabExerciseDao labExerciseDao;
@@ -141,5 +147,10 @@ public class LabExerciseServiceImpl implements LabExerciseService {
     public ResultDto<Void> saveWatchPoint(LabExercise labExercise) {
         labExerciseDao.saveWatchPoints(labExercise);
         return ResultDto.buildSuccessResult();
+    }
+
+    @Override
+    public int getQuestionLanguageByExerciseId(@Param("exerciseId") long labExerciseId) {
+        return labQuestionDao.findLanguageByExerciseId(labExerciseId);
     }
 }

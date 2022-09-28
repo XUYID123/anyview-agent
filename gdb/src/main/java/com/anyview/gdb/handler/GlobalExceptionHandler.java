@@ -3,6 +3,7 @@ package com.anyview.gdb.handler;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.gdb.exception.NullBackTraceInfoException;
 import com.anyview.gdb.exception.XdbHandlerUnExitException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.ObjectError;
@@ -55,5 +56,11 @@ public class GlobalExceptionHandler {
     public ResultDto<?> exceptionHandler(Throwable t){
         log.error("出现异常",t);
         return ResultDto.buildSimpleErrorMessage(t.getMessage());
+    }
+
+    @ExceptionHandler(NullBackTraceInfoException.class)
+    public ResultDto<?> nullBackTraceInfoException(NullBackTraceInfoException t){
+        log.error(t.getMessage());
+        return ResultDto.buildSimpleErrorMessage("调试异常");
     }
 }

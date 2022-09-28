@@ -22,6 +22,7 @@ import javax.annotation.Resource;
 import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.COMMA;
+import static com.anyview.gdb.factory.XdbCodeHandlerFactory.getHandlerOfCurUserIfNullWillReCreate;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 @Service
@@ -56,7 +57,7 @@ public class DebugServiceImpl implements DebugService {
         debugFormat.setContent(question.getContent());
         Date questionUpdateTime = question.getUpdatedDate();
         //Map<?, ?> errorOrder = new HashMap<>();
-        CodeHandler codeHandler=getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
+        CodeHandler codeHandler = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 1);
         if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
             exerciseService.resetRunExercise(exercise);
             exerciseService.saveRandom(exercise);
@@ -84,7 +85,10 @@ public class DebugServiceImpl implements DebugService {
     public ResultDto<?> executeNextStep(NextStepFormat nextStepFormat) {
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
-        Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).nextStepOj(cmd);
+        Data data =
+                getHandlerOfCurUserIfNullWillReCreate(
+                    exerciseService.getExerciseLanguageType(nextStepFormat.getEID()), 1
+                ).nextStepOj(cmd);
         if(!data.isNeedInput()) {
             if (data.isEnd() && !isTeacher) {
                 Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
@@ -100,7 +104,7 @@ public class DebugServiceImpl implements DebugService {
     public ResultDto<?> executeQuitDebug(QuitDebugFormat quitDebugFormat) {
         Integer exerciseId = quitDebugFormat.getEID();
         boolean isTeacher = quitDebugFormat.getIsTeacher();
-        CodeHandler codeHandler = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
+        CodeHandler codeHandler = getHandlerOfCurUserIfNullWillReCreate(exerciseService.getExerciseLanguageType(exerciseId), 1);
         if (codeHandler == null) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
@@ -122,10 +126,11 @@ public class DebugServiceImpl implements DebugService {
         if (!isTeacher) {
             saveBp(breakPointOrWatchpointFormat);
         }
-        return ResultDto.buildSuccessData(getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).changeBreakPoint(breakPointOrWatchpointFormat).getContent());
+        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(breakPointOrWatchpointFormat.getEID(), 1).changeBreakPoint(breakPointOrWatchpointFormat).getContent());
     }
 
     @Override
+    // todo 增加eid参数 使用 getHandlerOfCurUserIfNullWillReCreate
     public ResultDto<?> executeGetFollowVariate(String name) {
         return ResultDto.buildSuccessData(getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).getFollowVariate(name).getContent());
     }
@@ -144,7 +149,7 @@ public class DebugServiceImpl implements DebugService {
             exercise.setWatchpoints(JSON.toJSONString(changeWatchPoint(watchPoints,addedWatchPoints,deletedWatchPoints)));
             exerciseService.savePoints(exercise);
         }
-        return ResultDto.buildSuccessData(getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).setWatchPoint(breakPointOrWatchpointFormat).getContent());
+        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(breakPointOrWatchpointFormat.getEID(), 1).setWatchPoint(breakPointOrWatchpointFormat).getContent());
     }
 
     /**

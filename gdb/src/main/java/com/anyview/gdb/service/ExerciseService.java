@@ -22,6 +22,13 @@ public interface ExerciseService {
 //    Exercise getById(Long id);
 
     /**
+     * 获取学生做题信息的题目语言
+     * @param exerciseId exerciseId
+     * @return 语言类型
+     */
+    int getExerciseLanguageType(Integer exerciseId);
+
+    /**
      * 执行获取学生错误测试集合
      * @param exerciseId 练习(做题数据)id
      * @return 统一返回

@@ -1,10 +1,16 @@
 package com.anyview.gdb.factory;
 
+import com.anyview.dto.CurrentUserInfo;
 import com.anyview.gdb.utils.debugger.GDB.GdbCodeHandler;
 import com.anyview.gdb.utils.debugger.GDB.GdbLabCodeHandler;
 import com.anyview.gdb.utils.debugger.PDB.PdbCodeHandler;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.enums.LanguageEnum;
+
+import java.util.Objects;
+
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerById;
 
 /**
  * @author ojj
@@ -56,6 +62,15 @@ public class XdbCodeHandlerFactory {
             throw new NullPointerException("无此作业功能");
         }
 
+    }
+
+    public static CodeHandler getHandlerOfCurUserIfNullWillReCreate(int languageId, int workType){
+        String codeHandlerId = createCodeHandlerIdOfCurrentUser();
+        CodeHandler codeHandler = getHandlerById(codeHandlerId);
+        if(Objects.isNull(codeHandler)){
+            codeHandler =  createCodeHandler(languageId, workType, codeHandlerId, CurrentUserInfo.get().getName());
+        }
+        return codeHandler;
     }
 
     public static CodeHandler createCodeHandler(int languageId, int workType, String  id, String username){

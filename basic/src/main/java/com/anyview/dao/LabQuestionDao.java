@@ -2,6 +2,7 @@ package com.anyview.dao;
 
 import com.anyview.entity.LabQuestion;
 import com.anyview.entity.Question;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 import java.util.Map;
@@ -90,4 +91,10 @@ public interface LabQuestionDao extends BaseDao<Long, LabQuestion> {
      */
     List<Long> findIdByBankId(Long questionBankId);
 
+    /**
+     * 获取学生做题信息的题目语言
+     * @param labExerciseId labExerciseId
+     * @return 语言类型
+     */
+    int getQuestionLanguageByExerciseId(@Param("exerciseId") long labExerciseId);
 }

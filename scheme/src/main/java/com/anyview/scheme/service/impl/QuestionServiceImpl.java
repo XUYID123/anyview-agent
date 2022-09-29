@@ -181,69 +181,56 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
         Long questionId = question.getId();
         //无论更新还是添加都需要赋值的信息
         question.setUpdatedUserData(userInfo);
-        question.setPublicLevel(publicUtil.getRealPublicLevel(question.getPublicLevel(), schoolIds));
-        //获取文件dto 生成xml字符串
-        FileAndXmlProcessor xmlMaker = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage());
-        xmlMaker.checkAndGetValidFileDtos(fileDtos, question.getName());
-        xmlMaker.makeXml(question, fileDtos);
+		question.setPublicLevel(publicUtil.getRealPublicLevel(question.getPublicLevel(),schoolIds));
+		//获取文件dto 生成xml字符串
+		FileAndXmlProcessor xmlMaker = FileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(question.getLanguage());
+		xmlMaker.checkAndGetValidFileDtos(fileDtos,question.getName());
+		xmlMaker.makeXml(question,fileDtos);
 
-        //判断题目在题库中是否有重名现象
-        Map<String, Object> prams = new HashMap<>(2);
-        prams.put("bankId", question.getBankId());
-        prams.put("name", question.getName());
-        Question findQuestion = super.find(prams);
-        //找到了对应题库其对应的id与传入id不相同，则说明有冲突（更新冲突和添加冲突）
-        if (findQuestion != null && !findQuestion.getId().equals(questionId)) {
-            throw new RuntimeException("该题库已存在名为[" + question.getName() + "]的题目");
-        }
+		//判断题目在题库中是否有重名现象
+		Map<String,Object> prams = new HashMap<>(2);
+		prams.put("bankId",question.getBankId());
+		prams.put("name",question.getName());
+		Question findQuestion = super.find(prams);
+		//找到了对应题库其对应的id与传入id不相同，则说明有冲突（更新冲突和添加冲突）
+		if (findQuestion != null && !findQuestion.getId().equals(questionId)) {
+			throw new RuntimeException("该题库已存在名为["+question.getName()+"]的题目");
+		}
 
-        //更新题目时 题目id不为null 要删除与原有的学校关系后判断若为部分公开则再添加关系
-        if (question.getId() != null) {
-            questionDao.update(question);
-            delAndInsRelBetweenSchoolAndQuestion(question, schoolIds);
-            //更新题目把原来的代码提示删除，再重新添加
-            completeDao.delCompleteByPid(questionId);
-        } else {
-            //添加题目时 题目id为null 若为部分公开则再添加关系
-            //只有添加时才需赋值的信息
-            question.setCreatedUserData(userInfo);
-            questionDao.insert(question);
+		//更新题目时 题目id不为null 要删除与原有的学校关系后判断若为部分公开则再添加关系
+		if (question.getId() != null) {
+			questionDao.update(question);
+			delAndInsRelBetweenSchoolAndQuestion(question,schoolIds);
+		} else {
+			//添加题目时 题目id为null 若为部分公开则再添加关系
+			//只有添加时才需赋值的信息
+			question.setCreatedUserData(userInfo);
+			questionDao.insert(question);
 
-            //若部分公开 则添加题目和大学的中间表关系
-            if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
-                questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(), schoolIds);
-            }
-            //若本校公开 则添加题目和大学的中间表关系
-            QuestionBank questionBank = questionBankService.find(question.getBankId());
-            if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
-                questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(), Collections.singletonList(questionBank.getSchoolId()));
-            }
-        }
-        //todo:分词
-        Map<String, Integer> map = completeUtil.findWord(question.getContent());
-        //存到表里
-        Complete complete = new Complete();
-        Set<String> set = map.keySet();
-        for (String value : set) {
-            complete.setValue(value);
-            complete.setScore(map.get(value));
-            complete.setPid(questionId);
-            completeDao.insert(complete);
-        }
+			//若部分公开 则添加题目和大学的中间表关系
+			if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+				questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(),schoolIds);
+			}
+			//若本校公开 则添加题目和大学的中间表关系
+			QuestionBank questionBank = questionBankService.find(question.getBankId());
+			if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+				questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(),Collections.singletonList(questionBank.getSchoolId()));
+			}
+		}
 
-        //先删除该题目所对应的所有知识点关系后添加知识点
-        modifyRelBetweenQuestionAndKnowledgePoint(question);
-    }
+		//先删除该题目所对应的所有知识点关系后添加知识点
+		modifyRelBetweenQuestionAndKnowledgePoint(questionDto.getId(), questionDto.getKnowledgePointList());
+	}
 
-    @Override
-    public Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions) {
-        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-        //根据题库id获取数据库中题目列表
-        Map<String, Object> params = new HashMap<>(1);
-        params.put("bankId", questionBank.getId());
-        List<Question> questionsInDb = questionDao.findByParams(params);
+	@Override
+	public Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions) {
+	    UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+		//根据题库id获取数据库中题目列表
+		Map<String,Object> params = new HashMap<>(1);
+		params.put("bankId",questionBank.getId());
+		List<Question> questionsInDb = questionDao.findByParams(params);
 
-        //添加到set
+		//添加到set
         Set<String> questionNamesInDb = questionsInDb.stream().map(Question::getName).collect(Collectors.toSet());
 
         //更新数量
@@ -294,43 +281,38 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
             }
         }
 
+		//添加知识点关系
+		for (Question question : questions) {
+			modifyRelBetweenQuestionAndKnowledgePoint(question.getId(), question.getKnowledgePointList());
+		}
 
-        //添加知识点关系
-        for (Question question : questions) {
-            modifyRelBetweenQuestionAndKnowledgePoint(question);
-        }
+		return updateNum;
+	}
 
-        return updateNum;
-    }
+	@Override
+	public Long deleteAll(List<Long> ids) {
+		//判断测试表和作业表中是否有使用中的题目
+		for (Long id : ids) {
+			if (exerciseDao.countExercisesByQuestionIdOrBankId(id,null) != 0 ||
+					schemeContentTableDao.countSchemeByQuestionIdOrBankId(id,null) != 0) {
+				Question question = questionDao.find(id);
+				throw new RuntimeException("题目["+ question.getName() +"]正在被使用正在被使用中，不能删除！");
+			}
+		}
+		return super.deleteAll(ids);
+	}
 
-    @Override
-    public Long deleteAll(List<Long> ids) {
-        //判断测试表和作业表中是否有使用中的题目
-        for (Long id : ids) {
-            if (exerciseDao.countExercisesByQuestionIdOrBankId(id, null) != 0 ||
-                    schemeContentTableDao.countSchemeByQuestionIdOrBankId(id, null) != 0) {
-                Question question = questionDao.find(id);
-                throw new RuntimeException("题目[" + question.getName() + "]正在被使用正在被使用中，不能删除！");
-            }
-        }
-        //删除题目相关的代码补全
-        for (Long id : ids) {
-            completeDao.delCompleteByPid(id);
-        }
-        return super.deleteAll(ids);
-    }
+	@Override
+	public AnyviewPageInfo<Question> findByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+		Page page = PageHelper.startPage(pageNumber,pageSize);
+		List<Question> questions = questionDao.findByPage(params);
+		return new AnyviewPageInfo<>(questions);
+	}
 
-    @Override
-    public AnyviewPageInfo<Question> findByPage(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
-        Page page = PageHelper.startPage(pageNumber, pageSize);
-        List<Question> questions = questionDao.findByPage(params);
-        return new AnyviewPageInfo<>(questions);
-    }
-
-    @Override
-    public List<Question> findBySchemeId(Long schemeId) {
-        return questionDao.findBySchemeId(schemeId);
-    }
+	@Override
+	public List<Question> findBySchemeId(Long schemeId) {
+		return questionDao.findBySchemeId(schemeId);
+	}
 
     @Override
     public Long findQuestionCountBySchemeId(Long schemeId) {
@@ -367,63 +349,61 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
     }
 
 
-    @Override
-    public int getProblemKind(Long pid) {
-        return questionDao.getProblemKind(pid);
-    }
+	@Override
+	public int getProblemKind(Long pid) {
+		return  questionDao.getProblemKind(pid);
+	}
 
-    @Override
-    public String getCodeTemplateByExerciseId(Long exerciseId) {
-        return questionDao.getStudentAnswerTemplateByExerciseId(exerciseId);
-    }
+	@Override
+	public String getCodeTemplateByExerciseId(Long exerciseId) {
+		return questionDao.getStudentAnswerTemplateByExerciseId(exerciseId);
+	}
 
 
-    /**
-     * 修改题目与学校的关系 （先删除再增加）
-     *
-     * @param question  题目对象
-     * @param schoolIds 部分公开学校id
-     */
-    private void delAndInsRelBetweenSchoolAndQuestion(Question question, List<Long> schoolIds) {
-        Long questionId = question.getId();
-        questionAndSchoolDao.delRelBetweenQuestionAndSchoolByQid(questionId);
-        //若为部分公开则需添加关系内容
-        if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
-            questionAndSchoolDao.insertRelBetweenQuestionAndSchool(questionId, schoolIds);
-        }
-        //若本校公开 则添加题目和大学的中间表关系
-        QuestionBank questionBank = questionBankService.find(question.getBankId());
-        if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
-            questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(), Collections.singletonList(questionBank.getSchoolId()));
-        }
-    }
 
-    /**
-     * 增改题目的时候先删除知识点后再添加知识点
-     *
-     * @param question 获取的题目
-     */
-    private void modifyRelBetweenQuestionAndKnowledgePoint(Question question) {
-        questionAndKnowledgePointDao.deleteByPid(question.getId());
 
-        QuestionAndKnowledgePoint questionAndKnowledgePoint = new QuestionAndKnowledgePoint();
+	/**
+	 * 修改题目与学校的关系 （先删除再增加）
+	 * @param question 题目对象
+	 * @param schoolIds 部分公开学校id
+	 */
+	private void delAndInsRelBetweenSchoolAndQuestion(Question question,List<Long> schoolIds) {
+		Long questionId = question.getId();
+		questionAndSchoolDao.delRelBetweenQuestionAndSchoolByQid(questionId);
+		//若为部分公开则需添加关系内容
+		if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+			questionAndSchoolDao.insertRelBetweenQuestionAndSchool(questionId,schoolIds);
+		}
+		//若本校公开 则添加题目和大学的中间表关系
+		QuestionBank questionBank = questionBankService.find(question.getBankId());
+		if (Objects.requireNonNull(question.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+			questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(),Collections.singletonList(questionBank.getSchoolId()));
+		}
+	}
 
-        //判断知识点是否合理
-        knowledgePointService.knowledgePointsIsExist(question.getKnowledgePointList());
-        //遍历知识点集合
-        List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
-        for (KnowledgePoint knowledgePoint : knowledgePointList) {
-            //根据知识点number获取知识点的id
+	/**
+	 * 增改题目的时候先删除知识点后再添加知识点
+	 */
+	private void modifyRelBetweenQuestionAndKnowledgePoint(Long questionId, List<KnowledgePoint> knowledgePointList) {
+		questionAndKnowledgePointDao.deleteByPid(questionId);
+
+		QuestionAndKnowledgePoint questionAndKnowledgePoint = new QuestionAndKnowledgePoint();
+
+		//判断知识点是否合理
+        knowledgePointService.knowledgePointsIsExist(knowledgePointList);
+		//遍历知识点集合
+		for (KnowledgePoint knowledgePoint : knowledgePointList) {
+			//根据知识点number获取知识点的id
             Map<String, String> map = Collections.singletonMap("number", knowledgePoint.getNumber());
-            KnowledgePoint findKnowledge = knowledgePointDao.findByParams(map).get(0);
-            //设置中间表内容
-            questionAndKnowledgePoint.setKid(findKnowledge.getId());
-            questionAndKnowledgePoint.setWeight(knowledgePoint.getWeight());
-            questionAndKnowledgePoint.setPid(question.getId());
-            //添加知识点关系
-            questionAndKnowledgePointDao.insert(questionAndKnowledgePoint);
-        }
-    }
+			KnowledgePoint findKnowledge = knowledgePointDao.findByParams(map).get(0);
+			//设置中间表内容
+			questionAndKnowledgePoint.setKid(findKnowledge.getId());
+			questionAndKnowledgePoint.setWeight(knowledgePoint.getWeight());
+			questionAndKnowledgePoint.setPid(questionId);
+			//添加知识点关系
+			questionAndKnowledgePointDao.insert(questionAndKnowledgePoint);
+		}
+	}
 
 
 }

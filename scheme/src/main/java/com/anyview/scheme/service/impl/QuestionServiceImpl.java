@@ -217,7 +217,18 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 				questionAndSchoolDao.insertRelBetweenQuestionAndSchool(question.getId(),Collections.singletonList(questionBank.getSchoolId()));
 			}
 		}
+        //todo:分词
+        Map<String, Integer> map = completeUtil.findWord(question.getSubject());
+        //存到表里
+        Complete complete = new Complete();
+        Set<String> set = map.keySet();
 
+        for (String value : set) {
+            complete.setValue(value);
+            complete.setScore(map.get(value));
+            complete.setPid(question.getId());
+            completeDao.insert(complete);
+        }
 		//先删除该题目所对应的所有知识点关系后添加知识点
 		modifyRelBetweenQuestionAndKnowledgePoint(questionDto.getId(), questionDto.getKnowledgePointList());
 	}
@@ -299,6 +310,10 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 				throw new RuntimeException("题目["+ question.getName() +"]正在被使用正在被使用中，不能删除！");
 			}
 		}
+        //删除题目相关的代码补全
+        for (Long id : ids) {
+            completeDao.delCompleteByPid(id);
+        }
 		return super.deleteAll(ids);
 	}
 

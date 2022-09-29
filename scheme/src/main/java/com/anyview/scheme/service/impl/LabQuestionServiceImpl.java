@@ -197,7 +197,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         for (String value : set) {
             labComplete.setValue(value);
             labComplete.setScore(map.get(value));
-            labComplete.setQuestionId(questionId);
+            labComplete.setQuestionId(labQuestion.getId());
             labCompleteDao.insert(labComplete);
         }
 

@@ -74,8 +74,6 @@ public class CodeCFileAndXmlProcessor extends AbstractFileAndXmlProcessor<Questi
      */
     private void setAndGetSpecificXmlContent(Question question, String xml) {
         try {
-            //设置doc中的内容
-            xml = fileAndXmlProcessingUtil.setSpecificContentToTarget("doc",question.getSubject(),xml);
             //获取Stds.cpp的内容
             String stdAns = fileAndXmlProcessingUtil.getSpecificContentById("cpp-file","Stds.cpp", xml);
             question.setStdAnswer(stdAns);

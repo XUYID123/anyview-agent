@@ -52,15 +52,11 @@ public class XdbControllerLogger {
         sb.append("IP             : ").append(request.getRemoteAddr()).append("\n");
         // 打印请求的用户信息
         sb.append("User           : 姓名:").append(currentUser.getName()).append(",ID:").append(currentUser.getId()).append("\n");
-        // 打印请求入参
-        sb.append("Request Args   : ").append(new Gson().toJson(proceedingJoinPoint.getArgs())).append("\n");
 
         // 执行Target方法
         long startTime = System.currentTimeMillis();
         Object result = proceedingJoinPoint.proceed();
 
-        // 打印出参
-        sb.append("Response Args  : ").append(new Gson().toJson(result)).append("\n");
         // 打印耗时
         sb.append("Time-Consuming : ").append(System.currentTimeMillis() - startTime).append("ms").append("\n");
         // 方法结束分割

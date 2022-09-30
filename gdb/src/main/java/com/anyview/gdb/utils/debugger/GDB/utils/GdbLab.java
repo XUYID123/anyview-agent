@@ -7,7 +7,7 @@ import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.enums.WokeTypeEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+
 
 import java.io.*;
 import java.util.*;
@@ -35,7 +35,6 @@ public class GdbLab {
     //行号
     private String lineNum;
 
-    private String oldLineNum;
 
     /**
      * 文件路径

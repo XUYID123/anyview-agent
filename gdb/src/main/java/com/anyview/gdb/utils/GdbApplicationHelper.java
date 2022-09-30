@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -124,7 +125,8 @@ public abstract class GdbApplicationHelper {
 		}
 
 		public static void updateHandlerLastOperateTime(String id){
-			getHandlerByIdNotNull(id).setHandlerLastUsedTimeStamp(System.currentTimeMillis());
+			CodeHandler codeHandler = getHandlerById(id);
+			Optional.of(codeHandler).ifPresent(handler -> handler.setHandlerLastUsedTimeStamp(System.currentTimeMillis()));
 		}
 
 		public static boolean isContain(String id){

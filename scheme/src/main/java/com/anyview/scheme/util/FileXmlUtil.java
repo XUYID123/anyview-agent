@@ -32,7 +32,7 @@ import java.util.*;
  * </problem>
  * @date 2022-09-30 9:32
  */
-public class XmlFileUtil {
+public class FileXmlUtil {
 
 
     /**
@@ -53,7 +53,11 @@ public class XmlFileUtil {
                 continue;
             }
             String fileName = fileDto.getFilename();
-            String suffix = fileName.substring(fileName.lastIndexOf("."));
+            int suffixIndex = fileName.lastIndexOf(".") + 1;
+            if (suffixIndex == 0) {
+                continue;
+            }
+            String suffix = fileName.substring(suffixIndex);
             if ("".equals(suffix)) {
                 continue;
             }

@@ -197,7 +197,7 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         for (String value : set) {
             labComplete.setValue(value);
             labComplete.setScore(map.get(value));
-            labComplete.setQuestionId(questionId);
+            labComplete.setQuestionId(labQuestion.getId());
             labCompleteDao.insert(labComplete);
         }
 
@@ -268,10 +268,10 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         }
 
         //todo: 分词
+        LabComplete labComplete = new LabComplete();
         for (LabQuestionDto question : questions) {
             Map<String, Integer> map = completeUtil.findWord(question.getSubject());
             //存到表里
-            LabComplete labComplete = new LabComplete();
             Set<String> set = map.keySet();
             for (String value : set) {
                 labComplete.setValue(value);

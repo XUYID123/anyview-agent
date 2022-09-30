@@ -25,7 +25,7 @@ public class CompleteUtil {
     /**
      *  匹配规则:第一个只能是字母或下划线，后面是字母数字或者下划线
      */
-    Pattern pattern = Pattern.compile("^[a-zA-Z_][a-zA-Z0-9_]*$");
+    Pattern pattern = Pattern.compile("[a-zA-Z_][a-zA-Z0-9_]*");
     /**
      * 将题目中的英文提取出来，存在map集合里
      * @param content 题目内容

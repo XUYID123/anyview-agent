@@ -230,7 +230,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
             completeDao.insert(complete);
         }
 		//先删除该题目所对应的所有知识点关系后添加知识点
-		modifyRelBetweenQuestionAndKnowledgePoint(questionDto.getId(), questionDto.getKnowledgePointList());
+		modifyRelBetweenQuestionAndKnowledgePoint(question.getId(), questionDto.getKnowledgePointList());
 	}
 
 	@Override
@@ -279,10 +279,11 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
             }
         }
         //todo:分词
+        Complete complete = new Complete();
         for (Question question : questions) {
             Map<String, Integer> map = completeUtil.findWord(question.getContent());
             //存到表里
-            Complete complete = new Complete();
+
             Set<String> set = map.keySet();
             for (String value : set) {
                 complete.setValue(value);

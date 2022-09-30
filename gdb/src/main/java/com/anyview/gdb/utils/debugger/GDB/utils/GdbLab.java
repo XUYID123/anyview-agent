@@ -34,6 +34,8 @@ public class GdbLab {
     //行号
     private String lineNum;
 
+    private String oldLineNum;
+
     /**
      * 文件路径
      */
@@ -496,6 +498,15 @@ public class GdbLab {
                 }
             }
 
+            //在刚开启调试时还没有给oldLineNum设置值
+            if (oldLineNum != null || oldLineNum.length() != 0) {
+                //如果oldLineNum与lineNum相同，再执行一次nextStep
+                if (oldLineNum.equals(lineNum)) {
+                    nextStep(cmd);
+                }
+            }
+
+            oldLineNum = lineNum;
             data.setLineNum(lineNum);
             data.setPath(path);
         }

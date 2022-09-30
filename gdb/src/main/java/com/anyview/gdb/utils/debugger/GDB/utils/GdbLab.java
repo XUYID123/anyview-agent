@@ -499,7 +499,7 @@ public class GdbLab {
             }
 
             //在刚开启调试时还没有给oldLineNum设置值
-            if (oldLineNum != null || oldLineNum.length() != 0) {
+            if (oldLineNum != null && oldLineNum.length() != 0) {
                 //如果oldLineNum与lineNum相同，再执行一次nextStep
                 if (oldLineNum.equals(lineNum)) {
                     nextStep(cmd);

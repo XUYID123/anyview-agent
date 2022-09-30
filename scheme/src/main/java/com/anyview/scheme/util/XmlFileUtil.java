@@ -13,7 +13,23 @@ import java.util.*;
  * @author fzw
  * 一个fileDto和xml转换工具
  * 题目xml存储结构为
- *
+ * <?xml version="1.0" encoding="UTF-8"?>
+ * <problem>
+ *     <h-files>
+ *          <h-file ID="SqStack.h" filename="SqStack.h" last_update_date="2022-09-15 14:13:19">
+ *              文件内容
+ *          </h-file>
+ *     </h-files>
+ *     <cpp-files>
+ *          <cpp-file ID="Main.cpp" filename="Main.cpp" last_update_date="2022-09-16 16:09:38">
+ *              文件内容
+ *          </cpp-file>
+ *          <cpp-file ID="SqStack.cpp" filename="SqStack.cpp" last_update_date="2022-08-22 11:04:40">
+ *              文件内容
+ *          </cpp-file>
+ *      </cpp-files>
+ * <o-files/>
+ * </problem>
  * @date 2022-09-30 9:32
  */
 public class XmlFileUtil {

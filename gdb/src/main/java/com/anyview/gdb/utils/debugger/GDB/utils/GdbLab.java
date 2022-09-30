@@ -499,15 +499,6 @@ public class GdbLab {
                 }
             }
 
-            //在刚开启调试时还没有给oldLineNum设置值，需要判断非空
-            if (StringUtils.isNotEmpty(oldLineNum)) {
-                //如果oldLineNum与lineNum相同，再执行一次nextStep
-                if (oldLineNum.equals(lineNum)) {
-                    nextStep(cmd);
-                }
-            }
-
-            oldLineNum = lineNum;
             data.setLineNum(lineNum);
             data.setPath(path);
         }

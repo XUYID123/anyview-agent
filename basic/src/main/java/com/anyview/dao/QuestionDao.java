@@ -142,4 +142,11 @@ public interface QuestionDao extends BaseDao<Long, Question>{
      * @return :
      */
 	String getStudentAnswerTemplateByExerciseId(@Param("exerciseId") Long exerciseId);
+
+	/**
+	 * 获取学生做题信息的题目语言
+	 * @param exerciseId exerciseId
+	 * @return 语言类型
+	 */
+	int getQuestionLanguageByExerciseId(@Param("exerciseId") int exerciseId);
 }

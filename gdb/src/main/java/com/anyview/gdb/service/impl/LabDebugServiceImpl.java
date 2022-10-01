@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 
 import static com.anyview.gdb.constant.DebugConstants.COMMA;
 import static com.anyview.gdb.constant.DebugConstants.DataConstants.*;
+import static com.anyview.gdb.factory.XdbCodeHandlerFactory.getHandlerOfCurUserIfNullWillReCreate;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerByIdNotNull;
 
@@ -74,7 +75,7 @@ public class LabDebugServiceImpl implements LabDebugService {
         if (updateTime == null || updateTime.before(questionUpdateTime)) {
             labExercise.setUpdateTime(Calendar.getInstance().getTime());
         }
-        Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).startDebugLab(debugInfo, visualData, watchPointList);
+        Data data = getHandlerOfCurUserIfNullWillReCreate(labQuestion.getLanguage(), 0).startDebugLab(debugInfo, visualData, watchPointList);
         // data.Exception ?
         if (!debugInfo.getIsTeacher()) {
             setLabExerciseBreakPoint(labExercise, debugInfo.getBreakPointInfo());
@@ -87,14 +88,14 @@ public class LabDebugServiceImpl implements LabDebugService {
     @Override
     public ResultDto<?> executeNextStep(NextStepInfo nextStepInfo) {
         String cmd = nextStepInfo.getCmd();
-        Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).nextStepLab(cmd);
+        Data data = getHandlerOfCurUserIfNullWillReCreate(labExerciseService.getQuestionLanguageByExerciseId(nextStepInfo.getLabExerciseId()), 0).nextStepLab(cmd);
         Map<String, Object> dtoMap = new HashMap<>();
         return ResultDto.buildSuccessData(wrapData(dtoMap, data));
     }
 
     @Override
     public ResultDto<?> executeQuitDebug(QuitDebugInfo quitDebugInfo) {
-        CodeHandler codeHandler = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
+        CodeHandler codeHandler = getHandlerOfCurUserIfNullWillReCreate(labExerciseService.getQuestionLanguageByExerciseId(quitDebugInfo.getLabExerciseId()), 0);
         if (codeHandler == null) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
@@ -110,7 +111,7 @@ public class LabDebugServiceImpl implements LabDebugService {
         if (!isTeacher) {
             saveBreakPoints(breakPointInfo);
         }
-        return ResultDto.buildSuccessData(getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).changeBreakPointLab(breakPointInfo).getContent());
+        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(labExerciseService.getQuestionLanguageByExerciseId(breakPointInfo.getLabExerciseId()), 0).changeBreakPointLab(breakPointInfo).getContent());
     }
 
     @Override
@@ -129,6 +130,7 @@ public class LabDebugServiceImpl implements LabDebugService {
     }
 
     @Override
+    // todo 增加 labexerciseID参数
     public ResultDto<?> executeGetFollowVariate(String name) {
         return ResultDto.buildSuccessData(getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).getFollowVariate(name).getContent());
     }
@@ -146,7 +148,7 @@ public class LabDebugServiceImpl implements LabDebugService {
             labExercise.setWatchPoints(JSON.toJSONString(changeWatchPoint(watchPoints,addedWatchPoints,deletedWatchPoints)));
             labExerciseService.saveWatchPoint(labExercise);
         }
-        return ResultDto.buildSuccessData(getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).setWatchPointLab(watchPointInfo).getContent());
+        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(labExerciseService.getQuestionLanguageByExerciseId(watchPointInfo.getLabExerciseId()), 0).setWatchPointLab(watchPointInfo).getContent());
     }
 
     private void saveBreakPoints(BreakPointInfo breakPointInfo){

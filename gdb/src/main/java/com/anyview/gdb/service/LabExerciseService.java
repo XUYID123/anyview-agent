@@ -5,6 +5,7 @@ import com.anyview.entity.CodeContent;
 import com.anyview.entity.LabExercise;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -69,4 +70,11 @@ public interface LabExerciseService {
      * @return 统一返回
      */
     ResultDto<Void> saveWatchPoint(LabExercise labExercise);
+
+    /**
+     * 获取学生做题信息的题目语言
+     * @param labExerciseId labExerciseId
+     * @return 语言类型
+     */
+    int getQuestionLanguageByExerciseId(@Param("exerciseId") long labExerciseId);
 }

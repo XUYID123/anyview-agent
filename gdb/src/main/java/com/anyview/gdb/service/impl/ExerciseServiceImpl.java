@@ -2,6 +2,7 @@ package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.dao.ExerciseDao;
+import com.anyview.dao.QuestionDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
@@ -24,6 +25,7 @@ import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.HandleErrorOrderConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.CURLY_BRACKET;
+import static com.anyview.gdb.factory.XdbCodeHandlerFactory.getHandlerOfCurUserIfNullWillReCreate;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 /**
@@ -35,7 +37,11 @@ import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 @Service
 public class ExerciseServiceImpl implements ExerciseService {
 
+    @Resource
     private final ExerciseDao exerciseDao;
+
+    @Resource
+    private QuestionDao questionDao;
 
     @Resource
     private QuestionService questionService;
@@ -47,6 +53,11 @@ public class ExerciseServiceImpl implements ExerciseService {
     @Autowired
     public ExerciseServiceImpl(ExerciseDao exerciseDao) {
         this.exerciseDao = exerciseDao;
+    }
+
+    @Override
+    public int getExerciseLanguageType(Integer exerciseId){
+        return questionDao.getQuestionLanguageByExerciseId(exerciseId);
     }
 
 
@@ -79,7 +90,7 @@ public class ExerciseServiceImpl implements ExerciseService {
         if (REMOVE.equals(action) && exercise.getExerciseStatus() != TWO) {
             return ResultDto.buildSimpleErrorMessage(FAILED);
         }
-        errorOrder = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).handleErrorOrder(order, action, errorOrder);
+        errorOrder = getHandlerOfCurUserIfNullWillReCreate(getExerciseLanguageType(exerciseId), 1).handleErrorOrder(order, action, errorOrder);
         if (errorOrder.isEmpty()) {
             exercise.setRandom(0);
         }

@@ -35,6 +35,7 @@ import static com.anyview.gdb.constant.DebugConstants.ExeInputConstants.RUN;
 import static com.anyview.gdb.constant.DebugConstants.RESULT;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
 import static com.anyview.gdb.factory.XdbCodeHandlerFactory.createCodeHandler;
+import static com.anyview.gdb.factory.XdbCodeHandlerFactory.getHandlerOfCurUserIfNullWillReCreate;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 /**
@@ -81,7 +82,7 @@ public class CodeServiceImpl implements CodeService {
         }
         Question question = questionService.getById(exercise.getPid());
         setCompileFormat(compileFormat, question);
-        String cmpResult = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).compile(compileFormat);
+        String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 1).compile(compileFormat);
         // TODO 暴力反射
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
         exercise.setExerciseStatus(1);
@@ -117,7 +118,7 @@ public class CodeServiceImpl implements CodeService {
         Question question = questionService.getById(exercise.getPid());
         Date questionUpdateTime = question.getUpdatedDate();
         Map<?, ?> errorOrder = new HashMap<>();
-        CodeHandler codeHandler=getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
+        CodeHandler codeHandler = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 1);
         // 做题数据的时间早于题目更新时间，该做题数据进行重置
         if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
             exerciseService.resetRunExercise(exercise);
@@ -171,7 +172,7 @@ public class CodeServiceImpl implements CodeService {
         String inputStr = exeInputFormat.getInputStr();
         boolean isTeacher = exeInputFormat.getIsTeacher();
 
-        Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).exeInput(inputStr);
+        Data data = getHandlerOfCurUserIfNullWillReCreate(exerciseService.getExerciseLanguageType(exerciseId), 1).exeInput(inputStr);
         if (data.isEnd() && !isTeacher) {
             exerciseService.setRandom(data, exercise);
             exerciseService.saveRecord(data, exercise);
@@ -195,6 +196,7 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     public ResultDto<?> executeInterruptInput() {
+        // todo 修改为 getHandlerOfCurUserIfNullWillReCreate(exerciseService.getExerciseLanguageType(exerciseId), 1)
         getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).interruptInput();
         return ResultDto.buildSuccessMessage("终止程序输入成功！");
     }

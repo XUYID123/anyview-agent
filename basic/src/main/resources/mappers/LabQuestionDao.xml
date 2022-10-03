@@ -486,4 +486,12 @@
         FROM t_lab_question  AS p
         WHERE p.Enabled = 1 AND p.bank_id = #{questionBankId}
     </select>
+
+    <select id="getQuestionLanguageByExerciseId" resultType="java.lang.Integer">
+        SELECT q.LANGUAGE
+        FROM t_lab_question q
+            LEFT JOIN t_lab_exercise e
+                ON q.id = e.question_id
+        WHERE e.id = #{labExerciseId};
+    </select>
 </mapper>

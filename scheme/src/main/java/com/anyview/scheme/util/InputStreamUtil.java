@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.Objects;
 
 /**
  * @author fzw
@@ -23,7 +24,11 @@ public class InputStreamUtil {
      */
     public static String getString(InputStream inputStream) throws IOException {
         byte[] bytes = getByteArray(inputStream);
-        return new String(bytes, getEncode(bytes));
+        String encode = getEncode(bytes);
+        if (Objects.isNull(encode)) {
+            throw new RuntimeException("不支持该文件编码集");
+        }
+        return new String(bytes, encode);
     }
 
 
@@ -33,13 +38,13 @@ public class InputStreamUtil {
      * @return 字符集
      */
     private static String getEncode(byte[] bytes) {
-        int readSize = 99;
-        if (bytes.length < 99)  {
+        int readSize = 100;
+        if (bytes.length < 100) {
             readSize = bytes.length;
         }
         UniversalDetector detector = new UniversalDetector(null);
         //给部分数据去识别
-        detector.handleData(bytes, -1, readSize);
+        detector.handleData(bytes, 0, readSize);
         detector.dataEnd();
         //返回字符集
         return detector.getDetectedCharset();

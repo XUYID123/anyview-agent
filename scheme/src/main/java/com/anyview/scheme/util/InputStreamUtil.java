@@ -38,13 +38,9 @@ public class InputStreamUtil {
      * @return 字符集
      */
     private static String getEncode(byte[] bytes) {
-        int readSize = 100;
-        if (bytes.length < 100) {
-            readSize = bytes.length;
-        }
         UniversalDetector detector = new UniversalDetector(null);
         //给部分数据去识别
-        detector.handleData(bytes, 0, readSize);
+        detector.handleData(bytes, 0, bytes.length);
         detector.dataEnd();
         //返回字符集
         return detector.getDetectedCharset();

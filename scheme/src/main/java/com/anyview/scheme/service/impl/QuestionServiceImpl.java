@@ -248,7 +248,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
             } else {
                 //只有添加时才需赋值的信息
                 question.setCreatedUserData(userInfo);
-
+                question.setUpdatedUserData(userInfo);
                 //找不到同名的题目则过滤 并添加入数据库的列表中去
                 questionDao.insert(question);
                 //若部分公开 则添加题目和大学的中间表关系

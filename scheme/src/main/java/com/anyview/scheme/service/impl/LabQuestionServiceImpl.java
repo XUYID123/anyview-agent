@@ -190,18 +190,19 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             insertQuestionWorks(labQuestionDto);
         }
         //todo: 分词
-        Map<String, Integer> map = completeUtil.findWord(labQuestionDto.getSubject());
-        //存到表里
-        LabComplete labComplete = new LabComplete();
-        Set<String> set = map.keySet();
-        for (String value : set) {
-            labComplete.setValue(value);
-            labComplete.setScore(map.get(value));
-            labComplete.setQuestionId(labQuestion.getId());
-            labCompleteDao.insert(labComplete);
+        Map<String, Integer> map = completeUtil.labFindWord(labQuestionDto.getBeforeClass(),
+                labQuestionDto.getOnClass(),labQuestionDto.getAfterClass(),labQuestionDto.getSubject());
+        if (map!=null) {
+            //存到表里
+            LabComplete labComplete = new LabComplete();
+            Set<String> set = map.keySet();
+            for (String value : set) {
+                labComplete.setValue(value);
+                labComplete.setScore(map.get(value));
+                labComplete.setQuestionId(labQuestion.getId());
+                labCompleteDao.insert(labComplete);
+            }
         }
-
-
         //解析并添加练习题
         LabHtmlFileUtil.parseLabPracticeQuestions(labQuestionDto);
         QuestionBank questionBank = questionBankService.findDetailQuestionBank(labQuestionDto.getBankId());
@@ -270,17 +271,19 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         //todo: 分词
         LabComplete labComplete = new LabComplete();
         for (LabQuestionDto question : questions) {
-            Map<String, Integer> map = completeUtil.findWord(question.getSubject());
-            //存到表里
-            Set<String> set = map.keySet();
-            for (String value : set) {
-                labComplete.setValue(value);
-                labComplete.setScore(map.get(value));
-                labComplete.setQuestionId(question.getId());
-                labCompleteDao.insert(labComplete);
+            Map<String, Integer> map = completeUtil.labFindWord(question.getBeforeClass(), question.getOnClass(),
+                    question.getAfterClass(), question.getSubject());
+            if (map != null) {
+                //存到表里
+                Set<String> set = map.keySet();
+                for (String value : set) {
+                    labComplete.setValue(value);
+                    labComplete.setScore(map.get(value));
+                    labComplete.setQuestionId(question.getId());
+                    labCompleteDao.insert(labComplete);
+                }
             }
         }
-
 
         //添加知识点关系
         for (LabQuestionDto question : questions) {

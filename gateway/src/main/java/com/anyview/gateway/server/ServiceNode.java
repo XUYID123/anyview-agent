@@ -6,6 +6,8 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
+ * 真实节点
+ * 可以通过添加特性字段来区分不同的实例
  * @author Makonike
  * @date 2022-10-05 20:36
  **/

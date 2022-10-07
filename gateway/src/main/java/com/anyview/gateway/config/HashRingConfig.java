@@ -43,7 +43,6 @@ public class HashRingConfig {
         this.clientFactory = clientFactory;
     }
 
-
     /**
      * @param client                 负载均衡客户端
      * @param loadBalancerProperties 负载均衡配置
@@ -78,7 +77,5 @@ public class HashRingConfig {
         logger.debug("初始化 ConsistentHashRouter: {}", consistentHashRouter);
         return consistentHashRouter;
     }
-
-
 
 }

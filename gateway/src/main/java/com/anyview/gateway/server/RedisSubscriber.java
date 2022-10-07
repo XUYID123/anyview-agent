@@ -41,7 +41,8 @@ public class RedisSubscriber {
     public RedisSubscriber(DiscoveryClient discoveryClient,
                            WebSocketProperties webSocketProperties,
                            ConsistentHashRouter<ServiceNode> consistentHashRouter,
-                           RedisTemplate<Object, Object> redisTemplate, FanoutSender fanoutSender) {
+                           RedisTemplate<Object, Object> redisTemplate,
+                           FanoutSender fanoutSender) {
         this.discoveryClient = discoveryClient;
         this.webSocketProperties = webSocketProperties;
         this.consistentHashRouter = consistentHashRouter;
@@ -53,6 +54,15 @@ public class RedisSubscriber {
         this.consistentHashRouter = consistentHashRouter;
     }
 
+
+    /**
+     * Redis 订阅者消费, 默认方法名为 handleMessage,
+     *
+     * @param webSocketMessageJson WebSocket 实例上下线事件的消息： WebSocketMessage 对象的序列化字符串
+     * @see <a href="https://lawrenceli.me/blog/websocket-cluster">WebSocket 集群方案</a>
+     * @see com.anyview.gateway.config.RedisConfig
+     */
+    @SuppressWarnings("unused")
     public void handleMessage(String webSocketMessageJson) throws InterruptedException {
         WebSocketMessage webSocketMessage = JsonUtil.parseJson(webSocketMessageJson);
         logger.info("【Redis 订阅】网关收到 WebSocket 实例变化消息: {}", webSocketMessage);

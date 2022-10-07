@@ -1,11 +1,11 @@
 package com.anyview.gateway.server;
 
-import com.alibaba.fastjson.JSON;
 import com.anyview.constants.HashRingConstant;
 import com.anyview.utils.JsonUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
@@ -14,6 +14,7 @@ import java.util.List;
  * @author Makonike
  * @date 2022-10-05 21:04
  **/
+@Component
 public class FanoutSender {
 
     private static final Logger log = LoggerFactory.getLogger(FanoutSender.class);

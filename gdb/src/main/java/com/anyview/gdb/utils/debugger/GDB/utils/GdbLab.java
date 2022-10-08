@@ -213,6 +213,16 @@ public class GdbLab {
         data.setLineNum(lastLineNum);
         setDebugDetailsLab();
 
+        //如果下一步中调用了库函数，并且有赋值等其他操作，程序会在这一行停留两次，这里我们再次执行step
+        if (cmd.contains("step")){
+            List<String> bts = getBackTrace(false);
+
+            if (bts.get(0).contains(lineNum)){
+                writer.write(cmd);
+                writer.flush();
+            }
+            data.setLineNum(String.valueOf(Integer.valueOf(data.getLineNum())+1));
+        }
         return data;
     }
 

@@ -222,7 +222,7 @@ public class GdbLab {
         if (writer != null) {
             writer.close();
         }
-        if (p != null) {
+        if (p != null && p.isAlive()) {
             p.destroy();
         }
 

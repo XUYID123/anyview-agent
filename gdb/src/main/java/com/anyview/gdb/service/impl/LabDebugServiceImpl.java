@@ -32,8 +32,7 @@ import java.util.stream.Collectors;
 import static com.anyview.gdb.constant.DebugConstants.COMMA;
 import static com.anyview.gdb.constant.DebugConstants.DataConstants.*;
 import static com.anyview.gdb.factory.XdbCodeHandlerFactory.getHandlerOfCurUserIfNullWillReCreate;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerByIdNotNull;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 /**
  * @author ojj
@@ -95,7 +94,7 @@ public class LabDebugServiceImpl implements LabDebugService {
 
     @Override
     public ResultDto<?> executeQuitDebug(QuitDebugInfo quitDebugInfo) {
-        CodeHandler codeHandler = getHandlerOfCurUserIfNullWillReCreate(labExerciseService.getQuestionLanguageByExerciseId(quitDebugInfo.getLabExerciseId()), 0);
+        CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
         if (codeHandler == null) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());

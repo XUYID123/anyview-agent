@@ -52,7 +52,7 @@ public class ReleaseSource {
             log.info(errorTip);
             preCodeHandlerNum = totalNum;
             preRemoveNum = removeNum;
-        },0,2,TimeUnit.MINUTES);
+        },0,5,TimeUnit.MINUTES);
 
     }
 }

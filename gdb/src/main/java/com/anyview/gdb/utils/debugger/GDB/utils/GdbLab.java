@@ -193,6 +193,7 @@ public class GdbLab {
         data.setStatus(status);
         data.setLineNum(lineNum);
         String lastLineNum = lineNum;
+        String lastPath = path;
 
         writer.write(cmd);
         writer.flush();
@@ -215,24 +216,11 @@ public class GdbLab {
 
         //如果下一步中调用了库函数，并且有赋值等其他操作，程序会在这一行停留两次，这里我们再次执行step
         if (cmd.contains("step")) {
-            List<String> bts = getBackTrace(false);
-            String nowLineNum = null;
-
-            if (bts.size() > 0) {
-                String line = bts.get(0);
-                int lineIndex = line.lastIndexOf(":");
-                if (lineIndex != -1) {
-                    nowLineNum = line.substring(lineIndex + 1).trim();
-                }
-            } else {
-                throw new NullBackTraceInfoException("获取不到栈信息");
-            }
-
-            if (lineNum.equals(nowLineNum)) {
+            if (lastLineNum.equals(lineNum) && lastPath.equals(path)) {
                 writer.write(cmd);
                 writer.flush();
+                setLineNum();
             }
-            data.setLineNum(String.valueOf(Integer.valueOf(data.getLineNum()) + 1));
         }
         return data;
     }

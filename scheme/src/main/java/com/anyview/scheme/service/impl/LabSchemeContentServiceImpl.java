@@ -89,25 +89,36 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
         //检验作业表类型
         checkSchemeType(schemeId);
         Integer num = 0;
+        //转换为schemeContent
+        List<LabSchemeContent> schemeContents = new ArrayList<>();
         for (int i = 0; i < questionIds.size(); i++) {
             LabSchemeContent labSchemeContent = new LabSchemeContent();
             labSchemeContent.setSchemeId(schemeId);
             labSchemeContent.setQuestionId(questionIds.get(i));
             labSchemeContent.setScore(scores.get(i));
-            insert(labSchemeContent);
+            schemeContents.add(labSchemeContent);
             num++;
         }
-        //更新作业表
-        Scheme scheme = new Scheme();
-        scheme.setId(schemeId);
-        scheme.setUpdatedUserData(SchemeApplicationHelper.getCurrentUserInfo());
-        schemeService.update(scheme);
+        //添加到数据库
+        addQuestionToScheme(schemeContents, schemeId);
         List<Long> classIdList = classService.findBySchemeId(schemeId);
         if(classIdList!=null && classIdList.size()>0) {
             classIdList.forEach(userFeignService::reloadClassExercise);
         }
         return num;
     }
+
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    void addQuestionToScheme(List<LabSchemeContent> labSchemeContents, Long schemeId) {
+        for (LabSchemeContent labSchemeContent : labSchemeContents) {
+            insert(labSchemeContent);
+        }
+        Scheme scheme = new Scheme();
+        scheme.setId(schemeId);
+        scheme.setUpdatedUserData(SchemeApplicationHelper.getCurrentUserInfo());
+        schemeService.update(scheme);
+    }
+
 
     private void checkSchemeType(Long schemeId) {
         //获取scheme类型

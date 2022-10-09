@@ -126,7 +126,7 @@ public abstract class GdbApplicationHelper {
 
 		public static void updateHandlerLastOperateTime(String id){
 			CodeHandler codeHandler = getHandlerById(id);
-			Optional.of(codeHandler).ifPresent(handler -> handler.setHandlerLastUsedTimeStamp(System.currentTimeMillis()));
+			Optional.ofNullable(codeHandler).ifPresent(handler -> handler.setHandlerLastUsedTimeStamp(System.currentTimeMillis()));
 		}
 
 		public static boolean isContain(String id){

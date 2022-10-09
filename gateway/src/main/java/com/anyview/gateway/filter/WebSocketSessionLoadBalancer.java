@@ -1,9 +1,11 @@
 package com.anyview.gateway.filter;
 
 import com.anyview.constants.HashRingConstant;
+import com.anyview.dto.UserInfo;
 import com.anyview.gateway.config.WebSocketProperties;
 import com.anyview.gateway.server.ServiceNode;
 import com.anyview.hashring.ConsistentHashRouter;
+import com.anyview.utils.JwtUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -56,7 +58,7 @@ public class WebSocketSessionLoadBalancer implements ReactorServiceInstanceLoadB
         ServerWebExchange exchange = (ServerWebExchange) request.getContext();
         URI originalUrl = (URI) exchange.getAttributes().get(ServerWebExchangeUtils.GATEWAY_REQUEST_URL_ATTR);
         String instancesId = originalUrl.getHost();
-        if (webSocketProperties.getService().getName().equals(instancesId)) {
+        if (webSocketProperties.getServiceName().equals(instancesId)) {
             // 获取需要参与哈希的字段，此项目为 userId
             final String userIdFromRequest = getUserIdFromRequest(exchange);
             if (null != userIdFromRequest && null != this.serviceInstanceListSupplierProvider) {
@@ -72,7 +74,7 @@ public class WebSocketSessionLoadBalancer implements ReactorServiceInstanceLoadB
     @SuppressWarnings("deprecation")
     public Mono<Response<ServiceInstance>> choose() {
         logger.debug("【RoundRobin】无 userId 的请求，对于 WebSocket 服务也没有意义，轮询转发...");
-        RoundRobinLoadBalancer roundRobinLoadBalancer = new RoundRobinLoadBalancer(serviceInstanceListSupplierProvider, webSocketProperties.getService().getName());
+        RoundRobinLoadBalancer roundRobinLoadBalancer = new RoundRobinLoadBalancer(serviceInstanceListSupplierProvider, webSocketProperties.getServiceName());
         return roundRobinLoadBalancer.choose();
     }
 

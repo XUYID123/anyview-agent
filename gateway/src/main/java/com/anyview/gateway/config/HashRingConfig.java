@@ -7,6 +7,7 @@ import com.anyview.hashring.ConsistentHashRouter;
 import com.anyview.hashring.VirtualNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.cloud.gateway.config.LoadBalancerProperties;
@@ -29,13 +30,13 @@ import java.util.Map;
 public class HashRingConfig {
     private static final Logger logger = LoggerFactory.getLogger(HashRingConfig.class);
 
-    final RedisTemplate<Object, Object> redisTemplate;
+    final RedisTemplate<String, Object> redisTemplate;
 
     final WebSocketProperties websocketProperties;
 
     private final LoadBalancerClientFactory clientFactory;
 
-    public HashRingConfig(RedisTemplate<Object, Object> redisTemplate,
+    public HashRingConfig(@Qualifier("redisTemplate") RedisTemplate<String, Object> redisTemplate,
                           WebSocketProperties websocketProperties,
                           LoadBalancerClientFactory clientFactory) {
         this.redisTemplate = redisTemplate;

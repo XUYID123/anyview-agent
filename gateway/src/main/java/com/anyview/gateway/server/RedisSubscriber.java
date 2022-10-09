@@ -6,9 +6,9 @@ import com.anyview.gateway.config.WebSocketProperties;
 import com.anyview.hashring.ConsistentHashRouter;
 import com.anyview.hashring.VirtualNode;
 import com.anyview.hashring.WebSocketMessage;
-import com.anyview.utils.JsonUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
@@ -34,14 +34,14 @@ public class RedisSubscriber {
 
     final DiscoveryClient discoveryClient;
     final WebSocketProperties webSocketProperties;
-    final RedisTemplate<Object, Object> redisTemplate;
+    final RedisTemplate<String, Object> redisTemplate;
     final FanoutSender fanoutSender;
     private ConsistentHashRouter<ServiceNode> consistentHashRouter;
 
     public RedisSubscriber(DiscoveryClient discoveryClient,
                            WebSocketProperties webSocketProperties,
                            ConsistentHashRouter<ServiceNode> consistentHashRouter,
-                           RedisTemplate<Object, Object> redisTemplate,
+                           @Qualifier("redisTemplate") RedisTemplate<String, Object> redisTemplate,
                            FanoutSender fanoutSender) {
         this.discoveryClient = discoveryClient;
         this.webSocketProperties = webSocketProperties;
@@ -64,7 +64,7 @@ public class RedisSubscriber {
      */
     @SuppressWarnings("unused")
     public void handleMessage(String webSocketMessageJson) throws InterruptedException {
-        WebSocketMessage webSocketMessage = JsonUtil.parseJson(webSocketMessageJson);
+        WebSocketMessage webSocketMessage = JSON.parseObject(webSocketMessageJson, WebSocketMessage.class);
         logger.info("【Redis 订阅】网关收到 WebSocket 实例变化消息: {}", webSocketMessage);
         String upOrDown = webSocketMessage.getContent();
         // 实例的标识：IP
@@ -113,7 +113,9 @@ public class RedisSubscriber {
         }
         // 将最新的哈希环放到 Redis
         SortedMap<Long, VirtualNode<ServiceNode>> ring = consistentHashRouter.getRing();
-        redisTemplate.opsForHash().putAll(HashRingConstant.HASH_RING_REDIS, ring);
+        ring.keySet().forEach(e->{
+            redisTemplate.opsForHash().put(HashRingConstant.HASH_RING_REDIS, ring.get(e).getKey(), ring.get(e).getPhysicalNode());
+        });
         logger.info("【哈希环】实例上线之后为 {}", JSON.toJSONString(ring));
     }
 

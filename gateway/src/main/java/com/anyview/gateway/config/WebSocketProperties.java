@@ -1,40 +1,25 @@
 package com.anyview.gateway.config;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
-import java.io.Serializable;
 import java.util.Properties;
 
 /**
  * @author Makonike
  * @date 2022-10-05 17:22
  **/
+@ConfigurationProperties(prefix = "websocket")
 @Configuration
 public class WebSocketProperties extends Properties {
+
     private static final long serialVersionUID = -7568982050310381466L;
 
-    private String nacosServerAddress;
+    @Value("${websocket.service.name}")
+    private String serviceName;
 
-    private String nacosNamespace;
-
-    private Service service;
-
-    public static class Service implements Serializable {
-
-        private static final long serialVersionUID = 4470917617306041628L;
-
-        private String name;
-
-        public String getName() {
-            return name;
-        }
-
-        public void setName(String name) {
-            this.name = name;
-        }
-    }
-
-    public Service getService() {
-        return service;
+    public String getServiceName() {
+        return serviceName;
     }
 }

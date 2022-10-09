@@ -70,8 +70,6 @@ public class CodePythonFileAndXmlProcessor extends AbstractFileAndXmlProcessor<Q
 
     private void setAndGetSpecificXmlContent(Question question, String xml) {
         try {
-            //设置doc中的内容
-            xml = fileAndXmlProcessingUtil.setSpecificContentToTarget("doc",question.getSubject(),xml);
             //获取stds.py中的内容
             String stdAns = fileAndXmlProcessingUtil.getSpecificContentById("py-file","Stds.py", xml);
             question.setStdAnswer(stdAns);

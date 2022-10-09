@@ -3,6 +3,7 @@ package com.anyview.scheme.service.excel.processorAbstract;
 
 import com.anyview.dto.FileDto;
 import com.anyview.scheme.util.DateFormatTransformUtil;
+import com.anyview.scheme.util.InputStreamUtil;
 import com.anyview.scheme.util.ZipFileUtil;
 import lombok.SneakyThrows;
 import org.dom4j.*;
@@ -298,11 +299,11 @@ public class FileAndXmlProcessingUtil {
             if (entry.getKey().equals(fileType)) {
                 boolean valueOfValueType = entry.getValue();
                 if (isGetFileString(valueOfValueType)) {
-                    return getFileString(inputStreamOfFile);
+                    return InputStreamUtil.getString(inputStreamOfFile);
                 }
 
                 if (isGetFileByteArrayString(valueOfValueType)) {
-                    return getFileByteArrayString(inputStreamOfFile);
+                    return InputStreamUtil.getByteArrayString(inputStreamOfFile);
                 }
                 return "";
             }

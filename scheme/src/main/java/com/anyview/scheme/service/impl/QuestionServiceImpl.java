@@ -215,7 +215,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 		}
 
 		//先删除该题目所对应的所有知识点关系后添加知识点
-		modifyRelBetweenQuestionAndKnowledgePoint(question);
+		modifyRelBetweenQuestionAndKnowledgePoint(questionDto.getId(), questionDto.getKnowledgePointList());
 	}
 
 	@Override
@@ -248,7 +248,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
             } else {
                 //只有添加时才需赋值的信息
                 question.setCreatedUserData(userInfo);
-
+                question.setUpdatedUserData(userInfo);
                 //找不到同名的题目则过滤 并添加入数据库的列表中去
                 questionDao.insert(question);
                 //若部分公开 则添加题目和大学的中间表关系
@@ -265,7 +265,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 
 		//添加知识点关系
 		for (Question question : questions) {
-			modifyRelBetweenQuestionAndKnowledgePoint(question);
+			modifyRelBetweenQuestionAndKnowledgePoint(question.getId(), question.getKnowledgePointList());
 		}
 
 		return updateNum;
@@ -363,17 +363,15 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 
 	/**
 	 * 增改题目的时候先删除知识点后再添加知识点
-	 * @param question 获取的题目
 	 */
-	private void modifyRelBetweenQuestionAndKnowledgePoint(Question question) {
-		questionAndKnowledgePointDao.deleteByPid(question.getId());
+	private void modifyRelBetweenQuestionAndKnowledgePoint(Long questionId, List<KnowledgePoint> knowledgePointList) {
+		questionAndKnowledgePointDao.deleteByPid(questionId);
 
 		QuestionAndKnowledgePoint questionAndKnowledgePoint = new QuestionAndKnowledgePoint();
 
 		//判断知识点是否合理
-        knowledgePointService.knowledgePointsIsExist(question.getKnowledgePointList());
+        knowledgePointService.knowledgePointsIsExist(knowledgePointList);
 		//遍历知识点集合
-		List<KnowledgePoint> knowledgePointList = question.getKnowledgePointList();
 		for (KnowledgePoint knowledgePoint : knowledgePointList) {
 			//根据知识点number获取知识点的id
             Map<String, String> map = Collections.singletonMap("number", knowledgePoint.getNumber());
@@ -381,7 +379,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 			//设置中间表内容
 			questionAndKnowledgePoint.setKid(findKnowledge.getId());
 			questionAndKnowledgePoint.setWeight(knowledgePoint.getWeight());
-			questionAndKnowledgePoint.setPid(question.getId());
+			questionAndKnowledgePoint.setPid(questionId);
 			//添加知识点关系
 			questionAndKnowledgePointDao.insert(questionAndKnowledgePoint);
 		}

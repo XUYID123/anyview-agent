@@ -280,7 +280,7 @@
         p.chapter,
         p.difficulty,
         p.remark,
-        lib.LName,
+        lib.LName questionBankName,
         GROUP_CONCAT(s.VName) AS schemeNames
         FROM t_lab_question AS p
         INNER JOIN problemlibtable AS lib ON lib.LID = p.bank_id
@@ -458,7 +458,6 @@
         WHERE p.Enabled = 1
         AND sc.Enabled = 1
         AND s.VID = #{schemeId}
-        GROUP BY p.id
     </select>
 
     <select id="findQuestionContentByExerciseId" resultType="java.lang.String">
@@ -479,5 +478,20 @@
         WHERE le.Enabled = 1
         AND p.Enabled = 1
         AND le.id = #{exerciseId}
+    </select>
+
+    <select id="findIdByBankId" resultType="java.lang.Long">
+        SELECT
+        p.id
+        FROM t_lab_question  AS p
+        WHERE p.Enabled = 1 AND p.bank_id = #{questionBankId}
+    </select>
+
+    <select id="getQuestionLanguageByExerciseId" resultType="java.lang.Integer">
+        SELECT q.LANGUAGE
+        FROM t_lab_question q
+            LEFT JOIN t_lab_exercise e
+                ON q.id = e.question_id
+        WHERE e.id = #{labExerciseId};
     </select>
 </mapper>

@@ -89,25 +89,36 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
         //检验作业表类型
         checkSchemeType(schemeId);
         Integer num = 0;
+        //转换为schemeContent
+        List<LabSchemeContent> schemeContents = new ArrayList<>();
         for (int i = 0; i < questionIds.size(); i++) {
             LabSchemeContent labSchemeContent = new LabSchemeContent();
             labSchemeContent.setSchemeId(schemeId);
             labSchemeContent.setQuestionId(questionIds.get(i));
             labSchemeContent.setScore(scores.get(i));
-            insert(labSchemeContent);
+            schemeContents.add(labSchemeContent);
             num++;
         }
-        //更新作业表
-        Scheme scheme = new Scheme();
-        scheme.setId(schemeId);
-        scheme.setUpdatedUserData(SchemeApplicationHelper.getCurrentUserInfo());
-        schemeService.update(scheme);
+        //添加到数据库
+        addQuestionToScheme(schemeContents, schemeId);
         List<Long> classIdList = classService.findBySchemeId(schemeId);
         if(classIdList!=null && classIdList.size()>0) {
             classIdList.forEach(userFeignService::reloadClassExercise);
         }
         return num;
     }
+
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class})
+    void addQuestionToScheme(List<LabSchemeContent> labSchemeContents, Long schemeId) {
+        for (LabSchemeContent labSchemeContent : labSchemeContents) {
+            insert(labSchemeContent);
+        }
+        Scheme scheme = new Scheme();
+        scheme.setId(schemeId);
+        scheme.setUpdatedUserData(SchemeApplicationHelper.getCurrentUserInfo());
+        schemeService.update(scheme);
+    }
+
 
     private void checkSchemeType(Long schemeId) {
         //获取scheme类型
@@ -149,8 +160,9 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     public PageInfo<LabQuestionDto> findLabSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
         //创建对象时已经检查了是否分页安全
         AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
-
-        PageHelper.startPage(pageNumber, pageSize);
+        if (anyviewPageable.isPageable()) {
+            PageHelper.startPage(pageNumber, pageSize);
+        }
         List<LabQuestion> labQuestions = labQuestionDao.findBySchemeIdAndQuestionName(params);
         List<LabQuestionDto> labQuestionDtos =  labQuestions.stream().map(p->{
             DozerBeanMapper dozerBeanMapper = new DozerBeanMapper();
@@ -158,7 +170,10 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
             labQuestionDto.setSchemeId((Long)params.get("schemeId"));
             return labQuestionDto;
         }).collect(Collectors.toList());
-        return new AnyviewPageInfo<>(labQuestionDtos);
+        PageInfo<LabQuestion> pageInfo = new PageInfo<>(labQuestions);
+        AnyviewPageInfo<LabQuestionDto> labQuestionPageInfo = new AnyviewPageInfo<>(labQuestionDtos);
+        labQuestionPageInfo.setTotal(pageInfo.getTotal());
+        return labQuestionPageInfo;
     }
 
     @Override

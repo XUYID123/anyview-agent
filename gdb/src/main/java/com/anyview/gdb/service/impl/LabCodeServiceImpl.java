@@ -30,6 +30,7 @@ import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.DataConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.RESULT;
 import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
+import static com.anyview.gdb.factory.XdbCodeHandlerFactory.getHandlerOfCurUserIfNullWillReCreate;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerByIdNotNull;
 
@@ -63,7 +64,7 @@ public class LabCodeServiceImpl implements LabCodeService {
         LabQuestion question = labQuestIonService.getById(labExercise.getQuestionId());
         setCompileInfo(compileInfo, question);
         // 编译
-        String cmpResult = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).compileLab(compileInfo);
+        String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 0).compileLab(compileInfo);
         // 保存代码
         labExerciseService.saveCode(eId, compileInfo.getCodeInfos());
         // TODO 解决暴力反射
@@ -85,7 +86,7 @@ public class LabCodeServiceImpl implements LabCodeService {
         Date exerciseUpdateTime = labExercise.getUpdateTime();
         LabQuestion labQuestion = labQuestIonService.getById(labExercise.getQuestionId());
         Date questionUpdateTime = labQuestion.getUpdatedDate();
-        CodeHandler codeHandler=getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser());
+        CodeHandler codeHandler = getHandlerOfCurUserIfNullWillReCreate(labQuestion.getLanguage(), 0);
         // 做题数据的时间早于题目更新时间，该做题数据进行重置
         if (exerciseUpdateTime == null || exerciseUpdateTime.before(questionUpdateTime)) {
             labExercise.setUpdateTime(Calendar.getInstance().getTime());
@@ -141,7 +142,7 @@ public class LabCodeServiceImpl implements LabCodeService {
         Long labExerciseId = exeInputInfo.getLabExerciseId();
         String inputStr = exeInputInfo.getInputStr();
         boolean isTeacher = exeInputInfo.getIsTeacher();
-        Data data = getHandlerByIdNotNull(createCodeHandlerIdOfCurrentUser()).exeInput(inputStr);
+        Data data = getHandlerOfCurUserIfNullWillReCreate(labExerciseService.getQuestionLanguageByExerciseId(labExerciseId), 0).exeInput(inputStr);
         Map<String, Object> dtoMap = new HashMap<>();
         return ResultDto.buildSuccessData(wrapData(dtoMap, data));
     }

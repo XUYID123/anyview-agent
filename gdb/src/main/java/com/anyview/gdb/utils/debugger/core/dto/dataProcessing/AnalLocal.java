@@ -504,7 +504,6 @@ public class AnalLocal {
         }
         //获取这个指针的type，和可视化相关
         writer.write("whatis " + rootVar + "\n");
-        System.out.println("whatis " + rootVar + "\n");
         writer.flush();
         String type = gdbReader
                 .read(data)
@@ -641,9 +640,7 @@ public class AnalLocal {
         ptObj.setIsCite(pointer.getIsCite());
         //获取这个指针所指向对象的具体内容(例 print *p)
         writer.write("p " + ptObj.getName() + "\n");//值
-        System.out.println("p " + ptObj.getName() + "\n");
         writer.flush();
-        System.out.println("repeat");
         value = gdbReader.read(data).trim();
 
         if (!value.equals("")) {
@@ -759,7 +756,6 @@ public class AnalLocal {
             for (i = 0; i < length; i++) {
                 List<Integer> shapeCopy = new ArrayList<>(shape);//保存数组形状，在处理同一维度的所有元素时应保持数组形状相同
                 name[1] = String.valueOf(i);
-                // System.out.println(name[0]+name[1]+name[2]+" "+shape);
                 nextList.add(getArrayElem(shape, name));//获取下一维元素，一直递归，直到数组对象是最后一维
 
                 shape = new ArrayList<>(shapeCopy);//恢复数组形状
@@ -824,7 +820,6 @@ public class AnalLocal {
         }
         //看一下这个结构体里面存了哪些种类的数据，例如elems可以为   <ElemType data,LNode *next>，知道有哪些类型才好方便给解析
         elems = elems.subList(1, elems.size() - 2);
-        //System.out.println(elems);
         Stack<Character> stack = new Stack<>();
         //对<ElemType data；,LNode *next；>一行一行分析
         for (String elem : elems) {
@@ -852,7 +847,6 @@ public class AnalLocal {
                 String memStr = (struct.getType().contains("*") || struct.getName().contains("*")) ? "->" : ".";
                 // <ElemType data,LNode *next> 比如这里*next 我们只要next
                 String name = (struct.getName() + memStr + elem).replace("*", "");
-                //System.out.println("********elem********: " + elem + "\nname: " + name);
                 Variate member = new Variate();
                 member.setName(name);
 
@@ -863,7 +857,6 @@ public class AnalLocal {
                 writer.write("p " + name + "\n");
                 writer.flush();
                 value = gdbReader.read(data).trim();
-                //System.out.println("value: " + value);
                 index = value.indexOf("=");
                 if (index != -1) {
                     value = value.substring(index + 2).trim();

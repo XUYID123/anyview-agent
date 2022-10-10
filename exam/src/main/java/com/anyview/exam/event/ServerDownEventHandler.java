@@ -10,12 +10,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Component;
 
 /**
  * 监听服务下线的处理器
  * @author Makonike
  * @date 2022-10-07 20:49
  **/
+@Component
 public class ServerDownEventHandler implements ApplicationListener<ContextClosedEvent> {
 
     private static final Logger logger = LoggerFactory.getLogger(ServerDownEventHandler.class);

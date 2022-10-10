@@ -6,6 +6,8 @@ import com.anyview.gateway.config.WebSocketProperties;
 import com.anyview.hashring.ConsistentHashRouter;
 import com.anyview.hashring.VirtualNode;
 import com.anyview.hashring.WebSocketMessage;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -13,10 +15,7 @@ import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.SortedMap;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -37,11 +36,13 @@ public class RedisSubscriber {
     final RedisTemplate<String, Object> redisTemplate;
     final FanoutSender fanoutSender;
     private ConsistentHashRouter<ServiceNode> consistentHashRouter;
+    private static ObjectMapper objectMapper = new ObjectMapper();
+
 
     public RedisSubscriber(DiscoveryClient discoveryClient,
                            WebSocketProperties webSocketProperties,
                            ConsistentHashRouter<ServiceNode> consistentHashRouter,
-                           @Qualifier("redisTemplate") RedisTemplate<String, Object> redisTemplate,
+                           @Qualifier("redisTemplate1") RedisTemplate<String, Object> redisTemplate,
                            FanoutSender fanoutSender) {
         this.discoveryClient = discoveryClient;
         this.webSocketProperties = webSocketProperties;
@@ -114,7 +115,13 @@ public class RedisSubscriber {
         // 将最新的哈希环放到 Redis
         SortedMap<Long, VirtualNode<ServiceNode>> ring = consistentHashRouter.getRing();
         ring.keySet().forEach(e->{
-            redisTemplate.opsForHash().put(HashRingConstant.HASH_RING_REDIS, ring.get(e).getKey(), ring.get(e).getPhysicalNode());
+            try {
+                VirtualNode<ServiceNode> node = ring.get(e);
+                logger.info("【添加节点】key:{}, value:{}, key:{}, value:{}", e, ring.get(e), ring.get(e).getKey(), ring.get(e).getPhysicalNode());
+                redisTemplate.opsForHash().put(HashRingConstant.HASH_RING_REDIS, String.valueOf(e), objectMapper.writeValueAsString(node));
+            } catch (JsonProcessingException ex) {
+                ex.printStackTrace();
+            }
         });
         logger.info("【哈希环】实例上线之后为 {}", JSON.toJSONString(ring));
     }

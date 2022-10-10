@@ -1,10 +1,13 @@
 package com.anyview.gateway.config;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.anyview.constants.HashRingConstant;
 import com.anyview.gateway.filter.CustomReactiveLoadBalanceFilter;
 import com.anyview.gateway.server.ServiceNode;
 import com.anyview.hashring.ConsistentHashRouter;
 import com.anyview.hashring.VirtualNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -36,7 +39,9 @@ public class HashRingConfig {
 
     private final LoadBalancerClientFactory clientFactory;
 
-    public HashRingConfig(@Qualifier("redisTemplate") RedisTemplate<String, Object> redisTemplate,
+    private static ObjectMapper objectMapper = new ObjectMapper();
+
+    public HashRingConfig(@Qualifier("redisTemplate1") RedisTemplate<String, Object> redisTemplate,
                           WebSocketProperties websocketProperties,
                           LoadBalancerClientFactory clientFactory) {
         this.redisTemplate = redisTemplate;
@@ -62,17 +67,22 @@ public class HashRingConfig {
     }
 
     @Bean
-    @SuppressWarnings("unchecked")
     public ConsistentHashRouter<ServiceNode> init() {
         // 先从 Redis 中获取哈希环(网关集群)
         final Map<Object, Object> ring = redisTemplate.opsForHash().entries(HashRingConstant.HASH_RING_REDIS);
         // 获取环中的所有真实节点
+        logger.info("ring:{}", ring);
         List<ServiceNode> serviceNodes = new ArrayList<>();
         for (Object key : ring.keySet()) {
-            Long hashKey = (Long) key;
-            VirtualNode<ServiceNode> virtualNode = (VirtualNode<ServiceNode>) ring.get(hashKey);
-            ServiceNode physicalNode = virtualNode.getPhysicalNode();
-            serviceNodes.add(physicalNode);
+            logger.info("key:{}", ring.get(key));
+            try {
+                VirtualNode<ServiceNode> virtualNode = objectMapper.readValue((String)ring.get(key), new TypeReference<VirtualNode<ServiceNode>>(){});
+                logger.info("virtualNode:{}", virtualNode);
+                ServiceNode physicalNode = virtualNode.getPhysicalNode();
+                serviceNodes.add(physicalNode);
+            } catch (JsonProcessingException e) {
+                e.printStackTrace();
+            }
         }
         ConsistentHashRouter<ServiceNode> consistentHashRouter = new ConsistentHashRouter<>(serviceNodes, HashRingConstant.VIRTUAL_COUNT);
         logger.debug("初始化 ConsistentHashRouter: {}", consistentHashRouter);

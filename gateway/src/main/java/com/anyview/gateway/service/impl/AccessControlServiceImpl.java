@@ -6,6 +6,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.AccessControl;
 import com.anyview.gateway.service.AccessControlService;
 import com.anyview.service.impl.BaseServiceImpl;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -24,9 +25,8 @@ public class AccessControlServiceImpl extends BaseServiceImpl<Long, AccessContro
     @Resource
     private AccessControlDao accessControlDao;
 
-    @Resource
-    private RedisTemplate<String, Object> redisTemplate;
-
+    @Qualifier("redisTemplate1")
+    private RedisTemplate<Object, Object> redisTemplate;
 
     @Override
     @PostConstruct

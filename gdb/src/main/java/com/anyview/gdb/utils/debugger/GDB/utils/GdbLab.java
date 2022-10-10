@@ -219,6 +219,7 @@ public class GdbLab {
             if (lastLineNum.equals(lineNum) && lastPath.equals(path)) {
                 writer.write(cmd);
                 writer.flush();
+                gdbReader.flush(data);
                 setLineNum();
             }
         }

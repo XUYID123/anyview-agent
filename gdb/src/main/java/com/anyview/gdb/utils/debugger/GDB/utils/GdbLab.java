@@ -1,11 +1,13 @@
 package com.anyview.gdb.utils.debugger.GDB.utils;
 
+import com.anyview.gdb.exception.NullBackTraceInfoException;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.enums.WokeTypeEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
+
 
 import java.io.*;
 import java.util.*;
@@ -33,10 +35,16 @@ public class GdbLab {
     //行号
     private String lineNum;
 
+
     /**
      * 文件路径
      */
     private String path;
+
+    /**
+     * 学生所有文件的文件名
+     */
+    private List<String> currentUserFileNameList;
 
     private String status;
 
@@ -129,14 +137,6 @@ public class GdbLab {
         gdbReader.read(data);
 
 
-        //让gdb执行tb random(int)命令
-        writer.write("tb random(int)\n");
-        writer.flush();
-        gdbReader.read(data);
-        //每运行一次都要停在check函数中，以判断结果是否正确，以及根据不同状态做不同处理
-        writer.write("b check_exec_printf\n");
-        writer.flush();
-        gdbReader.read(data);
         //阻塞在scanf，通知前端输入数据
         writer.write("b scanf\n");
         writer.flush();
@@ -168,6 +168,10 @@ public class GdbLab {
         writer.flush();
         // 读取题目代码的输出
         gdbReader.flush(data);
+
+        if (!data.isEnd()) {
+            redirect();
+        }
         // 回到学生文件后，设置调试细节信息
         setDebugDetailsLab();
 
@@ -189,6 +193,7 @@ public class GdbLab {
         data.setStatus(status);
         data.setLineNum(lineNum);
         String lastLineNum = lineNum;
+        String lastPath = path;
 
         writer.write(cmd);
         writer.flush();
@@ -203,11 +208,97 @@ public class GdbLab {
             gdbReader.flush(data);
         }
 
+        if (!data.isEnd()) {
+            redirect();
+        }
         data.setLineNum(lastLineNum);
-
         setDebugDetailsLab();
 
+        //如果下一步中调用了库函数，并且有赋值等其他操作，程序会在这一行停留两次，这里我们再次执行step
+        if (cmd.contains("step")) {
+            if (lastLineNum.equals(lineNum) && lastPath.equals(path)) {
+                writer.write(cmd);
+                writer.flush();
+                setLineNum();
+            }
+        }
         return data;
+    }
+
+    /**
+     * 当程序停在scanf、getchar等函数时，阻塞程序，让用户进行输入
+     * 当程序跳出属于学生的文件（例如进入库函数），直接退出，返回到学生的文件
+     *
+     * @throws IOException
+     */
+    private void redirect() throws IOException {
+
+        String function, fileName;
+        //获取当前gdb中调用栈的信息，用于判断gdb停留在哪个函数。
+        List<String> bts = getBackTrace(false);
+        //提取出gdb停留在哪个函数
+        if (bts.size() > 0) {
+            int start, end;
+            String funcStr = bts.get(0);
+
+            if ((start = funcStr.indexOf(" at ")) != -1) {
+                start += 4;
+            } else if ((start = funcStr.indexOf(" from ")) != -1) {
+                start += 6;
+            }
+            end = funcStr.lastIndexOf(":");
+            if (start >= 0) {
+                //获取文件名
+                fileName = end > 0 ? funcStr.substring(start, end).trim() : funcStr.substring(start).trim();
+                if ((start = fileName.lastIndexOf("/")) != -1) {
+                    fileName = fileName.substring(start + 1);
+                }
+            } else {
+                fileName = "unknownFile";
+            }
+
+            end = funcStr.indexOf("(");
+            //获取函数名
+            function = end == -1 ? funcStr : funcStr.substring(0, end).trim();
+
+        } else {
+            throw new NullBackTraceInfoException("获取不到栈信息");
+        }
+
+        //gdb停留在scanf、getchar等函数处，判断用户是否需要输入
+        // 如果需要输入，gdb阻塞在scanf函数，后端返回给前端让用户输入
+        if (function.contains("scanf") || function.contains("getchar")
+                || function.contains("av_scan") || function.contains("av_getchar")) {
+            //如果需要输入，在这里给data的needInput字段设置为true，并且直接返回前端，让用户输入
+            gdbReader.judgeInput(data);
+            //若需要输入直接return回去
+            //若用户不需要输入，此时c语言是不会报错的，所以我们也不会直接退出调试或者运行，而是continue或者step继续往下走。
+            if (!data.isNeedInput()) {
+                if (cmd.equals("continue\n") || status.contains("Run")) {
+                    writer.write("continue\n");
+                } else {
+                    writer.write("step\n");
+                }
+                writer.flush();
+                gdbReader.flush(data);
+                //回到学生的文件中
+                if (!data.isEnd()) {
+                    redirect();
+                }
+            }
+            return;
+        }
+
+        //停在不属于学生的文件中
+        if (!currentUserFileNameList.contains(fileName)){
+            writer.write("finish\n");
+            writer.flush();
+            gdbReader.flush(data);
+            //再次确认是否回到学生函数
+            if (!data.isEnd()) {
+                redirect();
+            }
+        }
     }
 
     /**
@@ -258,6 +349,9 @@ public class GdbLab {
                 writer.write("continue\n");
                 writer.flush();
                 gdbReader.flush(data);
+            }
+            if (!data.isEnd()){
+                redirect();
             }
         }
         setDebugDetailsLab();
@@ -490,7 +584,6 @@ public class GdbLab {
         for (i = 0; i < regex.size(); i++) {
             outputText = outputText.replace(regex.get(i), "");
         }
-        outputText = outputText.trim();
         data.replaceOutput(outputText);
     }
 
@@ -547,6 +640,10 @@ public class GdbLab {
 
     public void setPath(String path) {
         this.path = path;
+    }
+
+    public void setCurrentUserFileNameList(List<String> currentUserFileNameList){
+        this.currentUserFileNameList = currentUserFileNameList;
     }
 
     public BufferedWriter getWriter() {

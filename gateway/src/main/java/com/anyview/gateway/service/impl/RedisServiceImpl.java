@@ -3,10 +3,10 @@ package com.anyview.gateway.service.impl;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.entity.ExamPlan;
 import com.anyview.gateway.service.RedisService;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class RedisServiceImpl implements RedisService {
 
-    @Resource
+    @Qualifier("redisTemplate1")
     private RedisTemplate<String, Object> redisTemplate;
 
     @Override

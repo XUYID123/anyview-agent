@@ -59,12 +59,13 @@ public class WebSocketSessionLoadBalancer implements ReactorServiceInstanceLoadB
         URI originalUrl = (URI) exchange.getAttributes().get(ServerWebExchangeUtils.GATEWAY_REQUEST_URL_ATTR);
         String instancesId = originalUrl.getHost();
         if (webSocketProperties.getServiceName().equals(instancesId)) {
-            // 获取需要参与哈希的字段，此项目为 userId
-            final String userIdFromRequest = getUserIdFromRequest(exchange);
-            if (null != userIdFromRequest && null != this.serviceInstanceListSupplierProvider) {
+            // 获取需要参与哈希的字段，此项目为 roleId-userId
+            UserInfo currentUser = JwtUtil.getCurrentUser(getUserIdFromRequest(exchange));
+            final String hashKey = currentUser.getRoleId() + "-" + currentUser.getId();
+            if (null != this.serviceInstanceListSupplierProvider) {
                 // 请求参数中有 userId，需要经过哈希环的路由
                 ServiceInstanceListSupplier supplier = serviceInstanceListSupplierProvider.getIfAvailable(NoopServiceInstanceListSupplier::new);
-                return (supplier.get()).next().map(list -> getServiceInstanceByUserId(userIdFromRequest, instancesId));
+                return (supplier.get()).next().map(list -> getServiceInstanceByUserId(hashKey, instancesId));
             }
         }
         return choose();
@@ -81,20 +82,21 @@ public class WebSocketSessionLoadBalancer implements ReactorServiceInstanceLoadB
     /**
      * 哈希环的使用，根据 userId 来查询对应的节点
      *
-     * @param userId      用户ID，关联了 WebSocket Session
+     * @param hashKey     用户ID，关联了 WebSocket Session
      * @param instancesId 服务名
      * @return 服务实例的 Response
      */
     @SuppressWarnings("deprecation")
-    private Response<ServiceInstance> getServiceInstanceByUserId(final String userId, String instancesId) {
-        ServiceNode serviceNode = consistentHashRouter.routeNode(userId);
+    private Response<ServiceInstance> getServiceInstanceByUserId(final String hashKey, String instancesId) {
+        ServiceNode serviceNode = consistentHashRouter.routeNode(hashKey);
         if (null != serviceNode) {
             // 获取当前注册中心的实例
             List<ServiceInstance> instances = discoveryClient.getInstances(instancesId);
             for (ServiceInstance instance : instances) {
                 // 如果 userId 映射后的真实节点的 IP 与某个实例 IP 一致，就转发
+                logger.info("instance:{}, serviceNode:{}", instance.getHost(), serviceNode.getKey());
                 if (instance.getHost().equals(serviceNode.getKey())) {
-                    logger.debug("当前客户端[{}]匹配到真实节点 {}", userId, serviceNode.getKey());
+                    logger.debug("当前客户端[{}]匹配到真实节点 {}", hashKey, serviceNode.getKey());
                     return new DefaultResponse(instance);
                 }
             }

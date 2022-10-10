@@ -12,10 +12,10 @@ public class VirtualNode <T extends Node> implements Node, Serializable {
     private static final long serialVersionUID = -1066173071509622053L;
 
     /** 真实节点 **/
-    final T physicalNode;
+    T physicalNode;
 
     /** 区别于真实节点 **/
-    final Integer replicaIndex;
+    Integer replicaIndex;
 
     public VirtualNode(T physicalNode, Integer replicaIndex) {
         this.physicalNode = physicalNode;
@@ -25,6 +25,18 @@ public class VirtualNode <T extends Node> implements Node, Serializable {
     @Override
     public String getKey() {
         return physicalNode.getKey() + "-" + replicaIndex;
+    }
+
+    public void setPhysicalNode(T physicalNode) {
+        this.physicalNode = physicalNode;
+    }
+
+    public Integer getReplicaIndex() {
+        return replicaIndex;
+    }
+
+    public void setReplicaIndex(Integer replicaIndex) {
+        this.replicaIndex = replicaIndex;
     }
 
     /**
@@ -42,5 +54,13 @@ public class VirtualNode <T extends Node> implements Node, Serializable {
      */
     public T getPhysicalNode() {
         return this.physicalNode;
+    }
+
+    @Override
+    public String toString() {
+        return "VirtualNode{" +
+                "physicalNode=" + physicalNode +
+                ", replicaIndex=" + replicaIndex +
+                '}';
     }
 }

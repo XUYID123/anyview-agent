@@ -206,6 +206,13 @@
             <version>21.0</version>
         </dependency>
 
+        <!-- https://code.google.com/archive/p/juniversalchardet/ -->
+        <!--识别编码格式-->
+        <dependency>
+            <groupId>com.googlecode.juniversalchardet</groupId>
+            <artifactId>juniversalchardet</artifactId>
+            <version>1.0.3</version>
+        </dependency>
     </dependencies>
 
     <!-- omitted xml -->

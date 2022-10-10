@@ -19,10 +19,10 @@ spring:
   mail:
     #protocol: smtp
     #default-encoding: utf-8
-    host: smtp.qq.com
-    port: 587
-    username: ad_progview@foxmail.com
-    password: yksonngelgcmbhha
+    host: smtp.feishu.cn
+    port: 465
+    username: anyview@anyview.fun
+    password: bd8dQt5nUc9hQOfQ
     properties:
       mail.smtp.socketFactory.class: javax.net.ssl.SSLSocketFactory
   # 控制器返回json

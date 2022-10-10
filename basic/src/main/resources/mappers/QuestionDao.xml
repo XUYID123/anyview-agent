@@ -698,4 +698,12 @@
         AND s.VID = #{schemeId}
         GROUP BY p.PID
     </select>
+
+    <select id="getQuestionLanguageByExerciseId" resultType="int">
+        SELECT p.language
+        FROM problemtable p
+            LEFT JOIN exercisetable e
+                ON p.PID = e.PID 
+        WHERE e.EID = #{exerciseId};
+    </select>
 </mapper>

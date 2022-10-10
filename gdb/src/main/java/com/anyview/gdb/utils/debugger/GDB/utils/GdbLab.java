@@ -316,7 +316,7 @@ public class GdbLab {
         if (writer != null) {
             writer.close();
         }
-        if (p != null) {
+        if (p != null && p.isAlive()) {
             p.destroy();
         }
 
@@ -587,7 +587,6 @@ public class GdbLab {
         for (i = 0; i < regex.size(); i++) {
             outputText = outputText.replace(regex.get(i), "");
         }
-        outputText = outputText.trim();
         data.replaceOutput(outputText);
     }
 

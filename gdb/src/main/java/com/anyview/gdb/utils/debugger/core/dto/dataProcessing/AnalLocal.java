@@ -492,27 +492,37 @@ public class AnalLocal {
      * @throws IOException
      */
     private boolean pointerMemberSizeAnalyze(Variate pointer) throws IOException {
-        //获取这个指针的名字
-        String rootVar = pointer.getName();
-        int index = rootVar.indexOf("->");
-        if (index != -1) {
-            rootVar = rootVar.substring(0, index);
+        //获取这个指针的父变量的名字，以此获得包含该指针的变量的可视化信息与sizename映射
+        String parentVar = pointer.getName();
+
+        int arrowIndex = parentVar.lastIndexOf("->");
+        int dotIndex = parentVar.lastIndexOf(".");
+        if(dotIndex != -1 || arrowIndex != -1) {
+            if(dotIndex > arrowIndex) {
+                parentVar = parentVar.substring(0, dotIndex);
+            } else {
+                parentVar = parentVar.substring(0, arrowIndex);
+            }
         }
-        index = rootVar.indexOf(".");
-        if (index != -1) {
-            rootVar = rootVar.substring(0, index);
-        }
+//        int index = parentVar.indexOf("->");
+//        if (index != -1) {
+//            parentVar = parentVar.substring(0, index);
+//        }
+//        index = parentVar.indexOf(".");
+//        if (index != -1) {
+//            parentVar = parentVar.substring(0, index);
+//        }
         //获取这个指针的type，和可视化相关
-        writer.write("whatis " + rootVar + "\n");
+        writer.write("whatis " + parentVar + "\n");
         writer.flush();
-        String type = gdbReader
+        String parentType = gdbReader
                 .read(data)
                 .replace("type = ", "")
                 .replace("&", "").trim();
         //判断是不是与可视化相关的类型
-        boolean visualable = false;
-        if (sizeNameMap.containsKey(type)) {
-            Set<Map<String, String>> nameMap = sizeNameMap.get(type);
+        boolean visualizable = false;
+        if (sizeNameMap.containsKey(parentType)) {
+            Set<Map<String, String>> nameMap = sizeNameMap.get(parentType);
             String memberName = pointer.getName();
             index = memberName.lastIndexOf("->");
             if (index != -1) {
@@ -589,15 +599,14 @@ public class AnalLocal {
                             value += "[" + shape.get(j) + "]";
                         }
                         elem.setType(value);
-
                         arr.add(classify(elem));
                     }
                     pointer.setInnerObj(arr);
-                    visualable = true;
+                    visualizable = true;
                 }
             }
         }
-        return visualable;
+        return visualizable;
     }
 
     /**

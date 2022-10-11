@@ -1,5 +1,7 @@
 package com.anyview.hashring;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.io.Serializable;
 
 /**
@@ -12,10 +14,13 @@ public class VirtualNode <T extends Node> implements Node, Serializable {
     private static final long serialVersionUID = -1066173071509622053L;
 
     /** 真实节点 **/
-    T physicalNode;
+    private T physicalNode;
 
     /** 区别于真实节点 **/
-    Integer replicaIndex;
+    private Integer replicaIndex;
+
+    public VirtualNode() {
+    }
 
     public VirtualNode(T physicalNode, Integer replicaIndex) {
         this.physicalNode = physicalNode;
@@ -23,6 +28,7 @@ public class VirtualNode <T extends Node> implements Node, Serializable {
     }
 
     @Override
+    @JsonIgnore
     public String getKey() {
         return physicalNode.getKey() + "-" + replicaIndex;
     }

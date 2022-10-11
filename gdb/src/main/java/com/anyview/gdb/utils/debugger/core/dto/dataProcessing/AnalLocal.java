@@ -524,7 +524,7 @@ public class AnalLocal {
         if (sizeNameMap.containsKey(parentType)) {
             Set<Map<String, String>> nameMap = sizeNameMap.get(parentType);
             String memberName = pointer.getName();
-            index = memberName.lastIndexOf("->");
+            int index = memberName.lastIndexOf("->");
             if (index != -1) {
                 memberName = memberName.substring(index + 2);
             }

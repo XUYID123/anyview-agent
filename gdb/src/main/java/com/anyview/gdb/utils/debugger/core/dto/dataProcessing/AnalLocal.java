@@ -215,7 +215,7 @@ public class AnalLocal {
      */
     private Set<Map<String, String>> analyzeSizeName(String sizeName) {
         Set<Map<String, String>> resultSet = new HashSet<>();
-        if(sizeName.contains("/")) {
+        if(sizeName.contains(multiSizeNameSplitter)) {
             String[] splittedSizeNames = sizeName.replace("\"", "")
                     .replace("{", "")
                     .replace("}", "")
@@ -492,30 +492,39 @@ public class AnalLocal {
      * @throws IOException
      */
     private boolean pointerMemberSizeAnalyze(Variate pointer) throws IOException {
-        //获取这个指针的名字
-        String rootVar = pointer.getName();
-        int index = rootVar.indexOf("->");
-        if (index != -1) {
-            rootVar = rootVar.substring(0, index);
+        //获取这个指针的父变量的名字，以此获得包含该指针的变量的可视化信息与sizename映射
+        String parentVar = pointer.getName();
+
+        int arrowIndex = parentVar.lastIndexOf("->");
+        int dotIndex = parentVar.lastIndexOf(".");
+        if(dotIndex != -1 || arrowIndex != -1) {
+            if(dotIndex > arrowIndex) {
+                parentVar = parentVar.substring(0, dotIndex);
+            } else {
+                parentVar = parentVar.substring(0, arrowIndex);
+            }
         }
-        index = rootVar.indexOf(".");
-        if (index != -1) {
-            rootVar = rootVar.substring(0, index);
-        }
+//        int index = parentVar.indexOf("->");
+//        if (index != -1) {
+//            parentVar = parentVar.substring(0, index);
+//        }
+//        index = parentVar.indexOf(".");
+//        if (index != -1) {
+//            parentVar = parentVar.substring(0, index);
+//        }
         //获取这个指针的type，和可视化相关
-        writer.write("whatis " + rootVar + "\n");
-        System.out.println("whatis " + rootVar + "\n");
+        writer.write("whatis " + parentVar + "\n");
         writer.flush();
-        String type = gdbReader
+        String parentType = gdbReader
                 .read(data)
                 .replace("type = ", "")
                 .replace("&", "").trim();
         //判断是不是与可视化相关的类型
-        boolean visualable = false;
-        if (sizeNameMap.containsKey(type)) {
-            Set<Map<String, String>> nameMap = sizeNameMap.get(type);
+        boolean visualizable = false;
+        if (sizeNameMap.containsKey(parentType)) {
+            Set<Map<String, String>> nameMap = sizeNameMap.get(parentType);
             String memberName = pointer.getName();
-            index = memberName.lastIndexOf("->");
+            int index = memberName.lastIndexOf("->");
             if (index != -1) {
                 memberName = memberName.substring(index + 2);
             }
@@ -590,15 +599,14 @@ public class AnalLocal {
                             value += "[" + shape.get(j) + "]";
                         }
                         elem.setType(value);
-
                         arr.add(classify(elem));
                     }
                     pointer.setInnerObj(arr);
-                    visualable = true;
+                    visualizable = true;
                 }
             }
         }
-        return visualable;
+        return visualizable;
     }
 
     /**
@@ -641,9 +649,7 @@ public class AnalLocal {
         ptObj.setIsCite(pointer.getIsCite());
         //获取这个指针所指向对象的具体内容(例 print *p)
         writer.write("p " + ptObj.getName() + "\n");//值
-        System.out.println("p " + ptObj.getName() + "\n");
         writer.flush();
-        System.out.println("repeat");
         value = gdbReader.read(data).trim();
 
         if (!value.equals("")) {
@@ -759,7 +765,6 @@ public class AnalLocal {
             for (i = 0; i < length; i++) {
                 List<Integer> shapeCopy = new ArrayList<>(shape);//保存数组形状，在处理同一维度的所有元素时应保持数组形状相同
                 name[1] = String.valueOf(i);
-                // System.out.println(name[0]+name[1]+name[2]+" "+shape);
                 nextList.add(getArrayElem(shape, name));//获取下一维元素，一直递归，直到数组对象是最后一维
 
                 shape = new ArrayList<>(shapeCopy);//恢复数组形状
@@ -824,7 +829,6 @@ public class AnalLocal {
         }
         //看一下这个结构体里面存了哪些种类的数据，例如elems可以为   <ElemType data,LNode *next>，知道有哪些类型才好方便给解析
         elems = elems.subList(1, elems.size() - 2);
-        //System.out.println(elems);
         Stack<Character> stack = new Stack<>();
         //对<ElemType data；,LNode *next；>一行一行分析
         for (String elem : elems) {
@@ -852,7 +856,6 @@ public class AnalLocal {
                 String memStr = (struct.getType().contains("*") || struct.getName().contains("*")) ? "->" : ".";
                 // <ElemType data,LNode *next> 比如这里*next 我们只要next
                 String name = (struct.getName() + memStr + elem).replace("*", "");
-                //System.out.println("********elem********: " + elem + "\nname: " + name);
                 Variate member = new Variate();
                 member.setName(name);
 
@@ -863,7 +866,6 @@ public class AnalLocal {
                 writer.write("p " + name + "\n");
                 writer.flush();
                 value = gdbReader.read(data).trim();
-                //System.out.println("value: " + value);
                 index = value.indexOf("=");
                 if (index != -1) {
                     value = value.substring(index + 2).trim();

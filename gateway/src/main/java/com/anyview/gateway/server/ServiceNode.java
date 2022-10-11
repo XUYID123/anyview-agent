@@ -16,36 +16,26 @@ public class ServiceNode implements Node, Serializable {
     private static final long serialVersionUID = 5410221835105700427L;
 
     /** 仅用 IP 来作为划分实例的依据 **/
-    private final String ip;
+    private String key;
 
-    public ServiceNode(String ip) {
-        this.ip = ip;
+    public ServiceNode() {
+    }
+
+    public ServiceNode(String key) {
+        this.key = key;
+    }
+
+    public void setKey(String key) {
+        this.key = key;
     }
 
     @Override
     public String getKey() {
-        return ip;
+        return key;
     }
 
     @Override
     public String toString() {
         return getKey();
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        ServiceNode that = (ServiceNode) o;
-        return Objects.equals(ip, that.ip);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(ip);
     }
 }

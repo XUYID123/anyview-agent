@@ -108,7 +108,7 @@ public class LabDebugController {
      */
     @PutMapping("/breakPoints")
     @XdbControllerLog(description = "用户请求修改代码中断点操作")
-    public ResultDto<?> changeBreakPoint(BreakPointInfo breakPointInfo){
+    public ResultDto<?> changeBreakPoint(@RequestBody BreakPointInfo breakPointInfo){
         breakPointInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeChangeBreakPoint(breakPointInfo);
     }

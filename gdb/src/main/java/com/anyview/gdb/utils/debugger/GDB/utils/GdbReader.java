@@ -1,13 +1,14 @@
 package com.anyview.gdb.utils.debugger.GDB.utils;
 
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.CharBuffer;
 
-
+@Slf4j
 public class GdbReader {
 
     private StringBuilder s = new StringBuilder();
@@ -105,6 +106,7 @@ public class GdbReader {
             //e.printStackTrace();
         }
         //返回经处理后的读取结果(已经判断是否有错误的提示输出)
+        log.info(result);
         return result;
     }
 

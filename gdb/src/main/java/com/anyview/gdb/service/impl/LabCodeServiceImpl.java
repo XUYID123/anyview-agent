@@ -18,6 +18,7 @@ import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.ExeInputInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,11 +34,13 @@ import static com.anyview.gdb.constant.DebugConstants.RunConstants.*;
 import static com.anyview.gdb.factory.XdbCodeHandlerFactory.getHandlerOfCurUserIfNullWillReCreate;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerByIdNotNull;
+import static com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data.createAdditionError;
 
 /**
  * @author 欧家骏
  */
 @Service
+@Slf4j
 public class LabCodeServiceImpl implements LabCodeService {
 
     @Resource
@@ -65,10 +68,19 @@ public class LabCodeServiceImpl implements LabCodeService {
         setCompileInfo(compileInfo, question);
         // 编译
         String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 0).compileLab(compileInfo);
+
+        Map<String, Object> dtoMap = MapUtil.obj2Map(labExercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
         // 保存代码
+        if(labExerciseService.saveCode(labExercise.getId(), compileInfo.getCodeInfos()).isErrorResult()){
+            log.error("运行时代码保存失败!: " + "\n"
+                    + "lebExerciseId: " + labExercise.getId() + "\n"
+                    + "codeInfos:" + compileInfo.getCodeInfos()
+            );
+            // 代码保存不成功，service内已经回滚
+            dtoMap.put(ADDITIONAL_INFO, createAdditionError("代码保存失败！"));
+        }
         labExerciseService.saveCode(eId, compileInfo.getCodeInfos());
         // TODO 解决暴力反射
-        Map<String, Object> dtoMap = MapUtil.obj2Map(labExercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
         labExercise.setExerciseStatus(1);
         // 编译中断
         if (cmpResult.contains(COMPILE_INTERRUPT)) {
@@ -97,6 +109,7 @@ public class LabCodeServiceImpl implements LabCodeService {
         Map<String, Object> dtoMap = MapUtil.obj2Map(labExercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0;
         if(!data.isNeedInput()) {
+            // exam 与 代码检测
 //                // publish msg of question pass
 //                if(!ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())){
 //                    // publish if not passed
@@ -113,7 +126,14 @@ public class LabCodeServiceImpl implements LabCodeService {
                 // todo update
             }
             // 保存代码信息
-            labExerciseService.saveCode(labExercise.getId(), runInfo.getCodeInfos());
+            if(labExerciseService.saveCode(labExercise.getId(), runInfo.getCodeInfos()).isErrorResult()){
+                log.error("运行时代码保存失败!: " + "\n"
+                        + "lebExerciseId: " + labExercise.getId() + "\n"
+                        + "codeInfos:" + runInfo.getCodeInfos()
+                );
+                // 代码保存不成功，service内已经回滚
+                dtoMap.put(ADDITIONAL_INFO, createAdditionError("代码保存失败！"));
+            }
             // todo 保存运行结果 不保存代码信息
             labExerciseService.saveRunResult(data, labExercise);
         }

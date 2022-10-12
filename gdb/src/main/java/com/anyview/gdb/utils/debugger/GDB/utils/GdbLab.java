@@ -292,8 +292,6 @@ public class GdbLab {
 
         //停在不属于学生的文件中
         if (!currentUserFileNameList.contains(fileName)){
-            log.info("currentUserFileNameList："+currentUserFileNameList+"\n");
-            log.info("fileName："+fileName+"\n");
             writer.write("finish\n");
             writer.flush();
             gdbReader.flush(data);
@@ -538,7 +536,6 @@ public class GdbLab {
      */
     private void dealOutput() {
         String outputText = data.getOutput();
-        log.info(outputText);
         List<String> regex = new ArrayList<>();
         int i, start, end;
 

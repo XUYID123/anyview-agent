@@ -48,6 +48,6 @@ public abstract class DebugConstants {
         public static final String PATH = "path";
         public static final String VARIABLES = "variables";
         public static final String WATCH_POINT = "watchPoint";
-
+        public static final String ADDITIONAL_INFO = "additionalInfo";
     }
 }

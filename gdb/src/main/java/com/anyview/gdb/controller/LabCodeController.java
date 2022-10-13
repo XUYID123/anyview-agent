@@ -39,7 +39,7 @@ public class LabCodeController {
     @PostMapping("/run")
     @XdbControllerLog(description = "用户请求执行编译操作")
     @UpdateXdbLastOperateTime
-    public ResultDto<?> run(RunInfo runInfo) throws TransformerConfigurationException {
+    public ResultDto<?> run(@RequestBody RunInfo runInfo) throws TransformerConfigurationException {
         return labCodeService.executeRun(runInfo);
     }
     /**

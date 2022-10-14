@@ -336,7 +336,7 @@
         p.id
         FROM t_lab_question AS p
         INNER JOIN t_lab_scheme_content AS sc ON sc.question_id = p.id
-        WHERE p.Enabled = 1
+        WHERE p.Enabled = 1 AND sc.Enabled = 1
         AND sc.scheme_id = #{schemeId}
     </select>
 

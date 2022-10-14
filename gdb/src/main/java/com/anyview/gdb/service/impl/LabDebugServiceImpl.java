@@ -21,6 +21,7 @@ import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.QuitDebugInfo;
 import com.anyview.gdb.vo.BreakPointVo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,11 +34,13 @@ import static com.anyview.gdb.constant.DebugConstants.COMMA;
 import static com.anyview.gdb.constant.DebugConstants.DataConstants.*;
 import static com.anyview.gdb.factory.XdbCodeHandlerFactory.getHandlerOfCurUserIfNullWillReCreate;
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
+import static com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data.createAdditionError;
 
 /**
  * @author ojj
  */
 @Service
+@Slf4j
 public class LabDebugServiceImpl implements LabDebugService {
 
     @Resource
@@ -75,13 +78,23 @@ public class LabDebugServiceImpl implements LabDebugService {
             labExercise.setUpdateTime(Calendar.getInstance().getTime());
         }
         Data data = getHandlerOfCurUserIfNullWillReCreate(labQuestion.getLanguage(), 0).startDebugLab(debugInfo, visualData, watchPointList);
+        // 结果集
+        Map<String, Object> dtoMap = new HashMap<>();
         // data.Exception ?
         if (!debugInfo.getIsTeacher()) {
             setLabExerciseBreakPoint(labExercise, debugInfo.getBreakPointInfo());
-            labExerciseService.saveCode(labExercise.getId(), debugInfo.getBreakPointInfo());
+            // 保存代码信息
+            if(labExerciseService.saveCode(labExercise.getId(), debugInfo.getBreakPointInfo()).isErrorResult()){
+                log.error("运行时代码保存失败!: " + "\n"
+                        + "lebExerciseId: " + labExercise.getId() + "\n"
+                        + "codeInfos:" + debugInfo.getBreakPointInfo()
+                );
+                // 代码保存不成功，service内已经回滚
+                dtoMap.put(ADDITIONAL_INFO, createAdditionError("代码保存失败！"));
+            }
             labExerciseService.updateDetailLabExercise(labExercise);
         }
-        return ResultDto.buildSuccessData(wrapData(new HashMap<>(), data));
+        return ResultDto.buildSuccessData(wrapData(dtoMap, data));
     }
 
     @Override

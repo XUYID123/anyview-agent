@@ -277,4 +277,55 @@ public class Data {
         return this.output.toString().equals("") && this.getException().equals("")
                 && this.backTrace.isEmpty() && !this.isEnd();
     }
+
+    /**
+     * 额外的信息
+     */
+    private static class AdditionInfo{
+        // 信息级别
+        String level;
+        // 信息数据
+        String info;
+
+        protected AdditionInfo(String level, String info) {
+            this.level = level;
+            this.info = info;
+        }
+
+    }
+
+    private static final String INFO = "info";
+
+    private static final String WARMING = "warming";
+
+    private static final String ERROR = "error";
+
+    /**
+     * 生成额外的info信息
+     * @param info 信息数据
+     * @return AdditionInfo
+     */
+    public static AdditionInfo createAdditionInfo(String info){
+        return new AdditionInfo(INFO, info);
+    }
+
+    /**
+     * 生成额外的Warmingo信息
+     * @param info 信息数据
+     * @return AdditionWarming
+     */
+    public static AdditionInfo createAdditionWarming(String info){
+        return new AdditionInfo(WARMING, info);
+    }
+
+    /**
+     * 生成额外的Error信息
+     * @param info 信息数据
+     * @return AdditionError
+     */
+    public static AdditionInfo createAdditionError(String info){
+        return new AdditionInfo(ERROR, info);
+    }
+
+
 }

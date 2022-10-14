@@ -575,14 +575,13 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
 
         List<LabQuestion> questionList = labQuestionDao.findByPageAnother(pageable.getParams());
         //判断是否已选择
-        if(Objects.nonNull(params.get("questionBankName")) && !Objects.equals(params.get("questionBankName"),"")
-                && Objects.nonNull(params.get("schemeId"))){
-            List<Long> questionIdsInScheme=labQuestionDao.findIdBySchemeId((Long)params.get("schemeId"));
-            questionList.forEach(labQuestion -> {questionIdsInScheme.forEach(questionIdInScheme ->{
-                if (Objects.equals(labQuestion.getId(),questionIdInScheme)){
+        if (params.get("questionBankName") != null && !Objects.equals(params.get("questionBankName"), "") && params.get("schemeId") != null) {
+            Set<Long> questionIdsInScheme = labQuestionDao.findIdBySchemeId((Long) params.get("schemeId"));
+            questionList.forEach(labQuestion -> {
+                if (questionIdsInScheme.contains(labQuestion.getId())) {
                     labQuestion.setSelected(true);
                 }
-            });});
+            });
         }
         return new AnyviewPageInfo<>(questionList);
     }

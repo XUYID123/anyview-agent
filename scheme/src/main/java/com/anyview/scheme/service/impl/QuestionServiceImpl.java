@@ -348,13 +348,16 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
         List<Question> questionList = questionDao.findByPageAnother(pageable.getParams());
         if (params.get("questionBankName") != null && !Objects.equals(params.get("questionBankName"), "") && params.get("schemeId") != null) {
             List<Question> questionsInScheme = questionDao.findBySchemeId((Long) params.get("schemeId"));
+            Set<Long> questionIdsInScheme = new HashSet<>();
+            for (Question q : questionsInScheme) {
+                questionIdsInScheme.add(q.getId());
+            }
             questionList.forEach(question -> {
-                questionsInScheme.forEach(questionInScheme -> {
-                    if (Objects.equals(question.getId(), questionInScheme.getId())) {
-                        question.setSelected(true);
-                    }
-                });
+                if (questionIdsInScheme.contains(question.getId())) {
+                    question.setSelected(true);
+                }
             });
+
         }
         return new PageInfo<>(questionList);
     }

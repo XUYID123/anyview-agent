@@ -128,14 +128,8 @@ public class GdbLabCodeHandler extends CodeHandler {
         String fullName = compileInfo.getQuestionFullName();
         String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         List<CodingFileInfo> answerCodeInfos = compileInfo.getCodeInfos();
-
-        //获取学生所有文件的文件名
-        List<String> currentUserFileNameList = new ArrayList<>();
-        for (CodingFileInfo codingFileInfo : answerCodeInfos){
-            currentUserFileNameList.add(codingFileInfo.getPath());
-        }
-        gdb.setCurrentUserFileNameList(currentUserFileNameList);
-
+        // 设置当前运行的所有文件名
+        setCurrentFileNamesOfGdb(answerCodeInfos);
         this.codingFileInfos = answerCodeInfos;
         questionName = compileInfo.getQuestionFullName();
         //计时线程，在sleepTime时间过后若编译线程cmpThread还在超时运行，则中止编译线程
@@ -301,7 +295,8 @@ public class GdbLabCodeHandler extends CodeHandler {
         if (p_run != null && p_run.isAlive()) {
             p_run.destroy();
         }
-
+        // 设置当前运行的我所有文件名
+        setCurrentFileNamesOfGdb(runInfo.getCodeInfos());
         if (exeFile.exists()) {
             Thread timer = new Thread(() -> {
                 try {
@@ -398,6 +393,8 @@ public class GdbLabCodeHandler extends CodeHandler {
         if (p_run != null && p_run.isAlive()) {
             p_run.destroy();
         }
+        // 设置当前运行的我所有文件名
+        setCurrentFileNamesOfGdb(debugInfo.getBreakPointInfo());
 
         if (exeFile.exists()) {
             Thread timer = new Thread(() -> {
@@ -867,5 +864,18 @@ public class GdbLabCodeHandler extends CodeHandler {
                 .replace("\n", "<br>")
                 .replace(" ", "&nbsp;")
                 .replace("\t", "&nbsp;&nbsp;");
+    }
+
+    /**
+     * 设置当前运行的文件名
+     * @param currentFileInfos currentFileInfos
+     */
+    private void setCurrentFileNamesOfGdb(List<CodingFileInfo> currentFileInfos){
+        //获取学生所有文件的文件名
+        List<String> currentUserFileNameList = new ArrayList<>();
+        for (CodingFileInfo codingFileInfo : currentFileInfos){
+            currentUserFileNameList.add(codingFileInfo.getPath());
+        }
+        gdb.setCurrentUserFileNameList(currentUserFileNameList);
     }
 }

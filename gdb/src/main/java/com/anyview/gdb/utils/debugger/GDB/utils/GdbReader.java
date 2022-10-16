@@ -106,7 +106,6 @@ public class GdbReader {
             //e.printStackTrace();
         }
         //返回经处理后的读取结果(已经判断是否有错误的提示输出)
-        log.info(result);
         return result;
     }
 

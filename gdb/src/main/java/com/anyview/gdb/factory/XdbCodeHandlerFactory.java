@@ -9,8 +9,7 @@ import com.anyview.gdb.utils.debugger.core.enums.LanguageEnum;
 
 import java.util.Objects;
 
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.getHandlerById;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 /**
  * @author ojj
@@ -64,11 +63,18 @@ public class XdbCodeHandlerFactory {
 
     }
 
+    /**
+     * 若容器内没有资源则生成Handler并放入容器
+     * @param languageId languageId
+     * @param workType 题目类型
+     * @return CodeHandler
+     */
     public static CodeHandler getHandlerOfCurUserIfNullWillReCreate(int languageId, int workType){
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();
         CodeHandler codeHandler = getHandlerById(codeHandlerId);
         if(Objects.isNull(codeHandler)){
             codeHandler =  createCodeHandler(languageId, workType, codeHandlerId, CurrentUserInfo.get().getName());
+            putCodeHandler(codeHandlerId, codeHandler);
         }
         return codeHandler;
     }

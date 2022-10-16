@@ -100,7 +100,12 @@ public class LabDebugServiceImpl implements LabDebugService {
     @Override
     public ResultDto<?> executeNextStep(NextStepInfo nextStepInfo) {
         String cmd = nextStepInfo.getCmd();
-        Data data = getHandlerOfCurUserIfNullWillReCreate(labExerciseService.getQuestionLanguageByExerciseId(nextStepInfo.getLabExerciseId()), 0).nextStepLab(cmd);
+        CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
+        if(Objects.isNull(codeHandler)){
+            return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
+                    ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
+        }
+        Data data = codeHandler.nextStepLab(cmd);
         Map<String, Object> dtoMap = new HashMap<>();
         return ResultDto.buildSuccessData(wrapData(dtoMap, data));
     }
@@ -109,7 +114,7 @@ public class LabDebugServiceImpl implements LabDebugService {
     public ResultDto<?> executeQuitDebug(QuitDebugInfo quitDebugInfo) {
         CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
         if (codeHandler == null) {
-            return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
+            return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
         // 直接调用

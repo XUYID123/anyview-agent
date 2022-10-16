@@ -29,6 +29,7 @@ public class ReleaseSource {
 
             int removeNum = 0;
             int totalNum = 0;
+            StringBuilder cleanedCodeHandlerIdString = new StringBuilder();
             // 清楚过期handler
             Map<String, CodeHandler> codeHandlerMap = getCodeHandlerContainer();
             totalNum += codeHandlerMap.size();
@@ -37,6 +38,7 @@ public class ReleaseSource {
                 //handler过期
                 if(codeHandler.isHandlerOutDated()) {
                     codeHandlerMap.remove(entry.getKey()).cleanFiles();
+                    cleanedCodeHandlerIdString.append(codeHandler.getId()).append(",");
                     removeNum++;
                 }
                 //调试超时
@@ -48,7 +50,8 @@ public class ReleaseSource {
             }
             String errorTip = "\n-------------------CODE_HANDLER数据报告-------------------\n" +
                     "当前CodeHandler数量:" + totalNum + "\n" +
-                    "过期数量(已清除):" + removeNum + "\n";
+                    "过期数量(已清除):" + removeNum + "\n" +
+                    "本次清除的容器id:" + cleanedCodeHandlerIdString.toString();
             log.info(errorTip);
             preCodeHandlerNum = totalNum;
             preRemoveNum = removeNum;

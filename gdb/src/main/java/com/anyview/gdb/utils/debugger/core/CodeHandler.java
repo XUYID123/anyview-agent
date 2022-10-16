@@ -383,4 +383,7 @@ public abstract class CodeHandler {
         return this.handlerLastUsedTimeStamp;
     }
 
+    public String getId() {
+        return id;
+    }
 }

@@ -164,7 +164,6 @@ public class GdbLab {
         // 改变断点信息
         changeBreakPoints(codeFileBreakPointInfo,"add");
         //确保将设置断点时gdb的信息清理掉
-        gdbReader.flush(data);
         // 开始运行
         writer.write("run\n");
         writer.flush();

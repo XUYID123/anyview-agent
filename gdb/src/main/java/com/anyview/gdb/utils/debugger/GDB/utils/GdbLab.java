@@ -260,7 +260,6 @@ public class GdbLab {
                 }
             } else {
                 fileName = "unknownFile";
-                throw new NullBackTraceInfoException("获取文件名错误\n获取的栈信息为："+bts);
             }
 
             end = funcStr.indexOf("(");

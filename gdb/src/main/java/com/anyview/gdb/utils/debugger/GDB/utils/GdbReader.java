@@ -123,10 +123,13 @@ public class GdbReader {
                 writer.write("call (void)fflush(0)\n");//清空缓存，获取标准输出
                 writer.flush();
                 String out = read(data);
-                if (out.endsWith(" ")) out = out.substring(0, out.length() - 1);
+                if (out.endsWith(" ")) {
+                    out = out.substring(0, out.length() - 1);
+                }
                 data.setOutput(out);
             } catch (IOException e) {
-                //e.printStackTrace();
+                e.printStackTrace();
+                // throw e;
             }
         }
         return s;

@@ -163,11 +163,12 @@ public class GdbLab {
         writer.flush();
         // 改变断点信息
         changeBreakPoints(codeFileBreakPointInfo,"add");
-        //确保将设置断点时gdb的信息清理掉
-        gdbReader.flush(data);
-        //确保将设置断点时gdb的信息清理掉
         // 开始运行
         writer.write("run\n");
+        writer.flush();
+        //将gdb中的输出信息先清空
+        gdbReader.read(data);
+        writer.write("\n");
         writer.flush();
         // 读取题目代码的输出
         gdbReader.flush(data);

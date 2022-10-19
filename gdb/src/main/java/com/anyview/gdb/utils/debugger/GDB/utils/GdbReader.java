@@ -122,6 +122,10 @@ public class GdbReader {
                 //在java调用gdb是全缓存的，也就是说你在Dx.cpp里面的输出要塞满缓存区才会输出到打印到IDEA的控制台。但可以通过执行下列命令，提前输出Dx.cpp中的print函数输出
                 writer.write("call (void)fflush(0)\n");//清空缓存，获取标准输出
                 writer.flush();
+                //如果向gdb输入命令立即读取结果，有一定可能会在该命令的输出尚未打印前就执行读取操作
+                //本次读取到空的输出，下一次读取则会读取到本次输出，造成一系列严重问题
+                //此处令线程睡眠10毫秒，或许有其他解决方案
+                Thread.sleep(10);
                 String out = read(data);
                 if (out.endsWith(" ")) {
                     out = out.substring(0, out.length() - 1);
@@ -130,6 +134,8 @@ public class GdbReader {
             } catch (IOException e) {
                 e.printStackTrace();
                 // throw e;
+            } catch (InterruptedException e) {
+                e.printStackTrace();
             }
         }
         return s;

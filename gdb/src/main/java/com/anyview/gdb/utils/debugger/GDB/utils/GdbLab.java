@@ -166,6 +166,10 @@ public class GdbLab {
         // 开始运行
         writer.write("run\n");
         writer.flush();
+        //将gdb中的输出信息先清空
+        gdbReader.read(data);
+        writer.write("\n");
+        writer.flush();
         // 读取题目代码的输出
         gdbReader.flush(data);
 

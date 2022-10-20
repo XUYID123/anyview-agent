@@ -14,9 +14,9 @@ spring:
         password: np123456*.*
 
 
-Ddruid:
-  mysql:
-    usePingMethod=false
+#Ddruid:
+#  mysql:
+#    usePingMethod=false
 
 
 logging:

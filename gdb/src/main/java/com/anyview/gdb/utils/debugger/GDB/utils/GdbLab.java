@@ -203,30 +203,23 @@ public class GdbLab {
         writer.flush();
         gdbReader.flush(data);
 
-        // 若断点设在循环条件处，下一次循环时会停两次，这里还不太懂
-        setDebugCurrentIndexInfo();
-        String newLineNum = data.getLineNum();
-        if (newLineNum.equals(lastLineNum) && !"continue\n".equals(cmd)) {
-            writer.write(cmd);
-            writer.flush();
-            gdbReader.flush(data);
-        }
 
         if (!data.isEnd()) {
             redirect();
         }
-        data.setLineNum(lastLineNum);
         setDebugDetailsLab();
 
-        //如果下一步中调用了库函数，并且有赋值等其他操作，程序会在这一行停留两次，这里我们再次执行step
-        if (cmd.contains("step")) {
-            if (lastLineNum.equals(lineNum) && lastPath.equals(path)) {
+        //如果下一步中调用了库函数，并且有赋值等其他操作，程序会在这一行停留两次，这里我们再次执行下一步
+        // 若断点设在循环条件处，下一次循环时会停两次
+        if (lastLineNum.equals(lineNum) && lastPath.equals(path)) {
+            if (!cmd.contains("continue")){
                 writer.write(cmd);
-                writer.flush();
-                gdbReader.flush(data);
-                setLineNum();
             }
+            writer.flush();
+            gdbReader.flush(data);
+            setLineNum();
         }
+
         return data;
     }
 

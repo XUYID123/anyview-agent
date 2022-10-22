@@ -28,6 +28,14 @@ public class InputStreamUtil {
         if (Objects.isNull(encode)) {
             throw new RuntimeException("不支持该文件编码集");
         }
+        if ("UTF-8".equals(encode)) {
+            if (!isContainBOM(bytes)) {
+                return new String(bytes);
+            }
+            byte[] contentAfterFirst3Bytes = new byte[bytes.length - 3];
+            System.arraycopy(bytes, 3, contentAfterFirst3Bytes, 0, contentAfterFirst3Bytes.length);
+            return new String(contentAfterFirst3Bytes);
+        }
         return new String(bytes, encode);
     }
 
@@ -45,6 +53,24 @@ public class InputStreamUtil {
         //返回字符集
         return detector.getDetectedCharset();
     }
+
+    /**
+     * 判断是否含有bom
+     *
+     * @param bytes 输入byte数组
+     * @return 是否含有bom
+     */
+    private static boolean isContainBOM(byte[] bytes) {
+        boolean result = false;
+        byte[] bom = Arrays.copyOf(bytes, 3);
+        // BOM encoded as ef bb bf
+        String content = new String(Hex.encodeHex(bom));
+        if ("efbbbf".equalsIgnoreCase(content)) {
+            result = true;
+        }
+        return result;
+    }
+
 
     /**
      * 获取文件字节数组字符串

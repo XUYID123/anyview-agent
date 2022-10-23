@@ -33,8 +33,6 @@ public class AnalLocal {
     private Map<String, Set<Map<String, String>>> sizeNameMap = new HashMap<>();
     /** 用于保存被释放的内存地址 */
     private List<String> freedAddresses = new ArrayList<>();
-    /** 需要特别处理的结构体的名字列表 */
-    private List<String> specialStructs;
     /** 部分数据结构的长度上限 */
     private final static Integer sizeUpperLimit = 100;
     /** 部分数据结构的长度下限 */
@@ -54,7 +52,6 @@ public class AnalLocal {
         this.writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
         this.data = data;
         this.gdbReader = new GdbReader(reader, writer);
-        this.specialStructs = new ArrayList<>(Arrays.asList("ChainHashTab"));
     }
 
     public void setFreedAddresses(List<String> freedAddresses) {
@@ -923,63 +920,6 @@ public class AnalLocal {
         return struct;
     }
 
-    /**
-     * 用于处理需要特别处理的结构体，获得正常流程无法解析的结果
-     * @param struct 需要特别处理的结构体
-     * @return 处理完成的结构体结果
-     * @throws IOException
-     */
-    private Variate dealSpecailStruct(Variate struct) throws IOException {
-        /*
-        if(struct.getType().contains("ChainHashTab") && !struct.getName().contains("(")) {
-            if (struct.getType().contains("*")) {
-                struct.setInnerObj(dealChainHashTable((Variate) struct.getInnerObj()));
-            } else if (struct.getType().contains("&")) {
-                struct = dealChainHashTable(struct);
-            }
-        }*/
-        return struct;
-    }
-
-    private Variate dealChainHashTable(Variate struct) throws IOException {
-        int size = -1;
-        String sizeStr = "";
-        String rcdAddress = "";
-        //遍历该数据结构的内部成员
-        for(Variate v :(ArrayList<Variate>)struct.getInnerObj()) {
-            if(v.getName().contains("size")) {
-                sizeStr = v.getValue();
-                if(!sizeStr.isEmpty()) {
-                    size = Integer.parseInt(sizeStr) - 1;
-                }
-            }
-            if(v.getName().contains("rcd")) {
-                rcdAddress = v.getValue();
-            }
-        }
-        //当该数据结构未初始化时，会因为数组的内存地址或者size的大小问题（如3698489）导致程序运行出错或超时，因此添加限制
-        if(!"0x0".equals(rcdAddress) && !sizeStr.isEmpty() && 0 < size && size < 100) {
-            for(Variate v :(ArrayList<Variate>)struct.getInnerObj()) {
-                if(v.getType().contains("HLink")) {
-                    Variate HLinkArray = new Variate();
-                    //这里的HLink[*]是二维数组的指针，内部处理交由dealArray()操作
-                    HLinkArray.setType("HLink[" + sizeStr +"]");
-                    HLinkArray.setValue(v.getValue());
-                    HLinkArray.setIsCite(v.getIsCite());
-                    HLinkArray.setName(v.getName());
-                    HLinkArray = dealArray(HLinkArray);
-                    v.setInnerObj(HLinkArray.getInnerObj());
-                    break;
-                }
-            }
-        }
-        return struct;
-    }
-
-
-    private boolean isSpecialStruct(Variate struct) {
-        return specialStructs.contains(struct.getType().replace("&", "").replace("*", "").trim());
-    }
 
     private boolean isFreedAddr(String addr) {
         for (String freedAddr : freedAddresses) {

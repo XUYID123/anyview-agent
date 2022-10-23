@@ -339,7 +339,7 @@ public class LabHtmlFileUtil {
     }
 
     private Integer checkAndGetNumber(String s) {
-        String message = "[" + proText + "]附近解析[题目类型]出错,题目类型必须是[1-4]的数字，请检查docx文件，并且确认是否已把最新文件导出为html";
+        String message = "[" + proText + "]附近解析[题目类型]出错,题目类型必须是[1-5]的数字，请检查docx文件，并且确认是否已把最新文件导出为html";
         //检验是否是int
         if (!s.trim().matches("\\d+")) {
             throw new RuntimeException(message);

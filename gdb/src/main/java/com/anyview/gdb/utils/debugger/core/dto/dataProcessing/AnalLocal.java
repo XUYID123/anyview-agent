@@ -33,8 +33,6 @@ public class AnalLocal {
     private Map<String, Set<Map<String, String>>> sizeNameMap = new HashMap<>();
     /** 用于保存被释放的内存地址 */
     private List<String> freedAddresses = new ArrayList<>();
-    /** 需要特别处理的结构体的名字列表 */
-    private List<String> specialStructs;
     /** 部分数据结构的长度上限 */
     private final static Integer sizeUpperLimit = 100;
     /** 部分数据结构的长度下限 */
@@ -54,7 +52,6 @@ public class AnalLocal {
         this.writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
         this.data = data;
         this.gdbReader = new GdbReader(reader, writer);
-        this.specialStructs = new ArrayList<>(Arrays.asList("ChainHashTab"));
     }
 
     public void setFreedAddresses(List<String> freedAddresses) {
@@ -123,6 +120,33 @@ public class AnalLocal {
     }
 
     /**
+     * 规范化gdb返回的变量与地址数据
+     * 部分题目的变量解析会返回如：p = @0x1407ec0: 0x1407ef0 这样的错误地址，需要将冒号前的错误内容删除
+     * @param addrList  gdb提供的变量与地址数据
+     * @return  完成规范化的变量与地址数据
+     */
+    public List<String> normalizeAddress(List<String> addrList) {
+        for (int i = 0; i < addrList.size(); i++) {
+            String addr = addrList.get(i);
+            if (addr.contains(":")) {
+                int index = addr.indexOf("=");
+                if(index != -1) {
+                    //这里需要将“p = ”以及后面的内容切分出来，防止调用split导致变量信息被删除
+                    String prefix = addr.substring(0, index + 2);
+                    String suffix = addr.substring(index + 2);
+                    //这里的suffix为@0x1407ec0: 0x1407ef0，抛弃冒号前的内容
+                    String correctAddress = suffix.split(":")[1].trim();
+                    addrList.set(i, prefix + correctAddress);
+                    log.warn("Wrong address appears: {}, normalized to current address: {}",
+                            addr, prefix + correctAddress);
+                }
+            }
+        }
+        return addrList;
+    }
+
+
+    /**
      * 获取局部变量和参数并设置于data的variables字段
      * @param visualData 可视化数据表，用于在变量解析过程中赋值对应的可视化数据
      * @throws IOException
@@ -135,12 +159,14 @@ public class AnalLocal {
         writer.flush();
         //split就是相当于以换行符，把info args的结果切割，方便后面的局部变量分析(一行一行的来分析)
         List<String> variates = split(gdbReader.read(data));
+        variates = normalizeAddress(variates);
         List<Variate> varList = new ArrayList<>(analysis(variates));//变量分析，返回一个包含一个个varite的List
 
         //获取局部变量
         writer.write("info locals\n");
         writer.flush();
         variates = split(gdbReader.read(data));
+        variates = normalizeAddress(variates);
         varList.addAll(analysis(variates));//参数分析
 
         //这部分是和可视化相关的
@@ -323,7 +349,7 @@ public class AnalLocal {
             //说明在第二次解析引用变量，此时要加多*。这里是为了补救引用变量解析的bug
             writer.write("ptype *" + var.getName() + "\n");
             //第3次及以上解析引用变量就正常解析便可
-            var.setIsCite(var.getIsCite()+1);
+            var.setIsCite(var.getIsCite() + 1);
         } else {
             writer.write("ptype " + var.getName() + "\n");
         }
@@ -894,63 +920,6 @@ public class AnalLocal {
         return struct;
     }
 
-    /**
-     * 用于处理需要特别处理的结构体，获得正常流程无法解析的结果
-     * @param struct 需要特别处理的结构体
-     * @return 处理完成的结构体结果
-     * @throws IOException
-     */
-    private Variate dealSpecailStruct(Variate struct) throws IOException {
-        /*
-        if(struct.getType().contains("ChainHashTab") && !struct.getName().contains("(")) {
-            if (struct.getType().contains("*")) {
-                struct.setInnerObj(dealChainHashTable((Variate) struct.getInnerObj()));
-            } else if (struct.getType().contains("&")) {
-                struct = dealChainHashTable(struct);
-            }
-        }*/
-        return struct;
-    }
-
-    private Variate dealChainHashTable(Variate struct) throws IOException {
-        int size = -1;
-        String sizeStr = "";
-        String rcdAddress = "";
-        //遍历该数据结构的内部成员
-        for(Variate v :(ArrayList<Variate>)struct.getInnerObj()) {
-            if(v.getName().contains("size")) {
-                sizeStr = v.getValue();
-                if(!sizeStr.isEmpty()) {
-                    size = Integer.parseInt(sizeStr) - 1;
-                }
-            }
-            if(v.getName().contains("rcd")) {
-                rcdAddress = v.getValue();
-            }
-        }
-        //当该数据结构未初始化时，会因为数组的内存地址或者size的大小问题（如3698489）导致程序运行出错或超时，因此添加限制
-        if(!"0x0".equals(rcdAddress) && !sizeStr.isEmpty() && 0 < size && size < 100) {
-            for(Variate v :(ArrayList<Variate>)struct.getInnerObj()) {
-                if(v.getType().contains("HLink")) {
-                    Variate HLinkArray = new Variate();
-                    //这里的HLink[*]是二维数组的指针，内部处理交由dealArray()操作
-                    HLinkArray.setType("HLink[" + sizeStr +"]");
-                    HLinkArray.setValue(v.getValue());
-                    HLinkArray.setIsCite(v.getIsCite());
-                    HLinkArray.setName(v.getName());
-                    HLinkArray = dealArray(HLinkArray);
-                    v.setInnerObj(HLinkArray.getInnerObj());
-                    break;
-                }
-            }
-        }
-        return struct;
-    }
-
-
-    private boolean isSpecialStruct(Variate struct) {
-        return specialStructs.contains(struct.getType().replace("&", "").replace("*", "").trim());
-    }
 
     private boolean isFreedAddr(String addr) {
         for (String freedAddr : freedAddresses) {

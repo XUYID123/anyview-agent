@@ -159,14 +159,14 @@ public class AnalLocal {
         writer.flush();
         //split就是相当于以换行符，把info args的结果切割，方便后面的局部变量分析(一行一行的来分析)
         List<String> variates = split(gdbReader.read(data));
-        variates = normalizeAddress(variates)
+        variates = normalizeAddress(variates);
         List<Variate> varList = new ArrayList<>(analysis(variates));//变量分析，返回一个包含一个个varite的List
 
         //获取局部变量
         writer.write("info locals\n");
         writer.flush();
         variates = split(gdbReader.read(data));
-        variates = normalizeAddress(variates)
+        variates = normalizeAddress(variates);
         varList.addAll(analysis(variates));//参数分析
 
         //这部分是和可视化相关的

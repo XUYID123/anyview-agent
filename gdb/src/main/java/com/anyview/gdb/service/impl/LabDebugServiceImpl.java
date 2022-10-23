@@ -173,8 +173,8 @@ public class LabDebugServiceImpl implements LabDebugService {
             // 修改代码的逻辑
             for (PointChangeInfo info : breakPointInfo.getPointInfo()) {
                 for(CodeContent content : codeContentList){
-                    content.setLabExerciseId(breakPointInfo.getLabExerciseId());
                     if(content.getPath().equals(info.getPath())){
+                        content.setLabExerciseId(breakPointInfo.getLabExerciseId());
                         String[] addedBreakPoints = info.getAddPoints().trim().split(COMMA);
                         String[] deletedBreakPoints = info.getDelPoints().trim().split(COMMA);
                         List<String> breakpoints = new ArrayList<>();
@@ -190,9 +190,9 @@ public class LabDebugServiceImpl implements LabDebugService {
                         }
                         breakpoints.removeAll(Arrays.asList(deletedBreakPoints));
                         content.setBreakPoint(JSON.toJSONString(breakpoints));
+                        codeContentDao.update(content);
                         break;
                     }
-                    codeContentDao.update(content);
                 }
             }
     }

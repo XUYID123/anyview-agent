@@ -669,7 +669,7 @@ public class Gdb {
 
             //停在主文件 && !function.contains("visit")
             //执行完学生代码，再点下一步就到了Dx.cpp中的save_exe(),但是这个函数我们是不给学生调式的，所以在funcName(学生函数入口)打一个断点，然后continue到check函数
-            if (fileName.equals(mainFileName)) {
+            if (fileName.equals(mainFileName) && !function.contains("visit")) {
                 assert !funcName.equals("");
                 //之所以要在学生函数这里打断点是因为，用户当前点击的是step或者next。按照预期设想，做题页面的高亮行应该停在学生代码的第一行。那个在学生函数头这里打上断点后
                 //再执行continue，那就可以回到学生代码的第一行。如果不在学生函数那里打断点，直接执行continue，做题页面的高亮行会回到学生第一处断点。

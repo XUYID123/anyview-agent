@@ -234,4 +234,18 @@ public class PracticeController {
             }
         }
     }
+
+    /**
+     * 根据练习id ,班级id , 题目id 查询学生做题结果(选择题)
+     * @param practiceId 练习id
+     * @param classIds 班级id
+     * @param practiceQuestionId 题目id
+     * @return 各个选项选择人数及学生信息，未提交人数及学生信息
+     */
+    @GetMapping("/practice-problem/getSubmitInfo")
+    public ResultDto<?> getPrSubmitInfo(@RequestParam Long practiceId ,
+                             @RequestParam Long[] classIds ,
+                             @RequestParam Long practiceQuestionId ){
+        return practiceService.getPrSubmitInfo(practiceId, classIds, practiceQuestionId);
+    }
 }

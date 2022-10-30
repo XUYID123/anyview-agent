@@ -5,20 +5,3 @@ spring:
     name: exam-service
   profiles:
     active: develop
-  cloud:
-    nacos:
-      config:
-        file-extension: yaml
-        server-addr: ${nacos.server-add}
-        group: DEFAULT_GROUP
-        #引入配置中心的多个配置文件
-#        extension-configs:
-#          - dataId: redis.yaml
-#            group: DEFAULT_GROUP
-#            refresh: true
-#          - dataId: publilcSource.yaml
-#            group: DEFAULT_GROUP
-#            refresh: true
-#          - dataId: nacos.yaml
-#            group: DEFAULT_GROUP
-#            refresh: true

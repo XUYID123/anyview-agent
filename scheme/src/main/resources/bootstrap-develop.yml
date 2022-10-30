@@ -5,3 +5,6 @@ spring:
         file-extension: yaml
         server-addr: 61.174.243.15:8848
         group: DEFAULT_GROUP
+      discovery:
+        server-addr: 61.174.243.15:8848
+        group: DEFAULT_GROUP

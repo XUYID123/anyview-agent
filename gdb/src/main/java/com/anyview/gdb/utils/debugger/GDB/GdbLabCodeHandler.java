@@ -187,7 +187,6 @@ public class GdbLabCodeHandler extends CodeHandler {
                 cmdList.add("-O0");
                 cmdList.add("-w");
                 cmdList.add("-g");
-                cmdList.add("-no-pie");
                 cmdList.add("-o");
                 cmdList.add("Dx");
 
@@ -722,7 +721,7 @@ public class GdbLabCodeHandler extends CodeHandler {
             if(action.equals(ADD)) {
                 bps = pointChangeInfo.getAddPoints().split(",");
             }
-            if(action.equals(DEL)) {
+            else if(action.equals(DEL)) {
                 bps = pointChangeInfo.getDelPoints().split(",");
             }
             else {

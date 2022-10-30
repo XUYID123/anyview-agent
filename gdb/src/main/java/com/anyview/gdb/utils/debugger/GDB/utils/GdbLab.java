@@ -166,6 +166,10 @@ public class GdbLab {
         // 开始运行
         writer.write("run\n");
         writer.flush();
+        //将gdb中的输出信息先清空
+        gdbReader.read(data);
+        writer.write("\n");
+        writer.flush();
         // 读取题目代码的输出
         gdbReader.flush(data);
 
@@ -199,30 +203,23 @@ public class GdbLab {
         writer.flush();
         gdbReader.flush(data);
 
-        // 若断点设在循环条件处，下一次循环时会停两次，这里还不太懂
-        setDebugCurrentIndexInfo();
-        String newLineNum = data.getLineNum();
-        if (newLineNum.equals(lastLineNum) && !"continue\n".equals(cmd)) {
-            writer.write(cmd);
-            writer.flush();
-            gdbReader.flush(data);
-        }
 
         if (!data.isEnd()) {
             redirect();
         }
-        data.setLineNum(lastLineNum);
         setDebugDetailsLab();
 
-        //如果下一步中调用了库函数，并且有赋值等其他操作，程序会在这一行停留两次，这里我们再次执行step
-        if (cmd.contains("step")) {
-            if (lastLineNum.equals(lineNum) && lastPath.equals(path)) {
+        //如果下一步中调用了库函数，并且有赋值等其他操作，程序会在这一行停留两次，这里我们再次执行下一步
+        // 若断点设在循环条件处，下一次循环时会停两次
+        if (lastLineNum.equals(lineNum) && lastPath.equals(path)) {
+            if (!cmd.contains("continue")) {
                 writer.write(cmd);
                 writer.flush();
                 gdbReader.flush(data);
                 setLineNum();
             }
         }
+
         return data;
     }
 
@@ -256,6 +253,7 @@ public class GdbLab {
                 }
             } else {
                 fileName = "unknownFile";
+                throw new NullBackTraceInfoException("获取文件名错误\n获取的栈信息为："+bts);
             }
 
             end = funcStr.indexOf("(");

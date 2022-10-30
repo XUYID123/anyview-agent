@@ -372,11 +372,13 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
      */
     private void updatedExercises(PracticeQuestionDto practiceQuestion) {
         // TODO: 待定--注意这里分数也要初始化，还有练习状态等
-        if (practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
-            practiceExerciseDao.updateExerciseByPracticeQuestionId(practiceQuestion.getId(), "");
-        } else {
+        //是否由选项
+        if (practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue()) ||
+                practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())) {
             String exerciseJson = Arrays.toString(new boolean[practiceQuestion.getOptionSelects().size()]);
             practiceExerciseDao.updateExerciseByPracticeQuestionId(practiceQuestion.getId(), exerciseJson);
+        } else {
+            practiceExerciseDao.updateExerciseByPracticeQuestionId(practiceQuestion.getId(), "");
         }
     }
     /** 判断一个练习题做题数据是否需要初始化 */

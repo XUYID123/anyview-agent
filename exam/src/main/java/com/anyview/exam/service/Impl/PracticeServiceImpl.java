@@ -75,6 +75,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Resource
     private PracticeQrCodeDao practiceQrCodeDao;
 
+    @Resource
+    private PracticeQuestionDao practiceQuestionDao;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -1096,5 +1099,73 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         }
         // read file
         fileService.readFile("practice-pic", realityName, outputStream);
+    }
+
+    @Override
+    public ResultDto<?> getPrSubmitInfo(Long practiceId, Long[] classIds, Long practiceQuestionId) {
+        PracticeQuestion practiceQuestion = practiceQuestionDao.find(practiceQuestionId);
+        if (!QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(practiceQuestion.getType())&&!QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(practiceQuestion.getType())) {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.BAG_REQUEST.getCode(),"该题目不是选择题");
+        }
+
+        //1.practice_class_table查询practice对应的班级，过滤前端传来的不合理数据
+        List<Long> list = practiceDao.selectPracticeClasses(practiceId);
+        List<Long> classList = Arrays.stream(classIds).filter(list::contains).collect(Collectors.toList());
+
+        //2.根据练习内容id获取所有学生该练习的答案List<PracticeQuestionExercise>
+        List<PracticeQuestionExercise> pqeList = practiceExerciseDao.findByPracticeContentId(practiceContentDao.findByPracticeIdAndPracticeQuestionId(practiceId, practiceQuestionId).getId());
+
+        //3.根据班级id查询学生部分信息->处理为map<studentId,student>
+        List<Student> stuList = new LinkedList<>();
+        classList.forEach(classId->stuList.addAll(studentDao.findByClassId(classId)));
+        Map<Long,Student>  stuMap = stuList.stream().collect(Collectors.toMap(Student::getId,student->student));
+
+        //4.for each List<PracticeQuestionExercise> 解析json , 选项+1 , 根据学生id到map查询学生信息 , 添加到选项选择人数
+        int size = practiceQuestion.getOptionSelects().size();
+        int[] optionNum = new int[size];
+        Map<Integer,List<Student>> selectOptionStuMap = new HashMap<>(size);
+        for (int i = 0; i < size; i++) {
+            selectOptionStuMap.put(i,new LinkedList<>());
+        }
+        int submitNum = 0,unSubmitNum = 0;
+        Map<String,Object> resultMap = new HashMap<>();
+        List<Student> unSubmitStuList = new LinkedList<>();
+        ObjectMapper objectMapper = new ObjectMapper();
+        for (PracticeQuestionExercise pqe:
+                pqeList) {
+            if(pqe.getSubmitTime()==null) {
+                unSubmitNum++;
+                unSubmitStuList.add(stuMap.get(pqe.getStudentId()));
+            }else {
+                submitNum++;
+                List<Boolean> studentSolutions = null;
+                try {
+                    studentSolutions = objectMapper.readValue(pqe.getExerciseContent(), List.class);
+                } catch (JsonProcessingException ex) {
+                    log.warn(">> json格式转换obj失败！ > PracticeQuestionExerciseId:{} > ExerciseContent:{}"
+                            , pqe.getId()
+                            , pqe.getExerciseContent());
+                }
+                for (int i = 0; i < size; i++) {
+                    if (studentSolutions.get(i).equals(true)) {
+                        optionNum[i]++;
+                        selectOptionStuMap.get(i).add(stuMap.get(pqe.getStudentId()));
+                    }
+                }
+            }
+        }
+
+        Map<String,Object> submitStuMap = new HashMap<>();
+        for (int i = 0; i < size; i++) {
+            Map<String ,Object> optionResult = new HashMap<>();
+            optionResult.put("selectNum",optionNum[i]);
+            optionResult.put("selectStudents",selectOptionStuMap.get(i));
+            submitStuMap.put(String.valueOf(i),optionResult);
+        }
+        resultMap.put("unSubmitNum",unSubmitNum);
+        resultMap.put("unSubmitStuList",unSubmitStuList);
+        resultMap.put("submitNum",submitNum);
+        resultMap.put("submitStu",submitStuMap);
+        return ResultDto.buildSuccessData(resultMap);
     }
 }

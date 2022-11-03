@@ -5,3 +5,6 @@ spring:
         file-extension: yaml
         server-addr: anyview.gdut.edu.cn:9527
         group: DEFAULT_GROUP
+      discovery:
+        server-addr: anyview.gdut.edu.cn:9527
+        group: DEFAULT_GROUP

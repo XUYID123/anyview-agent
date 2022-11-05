@@ -2,6 +2,7 @@ package com.anyview.exam.controller;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.dto.*;
+import com.anyview.exam.dto.QrCodeContent;
 import com.anyview.entity.Practice;
 import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.PracticeService;
@@ -205,23 +206,22 @@ public class PracticeController {
     }
 
     /***
-     * @param prefixUrl   链接前缀
-     * @param practiceId  获取表名
+     * @param qrCodeContent 二维码参数
      */
     @PostMapping("/qrcode")
     @ExamControllerLog(description = "导出练习信息")
-    public void getQrCode(@RequestParam("prefixUrl") String prefixUrl,
-                          @RequestParam("practiceId") Long practiceId,
+    public void getQrCode(@RequestBody QrCodeContent qrCodeContent,
                           HttpServletRequest httpServletRequest,
                           HttpServletResponse httpServletResponse) {
         //配置响应头
+        new QrCodeContent();
         String extension = FilenameUtils.getExtension("qrCode.png");
         String mimeType = httpServletRequest.getSession().getServletContext().getMimeType("." + extension);
         httpServletResponse.setHeader("content-type", mimeType);
         ServletOutputStream servletOutputStream = null;
         try {
             servletOutputStream = httpServletResponse.getOutputStream();
-            practiceService.getQrCode(prefixUrl, practiceId, servletOutputStream);
+            practiceService.getQrCode(qrCodeContent.getPrefixUrl(), qrCodeContent.getPracticeId(), servletOutputStream);
         } catch (IOException ex) {
             ex.printStackTrace();
         } finally {

@@ -1096,7 +1096,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             }
         } else {
             realityName = content1.getRealityName();
-        }
+    }
         // read file
         fileService.readFile("practice-pic", realityName, outputStream);
     }

@@ -27,10 +27,10 @@ public class Mail {
 
     public JavaMailSenderImpl constructSender(){
         JavaMailSenderImpl MailSender=new JavaMailSenderImpl();
-        MailSender.setUsername("ad_progview@foxmail.com");
-        MailSender.setPort(587);
-        MailSender.setHost("smtp.qq.com");
-        MailSender.setPassword("yksonngelgcmbhha");
+        MailSender.setUsername("anyview@anyview.fun");
+        MailSender.setPort(465);
+        MailSender.setHost("smtp.feishu.cn");
+        MailSender.setPassword("bd8dQt5nUc9hQOfQ");
         MailSender.setDefaultEncoding("UTF-8");
         return  MailSender;
     }

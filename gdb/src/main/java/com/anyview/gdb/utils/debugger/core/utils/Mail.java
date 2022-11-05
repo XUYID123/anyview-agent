@@ -13,7 +13,7 @@ public class Mail {
         // 设置邮件主题
         message.setSubject("学生代码产生异常通知");
         // 设置邮件发送者，这个跟application.yml中设置的要一致
-        message.setFrom("ad_progview@foxmail.com");
+        message.setFrom("anyview@anyview.fun");
         // 设置邮件接收者，可以有多个接收者，中间用逗号隔开，以下类似
         message.setTo("17876892429@163.com","sqsavage@163.com","804732618@qq.com");
         // 设置邮件发送日期

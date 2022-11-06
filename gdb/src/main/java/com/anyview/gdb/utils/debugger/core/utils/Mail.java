@@ -1,11 +1,17 @@
 package com.anyview.gdb.utils.debugger.core.utils;
 
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.stereotype.Component;
 
+import javax.annotation.Resource;
 import java.util.Date;
 
+@Component
 public class Mail {
+
+    @Resource
+    private JavaMailSender mailSender;
 
     public void sendSimpleMail(String eid,String questionName,String code,String username) {
         // 构建一个邮件对象
@@ -21,18 +27,7 @@ public class Mail {
         // 设置邮件的正文
         message.setText("学生eid为: "+eid+"\n"+"学生账号为: "+username+"\n"+"题目名字为: "+questionName+"\n"+"学生代码为: "+code);
         // 发送邮件
-        JavaMailSenderImpl sender=constructSender();
-        sender.send(message);
-    }
-
-    public JavaMailSenderImpl constructSender(){
-        JavaMailSenderImpl MailSender=new JavaMailSenderImpl();
-        MailSender.setUsername("anyview@anyview.fun");
-        MailSender.setPort(465);
-        MailSender.setHost("smtp.feishu.cn");
-        MailSender.setPassword("bd8dQt5nUc9hQOfQ");
-        MailSender.setDefaultEncoding("UTF-8");
-        return  MailSender;
+        mailSender.send(message);
     }
 
 }

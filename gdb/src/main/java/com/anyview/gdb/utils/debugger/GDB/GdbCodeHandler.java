@@ -2,7 +2,6 @@ package com.anyview.gdb.utils.debugger.GDB;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.gdb.utils.debugger.GDB.utils.Gdb;
-import com.anyview.gdb.utils.debugger.GDB.utils.GdbLab;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
@@ -13,6 +12,9 @@ import com.anyview.gdb.utils.debugger.core.utils.Mail;
 import com.anyview.gdb.utils.debugger.core.utils.XMLUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -25,7 +27,17 @@ import java.util.concurrent.atomic.AtomicReference;
  * @created 2021/11/18
  */
 @Slf4j
+@Component
 public class GdbCodeHandler extends CodeHandler {
+
+    /** 邮箱操作类 */
+    @Autowired
+    private Mail mail;
+
+    /** 进行编译、运行、调试等操作的上限时间 */
+    @Value("${threadSleepTime}")
+    private int sleepTime;
+
     /** gdb操作类 */
     private Gdb gdb;
     /** 未通过测试数据集 */
@@ -44,8 +56,6 @@ public class GdbCodeHandler extends CodeHandler {
     private Thread inputThread;
     /** 前后端交互数据集 */
     private AtomicReference<Data> data = new AtomicReference<>(new Data());
-    /** 邮箱操作类 */
-    private Mail mail = new Mail();
 
     public GdbCodeHandler(String id) {
         this.id = id;

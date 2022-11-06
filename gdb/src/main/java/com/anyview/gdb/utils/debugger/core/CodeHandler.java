@@ -11,6 +11,7 @@ import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.io.File;
 import java.io.IOException;
@@ -25,6 +26,10 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 public abstract class CodeHandler {
+
+    /** 进行编译、运行、调试等操作的上限时间 */
+    @Value("${threadSleepTime}")
+    protected int sleepTime;
     /** 题目文件路径 */
     public static final String FILES_PATH = "/var/my_anyview1/linux_any/";
     /** CodeHandler唯一标识 */
@@ -70,8 +75,6 @@ public abstract class CodeHandler {
     protected long handlerLastUsedTimeStamp;
     /** 最新编译时间 */
     protected long lastDebugDate;
-    /** 线程睡眠时间 */
-    protected final int sleepTime = 1000 * 60;
     /** Handler最长存在时间 */
     protected final static long HANDLER_OUTDATED_TIMESTAMP = TimeUnit.MINUTES.toMillis(10);
     /** 调试线程最长存在时间 */

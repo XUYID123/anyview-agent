@@ -76,6 +76,8 @@ public abstract class CodeHandler {
     /** 调试线程最长存在时间 */
     protected final static long DEBUG_OUTDATED_TIMESTAMP = TimeUnit.MINUTES.toMillis(5);
 
+    public CodeHandler(){}
+
     /**
      * 开始编译
      *

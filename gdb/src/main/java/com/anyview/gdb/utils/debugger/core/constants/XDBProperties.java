@@ -9,6 +9,6 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class XDBProperties {
-    @Value("${XDB.GDB.threadSleepTime")
+    @Value("${XDB.GDB.threadSleepTime}")
     public int GdbThreadSleepTime;
 }

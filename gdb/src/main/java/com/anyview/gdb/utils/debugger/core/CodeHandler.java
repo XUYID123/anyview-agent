@@ -1,5 +1,7 @@
 package com.anyview.gdb.utils.debugger.core;
 
+import com.anyview.gdb.utils.SpringUtil;
+import com.anyview.gdb.utils.debugger.core.constants.XDBProperties;
 import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
@@ -75,6 +77,8 @@ public abstract class CodeHandler {
     protected final static long HANDLER_OUTDATED_TIMESTAMP = TimeUnit.MINUTES.toMillis(10);
     /** 调试线程最长存在时间 */
     protected final static long DEBUG_OUTDATED_TIMESTAMP = TimeUnit.MINUTES.toMillis(5);
+    /** 进行编译、运行、调试等操作的上限时间 */
+    protected final int sleepTime = SpringUtil.getBean(XDBProperties.class).GdbThreadSleepTime;
 
     public CodeHandler(){}
 

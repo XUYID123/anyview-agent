@@ -1,17 +1,13 @@
 package com.anyview.gdb.utils.debugger.core.utils;
 
+import com.anyview.gdb.utils.SpringUtil;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.stereotype.Component;
-
-import javax.annotation.Resource;
 import java.util.Date;
 
-@Component
 public class Mail {
 
-    @Resource
-    private JavaMailSender mailSender;
+    private JavaMailSender mailSender = SpringUtil.getBean(JavaMailSender.class);
 
     public void sendSimpleMail(String eid,String questionName,String code,String username) {
         // 构建一个邮件对象

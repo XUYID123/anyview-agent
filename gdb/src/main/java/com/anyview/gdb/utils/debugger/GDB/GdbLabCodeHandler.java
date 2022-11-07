@@ -36,12 +36,7 @@ import static com.anyview.gdb.utils.debugger.core.constants.PointOperateConstant
  * @author ojj
  */
 @Slf4j
-@Component
 public class GdbLabCodeHandler extends CodeHandler {
-
-    /** 进行编译、运行、调试等操作的上限时间 */
-    @Value("${threadSleepTime}")
-    private int sleepTime;
 
     /** gdb操作类 */
     private GdbLab gdb;

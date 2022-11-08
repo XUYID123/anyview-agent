@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.LabCompleteDao">
+    <insert id="insert" parameterType="com.anyview.entity.LabComplete">
+        INSERT INTO t_lab_complete (value,score,question_id) VALUES (#{value},#{score},#{questionId})
+    </insert>
+<!--        int deleteByLabQuestionId(@Param("labQuestionId")Long labQuestionId);-->
+    <delete id="deleteByLabQuestionId">
+        delete from t_lab_complete where question_id = #{labQuestionId}
+    </delete>
+
+<!--        List<LabComplete> findByLabQuestionId(@Param("labQuestionId")Long labQuestionId);-->
+    <select id="findByLabQuestionId" resultType="com.anyview.entity.LabComplete">
+        select `id`,`value`,`score`,`question_id` from t_lab_complete where question_id = #{labQuestionId}
+    </select>
+</mapper>

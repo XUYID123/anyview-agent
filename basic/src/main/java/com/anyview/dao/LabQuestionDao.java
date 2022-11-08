@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -36,7 +37,7 @@ public interface LabQuestionDao extends BaseDao<Long, LabQuestion> {
      * @param schemeId  schemeId
      * @return 实验题id
      */
-    List<Long> findIdBySchemeId(Long schemeId);
+    Set<Long> findIdBySchemeId(Long schemeId);
 
     /**
      * 获取简单实验题列表

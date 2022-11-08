@@ -85,10 +85,12 @@ public class DebugServiceImpl implements DebugService {
     public ResultDto<?> executeNextStep(NextStepFormat nextStepFormat) {
         String cmd = nextStepFormat.getCmd();
         boolean isTeacher = nextStepFormat.getIsTeacher();
-        Data data =
-                getHandlerOfCurUserIfNullWillReCreate(
-                    exerciseService.getExerciseLanguageType(nextStepFormat.getEID()), 1
-                ).nextStepOj(cmd);
+        CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
+        if (codeHandler == null) {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
+                    ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
+        }
+        Data data =codeHandler.nextStepOj(cmd);
         if(!data.isNeedInput()) {
             if (data.isEnd() && !isTeacher) {
                 Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
@@ -104,9 +106,9 @@ public class DebugServiceImpl implements DebugService {
     public ResultDto<?> executeQuitDebug(QuitDebugFormat quitDebugFormat) {
         Integer exerciseId = quitDebugFormat.getEID();
         boolean isTeacher = quitDebugFormat.getIsTeacher();
-        CodeHandler codeHandler = getHandlerOfCurUserIfNullWillReCreate(exerciseService.getExerciseLanguageType(exerciseId), 1);
+        CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
         if (codeHandler == null) {
-            return ResultDto.buildErrorMessage(ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getCode(),
+            return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
         // 直接调用

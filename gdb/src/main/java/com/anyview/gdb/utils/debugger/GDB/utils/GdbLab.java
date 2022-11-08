@@ -452,7 +452,7 @@ public class GdbLab {
     private List<String> getBackTrace(boolean trim) throws IOException {
         writer.write("bt\n");
         writer.flush();
-        String[] bts = gdbReader.read(data).replaceFirst("#", "").split("#");
+        String[] bts = gdbReader.read(data).replaceFirst("#", "").split("\n");
 
         for (int i = 0; i < bts.length; i++) {
             int start = bts[i].indexOf(" in "), end;

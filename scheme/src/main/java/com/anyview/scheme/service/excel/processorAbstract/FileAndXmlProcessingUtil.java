@@ -6,6 +6,7 @@ import com.anyview.scheme.util.DateFormatTransformUtil;
 import com.anyview.scheme.util.InputStreamUtil;
 import com.anyview.scheme.util.ZipFileUtil;
 import lombok.SneakyThrows;
+import net.sf.jsqlparser.statement.execute.Execute;
 import org.dom4j.*;
 
 import java.io.IOException;
@@ -140,8 +141,13 @@ public class FileAndXmlProcessingUtil {
         judgeIfIsNotIncludeFileTypeAndThrowException(filename, fileType);
         judgeIfIsExcludeFileAndThrowException(filename);
         judgeIfIsExcludeFileForOneTypeAndThrowException(filename, fileType);
-
-        FileDto fileDto = new FileDto(filename, lastUpdateDate, getFileValueFromInputStreamAccordingToType(inputStream, fileType), judgeIfIsRequiredFile(filename));
+        String fileValue = null;
+        try {
+            fileValue = getFileValueFromInputStreamAccordingToType(inputStream, fileType);
+        } catch (Exception e) {
+            throw new RuntimeException("[" + filename + "]解析出错：" + e.toString());
+        }
+        FileDto fileDto = new FileDto(filename, lastUpdateDate, fileValue, judgeIfIsRequiredFile(filename));
 
         return fileDto;
     }
@@ -219,7 +225,12 @@ public class FileAndXmlProcessingUtil {
             @Override
             public FileDto apply(ZipEntry zipEntry) {
                 String filename = getFileName(zipEntry);
-                String fileValue = getFileValueFromZipEntryAccordingToType(zipFile, zipEntry, getFileType(filename));
+                String fileValue = null;
+                try {
+                    fileValue = getFileValueFromInputStreamAccordingToType(zipFile.getInputStream(zipEntry), getFileType(filename));
+                } catch (Exception e) {
+                    throw new RuntimeException("[" + filename + "]解析出错：" + e.toString());
+                }
                 return new FileDto(filename,
                         DateFormatTransformUtil.
                             getDateFromFileDateAndAddEightHours(zipEntry.getLastModifiedTime().toString()),
@@ -309,10 +320,6 @@ public class FileAndXmlProcessingUtil {
             }
         }
         return "";
-    }
-
-    private String getFileValueFromZipEntryAccordingToType(ZipFile zipFile, ZipEntry zipEntry, String fileType) throws IOException {
-        return getFileValueFromInputStreamAccordingToType(zipFile.getInputStream(zipEntry), fileType);
     }
 
     private boolean isGetFileString(Boolean value) {

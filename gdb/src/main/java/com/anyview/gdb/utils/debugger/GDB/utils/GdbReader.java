@@ -132,9 +132,10 @@ public class GdbReader {
                 }
                 data.setOutput(out);
             } catch (IOException e) {
-                //e.printStackTrace();
+                e.printStackTrace();
+                // throw e;
             } catch (InterruptedException e) {
-                //e.printStackTrace();
+                e.printStackTrace();
             }
         }
         return s;

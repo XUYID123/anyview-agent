@@ -16,10 +16,7 @@ import com.anyview.scheme.service.excel.labquestion.LabQuestionExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.labquestion.LabHtmlFileUtil;
 import com.anyview.scheme.service.excel.labquestion.processor.LabCFileAndXmlProcessor;
 import com.anyview.scheme.service.excel.labquestion.processor.LabFileAndXmlProcessorUtil;
-import com.anyview.scheme.util.PublicUtil;
-import com.anyview.scheme.util.SchemeApplicationHelper;
-import com.anyview.scheme.util.SchemeFileUtil;
-import com.anyview.scheme.util.ZipFileUtil;
+import com.anyview.scheme.util.*;
 import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -83,7 +80,10 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
     private OptionSelectDao optionSelectDao;
     @Resource
     private PublicUtil publicUtil;
-
+    @Resource
+    private LabCompleteDao labCompleteDao;
+    @Resource
+    private CompleteUtil completeUtil;
 
 
     @Override
@@ -115,6 +115,8 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             for (LabPracticeContent labPracticeContent : labPracticeContents) {
                 practiceQuestionDao.delete(labPracticeContent.getPracticeQuestionId());
             }
+            //删除题目的代码补全
+            labCompleteDao.deleteByLabQuestionId(id);
         }
         return super.deleteAll(ids);
     }
@@ -177,6 +179,8 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             labQuestionDao.update(labQuestion);
             labQuestionWorkDao.deleteByLabQuestionId(labQuestionDto.getId());
             insertQuestionWorks(labQuestionDto);
+            //删除原来的代码补全
+            labCompleteDao.deleteByLabQuestionId(labQuestionDto.getId());
         } else {
             //添加
             labQuestion.setUpdatedUserData(userInfo);
@@ -184,6 +188,20 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             labQuestionDao.insert(labQuestion);
             labQuestionDto.setId(labQuestion.getId());
             insertQuestionWorks(labQuestionDto);
+        }
+        //todo: 分词
+        Map<String, Integer> map = completeUtil.labFindWord(labQuestionDto.getBeforeClass(),
+                labQuestionDto.getOnClass(),labQuestionDto.getAfterClass(),labQuestionDto.getSubject());
+        if (map!=null) {
+            //存到表里
+            LabComplete labComplete = new LabComplete();
+            Set<String> set = map.keySet();
+            for (String value : set) {
+                labComplete.setValue(value);
+                labComplete.setScore(map.get(value));
+                labComplete.setQuestionId(labQuestion.getId());
+                labCompleteDao.insert(labComplete);
+            }
         }
         //解析并添加练习题
         LabHtmlFileUtil.parseLabPracticeQuestions(labQuestionDto);
@@ -226,6 +244,8 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
                 //添加题目和大学的中间表关系
                 updateSchoolAndQuestionRelation(labQuestion,schoolIds);
                 updateNumber++;
+                //删除原来的代码补全
+                labCompleteDao.deleteByLabQuestionId(questionDto.getId());
             } else {
                 //添加
                 questionDto.setUpdatedUserData(userInfo);
@@ -244,6 +264,23 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
                 //若本校公开 则添加题目和大学的中间表关系
                 if (Objects.requireNonNull(questionDto.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
                     labQuestionAndSchoolDao.inserts(questionDto.getId(),Collections.singletonList(questionBank.getSchoolId()));
+                }
+            }
+        }
+
+        //todo: 分词
+        LabComplete labComplete = new LabComplete();
+        for (LabQuestionDto question : questions) {
+            Map<String, Integer> map = completeUtil.labFindWord(question.getBeforeClass(), question.getOnClass(),
+                    question.getAfterClass(), question.getSubject());
+            if (map != null) {
+                //存到表里
+                Set<String> set = map.keySet();
+                for (String value : set) {
+                    labComplete.setValue(value);
+                    labComplete.setScore(map.get(value));
+                    labComplete.setQuestionId(question.getId());
+                    labCompleteDao.insert(labComplete);
                 }
             }
         }
@@ -540,14 +577,13 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
 
         List<LabQuestion> questionList = labQuestionDao.findByPageAnother(pageable.getParams());
         //判断是否已选择
-        if(Objects.nonNull(params.get("questionBankName")) && !Objects.equals(params.get("questionBankName"),"")
-                && Objects.nonNull(params.get("schemeId"))){
-            List<Long> questionIdsInScheme=labQuestionDao.findIdBySchemeId((Long)params.get("schemeId"));
-            questionList.forEach(labQuestion -> {questionIdsInScheme.forEach(questionIdInScheme ->{
-                if (Objects.equals(labQuestion.getId(),questionIdInScheme)){
+        if (params.get("questionBankName") != null && !Objects.equals(params.get("questionBankName"), "") && params.get("schemeId") != null) {
+            Set<Long> questionIdsInScheme = labQuestionDao.findIdBySchemeId((Long) params.get("schemeId"));
+            questionList.forEach(labQuestion -> {
+                if (questionIdsInScheme.contains(labQuestion.getId())) {
                     labQuestion.setSelected(true);
                 }
-            });});
+            });
         }
         return new AnyviewPageInfo<>(questionList);
     }

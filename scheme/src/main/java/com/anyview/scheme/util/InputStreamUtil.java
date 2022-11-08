@@ -24,11 +24,9 @@ public class InputStreamUtil {
      */
     public static String getString(InputStream inputStream) throws IOException {
         byte[] bytes = getByteArray(inputStream);
-        String encode = getEncode(bytes);
-        if (Objects.isNull(encode)) {
-            throw new RuntimeException("不支持该文件编码集");
-        }
-        if ("UTF-8".equals(encode)) {
+        // 含有bom的UTF8
+        String encode = EncodeUtil.getEncode(bytes, false);
+        if (EncodeUtil.CODE_UTF8_BOM.equals(encode)) {
             if (!isContainBOM(bytes)) {
                 return new String(bytes);
             }
@@ -36,23 +34,12 @@ public class InputStreamUtil {
             System.arraycopy(bytes, 3, contentAfterFirst3Bytes, 0, contentAfterFirst3Bytes.length);
             return new String(contentAfterFirst3Bytes);
         }
+        if (Objects.isNull(encode) || "".equals(encode)) {
+            throw new RuntimeException("不支持该编码格式");
+        }
         return new String(bytes, encode);
     }
 
-
-    /**
-     * 获取一个字符数组字符集
-     * @param bytes 输入byte数组
-     * @return 字符集
-     */
-    private static String getEncode(byte[] bytes) {
-        UniversalDetector detector = new UniversalDetector(null);
-        //给部分数据去识别
-        detector.handleData(bytes, 0, bytes.length);
-        detector.dataEnd();
-        //返回字符集
-        return detector.getDetectedCharset();
-    }
 
     /**
      * 判断是否含有bom

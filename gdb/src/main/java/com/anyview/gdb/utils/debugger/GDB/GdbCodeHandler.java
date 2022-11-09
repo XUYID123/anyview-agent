@@ -2,7 +2,6 @@ package com.anyview.gdb.utils.debugger.GDB;
 
 import com.alibaba.fastjson.JSON;
 import com.anyview.gdb.utils.debugger.GDB.utils.Gdb;
-import com.anyview.gdb.utils.debugger.GDB.utils.GdbLab;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
@@ -26,6 +25,9 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 @Slf4j
 public class GdbCodeHandler extends CodeHandler {
+
+    /** 邮箱操作类 */
+    private Mail mail = new Mail();
     /** gdb操作类 */
     private Gdb gdb;
     /** 未通过测试数据集 */
@@ -44,8 +46,6 @@ public class GdbCodeHandler extends CodeHandler {
     private Thread inputThread;
     /** 前后端交互数据集 */
     private AtomicReference<Data> data = new AtomicReference<>(new Data());
-    /** 邮箱操作类 */
-    private Mail mail = new Mail();
 
     public GdbCodeHandler(String id) {
         this.id = id;

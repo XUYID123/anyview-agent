@@ -78,6 +78,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Resource
     private PracticeQuestionDao practiceQuestionDao;
 
+    @Resource
+    private OptionSelectDao optionSelectDao;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -1103,8 +1106,8 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
 
     @Override
     public ResultDto<?> getPrSubmitInfo(Long practiceId, Long[] classIds, Long practiceQuestionId) {
-        PracticeQuestion practiceQuestion = practiceQuestionDao.find(practiceQuestionId);
-        if (!QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(practiceQuestion.getType())&&!QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(practiceQuestion.getType())) {
+        Integer type = practiceQuestionDao.findType(practiceQuestionId);
+        if (!QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(type)&&!QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(type)) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.BAG_REQUEST.getCode(),"该题目不是选择题");
         }
 
@@ -1121,7 +1124,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         Map<Long,Student>  stuMap = stuList.stream().collect(Collectors.toMap(Student::getId,student->student));
 
         //4.for each List<PracticeQuestionExercise> 解析json , 选项+1 , 根据学生id到map查询学生信息 , 添加到选项选择人数
-        int size = practiceQuestion.getOptionSelects().size();
+        int size = optionSelectDao.findOptionsNumberByQuestionId(practiceQuestionId);
         int[] optionNum = new int[size];
         Map<Integer,List<Student>> selectOptionStuMap = new HashMap<>(size);
         for (int i = 0; i < size; i++) {

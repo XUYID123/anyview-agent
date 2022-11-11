@@ -5,6 +5,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.gateway.config.WebSocketProperties;
 import com.anyview.gateway.server.ServiceNode;
 import com.anyview.hashring.ConsistentHashRouter;
+import com.anyview.utils.JsonUtil;
 import com.anyview.utils.JwtUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,8 +61,7 @@ public class WebSocketSessionLoadBalancer implements ReactorServiceInstanceLoadB
         String instancesId = originalUrl.getHost();
         if (webSocketProperties.getServiceName().equals(instancesId)) {
             // 获取需要参与哈希的字段，此项目为 roleId-userId
-            UserInfo currentUser = JwtUtil.getCurrentUser(getUserIdFromRequest(exchange));
-            final String hashKey = currentUser.getRoleId() + "-" + currentUser.getId();
+            String hashKey = getUserIdFromRequest(exchange);
             if (null != this.serviceInstanceListSupplierProvider) {
                 // 请求参数中有 userId，需要经过哈希环的路由
                 ServiceInstanceListSupplier supplier = serviceInstanceListSupplierProvider.getIfAvailable(NoopServiceInstanceListSupplier::new);
@@ -113,24 +113,24 @@ public class WebSocketSessionLoadBalancer implements ReactorServiceInstanceLoadB
      */
     protected static String getUserIdFromRequest(ServerWebExchange exchange) {
         URI originalUrl = (URI) exchange.getAttributes().get(ServerWebExchangeUtils.GATEWAY_REQUEST_URL_ATTR);
-        String userId = null;
+        String urKey = null;
         if (originalUrl.getPath().startsWith(HashRingConstant.WEBSOCKET_ENDPOINT_PATH)) {
             // ws: "lb://websocket-server/connect/1" 获取这里面的最后一个路径参数 userId: 1
             List<PathContainer.Element> elements = exchange.getRequest().getPath().elements();
             PathContainer.Element lastElement = elements.get(elements.size() - 1);
-            userId = lastElement.value();
-            logger.debug("【网关负载均衡】WebSocket 获取到 userId: {}", userId);
+            UserInfo currentUser = JwtUtil.getCurrentUser(lastElement.value());
+            urKey = currentUser.getRoleId() + "-" + currentUser.getId();
+            logger.debug("【网关负载均衡】WebSocket 获取到 roleId-userId: {}", urKey);
         } else {
             // 前提：websocket http 服务 userId 放在 query 中
             // rest: "lb://websocket-server/send?userId=1&message=text"
             MultiValueMap<String, String> queryParams = exchange.getRequest().getQueryParams();
             List<String> userIds = queryParams.get(HashRingConstant.KEY_TO_BE_HASHED);
             if (null != userIds && !userIds.isEmpty()) {
-                userId = userIds.get(0);
-                logger.debug("【网关负载均衡】HTTP 获取到 userId: {}", userId);
+                urKey = userIds.get(0);
+                logger.debug("【网关负载均衡】HTTP 获取到 roleId-userId: {}", urKey);
             }
         }
-        return userId;
+        return urKey;
     }
-
 }

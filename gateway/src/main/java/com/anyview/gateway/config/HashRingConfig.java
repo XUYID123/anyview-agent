@@ -19,9 +19,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.RedisTemplate;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 关于websocket哈希环的配置类
@@ -72,7 +70,8 @@ public class HashRingConfig {
         final Map<Object, Object> ring = redisTemplate.opsForHash().entries(HashRingConstant.HASH_RING_REDIS);
         // 获取环中的所有真实节点
         logger.info("ring:{}", ring);
-        List<ServiceNode> serviceNodes = new ArrayList<>();
+        // 保证真实结点不重复
+        Set<ServiceNode> serviceNodes = new HashSet<>();
         for (Object key : ring.keySet()) {
             logger.info("key:{}", ring.get(key));
             try {

@@ -1,6 +1,5 @@
 package com.anyview.exam.util;
 
-import com.anyview.exam.constants.RedisConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;

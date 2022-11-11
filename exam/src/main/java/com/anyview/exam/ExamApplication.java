@@ -12,7 +12,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @EnableDiscoveryClient
 @SpringBootApplication(scanBasePackages = "com.anyview")
-@MapperScan("com.anyview.dao")
+@MapperScan(basePackages = {"com.anyview.dao", "com.anyview.exam.dao"})
 @EnableScheduling //开启定时任务
 public class ExamApplication {
 

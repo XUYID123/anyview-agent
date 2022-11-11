@@ -2,9 +2,10 @@ package com.anyview.constants;
 
 public class EnumConstants {
 
-	// 角色权限
 	public enum authorityEnum {
-
+		/**
+		 * 角色权限
+		 */
 		superManager(-1),
 		schoolManager(1),
 		teacher(0),

@@ -2,15 +2,19 @@ package com.anyview.exam.handler;
 
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.EnumConstants;
+import com.anyview.constants.EventEnum;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exam.annotation.ExamType;
 import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.controller.WebsocketController;
+import com.anyview.exam.dao.DelayEventDao;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.RedisUtil;
 import com.anyview.exam.websocket.WebsocketServer;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import io.lettuce.core.RedisException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -59,6 +63,9 @@ public class ExamWebSocketMessageHandler {
 
     @Autowired
     private ManagerService managerService;
+
+    @Resource
+    private DelayEventDao delayEventDao;
 
     @ExamType(type = 117)
     public void heartBeat(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer) {
@@ -307,23 +314,40 @@ public class ExamWebSocketMessageHandler {
     @ExamType(type = 400)
     public void checkOnLineTime(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer) {
         Student student = studentService.find(websocketServer.getUserId());
+        String memberKey = websocketServer.getRoleId() + "-" + websocketServer.getUserId();
         // 上线计时
         if (ExamplanEnum.ExamSocketMsgType.studentOnLine.getType().equals(examSocketMsg.getType())) {
             student.setLastLoginDate(new Date());
-            RedisUtil.hset(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId(), System.currentTimeMillis());
-            RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId() + ";" + websocketServer.getRoleId(), System.currentTimeMillis() + RedisConstants.TOKEN_LIVE_TIME);
+            long now = System.currentTimeMillis();
+            delayEventDao.insert(new DelayEvent(null, now + RedisConstants.TOKEN_LIVE_TIME, EventEnum.DelayEventEnum.onlineTimeCheck.getValue(), memberKey));
+            try {
+                RedisUtil.hset(RedisConstants.ONLINE_TIME_CHECK, memberKey, now);
+                RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, memberKey, now + RedisConstants.TOKEN_LIVE_TIME);
+            } catch (RedisException e) {
+                e.printStackTrace();
+            }
         } else if (ExamplanEnum.ExamSocketMsgType.studentOffLine.getType().equals(examSocketMsg.getType())) {
+            Object startTimeObj = null;
             // 开始时间
-            Object startTimeObj = RedisUtil.hget(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId());
-            Long startTime = (Long) startTimeObj;
-            if (startTime != null) {
+            try {
+                startTimeObj = RedisUtil.hget(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId() + "-" + websocketServer.getUserId());
+            } catch (RedisException e) {
+                // todo: select from db
+            }
+            if (startTimeObj != null) {
+                Long startTime = (Long) startTimeObj;
                 // 计时结束时间戳
                 Long currentTime = System.currentTimeMillis();
                 // 结束时间
                 Long accuTime = (currentTime - startTime) / 1000;
                 student.setOnlineTime(student.getOnlineTime() + accuTime.intValue());
-                RedisUtil.hdel(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId());
-                RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId() + ";" + websocketServer.getRoleId());
+                delayEventDao.delete(new QueryWrapper<DelayEvent>().eq("member", memberKey));
+                try {
+                    RedisUtil.hdel(RedisConstants.ONLINE_TIME_CHECK, memberKey);
+                    RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, memberKey);
+                } catch (RedisException e) {
+                    e.printStackTrace();
+                }
                 log.info("学生:{}下线，本次在线时长共计:{}s", websocketServer.getUserId(), accuTime);
             }
         }
@@ -341,16 +365,24 @@ public class ExamWebSocketMessageHandler {
      */
     @ExamType(type = 401)
     public void checkQuestionTime(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer) {
-
+        String memberKey = websocketServer.getRoleId() + "-" + websocketServer.getUserId();
         // 防止请求发送过快
         if (!redisService.setIfAbsent(RedisConstants.QUESTION_TIME_CHECK_LOCK_KEY + websocketServer.getUserId(),
                 RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)) {
             return;
         }
+        String value = "";
         // 结束当前计时并累加
-        String value = (String) RedisUtil.hget(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId());
+        try {
+            value = (String) RedisUtil.hget(RedisConstants.QUESTION_TIME_CHECK, memberKey);
+        } catch (RedisException e) {
+            e.printStackTrace();
+        }
+        if ("".equals(value)) {
+            // todo: select from db
+        }
         if (value != null && !"".equals(value)) {
-            String[] split = StringUtils.split(value, ";");
+            String[] split = StringUtils.split(value, "-");
             if (split != null && split.length == 2) {
                 // 计时开始时间戳
                 String startTimeString = split[0];
@@ -368,7 +400,8 @@ public class ExamWebSocketMessageHandler {
                     exerciseService.updateExerciseTime(exercise);
                     log.info("用户:'{}'结束本次做题:'{}', 本次做题用时:'{}'秒", websocketServer.getUserId(), exerciseId, accuTime);
                 }
-                RedisUtil.hdel(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId());
+                // todo: remove from db
+                RedisUtil.hdel(RedisConstants.QUESTION_TIME_CHECK, memberKey);
             }
         }
         // 再次计时 如果是已通过则不再计时
@@ -381,7 +414,8 @@ public class ExamWebSocketMessageHandler {
             Exercise exercise = exerciseService.find(exerciseId);
             // 已通过题目不再计时
             if (exercise != null && !ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())) {
-                RedisUtil.hset(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId(), System.currentTimeMillis() + ";" + examSocketMsg.getContent());
+                // todo: add to db
+                RedisUtil.hset(RedisConstants.QUESTION_TIME_CHECK, websocketServer.getRoleId() + "-" + websocketServer.getUserId(), System.currentTimeMillis() + "-" + examSocketMsg.getContent());
                 // 将题目未开始变成进行中
                 if (exercise.getExerciseStatus() == 0) {
                     log.info("用户:'{}',开始做题:'{}',做题状态改变0 to 1", websocketServer.getUserId(), exerciseId);
@@ -408,8 +442,15 @@ public class ExamWebSocketMessageHandler {
 
     @ExamType(type = 402)
     public void flushTokenLive(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer) {
-        if (!RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId() + ";" + websocketServer.getRoleId())) {
-            RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId() + ";" + websocketServer.getRoleId(), System.currentTimeMillis() + RedisConstants.TOKEN_LIVE_TIME);
+        String memberKey = websocketServer.getRoleId() + "-" + websocketServer.getUserId();
+        long now = System.currentTimeMillis();
+        delayEventDao.insert(new DelayEvent(null
+                , now + RedisConstants.TOKEN_LIVE_TIME
+                , EventEnum.DelayEventEnum.onlineTimeCheck.getValue(), memberKey));
+        try {
+            RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, memberKey, now + RedisConstants.TOKEN_LIVE_TIME);
+        } catch (RedisException e) {
+            e.printStackTrace();
         }
     }
 

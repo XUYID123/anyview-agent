@@ -21,8 +21,8 @@ public class RedisConstants {
 
     /**
      * 学生的在线时长
-     * key后缀+userId
-     * value存储时间戳
+     * key   roleId-userId
+     * value 存储时间戳
      */
     public static final String ONLINE_TIME_CHECK = "OnLineTimeCheck";
 

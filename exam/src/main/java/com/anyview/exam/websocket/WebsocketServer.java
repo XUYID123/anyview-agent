@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * @author CZM & cjf & Makonike
+ * @author CZM & cjf & zxd
  * @date 2020/11/1
  */
 @Slf4j
@@ -254,7 +254,7 @@ public class WebsocketServer {
     }
 
     /**
-     * DONE: 计算连接数(redis)
+     * DONE: 计算连接数
      *
      * @param roleId roleId
      */

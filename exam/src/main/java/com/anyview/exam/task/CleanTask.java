@@ -38,7 +38,7 @@ public class CleanTask {
         }
         log.info("任务'cleanUpResidual'开始执行");
 
-        // 拉取最新消息50条（已过时的，可能小于50）
+        // 拉取最新消息2000条
         List<Object> objects = pullMultiply(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK);
 
         // 释放锁
@@ -74,14 +74,13 @@ public class CleanTask {
 
     /**
      * 拉取zSet最新的延期事件
-     * TODO: 分布式处理，数据一致性 zSetRangeWithScore, zSetRemove 等
      * @param key key
      * @return success return value, else return null
      */
     public synchronized List<Object> pullMultiply(String key){
-        // 获取序列，目前一次处理一条数据
-        // 每一分钟执行50条
-        Set<ZSetOperations.TypedTuple<Object>> objects = RedisUtil.zSetRangeWithScore(key, 0, System.currentTimeMillis(), 0, 50);
+        // 每一分钟执行2000条
+        long now = System.currentTimeMillis();
+        Set<ZSetOperations.TypedTuple<Object>> objects = RedisUtil.zSetRangeWithScore(key, 0, now, 0, 2000);
         // 判空
         if(objects == null || objects.size() == 0){
             // 这种情况是延迟队列的消息是无效消息，延期更改了或者其他原因
@@ -89,8 +88,8 @@ public class CleanTask {
         }
         List<Object> list = new ArrayList<>();
         for (ZSetOperations.TypedTuple<Object> object : objects) {
-            log.info("pull event:'{}'---now:'{}'", Objects.requireNonNull(object.getScore()).longValue(), System.currentTimeMillis());
-            if(Objects.requireNonNull(object.getScore()).longValue() < System.currentTimeMillis()){
+            log.info("pull event:'{}'---now:'{}'", Objects.requireNonNull(object.getScore()).longValue(), now);
+            if(Objects.requireNonNull(object.getScore()).longValue() < now){
                 // 获取延期事件成功
                 log.info("start to handle delayed event:'{}', delay time:'{}'", object.getValue(), Objects.requireNonNull(object.getScore()).longValue());
                 // 防止重复提醒

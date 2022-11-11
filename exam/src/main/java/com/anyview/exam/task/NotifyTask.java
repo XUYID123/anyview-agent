@@ -159,16 +159,17 @@ public class NotifyTask {
      * @return success return value, else return null
      */
     public synchronized Object pull(String key){
-        // 获取序列，目前一次处理300条数据
-        Set<ZSetOperations.TypedTuple<Object>> objects = RedisUtil.zSetRangeWithScore(key, 0, System.currentTimeMillis(), 0, 300);
+        long now = System.currentTimeMillis();
+        // 目前一次处理2000条数据
+        Set<ZSetOperations.TypedTuple<Object>> objects = RedisUtil.zSetRangeWithScore(key, 0, now, 0, 2000);
         // 判空
         if(objects == null || objects.size() == 0){
             // 这种情况是延迟队列的消息是无效消息，延期更改了或者其他原因
             return null;
         }
         for (ZSetOperations.TypedTuple<Object> object : objects) {
-            log.info("pull event:'{}'---now:'{}'", Objects.requireNonNull(object.getScore()).longValue(), System.currentTimeMillis());
-            if(Objects.requireNonNull(object.getScore()).longValue() < System.currentTimeMillis()){
+            log.info("pull event:'{}'---now:'{}'", Objects.requireNonNull(object.getScore()).longValue(), now);
+            if(Objects.requireNonNull(object.getScore()).longValue() < now){
                 // 获取延期事件成功
                 log.info("start to handle delayed event:'{}', delay time:'{}'", object.getValue(), Objects.requireNonNull(object.getScore()).longValue());
                 // 防止重复提醒

@@ -206,7 +206,6 @@ public class WebsocketServer {
             return;
         }
         log.warn("用户id:{}，角色id:{}, 在同一页面停滞时间过长", userId, roleId);
-        // 给前端发条信息提示一下，如果没有回应直接关闭session
         Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.expTokenLive.getType());
         if (method != null) {
             ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler, null, websocketServer);

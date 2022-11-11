@@ -38,4 +38,21 @@ public class ServiceNode implements Node, Serializable {
     public String toString() {
         return getKey();
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof ServiceNode)) {
+            return false;
+        }
+        ServiceNode that = (ServiceNode) o;
+        return Objects.equals(key, that.key);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(key);
+    }
 }

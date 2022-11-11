@@ -10,7 +10,6 @@ import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.controller.WebsocketController;
 import com.anyview.exam.handler.ExamWebSocketMessageHandler;
 import com.anyview.exam.service.AccessControlService;
-import com.anyview.exam.util.RedisUtil;
 import com.anyview.utils.JwtUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,7 +42,7 @@ public class WebsocketServer {
 
     private static WebsocketController websocketController;
 
-    private final static ObjectMapper objectMapper = new ObjectMapper();
+    private final static ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private Long roleId;
 
@@ -92,15 +91,6 @@ public class WebsocketServer {
         this.session = session;
         log.info("{},{} 建立连接", roleId, userId);
         session.setMaxIdleTimeout(RedisConstants.FLUSH_CLEAN_SESSION_TIME);
-        if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-            RedisUtil.incr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-        } else if(EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-            RedisUtil.incr(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-        } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-            RedisUtil.incr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-        } else {
-            RedisUtil.incr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-        }
         // 学生上线，给教师端发信息
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
             ExamSocketMsg<?> examSocketMsg = new ExamSocketMsg<>();
@@ -187,15 +177,6 @@ public class WebsocketServer {
             userSessions.get(roleId).remove(userId);
             try {
                 session.close();
-                if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-                    RedisUtil.decr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-                } else if(EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-                    RedisUtil.decr(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-                } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-                    RedisUtil.decr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-                } else {
-                    RedisUtil.decr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-                }
                 log.info("---超  管websocket连接数---{}", countUser(EnumConstants.authorityEnum.superManager.getValue()));
                 log.info("---管理员websocket连接数---{}", countUser(EnumConstants.authorityEnum.schoolManager.getValue()));
                 log.info("---教  师websocket连接数---{}", countUser(EnumConstants.authorityEnum.teacher.getValue()));
@@ -249,7 +230,7 @@ public class WebsocketServer {
 
     public void sendObjectMessage(Object message) {
         try {
-            sendStringMessage(objectMapper.writeValueAsString(message));
+            sendStringMessage(OBJECT_MAPPER.writeValueAsString(message));
         } catch (JsonProcessingException e) {
             e.printStackTrace();
         }
@@ -262,7 +243,7 @@ public class WebsocketServer {
         try {
             if(userSessions.get(roleId).get(userId) != null) {
                 log.info("发送消息到客户端----roleId->{}----userId->{}",roleId,userId);
-                userSessions.get(roleId).get(userId).getBasicRemote().sendText(new ObjectMapper().writeValueAsString(message));
+                userSessions.get(roleId).get(userId).getBasicRemote().sendText(OBJECT_MAPPER.writeValueAsString(message));
             }else{
                 log.info("客户端----roleId->{}----userId->{}的session不存在该服务器端",roleId,userId);
             }
@@ -276,15 +257,7 @@ public class WebsocketServer {
      * @param roleId roleId
      */
     public synchronized Integer countUser(Long roleId){
-        if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-            return (Integer) RedisUtil.get(RedisConstants.ONLINE_STUDENT_COUNT);
-        } else if(EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-            return (Integer) RedisUtil.get(RedisConstants.ONLINE_TEACHER_COUNT);
-        } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-            return (Integer) RedisUtil.get(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT);
-        } else {
-            return (Integer) RedisUtil.get(RedisConstants.ONLINE_SUPER_MANAGER_COUNT);
-        }
+        return userSessions.get(roleId).size();
     }
 
     public static synchronized void cleanSession() {

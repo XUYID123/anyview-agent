@@ -26,12 +26,6 @@ public class RedisConstants {
      */
     public static final String ONLINE_TIME_CHECK = "OnLineTimeCheck";
 
-//    /** 存储token存活时间 */
-//    public static final String ONLINE_TOKEN_CHECK = "OnLineTokenCheck";
-
-//    /** 练习状态改变为已结束 */
-//    public static final String PRACTICE_STATUS_PREFIX_KEY = "practiceFinishStatus";
-
     /** 练习改变状态锁前缀 */
     public static final String PRACTICE_STATUS_CHANGE_LOCK_KEY = "practiceStatusChange.lock";
 

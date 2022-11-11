@@ -26,10 +26,6 @@ public class RedisUtil {
     @Autowired
     public void setRedisTemplate(RedisTemplate<String, Object> redisTemplate) {
         RedisUtil.redisTemplate = redisTemplate;
-        RedisUtil.set(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_INIT_VALUE);
-        RedisUtil.set(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_INIT_VALUE);
-        RedisUtil.set(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_INIT_VALUE);
-        RedisUtil.set(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_INIT_VALUE);
     }
 
     /**

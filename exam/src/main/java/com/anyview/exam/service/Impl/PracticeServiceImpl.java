@@ -449,8 +449,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         oldPractice.setUpdatedDate(currentTime);
         // 记录一下结束通知事件
         RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
-        // 发送延迟通知
-        mqMessageService.sendMessageToDelayExchangeForPractice(new Long(between.toMillis()).intValue(), practice.getId().toString());
         log.info("练习:'{}'被发布, 操作人:'{}'", practice.getId(), user.getId());
         // 初始化分数表
         createScoreTable(practice.getId());
@@ -531,8 +529,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId());
         // 再插入
         RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
-        // 发送延迟通知
-        mqMessageService.sendMessageToDelayExchangeForPractice(new Long(nowBetween.toMillis()).intValue(), practice.getId().toString());
 
         if(time < 0){
             time = 0;

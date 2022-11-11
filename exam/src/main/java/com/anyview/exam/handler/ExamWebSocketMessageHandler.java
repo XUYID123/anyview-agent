@@ -33,9 +33,6 @@ public class ExamWebSocketMessageHandler {
     @Resource
     private CatalogService catalogService;
 
-    @Resource
-    private MqMessageService mqMessageService;
-
     @Autowired
     private RedisService redisService;
 
@@ -97,7 +94,6 @@ public class ExamWebSocketMessageHandler {
         } else {
             Integer type = null;
             switch (currentExamPlans.get(0).getExamStatus()) {
-                //准备中
                 case 1 : type = ExamplanEnum.ExamSocketMsgType.prepareExam.getType();
                     break;
                 //进行中
@@ -105,6 +101,8 @@ public class ExamWebSocketMessageHandler {
                     break;
                 //已结束
                 case 3 : type = ExamplanEnum.ExamSocketMsgType.endExam.getType();
+                    break;
+                default:
             }
             websocketServer.sendObjectMessage(ExamSocketMsg.getInstance(type, currentExamPlans, examSocketMsg.getTimestamp()));
 
@@ -309,7 +307,6 @@ public class ExamWebSocketMessageHandler {
             student.setLastLoginDate(new Date());
             RedisUtil.hset(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId()+"_"+websocketServer.getUserId(), System.currentTimeMillis());
             RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis() + RedisConstants.TOKEN_LIVE_TIME);
-            mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(RedisConstants.TOKEN_LIVE_TIME, websocketServer.getRoleId()+"_"+websocketServer.getUserId());
         } else if(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType().equals(examSocketMsg.getType())){
             // 开始时间
             Object startTimeObj = RedisUtil.hget(RedisConstants.ONLINE_TIME_CHECK, websocketServer.getRoleId() + "_" + websocketServer.getUserId());
@@ -407,7 +404,6 @@ public class ExamWebSocketMessageHandler {
     public void flushTokenLive(ExamSocketMsg<?> examSocketMsg, WebsocketServer websocketServer){
         if(!RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId())){
             RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, websocketServer.getUserId()+";"+websocketServer.getRoleId(), System.currentTimeMillis() + RedisConstants.TOKEN_LIVE_TIME);
-            mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(RedisConstants.TOKEN_LIVE_TIME, websocketServer.getRoleId()+"_"+websocketServer.getUserId());
         }
     }
 

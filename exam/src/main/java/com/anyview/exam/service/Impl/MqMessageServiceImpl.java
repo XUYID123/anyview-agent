@@ -84,57 +84,6 @@ public class MqMessageServiceImpl implements MqMessageService {
     }
 
     /**
-     * 根据检测学生在线状态的路由键向延迟信道发送消息
-     * @param ttl   延迟时间(ms)
-     * @param msg   延迟信息
-     */
-    @Override
-    public void sendMessageToDelayExchangeForOnlineTimeCheck(Integer ttl, Object msg) {
-        sendMessageWithExpireTimeToDelayExchange(RabbitMqConstants.DELAYED_ROUTING_KEY_FOR_ONLINE_TIME_CHECK, ttl, msg);
-    }
-
-    /**
-     * 根据更改练习状态的路由键向延迟信道发送消息
-     * @param ttl   延迟时间(ms)
-     * @param msg   延迟信息
-     */
-    @Override
-    public void sendMessageToDelayExchangeForPractice(Integer ttl, Object msg) {
-        sendMessageWithExpireTimeToDelayExchange(RabbitMqConstants.DELAYED_ROUTING_KEY_FOR_PRACTICE, ttl, msg);
-    }
-
-    /**
-     * 默认延迟队列消费者
-     * @param message 信息
-     * @param channel 信道
-     */
-    @Override
-    @RabbitListener(queues = {RabbitMqConstants.DELAYED_QUEUE_NAME})
-    public void delayedMsgReceiver(Message message, Channel channel) {
-        final long deliveryTag = message.getMessageProperties().getDeliveryTag();
-        log.info("'收到延迟信息' now:'{}',receive msg:'{}',conn:'{}'", new Date(), new String(message.getBody()), channel.getConnection());
-        try {
-            channel.basicAck(deliveryTag, false);
-            // DONE: service code
-            if(RabbitMqConstants.DELAYED_ROUTING_KEY_FOR_ONLINE_TIME_CHECK.equals(message.getMessageProperties().getReceivedRoutingKey())){
-                notifyTask.notifyOnlineTokenCheck(new String(message.getBody()));
-            } else if(RabbitMqConstants.DELAYED_ROUTING_KEY_FOR_PRACTICE.equals(message.getMessageProperties().getReceivedRoutingKey())){
-                notifyTask.notifyPracticeStatusFinish(new String(message.getBody()));
-            }
-        } catch (IOException e) {
-            log.error("消息接受'{}':'{}'失败！", deliveryTag, new String(message.getBody()));
-            try {
-                channel.basicReject(deliveryTag, true);
-            } catch (IOException ex) {
-                log.error("拒绝消息失败'{}'", deliveryTag);
-            }
-        } catch (Exception e){
-            log.error("消息处理'{}':'{}'失败！", deliveryTag, new String(message.getBody()));
-            e.printStackTrace();
-        }
-    }
-
-    /**
      * 广播队列监听器，用于传递信息
      * @param message 信息
      * @param channel 信道

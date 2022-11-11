@@ -52,7 +52,7 @@ public class NotifyTask {
 
         while(!RedisUtil.setIfAbsent(RedisConstants.ONLINE_TIME_CHECK_LOCK_KEY,
                 RedisConstants.LOCK_KEY_VALUE, RedisConstants.LOCK_KEY_TIME)){
-            // 锁已经存在， 返回
+            // 锁已经存在，阻塞
             try {
                 Thread.sleep(50L);
             } catch (InterruptedException e) {
@@ -155,13 +155,12 @@ public class NotifyTask {
 
     /**
      * 拉取zSet最新的延期事件
-     * TODO: 分布式处理，数据一致性 zSetRangeWithScore, zSetRemove 等
      * @param key key
      * @return success return value, else return null
      */
     public synchronized Object pull(String key){
-        // 获取序列，目前一次处理一条数据
-        Set<ZSetOperations.TypedTuple<Object>> objects = RedisUtil.zSetRangeWithScore(key, 0, System.currentTimeMillis(), 0, 1);
+        // 获取序列，目前一次处理300条数据
+        Set<ZSetOperations.TypedTuple<Object>> objects = RedisUtil.zSetRangeWithScore(key, 0, System.currentTimeMillis(), 0, 300);
         // 判空
         if(objects == null || objects.size() == 0){
             // 这种情况是延迟队列的消息是无效消息，延期更改了或者其他原因

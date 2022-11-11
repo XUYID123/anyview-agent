@@ -28,8 +28,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * @Author CZM
- * @create 2020/10/13 16:45
+ * @author CZM & zxd
+ * @date 2020/10/13 16:45
  */
 @Slf4j
 @Component
@@ -43,9 +43,6 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
 
     @Resource
     private RedisUtil redisUtil;
-
-    @Resource
-    private MqMessageService mqMessageService;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -105,7 +102,6 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
                 if (user.isStudent()) {
                     if (!redisUtil.zSetRemove(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId())) {
                         redisUtil.zSet(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId(), System.currentTimeMillis() + StringConstant.TOKEN_LIVE_TIME);
-                        mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(StringConstant.TOKEN_LIVE_TIME, user.getRoleId() + "_" + user.getId());
                     }
                 }
                 log.info("用户:'{}',角色:'{}',访问接口放行'{}'", user.getId(), user.getRoleId(), request.getPath());

@@ -96,8 +96,8 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
                 // 放行
                 // 刷新一下可滞留时间(重新存储延迟事件、并向延迟队列发送定时提醒消息)
                 if (user.isStudent()) {
-                    if (!RedisUtil.zSetRemove(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId())) {
-                        RedisUtil.zSet(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId(), System.currentTimeMillis() + StringConstant.TOKEN_LIVE_TIME);
+                    if (!RedisUtil.zSetRemove(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + "-" + user.getRoleId())) {
+                        RedisUtil.zSet(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + "-" + user.getRoleId(), System.currentTimeMillis() + StringConstant.TOKEN_LIVE_TIME);
                     }
                 }
                 log.info("用户:'{}',角色:'{}',访问接口放行'{}'", user.getId(), user.getRoleId(), request.getPath());

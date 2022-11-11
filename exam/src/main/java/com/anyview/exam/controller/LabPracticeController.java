@@ -10,6 +10,7 @@ import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.RedisUtil;
+import io.lettuce.core.RedisException;
 import org.apache.commons.collections4.IterableUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -71,21 +72,29 @@ public class LabPracticeController {
     @GetMapping("/get/question/{schemeId}/{labQuestionId}")
     public ResultDto<?> getPracticeQuestionsForOneLab(@PathVariable("labQuestionId") Long lqId, @PathVariable("schemeId") Long schemeId) {
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        List<LabPracticeContent> resultDto = (List<LabPracticeContent>) RedisUtil.hget(QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,  lqId + "_" + schemeId);
-        if (!IterableUtils.isEmpty(resultDto)) {
-            RedisUtil.hset(
-                    QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,
-                    lqId + "_" + schemeId,
-                    resultDto,
-                    RedisConstants.COMMON_CACHE_TIME);
-            return ResultDto.buildSuccessData(resultDto);
+        try {
+            List<LabPracticeContent> resultDto = (List<LabPracticeContent>) RedisUtil.hget(QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,  lqId + "_" + schemeId);
+            if (!IterableUtils.isEmpty(resultDto)) {
+                RedisUtil.hset(
+                        QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,
+                        lqId + "_" + schemeId,
+                        resultDto,
+                        RedisConstants.COMMON_CACHE_TIME);
+                return ResultDto.buildSuccessData(resultDto);
+            }
+        } catch (RedisException e) {
+            e.printStackTrace();
         }
         ResultDto<List<LabPracticeContent>> results = practiceExerciseService.getLabPracticeQuestions(user, lqId, schemeId);
-        if (results.isSuccessResult()) {
-            RedisUtil.hset(
-                    QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,
-                    lqId + "_" + schemeId,
-                    results.getData(), RedisConstants.COMMON_CACHE_TIME);
+        try {
+            if (results.isSuccessResult()) {
+                RedisUtil.hset(
+                        QuestionRedisConstants.REDIS_LAB_PRACTICE_QUESTION_CACHE,
+                        lqId + "_" + schemeId,
+                        results.getData(), RedisConstants.COMMON_CACHE_TIME);
+            }
+        } catch (RedisException e) {
+            e.printStackTrace();
         }
         return results;
     }

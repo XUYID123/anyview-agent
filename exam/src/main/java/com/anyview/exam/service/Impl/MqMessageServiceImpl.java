@@ -5,7 +5,7 @@ import com.alibaba.fastjson.parser.Feature;
 import com.anyview.dto.ExamRedisMsg;
 import com.anyview.exam.constants.RabbitMqConstants;
 import com.anyview.exam.service.MqMessageService;
-import com.anyview.exam.task.NotifyTask;
+import com.anyview.exam.task.DelayNotifyTask;
 import com.anyview.exam.websocket.WebsocketServer;
 import com.rabbitmq.client.Channel;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +31,7 @@ public class MqMessageServiceImpl implements MqMessageService {
     private RabbitTemplate rabbitTemplate;
 
     @Resource
-    private NotifyTask notifyTask;
+    private DelayNotifyTask notifyTask;
 
     /**
      * 指定交换机路由发送消息
@@ -70,17 +70,6 @@ public class MqMessageServiceImpl implements MqMessageService {
                 });
         log.info("'发送延迟信息' time:{},exchange:{},routing-key:{},ttl:{},消息:{}",
                 new Date(), exchange, routingKey, ttl, msg);
-    }
-
-    /**
-     * 向默认延迟信道的发送延迟消息
-     * @param ttl 延迟时间(ms)
-     * @param msg 信息
-     */
-    @Override
-    public void sendMessageWithExpireTimeToDelayExchange(String routingKey, Integer ttl, Object msg) {
-        sendMessageWithExpireTime(RabbitMqConstants.DELAYED_EXCHANGE_NAME,
-                routingKey, ttl, msg);
     }
 
     /**

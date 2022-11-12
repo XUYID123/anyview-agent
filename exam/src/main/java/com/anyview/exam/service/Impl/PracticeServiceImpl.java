@@ -455,7 +455,8 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 , EventEnum.DelayEventEnum.practiceFinish.getValue()
                 , practice.getId().toString()));
         try {
-            RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
+            RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId()
+                    , new Long(practice.getFinishTime().getTime()).doubleValue());
         } catch (RedisException e) {
             e.printStackTrace();
         }
@@ -493,7 +494,9 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setRoleIdOfUpdatedBy(user.getRoleId());
         practice.setUpdatedDate(currentTime);
         // 手动结束的话就不用再记录了，直接删除
-        delayEventDao.delete(new QueryWrapper<DelayEvent>().eq("member", practiceId.toString()));
+        delayEventDao.delete(new QueryWrapper<DelayEvent>()
+                .eq("member", practiceId.toString())
+                .eq("type", EventEnum.DelayEventEnum.practiceFinish.getValue()));
         try {
             RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practiceId);
         } catch (RedisException e) {
@@ -540,9 +543,12 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             time = ((int)nowBetween.toMinutes());
             oldPractice.setDuration(oldPractice.getDuration() + time);
         }
-        delayEventDao.insert(new DelayEvent(null, practice.getFinishTime().getTime(), EventEnum.DelayEventEnum.practiceFinish.getValue(), practice.getId().toString()));
+        delayEventDao.insert(new DelayEvent(null, practice.getFinishTime().getTime()
+                , EventEnum.DelayEventEnum.practiceFinish.getValue()
+                , practice.getId().toString()));
         try {
-            RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
+            RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId()
+                    , new Long(practice.getFinishTime().getTime()).doubleValue());
         } catch (RedisException e) {
             e.printStackTrace();
         }
@@ -891,7 +897,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public boolean autoEvaluatePractice(Long practiceId) {
-        // TODO: 使用线程池优化？？
         ObjectMapper objectMapper = new ObjectMapper();
         // 存储正确答案
         Map<Long, List<Boolean>> solutionsMap = new HashMap<>(5);

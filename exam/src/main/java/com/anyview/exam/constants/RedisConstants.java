@@ -9,15 +9,12 @@ public class RedisConstants {
     /**
      * 做题时长时长
      * key后缀+userId
-     * value存储学生答案id和时间戳用;分隔
+     * value存储学生答案id和时间戳用-分隔
      */
     public static final String QUESTION_TIME_CHECK = "QuestionTimeCheck";
 
     /** 做题时长锁前缀 */
     public static final String QUESTION_TIME_CHECK_LOCK_KEY = "401.lock";
-
-    /** 在线时长锁前缀 */
-    public static final String ONLINE_TIME_CHECK_LOCK_KEY = "400.lock";
 
     /**
      * 学生的在线时长
@@ -25,9 +22,6 @@ public class RedisConstants {
      * value 存储时间戳
      */
     public static final String ONLINE_TIME_CHECK = "OnLineTimeCheck";
-
-    /** 练习改变状态锁前缀 */
-    public static final String PRACTICE_STATUS_CHANGE_LOCK_KEY = "practiceStatusChange.lock";
 
     /**
      * 做题计时的锁存活时长

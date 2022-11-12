@@ -167,7 +167,15 @@ public class DelayNotifyTask {
                     log.info("start to handle delayed event:'{}', delay time:'{}'", object.getValue(), Objects.requireNonNull(object.getScore()).longValue());
                     // 防止重复消费
                     // 因为俩事件的member不同，所以不会冲突, 后续可以结合设计模式来调整
-                    delayEventDao.delete(new QueryWrapper<DelayEvent>().eq("member", object.getValue()));
+                    if (RedisConstants.Z_SET_KEY_FOR_PRACTICE.equals(key)) {
+                        delayEventDao.delete(new QueryWrapper<DelayEvent>()
+                                .eq("member", object.getValue())
+                                .eq("type", EventEnum.DelayEventEnum.practiceFinish.getValue()));
+                    } else if (RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK.equals(key)) {
+                        delayEventDao.delete(new QueryWrapper<DelayEvent>()
+                                .eq("member", object.getValue())
+                                .eq("type", EventEnum.DelayEventEnum.onlineTimeCheck.getValue()));
+                    }
                     try {
                         RedisUtil.zSetRemove(key, object.getValue());
                     } catch (RedisException e) {
@@ -179,26 +187,33 @@ public class DelayNotifyTask {
                 }
             }
         } catch (RedisException e) {
-            Page<DelayEvent> events = new Page<>();
+            List<DelayEvent> objects = new ArrayList<>();
             if (RedisConstants.Z_SET_KEY_FOR_PRACTICE.equals(key)) {
-                events = delayEventDao.selectPage(new Page<>(0, 100),
-                        new QueryWrapper<DelayEvent>()
-                                .eq("type", EventEnum.DelayEventEnum.practiceFinish.getValue())
-                                .orderByDesc("score"));
+                objects = delayEventDao.selectList(new QueryWrapper<DelayEvent>()
+                        .eq("type", EventEnum.DelayEventEnum.practiceFinish.getValue())
+                        .orderByDesc("score")
+                        .last("limit 2000"));
             } else if (RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK.equals(key)) {
-                events = delayEventDao.selectPage(new Page<>(0, 2000),
-                        new QueryWrapper<DelayEvent>()
-                                .eq("type", EventEnum.DelayEventEnum.onlineTimeCheck.getValue())
-                                .orderByDesc("score"));
+                objects = delayEventDao.selectList(new QueryWrapper<DelayEvent>()
+                        .eq("type", EventEnum.DelayEventEnum.onlineTimeCheck.getValue())
+                        .orderByDesc("score")
+                        .last("limit 2000"));
             }
-            List<DelayEvent> objects = events.getRecords();
             for (DelayEvent object : objects) {
                 log.info("pull event:'{}'---now:'{}'", Objects.requireNonNull(object.getScore()), now);
                 if (Objects.requireNonNull(object.getScore()) < now && !list.contains(object.getMember())) {
                     // 获取延期事件成功
                     log.info("start to handle delayed event:'{}', delay time:'{}'", object.getMember(), Objects.requireNonNull(object.getScore()));
                     // 防止重复消费
-                    delayEventDao.delete(new QueryWrapper<DelayEvent>().eq("member", object.getMember()));
+                    if (RedisConstants.Z_SET_KEY_FOR_PRACTICE.equals(key)) {
+                        delayEventDao.delete(new QueryWrapper<DelayEvent>()
+                                .eq("member", object.getMember())
+                                .eq("type", EventEnum.DelayEventEnum.practiceFinish.getValue()));
+                    } else if (RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK.equals(key)) {
+                        delayEventDao.delete(new QueryWrapper<DelayEvent>()
+                                .eq("member", object.getMember())
+                                .eq("type", EventEnum.DelayEventEnum.onlineTimeCheck.getValue()));
+                    }
                     list.add(object.getMember());
                 } else {
                     break;

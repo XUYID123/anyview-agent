@@ -5,6 +5,7 @@ import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exam.constants.RedisConstants;
+import com.anyview.exam.dao.DelayEventDao;
 import com.anyview.exam.dto.StuInfoAndContent;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
@@ -16,6 +17,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.pagehelper.PageInfo;
+import io.lettuce.core.RedisException;
 import lombok.extern.slf4j.Slf4j;
 import org.bouncycastle.util.Strings;
 import org.springframework.stereotype.Service;
@@ -44,7 +46,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
 
     @Resource
-    private MqMessageService mqMessageService;
+    private DelayEventDao delayEventDao;
 
     @Resource
     private PracticeDao practiceDao;
@@ -453,9 +455,16 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         oldPractice.setRoleIdOfUpdatedBy(user.getRoleId());
         oldPractice.setUpdatedDate(currentTime);
         // 记录一下结束通知事件
-        RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
-        // 发送延迟通知
-        mqMessageService.sendMessageToDelayExchangeForPractice(new Long(between.toMillis()).intValue(), practice.getId().toString());
+        delayEventDao.insert(new DelayEvent(null
+                , practice.getFinishTime().getTime()
+                , EventEnum.DelayEventEnum.practiceFinish.getValue()
+                , practice.getId().toString()));
+        try {
+            RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId()
+                    , new Long(practice.getFinishTime().getTime()).doubleValue());
+        } catch (RedisException e) {
+            e.printStackTrace();
+        }
         log.info("练习:'{}'被发布, 操作人:'{}'", practice.getId(), user.getId());
         // 初始化分数表
         createScoreTable(practice.getId());
@@ -490,7 +499,14 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setRoleIdOfUpdatedBy(user.getRoleId());
         practice.setUpdatedDate(currentTime);
         // 手动结束的话就不用再记录了，直接删除
-        RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practiceId);
+        delayEventDao.delete(new QueryWrapper<DelayEvent>()
+                .eq("member", practiceId.toString())
+                .eq("type", EventEnum.DelayEventEnum.practiceFinish.getValue()));
+        try {
+            RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practiceId);
+        } catch (RedisException e) {
+            e.printStackTrace();
+        }
         log.info("练习:'{}'被手动结束, 操作人:'{}'", practice.getId(), user.getId());
         if (update(practice) > 0) {
             autoEvaluatePractice(practiceId);
@@ -532,13 +548,15 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
             time = ((int) nowBetween.toMinutes());
             oldPractice.setDuration(oldPractice.getDuration() + time);
         }
-        // 先删除
-        RedisUtil.zSetRemove(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId());
-        // 再插入
-        RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId(), new Long(practice.getFinishTime().getTime()).doubleValue());
-        // 发送延迟通知
-        mqMessageService.sendMessageToDelayExchangeForPractice(new Long(nowBetween.toMillis()).intValue(), practice.getId().toString());
-
+        delayEventDao.insert(new DelayEvent(null, practice.getFinishTime().getTime()
+                , EventEnum.DelayEventEnum.practiceFinish.getValue()
+                , practice.getId().toString()));
+        try {
+            RedisUtil.zSet(RedisConstants.Z_SET_KEY_FOR_PRACTICE, practice.getId()
+                    , new Long(practice.getFinishTime().getTime()).doubleValue());
+        } catch (RedisException e) {
+            e.printStackTrace();
+        }
         if (time < 0) {
             time = 0;
         }
@@ -887,7 +905,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public boolean autoEvaluatePractice(Long practiceId) {
-        // TODO: 使用线程池优化？？
         ObjectMapper objectMapper = new ObjectMapper();
         // 存储正确答案
         Map<Long, List<Boolean>> solutionsMap = new HashMap<>(5);
@@ -1139,10 +1156,10 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                     unSubmitNum++;
                     unSubmitStuList.add(student);
                 } else {
-                    if(pqeMap.get(student.getStudentId()).getExerciseContent().isEmpty()){
+                    if (pqeMap.get(student.getStudentId()).getExerciseContent().isEmpty()) {
                         unSubmitNum++;
                         unSubmitStuList.add(student);
-                    }else {
+                    } else {
                         submitNum++;
                         student.setExerciseContent(pqeMap.get(student.getStudentId()).getExerciseContent());
                         submitStuList.add(student);

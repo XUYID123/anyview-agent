@@ -21,15 +21,6 @@ public class QueueConfig {
     public static final String FANOUT_QUEUE_NAME = RabbitMqConstants.FANOUT_QUEUE_NAME + RabbitMqConstants.FANOUT_APP_ID;
 
     /**
-     * 延迟队列
-     * @return 延迟队列
-     */
-    @Bean("delayedQueue")
-    public Queue delayedQueue(){
-        return new Queue(RabbitMqConstants.DELAYED_QUEUE_NAME);
-    }
-
-    /**
      * 用于通信的广播队列
      * @return 广播队列
      */
@@ -45,20 +36,6 @@ public class QueueConfig {
     @Bean("directQueue")
     public Queue directQueue(){
         return new Queue(RabbitMqConstants.DIRECT_QUESTION_QUEUE, true, false, false);
-    }
-
-    /**
-     * 声明自定义交换机，类型为直接类型，可持久化，非自动删除（解绑时不删除交换机）
-     * @return delayedExchange
-     */
-    @Bean("delayedExchange")
-    public DirectExchange delayedExchange(){
-        ExchangeBuilder exchangeBuilder = ExchangeBuilder.directExchange(RabbitMqConstants.DELAYED_EXCHANGE_NAME);
-        // 设置启动延迟
-        exchangeBuilder.delayed();
-        // 设置可持久化
-        exchangeBuilder.durable(true);
-        return exchangeBuilder.build();
     }
 
     /**
@@ -83,32 +60,6 @@ public class QueueConfig {
         // 开启持久化
         exchangeBuilder.durable(true);
         return exchangeBuilder.build();
-    }
-
-    /**
-     * 绑定延时队列到延迟交换机上，路由为学生在线状态检测delayed.routing.online
-     * @param queue     队列
-     * @param exchange  交换机
-     * @return 包含绑定信息的容器
-     */
-    @Bean
-    public Binding bindingDelayedQueueForOnlineTimeCheck(@Qualifier("delayedQueue") Queue queue,
-                                       @Qualifier("delayedExchange") DirectExchange exchange){
-        return BindingBuilder.bind(queue).to(exchange)
-                .with(RabbitMqConstants.DELAYED_ROUTING_KEY_FOR_ONLINE_TIME_CHECK);
-    }
-
-    /**
-     * 绑定延时队列到延迟交换机上，路由为练习状态改变delayed.routing.practice
-     * @param queue     队列
-     * @param exchange  交换机
-     * @return 包含绑定信息的容器
-     */
-    @Bean
-    public Binding bindingDelayedQueueForPractice(@Qualifier("delayedQueue") Queue queue,
-                                       @Qualifier("delayedExchange") DirectExchange exchange){
-        return BindingBuilder.bind(queue).to(exchange)
-                .with(RabbitMqConstants.DELAYED_ROUTING_KEY_FOR_PRACTICE);
     }
 
     /**

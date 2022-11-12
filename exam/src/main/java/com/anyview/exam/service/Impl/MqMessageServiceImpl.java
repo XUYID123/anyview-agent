@@ -5,7 +5,7 @@ import com.alibaba.fastjson.parser.Feature;
 import com.anyview.dto.ExamRedisMsg;
 import com.anyview.exam.constants.RabbitMqConstants;
 import com.anyview.exam.service.MqMessageService;
-import com.anyview.exam.task.NotifyTask;
+import com.anyview.exam.task.DelayNotifyTask;
 import com.anyview.exam.websocket.WebsocketServer;
 import com.rabbitmq.client.Channel;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +31,7 @@ public class MqMessageServiceImpl implements MqMessageService {
     private RabbitTemplate rabbitTemplate;
 
     @Resource
-    private NotifyTask notifyTask;
+    private DelayNotifyTask notifyTask;
 
     /**
      * 指定交换机路由发送消息
@@ -70,68 +70,6 @@ public class MqMessageServiceImpl implements MqMessageService {
                 });
         log.info("'发送延迟信息' time:{},exchange:{},routing-key:{},ttl:{},消息:{}",
                 new Date(), exchange, routingKey, ttl, msg);
-    }
-
-    /**
-     * 向默认延迟信道的发送延迟消息
-     * @param ttl 延迟时间(ms)
-     * @param msg 信息
-     */
-    @Override
-    public void sendMessageWithExpireTimeToDelayExchange(String routingKey, Integer ttl, Object msg) {
-        sendMessageWithExpireTime(RabbitMqConstants.DELAYED_EXCHANGE_NAME,
-                routingKey, ttl, msg);
-    }
-
-    /**
-     * 根据检测学生在线状态的路由键向延迟信道发送消息
-     * @param ttl   延迟时间(ms)
-     * @param msg   延迟信息
-     */
-    @Override
-    public void sendMessageToDelayExchangeForOnlineTimeCheck(Integer ttl, Object msg) {
-        sendMessageWithExpireTimeToDelayExchange(RabbitMqConstants.DELAYED_ROUTING_KEY_FOR_ONLINE_TIME_CHECK, ttl, msg);
-    }
-
-    /**
-     * 根据更改练习状态的路由键向延迟信道发送消息
-     * @param ttl   延迟时间(ms)
-     * @param msg   延迟信息
-     */
-    @Override
-    public void sendMessageToDelayExchangeForPractice(Integer ttl, Object msg) {
-        sendMessageWithExpireTimeToDelayExchange(RabbitMqConstants.DELAYED_ROUTING_KEY_FOR_PRACTICE, ttl, msg);
-    }
-
-    /**
-     * 默认延迟队列消费者
-     * @param message 信息
-     * @param channel 信道
-     */
-    @Override
-    @RabbitListener(queues = {RabbitMqConstants.DELAYED_QUEUE_NAME})
-    public void delayedMsgReceiver(Message message, Channel channel) {
-        final long deliveryTag = message.getMessageProperties().getDeliveryTag();
-        log.info("'收到延迟信息' now:'{}',receive msg:'{}',conn:'{}'", new Date(), new String(message.getBody()), channel.getConnection());
-        try {
-            channel.basicAck(deliveryTag, false);
-            // DONE: service code
-            if(RabbitMqConstants.DELAYED_ROUTING_KEY_FOR_ONLINE_TIME_CHECK.equals(message.getMessageProperties().getReceivedRoutingKey())){
-                notifyTask.notifyOnlineTokenCheck(new String(message.getBody()));
-            } else if(RabbitMqConstants.DELAYED_ROUTING_KEY_FOR_PRACTICE.equals(message.getMessageProperties().getReceivedRoutingKey())){
-                notifyTask.notifyPracticeStatusFinish(new String(message.getBody()));
-            }
-        } catch (IOException e) {
-            log.error("消息接受'{}':'{}'失败！", deliveryTag, new String(message.getBody()));
-            try {
-                channel.basicReject(deliveryTag, true);
-            } catch (IOException ex) {
-                log.error("拒绝消息失败'{}'", deliveryTag);
-            }
-        } catch (Exception e){
-            log.error("消息处理'{}':'{}'失败！", deliveryTag, new String(message.getBody()));
-            e.printStackTrace();
-        }
     }
 
     /**

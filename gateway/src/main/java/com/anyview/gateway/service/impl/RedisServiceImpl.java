@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * @Author CZM
- * @create 2020/11/7
+ * @author CZM
+ * @date 2020/11/7
  */
 @Service
 public class RedisServiceImpl implements RedisService {
@@ -32,7 +32,7 @@ public class RedisServiceImpl implements RedisService {
 
     @Override
     public void setExamPlan(ExamPlan examPlan, List<Long> classIds) {
-        if(ExamplanEnum.ExamStatusEnum.end.getValue().equals(examPlan.getExamStatus())) {
+        if (ExamplanEnum.ExamStatusEnum.end.getValue().equals(examPlan.getExamStatus())) {
             for (Long classId : classIds) {
                 delete(ExamplanEnum.EXAMPLAN_REDIS_PRE + classId);
             }
@@ -54,13 +54,14 @@ public class RedisServiceImpl implements RedisService {
     }
 
     @Override
-    public boolean setIfAbsent(final String key, Object value, long time){
+    public boolean setIfAbsent(final String key, Object value, long time) {
         return Boolean.TRUE.equals(redisTemplate.opsForValue().setIfAbsent(key, value, time, TimeUnit.SECONDS));
     }
 
     /**
      * 指定缓存失效时间
-     * @param key key
+     *
+     * @param key  key
      * @param time time
      */
     @Override

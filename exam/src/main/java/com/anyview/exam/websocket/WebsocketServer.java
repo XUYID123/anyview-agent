@@ -91,6 +91,7 @@ public class WebsocketServer {
         this.userId = currentUser.getId();
         this.session = session;
         log.info("{},{} 建立连接", roleId, userId);
+        userSessions.get(roleId).put(userId, session);
         session.setMaxIdleTimeout(RedisConstants.FLUSH_CLEAN_SESSION_TIME);
         if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
             RedisUtil.incr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);

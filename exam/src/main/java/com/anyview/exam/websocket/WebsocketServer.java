@@ -90,6 +90,7 @@ public class WebsocketServer {
         this.userId = currentUser.getId();
         this.session = session;
         log.info("{},{} 建立连接", roleId, userId);
+        userSessions.get(roleId).put(userId, session);
         session.setMaxIdleTimeout(RedisConstants.FLUSH_CLEAN_SESSION_TIME);
         // 学生上线，给教师端发信息
         if (EnumConstants.authorityEnum.student.getValue().equals(roleId)) {

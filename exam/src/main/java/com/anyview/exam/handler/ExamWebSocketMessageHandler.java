@@ -444,7 +444,7 @@ public class ExamWebSocketMessageHandler {
                 }
                 eventTimeCheckDao.delete(new QueryWrapper<EventTimeCheck>()
                         .eq("member", memberKey)
-                        .eq("type", EventEnum.CheckEventEnum.online.getValue()));
+                        .eq("type", EventEnum.CheckEventEnum.question.getValue()));
                 try {
                     RedisUtil.hdel(RedisConstants.QUESTION_TIME_CHECK, memberKey);
                 } catch (RedisException e) {

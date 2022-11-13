@@ -10,6 +10,7 @@ import com.anyview.entity.*;
 import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.exam.websocket.WebsocketServer;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -491,6 +492,16 @@ public class ExamPlanController {
     @ExamControllerLog(description = "获取服务器时间")
     public ResultDto<?> getBackendTime(){
         return ResultDto.buildSuccessData(new Date());
+    }
+
+    @GetMapping("/count/student")
+    public ResultDto<?> countStudent() {
+        return ResultDto.buildSuccessData(WebsocketServer.countUser(EnumConstants.authorityEnum.student.getValue()));
+    }
+
+    @GetMapping("/count")
+    public ResultDto<?> count() {
+        return ResultDto.buildSuccessData(WebsocketServer.count());
     }
 
 }

@@ -258,8 +258,20 @@ public class WebsocketServer {
      *
      * @param roleId roleId
      */
-    public synchronized Integer countUser(Long roleId) {
+    public static synchronized Integer countUser(Long roleId) {
         return userSessions.get(roleId).size();
+    }
+
+    /**
+     * 获取所有连接数
+     * @return 所有连接数
+     */
+    public static synchronized Integer count() {
+        int cnt = 0;
+        for (Long aLong : userSessions.keySet()) {
+            cnt += userSessions.get(aLong).size();
+        }
+        return cnt;
     }
 
     public static synchronized void cleanSession() {

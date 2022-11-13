@@ -26,8 +26,6 @@ import java.util.concurrent.atomic.AtomicReference;
 @Slf4j
 public class GdbCodeHandler extends CodeHandler {
 
-    /** 邮箱操作类 */
-    private Mail mail = new Mail();
     /** gdb操作类 */
     private Gdb gdb;
     /** 未通过测试数据集 */
@@ -348,18 +346,10 @@ public class GdbCodeHandler extends CodeHandler {
                     }
                     data.get().setErrorOrder(new HashMap<>(errorOrderMap));
 
-                    //判断是否需要发邮件
                     errorOrderMap = data.get().getErrorOrder();
                     Integer textDataNumber = 0;
                     for (String key : errorOrderMap.keySet()) {
                         textDataNumber = Integer.parseInt(key);
-                    }
-                    //只要发现错误数据组数超过测试数据组数就发邮件
-                    if ((data.get().getException().isEmpty() && this.gdb.getCheckNumber() < textDataNumber)
-                            || (data.get().getError_num() == 0 && this.gdb.getCheckNumber() < textDataNumber
-                            && data.get().getException().contains("please check your code"))) {
-                        mail.sendSimpleMail(String.valueOf(eid), questionName + "测试数据组数为:"
-                                + this.gdb.getCheckNumber() + "错误数据下标为" + textDataNumber, studentCode, username);
                     }
                     if (data.get().getError_num() == 0 && this.gdb.getCheckNumber() < textDataNumber
                             && data.get().getException().contains("please check your code")) {
@@ -638,7 +628,7 @@ public class GdbCodeHandler extends CodeHandler {
 
         data.get().replaceOutput(formatOutput(data.get()));
         p_debug = data.get().getP();
-        //如果运行结束了，判断是否需要发邮件
+
         if (data.get().isEnd()) {
             Map<String, String> errorOrderMap = data.get().getErrorOrder();
             if (data.get().getException().isEmpty() && data.get().getError_num() == 0 && errorOrderMap.size() > 0) {
@@ -655,11 +645,6 @@ public class GdbCodeHandler extends CodeHandler {
             Integer textDataNumber = 0;
             for (String key : errorOrderMap.keySet()) {
                 textDataNumber = Integer.parseInt(key);
-            }
-            if ((data.get().getException().isEmpty() && this.gdb.getCheckNumber() < textDataNumber)
-                    || (data.get().getError_num() == 0 && this.gdb.getCheckNumber() < textDataNumber
-                    && data.get().getException().contains("please check your code"))) {
-                mail.sendSimpleMail(String.valueOf(eid), questionName + "测试数据组数为:" + this.gdb.getCheckNumber() + "错误数据下标为" + textDataNumber, studentCode, username);
             }
             if (data.get().getError_num() == 0 && this.gdb.getCheckNumber() < textDataNumber
                     && data.get().getException().contains("please check your code")) {

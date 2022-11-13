@@ -9,7 +9,7 @@ import com.anyview.entity.ExamPlan;
 import com.anyview.exam.service.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -18,6 +18,7 @@ import java.util.*;
  * @author CZM & zxd
  * @date   2020/11/2
  */
+@RequestMapping
 @Slf4j
 public class WebsocketController {
 

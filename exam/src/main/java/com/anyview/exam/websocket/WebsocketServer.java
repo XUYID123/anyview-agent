@@ -10,7 +10,6 @@ import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.controller.WebsocketController;
 import com.anyview.exam.handler.ExamWebSocketMessageHandler;
 import com.anyview.exam.service.AccessControlService;
-import com.anyview.exam.util.RedisUtil;
 import com.anyview.utils.JwtUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,11 +26,12 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * @author CZM & cjf & Makonike
+ * @author CZM & cjf & zxd
  * @date 2020/11/1
  */
 @Slf4j
@@ -42,7 +42,7 @@ public class WebsocketServer {
 
     private static WebsocketController websocketController;
 
-    private final static ObjectMapper objectMapper = new ObjectMapper();
+    private final static ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private Long roleId;
 
@@ -75,9 +75,9 @@ public class WebsocketServer {
         //初始化methodMap
         Method[] methods = ReflectionUtils.getDeclaredMethods(ExamWebSocketMessageHandler.class);
 
-        for(Method method:methods){
-            if(method.getAnnotation(ExamType.class)!=null) {
-                methodMap.put(method.getAnnotation(ExamType.class).type(),method);
+        for (Method method : methods) {
+            if (method.getAnnotation(ExamType.class) != null) {
+                methodMap.put(method.getAnnotation(ExamType.class).type(), method);
             }
         }
     }
@@ -91,22 +91,14 @@ public class WebsocketServer {
         this.session = session;
         log.info("{},{} 建立连接", roleId, userId);
         userSessions.get(roleId).put(userId, session);
-        if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-            RedisUtil.incr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-        } else if(EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-            RedisUtil.incr(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-        } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-            RedisUtil.incr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-        } else {
-            RedisUtil.incr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-        }
+        session.setMaxIdleTimeout(RedisConstants.FLUSH_CLEAN_SESSION_TIME);
         // 学生上线，给教师端发信息
-        if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
+        if (EnumConstants.authorityEnum.student.getValue().equals(roleId)) {
             ExamSocketMsg<?> examSocketMsg = new ExamSocketMsg<>();
             examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.studentOnLine.getType());
             Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.studentStatusChange.getType());
-            if(method!=null){
-                ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
+            if (method != null) {
+                ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler, examSocketMsg, this);
             }
         }
 
@@ -119,42 +111,42 @@ public class WebsocketServer {
 
     @OnClose
     public void onClose() {
-        log.info("角色id:{}，用户id:{}，websocket连接关闭:{}",roleId, userId, session);
+        log.info("角色id:{}，用户id:{}，websocket连接关闭:{}", roleId, userId, session);
 
         close();
         // 学生下线，向教师发送信息
-        if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
+        if (EnumConstants.authorityEnum.student.getValue().equals(roleId)) {
             ExamSocketMsg<?> examSocketMsg = new ExamSocketMsg<>();
             examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.studentOffLine.getType());
             Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.studentStatusChange.getType());
-            if(method!=null){
-                ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
+            if (method != null) {
+                ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler, examSocketMsg, this);
             }
         }
     }
 
     @OnError
-    public void OnError(Throwable error) {
+    public void onError(Throwable error) {
         log.error("websocket异常关闭:'{}', errorMessage:'{}', cause:'{}'", session, error.getMessage(), error.getCause());
         // 学生 断网下线，当作正常下线一般也向教师发送信息
     }
 
     @OnMessage
-    public void OnMessage(String message) throws IOException {
+    public void onMessage(String message) throws IOException {
         log.info("{} 发来消息：{}", session, message);
         //判断账号是否已经在其他地方登陆
         ExamSocketMsg<?> examSocketMsg = JSON.parseObject(message, ExamSocketMsg.class);
         String token = examSocketMsg.getToken();
         UserInfo user = JwtUtil.getCurrentUser(token);
-        if(user.isStudent() &&
+        if (user.isStudent() &&
                 !accessControlService
-                        .isCurrentUser(user, JwtUtil.getIssuedAt(JwtUtil.getBody(token)).getTime())){
-            log.warn("用户{}被强制登出，因该账号在其他地方登录",user.getName());
+                        .isCurrentUser(user, JwtUtil.getIssuedAt(JwtUtil.getBody(token)).getTime())) {
+            log.warn("用户{}被强制登出，因该账号在其他地方登录", user.getName());
             //当前旧token的用户已经再次登陆，此token失效
             session.close();
         }
 
-        if(examSocketMsg.getType().equals(ExamplanEnum.ExamSocketMsgType.receivedSuccessfully.getType())) {
+        if (examSocketMsg.getType().equals(ExamplanEnum.ExamSocketMsgType.receivedSuccessfully.getType())) {
             return;
         }
         // 心跳包刷新空闲时间
@@ -164,16 +156,16 @@ public class WebsocketServer {
 
         // 用户有行动，刷新一下缓存
         // 防止心跳包一直刷新缓存
-        if(user.isStudent() && !ExamplanEnum.ExamSocketMsgType.heartBeatReq.getType().equals(examSocketMsg.getType())){
+        if (user.isStudent() && !ExamplanEnum.ExamSocketMsgType.heartBeatReq.getType().equals(examSocketMsg.getType())) {
             Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.flushTokenLive.getType());
-            if(method!=null){
-                ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
+            if (method != null) {
+                ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler, examSocketMsg, this);
             }
         }
 
         Method method = methodMap.get(examSocketMsg.getType());
-        if(method!=null){
-            ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,examSocketMsg,this);
+        if (method != null) {
+            ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler, examSocketMsg, this);
             return;
         }
         //未定义消息，错误
@@ -186,15 +178,6 @@ public class WebsocketServer {
             userSessions.get(roleId).remove(userId);
             try {
                 session.close();
-                if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-                    RedisUtil.decr(RedisConstants.ONLINE_STUDENT_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-                } else if(EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-                    RedisUtil.decr(RedisConstants.ONLINE_TEACHER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-                } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-                    RedisUtil.decr(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-                } else {
-                    RedisUtil.decr(RedisConstants.ONLINE_SUPER_MANAGER_COUNT, RedisConstants.COMMON_REDIS_CR_VALUE);
-                }
                 log.info("---超  管websocket连接数---{}", countUser(EnumConstants.authorityEnum.superManager.getValue()));
                 log.info("---管理员websocket连接数---{}", countUser(EnumConstants.authorityEnum.schoolManager.getValue()));
                 log.info("---教  师websocket连接数---{}", countUser(EnumConstants.authorityEnum.teacher.getValue()));
@@ -207,48 +190,48 @@ public class WebsocketServer {
 
     /**
      * 滞留时间超时
+     *
      * @param userId 用户id
      * @param roleId 角色id
      */
-    public static void expTimeToCloseOneSession(Long userId, Long roleId){
-        if(!EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-            return ;
+    public static void expTimeToCloseOneSession(Long userId, Long roleId) {
+        if (!EnumConstants.authorityEnum.student.getValue().equals(roleId)) {
+            return;
         }
         Session expSession = userSessions.get(roleId).get(userId);
         WebsocketServer websocketServer = new WebsocketServer();
         websocketServer.setUserId(userId);
         websocketServer.setRoleId(roleId);
         // 不在当前服务端
-        if(expSession == null){
-            return ;
+        if (expSession == null) {
+            return;
         }
         log.warn("用户id:{}，角色id:{}, 在同一页面停滞时间过长", userId, roleId);
-        // 给前端发条信息提示一下，如果没有回应直接关闭session
         Method method = methodMap.get(ExamplanEnum.ExamSocketMsgType.expTokenLive.getType());
-        if(method!=null){
-            ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler,null, websocketServer);
+        if (method != null) {
+            ReflectionUtils.invokeMethod(method, examWebSocketMessageHandler, null, websocketServer);
         }
 
     }
 
     public void sendStringMessage(String message) {
         try {
-            log.info("发送消息到客户端----roleId->{}----userId->{}",roleId,userId);
+            log.info("发送消息到客户端----roleId->{}----userId->{}", roleId, userId);
             // 防止空指针
-            if(message == null){
-                return ;
+            if (message == null) {
+                return;
             }
-            if (userSessions.get(roleId).get(userId) != null){
+            if (userSessions.get(roleId).get(userId) != null) {
                 userSessions.get(roleId).get(userId).getBasicRemote().sendText(message);
             }
         } catch (IOException e) {
-            log.error("websocket发送消息:{} 失败,{}",message, e.getMessage());
+            log.error("websocket发送消息:{} 失败,{}", message, e.getMessage());
         }
     }
 
     public void sendObjectMessage(Object message) {
         try {
-            sendStringMessage(objectMapper.writeValueAsString(message));
+            sendStringMessage(OBJECT_MAPPER.writeValueAsString(message));
         } catch (JsonProcessingException e) {
             e.printStackTrace();
         }
@@ -259,31 +242,36 @@ public class WebsocketServer {
      */
     public static void sendObjectMessage(Object message, Long roleId, Long userId) {
         try {
-            if(userSessions.get(roleId).get(userId) != null) {
-                log.info("发送消息到客户端----roleId->{}----userId->{}",roleId,userId);
-                userSessions.get(roleId).get(userId).getBasicRemote().sendText(new ObjectMapper().writeValueAsString(message));
-            }else{
-                log.info("客户端----roleId->{}----userId->{}的session不存在该服务器端",roleId,userId);
+            if (userSessions.get(roleId).get(userId) != null) {
+                log.info("发送消息到客户端----roleId->{}----userId->{}", roleId, userId);
+                userSessions.get(roleId).get(userId).getBasicRemote().sendText(OBJECT_MAPPER.writeValueAsString(message));
+            } else {
+                log.info("客户端----roleId->{}----userId->{}的session不存在该服务器端", roleId, userId);
             }
         } catch (IOException e) {
-            log.error("websocket发送消息:{} 失败,{}",message, e.getMessage());
+            log.error("websocket发送消息:{} 失败,{}", message, e.getMessage());
         }
     }
 
     /**
-     * DONE: 计算连接数(redis)
+     * DONE: 计算连接数
+     *
      * @param roleId roleId
      */
-    public synchronized Integer countUser(Long roleId){
-        if(EnumConstants.authorityEnum.student.getValue().equals(roleId)){
-            return (Integer) RedisUtil.get(RedisConstants.ONLINE_STUDENT_COUNT);
-        } else if(EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
-            return (Integer) RedisUtil.get(RedisConstants.ONLINE_TEACHER_COUNT);
-        } else if(EnumConstants.authorityEnum.schoolManager.getValue().equals(roleId)) {
-            return (Integer) RedisUtil.get(RedisConstants.ONLINE_SCHOOL_MANAGER_COUNT);
-        } else {
-            return (Integer) RedisUtil.get(RedisConstants.ONLINE_SUPER_MANAGER_COUNT);
+    public static synchronized Integer countUser(Long roleId) {
+        return userSessions.get(roleId).size();
+    }
+
+    /**
+     * 获取所有连接数
+     * @return 所有连接数
+     */
+    public static synchronized Integer count() {
+        int cnt = 0;
+        for (Long aLong : userSessions.keySet()) {
+            cnt += userSessions.get(aLong).size();
         }
+        return cnt;
     }
 
     public static synchronized void cleanSession() {

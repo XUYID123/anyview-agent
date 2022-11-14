@@ -537,7 +537,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             return ResultDto.buildSimpleErrorMessage("题目不存在！");
         }
         List<Integer> limitType = new ArrayList<>();
-        limitType.add(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue());
+        limitType.add(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue());
         if (!checkExerciseType(pq.getType(), limitType)) {
             return ResultDto.buildSimpleErrorMessage("只能为解答题添加附件！");
         }
@@ -568,7 +568,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     public ResultDto<?> getArchiveForPractice(Long practiceId, UserInfo userInfo) {
         List<FileWithExerciseAttachment> files = new ArrayList<>();
         List<PracticeQuestionExercise> pqes = practiceExerciseDao.findForTypeForPracticeIdForStudentId(
-                SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue(),
+                QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue(),
                 practiceId, userInfo.getId());
         if (pqes != null && pqes.size() != 0) {
             pqes.forEach(e -> {
@@ -592,7 +592,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         }
         // 校验权限和类型
         List<Integer> typeLimit = new ArrayList<>();
-        typeLimit.add(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue());
+        typeLimit.add(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue());
         if (!checkExerciseAuth(exerciseId, userInfo)) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.NOT_PERMISSION.getCode(), ResultCodeEnum.NOT_PERMISSION.getMessage());
         }

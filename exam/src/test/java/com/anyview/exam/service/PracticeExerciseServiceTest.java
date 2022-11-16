@@ -148,7 +148,7 @@ public class PracticeExerciseServiceTest {
         schemeIds.add(1L);
         // mock
         Mockito.when(practiceExerciseDao.findByStudentIdAndPracticeQuestionId(user.getId(), pqId)).thenReturn(null);
-        Mockito.when(practiceQuestionDao.findType(pqId)).thenReturn(SchemeEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue());
+        Mockito.when(practiceQuestionDao.findType(pqId)).thenReturn(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue());
         Mockito.when(practiceExerciseDao.insertExercise(exercise)).thenReturn(1L);
         Mockito.when(classService.findByStudentId(1L)).thenReturn(classEntities);
         Mockito.when(schemeService.findByClassId(1L)).thenReturn(schemes);
@@ -162,7 +162,7 @@ public class PracticeExerciseServiceTest {
 
         exercise.setPracticeQuestionId(pqId2);
         Mockito.when(practiceExerciseDao.findByStudentIdAndPracticeQuestionId(user.getId(), pqId2)).thenReturn(null);
-        Mockito.when(practiceQuestionDao.findType(pqId2)).thenReturn(SchemeEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue());
+        Mockito.when(practiceQuestionDao.findType(pqId2)).thenReturn(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue());
         Mockito.when(practiceExerciseDao.insertExercise(exercise)).thenReturn(1L);
         labPracticeExercisesForOne = practiceExerciseService.getLabPracticeExercisesForOne(user, pqId2);
         Assertions.assertNull(labPracticeExercisesForOne.getData());

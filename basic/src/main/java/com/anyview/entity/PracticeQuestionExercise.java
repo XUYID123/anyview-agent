@@ -1,5 +1,6 @@
 package com.anyview.entity;
 
+import com.anyview.constants.QuestionEnum;
 import com.anyview.constants.SchemeEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -68,7 +69,7 @@ public class PracticeQuestionExercise implements AnyviewEntity {
     private PracticeQuestionSolution practiceQuestionSolution;
 
     public Boolean isSelect(Integer value) {
-        return value == SchemeEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue() || value == SchemeEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue();
+        return QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(value) || QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(value);
     }
 
     public static Integer  calculateScore(List<Boolean> stuContent , List<Boolean> standardAnswers,Integer totalScore){

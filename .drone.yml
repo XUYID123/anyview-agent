@@ -1237,7 +1237,7 @@ steps:
         - ps -ef |grep gdb.jar |awk '{print $2}'| awk 'NR==1' | xargs kill -9
         - cd /var/anyview/be_gdb_test
         - docker cp be2_gdb_test:/app/gdb.jar ./gdb.jar
-        - nohup java -agentlib:jdwp=transport=dt_socket$${COMMA}server=y$${COMMA}suspend=n$${COMMA}address=5005 -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/gdb.jar --spring.profiles.active=develop > /var/anyview/be_gdb_test/logs.txt 2>&1 &
+        - nohup java -agentlib:jdwp=transport=dt_socket $COMMA server=y $COMMA suspend=n $COMMA address=5005 -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/gdb.jar --spring.profiles.active=develop > /var/anyview/be_gdb_test/logs.txt 2>&1 &
     depends_on:
       - deploy-exam-develop
       - deploy-user-develop

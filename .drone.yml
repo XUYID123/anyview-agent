@@ -1210,7 +1210,7 @@ steps:
 
   - name: pre-deploy-develop
     image: appleboy/drone-ssh
-        environment:
+    environment:
       COMMA: ","
     settings:
       host:

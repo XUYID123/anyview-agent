@@ -1234,10 +1234,11 @@ steps:
         - docker run --name=be2_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:latest
         # 该命令会失败
         - docker run --name=be2_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb /usr/sbin/init
+        - echo "-agentlib:jdwp=transport=dt_socket$${COMMA}server=y$${COMMA}suspend=n$${COMMA}address=5005"
         - ps -ef |grep gdb.jar |awk '{print $2}'| awk 'NR==1' | xargs kill -9
         - cd /var/anyview/be_gdb_test
         - docker cp be2_gdb_test:/app/gdb.jar ./gdb.jar
-        - nohup java -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005 -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/gdb.jar --spring.profiles.active=develop > /var/anyview/be_gdb_test/logs.txt 2>&1 &
+        - nohup java -agentlib:jdwp=transport=dt_socket$${COMMA}server=y$${COMMA}suspend=n$${COMMA}address=5005 -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/gdb.jar --spring.profiles.active=develop > /var/anyview/be_gdb_test/logs.txt 2>&1 &
     depends_on:
       - deploy-exam-develop
       - deploy-user-develop

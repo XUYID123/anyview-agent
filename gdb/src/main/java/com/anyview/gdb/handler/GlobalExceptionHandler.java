@@ -63,4 +63,10 @@ public class GlobalExceptionHandler {
         log.error(t.getMessage());
         return ResultDto.buildSimpleErrorMessage("调试异常");
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResultDto<?> illegalArgumentExceptionHandler(IllegalArgumentException t){
+        log.error(t.getMessage());
+        return ResultDto.buildSimpleErrorMessage("调试异常");
+    }
 }

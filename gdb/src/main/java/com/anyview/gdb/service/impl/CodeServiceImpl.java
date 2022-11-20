@@ -6,11 +6,13 @@ import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.*;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
+import com.anyview.gdb.enums.MatchType;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
+import com.anyview.gdb.utils.SensitiveWordsUtil;
 import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
@@ -26,9 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
 import static com.anyview.gdb.constant.DebugConstants.ExeInputConstants.RUN;
@@ -80,11 +80,17 @@ public class CodeServiceImpl implements CodeService {
         if (exercise == null) {
             return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eId);
         }
+        // TODO 暴力反射
+        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
+        //检测用户代码中是否含有禁用函数
+        Set<String> sensitiveFunc = SensitiveWordsUtil.getSensitiveWords(compileFormat.getStuCode(), MatchType.MAX_MATCH);
+        if (sensitiveFunc.size() > 0){
+            dtoMap.put(RESULT, "编译失败<br>为了保证系统的安全，禁止使用"+sensitiveFunc+"函数，请对程序进行修改！");
+            return ResultDto.buildSuccessData(dtoMap);
+        }
         Question question = questionService.getById(exercise.getPid());
         setCompileFormat(compileFormat, question);
         String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 1).compile(compileFormat);
-        // TODO 暴力反射
-        Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
         exercise.setExerciseStatus(1);
         // 编译中断
         if (cmpResult.contains(COMPILE_INTERRUPT)) {

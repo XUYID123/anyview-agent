@@ -85,7 +85,7 @@ public class CodeServiceImpl implements CodeService {
         //检测用户代码中是否含有禁用函数
         Set<String> sensitiveFunc = SensitiveWordsUtil.getSensitiveWords(compileFormat.getStuCode(), MatchType.MAX_MATCH);
         if (sensitiveFunc.size() > 0){
-            dtoMap.put(RESULT, "编译失败<br>为了保证系统的安全，禁止使用"+sensitiveFunc+"函数，请对程序进行修改！");
+            dtoMap.put(RESULT, "编译失败<br>不支持"+sensitiveFunc+"函数或命令，请对程序进行修改！");
             return ResultDto.buildSuccessData(dtoMap);
         }
         Question question = questionService.getById(exercise.getPid());

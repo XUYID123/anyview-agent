@@ -406,7 +406,7 @@ public class ExamWebSocketMessageHandler {
         } catch (RedisException e) {
             e.printStackTrace();
         }
-        if (StringUtils.hasLength(value)) {
+        if (!StringUtils.hasLength(value)) {
             EventTimeCheck member = eventTimeCheckDao.selectOne(new QueryWrapper<EventTimeCheck>()
                     .eq("member", memberKey)
                     .eq("type", EventEnum.CheckEventEnum.question.getValue())

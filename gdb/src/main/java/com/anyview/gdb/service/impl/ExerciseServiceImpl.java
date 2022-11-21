@@ -103,10 +103,10 @@ public class ExerciseServiceImpl implements ExerciseService {
     @Override
     public ResultDto<?> getBreakpoints(Integer exerciseId) {
         Exercise exercise = exerciseDao.getExerciseByEid(exerciseId);
-        if (exercise.getBreakpoints() != null) {
+        if (exercise != null) {
             return ResultDto.buildSuccessData(JSON.parseArray(exercise.getBreakpoints()));
         }
-        return ResultDto.buildSimpleErrorMessage("获取失败，请刷新页面");
+        return ResultDto.buildSimpleErrorMessage("获取失败");
     }
 
 

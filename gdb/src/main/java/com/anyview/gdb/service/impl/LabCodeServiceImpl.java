@@ -70,7 +70,7 @@ public class LabCodeServiceImpl implements LabCodeService {
         for (CodingFileInfo codingFileInfo : compileInfo.getCodeInfos()) {
             Set<String> sensitiveFunc = SensitiveWordsUtil.getSensitiveWords(codingFileInfo.getCodeContent(), MatchType.MAX_MATCH);
             if (sensitiveFunc.size() > 0){
-                dtoMap.put(RESULT, "编译失败<br>不支持"+sensitiveFunc+"函数或命令，请对"+codingFileInfo.getPath()+"中的程序进行修改！");
+                dtoMap.put(RESULT, "编译失败<br>不支持"+sensitiveFunc+"函数，请对"+codingFileInfo.getPath()+"中的程序进行修改！");
                 return ResultDto.buildSuccessData(dtoMap);
             }
         }

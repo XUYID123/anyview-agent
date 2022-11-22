@@ -128,7 +128,10 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             int rr = stuExercise.stream().filter(e -> e.getRunRightCount() != null).mapToInt(Exercise::getRunRightCount).sum();
             int re = stuExercise.stream().filter(e -> e.getRunErrCount() != null).mapToInt(Exercise::getRunErrCount).sum();
             long at = stuExercise.stream().filter(e -> e.getAccumTime() != null).mapToLong(Exercise::getAccumTime).sum();
-            long pn = stuExercise.stream().filter(e -> e.getExerciseStatus() == 2).count();
+//            long pn = stuExercise.stream().filter(e -> e.getExerciseStatus() == 2).count();
+            //TODO 补丁：暂用FirstPastTime代替ExerciseStatus来判断学生题目是否完成
+            long pn = stuExercise.stream().filter(e -> e.getFirstPastTime() != null).count();
+
             // 新生成
             if (scoreTable == null) {
                 scoreTable = new ScoreTable();

@@ -128,7 +128,10 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             int rr = stuExercise.stream().filter(e -> e.getRunRightCount() != null).mapToInt(Exercise::getRunRightCount).sum();
             int re = stuExercise.stream().filter(e -> e.getRunErrCount() != null).mapToInt(Exercise::getRunErrCount).sum();
             long at = stuExercise.stream().filter(e -> e.getAccumTime() != null).mapToLong(Exercise::getAccumTime).sum();
-            long pn = stuExercise.stream().filter(e -> e.getExerciseStatus() == 2).count();
+//            long pn = stuExercise.stream().filter(e -> e.getExerciseStatus() == 2).count();
+            //TODO 补丁：暂用FirstPastTime代替ExerciseStatus来判断学生题目是否完成
+            long pn = stuExercise.stream().filter(e -> e.getFirstPastTime() != null).count();
+
             // 新生成
             if (scoreTable == null) {
                 scoreTable = new ScoreTable();
@@ -296,12 +299,15 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
 
     @Override
     public XSSFWorkbook exportToExcel(Long teacherId, String term, Long courseId, Long schemeId, Long classId) {
-        List<StuScore> list = scoreTableDao.findStuScoreListBySchemeCourseArrange(teacherId, term, courseId, schemeId, classId, null);
+//        List<StuScore> list = scoreTableDao.findStuScoreListBySchemeCourseArrange(teacherId, term, courseId, schemeId, classId, null);
+        //TODO 暂用FirstPastTime代替ExerciseStatus来判断学生题目是否完成
+        List<StuScore> list = scoreTableDao.tempFindStuScoreListBySchemeCourseArrange(teacherId, term, courseId, schemeId, classId, null);
+
         // TODO passNum
         //获取练习分（即作业分）比重
         Integer practiceProportion = scoreTableDao.getPracticeProportion(teacherId, term, courseId, schemeId, classId);
         //获取过程分壁纸，编程分=n*质量分+(1-n)*过程分
-        Integer processProportion = scoreTableDao.getProcessProportion(teacherId, term, courseId, schemeId, classId);
+        Integer processProportion = Optional.ofNullable(scoreTableDao.getProcessProportion(teacherId, term, courseId, schemeId, classId)).orElse(30);
         XSSFWorkbook workbook = new XSSFWorkbook();
         String[] headCell = {"序号", "班级", "学号", "姓名", "性别", "编译正确次数", "编译错误次数",
                 "运行正确次数", "运行错误次数", "在线时长", "总完成题数",
@@ -364,9 +370,9 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             //过程分
             row.createCell((short) 12).setCellValue(ExcelUtil.keepTwoDecimalPlaces((stuScore.getProcessScore()) / stuScore.getAllNumInt()));
             //编程分
-            row.createCell((short) 13).setCellValue(ExcelUtil.keepTwoDecimalPlaces(stuScore.getProgramScore()));
+            row.createCell((short) 13).setCellValue(ExcelUtil.keepTwoDecimalPlaces(Optional.ofNullable(stuScore.getProgramScore()).orElse(0f)));
             //作业分
-            row.createCell((short) 14).setCellValue(ExcelUtil.keepTwoDecimalPlaces(stuScore.getPracticeScore()));
+            row.createCell((short) 14).setCellValue(ExcelUtil.keepTwoDecimalPlaces(Optional.ofNullable(stuScore.getPracticeScore()).orElse(0f)));
             //综合分
             row.createCell((short) 15).setCellValue(ExcelUtil.keepTwoDecimalPlaces(stuScore.getScore()));
         }

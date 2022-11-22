@@ -26,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.IterableUtils;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -72,7 +73,7 @@ public class DelayNotifyTask {
         }
         for (Object object : objects) {
             String key = (String) object;
-            if (!"".equals(key)) {
+            if (StringUtils.hasLength(key)) {
                 String[] split = key.split("-");
                 if (split.length == 2) {
                     String roleId = split[0];

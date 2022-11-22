@@ -299,7 +299,10 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
 
     @Override
     public XSSFWorkbook exportToExcel(Long teacherId, String term, Long courseId, Long schemeId, Long classId) {
-        List<StuScore> list = scoreTableDao.findStuScoreListBySchemeCourseArrange(teacherId, term, courseId, schemeId, classId, null);
+//        List<StuScore> list = scoreTableDao.findStuScoreListBySchemeCourseArrange(teacherId, term, courseId, schemeId, classId, null);
+        //TODO 暂用FirstPastTime代替ExerciseStatus来判断学生题目是否完成
+        List<StuScore> list = scoreTableDao.tempFindStuScoreListBySchemeCourseArrange(teacherId, term, courseId, schemeId, classId, null);
+
         // TODO passNum
         //获取练习分（即作业分）比重
         Integer practiceProportion = scoreTableDao.getPracticeProportion(teacherId, term, courseId, schemeId, classId);

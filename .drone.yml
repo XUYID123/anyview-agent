@@ -1025,10 +1025,15 @@ steps:
         - docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:1.0.0
         - docker network connect ftp_network be_scheme_test
         - docker run --name=be_gateway_test --restart=always -di -p 8080:9000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:1.0.0
-        - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.0.0 /usr/sbin/init
         - docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:1.0.0
         - docker run --name=be_user_test --restart=always -di -p 9001:9001 -v /var/anyview/be_user_test:/data harbor.anyview.fun:442/anyview-backend/user:1.0.0
         - docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 8892:8892 -v /var/anyview/be_exam_test:/data harbor.anyview.fun:442/anyview-backend/exam:1.0.0
+        # 该命令会失败
+        - docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb:1.0.0 /usr/sbin/init
+        - ps -ef |grep gdb.jar |awk '{print $2}'| awk 'NR==1' | xargs kill -9
+        - cd /var/anyview/be_gdb_test
+        - docker cp be_gdb_test:/app/gdb.jar ./gdb.jar
+        - nohup java -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/gdb.jar --spring.profiles.active=master > /var/anyview/be_gdb_test/logs.txt 2>&1 &
     depends_on:
       - pre-deploy-master
     when:
@@ -1205,6 +1210,8 @@ steps:
 
   - name: pre-deploy-develop
     image: appleboy/drone-ssh
+    environment:
+      COMMA: ","
     settings:
       host:
         from_secret: ssh_host_develop
@@ -1215,6 +1222,8 @@ steps:
       port:
         from_secret: ssh_port_develop
       command_timeout: 15m
+      envs:
+        - COMMA
       script:
         - echo ----------暂停容器----------
         - docker rm -f `docker ps -a | grep be2 | awk '{print $1}'`
@@ -1225,7 +1234,13 @@ steps:
         - docker run --name=be2_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data harbor.anyview.fun:442/anyview-backend/gateway:latest
         - docker run --name=be2_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data harbor.anyview.fun:442/anyview-backend/scheme:latest
         - docker run --name=be2_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data harbor.anyview.fun:442/anyview-backend/exercise:latest
+        # 该命令会失败
         - docker run --name=be2_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data harbor.anyview.fun:442/anyview-backend/gdb /usr/sbin/init
+        - echo "-agentlib:jdwp=transport=dt_socket$${COMMA}server=y$${COMMA}suspend=n$${COMMA}address=5005"
+        - ps -ef |grep gdb.jar |awk '{print $2}'| awk 'NR==1' | xargs kill -9
+        - cd /var/anyview/be_gdb_test
+        - docker cp be2_gdb_test:/app/gdb.jar ./gdb.jar
+        - nohup java -agentlib:jdwp=transport=dt_socket$${COMMA}server=y$${COMMA}suspend=n$${COMMA}address=5005 -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/gdb.jar --spring.profiles.active=develop > /var/anyview/be_gdb_test/logs.txt 2>&1 &
     depends_on:
       - deploy-exam-develop
       - deploy-user-develop

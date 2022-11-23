@@ -8,7 +8,6 @@ import com.anyview.gateway.constant.StringConstant;
 import com.anyview.gateway.exception.InvalidException;
 import com.anyview.gateway.exception.ValidatorException;
 import com.anyview.gateway.service.AccessControlService;
-import com.anyview.gateway.service.MqMessageService;
 import com.anyview.gateway.util.RedisUtil;
 import com.anyview.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
@@ -28,8 +27,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * @Author CZM
- * @create 2020/10/13 16:45
+ * @author CZM & zxd
+ * @date 2020/10/13 16:45
  */
 @Slf4j
 @Component
@@ -40,12 +39,6 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
 
     @Resource
     ReleasePathConfig releasePathConfig;
-
-    @Resource
-    private RedisUtil redisUtil;
-
-    @Resource
-    private MqMessageService mqMessageService;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -103,9 +96,8 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
                 // 放行
                 // 刷新一下可滞留时间(重新存储延迟事件、并向延迟队列发送定时提醒消息)
                 if (user.isStudent()) {
-                    if (!redisUtil.zSetRemove(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId())) {
-                        redisUtil.zSet(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + ";" + user.getRoleId(), System.currentTimeMillis() + StringConstant.TOKEN_LIVE_TIME);
-                        mqMessageService.sendMessageToDelayExchangeForOnlineTimeCheck(StringConstant.TOKEN_LIVE_TIME, user.getRoleId() + "_" + user.getId());
+                    if (!RedisUtil.zSetRemove(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + "-" + user.getRoleId())) {
+                        RedisUtil.zSet(StringConstant.Z_SET_KEY_FOR_ONLINE_TIME_CHECK, user.getId() + "-" + user.getRoleId(), System.currentTimeMillis() + StringConstant.TOKEN_LIVE_TIME);
                     }
                 }
                 log.info("用户:'{}',角色:'{}',访问接口放行'{}'", user.getId(), user.getRoleId(), request.getPath());

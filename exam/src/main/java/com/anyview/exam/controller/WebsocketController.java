@@ -15,8 +15,8 @@ import javax.annotation.Resource;
 import java.util.*;
 
 /**
- * @Author CZM
- * @create 2020/11/2
+ * @author CZM & zxd
+ * @date   2020/11/2
  */
 @Controller
 @Slf4j
@@ -65,32 +65,32 @@ public class WebsocketController {
                     examSocketMsg.getContent().get(0).setClassId(classId);
                     mqMessageService.sendFanoutMessage(
                             JSON.toJSONString(new ExamRedisMsg<>(
-                                        examSocketMsg, student.getRoleId(), student.getId()),
-                                        SerializerFeature.WriteMapNullValue));
+                                            examSocketMsg, student.getRoleId(), student.getId()),
+                                    SerializerFeature.WriteMapNullValue));
                 })
         );
     }
 
-    public void sendExamRedisMsgToManagerOrTeacher(ExamRedisMsg<?> examRedisMsg){
+    public void sendExamRedisMsgToManagerOrTeacher(ExamRedisMsg<?> examRedisMsg) {
         mqMessageService.sendFanoutMessage(JSON.toJSONString(examRedisMsg, SerializerFeature.WriteMapNullValue));
     }
 
 
-    public <T> void sendStudentExamStatus(Long vId, Long classId, T t, Long createExamUserId){
+    public <T> void sendStudentExamStatus(Long vId, Long classId, T t, Long createExamUserId) {
         ExamRedisMsg<T> examRedisMsg = new ExamRedisMsg<>();
         examRedisMsg.setContent(t);
-        if(createExamUserId == null){
+        if (createExamUserId == null) {
             createExamUserId = teacherService.findTeacherIdByvId(vId, classId);
         }
         // 向教师发送
-        if(createExamUserId != -1L){
+        if (createExamUserId != -1L) {
             examRedisMsg.setUserId(createExamUserId);
             examRedisMsg.setRoleId(EnumConstants.authorityEnum.teacher.getValue());
             sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
         }
         Set<Long> adminIds = new HashSet<>(managerService.findByClassId(classId));
         // 向管理员发送消息
-        if(adminIds.size() != 0){
+        if (adminIds.size() != 0) {
             adminIds.forEach(e -> {
                 examRedisMsg.setUserId(e);
                 examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());

@@ -5,15 +5,23 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.bo.ExerciseScoreUpdateBo;
+import com.anyview.exercise.dto.ExerciseDetailDto;
+import com.anyview.exercise.dto.HomeworkExcelDataDto;
+import com.anyview.exercise.dto.HomeworkExportWay;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.*;
 import com.anyview.exercise.util.*;
 import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author ljr
@@ -35,28 +43,22 @@ public class ExerciseCorrectController {
     private SchemeService schemeService;
 
     @Autowired
-    private ScoreTableService scoreTableService;
-
-    @Autowired
     private QuestionService questionService;
 
     @Autowired
-    private TeacherService teacherService;
-
-    @Autowired
-    private ClassAndStudentService classAndStudentService;
-
-    @Autowired
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
-
-    @Autowired
-    private SchemeContentTableService schemeContentTableService;
 
     @Autowired
     private CourseArrangeService courseArrangeService;
 
     @Autowired
     private CommonService commonService;
+
+    @Autowired
+    private StudentService studentService;
+
+    @Autowired
+    private CourseService courseService;
 
     /**
      * 降序
@@ -493,9 +495,6 @@ public class ExerciseCorrectController {
 
     /**
      * 评小题分 此时scoreTable是以求平均值规则计算
-     * @param eid exerciseId
-     * @param score 分数
-     * @param type 卷面分-1、态度分-2
      * @return java.lang.Long
      */
     @PutMapping("/updateScore")
@@ -673,4 +672,312 @@ public class ExerciseCorrectController {
                 ? ResultDto.buildSuccessMessage("保存成功")
                 : ResultDto.buildSimpleErrorMessage("保存失败");
     }
+
+    /***
+     * @param homeworkExcelDataDto   需要导出表格数据的
+     * @param response  当前http响应
+     * @throws IOException IOException
+     */
+    @PostMapping("/homework/download")
+    public void download(@RequestBody HomeworkExcelDataDto homeworkExcelDataDto, HttpServletRequest request,
+                         HttpServletResponse response) throws IOException {
+
+        // 在组excel表前需要先对前端传过来的数据进行一下校验
+        checkParams(homeworkExcelDataDto);
+
+        List<Map<String, Object>> homeworkParamList = Collections.synchronizedList(new ArrayList<>());
+
+        // 将每个班级数据都分开来，后面再进行一个一个组表
+        homeworkExcelDataDto.getClassIds().forEach(classId -> {
+            // 班级数据
+            List<ClassEntity> classList = new ArrayList<>(1);
+            classList.add(classService.find(classId));
+
+            // 班级学生数据
+            Map<Long, List<Student>> classStudentMap = new HashMap<>(1);
+            classStudentMap.put(classId, studentService.findListByClassId(classId));
+            // 组表数据(单个表)
+            homeworkParamList.add(getHomeworkData(homeworkExcelDataDto, classList, classStudentMap));
+        });
+
+        // 根据token获取教师姓名，拼接文件名需要
+        String token = request.getHeader("token");
+        UserInfo currentUser = JwtUtil.getCurrentUser(token);
+        String  teacherName = currentUser.getName();
+
+        // 获取导出的方式，拼接文件名需要
+        String exportWay;
+        switch (homeworkExcelDataDto.getWay()) {
+            case HomeworkExportWay.EXPORT_BY_DATE:
+                exportWay = "按日导出";
+                break;
+            case HomeworkExportWay.EXPORT_BY_WEEK:
+                exportWay = "按周导出";
+                break;
+            case HomeworkExportWay.EXPORT_BY_MONTH:
+                exportWay = "按月导出";
+                break;
+            case HomeworkExportWay.EXPORT_BY_DIY:
+                exportWay = "按自定义导出(每" + homeworkExcelDataDto.getDays() + "天)";
+                break;
+            default:
+                throw new DataSimpleException("选择导出方式的参数出错");
+        }
+
+        // 获取课程的名称，拼接文件名需要
+        Course course = courseService.find(homeworkExcelDataDto.getCourseId());
+        String courseName = course.getName();
+
+        // 拼接文件名
+        String fileName = teacherName + "-" + courseName + "-" + exportWay + ".xlsx";
+
+        response.setContentType("application/octet-stream");
+        response.setHeader("Content-disposition", "attachment;filename=" + fileName);
+        response.flushBuffer();
+        ServletOutputStream outputStream = response.getOutputStream();
+        //导出excel
+        Workbook workbook = ExcelUtil.exportToExcel(homeworkParamList, 0);
+        workbook.write(outputStream);
+        outputStream.flush();
+        outputStream.close();
+        ExcelUtil.close(workbook);
+    }
+
+
+    /**
+     * 校验作业表数据导出功能前端传来的数据是否合理
+     * @return
+     */
+    private void checkParams(HomeworkExcelDataDto homeworkExcelDataDto){
+
+        int way = homeworkExcelDataDto.getWay();
+        int days = homeworkExcelDataDto.getDays();
+        if(way < HomeworkExportWay.EXPORT_BY_DATE || way > HomeworkExportWay.EXPORT_BY_DIY){
+            throw new DataSimpleException("选择导出方式的参数出错");
+        }
+
+        if(way == HomeworkExportWay.EXPORT_BY_DIY && days <= 0){
+            throw new DataSimpleException("选择自定义导出方式却没有指定导出周期");
+        }
+
+        Date startTime = homeworkExcelDataDto.getStartTime();
+        Date endTime = homeworkExcelDataDto.getEndTime();
+
+        if(startTime.after(endTime)){
+            throw new DataSimpleException("开始时间应该在结束时间之前");
+        }
+
+        Date date = new Date();
+        if(endTime.after(date)){
+            throw new DataSimpleException("结束时间应该在系统当前时间之前");
+        }
+
+        Calendar calendar = new GregorianCalendar();
+        calendar.setTime(startTime);
+        int weekDay = calendar.get(Calendar.DAY_OF_WEEK) - 1;
+        if(way == HomeworkExportWay.EXPORT_BY_WEEK && weekDay != 1){
+            throw new DataSimpleException("按周导出，但是开始时间不在周一");
+        }
+
+        Long vId = homeworkExcelDataDto.getVId();
+        Long courseId = homeworkExcelDataDto.getCourseId();
+        List<Long> classIds = homeworkExcelDataDto.getClassIds();
+
+        // 所选中的班级是否是该课程下的班级
+        Map<String,Object> courseClassParams = new HashMap<>(2);
+        courseClassParams.put("courseId",courseId);
+
+        List<CourseArrange> courseArrangeList = courseArrangeService.findList(courseClassParams);
+        Set<Long> tempClassIds = new HashSet<>();
+        for (CourseArrange courseArrange : courseArrangeList) {
+            Long classId = courseArrange.getClassId();
+            tempClassIds.add(classId);
+        }
+        for (Long classId : classIds) {
+            if(!tempClassIds.contains(classId)){
+                throw new DataSimpleException("所选中的班级和该课程不符");
+            }
+        }
+
+        // 校验所选中的作业表和课程的关系
+        // 先找到课程编排id，然后拿着课程编排id去课程编排-作业表查询出作业表，然后判断所选中的作业表是否在查询出来的作业表里面
+
+        // 根据课程id和班级id去查询课程编排id
+        Map<String,Object> courseArrangeParams = new HashMap<>(2);
+        courseArrangeParams.put("courseId",courseId);
+        Set<Long> tempSchemeIds = new HashSet<>();
+        for (Long classId : classIds) {
+            courseArrangeParams.put("classId",classId);
+            List<CourseArrange> courseArranges = courseArrangeService.findList(courseArrangeParams);
+
+            for (CourseArrange courseArrange : courseArranges) {
+                Long id = courseArrange.getId();
+
+                // 根据课程编排id查询出作业表
+                Map<String,Object> schemeParams = new HashMap<>(1);
+                schemeParams.put("courseArrangeId",id);
+                List<CourseArrangeAndScheme> courseArrangeAndSchemeServiceList = courseArrangeAndSchemeService.findList(schemeParams);
+                for (CourseArrangeAndScheme courseArrangeAndScheme : courseArrangeAndSchemeServiceList) {
+                    Long schemeId = courseArrangeAndScheme.getSchemeId();
+                    tempSchemeIds.add(schemeId);
+                }
+            }
+        }
+        if(!tempSchemeIds.contains(vId)){
+            throw new DataSimpleException("所选中的作业表和该课程不符");
+        }
+    }
+
+
+
+    /**
+     * 获取作业数据
+     */
+    private Map<String, Object> getHomeworkData(HomeworkExcelDataDto homeworkExcelDataDto, List<ClassEntity> classList,
+                                                Map<Long, List<Student>> classStudentMap) {
+        Map<String, Object> res = new HashMap<>(14);
+        //表格数据
+        List<ExerciseDetailDto> exerciseDetailDtoList = new ArrayList<>();
+
+        //学生数据查询参数
+        Map<String, Object> params = new HashMap<>(3);
+        params.put("vid", homeworkExcelDataDto.getVId());
+
+        for (ClassEntity classEntity : classList) {
+            params.put("cid", classEntity.getId());
+            //一次查出一个班级的学生答案数据
+            List<Exercise> serviceList = exerciseService.findList(params);
+            Map<Long, List<Exercise>> exerciseMap = serviceList.stream().collect(Collectors.groupingBy(Exercise::getSid));
+            //获取学生数据并关联
+            for (Student student : classStudentMap.get(classEntity.getId())) {
+
+                ExerciseDetailDto exerciseDetailDto = new ExerciseDetailDto();
+                //学生信息
+                exerciseDetailDto.setStudentId(student.getId());
+                exerciseDetailDto.setUsername(student.getUsername());
+                exerciseDetailDto.setName(student.getName());
+                //班级信息
+                exerciseDetailDto.setClassName(classEntity.getName());
+
+                // 学生作业表完成题数信息
+                List<Exercise> exerciseslist = exerciseMap.getOrDefault(student.getId(), Collections.emptyList());
+                exerciseDetailDto.setQuestionsNum(getQuestionsNum(homeworkExcelDataDto, exerciseslist));
+
+                exerciseDetailDtoList.add(exerciseDetailDto);
+            }
+        }
+        res.put("data", exerciseDetailDtoList);
+
+        // 导出方式
+        res.put("way",homeworkExcelDataDto.getWay());
+        return res;
+    }
+
+    /**
+     * 获取学生作业表完成题数信息
+     */
+    private Map<Object,Object> getQuestionsNum(HomeworkExcelDataDto homeworkExcelDataDto,List<Exercise> exerciseslist){
+        Map<Object, Object> questionsNum = new HashMap<>(10);
+        // 当前已完成题数总数
+        int finishedQuestionsNum = 0;
+        // 记录当天，当周，当月，或自定义时段的已完成的题数
+        int tempQuestionsNum;
+
+        Date startTime = homeworkExcelDataDto.getStartTime();
+        Date tempEndTime = homeworkExcelDataDto.getEndTime();
+        Calendar calendar = new GregorianCalendar();
+        calendar.setTime(tempEndTime);
+        // 把日期往后增加一天,整数  往后推,负数往前移动
+        calendar.add(Calendar.DATE, 1);
+        // 因为要算上最后一天，所以需要把最后一天往后推一天
+        Date endTime = calendar.getTime();
+
+        Date date1 = startTime;
+        Date date2;
+
+        int way = homeworkExcelDataDto.getWay();
+
+        // 记录一共有多少天，多少周，多少月，多少个自定义周期
+        int nums = 0;
+        // 按照什么周期，日，周，月,默认是天
+        int cycle = Calendar.DATE;
+        // 每多少周期递增,默认为1，只有自定义的时候才会改变
+        int cycleNum = 1;
+
+        int year;
+        int month;
+        int date;
+
+        switch (way){
+            case HomeworkExportWay.EXPORT_BY_DATE:
+                // 按天导出
+                break;
+            case HomeworkExportWay.EXPORT_BY_WEEK:
+                // 按周导出
+                cycle = Calendar.WEEK_OF_MONTH;
+                break;
+            case HomeworkExportWay.EXPORT_BY_MONTH:
+                // 按月导出
+                cycle = Calendar.MONTH;
+                break;
+            case HomeworkExportWay.EXPORT_BY_DIY:
+                // 自定义导出
+                cycleNum = homeworkExcelDataDto.getDays();
+                break;
+            default:
+                // 出错了
+                throw new DataSimpleException("选择导出方式的参数出错");
+        }
+
+        do{
+            calendar.setTime(date1);
+           year =  calendar.get(Calendar.YEAR);
+           month = calendar.get(Calendar.MONTH) + 1;
+           date = calendar.get(Calendar.DATE);
+            calendar.add(cycle, cycleNum);
+            date2 = calendar.getTime();
+            tempQuestionsNum = 0;
+
+            if(date2.after(endTime)){
+                date2 = endTime;
+            }
+            for (Exercise exercise : exerciseslist) {
+                Date firstPastTime = exercise.getFirstPastTime();
+                if (null == firstPastTime || firstPastTime.before(startTime) || firstPastTime.after(endTime)) {
+                    continue;
+                }
+
+                if(firstPastTime.after(date1)&&firstPastTime.before(date2)) {
+                    tempQuestionsNum++;
+                }
+
+            }
+            date1 = date2;
+            nums++;
+
+            questionsNum.put(nums,tempQuestionsNum);
+
+            questionsNum.put("year"+nums,year);
+            questionsNum.put("month"+nums,month);
+            questionsNum.put("date"+nums,date);
+
+            if(way == HomeworkExportWay.EXPORT_BY_DIY){
+                calendar.setTime(date1);
+                year =  calendar.get(Calendar.YEAR);
+                month = calendar.get(Calendar.MONTH) + 1;
+                date = calendar.get(Calendar.DATE) - 1;
+                questionsNum.put("year0"+nums,year);
+                questionsNum.put("month0"+nums,month);
+                questionsNum.put("date0"+nums,date);
+            }
+            finishedQuestionsNum += tempQuestionsNum;
+        }while (date2.before(endTime));
+        questionsNum.put("nums",nums);
+
+        questionsNum.put("finishedQuestionsNum",finishedQuestionsNum);
+        return questionsNum;
+    }
 }
+
+
+

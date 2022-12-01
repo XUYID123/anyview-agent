@@ -1,14 +1,34 @@
 package com.anyview.exercise.util;
 
+import cn.afterturn.easypoi.entity.vo.NormalExcelConstants;
+import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
+import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
+import cn.afterturn.easypoi.excel.export.ExcelExportService;
+import com.anyview.dto.ExamCorrectDto;
+import com.anyview.dto.WorktableQuestion;
+import com.anyview.exercise.dto.ExerciseDetailDto;
+import com.anyview.exercise.dto.HomeworkExportWay;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+import java.io.IOException;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.*;
 
 /**
  * excel的工具类
  * creator: xql
  * created time: 2021.3.6
+ * @author linjz
  */
 public class ExcelUtil {
+
+
+    /** 导出的excel类型-homework **/
+    private final static Integer TYPE_HOMEWORK = 0;
+
     /**
      * 时间格式
      */
@@ -40,5 +60,182 @@ public class ExcelUtil {
         String fileName = fmt.format(dt);
         fileName = fileName + ".xlsx";
         return fileName;
+    }
+
+    /**
+     * @param paramList 参数信息
+     */
+    public static Workbook exportToExcel(List<Map<String, Object>> paramList, Integer flag) {
+        Workbook workbook = new XSSFWorkbook();
+        ExcelExportService server = new ExcelExportService();
+        List<Map<String, Object>> sheetList = new ArrayList<>(paramList.size());
+        //将信息组装成相应信息，一个map就是一个sheet
+        paramList.forEach(param -> sheetList.add(transformToExcelMap(param, flag)));
+        for (Map<String, Object> sheet : sheetList) {
+            server.createSheetForMap(
+                    workbook,
+                    (ExportParams) sheet.get(NormalExcelConstants.PARAMS),
+                    (List<ExcelExportEntity>) sheet.get(NormalExcelConstants.MAP_LIST),
+                    (List<Map<String, Object>>) sheet.get(NormalExcelConstants.DATA_LIST));
+        }
+        return workbook;
+    }
+
+    public static Map<String, Object> transformToExcelMap(Map<String, Object> params, Integer flag){
+        if (TYPE_HOMEWORK.equals(flag)){
+            return transformToHomeworkExcelMap(params);
+        }
+        return new HashMap<>(0);
+    }
+
+    /**
+     * 用于生成作业表数据的excel文件
+     * @param params 必要参数
+     */
+    public static Map<String, Object> transformToHomeworkExcelMap(Map<String, Object> params) {
+        // 属性行
+        List<ExcelExportEntity> colList = new ArrayList<>();
+        colList.add(new ExcelExportEntity("班级", "className", 22));
+        colList.add(new ExcelExportEntity("姓名", "name", 18));
+        colList.add(new ExcelExportEntity("学号", "username", 14));
+        colList.add(new ExcelExportEntity("已完成题数", "completedNum", 22));
+
+        List<ExerciseDetailDto> exerciseDetailDtoList = (List<ExerciseDetailDto>) params.get("data");
+
+        int way = (int)params.get("way");
+
+        ExerciseDetailDto exerciseDetailDto = exerciseDetailDtoList.get(0);
+        Map<Object, Object> questionsNum = exerciseDetailDto.getQuestionsNum();
+        int nums = (int)questionsNum.get("nums");
+        getNums(way,nums,colList,questionsNum);
+
+
+        // 学生对应数据
+        List<Map<String, Object>> list = new ArrayList<>();
+        exerciseDetailDtoList.forEach(exerciseDto -> {
+            Map<String, Object> valMap = new HashMap<>(9);
+            valMap.put("className", exerciseDto.getClassName());
+            valMap.put("username", exerciseDto.getUsername());
+            valMap.put("name", exerciseDto.getName());
+
+            Map<Object, Object> singleQuestionsNum = exerciseDto.getQuestionsNum();
+
+            valMap.put("completedNum", singleQuestionsNum.get("finishedQuestionsNum"));
+
+            for (int i = 1; i <= nums; i++) {
+                int year = (int)questionsNum.get("year" + i);
+                int month = (int)questionsNum.get("month" + i);
+                int date = (int)questionsNum.get("date" + i);
+                switch (way){
+                    case HomeworkExportWay.EXPORT_BY_DATE:
+                        // 按日导出
+                        valMap.put(year+"年"+month+"月"+date+"日", singleQuestionsNum.get(i));
+                        break;
+                    case HomeworkExportWay.EXPORT_BY_WEEK:
+                        // 按周导出
+                        valMap.put("第"+i+"周", singleQuestionsNum.get(i));
+                        break;
+                    case HomeworkExportWay.EXPORT_BY_MONTH:
+                        // 按月导出
+                        valMap.put(year+"年"+month+"月", singleQuestionsNum.get(i));
+                        break;
+                    case HomeworkExportWay.EXPORT_BY_DIY:
+                        // 自定义导出
+                        int year0 = (int)questionsNum.get("year0" + i);
+                        int month0 = (int)questionsNum.get("month0" + i);
+                        int date0 = (int)questionsNum.get("date0" + i);
+                        valMap.put(year+"年"+month+"月"+date+"日-"+year0+"年"+month0+"月"+date0+"日", singleQuestionsNum.get(i));
+                        break;
+                    default:
+                        // 出错了
+                        break;
+                }
+            }
+            list.add(valMap);
+        });
+        String sheetName = exerciseDetailDtoList.get(0).getClassName();
+        ExportParams exportParams = new ExportParams(null,sheetName, ExcelType.XSSF);
+        Map<String, Object> res = new HashMap<>(4);
+        res.put(NormalExcelConstants.CLASS, ExcelExportEntity.class);
+        res.put(NormalExcelConstants.DATA_LIST, list);
+        res.put(NormalExcelConstants.PARAMS, exportParams);
+        res.put(NormalExcelConstants.MAP_LIST, colList);
+        return res;
+    }
+
+    public static void getNums(int way, int nums,List<ExcelExportEntity> colList,Map<Object, Object> questionsNum){
+        switch (way){
+            case HomeworkExportWay.EXPORT_BY_DATE:
+                // 按日导出
+                for (int i = 1; i <= nums; i++) {
+                    int year = (int)questionsNum.get("year" + i);
+                    int month = (int)questionsNum.get("month" + i);
+                    int date = (int)questionsNum.get("date" + i);
+                    ExcelExportEntity excelExportEntity = new ExcelExportEntity(
+                            year+"年"+month+"月"+date+"日",
+                            year+"年"+month+"月"+date+"日");
+                    excelExportEntity.setWidth(18);
+                    excelExportEntity.setNeedMerge(true);
+                    colList.add(excelExportEntity);
+                }
+                break;
+            case HomeworkExportWay.EXPORT_BY_WEEK:
+                // 按周导出
+                for (int i = 1; i <= nums; i++) {
+                    ExcelExportEntity excelExportEntity = new ExcelExportEntity(
+                            "第"+i+"周",
+                            "第"+i+"周");
+                    excelExportEntity.setWidth(18);
+                    excelExportEntity.setNeedMerge(true);
+                    colList.add(excelExportEntity);
+                }
+                break;
+            case HomeworkExportWay.EXPORT_BY_MONTH:
+                // 按月导出
+                for (int i = 1; i <= nums; i++) {
+                    int year = (int)questionsNum.get("year" + i);
+                    int month = (int)questionsNum.get("month" + i);
+                    ExcelExportEntity excelExportEntity = new ExcelExportEntity(
+                            year+"年"+month+"月",
+                            year+"年"+month+"月");
+                    excelExportEntity.setWidth(18);
+                    excelExportEntity.setNeedMerge(true);
+                    colList.add(excelExportEntity);
+                }
+                break;
+            case HomeworkExportWay.EXPORT_BY_DIY:
+                // 自定义导出
+                for (int i = 1; i <= nums; i++) {
+                    int year = (int)questionsNum.get("year" + i);
+                    int month = (int)questionsNum.get("month" + i);
+                    int date = (int)questionsNum.get("date" + i);
+
+                    int year0 = (int)questionsNum.get("year0" + i);
+                    int month0 = (int)questionsNum.get("month0" + i);
+                    int date0 = (int)questionsNum.get("date0" + i);
+
+                    String name = year + "年" + month + "月" + date + "日-" + year0 + "年" + month0 + "月" + date0 + "日";
+                    ExcelExportEntity excelExportEntity = new ExcelExportEntity(
+                            name,
+                            name);
+                    excelExportEntity.setWidth(24);
+                    excelExportEntity.setNeedMerge(true);
+                    colList.add(excelExportEntity);
+                }
+                break;
+            default:
+                // 出错了
+                break;
+        }
+    }
+
+    public static void close(Workbook workbook) {
+        try {
+            if (workbook != null) {
+                workbook.close();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

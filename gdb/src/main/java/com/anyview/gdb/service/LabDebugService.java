@@ -3,10 +3,7 @@ package com.anyview.gdb.service;
 import com.anyview.dto.ResultDto;
 import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.QuitDebugInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.*;
 
 /**
  * @author ojj
@@ -25,6 +22,14 @@ public interface LabDebugService {
      * @return 统一返回
      */
     ResultDto<?> executeNextStep(NextStepInfo nextStepInfo);
+
+    /**
+     * 重新开启调试
+     *
+     * @param restartInfo
+     * @return 统一返回
+     */
+    ResultDto<?> executeRestartDebug(RestartInfo restartInfo);
 
     /**
      * 执行退出调试

@@ -225,6 +225,29 @@ public class GdbLab {
     }
 
     /**
+     * 重新开启调试
+     * @return
+     * @throws IOException
+     */
+    public Data restartDebug() throws IOException{
+        gdbReader.setInterrupted(false);
+        data.clear();
+        data.setStatus(status);
+        writer.write("run\n");
+        writer.flush();
+        writer.write("y\n");
+        writer.flush();
+        gdbReader.flush(data);
+
+        if (!data.isEnd()) {
+            redirect();
+        }
+        setDebugDetailsLab();
+
+        return data;
+    }
+
+    /**
      * 当程序停在scanf、getchar等函数时，阻塞程序，让用户进行输入
      * 当程序跳出属于学生的文件（例如进入库函数），直接退出，返回到学生的文件
      *

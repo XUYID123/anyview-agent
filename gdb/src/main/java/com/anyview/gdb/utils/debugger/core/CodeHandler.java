@@ -171,6 +171,14 @@ public abstract class CodeHandler {
     }
 
     /**
+     * 重新开启调试
+     * @return
+     */
+    public Data restartDebugLab(){
+        throw new UnsupportedOperationException("restartDebug");
+    }
+
+    /**
      * 退出调试
      *
      * @return 运行后的Data信息

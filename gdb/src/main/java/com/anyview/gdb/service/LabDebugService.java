@@ -24,6 +24,13 @@ public interface LabDebugService {
     ResultDto<?> executeNextStep(NextStepInfo nextStepInfo);
 
     /**
+     * 跳出当前函数
+     * @param skipOutInfo skipOutInfo
+     * @return 统一返回
+     */
+    ResultDto<?> executeSkipOut(SkipOutInfo skipOutInfo);
+
+    /**
      * 重新开启调试
      *
      * @param restartInfo

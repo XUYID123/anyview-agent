@@ -190,6 +190,14 @@ public abstract class CodeHandler {
      * 重新开启调试
      * @return
      */
+    public Data restartDebugOj(){
+        throw new UnsupportedOperationException("restartDebugOj");
+    }
+
+    /**
+     * 重新开启调试
+     * @return
+     */
     public Data restartDebugLab(){
         throw new UnsupportedOperationException("restartDebug");
     }

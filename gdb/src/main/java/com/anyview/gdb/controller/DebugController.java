@@ -2,10 +2,7 @@ package com.anyview.gdb.controller;
 
 import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
-import com.anyview.gdb.utils.debugger.core.dto.BreakPointOrWatchpointFormat;
-import com.anyview.gdb.utils.debugger.core.dto.DebugFormat;
-import com.anyview.gdb.utils.debugger.core.dto.NextStepFormat;
-import com.anyview.gdb.utils.debugger.core.dto.QuitDebugFormat;
+import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
@@ -56,6 +53,19 @@ public class DebugController {
     public ResultDto<?> nextStep(NextStepFormat nextStepFormat){
         nextStepFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeNextStep(nextStepFormat);
+    }
+
+    /**
+     * 跳出当前函数
+     * @param skipOutFormat 跳出当前函数
+     * @return ResultDto
+     */
+    @PostMapping("/skipOut")
+    @XdbControllerLog(description = "用户请求跳出当前函数")
+    @UpdateXdbLastOperateTime
+    public ResultDto<?> skipOut(SkipOutFormat skipOutFormat){
+        skipOutFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        return debugService.executeSkipOut(skipOutFormat);
     }
 
     /**

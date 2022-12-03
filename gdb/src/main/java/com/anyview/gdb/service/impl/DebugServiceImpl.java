@@ -103,6 +103,18 @@ public class DebugServiceImpl implements DebugService {
     }
 
     @Override
+    public ResultDto<?> executeSkipOut(SkipOutFormat skipOutFormat){
+        CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
+        if (codeHandler == null) {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
+                    ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
+        }
+        Data data =codeHandler.skipOutOj();
+        HashMap<String, Object> dtoMap = new HashMap<>(16);
+        return ResultDto.buildSuccessData(wrapData(true,dtoMap,data));
+    }
+
+    @Override
     public ResultDto<?> executeQuitDebug(QuitDebugFormat quitDebugFormat) {
         Integer exerciseId = quitDebugFormat.getEID();
         boolean isTeacher = quitDebugFormat.getIsTeacher();

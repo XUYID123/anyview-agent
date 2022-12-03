@@ -561,6 +561,67 @@ public class GdbLabCodeHandler extends CodeHandler {
     }
 
     @Override
+    public Data restartDebugLab(){
+
+        AtomicReference<Data> data = new AtomicReference<>(new Data());
+
+        if (p_debug != null && p_debug.isAlive()) {
+            Thread timer = new Thread(() -> {
+                try {
+                    Thread.sleep(sleepTime);
+                    if (debugThread != null && debugThread.isAlive()) {
+                        kill();
+                        debugThread.interrupt();
+                        Thread.sleep(300);
+                        data.set(gdb.getData());
+                        data.get().setException("程序执行超时!");
+                        data.get().setEnd(true);
+                        gdb.quit();
+                    }
+                } catch (InterruptedException | IOException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread Exception: {}", errors);
+                }
+            });
+
+            debugThread = new Thread(() -> {
+                try {
+                    data.set(gdb.restartDebug());
+                    if (timer.isAlive()) {
+                        timer.interrupt();
+                    }
+                } catch (IOException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread Exception: {}", errors);
+                }
+            });
+
+            try {
+                debugThread.start();
+                timer.start();
+                timer.join();
+                debugThread.join();
+            } catch (InterruptedException e) {
+                if (debugThread.isInterrupted()) {
+                    data.set(gdb.getData());
+                    data.get().setException("调试中断！<br>");
+                }
+            } finally {
+                checkData(data);
+            }
+
+        } else {
+            data.get().setException("调试进程异常中断！<br>");
+        }
+
+        data.get().replaceOutput(formatOutput(data.get()));
+        p_debug = data.get().getP();
+        return data.get();
+    }
+
+    @Override
     public Data quitDebugLab() {
         Data data = new Data();
         gdb.gdbReader.setInterrupted(true);

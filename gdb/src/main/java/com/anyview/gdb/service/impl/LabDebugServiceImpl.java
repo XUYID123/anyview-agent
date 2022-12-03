@@ -108,6 +108,18 @@ public class LabDebugServiceImpl implements LabDebugService {
     }
 
     @Override
+    public ResultDto<?> executeSkipOut(SkipOutInfo skipOutInfo){
+        CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
+        if(Objects.isNull(codeHandler)){
+            return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
+                    ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
+        }
+        Data data = codeHandler.skipOutLab();
+        Map<String, Object> dtoMap = new HashMap<>(16);
+        return ResultDto.buildSuccessData(wrapData(dtoMap, data));
+    }
+
+    @Override
     public ResultDto<?> executeRestartDebug(RestartInfo restartInfo) {
         CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
         if (Objects.isNull(codeHandler)) {

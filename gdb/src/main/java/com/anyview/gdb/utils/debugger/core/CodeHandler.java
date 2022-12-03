@@ -182,6 +182,14 @@ public abstract class CodeHandler {
     }
 
     /**
+     * 跳出当前函数
+     * @return Data
+     */
+    public Data skipOutLab(){
+        throw new UnsupportedOperationException("skipOutOjLab");
+    }
+
+    /**
      * 重新开启调试
      * @return
      */

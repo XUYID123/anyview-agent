@@ -23,6 +23,13 @@ public interface DebugService {
     ResultDto<?> executeNextStep(NextStepFormat nextStepFormat);
 
     /**
+     * 跳出当前函数
+     * @param skipOutFormat skipOutFormat
+     * @return 统一返回
+     */
+    ResultDto<?> executeSkipOut(SkipOutFormat skipOutFormat);
+
+    /**
      * 执行退出调试
      * @param quitDebugFormat 退出调试信息
      * @return 统一返回

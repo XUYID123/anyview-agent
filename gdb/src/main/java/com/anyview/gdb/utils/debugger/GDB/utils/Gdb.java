@@ -323,6 +323,35 @@ public class Gdb {
         return data;
     }
 
+    /**
+     * 重新开启调试
+     *
+     * @return
+     * @throws IOException
+     */
+    public Data restartDebug() throws IOException {
+        gdbReader.setInterrupted(false);
+        //s = new StringBuilder();
+        data.clear();
+        data.setRandomSeed(randomSeed);
+        data.setStatus(status);
+
+        //如果gdb中有正在运行的程序，再次输入run会重新开启调试，并且保留断点等信息
+        writer.write("run\n");
+        writer.flush();
+        writer.write("y\n");
+        writer.flush();
+        ;
+        gdbReader.flush(data);
+
+        //重定向，回到用户代码中来
+        if (!data.isEnd()) {
+            redirect();
+        }
+        //获取调试信息
+        setDebugDetails();
+        return data;
+    }
 
     /**
      * 退出gdb

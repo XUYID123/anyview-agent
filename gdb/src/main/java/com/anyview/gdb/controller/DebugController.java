@@ -55,6 +55,14 @@ public class DebugController {
         return debugService.executeNextStep(nextStepFormat);
     }
 
+    @PostMapping("/restart")
+    @XdbControllerLog(description = "用户请求重新开启调试")
+    @UpdateXdbLastOperateTime
+    public ResultDto<?> restartDebug(RestartFormat restartFormat){
+        restartFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        return debugService.executeRestartDebug(restartFormat);
+    }
+
     /**
      * 跳出当前函数
      * @param skipOutFormat 跳出当前函数

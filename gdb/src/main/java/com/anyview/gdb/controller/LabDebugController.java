@@ -49,6 +49,19 @@ public class LabDebugController {
         return labDebugService.executeNextStep(nextStepInfo);
     }
 
+    /**
+     * 跳出当前函数
+     * @param skipOutInfo skipOutInfo
+     * @return ResultDto
+     */
+    @PostMapping("/skipOut")
+    @XdbControllerLog(description = "用户请求跳出当前函数")
+    @UpdateXdbLastOperateTime
+    public ResultDto<?> skipOut(SkipOutInfo skipOutInfo){
+        skipOutInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        return labDebugService.executeSkipOut(skipOutInfo);
+    }
+
     @PostMapping("/restart")
     @XdbControllerLog(description = "用户请求重新开启调试")
     @UpdateXdbLastOperateTime

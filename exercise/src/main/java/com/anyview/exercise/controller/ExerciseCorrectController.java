@@ -671,13 +671,13 @@ public class ExerciseCorrectController {
      * @throws IOException IOException
      */
     @PostMapping("/homework/download")
-    public void download(@RequestBody HomeworkExcelDataDto homeworkExcelDataDto, HttpServletRequest request,
+    public void download(@RequestBody HomeworkExcelDataDto homeworkExcelDataDto,
                          HttpServletResponse response) throws IOException {
         log.info("导出所需参数：" + homeworkExcelDataDto);
         // 在组excel表前需要先对前端传过来的数据进行一下校验
         checkParams(homeworkExcelDataDto);
         // 导出excel表
-        exerciseCorrectService.exportHomeworkExcel(homeworkExcelDataDto, request, response);
+        exerciseCorrectService.exportHomeworkExcel(homeworkExcelDataDto, response);
     }
 
 

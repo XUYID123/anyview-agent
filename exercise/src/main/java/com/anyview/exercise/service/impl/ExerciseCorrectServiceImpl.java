@@ -251,14 +251,15 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
             questionsNum.put("year" + nums, year);
             questionsNum.put("month" + nums, month);
             questionsNum.put("date" + nums, date);
-            if (way == HomeworkExportWayConstant.EXPORT_BY_DIY) {
+            if (way == HomeworkExportWayConstant.EXPORT_BY_DIY || way == HomeworkExportWayConstant.EXPORT_BY_WEEK) {
                 calendar.setTime(date1);
+                calendar.add(Calendar.DATE,-1);
                 year = calendar.get(Calendar.YEAR);
                 month = calendar.get(Calendar.MONTH) + 1;
-                date = calendar.get(Calendar.DATE) - 1;
-                questionsNum.put("year0" + nums, year);
-                questionsNum.put("month0" + nums, month);
-                questionsNum.put("date0" + nums, date);
+                date = calendar.get(Calendar.DATE);
+                questionsNum.put("endYear" + nums, year);
+                questionsNum.put("endMonth" + nums, month);
+                questionsNum.put("endDate" + nums, date);
             }
             finishedQuestionsNum += tempQuestionsNum;
         } while (date2.before(endTime));

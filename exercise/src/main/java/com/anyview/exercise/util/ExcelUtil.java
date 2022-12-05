@@ -5,10 +5,10 @@ import cn.afterturn.easypoi.excel.entity.ExportParams;
 import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
 import cn.afterturn.easypoi.excel.export.ExcelExportService;
-import com.anyview.dto.ExamCorrectDto;
-import com.anyview.dto.WorktableQuestion;
 import com.anyview.exercise.dto.ExerciseDetailDto;
-import com.anyview.exercise.dto.HomeworkExportWay;
+import com.anyview.exercise.service.constant.HomeworkExportWayConstant;
+import com.anyview.exercise.exception.DataSimpleException;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
@@ -21,12 +21,16 @@ import java.util.*;
  * excel的工具类
  * creator: xql
  * created time: 2021.3.6
+ *
  * @author linjz
  */
+@Slf4j
 public class ExcelUtil {
 
 
-    /** 导出的excel类型-homework **/
+    /**
+     * 导出的excel类型-homework
+     **/
     private final static Integer TYPE_HOMEWORK = 0;
 
     /**
@@ -81,8 +85,8 @@ public class ExcelUtil {
         return workbook;
     }
 
-    public static Map<String, Object> transformToExcelMap(Map<String, Object> params, Integer flag){
-        if (TYPE_HOMEWORK.equals(flag)){
+    public static Map<String, Object> transformToExcelMap(Map<String, Object> params, Integer flag) {
+        if (TYPE_HOMEWORK.equals(flag)) {
             return transformToHomeworkExcelMap(params);
         }
         return new HashMap<>(0);
@@ -90,6 +94,7 @@ public class ExcelUtil {
 
     /**
      * 用于生成作业表数据的excel文件
+     *
      * @param params 必要参数
      */
     public static Map<String, Object> transformToHomeworkExcelMap(Map<String, Object> params) {
@@ -102,13 +107,12 @@ public class ExcelUtil {
 
         List<ExerciseDetailDto> exerciseDetailDtoList = (List<ExerciseDetailDto>) params.get("data");
 
-        int way = (int)params.get("way");
+        int way = (int) params.get("way");
 
         ExerciseDetailDto exerciseDetailDto = exerciseDetailDtoList.get(0);
         Map<Object, Object> questionsNum = exerciseDetailDto.getQuestionsNum();
-        int nums = (int)questionsNum.get("nums");
-        getNums(way,nums,colList,questionsNum);
-
+        int nums = (int) questionsNum.get("nums");
+        getNums(way, nums, colList, questionsNum);
 
         // 学生对应数据
         List<Map<String, Object>> list = new ArrayList<>();
@@ -123,38 +127,38 @@ public class ExcelUtil {
             valMap.put("completedNum", singleQuestionsNum.get("finishedQuestionsNum"));
 
             for (int i = 1; i <= nums; i++) {
-                int year = (int)questionsNum.get("year" + i);
-                int month = (int)questionsNum.get("month" + i);
-                int date = (int)questionsNum.get("date" + i);
-                switch (way){
-                    case HomeworkExportWay.EXPORT_BY_DATE:
+                int year = (int) questionsNum.get("year" + i);
+                int month = (int) questionsNum.get("month" + i);
+                int date = (int) questionsNum.get("date" + i);
+                switch (way) {
+                    case HomeworkExportWayConstant.EXPORT_BY_DATE:
                         // 按日导出
-                        valMap.put(year+"年"+month+"月"+date+"日", singleQuestionsNum.get(i));
+                        valMap.put(year + "年" + month + "月" + date + "日", singleQuestionsNum.get(i));
                         break;
-                    case HomeworkExportWay.EXPORT_BY_WEEK:
+                    case HomeworkExportWayConstant.EXPORT_BY_WEEK:
                         // 按周导出
-                        valMap.put("第"+i+"周", singleQuestionsNum.get(i));
+                        valMap.put("第" + i + "周", singleQuestionsNum.get(i));
                         break;
-                    case HomeworkExportWay.EXPORT_BY_MONTH:
+                    case HomeworkExportWayConstant.EXPORT_BY_MONTH:
                         // 按月导出
-                        valMap.put(year+"年"+month+"月", singleQuestionsNum.get(i));
+                        valMap.put(year + "年" + month + "月", singleQuestionsNum.get(i));
                         break;
-                    case HomeworkExportWay.EXPORT_BY_DIY:
+                    case HomeworkExportWayConstant.EXPORT_BY_DIY:
                         // 自定义导出
-                        int year0 = (int)questionsNum.get("year0" + i);
-                        int month0 = (int)questionsNum.get("month0" + i);
-                        int date0 = (int)questionsNum.get("date0" + i);
-                        valMap.put(year+"年"+month+"月"+date+"日-"+year0+"年"+month0+"月"+date0+"日", singleQuestionsNum.get(i));
+                        int year0 = (int) questionsNum.get("year0" + i);
+                        int month0 = (int) questionsNum.get("month0" + i);
+                        int date0 = (int) questionsNum.get("date0" + i);
+                        valMap.put(year + "年" + month + "月" + date + "日-" + year0 + "年" + month0 + "月" + date0 + "日", singleQuestionsNum.get(i));
                         break;
                     default:
                         // 出错了
-                        break;
+                        throw new DataSimpleException("选择导出方式的参数出错");
                 }
             }
             list.add(valMap);
         });
         String sheetName = exerciseDetailDtoList.get(0).getClassName();
-        ExportParams exportParams = new ExportParams(null,sheetName, ExcelType.XSSF);
+        ExportParams exportParams = new ExportParams(null, sheetName, ExcelType.XSSF);
         Map<String, Object> res = new HashMap<>(4);
         res.put(NormalExcelConstants.CLASS, ExcelExportEntity.class);
         res.put(NormalExcelConstants.DATA_LIST, list);
@@ -163,56 +167,56 @@ public class ExcelUtil {
         return res;
     }
 
-    public static void getNums(int way, int nums,List<ExcelExportEntity> colList,Map<Object, Object> questionsNum){
-        switch (way){
-            case HomeworkExportWay.EXPORT_BY_DATE:
+    public static void getNums(int way, int nums, List<ExcelExportEntity> colList, Map<Object, Object> questionsNum) {
+        switch (way) {
+            case HomeworkExportWayConstant.EXPORT_BY_DATE:
                 // 按日导出
                 for (int i = 1; i <= nums; i++) {
-                    int year = (int)questionsNum.get("year" + i);
-                    int month = (int)questionsNum.get("month" + i);
-                    int date = (int)questionsNum.get("date" + i);
+                    int year = (int) questionsNum.get("year" + i);
+                    int month = (int) questionsNum.get("month" + i);
+                    int date = (int) questionsNum.get("date" + i);
                     ExcelExportEntity excelExportEntity = new ExcelExportEntity(
-                            year+"年"+month+"月"+date+"日",
-                            year+"年"+month+"月"+date+"日");
+                            year + "年" + month + "月" + date + "日",
+                            year + "年" + month + "月" + date + "日");
                     excelExportEntity.setWidth(18);
                     excelExportEntity.setNeedMerge(true);
                     colList.add(excelExportEntity);
                 }
                 break;
-            case HomeworkExportWay.EXPORT_BY_WEEK:
+            case HomeworkExportWayConstant.EXPORT_BY_WEEK:
                 // 按周导出
                 for (int i = 1; i <= nums; i++) {
                     ExcelExportEntity excelExportEntity = new ExcelExportEntity(
-                            "第"+i+"周",
-                            "第"+i+"周");
+                            "第" + i + "周",
+                            "第" + i + "周");
                     excelExportEntity.setWidth(18);
                     excelExportEntity.setNeedMerge(true);
                     colList.add(excelExportEntity);
                 }
                 break;
-            case HomeworkExportWay.EXPORT_BY_MONTH:
+            case HomeworkExportWayConstant.EXPORT_BY_MONTH:
                 // 按月导出
                 for (int i = 1; i <= nums; i++) {
-                    int year = (int)questionsNum.get("year" + i);
-                    int month = (int)questionsNum.get("month" + i);
+                    int year = (int) questionsNum.get("year" + i);
+                    int month = (int) questionsNum.get("month" + i);
                     ExcelExportEntity excelExportEntity = new ExcelExportEntity(
-                            year+"年"+month+"月",
-                            year+"年"+month+"月");
+                            year + "年" + month + "月",
+                            year + "年" + month + "月");
                     excelExportEntity.setWidth(18);
                     excelExportEntity.setNeedMerge(true);
                     colList.add(excelExportEntity);
                 }
                 break;
-            case HomeworkExportWay.EXPORT_BY_DIY:
+            case HomeworkExportWayConstant.EXPORT_BY_DIY:
                 // 自定义导出
                 for (int i = 1; i <= nums; i++) {
-                    int year = (int)questionsNum.get("year" + i);
-                    int month = (int)questionsNum.get("month" + i);
-                    int date = (int)questionsNum.get("date" + i);
+                    int year = (int) questionsNum.get("year" + i);
+                    int month = (int) questionsNum.get("month" + i);
+                    int date = (int) questionsNum.get("date" + i);
 
-                    int year0 = (int)questionsNum.get("year0" + i);
-                    int month0 = (int)questionsNum.get("month0" + i);
-                    int date0 = (int)questionsNum.get("date0" + i);
+                    int year0 = (int) questionsNum.get("year0" + i);
+                    int month0 = (int) questionsNum.get("month0" + i);
+                    int date0 = (int) questionsNum.get("date0" + i);
 
                     String name = year + "年" + month + "月" + date + "日-" + year0 + "年" + month0 + "月" + date0 + "日";
                     ExcelExportEntity excelExportEntity = new ExcelExportEntity(
@@ -225,7 +229,7 @@ public class ExcelUtil {
                 break;
             default:
                 // 出错了
-                break;
+                throw new DataSimpleException("选择导出方式的参数出错");
         }
     }
 

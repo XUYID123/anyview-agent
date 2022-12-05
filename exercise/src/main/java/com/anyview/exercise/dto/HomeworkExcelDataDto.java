@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 import java.util.Date;
 import java.util.List;
 
@@ -28,7 +27,7 @@ public class HomeworkExcelDataDto {
     private List<Long> classIds;
 
     /** 本次作业导出选择的导出方式，1表示天，2表示周，3表示月，4表示自定义 **/
-    private int way;
+    private Integer way;
 
     /** 选择导出的开始时间 **/
     @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
@@ -39,7 +38,7 @@ public class HomeworkExcelDataDto {
     private Date endTime;
 
     /** 按自定义导出时选择的天数**/
-    private int days;
+    private Integer days;
 
 
 

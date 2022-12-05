@@ -1,5 +1,6 @@
 package com.anyview.exercise.service.impl;
 
+import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.ClassEntity;
 import com.anyview.entity.Course;
@@ -49,12 +50,11 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
      * * 作业表数据导出功能
      *
      * @param homeworkExcelDataDto 数据表导出需要的参数
-     * @param request              获取教师名需要
      * @param response             导出excel需要
      * @throws IOException
      */
     @Override
-    public void exportHomeworkExcel(HomeworkExcelDataDto homeworkExcelDataDto, HttpServletRequest request, HttpServletResponse response) throws IOException {
+    public void exportHomeworkExcel(HomeworkExcelDataDto homeworkExcelDataDto, HttpServletResponse response) throws IOException {
         log.info("导出所需参数：" + homeworkExcelDataDto);
         List<Map<String, Object>> homeworkParamList = Collections.synchronizedList(new ArrayList<>());
         // 将每个班级数据都分开来，后面再进行一个一个组表
@@ -69,11 +69,9 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
             homeworkParamList.add(getHomeworkData(homeworkExcelDataDto, classEntity, studentList));
         });
 
-        // 根据token获取教师姓名，拼接文件名需要
-        String token = request.getHeader("token");
-        UserInfo currentUser = JwtUtil.getCurrentUser(token);
+        // 获取教师姓名，拼接文件名使用
+        UserInfo currentUser = CurrentUserInfo.get();
         String teacherName = currentUser.getName();
-        log.info("根据token获取到的教师姓名：" + teacherName);
 
         // 获取导出的方式，拼接文件名需要
         String exportWay;

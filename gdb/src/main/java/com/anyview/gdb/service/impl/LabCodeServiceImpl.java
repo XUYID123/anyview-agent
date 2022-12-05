@@ -6,11 +6,13 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.CodeContent;
 import com.anyview.entity.LabExercise;
 import com.anyview.entity.LabQuestion;
+import com.anyview.gdb.enums.MatchType;
 import com.anyview.gdb.service.LabCodeService;
 import com.anyview.gdb.service.LabExerciseService;
 import com.anyview.gdb.service.LabQuestIonService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
+import com.anyview.gdb.utils.SensitiveWordsUtil;
 import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
@@ -63,13 +65,22 @@ public class LabCodeServiceImpl implements LabCodeService {
         if (labExercise == null) {
             return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eId);
         }
+        Map<String, Object> dtoMap = MapUtil.obj2Map(labExercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
+        //检测用户代码中是否含有禁用函数
+        for (CodingFileInfo codingFileInfo : compileInfo.getCodeInfos()) {
+            Set<String> sensitiveFunc = SensitiveWordsUtil.getSensitiveWords(codingFileInfo.getCodeContent(), MatchType.MAX_MATCH);
+            if (sensitiveFunc.size() > 0){
+                dtoMap.put(RESULT, "编译失败<br>不支持"+sensitiveFunc+"函数，请对"+codingFileInfo.getPath()+"中的程序进行修改！");
+                return ResultDto.buildSuccessData(dtoMap);
+            }
+        }
+
         // 设置额外的编译信息
         LabQuestion question = labQuestIonService.getById(labExercise.getQuestionId());
         setCompileInfo(compileInfo, question);
         // 编译
         String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 0).compileLab(compileInfo);
 
-        Map<String, Object> dtoMap = MapUtil.obj2Map(labExercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
         // 保存代码
         if(labExerciseService.saveCode(labExercise.getId(), compileInfo.getCodeInfos()).isErrorResult()){
             log.error("运行时代码保存失败!: " + "\n"

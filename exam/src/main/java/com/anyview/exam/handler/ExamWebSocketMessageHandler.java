@@ -406,7 +406,7 @@ public class ExamWebSocketMessageHandler {
         } catch (RedisException e) {
             e.printStackTrace();
         }
-        if ("".equals(value)) {
+        if (!StringUtils.hasLength(value)) {
             EventTimeCheck member = eventTimeCheckDao.selectOne(new QueryWrapper<EventTimeCheck>()
                     .eq("member", memberKey)
                     .eq("type", EventEnum.CheckEventEnum.question.getValue())
@@ -422,7 +422,7 @@ public class ExamWebSocketMessageHandler {
             e.printStackTrace();
         }
 
-        if (!"".equals(value)) {
+        if (StringUtils.hasLength(value)) {
             String[] split = StringUtils.split(value, "-");
             if (split != null && split.length == 2) {
                 // 计时开始时间戳
@@ -473,7 +473,7 @@ public class ExamWebSocketMessageHandler {
                     e.printStackTrace();
                 }
                 // 将题目未开始变成进行中
-                if (exercise.getExerciseStatus() == 0) {
+                if (ExamplanEnum.StudentExamExerciseStatusEnum.notStarted.getValue().equals(exercise.getExerciseStatus())) {
                     log.info("用户:'{}',开始做题:'{}',做题状态改变0 to 1", websocketServer.getUserId(), exerciseId);
                     exercise.setExerciseStatus(ExamplanEnum.StudentExamExerciseStatusEnum.starting.getValue());
                     exerciseService.update(exercise);

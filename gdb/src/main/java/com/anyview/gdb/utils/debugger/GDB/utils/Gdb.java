@@ -276,6 +276,82 @@ public class Gdb {
         return data;
     }
 
+    /**
+     * 跳出当前函数，若在其他函数执行finish，若在主函数执行continue 因为主函数不能执行finish
+     * @return Data
+     * @throws IOException
+     */
+    public Data skipOut() throws IOException{
+        //当前在哪个函数
+        String  function;
+        List<String> bts = getBackTrace(false);
+        if (bts.size() > 0) {
+            int start=0, end=0;
+            String funcStr = bts.get(0);
+            if ((start = funcStr.indexOf(" at ")) != -1) {
+                start += 4;
+            }
+            else if ((start = funcStr.indexOf(" from ")) != -1) {
+                start += 6;
+            }
+            end = funcStr.indexOf("(");
+            //函数名
+            function = end == -1 ? funcStr : funcStr.substring(0, end).trim();
+
+        } else {
+            function = "main";
+        }
+        gdbReader.setInterrupted(false);
+        data.clear();
+        data.setRandomSeed(randomSeed);
+        data.setStatus(status);
+        data.setLineNum(lineNum);
+
+        if ("main".equals(function)){
+            writer.write("continue\n");
+            writer.flush();
+            gdbReader.flush(data);
+        }else {
+            writer.write("finish\n");
+            writer.flush();
+            gdbReader.flush(data);
+        }
+        if (!data.isEnd()){
+            redirect();
+        }
+        setDebugDetails();
+        return data;
+    }
+
+    /**
+     * 重新开启调试
+     *
+     * @return
+     * @throws IOException
+     */
+    public Data restartDebug() throws IOException {
+        gdbReader.setInterrupted(false);
+        //s = new StringBuilder();
+        data.clear();
+        data.setRandomSeed(randomSeed);
+        data.setStatus(status);
+
+        //如果gdb中有正在运行的程序，再次输入run会重新开启调试，并且保留断点等信息
+        writer.write("run\n");
+        writer.flush();
+        writer.write("y\n");
+        writer.flush();
+        ;
+        gdbReader.flush(data);
+
+        //重定向，回到用户代码中来
+        if (!data.isEnd()) {
+            redirect();
+        }
+        //获取调试信息
+        setDebugDetails();
+        return data;
+    }
 
     /**
      * 退出gdb

@@ -326,8 +326,6 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
         CellStyle style = workbook.createCellStyle();
         // 居中
         style.setAlignment(HorizontalAlignment.CENTER);
-        // 设置字体大小
-        font.setFontHeightInPoints((short) 0);
         // 字体加粗
         font.setBold(true);
         for (short i = 0; i < headCell.length; i++) {

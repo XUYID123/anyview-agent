@@ -31,7 +31,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
 
     @Override
     public void insertWithNotCheck(LabExercise labExercise) {
-        labExerciseDao.insert(labExercise);
+        labExerciseDao.insertIgnore(labExercise);
     }
 
     @Override

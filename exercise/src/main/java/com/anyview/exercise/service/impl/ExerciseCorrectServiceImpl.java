@@ -61,10 +61,8 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
         homeworkExcelDataDto.getClassIds().forEach(classId -> {
             // 班级数据
             ClassEntity classEntity = classService.find(classId);
-            log.info("根据班级id查询班级表：" + classEntity);
             // 班级学生数据
             List<Student> studentList = studentService.findListByClassId(classId);
-            log.info("根据班级id查询学生表：" + studentList);
             // 组表数据(单个表)
             homeworkParamList.add(getHomeworkData(homeworkExcelDataDto, classEntity, studentList));
         });

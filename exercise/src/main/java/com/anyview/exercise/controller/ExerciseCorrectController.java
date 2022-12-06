@@ -744,7 +744,6 @@ public class ExerciseCorrectController {
             }
         }
         // 校验所选中的作业表和课程的关系
-        // 根据课程id和班级id去查询课程编排id
         Map<String, Object> courseArrangeParams = new HashMap<>(2);
         courseArrangeParams.put("courseId", courseId);
         Set<Long> tempSchemeIds = new HashSet<>();
@@ -755,7 +754,6 @@ public class ExerciseCorrectController {
 
             for (CourseArrange courseArrange : courseArranges) {
                 Long id = courseArrange.getId();
-
                 // 根据课程编排id查询出作业表
                 Map<String, Object> schemeParams = new HashMap<>(1);
                 schemeParams.put("courseArrangeId", id);

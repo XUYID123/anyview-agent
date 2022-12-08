@@ -91,7 +91,9 @@ public class CodeServiceImpl implements CodeService {
         Question question = questionService.getById(exercise.getPid());
         setCompileFormat(compileFormat, question);
         String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 1).compile(compileFormat);
-        exercise.setExerciseStatus(1);
+        if (exercise.getExerciseStatus() != 2){
+            exercise.setExerciseStatus(1);
+        }
         // 编译中断
         if (cmpResult.contains(COMPILE_INTERRUPT)) {
             dtoMap.put(RESULT, COMPILE_INTERRUPT_BR);

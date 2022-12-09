@@ -119,7 +119,7 @@
 
     <!-- Long insertExercises(List<PracticeQuestionExercise> practiceQuestionExercises); -->
     <insert id="insertExercises" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO `practice_question_exercise`
+        INSERT IGNORE INTO `practice_question_exercise`
         (<include refid="insert_exercise_basic_column"/>,`practice_content_id`) VALUES
         <foreach collection="practiceQuestionExercises" separator="," item="item">
             (<include refid="exercise_basic_value"/>, #{item.practiceContentId})

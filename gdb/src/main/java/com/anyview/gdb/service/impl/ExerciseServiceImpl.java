@@ -6,6 +6,7 @@ import com.anyview.dao.QuestionDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
+import com.anyview.gdb.enums.ExerciseStatusEnum;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
@@ -242,7 +243,7 @@ public class ExerciseServiceImpl implements ExerciseService {
 
             } else if (data.getError_num() > 0 && !endedExam) {
                 exercise.setRunErrCount(exercise.getRunErrCount() + 1);
-                if(exercise.getExerciseStatus() != 2){
+                if(exercise.getExerciseStatus() != ExerciseStatusEnum.COMPLETED.getStatus()){
                     exercise.setExerciseStatus(1);
                 }
             }

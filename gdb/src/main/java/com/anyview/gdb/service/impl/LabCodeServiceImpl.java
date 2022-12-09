@@ -6,6 +6,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.CodeContent;
 import com.anyview.entity.LabExercise;
 import com.anyview.entity.LabQuestion;
+import com.anyview.gdb.enums.ExerciseStatusEnum;
 import com.anyview.gdb.enums.MatchType;
 import com.anyview.gdb.service.LabCodeService;
 import com.anyview.gdb.service.LabExerciseService;
@@ -92,7 +93,7 @@ public class LabCodeServiceImpl implements LabCodeService {
         }
         labExerciseService.saveCode(eId, compileInfo.getCodeInfos());
         // TODO 解决暴力反射
-        if (labExercise.getExerciseStatus() != 2){
+        if (labExercise.getExerciseStatus() != ExerciseStatusEnum.COMPLETED.getStatus()){
             labExercise.setExerciseStatus(1);
         }
         // 编译中断

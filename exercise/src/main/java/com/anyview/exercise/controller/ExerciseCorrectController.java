@@ -15,7 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.*;
@@ -716,14 +715,14 @@ public class ExerciseCorrectController {
             throw new DataSimpleException("结束时间应该在系统当前时间之前");
         }
 
-        if (way == HomeworkExportWayConstant.EXPORT_BY_WEEK) {
-            Calendar calendar = new GregorianCalendar();
-            calendar.setTime(startTime);
-            int weekDay = calendar.get(Calendar.DAY_OF_WEEK) - 1;
-            if (weekDay != 1) {
-                throw new DataSimpleException("按周导出，但是开始时间不在周一");
-            }
-        }
+//        if (way == HomeworkExportWayConstant.EXPORT_BY_WEEK) {
+//            Calendar calendar = new GregorianCalendar();
+//            calendar.setTime(startTime);
+//            int weekDay = calendar.get(Calendar.DAY_OF_WEEK) - 1;
+//            if (weekDay != 1) {
+//                throw new DataSimpleException("按周导出，但是开始时间不在周一");
+//            }
+//        }
         Long vId = homeworkExcelDataDto.getVId();
         Long courseId = homeworkExcelDataDto.getCourseId();
         List<Long> classIds = homeworkExcelDataDto.getClassIds();

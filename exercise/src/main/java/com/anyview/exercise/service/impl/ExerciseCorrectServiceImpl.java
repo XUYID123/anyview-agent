@@ -12,14 +12,12 @@ import com.anyview.exercise.dto.HomeworkExcelDataDto;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.*;
 import com.anyview.exercise.util.ExcelUtil;
-import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.ServletOutputStream;
-import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.*;
@@ -100,7 +98,7 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
         log.info("拼接后的文件名：" + fileName);
 
         response.setContentType("application/octet-stream");
-        response.setHeader("Content-disposition", "attachment;filename=" + fileName);
+        response.setHeader("Content-disposition", "attachment;filename=" + java.net.URLEncoder.encode(fileName, "UTF-8"));
         response.flushBuffer();
         ServletOutputStream outputStream = response.getOutputStream();
         //导出excel
@@ -195,10 +193,22 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
             case HomeworkExportWayConstant.EXPORT_BY_WEEK:
                 // 按周导出
                 cycle = Calendar.WEEK_OF_MONTH;
+                // 如果是按周导出的话，我们先将开始时间提前至该周的周一，为的是获取下一周周一的时间
+                calendar.setTime(date1);
+                // 如果开始时间在周日的话，就需要提前一周，因为这里是把周日当成一周第一天，而我们习惯是周一是一周第一天
+                if(calendar.get(Calendar.DAY_OF_WEEK) == 1){
+                    calendar.add(Calendar.WEEK_OF_MONTH,-1);
+                }
+                calendar.set(Calendar.DAY_OF_WEEK,2);
+                date1 = calendar.getTime();
                 break;
             case HomeworkExportWayConstant.EXPORT_BY_MONTH:
                 // 按月导出
                 cycle = Calendar.MONTH;
+                // 如果是按月导出的话，我们先将开始时间提前至该月的1号，为的是获取下一月1号的时间
+                calendar.setTime(date1);
+                calendar.set(Calendar.DAY_OF_MONTH,1);
+                date1 = calendar.getTime();
                 break;
             case HomeworkExportWayConstant.EXPORT_BY_DIY:
                 // 自定义导出
@@ -209,6 +219,7 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
                 throw new DataSimpleException("选择导出方式的参数出错");
         }
 
+        // 如果是按周开始或者按月开始，那么date2就需要做一些特殊处理
         do {
             calendar.setTime(date1);
             year = calendar.get(Calendar.YEAR);
@@ -218,6 +229,12 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
             date2 = calendar.getTime();
             tempQuestionsNum = 0;
 
+            // 第一周，第一月可能不是完整的一个周，月
+            if(date1.before(startTime)){
+                date1 = startTime;
+            }
+
+            // 最后周，最后月可能不是完整的一个周，月
             if (date2.after(endTime)) {
                 date2 = endTime;
             }

@@ -196,10 +196,10 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
                 // 如果是按周导出的话，我们先将开始时间提前至该周的周一，为的是获取下一周周一的时间
                 calendar.setTime(date1);
                 // 如果开始时间在周日的话，就需要提前一周，因为这里是把周日当成一周第一天，而我们习惯是周一是一周第一天
-                if(calendar.get(Calendar.DAY_OF_WEEK) == 1){
-                    calendar.add(Calendar.WEEK_OF_MONTH,-1);
+                if (calendar.get(Calendar.DAY_OF_WEEK) == 1) {
+                    calendar.add(Calendar.WEEK_OF_MONTH, -1);
                 }
-                calendar.set(Calendar.DAY_OF_WEEK,2);
+                calendar.set(Calendar.DAY_OF_WEEK, 2);
                 date1 = calendar.getTime();
                 break;
             case HomeworkExportWayConstant.EXPORT_BY_MONTH:
@@ -207,7 +207,7 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
                 cycle = Calendar.MONTH;
                 // 如果是按月导出的话，我们先将开始时间提前至该月的1号，为的是获取下一月1号的时间
                 calendar.setTime(date1);
-                calendar.set(Calendar.DAY_OF_MONTH,1);
+                calendar.set(Calendar.DAY_OF_MONTH, 1);
                 date1 = calendar.getTime();
                 break;
             case HomeworkExportWayConstant.EXPORT_BY_DIY:
@@ -230,7 +230,7 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
             tempQuestionsNum = 0;
 
             // 第一周，第一月可能不是完整的一个周，月
-            if(date1.before(startTime)){
+            if (date1.before(startTime)) {
                 date1 = startTime;
             }
 

@@ -29,7 +29,7 @@ volumes:
     host:
       path: /data/cache/dev-res/image
 
-# todo: test
+# todo: ci
 steps:
   # prepare and compile
   # todo: find how to clone single module

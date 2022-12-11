@@ -243,7 +243,7 @@ public class ExerciseServiceImpl implements ExerciseService {
 
             } else if (data.getError_num() > 0 && !endedExam) {
                 exercise.setRunErrCount(exercise.getRunErrCount() + 1);
-                if(exercise.getExerciseStatus() != ExerciseStatusEnum.COMPLETED.getStatus()){
+                if(!ExerciseStatusEnum.COMPLETED.getStatus().equals(exercise.getExerciseStatus())){
                     exercise.setExerciseStatus(1);
                 }
             }

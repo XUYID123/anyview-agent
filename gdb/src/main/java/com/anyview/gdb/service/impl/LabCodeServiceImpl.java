@@ -93,9 +93,6 @@ public class LabCodeServiceImpl implements LabCodeService {
         }
         labExerciseService.saveCode(eId, compileInfo.getCodeInfos());
         // TODO 解决暴力反射
-        if (labExercise.getExerciseStatus() != ExerciseStatusEnum.COMPLETED.getStatus()){
-            labExercise.setExerciseStatus(1);
-        }
         // 编译中断
         if (cmpResult.contains(COMPILE_INTERRUPT)) {
             dtoMap.put(RESULT, COMPILE_INTERRUPT_BR);

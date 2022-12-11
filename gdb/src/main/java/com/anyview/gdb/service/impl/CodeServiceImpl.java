@@ -92,7 +92,7 @@ public class CodeServiceImpl implements CodeService {
         Question question = questionService.getById(exercise.getPid());
         setCompileFormat(compileFormat, question);
         String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 1).compile(compileFormat);
-        if (exercise.getExerciseStatus() != ExerciseStatusEnum.COMPLETED.getStatus()){
+        if (!ExerciseStatusEnum.COMPLETED.getStatus().equals(exercise.getExerciseStatus())){
             exercise.setExerciseStatus(1);
         }
         // 编译中断
@@ -158,7 +158,7 @@ public class CodeServiceImpl implements CodeService {
                 }
                 exercise.setExerciseStatus(2);
             }
-            if (!passed && exercise.getExerciseStatus() != ExerciseStatusEnum.COMPLETED.getStatus()) {
+            if (!passed && !ExerciseStatusEnum.COMPLETED.getStatus().equals(exercise.getExerciseStatus())) {
                 exercise.setExerciseStatus(1);
             }
             // 更新做题数据中的代码

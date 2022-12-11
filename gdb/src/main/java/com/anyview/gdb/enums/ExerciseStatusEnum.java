@@ -12,7 +12,7 @@ public enum ExerciseStatusEnum {
     PROCESSING(1, "进行中"),
     COMPLETED(2, "已完成");
 
-    private int status;
+    private Integer status;
     private String msg;
 
     ExerciseStatusEnum(int status, String msg){

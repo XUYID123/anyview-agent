@@ -5,6 +5,8 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.bo.ExerciseScoreUpdateBo;
+import com.anyview.exercise.dto.HomeworkExcelDataDto;
+import com.anyview.exercise.service.constant.HomeworkExportWayConstant;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.*;
 import com.anyview.exercise.util.*;
@@ -13,6 +15,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.*;
 
 /**
@@ -26,37 +30,25 @@ import java.util.*;
 public class ExerciseCorrectController {
 
     @Autowired
-    private ClassService classService;
-
-    @Autowired
     private ExerciseService exerciseService;
 
     @Autowired
     private SchemeService schemeService;
 
     @Autowired
-    private ScoreTableService scoreTableService;
-
-    @Autowired
     private QuestionService questionService;
 
     @Autowired
-    private TeacherService teacherService;
-
-    @Autowired
-    private ClassAndStudentService classAndStudentService;
-
-    @Autowired
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
-
-    @Autowired
-    private SchemeContentTableService schemeContentTableService;
 
     @Autowired
     private CourseArrangeService courseArrangeService;
 
     @Autowired
     private CommonService commonService;
+
+    @Autowired
+    private ExerciseCorrectService exerciseCorrectService;
 
     /**
      * 降序
@@ -493,9 +485,7 @@ public class ExerciseCorrectController {
 
     /**
      * 评小题分 此时scoreTable是以求平均值规则计算
-     * @param eid exerciseId
-     * @param score 分数
-     * @param type 卷面分-1、态度分-2
+     *
      * @return java.lang.Long
      */
     @PutMapping("/updateScore")
@@ -673,4 +663,107 @@ public class ExerciseCorrectController {
                 ? ResultDto.buildSuccessMessage("保存成功")
                 : ResultDto.buildSimpleErrorMessage("保存失败");
     }
+
+    /***
+     * @param homeworkExcelDataDto   需要导出表格数据的
+     * @param response  当前http响应
+     * @throws IOException IOException
+     */
+    @PostMapping("/homework/download")
+    public void download(@RequestBody HomeworkExcelDataDto homeworkExcelDataDto,
+                         HttpServletResponse response) throws IOException {
+        log.info("导出所需参数：" + homeworkExcelDataDto);
+        // 在组excel表前需要先对前端传过来的数据进行一下校验
+        checkParams(homeworkExcelDataDto);
+        // 导出excel表
+        exerciseCorrectService.exportHomeworkExcel(homeworkExcelDataDto, response);
+    }
+
+
+    /**
+     * 校验作业表数据导出功能前端传来的数据是否合理
+     *
+     * @param homeworkExcelDataDto 需校验的参数
+     */
+    private void checkParams(HomeworkExcelDataDto homeworkExcelDataDto) {
+        log.info("校验导出所需参数：" + homeworkExcelDataDto);
+        if (null == homeworkExcelDataDto.getWay()) {
+            homeworkExcelDataDto.setWay(0);
+            log.info("导出方式为null，修改为" + homeworkExcelDataDto.getWay());
+        }
+        if (null == homeworkExcelDataDto.getDays()) {
+            homeworkExcelDataDto.setDays(0);
+            log.info("导出周期为null，修改为" + homeworkExcelDataDto.getDays());
+        }
+        int way = homeworkExcelDataDto.getWay();
+        int days = homeworkExcelDataDto.getDays();
+        if (way < HomeworkExportWayConstant.EXPORT_BY_DATE || way > HomeworkExportWayConstant.EXPORT_BY_DIY) {
+            throw new DataSimpleException("选择导出方式的参数出错");
+        }
+        if (way == HomeworkExportWayConstant.EXPORT_BY_DIY && days <= 0) {
+            throw new DataSimpleException("选择自定义导出方式却没有指定导出周期或指定导出周期错误");
+        }
+        Date startTime = homeworkExcelDataDto.getStartTime();
+        Date endTime = homeworkExcelDataDto.getEndTime();
+
+        if (startTime.after(endTime)) {
+            throw new DataSimpleException("开始时间应该在结束时间之前");
+        }
+
+        Date date = new Date();
+        if (endTime.after(date)) {
+            throw new DataSimpleException("结束时间应该在系统当前时间之前");
+        }
+        Long vId = homeworkExcelDataDto.getVId();
+        Long courseId = homeworkExcelDataDto.getCourseId();
+        List<Long> classIds = homeworkExcelDataDto.getClassIds();
+        // 校验所选中的班级是否是该课程下的班级
+        Map<String, Object> courseClassParams = new HashMap<>(1);
+        courseClassParams.put("courseId", courseId);
+        List<CourseArrange> courseArrangeList = courseArrangeService.findList(courseClassParams);
+        log.info("根据课程id去课程编排表查询出的课程编排列表：" + courseArrangeList);
+        Set<Long> tempClassIds = new HashSet<>();
+        for (CourseArrange courseArrange : courseArrangeList) {
+            Long classId = courseArrange.getClassId();
+            tempClassIds.add(classId);
+        }
+        log.info("选中课程下的所有班级id：" + tempClassIds);
+        for (Long classId : classIds) {
+            if (!tempClassIds.contains(classId)) {
+                throw new DataSimpleException("所选中的班级和该课程不符");
+            }
+        }
+        // 校验所选中的作业表和课程的关系
+        Map<String, Object> courseArrangeParams = new HashMap<>(2);
+        courseArrangeParams.put("courseId", courseId);
+        Set<Long> tempSchemeIds = new HashSet<>();
+        for (Long classId : classIds) {
+            courseArrangeParams.put("classId", classId);
+            List<CourseArrange> courseArranges = courseArrangeService.findList(courseArrangeParams);
+            log.info("根据课程id和班级id去课程编排表所查询到的课程编排列表：" + courseArranges);
+
+            for (CourseArrange courseArrange : courseArranges) {
+                Long id = courseArrange.getId();
+                // 根据课程编排id查询出作业表
+                Map<String, Object> schemeParams = new HashMap<>(1);
+                schemeParams.put("courseArrangeId", id);
+                List<CourseArrangeAndScheme> courseArrangeAndSchemeList = courseArrangeAndSchemeService.findList(schemeParams);
+                log.info("根据课程编排id去课程编排-作业表关系表查询到的：" + courseArrangeAndSchemeList);
+                for (CourseArrangeAndScheme courseArrangeAndScheme : courseArrangeAndSchemeList) {
+                    Long schemeId = courseArrangeAndScheme.getSchemeId();
+                    tempSchemeIds.add(schemeId);
+                }
+            }
+        }
+        if (!tempSchemeIds.contains(vId)) {
+            throw new DataSimpleException("所选中的作业表和该课程不符");
+        }
+    }
+
 }
+
+
+
+
+
+

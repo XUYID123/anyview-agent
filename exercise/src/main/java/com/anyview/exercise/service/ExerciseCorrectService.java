@@ -1,9 +1,9 @@
 package com.anyview.exercise.service;
 
 import com.anyview.exercise.dto.HomeworkExcelDataDto;
-import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Date;
 
 /**
  * @author linjz
@@ -18,4 +18,11 @@ public interface ExerciseCorrectService {
      */
     void exportHomeworkExcel(HomeworkExcelDataDto homeworkExcelDataDto,
                              HttpServletResponse response) throws IOException;
+
+
+    /**
+     * 根据当前时间判断是春季学期还是秋季学期
+     * @return 返回对应的最早时间
+     */
+    Date getEarliestTime();
 }

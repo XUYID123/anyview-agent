@@ -6,6 +6,7 @@ import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.*;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
+import com.anyview.gdb.enums.ExerciseStatusEnum;
 import com.anyview.gdb.enums.MatchType;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.ExerciseService;
@@ -91,7 +92,9 @@ public class CodeServiceImpl implements CodeService {
         Question question = questionService.getById(exercise.getPid());
         setCompileFormat(compileFormat, question);
         String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 1).compile(compileFormat);
-        exercise.setExerciseStatus(1);
+        if (!ExerciseStatusEnum.COMPLETED.getStatus().equals(exercise.getExerciseStatus())){
+            exercise.setExerciseStatus(1);
+        }
         // 编译中断
         if (cmpResult.contains(COMPILE_INTERRUPT)) {
             dtoMap.put(RESULT, COMPILE_INTERRUPT_BR);
@@ -155,7 +158,7 @@ public class CodeServiceImpl implements CodeService {
                 }
                 exercise.setExerciseStatus(2);
             }
-            if (!passed && exercise.getExerciseStatus() != 2) {
+            if (!passed && !ExerciseStatusEnum.COMPLETED.getStatus().equals(exercise.getExerciseStatus())) {
                 exercise.setExerciseStatus(1);
             }
             // 更新做题数据中的代码

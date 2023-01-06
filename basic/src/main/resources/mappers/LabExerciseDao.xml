@@ -177,6 +177,14 @@
         VALUES (<include refid="basic_value"/>)
     </insert>
 
+    <!-- Following columns have no computed/default value and must be listed explicitly:
+         scheme_id, question_id, student_id -->
+    <insert id="insertIgnore">
+        insert ignore into t_lab_exercise
+        (<include refid="basic_column"/>)
+        VALUES (<include refid="basic_value"/>)
+    </insert>
+
     <select id="findByParams" resultMap="labExerciseMap">
         SELECT et.*
         FROM t_lab_exercise AS et

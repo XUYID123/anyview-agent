@@ -554,6 +554,80 @@ public class GdbCodeHandler extends CodeHandler {
         return data.get();
     }
 
+    @Override
+    public Data restartDebugOj(){
+        AtomicReference<Data> data = new AtomicReference<>(new Data());
+
+        if (p_debug != null && p_debug.isAlive()) {
+            Thread timer = new Thread(() -> {
+                try {
+                    Thread.sleep(sleepTime);
+                    if (debugThread != null && debugThread.isAlive()) {
+                        kill();
+                        debugThread.interrupt();
+                        Thread.sleep(300);
+                        data.set(gdb.getData());
+                        data.get().setException("程序执行超时!");
+                        data.get().setEnd(true);
+                        gdb.quit();
+                    }
+                } catch (InterruptedException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread计时器 睡眠被中断: {}", errors);
+                } catch (Exception e){
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread Exception: {}", errors);
+                }
+            });
+
+            debugThread = new Thread(() -> {
+                try {
+                    data.set(gdb.restartDebug());
+                    if (timer.isAlive()) {
+                        timer.interrupt();
+                    }
+                } catch (IOException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread Exception: {}", errors);
+                } catch (Exception e){
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread unCatch Exception: {}", errors);
+                }
+            });
+
+            try {
+                debugThread.start();
+                timer.start();
+                timer.join();
+                debugThread.join();
+            } catch (InterruptedException e) {
+                if (debugThread.isInterrupted()) {
+                    data.set(gdb.getData());
+                    data.get().setException("调试中断！<br>");
+                }
+            } catch (Exception e){
+                p_debug.destroy();
+                data.set(gdb.getData());
+                data.get().setException("调试失败!未知的问题,请联系管理员<br>");
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("DebugThread unCatch Exception: {}", errors);
+            } finally {
+                checkData(data);
+            }
+
+        } else {
+            data.get().setException("调试进程异常中断！<br>");
+        }
+        data.get().replaceOutput(formatOutput(data.get()));
+        p_debug = data.get().getP();
+        return data.get();
+    }
+
 
     @Override
     public Data nextStepOj(String cmd) {
@@ -655,6 +729,80 @@ public class GdbCodeHandler extends CodeHandler {
             }
             gdb.setCheckNumber(0);
         }
+        return data.get();
+    }
+
+    @Override
+    public Data skipOutOj(){
+        AtomicReference<Data> data = new AtomicReference<>(new Data());
+
+        if (p_debug != null && p_debug.isAlive()) {
+            Thread timer = new Thread(() -> {
+                try {
+                    Thread.sleep(sleepTime);
+                    if (debugThread != null && debugThread.isAlive()) {
+                        kill();
+                        debugThread.interrupt();
+                        Thread.sleep(300);
+                        data.set(gdb.getData());
+                        data.get().setException("程序执行超时!");
+                        data.get().setEnd(true);
+                        gdb.quit();
+                    }
+                } catch (InterruptedException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread计时器 睡眠被中断: {}", errors);
+                } catch (Exception e){
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread Exception: {}", errors);
+                }
+            });
+            debugThread = new Thread(() -> {
+                try {
+                    data.set(gdb.skipOut());
+                    if (timer.isAlive()) {
+                        timer.interrupt();
+                    }
+                } catch (IOException e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread Exception: {}", errors);
+                } catch (Exception e){
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread unCatch Exception: {}", errors);
+                }
+            });
+
+            try {
+                debugThread.start();
+                timer.start();
+                timer.join();
+                debugThread.join();
+            } catch (InterruptedException e) {
+                if (debugThread.isInterrupted()) {
+                    data.set(gdb.getData());
+                    data.get().setException("调试中断！<br>");
+                }
+            } catch (Exception e){
+                p_debug.destroy();
+                data.set(gdb.getData());
+                data.get().setException("调试失败!未知的问题,请联系管理员<br>");
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("DebugThread unCatch Exception: {}", errors);
+            } finally {
+                checkData(data);
+            }
+
+        }else {
+            data.get().setException("调试进程异常中断！<br>");
+        }
+
+        data.get().replaceOutput(formatOutput(data.get()));
+        p_debug = data.get().getP();
         return data.get();
     }
 

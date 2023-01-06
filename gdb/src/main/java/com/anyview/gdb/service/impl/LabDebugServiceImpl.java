@@ -16,10 +16,7 @@ import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.PointChangeInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
-import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.QuitDebugInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.*;
 import com.anyview.gdb.vo.BreakPointVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -106,6 +103,30 @@ public class LabDebugServiceImpl implements LabDebugService {
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
         Data data = codeHandler.nextStepLab(cmd);
+        Map<String, Object> dtoMap = new HashMap<>();
+        return ResultDto.buildSuccessData(wrapData(dtoMap, data));
+    }
+
+    @Override
+    public ResultDto<?> executeSkipOut(SkipOutInfo skipOutInfo){
+        CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
+        if(Objects.isNull(codeHandler)){
+            return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
+                    ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
+        }
+        Data data = codeHandler.skipOutLab();
+        Map<String, Object> dtoMap = new HashMap<>(16);
+        return ResultDto.buildSuccessData(wrapData(dtoMap, data));
+    }
+
+    @Override
+    public ResultDto<?> executeRestartDebug(RestartInfo restartInfo) {
+        CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
+        if (Objects.isNull(codeHandler)) {
+            return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
+                    ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
+        }
+        Data data = codeHandler.restartDebugLab();
         Map<String, Object> dtoMap = new HashMap<>();
         return ResultDto.buildSuccessData(wrapData(dtoMap, data));
     }

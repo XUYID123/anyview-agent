@@ -21,5 +21,6 @@ EXPOSE 5005
 
 RUN chmod +x /app/start.sh \
     && chmod +x /app/gdb.jar
+RUN echo 222.200.96.74 anyview.gdut.edu.cn >> /etc/hosts
 # 执行命令
 ENTRYPOINT ["sh", "/app/start.sh"]

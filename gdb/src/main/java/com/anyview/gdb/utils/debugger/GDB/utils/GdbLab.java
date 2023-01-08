@@ -211,7 +211,8 @@ public class GdbLab {
 
         //如果下一步中调用了库函数，并且有赋值等其他操作，程序会在这一行停留两次，这里我们再次执行下一步
         // 若断点设在循环条件处，下一次循环时会停两次
-        if (lastLineNum.equals(lineNum) && lastPath.equals(path)) {
+        // 如果需要用户输入，此时行号有可能会与之前相同，但是这里不能再次执行下一步
+        if (lastLineNum.equals(lineNum) && lastPath.equals(path) && !data.isNeedInput()) {
             if (!cmd.contains("continue")) {
                 writer.write(cmd);
                 writer.flush();
@@ -268,6 +269,9 @@ public class GdbLab {
         // 如果需要输入，gdb阻塞在scanf函数，后端返回给前端让用户输入
         if (function.contains("scanf") || function.contains("getchar")
                 || function.contains("av_scan") || function.contains("av_getchar")) {
+            //finish就是执行完scanf等函数，然后判断是否需要用户输入
+            writer.write("finish\n");
+            writer.flush();
             //如果需要输入，在这里给data的needInput字段设置为true，并且直接返回前端，让用户输入
             gdbReader.judgeInput(data);
             //若需要输入直接return回去

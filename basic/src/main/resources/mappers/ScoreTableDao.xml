@@ -387,6 +387,55 @@
         GROUP BY score.ID
     </select>
 
+    <select id="tempFindStuScoreListBySchemeCourseArrange" resultType="com.anyview.dto.StuScore">
+        select
+        class.Cname AS className,
+        student.SID AS sid,
+        student.Sno AS username,
+        student.SName AS name,
+        student.Ssex AS sex,
+        SUM(exercise.CmpRightCount) AS compRightCount,
+        SUM(exercise.CmpErrorCount) AS compErrorCount,
+        SUM(exercise.RunRightCount) AS runRightCount,
+        SUM(exercise.RunErrCount) AS runErrorCount,
+        SUM(IFNULL(exercise.AccumTime,0)) AS totalTime,
+        SUM(IF(exercise.FirstPastTime is not null,1,0)) AS passNumInt,
+        COUNT(*) AS allNumInt,
+        SUM(exercise.qualityScore) AS qualityScore,
+        SUM(exercise.processScore) AS processScore,
+        score.programScore AS programScore,
+        score.practiceScore AS practiceScore,
+        score.Score AS score
+        from scoretable score
+        inner join studenttable student on score.SID = student.SID
+        inner join classtable class on score.CID = class.CID
+        inner join scheme_course_arrange sca on score.CID = sca.CID AND score.VID = sca.VID
+        inner join course_arrange ca on sca.CTCID = ca.ID AND ca.CID = score.CID
+        inner join exercisetable exercise on score.CID = exercise.CID AND score.VID = exercise.VID AND score.SID = exercise.SID
+        WHERE score.Enabled = 1
+        AND student.Enabled = 1
+        AND class.Enabled = 1
+        AND ca.Enabled = 1
+        AND exercise.Enabled = 1
+        AND ca.TID = #{teacherId}
+        AND ca.Term = #{term}
+        AND ca.CourseID = #{courseId}
+        AND score.VID = #{schemeId}
+        AND sca.VID = #{schemeId}
+        AND exercise.VID = #{schemeId}
+        AND score.CID = #{classId}
+        AND class.CID = #{classId}
+        AND sca.CID = #{classId}
+        AND ca.CID = #{classId}
+        AND exercise.CID = #{classId}
+        <if test="search != null and search != ''">
+            AND (class.Cname LIKE CONCAT("%",#{search},"%")
+            OR student.Sno LIKE CONCAT("%",#{search},"%")
+            OR student.Sname LIKE CONCAT("%",#{search},"%"))
+        </if>
+        GROUP BY score.ID
+    </select>
+
     <select id="getPracticeProportion" resultType="java.lang.Integer">
         select DISTINCT score.practiceProportion
         from scoretable score

@@ -129,7 +129,10 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             int rr = stuExercise.stream().filter(e -> e.getRunRightCount() != null).mapToInt(Exercise::getRunRightCount).sum();
             int re = stuExercise.stream().filter(e -> e.getRunErrCount() != null).mapToInt(Exercise::getRunErrCount).sum();
             long at = stuExercise.stream().filter(e -> e.getAccumTime() != null).mapToLong(Exercise::getAccumTime).sum();
-            long pn = stuExercise.stream().filter(e -> e.getExerciseStatus() == 2).count();
+//            long pn = stuExercise.stream().filter(e -> e.getExerciseStatus() == 2).count();
+            //TODO 补丁：暂用FirstPastTime代替ExerciseStatus来判断学生题目是否完成
+            long pn = stuExercise.stream().filter(e -> e.getFirstPastTime() != null).count();
+
             // 新生成
             if (scoreTable == null) {
                 scoreTable = new ScoreTable();
@@ -297,7 +300,10 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
 
     @Override
     public XSSFWorkbook exportToExcel(Long teacherId, String term, Long courseId, Long schemeId, Long classId) {
-        List<StuScore> list = scoreTableDao.findStuScoreListBySchemeCourseArrange(teacherId, term, courseId, schemeId, classId, null);
+//        List<StuScore> list = scoreTableDao.findStuScoreListBySchemeCourseArrange(teacherId, term, courseId, schemeId, classId, null);
+        //TODO 暂用FirstPastTime代替ExerciseStatus来判断学生题目是否完成
+        List<StuScore> list = scoreTableDao.tempFindStuScoreListBySchemeCourseArrange(teacherId, term, courseId, schemeId, classId, null);
+
         // TODO passNum
         //获取练习分（即作业分）比重
         Integer practiceProportion = scoreTableDao.getPracticeProportion(teacherId, term, courseId, schemeId, classId);

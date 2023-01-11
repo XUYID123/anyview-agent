@@ -98,6 +98,7 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
         log.info("拼接后的文件名：" + fileName);
 
         response.setContentType("application/octet-stream");
+        response.setHeader("Access-Control-Expose-Headers","Content-Disposition");
         response.setHeader("Content-disposition", "attachment;filename=" + java.net.URLEncoder.encode(fileName, "UTF-8"));
         response.flushBuffer();
         ServletOutputStream outputStream = response.getOutputStream();

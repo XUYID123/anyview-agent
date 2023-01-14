@@ -8,6 +8,7 @@ import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.gdb.enums.ExerciseStatusEnum;
 import com.anyview.gdb.enums.MatchType;
+import com.anyview.gdb.enums.constants.ProblemTypeConstants;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
@@ -157,6 +158,10 @@ public class CodeServiceImpl implements CodeService {
                     rabbitTemplate.convertAndSend("direct.exchange", "direct.routing-key", examRedisMsg);
                 }
                 exercise.setExerciseStatus(2);
+//                需要代码检测
+                if (runFormat.getProblemType()< ProblemTypeConstants.EXAMPLES_PROBLEM){
+                    exerciseService.detectCode(exercise);
+                }
             }
             if (!passed && !ExerciseStatusEnum.COMPLETED.getStatus().equals(exercise.getExerciseStatus())) {
                 exercise.setExerciseStatus(1);

@@ -8,6 +8,7 @@ import com.anyview.entity.LabExercise;
 import com.anyview.entity.LabQuestion;
 import com.anyview.gdb.enums.ExerciseStatusEnum;
 import com.anyview.gdb.enums.MatchType;
+import com.anyview.gdb.enums.constants.ProblemTypeConstants;
 import com.anyview.gdb.service.LabCodeService;
 import com.anyview.gdb.service.LabExerciseService;
 import com.anyview.gdb.service.LabQuestIonService;
@@ -119,6 +120,10 @@ public class LabCodeServiceImpl implements LabCodeService {
         Data data = codeHandler.runLab(runInfo);
         Map<String, Object> dtoMap = MapUtil.obj2Map(labExercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0;
+//        需要代码检测
+        if (passed&&runInfo.getProblemType()< ProblemTypeConstants.EXAMPLES_PROBLEM){
+            labExerciseService.detectCode(labExercise);
+        }
         if(!data.isNeedInput()) {
             // exam 与 代码检测
 //                // publish msg of question pass

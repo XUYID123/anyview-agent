@@ -37,6 +37,10 @@ public class RunInfo {
      * 题目内容
      */
     private String content;
+    /**
+     * 题目类型
+     */
+    private Integer problemType;
 
     public RunInfo(String questionFullName, Long labExerciseId) {
         this.questionFullName=questionFullName;

@@ -14,11 +14,24 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 public class RunFormat {
-    private String questionFullName;    //章节目录
-    private Integer eID;                //作业ID
+    /**
+     * 章节目录
+     */
+    private String questionFullName;
+    /**
+     * 作业ID
+     */
+    private Integer eID;
     private Boolean isTeacher;
     private String stuCode;
-    private String content;            //题目内容
+    /**
+     * 题目内容
+     */
+    private String content;
+    /**
+     * 题目类型
+     */
+    private Integer problemType;
 
     public RunFormat(String questionFullName, Integer eID) {
         this.questionFullName=questionFullName;

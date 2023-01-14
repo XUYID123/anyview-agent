@@ -1,6 +1,7 @@
 package com.anyview.exercise.service.impl;
 
 import com.anyview.exercise.service.CodeBaseService;
+import com.anyview.exercise.service.ExerciseComplexityService;
 import com.anyview.exercise.service.RabbitMqMessageService;
 import com.anyview.exercise.service.constant.MqConstant;
 import com.rabbitmq.client.Channel;
@@ -30,6 +31,9 @@ public class RabbitMqMessageServiceImpl implements RabbitMqMessageService {
     @Autowired
     private CodeBaseService codeBaseService;
 
+    @Resource
+    private ExerciseComplexityService exerciseComplexityService;
+
     @Resource(name = "codeBaseExecutor")
     private ThreadPoolExecutor codeBaseExecutor;
 
@@ -47,6 +51,8 @@ public class RabbitMqMessageServiceImpl implements RabbitMqMessageService {
                 lock.lock();
                 try {
                     codeBaseService.incrementalDetection(eId);
+                    //代码复杂度计算
+                    exerciseComplexityService.calculateComplexity(eId);
                     channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
                 } catch (IOException e) {
                     log.info("消息{}接收失败", message.getMessageProperties().getDeliveryTag());

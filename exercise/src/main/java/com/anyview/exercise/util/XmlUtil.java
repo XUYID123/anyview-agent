@@ -1,5 +1,8 @@
 package com.anyview.exercise.util;
 
+import org.dom4j.DocumentException;
+import org.dom4j.DocumentHelper;
+import org.springframework.util.StringUtils;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -69,6 +72,17 @@ public class XmlUtil {
             e.printStackTrace();
         }
         return writer.toString();
+    }
+
+    //获取exercise表的内容 包含题目和学生答案，更多是获取学生作业的作用
+    public static String exerciseContent(String xmlContent) throws DocumentException {
+        org.dom4j.Document document;
+        if (StringUtils.isEmpty(xmlContent)) {
+            return null;
+        } else {
+            document = DocumentHelper.parseText(xmlContent);
+        }
+        return document.getRootElement().getText();
     }
 
 }

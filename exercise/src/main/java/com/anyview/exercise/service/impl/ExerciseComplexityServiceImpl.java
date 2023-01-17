@@ -1,9 +1,9 @@
 package com.anyview.exercise.service.impl;
 
-import com.anyview.dao.ExerciseComplexityDao;
 import com.anyview.dao.ExerciseDao;
 import com.anyview.entity.Exercise;
-import com.anyview.entity.ExerciseComplexity;
+import com.anyview.exercise.dao.ExerciseComplexityDao;
+import com.anyview.exercise.entity.ExerciseComplexity;
 import com.anyview.exercise.service.ExerciseComplexityService;
 import com.anyview.exercise.util.XmlUtil;
 import com.anyview.exercise.util.complexityCalculations.SoftwareComplexity;

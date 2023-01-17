@@ -24,7 +24,7 @@ public class CodeBase implements  AnyviewEntity {
     /** 版本号 */
     private  Long version;
     /** 此版本代码内容 */
-                                                                     private  String code;
+    private  String code;
     /** 权重 */
     private   Long weight;
     /** 最大相似度的版本 */

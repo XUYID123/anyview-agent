@@ -16,10 +16,7 @@ import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.excel.codequestion.GenerateQuestionsExcel;
 import com.anyview.scheme.service.excel.codequestion.CodeQuestionExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.codequestion.processor.FileAndXmlProcessorUtil;
-import com.anyview.scheme.util.CompleteUtil;
-import com.anyview.scheme.util.PublicUtil;
-import com.anyview.scheme.util.SchemeApplicationHelper;
-import com.anyview.scheme.util.ZipFileUtil;
+import com.anyview.scheme.util.*;
 import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessor;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.Page;
@@ -71,6 +68,9 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 
     @Resource
     private ExerciseDao exerciseDao;
+
+    @Resource
+    private CodeBaseDao codeBaseDao;
 
     @Resource
     private QuestionBankService questionBankService;
@@ -171,7 +171,8 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
     }
 
     @Override
-    public void saveQuestion(QuestionDto questionDto) {
+    public Integer saveQuestion(QuestionDto questionDto) {
+        int flag = 0;
         //获取公开学校
         List<Long> schoolIds = questionDto.getSchoolIds();
         List<FileDto> fileDtos = questionDto.getFiles();
@@ -200,6 +201,20 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 
         //更新题目时 题目id不为null 要删除与原有的学校关系后判断若为部分公开则再添加关系
         if (question.getId() != null) {
+            // 更新题目需要判断是否清空代码库
+            if (questionDto.getIsClear()) {
+                codeBaseDao.clearCodeBase(questionId);
+            } else {
+                //用户忘记勾选清空代码库，判断内容改变程度是否超过50%
+                String oldSubject = questionDao.findSubjectById(questionId);
+                String newSubject = questionDto.getSubject();
+                Double similar = SimHashUtil.getSimilar(oldSubject, newSubject);
+                System.out.println(similar);
+                if (similar < 50) {
+                    // 要提醒用户更新代码库
+                    flag = 1;
+                }
+            }
             questionDao.update(question);
             delAndInsRelBetweenSchoolAndQuestion(question, schoolIds);
         } else {
@@ -234,10 +249,12 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
         }
         //先删除该题目所对应的所有知识点关系后添加知识点
         modifyRelBetweenQuestionAndKnowledgePoint(question.getId(), questionDto.getKnowledgePointList());
+        return flag;
     }
 
     @Override
-    public Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions) {
+    public SaveQuestionsObj saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions) {
+        SaveQuestionsObj saveQuestionsObj = new SaveQuestionsObj();
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         //根据题库id获取数据库中题目列表
         Map<String, Object> params = new HashMap<>(1);
@@ -249,6 +266,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 
         //更新数量
         Integer updateNum = 0;
+        List<Question> questionList = new ArrayList<>();
         for (Question question : questions) {
             if (questionNamesInDb.contains(question.getName())) {
                 //进行更新
@@ -259,6 +277,13 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
                 findUpdateQuestionParams.put("name", question.getName());
                 Long findUpdateQuestionId = questionDao.findByParams(findUpdateQuestionParams).get(0).getId();
                 question.setId(findUpdateQuestionId);
+                String oldSubject = questionDao.findSubjectById(findUpdateQuestionId);
+                String newSubject = question.getSubject();
+                Double similar = SimHashUtil.getSimilar(oldSubject, newSubject);
+                System.out.println(similar);
+                if (similar < 50) {
+                    questionList.add(question);
+                }
                 questionDao.update(question);
                 //添加题目和大学的中间表关系
                 delAndInsRelBetweenSchoolAndQuestion(question, schoolIds);
@@ -300,8 +325,9 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
         for (Question question : questions) {
             modifyRelBetweenQuestionAndKnowledgePoint(question.getId(), question.getKnowledgePointList());
         }
-
-        return updateNum;
+        saveQuestionsObj.setUpdateNum(updateNum);
+        saveQuestionsObj.setQuestions(questionList);
+        return saveQuestionsObj;
     }
 
     @Override
@@ -379,6 +405,11 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
     @Override
     public String getCodeTemplateByExerciseId(Long exerciseId) {
         return questionDao.getStudentAnswerTemplateByExerciseId(exerciseId);
+    }
+
+    @Override
+    public void clearCodeBase(Long pid) {
+        codeBaseDao.clearCodeBase(pid);
     }
 
 

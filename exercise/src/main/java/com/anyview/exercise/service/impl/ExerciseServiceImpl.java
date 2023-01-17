@@ -369,8 +369,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             needUpdate.addAll(ExerciseGrader2.setup(list).setProcessProportion(proportion).score(eids));
         }
         for (ExerciseScoringCriteria exercise : needUpdate) {
-            System.out.println(exercise.getEid()+" , "+ exercise.getProcessScore()+" , "+ exercise.getQualityScore()+" , "+ exercise.getScore());
-//            exerciseDao.updateAllScore(exercise.getEid(), exercise.getProcessScore(), exercise.getQualityScore(), exercise.getScore());
+            exerciseDao.updateAllScore(exercise.getEid(), exercise.getProcessScore(), exercise.getQualityScore(), exercise.getScore());
         }
     }
 

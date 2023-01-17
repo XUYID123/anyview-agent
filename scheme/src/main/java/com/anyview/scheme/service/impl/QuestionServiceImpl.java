@@ -326,7 +326,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
             modifyRelBetweenQuestionAndKnowledgePoint(question.getId(), question.getKnowledgePointList());
         }
         saveQuestionsObj.setUpdateNum(updateNum);
-        saveQuestionsObj.setQuestions(questionList);
+        saveQuestionsObj.setUpdateQuestionList(questionList);
         return saveQuestionsObj;
     }
 

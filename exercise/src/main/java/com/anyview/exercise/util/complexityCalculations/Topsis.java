@@ -57,7 +57,7 @@ public class Topsis {
             }
             tmpsz = Math.sqrt(tmpsz);
             tmpsf = Math.sqrt(tmpsf);
-            c[i] = tmpsf / (tmpsz + tmpsf);
+            c[i] =(tmpsz + tmpsf)==0? 1 : tmpsf / (tmpsz + tmpsf);
         }
         return c;
 

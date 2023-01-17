@@ -1,54 +1,87 @@
-package com.anyview.entity;
+package com.anyview.exercise.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
-@TableName("exercise_complexity")
-public class ExerciseComplexity implements AnyviewEntity{
+@AllArgsConstructor
+public class ExerciseScoringCriteria {
 
     /**
-     * 主键id
+        作业答案ID
      */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
-
-    /**
-     * 学生练习id
-     */
-    @TableField(value = "eid")
     private Long eid;
 
     /**
-     * 学生id
+     * 题目ID
      */
-    @TableField(value = "sid")
-    private Long sid;
-
-    /**
-     * 班级id
-     */
-    @TableField(value = "cid")
-    private Long cid;
-
-    /**
-     * 作业表id
-     */
-    @TableField(value = "vid")
-    private Long vid;
-
-    /**
-     * 题目id
-     */
-    @TableField(value = "pid")
     private Long pid;
+
+
+    /**
+     * 运行错误次数
+     **/
+    private Integer runErrCount = 0;
+
+    /**
+     * 编译次数
+     **/
+    private Integer cmpCount = 0;
+
+    /**
+     * 编译正确次数
+     **/
+    private Integer cmpRightCount = 0;
+
+    /**
+     * 编译错误次数
+     **/
+    private Integer cmpErrorCount = 0;
+
+    /**
+     * 运行正确次数
+     **/
+    private Integer runRightCount = 0;
+
+
+    /**
+     * 完成情况
+     */
+    private Integer exerciseStatus;
+
+
+    /**
+     * 完成题目所花时间（秒）
+     */
+    private Long accumTime = 0L;
+
+    /**
+     * 综合分
+     */
+    private Float score = 0f;
+
+    /**
+     * 质量分
+     */
+    private Float qualityScore = 0f;
+
+    /**
+     * 过程分
+     */
+    private Float processScore = 0f;
+
+
+    /**
+     * 质量分自动评分：0/null自动，1手动
+     */
+    private Integer manualQualityScore;
+
+    /** 质量分自动评分：0/null自动，1手动 **/
+    private Integer manualProcessScore;
+
 
     /**
      * 圈复杂度

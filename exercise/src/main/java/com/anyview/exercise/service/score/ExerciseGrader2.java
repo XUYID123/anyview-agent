@@ -5,9 +5,7 @@ import com.anyview.exercise.service.score.grader.ProcessGrader2;
 import com.anyview.exercise.service.score.grader.QualityGrader2;
 import com.anyview.exercise.util.ExerciseHelper;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class ExerciseGrader2 {
@@ -81,13 +79,14 @@ public class ExerciseGrader2 {
 
     public List<ExerciseScoringCriteria> score(List<Long> eids) {
         List<ExerciseScoringCriteria> needUpdate = new LinkedList<>();
+        HashSet<Long> eidMap = new HashSet<>(eids);
         Map<Long, Float> qualityScore = qualityPassGrader.score(eids);
         float process, quality;
         for (ExerciseScoringCriteria esc :
                 pass) {
             process = ExerciseHelper.parseIfNull(esc.getProcessScore(), 0f);
             quality = ExerciseHelper.parseIfNull(esc.getQualityScore(), 0f);
-            if (eids.contains(esc.getEid())){
+            if (eidMap.contains(esc.getEid())){
                 if (isManualAuto(esc.getManualProcessScore())){
                     process = processPassGrader.scorePass(esc);
                 }
@@ -104,7 +103,7 @@ public class ExerciseGrader2 {
                 noPass) {
             process = ExerciseHelper.parseIfNull(esc.getProcessScore(), 0f);
             quality = ExerciseHelper.parseIfNull(esc.getQualityScore(), 0f);
-            if (eids.contains(esc.getEid())){
+            if (eidMap.contains(esc.getEid())){
                 if (isManualAuto(esc.getManualProcessScore())){
                     process = processPassGrader.scoreUnPass(esc);
                 }

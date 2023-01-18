@@ -33,7 +33,7 @@ public class AccumTimeGrader2 {
             3、max == min，则最高分（只有1个人，或者全部人都一样）
              */
         if (x == null) {
-            return highScore;
+            return lowScore;
         }
         if (Objects.equals(max, min)) {
             return highScore;

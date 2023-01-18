@@ -138,7 +138,7 @@ public class Exercise implements AnyviewEntity {
      */
     private Integer manualQualityScore;
 
-    /** 质量分自动评分：0/null自动，1手动 **/
+    /** 过程分自动评分：0/null自动，1手动 **/
     private Integer manualProcessScore;
 
     /** 0-未开始 1-进行中 2-已通过 **/

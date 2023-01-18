@@ -49,9 +49,6 @@ public class DataStructureUtil {
 
     public int getDataStructureComplexity(ParserRuleContext t) {
         ArrayList<ParseTree> structDeclaration = (ArrayList<ParseTree>) Trees.findAllRuleNodes(t, CPP14Parser.RULE_simpleDeclaration);
-//        ArrayList<ParseTree> functions = (ArrayList<ParseTree>) Trees.findAllRuleNodes(t, CPP14Parser.RULE_functionDefinition);
-//        System.out.println("定义：");
-//        structDeclaration.forEach(sd-> System.out.println(sd.getText()));
         structDeclaration.forEach(sd -> {
             if (Trees.findAllTokenNodes(sd, CPP14Parser.Typedef).size()!=0) {
                 calculateStruct(sd);
@@ -63,8 +60,6 @@ public class DataStructureUtil {
                 calculateDeclarationVariables(sd);
             }
         });
-//        System.out.println("权重比：");
-//        weightMap.forEach((s,i)-> System.out.println(s+":"+i));
         return weight;
     }
 
@@ -77,7 +72,6 @@ public class DataStructureUtil {
             if (weight != null) {
                 ArrayList<ParseTree> directDeclarator = (ArrayList<ParseTree>) Trees.findAllRuleNodes(afterRename, CPP14Parser.RULE_declaratorid);
                 directDeclarator.forEach(d -> {weightMap.put(d.getText(), weight);
-//                    System.out.println("设置权重："+d.getText()+"     "+weight);
                 });
             }
         } else {
@@ -96,10 +90,8 @@ public class DataStructureUtil {
             String structName = getStructName(sd.getText());
             if (structName != null) {
                 weightMap.put(structName, getWeightByStructDeclarationList(struct));
-//                System.out.println("设置权重："+structName+"     "+getWeightByStructDeclarationList(struct));
             } else {
                 weightMap.put(struct.getText(), getWeightByStructDeclarationList(struct));
-//                System.out.println("设置权重："+struct.getText()+"     "+getWeightByStructDeclarationList(struct));
             }
         }
     }
@@ -110,8 +102,6 @@ public class DataStructureUtil {
         for (ParseTree d : directDeclarator) {
             int dim = getDim(d.getText());
             weight += getWeight(typeName) * dim;
-//            System.out.println("计算类型："+d.getText()+"     "+getWeight(typeName) * dim);
-//            System.out.println("目前权重："+weight);
         }
     }
 

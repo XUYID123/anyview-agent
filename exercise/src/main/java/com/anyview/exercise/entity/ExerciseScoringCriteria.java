@@ -79,7 +79,7 @@ public class ExerciseScoringCriteria {
      */
     private Integer manualQualityScore;
 
-    /** 过程分分自动评分：0/null自动，1手动 **/
+    /** 过程分自动评分：0/null自动，1手动 **/
     private Integer manualProcessScore;
 
 

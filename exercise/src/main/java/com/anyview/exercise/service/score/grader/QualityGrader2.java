@@ -6,6 +6,7 @@ import com.anyview.exercise.util.complexityCalculations.Topsis;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class QualityGrader2 {
 
@@ -24,7 +25,7 @@ public class QualityGrader2 {
     }
 
 
-    public Map<Long,Float> score(List<Long> eids) {
+    public Map<Long,Float> score(Set<Long> eids) {
         if (list == null || list.isEmpty()) {
             return null;
         }

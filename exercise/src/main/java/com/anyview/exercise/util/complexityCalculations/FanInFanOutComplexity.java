@@ -74,9 +74,13 @@ public class FanInFanOutComplexity {
             ArrayList<ParseTree> temp = (ArrayList<ParseTree>) Trees.findAllRuleNodes(vd, CPP14Parser.RULE_declarator);
             variableDefinitions.addAll(temp);
         });
-        ArrayList<ParseTree> formalParameter = (ArrayList<ParseTree>) (Trees.findAllRuleNodes(function, CPP14Parser.RULE_parameterDeclaration)).
-                stream().map(pd -> ((ArrayList<ParseTree>) Trees.findAllRuleNodes(pd, CPP14Parser.RULE_declaratorid)).get(0)).collect(Collectors.toList());
-        variableDefinitions.addAll(formalParameter);
+        ArrayList<ParseTree> parameterDeclaration = (ArrayList<ParseTree>) (Trees.findAllRuleNodes(function, CPP14Parser.RULE_parameterDeclaration));
+        parameterDeclaration.forEach(pd->{
+            ArrayList<ParseTree> declaratorid = (ArrayList<ParseTree>) Trees.findAllRuleNodes(pd, CPP14Parser.RULE_declaratorid);
+            if (declaratorid!=null && !declaratorid.isEmpty()) {
+                variableDefinitions.add(declaratorid.get(0));
+            }
+        });
         return variableDefinitions;
     }
 

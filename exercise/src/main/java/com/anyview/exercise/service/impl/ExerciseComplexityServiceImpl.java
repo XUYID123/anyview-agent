@@ -30,7 +30,7 @@ public class ExerciseComplexityServiceImpl implements ExerciseComplexityService 
         try {
             code = XmlUtil.exerciseContent(exercise.getFirstPastCode());
         } catch (DocumentException e) {
-            log.error("学生代码解析失败：eid:{}",eid);
+            log.error("学生代码xml解析失败：eid:{}", eid);
         }
         ExerciseComplexity ec = new ExerciseComplexity();
         ec.setCid(exercise.getCid());
@@ -39,8 +39,13 @@ public class ExerciseComplexityServiceImpl implements ExerciseComplexityService 
         ec.setVid(exercise.getVid());
         ec.setPid(exercise.getPid());
 
+        SoftwareComplexity softwareComplexity = null;
         //软件复杂度
-        SoftwareComplexity softwareComplexity = new SoftwareComplexity(code);
+        try {
+            softwareComplexity = new SoftwareComplexity(code);
+        } catch (Exception exception) {
+            log.info("学生代码复杂度解析失败：eid:{}",eid);
+        }
         ec.setCyclomaticComplexity(softwareComplexity.getCyclomaticComplexity());
         ec.setDataStructureComplexity(softwareComplexity.getDataStructureComplexity());
         ec.setHalsteadComplexity(softwareComplexity.getHalsteadComplexity());

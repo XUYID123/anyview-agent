@@ -1,5 +1,6 @@
 package com.anyview.exercise.service.score;
 
+import com.anyview.entity.Exercise;
 import com.anyview.exercise.entity.ExerciseScoringCriteria;
 import com.anyview.exercise.service.score.grader.ProcessGrader2;
 import com.anyview.exercise.service.score.grader.QualityGrader2;
@@ -77,16 +78,22 @@ public class ExerciseGrader2 {
         return this;
     }
 
-    public List<ExerciseScoringCriteria> score(List<Long> eids) {
+    public List<ExerciseScoringCriteria> score(List<Exercise> list) {
         List<ExerciseScoringCriteria> needUpdate = new LinkedList<>();
-        HashSet<Long> eidMap = new HashSet<>(eids);
-        Map<Long, Float> qualityScore = qualityPassGrader.score(eids);
+        HashMap<Long,Exercise> eidMap = new HashMap<>();
+        HashSet<Long> eidSet = new HashSet<>();
+        list.forEach(exercise -> {
+            eidMap.put(exercise.getEid(), exercise);
+            eidSet.add(exercise.getEid());
+        });
+
+        Map<Long, Float> qualityScore = qualityPassGrader.score(eidSet);
         float process, quality;
         for (ExerciseScoringCriteria esc :
                 pass) {
             process = ExerciseHelper.parseIfNull(esc.getProcessScore(), 0f);
             quality = ExerciseHelper.parseIfNull(esc.getQualityScore(), 0f);
-            if (eidMap.contains(esc.getEid())){
+            if (eidSet.contains(esc.getEid())){
                 if (isManualAuto(esc.getManualProcessScore())){
                     process = processPassGrader.scorePass(esc);
                 }
@@ -94,7 +101,7 @@ public class ExerciseGrader2 {
                     quality = qualityScore.get(esc.getEid());
                 }
                 float score = (process * processProportion + quality * (100 - processProportion)) / 100;
-                if (isNeedUpdateAndSet(process, quality, score, esc)) {
+                if (isNeedUpdateAndSet(process, quality, score, eidMap.get(esc.getEid()))) {
                     needUpdate.add(esc);
                 }
             }
@@ -103,7 +110,7 @@ public class ExerciseGrader2 {
                 noPass) {
             process = ExerciseHelper.parseIfNull(esc.getProcessScore(), 0f);
             quality = ExerciseHelper.parseIfNull(esc.getQualityScore(), 0f);
-            if (eidMap.contains(esc.getEid())){
+            if (eidSet.contains(esc.getEid())){
                 if (isManualAuto(esc.getManualProcessScore())){
                     process = processPassGrader.scoreUnPass(esc);
                 }
@@ -111,7 +118,7 @@ public class ExerciseGrader2 {
                     quality = 0;
                 }
                 float score = (process * processProportion + quality * (100 - processProportion)) / 100;
-                if (isNeedUpdateAndSet(process, quality, score, esc)) {
+                if (isNeedUpdateAndSet(process, quality, score, eidMap.get(esc.getEid()))) {
                     needUpdate.add(esc);
                 }
             }
@@ -119,7 +126,7 @@ public class ExerciseGrader2 {
         return needUpdate;
     }
 
-    private boolean isNeedUpdateAndSet(float process, float quality, float score, ExerciseScoringCriteria exercise) {
+    private boolean isNeedUpdateAndSet(float process, float quality, float score, Exercise exercise) {
         float oldProcess = ExerciseHelper.parseIfNull(exercise.getProcessScore(), 0f);
         float oldQuality = ExerciseHelper.parseIfNull(exercise.getQualityScore(), 0f);
         float oldScore = ExerciseHelper.parseIfNull(exercise.getScore(), 0f);

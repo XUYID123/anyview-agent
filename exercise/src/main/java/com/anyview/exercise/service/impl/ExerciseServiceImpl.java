@@ -348,8 +348,6 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     @Override
     public void autoScoreUpdate(List<Exercise> exercises, Long schemeId, Long classId) {
-        //传入一个需要评分的exerciseList，从中提取一个pidList，由pid，schemeId，classId从exerciseDao查询范围数组erangeList,
-        // 再由pid，schemeId，classId从exerciseComplexityDao查询ecrangeList,合二为一
         Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
         Map<Long, List<ExerciseScoringCriteria>>  escRange = exerciseComplexityDao.
                 selectEscByPidsAndCid(Arrays.asList(proExeMap.keySet().toArray(new Long[0])), classId, schemeId).
@@ -365,8 +363,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         Integer proportion = scoreTables.get(0).getProcessProportion();
         List<ExerciseScoringCriteria> needUpdate = new LinkedList<>();
         for (List<ExerciseScoringCriteria> list : escRange.values()) {
-            List<Long> eids = proExeMap.get(list.get(0).getPid()).stream().map(Exercise::getEid).collect(Collectors.toList());
-            needUpdate.addAll(ExerciseGrader2.setup(list).setProcessProportion(proportion).score(eids));
+            needUpdate.addAll(ExerciseGrader2.setup(list).setProcessProportion(proportion).score(proExeMap.get(list.get(0).getPid())));
         }
         for (ExerciseScoringCriteria exercise : needUpdate) {
             exerciseDao.updateAllScore(exercise.getEid(), exercise.getProcessScore(), exercise.getQualityScore(), exercise.getScore());

@@ -6,15 +6,16 @@ import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.bo.CommentBo;
+import com.anyview.exercise.entity.ExerciseScoringCriteria;
+import com.anyview.exercise.dao.ExerciseComplexityDao;
 import com.anyview.exercise.dto.VisualDto;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.CommonService;
 import com.anyview.exercise.service.ExerciseService;
-import com.anyview.exercise.service.SchemeService;
 import com.anyview.exercise.service.score.AutoScore;
 import com.anyview.exercise.service.constant.CommentStatusConstant;
 import com.anyview.exercise.service.constant.XmlTagConstant;
-import com.anyview.exercise.service.score.ExerciseGrader;
+import com.anyview.exercise.service.score.ExerciseGrader2;
 import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.exercise.util.PageUtil;
 import com.anyview.exercise.util.SortComparator;
@@ -74,6 +75,9 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     @Resource
     private CourseArrangeAndSchemeDao courseArrangeAndSchemeDao;
+
+    @Resource
+    private ExerciseComplexityDao exerciseComplexityDao;
 
     @Resource
     private CommonService commonService;
@@ -345,6 +349,9 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     @Override
     public void autoScoreUpdate(List<Exercise> exercises, Long schemeId, Long classId) {
         Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
+        Map<Long, List<ExerciseScoringCriteria>>  escRange = exerciseComplexityDao.
+                selectEscByPidsAndCid(Arrays.asList(proExeMap.keySet().toArray(new Long[0])), classId, schemeId).
+                stream().collect(Collectors.groupingBy(ExerciseScoringCriteria::getPid));
         HashMap<String, Long> param = new HashMap<>();
         param.put(ScoreTableDao.PARAM_VID, schemeId);
         param.put(ScoreTableDao.PARAM_CID, classId);
@@ -354,11 +361,11 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             throw new DataSimpleException("该班级、作业表没有分数表");
         }
         Integer proportion = scoreTables.get(0).getProcessProportion();
-        List<Exercise> needUpdate = new LinkedList<>();
-        for (List<Exercise> list : proExeMap.values()) {
-            needUpdate.addAll(ExerciseGrader.setup(list).setProcessProportion(proportion).score(list));
+        List<ExerciseScoringCriteria> needUpdate = new LinkedList<>();
+        for (List<ExerciseScoringCriteria> list : escRange.values()) {
+            needUpdate.addAll(ExerciseGrader2.setup(list).setProcessProportion(proportion).score(proExeMap.get(list.get(0).getPid())));
         }
-        for (Exercise exercise : needUpdate) {
+        for (ExerciseScoringCriteria exercise : needUpdate) {
             exerciseDao.updateAllScore(exercise.getEid(), exercise.getProcessScore(), exercise.getQualityScore(), exercise.getScore());
         }
     }

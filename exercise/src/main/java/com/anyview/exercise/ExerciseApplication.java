@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableTransactionManagement
 @EnableDiscoveryClient
 @SpringBootApplication(exclude = {MultipartAutoConfiguration.class})
-@MapperScan("com.anyview.dao")
+@MapperScan(basePackages = {"com.anyview.dao", "com.anyview.exercise.dao"})
 @EnableAsync
 @EnableScheduling
 public class ExerciseApplication {

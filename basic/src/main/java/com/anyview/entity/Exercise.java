@@ -163,6 +163,11 @@ public class Exercise implements AnyviewEntity {
      */
     private  Long  maximumSimilarity;
 
+    /**
+     * 最高相似度版本
+     */
+    private Long mostSimilarVersion;
+
     private String firstPastCode;
 
     private String lastPastCode;

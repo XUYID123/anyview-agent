@@ -63,4 +63,22 @@ public class ExerciseDetail implements Serializable {
     private int qualityReadOnly = 1;
     /** 是否可修改 0-否 1-是 当scoreTable为人工评态度分 则不可修改小题态度分 */
     private int processReadOnly = 1;
+
+    /**
+     * 最大代码相似度
+     */
+    private Long maximumSimilarity;
+
+    public ExerciseDetail(Long eid, String className, String username, Long studentId, String name, String sex, String eContent, Integer exerciseStatus, Date firstPastTime, Long maximumSimilarity) {
+        this.eid = eid;
+        this.className = className;
+        this.username = username;
+        this.studentId = studentId;
+        this.name = name;
+        this.sex = sex;
+        this.eContent = eContent;
+        this.exerciseStatus = exerciseStatus;
+        this.firstPastTime = firstPastTime;
+        this.maximumSimilarity = maximumSimilarity;
+    }
 }

@@ -193,9 +193,13 @@
      delete  from  code_base
     </delete>
 
+    <delete id="clearCodeBase" parameterType="long">
+        delete  from  code_base where pid = #{questionId}
+    </delete>
+
     <update id="updateAll" parameterType="list">
         <foreach collection="list" item="codeBase" open="" close="" separator=";">
-            UPDATE  code_base
+            UPDATE code_base
             <set>
                 <include refid="set_column_all"/>
             </set>

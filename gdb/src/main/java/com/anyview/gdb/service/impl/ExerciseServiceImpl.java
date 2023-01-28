@@ -7,6 +7,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.gdb.enums.ExerciseStatusEnum;
+import com.anyview.gdb.enums.constants.MqConstants;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
@@ -226,10 +227,6 @@ public class ExerciseServiceImpl implements ExerciseService {
                     exercise.setFirstPastCode(studentAnswer);
                     exercise.setLastPastCode(studentAnswer);
                     savePastCode(exercise);
-                    HashMap<String,Integer> map = new HashMap<>();
-                    map.put("eid",exercise.getEid().intValue());
-                    rabbitTemplate.convertAndSend("direct.exchange","codeBase.Routing",map);
-                    log.info("发送的消息为：{}", map);
                 }else {
                     exercise.setLastPastCode(studentAnswer);
                     savePastCode(exercise);
@@ -257,6 +254,14 @@ public class ExerciseServiceImpl implements ExerciseService {
             updateExercise(exercise);
         }
 
+    }
+
+    @Override
+    public void detectCode(Exercise exercise){
+        HashMap<String,Integer> map = new HashMap<>(4);
+        map.put("eid",exercise.getEid().intValue());
+        rabbitTemplate.convertAndSend(MqConstants.DIRECT_EXCHANGE,MqConstants.CODEBASE_ROUTING,map);
+        log.info("发送的消息为：{}", map);
     }
 
     @Override

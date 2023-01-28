@@ -138,6 +138,12 @@ public interface ExerciseService {
      */
     void setRandom(Data data, Exercise exercise);
 
+    /**
+     * 代码检测消息的生产者
+     * @param exercise 做题数据
+     */
+    void detectCode(Exercise exercise);
+
 //    void updateStatus(int sid);
 //
 //    void saveExam(int eid);

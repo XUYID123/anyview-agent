@@ -1,6 +1,9 @@
 package com.anyview.exercise.controller;
 
+import com.anyview.dto.AnyviewRole;
+import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.exercise.service.CodeBaseService;
 import com.anyview.utils.JwtUtil;
 import org.dom4j.DocumentException;
@@ -67,6 +70,16 @@ public class CodeBaseController {
     @PutMapping("/completeResult")
     public ResultDto<?>  completeResult(){
         return codeBaseService.completeResult();
+    }
+
+    @GetMapping("/stuMostSimilarCompare")
+    public ResultDto<?> stuMostSimilarCompare(@RequestParam Long eid){
+        UserInfo currentUser = CurrentUserInfo.get();
+        AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
+        if (!role.isTeacher() && !role.isManager()) {
+            throw new RuntimeException("权限不足");
+        }
+        return codeBaseService.stuMostSimilarCompare(eid);
     }
 
     @GetMapping("test")

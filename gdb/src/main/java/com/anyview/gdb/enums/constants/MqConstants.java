@@ -20,4 +20,8 @@ public class MqConstants {
      */
     public static final String DIRECT_EXCHANGE = "direct.exchange";
 
+    /**
+     * 代码检测
+     */
+    public static final String CODEBASE_ROUTING = "codeBase.Routing";
 }

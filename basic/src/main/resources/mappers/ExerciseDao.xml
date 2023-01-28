@@ -986,7 +986,8 @@
 
     <update id="updateTheMostSimilarity">
         UPDATE  exercisetable
-        SET maximum_similarity = #{mostSimilarity}
+        SET maximum_similarity = #{mostSimilarity} ,
+            most_similar_version = #{mostSimilarVersion}
         WHERE EID = #{eid}
     </update>
 

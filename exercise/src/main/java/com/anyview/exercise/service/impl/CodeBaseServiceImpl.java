@@ -1,6 +1,7 @@
 package com.anyview.exercise.service.impl;
 
 import com.anyview.dao.*;
+import com.anyview.dto.ExerciseDetail;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.DetectionResultDto;
@@ -625,7 +626,7 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
             if (questionDao.getProblemKind(exercise.getPid()) == 3) {
                 continue;
             }
-            if (exercise.getFirstPastCode() != null && (exercise.getMaximumSimilarity() == -1 || codeBaseDao.getByVersion(exercise.getEid()) == null)) {
+            if (exercise.getFirstPastCode() != null && exercise.getMaximumSimilarity() == -1) {
                 incrementalDetection(exercise.getEid());
             }
         }
@@ -651,6 +652,18 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
 
     @Override
     public ResultDto<?> stuMostSimilarCompare(Long eid) {
-        return null;
+        Map<String,Object> resultMap = new HashMap<>();
+        ExerciseDetail master, mostSimilar = null;
+        Exercise e = exerciseDao.getExerciseByEid(eid.intValue());
+        Student s = studentDao.findByExerciseId(eid);
+        master = new ExerciseDetail(e.getEid(),s.getClassName(),s.getUsername(),s.getId(),s.getName(),s.getSex(),e.getFirstPastCode(),e.getExerciseStatus(),e.getFirstPastTime(),e.getMaximumSimilarity());
+        if (e.getMaximumSimilarity() != -1) {
+            Exercise exercise = exerciseDao.getExerciseByEid(e.getMostSimilarVersion().intValue());
+            Student student = studentDao.findByExerciseId(e.getMostSimilarVersion());
+            mostSimilar = new ExerciseDetail(exercise.getEid(),student.getClassName(),student.getUsername(),student.getId(),student.getName(),student.getSex(),exercise.getFirstPastCode(),exercise.getExerciseStatus(),exercise.getFirstPastTime(),exercise.getMaximumSimilarity());
+        }
+        resultMap.put("master",master);
+        resultMap.put("mostSimilar",mostSimilar);
+        return ResultDto.buildSuccessData(resultMap);
     }
 }

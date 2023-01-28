@@ -73,4 +73,9 @@ public class StuExerciseDetail {
     /** 该题目班级平均情况 **/
     private SchemeDetailDto schemeDetailDto;
 
+    /**
+     * 最高相似度
+     */
+    private  Long  maximumSimilarity;
+
 }

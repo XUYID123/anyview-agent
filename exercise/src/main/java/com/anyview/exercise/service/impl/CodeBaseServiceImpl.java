@@ -325,6 +325,7 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
                         tag = true;
                         maxSimilarity = 100L;
                         mostSimilarCodeBase = i;
+                        codeBases.get(i).setWeight(codeBases.get(i).getWeight() + 1);
                     }else {
                         //获取最大相似度的对应的版本
                         if (maxSimilarity < new Double(similarity * 100).longValue()) {
@@ -340,6 +341,8 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
                     insertCode.setMostSimilarity(maxSimilarity);
                     insertCode.setMostSimilarityVersion(codeBases.get(mostSimilarCodeBase).getVersion());
                     codeBaseDao.insert(insertCode);
+                }else {
+                    codeBaseDao.update(codeBases.get(mostSimilarCodeBase));
                 }
             }
             exerciseDao.updateTheMostSimilarity(insertCode.getVersion(), maxSimilarity,

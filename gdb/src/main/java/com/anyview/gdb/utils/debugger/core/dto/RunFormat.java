@@ -31,7 +31,7 @@ public class RunFormat {
     /**
      * 题目类型
      */
-    private Integer problemType;
+    private Integer kind;
 
     public RunFormat(String questionFullName, Integer eID) {
         this.questionFullName=questionFullName;

@@ -159,7 +159,7 @@ public class CodeServiceImpl implements CodeService {
                 }
                 exercise.setExerciseStatus(2);
 //                需要代码检测
-                if (runFormat.getProblemType()< ProblemTypeConstants.EXAMPLES_PROBLEM){
+                if (runFormat.getKind()< ProblemTypeConstants.EXAMPLES_PROBLEM){
                     exerciseService.detectCode(exercise);
                 }
             }

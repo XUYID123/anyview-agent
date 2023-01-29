@@ -121,9 +121,6 @@ public class LabCodeServiceImpl implements LabCodeService {
         Map<String, Object> dtoMap = MapUtil.obj2Map(labExercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0;
 //        需要代码检测
-        if (passed&& runInfo.getProblemType().equals(LabProblemTypeConstants.PROGRAMMING_QUESTION)){
-            labExerciseService.detectCode(labExercise);
-        }
         if(!data.isNeedInput()) {
             // exam 与 代码检测
 //                // publish msg of question pass

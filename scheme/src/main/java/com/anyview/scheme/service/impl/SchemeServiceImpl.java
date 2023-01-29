@@ -147,6 +147,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             jsonObject.put("doc", question.getSubject());
             jsonObject.put("language", question.getLanguage());
             jsonObject.put("completes",completes);
+            jsonObject.put("problemType",question.getType());
             // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
             if (exercise.getContent() == null) {
                 //从题目模板中获取，由于python类型答案右前缀后缀，这里去除

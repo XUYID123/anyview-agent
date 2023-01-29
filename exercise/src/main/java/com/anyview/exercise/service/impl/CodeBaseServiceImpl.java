@@ -325,6 +325,7 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
                         tag = true;
                         maxSimilarity = 100L;
                         mostSimilarCodeBase = i;
+                        codeBases.get(i).setWeight(codeBases.get(i).getWeight() + 1);
                     }else {
                         //获取最大相似度的对应的版本
                         if (maxSimilarity < new Double(similarity * 100).longValue()) {
@@ -340,10 +341,13 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
                     insertCode.setMostSimilarity(maxSimilarity);
                     insertCode.setMostSimilarityVersion(codeBases.get(mostSimilarCodeBase).getVersion());
                     codeBaseDao.insert(insertCode);
+                }else {
+                    codeBaseDao.update(codeBases.get(mostSimilarCodeBase));
                 }
-                exerciseDao.updateTheMostSimilarity(insertCode.getVersion(), maxSimilarity,codeBases.get(mostSimilarCodeBase).getVersion());
-                log.info("Eid为{}代码检测完毕!", eid);
             }
+            exerciseDao.updateTheMostSimilarity(insertCode.getVersion(), maxSimilarity,
+                    codeBases.size() <= 0 ? -1 :codeBases.get(mostSimilarCodeBase).getVersion());
+            log.info("Eid为{}代码检测完毕!", eid);
         }
     }
 
@@ -657,7 +661,7 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
         Exercise e = exerciseDao.getExerciseByEid(eid.intValue());
         Student s = studentDao.findByExerciseId(eid);
         master = new ExerciseDetail(e.getEid(),s.getClassName(),s.getUsername(),s.getId(),s.getName(),s.getSex(),e.getFirstPastCode(),e.getExerciseStatus(),e.getFirstPastTime(),e.getMaximumSimilarity());
-        if (e.getMaximumSimilarity() != -1) {
+        if (e.getMaximumSimilarity() != -1 && e.getMostSimilarVersion() != -1) {
             Exercise exercise = exerciseDao.getExerciseByEid(e.getMostSimilarVersion().intValue());
             Student student = studentDao.findByExerciseId(e.getMostSimilarVersion());
             mostSimilar = new ExerciseDetail(exercise.getEid(),student.getClassName(),student.getUsername(),student.getId(),student.getName(),student.getSex(),exercise.getFirstPastCode(),exercise.getExerciseStatus(),exercise.getFirstPastTime(),exercise.getMaximumSimilarity());

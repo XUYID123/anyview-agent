@@ -10,6 +10,7 @@ import com.anyview.exercise.service.CodeBaseService;
 import com.anyview.exercise.service.constant.CodeBaseStatusConstant;
 import com.anyview.exercise.service.constant.CodeSimilarityErrorConstant;
 import com.anyview.exercise.util.ShellUtil;
+import com.anyview.exercise.util.XmlUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.similarCalculations.AnyviewC;
 import com.anyview.utils.similarCalculations.GSTGeneral;
@@ -657,14 +658,22 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
     @Override
     public ResultDto<?> stuMostSimilarCompare(Long eid) {
         Map<String,Object> resultMap = new HashMap<>();
-        ExerciseDetail master, mostSimilar = null;
+        ExerciseDetail master = null, mostSimilar = null;
         Exercise e = exerciseDao.getExerciseByEid(eid.intValue());
         Student s = studentDao.findByExerciseId(eid);
-        master = new ExerciseDetail(e.getEid(),s.getClassName(),s.getUsername(),s.getId(),s.getName(),s.getSex(),e.getFirstPastCode(),e.getExerciseStatus(),e.getFirstPastTime(),e.getMaximumSimilarity());
+        try {
+            master = new ExerciseDetail(e.getEid(),s.getClassName(),s.getUsername(),s.getId(),s.getName(),s.getSex(), XmlUtil.exerciseContent(e.getFirstPastCode()),e.getExerciseStatus(),e.getFirstPastTime(),e.getMaximumSimilarity());
+        } catch (DocumentException documentException) {
+            log.error("首次通过代码xml解析失败,eid:{}",eid);
+        }
         if (e.getMaximumSimilarity() != -1 && e.getMostSimilarVersion() != -1) {
             Exercise exercise = exerciseDao.getExerciseByEid(e.getMostSimilarVersion().intValue());
             Student student = studentDao.findByExerciseId(e.getMostSimilarVersion());
-            mostSimilar = new ExerciseDetail(exercise.getEid(),student.getClassName(),student.getUsername(),student.getId(),student.getName(),student.getSex(),exercise.getFirstPastCode(),exercise.getExerciseStatus(),exercise.getFirstPastTime(),exercise.getMaximumSimilarity());
+            try {
+                mostSimilar = new ExerciseDetail(exercise.getEid(),student.getClassName(),student.getUsername(),student.getId(),student.getName(),student.getSex(),XmlUtil.exerciseContent(exercise.getFirstPastCode()),exercise.getExerciseStatus(),exercise.getFirstPastTime(),exercise.getMaximumSimilarity());
+            } catch (DocumentException documentException) {
+                log.error("首次通过代码xml解析失败,eid:{}",exercise.getEid());
+            }
         }
         resultMap.put("master",master);
         resultMap.put("mostSimilar",mostSimilar);

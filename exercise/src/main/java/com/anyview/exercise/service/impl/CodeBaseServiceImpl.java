@@ -298,9 +298,10 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
     public void incrementalDetection(Long eid) {
         //获取新增的exercise
         Exercise exercise = exerciseDao.getExerciseContent(eid);
-        //需要先判断题目是否为例题,为例题就不进行检测
-        if (questionDao.getProblemKind(exercise.getPid()) == 3) {
-            log.info("Eid为{}为例题无需检测!", exercise.getEid());
+        //需要先判断题目或简单题是否为例题,为例题或简单题就不进行检测
+        int problemKind = questionDao.getProblemKind(exercise.getPid());
+        if (problemKind == 3 || problemKind == 4) {
+            log.info("Eid为{}为例题或简单题,无需检测!", exercise.getEid());
         } else {
             HashMap<String, Object> map = new HashMap<>();
             Long maxSimilarity = 0L;

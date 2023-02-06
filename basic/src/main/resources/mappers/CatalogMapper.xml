@@ -60,6 +60,7 @@
 			e.CmpCount,
 			e.CmpRightCount,
 			e.CmpErrorCount,
+			e.maximum_similarity,
 			e.FirstPastTime,
 			e.LastTime,
 			e.randomUpdateTime,

@@ -135,7 +135,7 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	List<Integer> getAllPid();
 
 	/**
-	 * 获去exercise对应的pid所属的题目类型;0编程，1填空，2改错，3例题
+	 * 获去exercise对应的pid所属的题目类型;0编程，1填空，2改错，3例题，4简单题
 	 * @param pid
 	 * @return
 	 */

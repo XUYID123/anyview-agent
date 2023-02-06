@@ -318,33 +318,37 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
             if (codeBases.size() <= 0) {
                 codeBaseDao.insert(insertCode);
             } else {
-                for (int i = 0; i < codeBases.size() && !tag; i++) {
-                    double similarity = codeComparision(exercise.getFirstPastCode(), codeBases.get(i).getCode());
-                    //相似度为100时
-                    if (Math.abs(1.000000d - similarity) < CodeSimilarityErrorConstant.SIMILARITY_ERROR) {
-                        //代码库中的检测代码代码权重+1
-                        //exercise设置最大相似度100
-                        tag = true;
-                        maxSimilarity = 100L;
-                        mostSimilarCodeBase = i;
-                        codeBases.get(i).setWeight(codeBases.get(i).getWeight() + 1);
-                    }else {
-                        //获取最大相似度的对应的版本
-                        if (maxSimilarity < new Double(similarity * 100).longValue()) {
+                try {
+                    for (int i = 0; i < codeBases.size() && !tag; i++) {
+                        double similarity = codeComparision(exercise.getFirstPastCode(), codeBases.get(i).getCode());
+                        //相似度为100时
+                        if (Math.abs(1.000000d - similarity) < CodeSimilarityErrorConstant.SIMILARITY_ERROR) {
+                            //代码库中的检测代码代码权重+1
+                            //exercise设置最大相似度100
+                            tag = true;
+                            maxSimilarity = 100L;
                             mostSimilarCodeBase = i;
-                            //取较大的相似度
-                            maxSimilarity = new Double(similarity * 100).longValue();
+                            codeBases.get(i).setWeight(codeBases.get(i).getWeight() + 1);
+                        }else {
+                            //获取最大相似度的对应的版本
+                            if (maxSimilarity < new Double(similarity * 100).longValue()) {
+                                mostSimilarCodeBase = i;
+                                //取较大的相似度
+                                maxSimilarity = new Double(similarity * 100).longValue();
+                            }
                         }
                     }
-                }
 
-                if (!tag){
-                    //不存在相似度100%
-                    insertCode.setMostSimilarity(maxSimilarity);
-                    insertCode.setMostSimilarityVersion(codeBases.get(mostSimilarCodeBase).getVersion());
-                    codeBaseDao.insert(insertCode);
-                }else {
-                    codeBaseDao.update(codeBases.get(mostSimilarCodeBase));
+                    if (!tag){
+                        //不存在相似度100%
+                        insertCode.setMostSimilarity(maxSimilarity);
+                        insertCode.setMostSimilarityVersion(codeBases.get(mostSimilarCodeBase).getVersion());
+                        codeBaseDao.insert(insertCode);
+                    }else {
+                        codeBaseDao.update(codeBases.get(mostSimilarCodeBase));
+                    }
+                } catch (Exception exception) {
+                    log.error("Eid为{}代码检测失败!", eid);
                 }
             }
             exerciseDao.updateTheMostSimilarity(insertCode.getVersion(), maxSimilarity,

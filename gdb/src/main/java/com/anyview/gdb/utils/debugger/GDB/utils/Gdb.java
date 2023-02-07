@@ -1,10 +1,12 @@
 package com.anyview.gdb.utils.debugger.GDB.utils;
 
+import com.alibaba.spring.util.ObjectUtils;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.*;
 import java.util.*;
@@ -62,6 +64,8 @@ public class Gdb {
     private List<VisualData> visualData;
     private List<String> freedAddresses;
 
+    //Debug下一步专用，记录还没开始下一步时程序所在的函数
+    private String preFuncName;
 
     //进入check函数的次数
     private Integer checkNumber=0;
@@ -253,6 +257,9 @@ public class Gdb {
         data.setStatus(status);
         data.setLineNum(lineNum);
         String lastLineNum = lineNum;
+
+        //当前程序所在的函数
+        preFuncName = getFuncName();
 
         writer.write(cmd);
         writer.flush();
@@ -600,6 +607,18 @@ public class Gdb {
         return backTrace;
     }
 
+    /**
+     * 获取当前程序所在的函数
+     * @return
+     * @throws IOException
+     */
+    private String getFuncName() throws IOException{
+        String bt = getBackTrace(true).get(0);
+        int end = bt.indexOf("(");
+
+        return end == -1 ? bt : bt.substring(0, end).trim();
+    }
+
 
 
     /**
@@ -689,7 +708,20 @@ public class Gdb {
                 writer.flush();
                 gdbReader.flush(data);
             }
-            if (!data.isEnd()) redirect();
+            if (!data.isEnd()) {
+                //获取当前程序所在的函数
+                String nowFuncName = getFuncName();
+                //调试中，进行next正常应该进入当前程序的下一行
+                //但如果要next的是一个函数，并且函数中还调用了free函数，则程序会在free函数中停下，然后在进行finish跳出free函数
+                //此时程序应该是停留在free函数的下一行，所以应该再次finish到达原程序的下一行
+                if (StringUtils.isNotEmpty(preFuncName) && !preFuncName.equals(nowFuncName) && cmd.contains("next")) {
+                    writer.write("finish\n");
+                    writer.flush();
+                    gdbReader.flush(data);
+                }
+
+                redirect();
+            }
             return;
         }
 

@@ -6,10 +6,7 @@ import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.LabDebugService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.NextStepInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.QuitDebugInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,6 +47,27 @@ public class LabDebugController {
     public ResultDto<?> nextStep(NextStepInfo nextStepInfo){
         nextStepInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeNextStep(nextStepInfo);
+    }
+
+    /**
+     * 跳出当前函数
+     * @param skipOutInfo skipOutInfo
+     * @return ResultDto
+     */
+    @PostMapping("/skipOut")
+    @XdbControllerLog(description = "用户请求跳出当前函数")
+    @UpdateXdbLastOperateTime
+    public ResultDto<?> skipOut(SkipOutInfo skipOutInfo){
+        skipOutInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        return labDebugService.executeSkipOut(skipOutInfo);
+    }
+
+    @PostMapping("/restart")
+    @XdbControllerLog(description = "用户请求重新开启调试")
+    @UpdateXdbLastOperateTime
+    public ResultDto<?> restartDebug(RestartInfo restartInfo) {
+        restartInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        return labDebugService.executeRestartDebug(restartInfo);
     }
 
     /**

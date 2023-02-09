@@ -225,6 +225,71 @@ public class GdbLab {
     }
 
     /**
+     * 跳出当前函数 若在其他函数执行finish，若在主函数执行continue 因为主函数不能执行finish
+     * @return Data
+     * @throws IOException
+     */
+    public Data skipOut() throws IOException{
+        //当前在哪个函数
+        String  function;
+        List<String> bts = getBackTrace(false);
+        if (bts.size() > 0) {
+            int start=0, end=0;
+            String funcStr = bts.get(0);
+            if ((start = funcStr.indexOf(" at ")) != -1) {
+                start += 4;
+            }
+            else if ((start = funcStr.indexOf(" from ")) != -1) {
+                start += 6;
+            }
+            end = funcStr.indexOf("(");
+            //函数名
+            function = end == -1 ? funcStr : funcStr.substring(0, end).trim();
+
+        } else {
+            function = "main";
+        }
+        gdbReader.setInterrupted(false);
+        data.clear();
+        data.setStatus(status);
+        if ("main".equals(function)){
+            writer.write("continue\n");
+        }else {
+            writer.write("finish\n");
+        }
+        writer.flush();
+        gdbReader.flush(data);
+        if (!data.isEnd()){
+            redirect();
+        }
+        setDebugDetailsLab();
+        return data;
+    }
+
+    /**
+     * 重新开启调试
+     * @return
+     * @throws IOException
+     */
+    public Data restartDebug() throws IOException{
+        gdbReader.setInterrupted(false);
+        data.clear();
+        data.setStatus(status);
+        writer.write("run\n");
+        writer.flush();
+        writer.write("y\n");
+        writer.flush();
+        gdbReader.flush(data);
+
+        if (!data.isEnd()) {
+            redirect();
+        }
+        setDebugDetailsLab();
+
+        return data;
+    }
+
+    /**
      * 当程序停在scanf、getchar等函数时，阻塞程序，让用户进行输入
      * 当程序跳出属于学生的文件（例如进入库函数），直接退出，返回到学生的文件
      *

@@ -289,32 +289,16 @@ public class Gdb {
      * @throws IOException
      */
     public Data skipOut() throws IOException{
+        cmd = "skipOut";
         //当前在哪个函数
-        String  function;
-        List<String> bts = getBackTrace(false);
-        if (bts.size() > 0) {
-            int start=0, end=0;
-            String funcStr = bts.get(0);
-            if ((start = funcStr.indexOf(" at ")) != -1) {
-                start += 4;
-            }
-            else if ((start = funcStr.indexOf(" from ")) != -1) {
-                start += 6;
-            }
-            end = funcStr.indexOf("(");
-            //函数名
-            function = end == -1 ? funcStr : funcStr.substring(0, end).trim();
-
-        } else {
-            function = "main";
-        }
+        preFuncName = getFuncName();
         gdbReader.setInterrupted(false);
         data.clear();
         data.setRandomSeed(randomSeed);
         data.setStatus(status);
         data.setLineNum(lineNum);
 
-        if ("main".equals(function)){
+        if ("main".equals(preFuncName)){
             writer.write("continue\n");
             writer.flush();
             gdbReader.flush(data);
@@ -718,6 +702,30 @@ public class Gdb {
                     writer.write("finish\n");
                     writer.flush();
                     gdbReader.flush(data);
+                }
+                //与next有一些类似，调出函数的时候如果遇到free函数会停下来
+                else if ("skipOut".equals(cmd)) {
+                    //如果是在main函数中调出函数，遇到free函数后应continue
+                    if ("main".equals(preFuncName)) {
+                        writer.write("continue\n");
+                        writer.flush();
+                        gdbReader.flush(data);
+                    } else {
+                        writer.write("finish\n");
+                        writer.flush();
+                        gdbReader.flush(data);
+
+                        //此时应停在free函数的下一行
+                        nowFuncName = getFuncName();
+                        while (!data.isEnd()) {
+                            writer.write("finish\n");
+                            writer.flush();
+                            gdbReader.flush(data);
+                            //先进行finish再比较nowFuncName与preFuncName
+                            if (nowFuncName.equals(preFuncName)) break;
+                            nowFuncName = getFuncName();
+                        }
+                    }
                 }
 
                 redirect();

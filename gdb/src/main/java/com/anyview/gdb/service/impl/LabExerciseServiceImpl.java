@@ -58,14 +58,6 @@ public class LabExerciseServiceImpl implements LabExerciseService {
     }
 
     @Override
-    public void detectCode(LabExercise labExercise){
-        HashMap<String,Integer> map = new HashMap<>(4);
-        map.put("eid",labExercise.getId().intValue());
-        rabbitTemplate.convertAndSend(MqConstants.DIRECT_EXCHANGE,MqConstants.CODEBASE_ROUTING,map);
-        log.info("发送的消息为：{}", map);
-    }
-
-    @Override
     @Transactional(rollbackFor = Throwable.class)
     public ResultDto<?> saveCode(Long labExerciseId, List<CodingFileInfo> codeInfo) {
         List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId);

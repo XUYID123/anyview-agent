@@ -158,10 +158,6 @@ public class CodeServiceImpl implements CodeService {
                     rabbitTemplate.convertAndSend("direct.exchange", "direct.routing-key", examRedisMsg);
                 }
                 exercise.setExerciseStatus(2);
-//                需要代码检测
-                if (runFormat.getKind()< ProblemTypeConstants.EXAMPLES_PROBLEM){
-                    exerciseService.detectCode(exercise);
-                }
             }
             if (!passed && !ExerciseStatusEnum.COMPLETED.getStatus().equals(exercise.getExerciseStatus())) {
                 exercise.setExerciseStatus(1);
@@ -173,6 +169,10 @@ public class CodeServiceImpl implements CodeService {
             }
             // 保存运行结果
             exerciseService.saveRunResult(data, runFormat.getIsTeacher(), exercise, errorOrder, exerciseService.isEndedExam(exercise));
+            //代码检测
+            if (runFormat.getKind()< ProblemTypeConstants.EXAMPLES_PROBLEM){
+                exerciseService.detectCode(exercise);
+            }
         }
         // return
         dtoMap.put(PASS, passed);

@@ -22,12 +22,6 @@ public interface LabExerciseService {
     ResultDto<?> saveRunResult(Data data, LabExercise labExercise);
 
     /**
-     * 代码检测消息的生产者
-     * @param labExercise 实验题做题数据
-     */
-    void detectCode(LabExercise labExercise);
-
-    /**
      * 获取代码信息
      * @param labExerciseId labExerciseId
      * @return 代码信息

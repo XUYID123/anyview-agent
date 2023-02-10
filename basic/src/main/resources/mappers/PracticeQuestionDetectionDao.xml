@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.PracticeQuestionDetectionDao">
+    <resultMap id="PracticeQuestionDetectionResultMap" type="com.anyview.entity.PracticeQuestionDetection">
+        <id property="id" column="id"/>
+        <result property="practiceQuestionId" column="practice_question_id"/>
+        <result property="version" column="version"/>
+        <result property="exerciseContent" column="exercise_content"/>
+        <result property="weight" column="weight"/>
+        <result property="sample" column="sample"/>
+        <result property="mostSimilarityVersion" column="most_similarity_version"/>
+        <result property="mostSimilarity" column="most_similarity"/>
+        <result property="enable" column="enable"/>
+    </resultMap>
+
+    <sql id="basic_column">
+        id, practice_question_id,version,exercise_content,weight,sample,most_similarity_version,most_similarity,enable
+    </sql>
+
+    <sql id="insert_common_value-column">
+        #{id},
+        #{practiceQuestionId},
+        #{version},
+        #{exerciseContent},
+        #{weight},
+        #{sample},
+        #{mostSimilarityVersion},
+        #{mostSimilarity},
+        #{enable}
+    </sql>
+
+    <sql id="order_rule">
+        <choose>
+            <when test="sortRule=='asc' or sortRule=='ASC'">ASC</when>
+            <when test="sortRule=='desc' or sortRule=='DESC'">DESC </when>
+            <otherwise>ASC </otherwise>
+        </choose>
+    </sql>
+
+    <sql id="order_column">
+        <choose>
+            <when test="sortRuleName=='version'">version</when>
+            <when test="sortRuleName=='weight'">weight</when>
+            <when test="sortRuleName='enable'">enable</when>
+        </choose>
+    </sql>
+
+    <sql id="set_column">
+        <if test="enable!=null">
+            enable=#{enable},
+        </if>
+        <if test="mostSimilarityVersion!=null">
+            most_similarity_version=#{mostSimilarityVersion},
+        </if>
+        <if test="mostSimilarity!=null">
+            most_similarity=#{mostSimilarity},
+        </if>
+        <if test="sample!=null">
+            sample=#{sample},
+        </if>
+        <if test="weight!=null">
+            weight=#{weight},
+        </if>
+    </sql>
+
+    <select id="findByParams" resultMap="PracticeQuestionDetectionResultMap">
+        SELECT <include refid="basic_column"/> FROM practice_question_detection
+        WHERE 1=1
+        <if test="id!=null ">
+            AND id=#{id}
+        </if>
+        <if test="practiceQuestionId!=null">
+            AND practice_question_id=#{practiceQuestionId}
+        </if>
+        <if test="version!=null">
+            AND version=#{version}
+        </if>
+        <if test="exerciseContent!=null and exerciseContent!=''">
+            AND exercise_content=#{exerciseContent}
+        </if>
+        <if test="weight!=null">
+            AND weight=#{weight}
+        </if>
+        <if test="enable!=null">
+            AND enable=#{enable}
+        </if>
+        <if test="mostSimilarityVersion!=null">
+            AND most_similarity_version=#{mostSimilarityVersion}
+        </if>
+        <if test="mostSimilarity!=null">
+            AND most_similarity=#{mostSimilarity}
+        </if>
+        <if test="sample!=null">
+            AND sample=#{sample}
+        </if>
+        ORDER BY
+        <include refid="order_column"/>
+        <include refid="order_rule"/>
+    </select>
+
+    <insert id="insert" parameterType="com.anyview.entity.PracticeQuestionDetection">
+        INSERT INTO practice_question_detection(<include refid="basic_column"/>)
+        VALUES
+        (
+        <include refid="insert_common_value-column"/>
+        )
+    </insert>
+
+    <update id="update" parameterType="com.anyview.entity.PracticeQuestionDetection">
+        UPDATE practice_question_detection
+        <set>
+            <include refid="set_column"/>
+        </set>
+        WHERE id=#{id}
+    </update>
+
+</mapper>

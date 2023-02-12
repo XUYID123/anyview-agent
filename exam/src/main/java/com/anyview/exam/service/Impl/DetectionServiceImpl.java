@@ -49,7 +49,8 @@ public class DetectionServiceImpl implements DetectionService {
             char[] chars = text.toCharArray();
             int i = chars.length - 1;
             for (; i >= 0; i--) {
-                if (String.valueOf(chars[i]).matches("[\u4e00-\u9fa5]")) {
+                // 是中文字符或句号就停止
+                if (String.valueOf(chars[i]).matches("[\u4e00-\u9fa5|。]")) {
                     break;
                 }
             }
@@ -67,13 +68,13 @@ public class DetectionServiceImpl implements DetectionService {
     }
 
     @Override
-    public void detectPracticeQuestion(PracticeQuestionExercise pqe) {
+    public void detectPracticeQuestion(PracticeQuestionExercise pqe, Long id) {
         HashMap<String, Object> map = new HashMap<>();
         Long maxSimilarity = 0L;
         int mostSimilarDetection = 0;
         Boolean tag = false;
-        PracticeQuestionDetection questionDetection = new PracticeQuestionDetection(null, pqe.getPracticeQuestionId(), pqe.getId(), pqe.getExerciseContent(), 0L, 1, 0L, 0L, 1);
-        map.put("practice_question_id", pqe.getPracticeQuestionId());
+        PracticeQuestionDetection questionDetection = new PracticeQuestionDetection(null, pqe.getPracticeQuestionId(), id, pqe.getExerciseContent(), 0L, 1, 0L, 0L, 1);
+        map.put("practiceQuestionId", pqe.getPracticeQuestionId());
         map.put("enable", 1);
         map.put("sample", 1);
         map.put("sortRule", "DESC");
@@ -115,10 +116,10 @@ public class DetectionServiceImpl implements DetectionService {
                     practiceQuestionDetectionDao.update(detections.get(mostSimilarDetection));
                 }
             } catch (Exception exception) {
-                log.error("PracticeQuestionExerciseId为{}代码检测失败!", pqe.getId());
+                log.error("PracticeQuestionExerciseId为{}代码检测失败!", id);
             }
         }
-        log.info("PracticeQuestionExerciseId为{}代码检测完毕!", pqe.getId());
+        log.info("PracticeQuestionExerciseId为{}代码检测完毕!", id);
     }
 
     /**

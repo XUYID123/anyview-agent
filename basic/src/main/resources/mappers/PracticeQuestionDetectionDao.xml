@@ -67,7 +67,7 @@
 
     <select id="findByParams" resultMap="PracticeQuestionDetectionResultMap">
         SELECT <include refid="basic_column"/> FROM practice_question_detection
-        WHERE 1=1
+        <where>
         <if test="id!=null ">
             AND id=#{id}
         </if>
@@ -95,6 +95,7 @@
         <if test="sample!=null">
             AND sample=#{sample}
         </if>
+        </where>
         ORDER BY
         <include refid="order_column"/>
         <include refid="order_rule"/>

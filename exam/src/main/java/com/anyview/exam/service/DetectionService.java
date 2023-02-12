@@ -19,5 +19,5 @@ public interface DetectionService {
      * 实验题旁边练习题的代码检测
      * @param
      */
-    void detectPracticeQuestion(PracticeQuestionExercise pqe);
+    void detectPracticeQuestion(PracticeQuestionExercise pqe,Long id);
 }

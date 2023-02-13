@@ -287,16 +287,17 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         }
         //代码检测
         Long id = old.getId();
-        detectionExecutor.execute(()->{
-            if (type==5){
+        //题目类型为5并且不是暂存
+        if (type == 5&& !pqe.getIsTempSaved()) {
+            detectionExecutor.execute(() -> {
                 //答案合理性检验，后面可能要优化
                 Boolean b = detectionService.isValidDetection(pqe);
-                //合理并且不是暂存
-                if (b&&!pqe.getIsTempSaved()){
-                    detectionService.detectPracticeQuestion(pqe,id);
+                //合理
+                if (b) {
+                    detectionService.detectPracticeQuestion(pqe, id);
                 }
-            }
-        });
+            });
+        }
         if (isSelect && !pqe.getIsTempSaved()) {
             // 自动判分
             score = autoEvaluate(pqe);

@@ -21,6 +21,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.OutputStream;
 import java.util.*;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -85,6 +86,12 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
     @Resource
     private LabSchemePracticeQuestionFinishTimeDao labSchemePracticeQuestionFinishTimeDao;
+
+    @Resource
+    private DetectionService detectionService;
+
+    @Resource(name = "detectionExecutor")
+    private ThreadPoolExecutor detectionExecutor;
 
     @Override
     @PostConstruct
@@ -277,6 +284,19 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         // 校验提交有效性
         if (!isValidSubmit(pqe, isSelect)) {
             return ResultDto.buildSimpleErrorMessage("请确保至少输入了一个非空格字符 or 上传了一张图片 or 上传了一个视频 or 上传了一个附件");
+        }
+        //代码检测
+        Long id = old.getId();
+        //题目类型为5并且不是暂存
+        if (type == 5&& !pqe.getIsTempSaved()) {
+            detectionExecutor.execute(() -> {
+                //答案合理性检验，后面可能要优化
+                Boolean b = detectionService.isValidDetection(pqe);
+                //合理
+                if (b) {
+                    detectionService.detectPracticeQuestion(pqe, id);
+                }
+            });
         }
         if (isSelect && !pqe.getIsTempSaved()) {
             // 自动判分

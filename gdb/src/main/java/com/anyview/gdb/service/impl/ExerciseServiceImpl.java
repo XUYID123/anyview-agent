@@ -8,6 +8,7 @@ import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.gdb.enums.ExerciseStatusEnum;
 import com.anyview.gdb.enums.constants.MqConstants;
+import com.anyview.gdb.enums.constants.ProblemTypeConstants;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
@@ -214,7 +215,7 @@ public class ExerciseServiceImpl implements ExerciseService {
 
     @Override
     @Transactional
-    public void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam) {
+    public void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam,Integer kind) {
         if (data.isEnd() && !isTeacher) {
             setRandom(data, exercise);
             if ((errorOrder == null || errorOrder.isEmpty()) && data.getRight_num() > 0 && data.getError_num() == 0 &&
@@ -227,6 +228,10 @@ public class ExerciseServiceImpl implements ExerciseService {
                     exercise.setFirstPastCode(studentAnswer);
                     exercise.setLastPastCode(studentAnswer);
                     savePastCode(exercise);
+                    //代码检测，只检测第一次通过的
+                    if (kind< ProblemTypeConstants.EXAMPLES_PROBLEM){
+                        detectCode(exercise);
+                    }
                 }else {
                     exercise.setLastPastCode(studentAnswer);
                     savePastCode(exercise);

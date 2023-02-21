@@ -116,6 +116,8 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
         List<ScoreTable> needInsert = new LinkedList<>();
         // 成绩表
         List<ScoreTableDto> dtos = new LinkedList<>();
+        Integer practiceProportion = scoreTableDao.findPracticeProportion(schemeId, classId);
+        Integer processProportion = scoreTableDao.findProcessProportion(schemeId, classId);
         for (Student student : students) {
             ScoreTable scoreTable = stuScoreMap.get(student.getId());
             List<Exercise> stuExercise = stuExeMap.get(student.getId());
@@ -142,6 +144,8 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
                 scoreTable.setPassNum((int) pn);
                 scoreTable.setCorrectFlag(0);
                 scoreTable.setTotalTime(at);
+                scoreTable.setProcessProportion(practiceProportion);
+                scoreTable.setProcessProportion(processProportion);
                 needInsert.add(scoreTable);
             }
             ScoreTableDto dto = new ScoreTableDto();

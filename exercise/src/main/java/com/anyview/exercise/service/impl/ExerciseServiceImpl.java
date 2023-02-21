@@ -518,7 +518,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             param.put(ScoreTableDao.PARAM_VID, schemeId);
             param.put(ScoreTableDao.PARAM_CID, classId);
             List<Long> existedSids = scoreTableDao.findByParams(param).stream().map(ScoreTable::getSid).collect(Collectors.toList());
-
+            Integer practiceProportion = scoreTableDao.findPracticeProportion(schemeId, classId);
+            Integer processProportion = scoreTableDao.findProcessProportion(schemeId, classId);
             //过滤已添加的成绩表
             List<ScoreTable> needInsert = students.stream().filter(student -> !existedSids.contains(student.getId())).map(student -> {
                 ScoreTable scoreTable = new ScoreTable();
@@ -528,6 +529,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 scoreTable.setSid(student.getId());
                 scoreTable.setCid(classId);
                 scoreTable.setVid(schemeId);
+                scoreTable.setProcessProportion(practiceProportion);
+                scoreTable.setProcessProportion(processProportion);
                 return scoreTable;
             }).collect(Collectors.toList());
 

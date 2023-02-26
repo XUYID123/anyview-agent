@@ -514,6 +514,12 @@
         WHERE PID = #{pk}
     </select>
 
+    <select id="findSubjectById" resultType="java.lang.String">
+        SELECT subject
+        FROM problemtable
+        WHERE PID = #{pk}
+    </select>
+
     <select id="findByWorkingTableVid" resultType="com.anyview.dto.WorktableQuestion">
 		select problemtable.PID,
 		problemtable.PName,
@@ -706,4 +712,5 @@
                 ON p.PID = e.PID 
         WHERE e.EID = #{exerciseId};
     </select>
+
 </mapper>

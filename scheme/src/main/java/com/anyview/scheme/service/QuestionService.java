@@ -4,6 +4,7 @@ import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
+import com.anyview.entity.SaveQuestionsObj;
 import com.anyview.scheme.model.dto.QuestionDto;
 import com.anyview.scheme.model.dto.QuestionListDto;
 import com.anyview.service.BaseService;
@@ -50,7 +51,7 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 * @param question 单个题目
 	 * @return
 	 */
-	void saveQuestion(QuestionDto question);
+	Integer saveQuestion(QuestionDto question);
 
 	/**
 	 * 保存多个题目
@@ -60,7 +61,7 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 * @param questions 题目列表
 	 * @return :
 	 */
-	Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions);
+	 SaveQuestionsObj saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<Question> questions);
 
 
 
@@ -115,4 +116,9 @@ public interface QuestionService extends BaseService<Long, Question> {
      */
     String getCodeTemplateByExerciseId(Long exerciseId);
 
+	/**
+	 * 清空本题目代码库
+	 * @param pid
+	 */
+	void clearCodeBase(Long pid);
 }

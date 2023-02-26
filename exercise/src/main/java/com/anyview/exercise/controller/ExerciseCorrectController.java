@@ -760,6 +760,13 @@ public class ExerciseCorrectController {
         }
     }
 
+    /**
+     * @return resultDto 返回可选择的最早时间
+     */
+    @GetMapping("/getEarliestTime")
+    public ResultDto<?> getEarliestTime(){
+        return ResultDto.buildSuccessData(exerciseCorrectService.getEarliestTime());
+    }
 }
 
 

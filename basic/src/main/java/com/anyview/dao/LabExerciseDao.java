@@ -12,6 +12,12 @@ import java.util.Map;
  **/
 public interface LabExerciseDao extends BaseDao<Long, LabExercise> {
 
+    /**
+     * 通过insert ignore添加数据, 唯一联合约束为 `student_id`, `class_id`, `question_id`, `scheme_id`, `Enabled`
+     * @return 影响行数
+     */
+    Integer insertIgnore(LabExercise labExercise);
+
     LabExercise getExerciseByEid(Long labExerciseId);
 
     /**

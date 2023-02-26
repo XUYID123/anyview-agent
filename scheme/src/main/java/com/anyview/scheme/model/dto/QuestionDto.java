@@ -91,4 +91,7 @@ public class QuestionDto {
     /**公开学校id*/
     private List<Long> schoolIds;
 
+    /** 是否清空代码库 */
+    private Boolean isClear = Boolean.FALSE;
+
 }

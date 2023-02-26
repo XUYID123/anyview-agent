@@ -11,4 +11,5 @@ public class ExeInputFormat {
     private Integer eID;
     private String inputStr;
     private Boolean isTeacher;
+    private Integer kind;
 }

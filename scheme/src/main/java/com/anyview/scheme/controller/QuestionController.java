@@ -15,6 +15,7 @@ import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -24,6 +25,7 @@ import java.util.*;
 
 /**
  * 单个题目的管理
+ *
  * @author cjf lrd fzw
  */
 
@@ -49,7 +51,7 @@ public class QuestionController {
      * 根据题库id获取excel文件
      */
     @GetMapping("/download/{bankId}")
-    public void download(@PathVariable("bankId")Long bankId,
+    public void download(@PathVariable("bankId") Long bankId,
                          HttpServletResponse response) throws IOException {
         QuestionBank questionBank = questionBankService.find(bankId);
         String fileName = questionBank.getName() +
@@ -59,27 +61,32 @@ public class QuestionController {
         response.setCharacterEncoding("utf-8");
         String finalFileName = URLEncoder.encode(fileName, "UTF-8").replaceAll("\\+", "%20");
         response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + finalFileName + ".xlsx");
-        questionService.getQuestionExcelFromBankId(response.getOutputStream(),bankId);
+        questionService.getQuestionExcelFromBankId(response.getOutputStream(), bankId);
     }
 
     /**
      * 添加或更新题目
+     *
      * @param questionDto 接收题目
      */
     @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
     public ResultDto insertQuestion(@RequestBody QuestionDto questionDto) {
+        Integer remind = 0;
         try {
-            questionService.saveQuestion(questionDto);
+            remind = questionService.saveQuestion(questionDto);
         } catch (RuntimeException e) {
             log.info("WARN", e);
             return ResultDto.buildImportantErrorMessage(e.getMessage());
         }
-
+        if (remind == 1) {
+            return ResultDto.buildSuccessData("需要删除代码库");
+        }
         return ResultDto.buildSuccessData("操作完毕");
     }
 
     /**
      * 删除题目
+     *
      * @param ids 题目id数组
      */
     @DeleteMapping(CommonOperation.OPERATE)
@@ -111,6 +118,7 @@ public class QuestionController {
 
     /**
      * 从excel文件中获取题目对象
+     *
      * @param excel excel文件
      */
     @PostMapping("/getFromExcel")
@@ -121,6 +129,7 @@ public class QuestionController {
 
     /**
      * 获取file对应的信息 名称 大小 以及对应的内容
+     *
      * @param language 编程语言
      */
     @PostMapping("/getFilesValue")
@@ -135,13 +144,12 @@ public class QuestionController {
         List<FileDto> fileDtos = new LinkedList<>();
         for (int i = 0; i < files.size(); i++) {
             fileDtos.add(questionService.getFileDtoFromFileAccordingToLanguage(
-                            files.get(i),
-                            lastUpdateDate.get(i),
-                            language));
+                    files.get(i),
+                    lastUpdateDate.get(i),
+                    language));
         }
         return ResultDto.buildSuccessData(fileDtos);
     }
-
 
 
     /**
@@ -179,5 +187,11 @@ public class QuestionController {
     public ResultDto<List<QuestionListDto>> listByKnowledgePoint(Long knowledgePointId) {
         List<QuestionListDto> questions = questionService.listByKnowledgePoint(knowledgePointId);
         return ResultDto.buildSuccessData(questions);
+    }
+
+    @GetMapping("/clearCodeBase")
+    public ResultDto clearCodeBase(Long pid) {
+        questionService.clearCodeBase(pid);
+        return ResultDto.buildSuccessData("清空本题目代码库成功");
     }
 }

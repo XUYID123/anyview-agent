@@ -78,4 +78,10 @@ public interface CodeBaseService extends BaseService<Long, CodeBase> {
      */
     ResultDto<?> test();
 
+    /**
+     * 获取学生代码相似度情况
+     * @param eid
+     * @return
+     */
+    ResultDto<?> stuMostSimilarCompare(Long eid);
 }

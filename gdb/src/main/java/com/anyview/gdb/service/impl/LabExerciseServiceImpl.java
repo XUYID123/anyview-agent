@@ -7,18 +7,21 @@ import com.anyview.dao.LabQuestionDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.CodeContent;
 import com.anyview.entity.LabExercise;
-import com.anyview.entity.LabQuestion;
+import com.anyview.gdb.enums.constants.MqConstants;
 import com.anyview.gdb.service.LabExerciseService;
 import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +31,7 @@ import static com.anyview.gdb.constant.DebugConstants.COMMA;
  * @author ojj
  */
 @Service
+@Slf4j
 public class LabExerciseServiceImpl implements LabExerciseService {
 
     @Resource
@@ -38,6 +42,9 @@ public class LabExerciseServiceImpl implements LabExerciseService {
 
     @Resource
     CodeContentDao codeContentDao;
+
+    @Resource
+    RabbitTemplate rabbitTemplate;
 
     @Override
     public ResultDto<List<CodeContent>> getCode(Long labExerciseId) {

@@ -8,6 +8,7 @@ import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.gdb.enums.ExerciseStatusEnum;
 import com.anyview.gdb.enums.MatchType;
+import com.anyview.gdb.enums.constants.ProblemTypeConstants;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
@@ -167,7 +168,7 @@ public class CodeServiceImpl implements CodeService {
                 exercise.setContent(new XMLUtil().stringToXML_String(runFormat.getStuCode()));
             }
             // 保存运行结果
-            exerciseService.saveRunResult(data, runFormat.getIsTeacher(), exercise, errorOrder, exerciseService.isEndedExam(exercise));
+            exerciseService.saveRunResult(data, runFormat.getIsTeacher(), exercise, errorOrder, exerciseService.isEndedExam(exercise), runFormat.getKind());
         }
         // return
         dtoMap.put(PASS, passed);
@@ -189,7 +190,7 @@ public class CodeServiceImpl implements CodeService {
         Map<String, Object> dtoMap;
         if (data.getStatus().contains(RUN)||data.getStatus().contains("run")||data.getStatus().contains("RepeatStart")) {
             boolean endedExam = exerciseService.isEndedExam(exercise);
-            exerciseService.saveRunResult(data, isTeacher, exercise, JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class), endedExam);
+            exerciseService.saveRunResult(data, isTeacher, exercise, JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class), endedExam,exeInputFormat.getKind());
             dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
             boolean passed = exercise.getFirstPastCode() != null;
             dtoMap.put(PASS, passed);

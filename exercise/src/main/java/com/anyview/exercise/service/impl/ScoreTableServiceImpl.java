@@ -20,6 +20,7 @@ import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.exercise.util.PageUtil;
 import com.anyview.exercise.util.SortComparator;
 import com.anyview.service.impl.BaseServiceImpl;
+import io.netty.util.internal.ObjectUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -115,6 +116,8 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
         List<ScoreTable> needInsert = new LinkedList<>();
         // 成绩表
         List<ScoreTableDto> dtos = new LinkedList<>();
+        Integer practiceProportion = scoreTableDao.findPracticeProportion(schemeId, classId);
+        Integer processProportion = scoreTableDao.findProcessProportion(schemeId, classId);
         for (Student student : students) {
             ScoreTable scoreTable = stuScoreMap.get(student.getId());
             List<Exercise> stuExercise = stuExeMap.get(student.getId());
@@ -141,6 +144,8 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
                 scoreTable.setPassNum((int) pn);
                 scoreTable.setCorrectFlag(0);
                 scoreTable.setTotalTime(at);
+                scoreTable.setProcessProportion(practiceProportion);
+                scoreTable.setProcessProportion(processProportion);
                 needInsert.add(scoreTable);
             }
             ScoreTableDto dto = new ScoreTableDto();
@@ -331,8 +336,6 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
         CellStyle style = workbook.createCellStyle();
         // 居中
         style.setAlignment(HorizontalAlignment.CENTER);
-        // 设置字体大小
-        font.setFontHeightInPoints((short) 0);
         // 字体加粗
         font.setBold(true);
         for (short i = 0; i < headCell.length; i++) {

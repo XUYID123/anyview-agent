@@ -1,6 +1,7 @@
 package com.anyview.exercise.service.impl;
 
 import com.anyview.dao.*;
+import com.anyview.dto.ExerciseDetail;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.DetectionResultDto;
@@ -9,6 +10,7 @@ import com.anyview.exercise.service.CodeBaseService;
 import com.anyview.exercise.service.constant.CodeBaseStatusConstant;
 import com.anyview.exercise.service.constant.CodeSimilarityErrorConstant;
 import com.anyview.exercise.util.ShellUtil;
+import com.anyview.exercise.util.XmlUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.similarCalculations.AnyviewC;
 import com.anyview.utils.similarCalculations.GSTGeneral;
@@ -290,81 +292,68 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
         return ResultDto.buildSuccessMessage("全部题目的代码库已经建立完毕!");
     }
 
-
     //增量检测
     //获取最高相似度以及增加对应代码版本权重
     @Override
     public void incrementalDetection(Long eid) {
-
         //获取新增的exercise
         Exercise exercise = exerciseDao.getExerciseContent(eid);
-        //判断是否存在相似度为100的结果，true为有，false为无
-        //需要先判断题目是否为例题,为例题就不进行检测
-        if (questionDao.getProblemKind(exercise.getPid()) == 3) {
-            log.info("Eid为{}为例题无需检测!", exercise.getEid());
+        //需要先判断题目或简单题是否为例题,为例题或简单题就不进行检测
+        int problemKind = questionDao.getProblemKind(exercise.getPid());
+        if (problemKind == 3 || problemKind == 4) {
+            log.info("Eid为{}为例题或简单题,无需检测!", exercise.getEid());
         } else {
-            try {
-                boolean tag = false;
-                Long weight = 0L;
-                Long maxSimilarity = 0L;
-                Long mostSimilarVersion = 0L;
-                HashMap<String, Object> map = null;
-                map = new HashMap<>();
-                //获取题目对应的题库id
-                Question question = questionDao.getById(exercise.getPid());
-                CodeBase codeBase = new CodeBase(null, question.getBankId(), exercise.getPid().intValue(), exercise.getEid(), exercise.getFirstPastCode(), 0L, 0L, 0L, exercise.getEid(), CodeBaseStatusConstant.ENABLE);
-                //获取对应的题目所有的代码
-                map = new HashMap<>();
-                map.put("pid", exercise.getPid());
-                map.put("enable", CodeBaseStatusConstant.ENABLE);
-                map.put("sortRule", "DESC");
-                map.put("sortRuleName", "weight");
-                List<CodeBase> codeBases = codeBaseDao.findByParams(map);
-                if (codeBases.size() <= 0) {
-                    codeBaseDao.insert(codeBase);
-                } else {
-                    for (int i = 0; i < codeBases.size(); i++) {
+            HashMap<String, Object> map = new HashMap<>();
+            Long maxSimilarity = 0L;
+            int mostSimilarCodeBase = 0;
+            Boolean tag = false;
+            //获取题目对应的题库id
+            Question question = questionDao.getById(exercise.getPid());
+            CodeBase insertCode = new CodeBase(null, question.getBankId(), exercise.getPid().intValue(), exercise.getEid(), exercise.getFirstPastCode(), 0L, 0L, 0L, exercise.getEid(), CodeBaseStatusConstant.ENABLE);
+            map.put("pid", exercise.getPid());
+            map.put("enable", CodeBaseStatusConstant.ENABLE);
+            map.put("sortRule", "DESC");
+            map.put("sortRuleName", "weight");
+            List<CodeBase> codeBases = codeBaseDao.findByParams(map);
+            if (codeBases.size() <= 0) {
+                codeBaseDao.insert(insertCode);
+            } else {
+                try {
+                    for (int i = 0; i < codeBases.size() && !tag; i++) {
                         double similarity = codeComparision(exercise.getFirstPastCode(), codeBases.get(i).getCode());
                         //相似度为100时
                         if (Math.abs(1.000000d - similarity) < CodeSimilarityErrorConstant.SIMILARITY_ERROR) {
-                            //设置相同版本值
-                            codeBase.setSameSimilarityVersion(codeBases.get(i).getVersion());
-                            //版本库更新权重
-                            codeBases.get(i).setWeight(codeBases.get(i).getWeight() + new Double(similarity * 100).longValue());
-                            codeBase.setEnable(CodeBaseStatusConstant.UNABLE);
-                            maxSimilarity = new Double(similarity * 100).longValue();
+                            //代码库中的检测代码代码权重+1
+                            //exercise设置最大相似度100
                             tag = true;
-                        } else {
+                            maxSimilarity = 100L;
+                            mostSimilarCodeBase = i;
+                            codeBases.get(i).setWeight(codeBases.get(i).getWeight() + 1);
+                        }else {
                             //获取最大相似度的对应的版本
                             if (maxSimilarity < new Double(similarity * 100).longValue()) {
-                                mostSimilarVersion = codeBases.get(i).getVersion();
+                                mostSimilarCodeBase = i;
+                                //取较大的相似度
+                                maxSimilarity = new Double(similarity * 100).longValue();
                             }
-                            //取较大的相似度
-                            maxSimilarity = Math.max(maxSimilarity, new Double(similarity * 100).longValue());
-                            //版本库更新权重
-                            codeBases.get(i).setWeight(codeBases.get(i).getWeight() + new Double(similarity * 100).longValue());
                         }
-                        weight += new Double(similarity * 100).longValue();
-                        codeBaseDao.update(codeBases.get(i));
+                    }
 
+                    if (!tag){
+                        //不存在相似度100%
+                        insertCode.setMostSimilarity(maxSimilarity);
+                        insertCode.setMostSimilarityVersion(codeBases.get(mostSimilarCodeBase).getVersion());
+                        codeBaseDao.insert(insertCode);
+                    }else {
+                        codeBaseDao.update(codeBases.get(mostSimilarCodeBase));
                     }
-                    //不存在相似度为100的才会有最大相似度
-                    if (!tag) {
-                        codeBase.setWeight(weight);
-                        codeBase.setMostSimilarityVersion(mostSimilarVersion);
-                        codeBase.setMostSimilarity(maxSimilarity);
-                        //修改exercise的最高相似度
-                        exerciseDao.updateTheMostSimilarity(codeBase.getVersion(), maxSimilarity);
-                    } else {
-                        //存在相似度为100
-                        exerciseDao.updateTheMostSimilarity(codeBase.getVersion(), 100L);
-                    }
-                    codeBaseDao.insert(codeBase);
-                    log.info("Eid为{}代码检测完毕!", codeBase.getVersion());
+                } catch (Exception exception) {
+                    log.error("Eid为{}代码检测失败!", eid);
                 }
-            } catch (Exception o) {
-                o.printStackTrace();
             }
+            exerciseDao.updateTheMostSimilarity(insertCode.getVersion(), maxSimilarity,
+                    codeBases.size() <= 0 ? -1 :codeBases.get(mostSimilarCodeBase).getVersion());
+            log.info("Eid为{}代码检测完毕!", eid);
         }
     }
 
@@ -647,157 +636,9 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
             if (questionDao.getProblemKind(exercise.getPid()) == 3) {
                 continue;
             }
-            if (exercise.getFirstPastCode() != null && codeBaseDao.getByVersion(exercise.getEid()) == null) {
-                //进行检测
-                Integer lid = questionDao.getLidByPid(exercise.getPid().intValue());
-                CodeBase codeBaseOne = new CodeBase(null, lid.longValue(), exercise.getPid().intValue(), exercise.getEid(), exercise.getFirstPastCode(), 0L, 0L, 0L, 0L, CodeBaseStatusConstant.ENABLE);
-                List<Exercise> list1 = exerciseDao.getAllByPid2(exercise.getPid().intValue());
-                CodeBase codeBase = null;
-                List<CodeBase> list = null;
-                for (Exercise exercise1 : list1) {
-                    codeBase = new CodeBase(null, lid.longValue(), exercise1.getPid().intValue(), exercise1.getEid(), exercise1.getFirstPastCode(), 0L, 0L, 0L, 0L, CodeBaseStatusConstant.ENABLE);
-                    list.add(codeBase);
-                }
-                AnyviewC anyc = null;
-                Long weight = null;
-                Double mostSimilarity = 0d;
-                Long mostSimilarityVersion = 0L;
-                Long eid = null;
-                boolean result = false;
-                List<CodeBase> listOne = new ArrayList<>();
-                String fpc1 = codeBaseOne.getCode();
-                String answer1 = null;
-                weight = 0L;
-                if (fpc1 == null) {
-                    continue;
-                }
-                try {
-                    listOne.add(codeBaseOne);
-                    answer1 = DocumentHelper.parseText(fpc1).getRootElement().getText();
-                    for (int j = 0; j < list.size(); j++) {
-                        //自身不再进行重复比较
-                        if (list.get(j).getVersion().equals(codeBaseOne.getVersion())) {
-                            continue;
-                        }
-                        String fpc2 = list.get(j).getCode();
-                        if (fpc2 == null) {
-                            continue;
-                        }
-                        CodeBase codeBaseTwo = list.get(j);
-                        String answer2 = DocumentHelper.parseText(fpc2).getRootElement().getText();
-                        //调用AnyviewC编译器进行文法编译
-                        anyc = new AnyviewC();
-                        FileGrammar fg1 = anyc.ac(answer1);
-                        FileGrammar fg2 = anyc.ac(answer2);
-                        //文法失败情况下使用GST算法
-                        if (!fg1.isFlag() || !fg2.isFlag()) {
-                            //获取GST算法对应相似度
-                            //相似度不为100，直接相加相似度
-                            GSTGeneral gstGeneral = GSTGeneral.getGstGeneral();
-                            double similarity = gstGeneral.gstCompareTwo(answer1, answer2, 10);
-                            //相似度为100
-                            if (Math.abs(1.000000d - similarity) == CodeSimilarityErrorConstant.SIMILARITY_ERROR) {
-                                if (codeBaseDao.getByVersion(codeBaseTwo.getVersion()) == null) {
-                                    codeBaseTwo.setSameSimilarityVersion(codeBaseOne.getVersion());
-                                    listOne.add(codeBaseTwo);
-                                    result = true;
-                                }
-                            } else {
-                                if (similarity > mostSimilarity) {
-                                    mostSimilarity = similarity;
-                                    mostSimilarityVersion = list.get(j).getVersion();
-                                }
-                            }
-                            weight += new Double(similarity * 100).longValue();
-
-                        } else {
-                            //获取行选算法对应相似度
-                            RowSelected rs = RowSelected.getRowSelected();
-                            double similarity = rs.rowSelectdTwo(answer1, answer2, fg1, fg2, 0.75);
-                            if (similarity > 1.0d) {
-                                similarity = codeComparision(fpc1, fpc2);
-                            }
-                            //相似度为100
-                            if (Math.abs(1.000000d - similarity) == CodeSimilarityErrorConstant.SIMILARITY_ERROR) {
-                                if (codeBaseDao.getByVersion(codeBaseTwo.getVersion()) == null) {
-                                    codeBaseTwo.setSameSimilarityVersion(codeBaseOne.getVersion());
-                                    listOne.add(codeBaseTwo);
-                                    result = true;
-                                }
-                            }
-                            //相似度不为100时找出最大相似度以及对应的版本
-                            else {
-                                if (similarity > mostSimilarity) {
-                                    mostSimilarity = similarity;
-                                    mostSimilarityVersion = list.get(j).getVersion();
-                                }
-                            }
-                            weight += new Double(similarity * 100).longValue();
-                        }
-
-                    }
-                } catch (DocumentException e) {
-                    e.printStackTrace();
-                }
-                //存在相似度为100的代码
-                if (result) {
-                    List<Exercise> arrayList = new ArrayList<>();
-                    for (CodeBase code : listOne) {
-                        Exercise exercise2 = exerciseDao.getExerciseByEid(code.getVersion().intValue());
-                        arrayList.add(exercise2);
-                    }
-                    //获取最早通过的eid
-                    //以最早通过的代码为对应题目的代码库内容，其他相代码舍去
-                    eid = getEarliestEid(arrayList);
-                    for (CodeBase base : listOne) {
-                        base.setSameSimilarityVersion(eid);
-                        if (!eid.equals(base.getVersion()) && !base.getVersion().equals(base.getSameSimilarityVersion())) {
-                            if (base.getEnable().equals(CodeBaseStatusConstant.ENABLE)) {
-                                base.setWeight(0L);
-                                base.setMostSimilarityVersion(0L);
-                                base.setMostSimilarity(0L);
-                                base.setSameSimilarityVersion(eid);
-                            }
-                            base.setSameSimilarityVersion(eid);
-                            base.setEnable(CodeBaseStatusConstant.UNABLE);
-                        }
-                        if (eid.equals(base.getVersion())) {
-                            //修改权重
-                            base.setWeight(weight);
-                            base.setMostSimilarity(new Double(mostSimilarity * 100).longValue());
-                            base.setMostSimilarityVersion(mostSimilarityVersion);
-
-                        }
-                    }
-                }
-                //不存在相似度为100的情况时，更新自身
-                if (listOne.size() == 1) {
-                    listOne.get(0).setWeight(weight);
-                    listOne.get(0).setMostSimilarity(new Double(mostSimilarity * 100).longValue());
-                    listOne.get(0).setMostSimilarityVersion(mostSimilarityVersion);
-                    listOne.get(0).setSameSimilarityVersion(codeBaseOne.getVersion());
-                    codeBaseDao.insertAll(listOne);
-                }
-                //新的进行插入，其他进行修改
-                else if (listOne.size() > 1) {
-                    for (CodeBase base : listOne) {
-                        if (base.getVersion().equals(exercise.getEid())) {
-                            codeBaseDao.insert(base);
-                        } else {
-                            codeBaseDao.update(base);
-                        }
-                    }
-                }
-                //最后对exercise表进行修改最高相似度
-                for (CodeBase base : listOne) {
-                    if (base.getSameSimilarityVersion().equals(base.getVersion())) {
-                        exerciseDao.updateTheMostSimilarity(base.getVersion(), base.getMostSimilarity());
-                    } else {
-                        exerciseDao.updateTheMostSimilarity(base.getVersion(), 100L);
-                    }
-                }
+            if (exercise.getFirstPastCode() != null && exercise.getMaximumSimilarity() == -1) {
+                incrementalDetection(exercise.getEid());
             }
-
         }
         return ResultDto.buildSuccessMessage("补救结束!");
     }
@@ -817,5 +658,30 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
             log.info("个数为{}", list.size());
         }
         return ResultDto.buildSuccessMessage("已经可以查看!");
+    }
+
+    @Override
+    public ResultDto<?> stuMostSimilarCompare(Long eid) {
+        Map<String,Object> resultMap = new HashMap<>();
+        ExerciseDetail master = null, mostSimilar = null;
+        Exercise e = exerciseDao.getExerciseByEid(eid.intValue());
+        Student s = studentDao.findByExerciseId(eid);
+        try {
+            master = new ExerciseDetail(e.getEid(),s.getClassName(),s.getUsername(),s.getId(),s.getName(),s.getSex(), XmlUtil.exerciseContent(e.getFirstPastCode()),e.getExerciseStatus(),e.getFirstPastTime(),e.getMaximumSimilarity());
+        } catch (DocumentException documentException) {
+            log.error("首次通过代码xml解析失败,eid:{}",eid);
+        }
+        if (e.getMaximumSimilarity() != -1 && e.getMostSimilarVersion() != -1) {
+            Exercise exercise = exerciseDao.getExerciseByEid(e.getMostSimilarVersion().intValue());
+            Student student = studentDao.findByExerciseId(e.getMostSimilarVersion());
+            try {
+                mostSimilar = new ExerciseDetail(exercise.getEid(),student.getClassName(),student.getUsername(),student.getId(),student.getName(),student.getSex(),XmlUtil.exerciseContent(exercise.getFirstPastCode()),exercise.getExerciseStatus(),exercise.getFirstPastTime(),exercise.getMaximumSimilarity());
+            } catch (DocumentException documentException) {
+                log.error("首次通过代码xml解析失败,eid:{}",exercise.getEid());
+            }
+        }
+        resultMap.put("master",master);
+        resultMap.put("mostSimilar",mostSimilar);
+        return ResultDto.buildSuccessData(resultMap);
     }
 }

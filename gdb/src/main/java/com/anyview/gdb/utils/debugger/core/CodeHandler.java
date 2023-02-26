@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 public abstract class CodeHandler {
+
     /** 题目文件路径 */
     public static final String FILES_PATH = "/var/my_anyview1/linux_any/";
     /** CodeHandler唯一标识 */
@@ -78,6 +79,8 @@ public abstract class CodeHandler {
     protected final static long DEBUG_OUTDATED_TIMESTAMP = TimeUnit.MINUTES.toMillis(5);
     /** 进行编译、运行、调试等操作的上限时间 */
     protected final int sleepTime = SpringUtil.getBean(XDBProperties.class).GdbThreadSleepTime;
+
+    public CodeHandler(){}
 
     /**
      * 开始编译

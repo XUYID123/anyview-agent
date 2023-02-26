@@ -128,8 +128,9 @@ public interface ExerciseService {
      * @param exercise 做题数据
      * @param errorOrder 错误数据
      * @param endedExam 测验是否已结束标志位
+     * @param kind 题目类型
      */
-    void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam);
+    void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam,Integer kind);
 
     /**
      * 设置随机数
@@ -137,6 +138,12 @@ public interface ExerciseService {
      * @param exercise 做题数据
      */
     void setRandom(Data data, Exercise exercise);
+
+    /**
+     * 代码检测消息的生产者
+     * @param exercise 做题数据
+     */
+    void detectCode(Exercise exercise);
 
 //    void updateStatus(int sid);
 //

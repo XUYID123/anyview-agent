@@ -9,5 +9,5 @@ public class CodeSimilarityErrorConstant {
     /**
      * 代码相似度误差值
      */
-    public   static  final  double  SIMILARITY_ERROR=0d;
+    public   static  final  double  SIMILARITY_ERROR=0.01d;
 }

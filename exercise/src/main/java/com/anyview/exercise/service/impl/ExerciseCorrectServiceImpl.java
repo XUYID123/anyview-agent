@@ -98,6 +98,7 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
         log.info("拼接后的文件名：" + fileName);
 
         response.setContentType("application/octet-stream");
+        response.setHeader("Access-Control-Expose-Headers","Content-Disposition");
         response.setHeader("Content-disposition", "attachment;filename=" + java.net.URLEncoder.encode(fileName, "UTF-8"));
         response.flushBuffer();
         ServletOutputStream outputStream = response.getOutputStream();
@@ -251,14 +252,15 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
             questionsNum.put("year" + nums, year);
             questionsNum.put("month" + nums, month);
             questionsNum.put("date" + nums, date);
-            if (way == HomeworkExportWayConstant.EXPORT_BY_DIY) {
+            if (way == HomeworkExportWayConstant.EXPORT_BY_DIY || way == HomeworkExportWayConstant.EXPORT_BY_WEEK) {
                 calendar.setTime(date1);
+                calendar.add(Calendar.DATE,-1);
                 year = calendar.get(Calendar.YEAR);
                 month = calendar.get(Calendar.MONTH) + 1;
-                date = calendar.get(Calendar.DATE) - 1;
-                questionsNum.put("year0" + nums, year);
-                questionsNum.put("month0" + nums, month);
-                questionsNum.put("date0" + nums, date);
+                date = calendar.get(Calendar.DATE);
+                questionsNum.put("endYear" + nums, year);
+                questionsNum.put("endMonth" + nums, month);
+                questionsNum.put("endDate" + nums, date);
             }
             finishedQuestionsNum += tempQuestionsNum;
         } while (date2.before(endTime));
@@ -267,6 +269,33 @@ public class ExerciseCorrectServiceImpl implements ExerciseCorrectService {
         return questionsNum;
     }
 
+    /**
+     * 根据当前时间判断是春季学期还是秋季学期
+     * @return 返回对应的最早时间
+     */
+    @Override
+    public Date getEarliestTime(){
+        // 获取当前时间
+        Date date = new Date();
+        // 根据当前时间判断是春季学期还是秋季学期，如果是春季学期，即时间在2月1日到7月31日，则为春季学期，返回2月1日，如果是8月1日到下一年的1月31日，则为秋季学期，返回8月1日
+        Calendar calendar = new GregorianCalendar();
+        calendar.setTime(date);
+        int month = calendar.get(Calendar.MONTH);
+        int year = calendar.get(Calendar.YEAR);
+        if(month >= Calendar.FEBRUARY && month <= Calendar.JULY){
+            // 当前处于春季学期，返回2月1日
+            calendar.set(year,Calendar.FEBRUARY,1);
+        }else {
+            // 当前处于春季学期，返回8月1日
+            if(month == Calendar.JANUARY){
+                // 当前处于秋季学期的1月份，返回上一年的8月1日
+                year--;
+            }
+            calendar.set(year,Calendar.AUGUST,1);
+        }
+        date = calendar.getTime();
+        return date;
+    }
 }
 
 

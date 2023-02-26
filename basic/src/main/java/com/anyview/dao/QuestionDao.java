@@ -58,6 +58,13 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	String findContentById(Long pk);
 
 	/**
+	 * 根据主键pk找subject字段
+	 * @param pk :题目id
+	 * @return 返回subject字段内容
+	 */
+	String findSubjectById(Long pk);
+
+	/**
 	 * 只查出 题目ID，题目名称 ，简介，分数，
 	 * 目前用于测验状态页面题目
 	 * @param vId
@@ -128,7 +135,7 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	List<Integer> getAllPid();
 
 	/**
-	 * 获去exercise对应的pid所属的题目类型;0编程，1填空，2改错，3例题
+	 * 获去exercise对应的pid所属的题目类型;0编程，1填空，2改错，3例题，4简单题
 	 * @param pid
 	 * @return
 	 */
@@ -149,4 +156,6 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	 * @return 语言类型
 	 */
 	int getQuestionLanguageByExerciseId(@Param("exerciseId") int exerciseId);
+
+
 }

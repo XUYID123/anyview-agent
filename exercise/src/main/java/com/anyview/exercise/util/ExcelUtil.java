@@ -137,7 +137,10 @@ public class ExcelUtil {
                         break;
                     case HomeworkExportWayConstant.EXPORT_BY_WEEK:
                         // 按周导出
-                        valMap.put("第" + i + "周", singleQuestionsNum.get(i));
+                        int endYearByWeek = (int) questionsNum.get("endYear" + i);
+                        int endMonthByWeek = (int) questionsNum.get("endMonth" + i);
+                        int endDateByWeek = (int) questionsNum.get("endDate" + i);
+                        valMap.put("第" + i + "周\n(" + year + "年" + month + "月" + date + "日-" + endYearByWeek + "年" + endMonthByWeek + "月" + endDateByWeek + "日)", singleQuestionsNum.get(i));
                         break;
                     case HomeworkExportWayConstant.EXPORT_BY_MONTH:
                         // 按月导出
@@ -145,10 +148,10 @@ public class ExcelUtil {
                         break;
                     case HomeworkExportWayConstant.EXPORT_BY_DIY:
                         // 自定义导出
-                        int year0 = (int) questionsNum.get("year0" + i);
-                        int month0 = (int) questionsNum.get("month0" + i);
-                        int date0 = (int) questionsNum.get("date0" + i);
-                        valMap.put(year + "年" + month + "月" + date + "日-" + year0 + "年" + month0 + "月" + date0 + "日", singleQuestionsNum.get(i));
+                        int endYearByDIY = (int) questionsNum.get("endYear" + i);
+                        int endMonthByDIY = (int) questionsNum.get("endMonth" + i);
+                        int endDateByDIY = (int) questionsNum.get("endDate" + i);
+                        valMap.put(year + "年" + month + "月" + date + "日-\n" + endYearByDIY + "年" + endMonthByDIY + "月" + endDateByDIY + "日", singleQuestionsNum.get(i));
                         break;
                     default:
                         // 出错了
@@ -168,69 +171,68 @@ public class ExcelUtil {
     }
 
     public static void getNums(int way, int nums, List<ExcelExportEntity> colList, Map<Object, Object> questionsNum) {
-        switch (way) {
-            case HomeworkExportWayConstant.EXPORT_BY_DATE:
-                // 按日导出
-                for (int i = 1; i <= nums; i++) {
-                    int year = (int) questionsNum.get("year" + i);
-                    int month = (int) questionsNum.get("month" + i);
-                    int date = (int) questionsNum.get("date" + i);
-                    ExcelExportEntity excelExportEntity = new ExcelExportEntity(
+
+        for (int i = 1; i <= nums; i++) {
+            int year = (int) questionsNum.get("year" + i);
+            int month = (int) questionsNum.get("month" + i);
+            int date = (int) questionsNum.get("date" + i);
+
+            ExcelExportEntity excelExportEntity = null;
+
+            switch (way) {
+                case HomeworkExportWayConstant.EXPORT_BY_DATE:
+                    // 按日导出
+                    excelExportEntity = new ExcelExportEntity(
                             year + "年" + month + "月" + date + "日",
                             year + "年" + month + "月" + date + "日");
                     excelExportEntity.setWidth(18);
                     excelExportEntity.setNeedMerge(true);
                     colList.add(excelExportEntity);
-                }
-                break;
-            case HomeworkExportWayConstant.EXPORT_BY_WEEK:
-                // 按周导出
-                for (int i = 1; i <= nums; i++) {
-                    ExcelExportEntity excelExportEntity = new ExcelExportEntity(
-                            "第" + i + "周",
-                            "第" + i + "周");
-                    excelExportEntity.setWidth(18);
+                    break;
+                case HomeworkExportWayConstant.EXPORT_BY_WEEK:
+                    // 按周导出
+                    int endYearByWeek = (int) questionsNum.get("endYear" + i);
+                    int endMonthByWeek = (int) questionsNum.get("endMonth" + i);
+                    int endDateByWeek = (int) questionsNum.get("endDate" + i);
+                    String week = "第" + i + "周\n(" + year + "年" + month + "月" + date + "日-" + endYearByWeek + "年" + endMonthByWeek + "月" + endDateByWeek + "日)";
+                    excelExportEntity = new ExcelExportEntity(
+                            week,
+                            week);
+                    excelExportEntity.setWidth(30);
                     excelExportEntity.setNeedMerge(true);
                     colList.add(excelExportEntity);
-                }
-                break;
-            case HomeworkExportWayConstant.EXPORT_BY_MONTH:
-                // 按月导出
-                for (int i = 1; i <= nums; i++) {
-                    int year = (int) questionsNum.get("year" + i);
-                    int month = (int) questionsNum.get("month" + i);
-                    ExcelExportEntity excelExportEntity = new ExcelExportEntity(
+                    break;
+                case HomeworkExportWayConstant.EXPORT_BY_MONTH:
+                    // 按月导出
+                    excelExportEntity = new ExcelExportEntity(
                             year + "年" + month + "月",
                             year + "年" + month + "月");
                     excelExportEntity.setWidth(18);
                     excelExportEntity.setNeedMerge(true);
                     colList.add(excelExportEntity);
-                }
-                break;
-            case HomeworkExportWayConstant.EXPORT_BY_DIY:
-                // 自定义导出
-                for (int i = 1; i <= nums; i++) {
-                    int year = (int) questionsNum.get("year" + i);
-                    int month = (int) questionsNum.get("month" + i);
-                    int date = (int) questionsNum.get("date" + i);
+                    break;
+                case HomeworkExportWayConstant.EXPORT_BY_DIY:
+                    // 自定义导出
+                    int endYearByDIY = (int) questionsNum.get("endYear" + i);
+                    int endMonthByDIY = (int) questionsNum.get("endMonth" + i);
+                    int endDateByDIY = (int) questionsNum.get("endDate" + i);
 
-                    int year0 = (int) questionsNum.get("year0" + i);
-                    int month0 = (int) questionsNum.get("month0" + i);
-                    int date0 = (int) questionsNum.get("date0" + i);
-
-                    String name = year + "年" + month + "月" + date + "日-" + year0 + "年" + month0 + "月" + date0 + "日";
-                    ExcelExportEntity excelExportEntity = new ExcelExportEntity(
-                            name,
-                            name);
+                    String DIY = year + "年" + month + "月" + date + "日-\n" + endYearByDIY + "年" + endMonthByDIY + "月" + endDateByDIY + "日";
+                    excelExportEntity = new ExcelExportEntity(
+                            DIY,
+                            DIY);
                     excelExportEntity.setWidth(24);
                     excelExportEntity.setNeedMerge(true);
                     colList.add(excelExportEntity);
-                }
-                break;
-            default:
-                // 出错了
-                throw new DataSimpleException("选择导出方式的参数出错");
+                    break;
+                default:
+                    // 出错了
+                    throw new DataSimpleException("选择导出方式的参数出错");
+            }
+
         }
+
+
     }
 
     public static void close(Workbook workbook) {

@@ -40,20 +40,8 @@ public class SoftwareComplexity {
         CPP14Parser parser = new CPP14Parser(tokens);
         ParserRuleContext t = parser.translationUnit();
         cyclomaticComplexity = new CyclomaticComplexity(t).calculateCyclomaticComplexity();
-        try {
-            dataStructureComplexity = new DataStructureComplexity(t).calculateDataStructureComplexity();
-        } catch (Exception exception) {
-            exception.printStackTrace();
-            //数据结构复杂度添加兜底
-            dataStructureComplexity = 4000;
-        }
-        try {
-            faninFanoutComplexity = new FanInFanOutComplexity(t).calculateFanInFanOutComplexity();
-        } catch (Exception exception) {
-            exception.printStackTrace();
-            //扇入扇出复杂度添加兜底
-            faninFanoutComplexity = 2;
-        }
+        dataStructureComplexity = new DataStructureComplexity(t).calculateDataStructureComplexity();
+        faninFanoutComplexity = new FanInFanOutComplexity(t).calculateFanInFanOutComplexity();
         halsteadComplexity = new HalsteadComplexity(t).calculateHalsteadComplexity();
         nestedComplexity = new NestedComplexity(t).calculateNestedComplexity();
     }

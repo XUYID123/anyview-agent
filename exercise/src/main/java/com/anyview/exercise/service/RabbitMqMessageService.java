@@ -14,4 +14,12 @@ import java.util.Map;
 public interface RabbitMqMessageService {
 
        void  incrementalDetectionConsumer(Map map, Channel channel, Message message);
+
+       /**
+        * 复杂度计算队列消费者
+        * @param map
+        * @param channel
+        * @param message
+        */
+       void  codeComplexityCalculationConsumer(Map map, Channel channel, Message message);
 }

@@ -55,6 +55,7 @@ public class ExerciseComplexityServiceImpl implements ExerciseComplexityService 
         //TODO 空间和时间复杂度
 
         exerciseComplexityDao.insert(ec);
+        log.info("学生代码复杂度解析完成：eid:{}",eid);
 
     }
 }

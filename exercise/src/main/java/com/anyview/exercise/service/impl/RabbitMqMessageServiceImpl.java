@@ -51,8 +51,6 @@ public class RabbitMqMessageServiceImpl implements RabbitMqMessageService {
                 lock.lock();
                 try {
                     codeBaseService.incrementalDetection(eId);
-                    //代码复杂度计算
-                    exerciseComplexityService.calculateComplexity(eId);
                     channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
                 } catch (IOException e) {
                     log.info("消息{}接收失败", message.getMessageProperties().getDeliveryTag());
@@ -66,5 +64,24 @@ public class RabbitMqMessageServiceImpl implements RabbitMqMessageService {
                 }
             }
         });
+    }
+
+    @Override
+    @RabbitListener(queues = MqConstant.COMPLEX_QUEUE_NAME)
+    @RabbitHandler
+    public void codeComplexityCalculationConsumer(Map map, Channel channel, Message message) {
+        Object eid = map.get("eid");
+        Long eId = Long.valueOf(String.valueOf(eid));
+        try {
+            exerciseComplexityService.calculateComplexity(eId);
+            channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
+        }catch (IOException e) {
+            log.info("消息{}接收失败", message.getMessageProperties().getDeliveryTag());
+            try {
+                channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+            } catch (IOException ex) {
+                log.info("消息{}拒绝失败", message.getMessageProperties().getDeliveryTag());
+            }
+        }
     }
 }

@@ -40,10 +40,10 @@ public class SoftwareComplexity {
         CPP14Parser parser = new CPP14Parser(tokens);
         ParserRuleContext t = parser.translationUnit();
         cyclomaticComplexity = new CyclomaticComplexity(t).calculateCyclomaticComplexity();
-        dataStructureComplexity = new DataStructureComplexity(t).calculateDataStructureComplexity();
-        faninFanoutComplexity = new FanInFanOutComplexity(t).calculateFanInFanOutComplexity();
         halsteadComplexity = new HalsteadComplexity(t).calculateHalsteadComplexity();
         nestedComplexity = new NestedComplexity(t).calculateNestedComplexity();
+        dataStructureComplexity = new DataStructureComplexity(t).calculateDataStructureComplexity();
+        faninFanoutComplexity = new FanInFanOutComplexity(t).calculateFanInFanOutComplexity();
     }
 
     public double getCyclomaticComplexity() {

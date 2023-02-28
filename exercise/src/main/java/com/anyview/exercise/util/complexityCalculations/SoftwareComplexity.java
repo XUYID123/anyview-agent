@@ -2,11 +2,13 @@ package com.anyview.exercise.util.complexityCalculations;
 
 import com.anyview.exercise.util.complexityCalculations.antlr4.CPP14Lexer;
 import com.anyview.exercise.util.complexityCalculations.antlr4.CPP14Parser;
+import lombok.AllArgsConstructor;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Lexer;
 import org.antlr.v4.runtime.ParserRuleContext;
 
+@AllArgsConstructor
 public class SoftwareComplexity {
 
     /**
@@ -44,6 +46,10 @@ public class SoftwareComplexity {
         nestedComplexity = new NestedComplexity(t).calculateNestedComplexity();
         dataStructureComplexity = new DataStructureComplexity(t).calculateDataStructureComplexity();
         faninFanoutComplexity = new FanInFanOutComplexity(t).calculateFanInFanOutComplexity();
+    }
+
+    public static SoftwareComplexity defaultComplexity(){
+        return new SoftwareComplexity(2,30,3,20,3);
     }
 
     public double getCyclomaticComplexity() {

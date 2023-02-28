@@ -45,6 +45,8 @@ public class ExerciseComplexityServiceImpl implements ExerciseComplexityService 
             softwareComplexity = new SoftwareComplexity(code);
         } catch (Exception exception) {
             log.error("学生代码复杂度解析失败：eid:{}",eid);
+            log.error("Exception",exception);
+            softwareComplexity = SoftwareComplexity.defaultComplexity();
         }
         ec.setCyclomaticComplexity(softwareComplexity.getCyclomaticComplexity());
         ec.setDataStructureComplexity(softwareComplexity.getDataStructureComplexity());

@@ -347,13 +347,14 @@ public class CodeBaseServiceImpl extends BaseServiceImpl<Long, CodeBase> impleme
                     }else {
                         codeBaseDao.update(codeBases.get(mostSimilarCodeBase));
                     }
+                    exerciseDao.updateTheMostSimilarity(insertCode.getVersion(), maxSimilarity,
+                            codeBases.size() <= 0 ? -1 :codeBases.get(mostSimilarCodeBase).getVersion());
+                    log.info("Eid为{}代码检测完毕!", eid);
                 } catch (Exception exception) {
                     log.error("Eid为{}代码检测失败!", eid);
                 }
             }
-            exerciseDao.updateTheMostSimilarity(insertCode.getVersion(), maxSimilarity,
-                    codeBases.size() <= 0 ? -1 :codeBases.get(mostSimilarCodeBase).getVersion());
-            log.info("Eid为{}代码检测完毕!", eid);
+
         }
     }
 

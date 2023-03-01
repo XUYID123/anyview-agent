@@ -21,6 +21,8 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
@@ -228,10 +230,15 @@ public class ExerciseServiceImpl implements ExerciseService {
                     exercise.setFirstPastCode(studentAnswer);
                     exercise.setLastPastCode(studentAnswer);
                     savePastCode(exercise);
-                    //代码检测，只检测第一次通过的
-                    if (kind< ProblemTypeConstants.EXAMPLES_PROBLEM){
-                        detectCode(exercise);
-                    }
+                    //代码检测，只检测第一次通过的,事务提交后检测
+                    TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+                        @Override
+                        public void afterCommit() {
+                            if(kind<ProblemTypeConstants.EXAMPLES_PROBLEM){
+                                detectCode(exercise);
+                            }
+                        }
+                    });
                 }else {
                     exercise.setLastPastCode(studentAnswer);
                     savePastCode(exercise);

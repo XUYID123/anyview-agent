@@ -36,8 +36,8 @@ public class DetectionServiceImpl implements DetectionService {
         String right = "";
         //学生答案
         String detection = "";
-        Element element1 = null;
-        Element element2 = null;
+        Element element1 ;
+        Element element2 ;
 
         String temp = practiceQuestionDao.find(pqe.getPracticeQuestionId()).getQuestionStem();
         element1 = Jsoup.parse(temp).getAllElements().first();
@@ -70,9 +70,9 @@ public class DetectionServiceImpl implements DetectionService {
     @Override
     public void detectPracticeQuestion(PracticeQuestionExercise pqe, Long id) {
         HashMap<String, Object> map = new HashMap<>();
-        Long maxSimilarity = 0L;
+        long maxSimilarity = 0L;
         int mostSimilarDetection = 0;
-        Boolean tag = false;
+        boolean tag = false;
         PracticeQuestionDetection questionDetection = new PracticeQuestionDetection(null, pqe.getPracticeQuestionId(), id, pqe.getExerciseContent(), 0L, 1, 0L, 0L, 1);
         map.put("practiceQuestionId", pqe.getPracticeQuestionId());
         map.put("enable", 1);
@@ -82,6 +82,7 @@ public class DetectionServiceImpl implements DetectionService {
         List<PracticeQuestionDetection> detections = practiceQuestionDetectionDao.findByParams(map);
         if (detections.size() <= 0) {
             practiceQuestionDetectionDao.insert(questionDetection);
+            log.info("PracticeQuestionExerciseId为{}代码检测完毕!", id);
         } else {
             try {
                 for (int i = 0; i < detections.size() && !tag; i++) {
@@ -115,11 +116,11 @@ public class DetectionServiceImpl implements DetectionService {
                     //修改权重
                     practiceQuestionDetectionDao.update(detections.get(mostSimilarDetection));
                 }
+                log.info("PracticeQuestionExerciseId为{}代码检测完毕!", id);
             } catch (Exception exception) {
                 log.error("PracticeQuestionExerciseId为{}代码检测失败!", id);
             }
         }
-        log.info("PracticeQuestionExerciseId为{}代码检测完毕!", id);
     }
 
     /**

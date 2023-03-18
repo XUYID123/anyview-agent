@@ -343,16 +343,7 @@ public class GdbCodeHandler extends CodeHandler {
                     ex.printStackTrace(new PrintWriter(errors));
                     log.info("TimerThread Exception: {}", errors);
                 }
-            } catch (InterruptedException e) {
-                if (runThread.isInterrupted()) {
-                    data.set(gdb.getData());
-                    data.get().setException("运行中断!<br>");
-                }
             } catch (Exception e) {
-                if (runThread.isInterrupted()) {
-                    data.set(gdb.getData());
-                    data.get().setException("运行中断!<br>");
-                }
                 data.get().setException("运行失败!未知的问题,请联系管理员<br>");
                 StringWriter errors = new StringWriter();
                 e.printStackTrace(new PrintWriter(errors));
@@ -474,13 +465,7 @@ public class GdbCodeHandler extends CodeHandler {
                     ex.printStackTrace(new PrintWriter(errors));
                     log.info("Timeout Exception: {}", errors);
                 }
-            } catch (InterruptedException e) {
-                if (debugThread.isInterrupted()) {
-                    p_debug.destroy();
-                    data.set(gdb.getData());
-                    data.get().setException("调试中断！<br>");
-                }
-            } catch (Exception e){
+            }catch (Exception e){
                 p_debug.destroy();
                 data.set(gdb.getData());
                 data.get().setException("调试失败!未知的问题,请联系管理员<br>");
@@ -536,11 +521,6 @@ public class GdbCodeHandler extends CodeHandler {
                     StringWriter errors = new StringWriter();
                     ex.printStackTrace(new PrintWriter(errors));
                     log.info("Timeout Exception: {}", errors);
-                }
-            } catch (InterruptedException e) {
-                if (debugThread.isInterrupted()) {
-                    data.set(gdb.getData());
-                    data.get().setException("调试中断！<br>");
                 }
             } catch (Exception e){
                 p_debug.destroy();
@@ -678,12 +658,7 @@ public class GdbCodeHandler extends CodeHandler {
                     e.printStackTrace(new PrintWriter(errors));
                     log.info("Timeout Exception: {}", errors);
                 }
-            } catch (InterruptedException e) {
-                if (debugThread.isInterrupted()) {
-                    data.set(gdb.getData());
-                    data.get().setException("调试中断！<br>");
-                }
-            } catch (Exception e){
+            }catch (Exception e){
                 p_debug.destroy();
                 data.set(gdb.getData());
                 data.get().setException("调试失败!未知的问题,请联系管理员<br>");

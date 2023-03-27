@@ -124,6 +124,7 @@ public class Gdb {
     public Data start(String bp, String dir, String status,
                       List<VisualData> visualData, List<String> watchPoints) throws IOException {
         //初始化成员变量
+        this.dir = dir;
         this.visualData = visualData;
         freedAddresses = new ArrayList<>();
         breakPoints = new ArrayList<>();

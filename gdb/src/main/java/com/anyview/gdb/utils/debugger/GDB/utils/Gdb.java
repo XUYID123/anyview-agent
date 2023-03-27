@@ -93,6 +93,8 @@ public class Gdb {
         return errorOrderList;
     }
 
+    public String dir;
+
     /**
      * 配置gdb的基础信息，比如输出格式等等
      * @param dir 运行gdb的目标路径
@@ -170,6 +172,7 @@ public class Gdb {
         //启动gdb
         ProcessBuilder processBuilder = new ProcessBuilder("gdb", "-x", "init.gdb", dir + "Dx");
         processBuilder.directory(new File(dir));
+        processBuilder.redirectErrorStream(true);
         p = processBuilder.start();
         //输出流，往GDB里面写命令，字符流
         writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
@@ -206,6 +209,12 @@ public class Gdb {
         gdbReader.read(data);
         //阻塞在av-getchar，通知前端输入数据
         writer.write("b av_getchar\n");
+        writer.flush();
+        gdbReader.read(data);
+        writer.write("source /var/my_anyview1/DC06PE31/analocal.gdb\n");
+        writer.flush();
+        gdbReader.read(data);
+        writer.write("source /var/my_anyview1/DC06PE31/getLocal.gdb\n");
         writer.flush();
         gdbReader.read(data);
         if (status.contains("Debug")) {
@@ -1071,7 +1080,13 @@ public class Gdb {
             //System.out.println(freedAddresses);
 
             //解析局部遍历
-            analLocal.getLocal(visualData);
+
+            if (this.dir.contains("DC06PE31") || this.dir.contains("DC06PE32")) {
+                System.out.println("test");
+                analLocal.getLocalNew(visualData);
+            } else {
+                analLocal.getLocal(visualData);
+            }
 
             List<String> bts = getBackTrace(true);
             if (bts.get(bts.size() - 1).contains("execute"))

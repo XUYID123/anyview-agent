@@ -146,6 +146,177 @@ public class AnalLocal {
     }
 
 
+
+    public void getLocalNew(List<VisualData> visualData) throws IOException {
+        writer.write("getLocal\n");
+        writer.flush();
+        List<String> variates = split(gdbReader.read(data));
+
+        List<String> name = getName(variates);
+
+        List<Variate> result = divideType(name);
+
+        //这部分是和可视化相关的
+        List<Variable> variables = new ArrayList<>();
+        for (Variate variate : result) {
+            Variable variable = new Variable();
+//            writer.write("ptype " + variate.getName() + "\n");
+//            writer.flush();
+//            String type = gdbReader.read(data).replace("type = ", "").trim();
+            if (!variate.getName().contains("visit")) {
+                String type = variate.getType();
+                variable.setVisualVariate(getVisualVariate(type, visualData));
+            } else {
+                variable.setVisualVariate(null);
+            }
+            variable.setVariate(variate);
+            variables.add(variable);
+        }
+
+        data.setVariables(variables);
+    }
+
+    private List<String > getName(List<String> variates) {
+        List<String> names = new ArrayList<>();
+        //获取变量名称
+        for (String variate :
+                variates) {
+            int index = variate.indexOf("=");
+            //根据等号分离变量名称与值
+            if (index != -1) {
+                //变量名称
+                String name = variate.substring(0, index).trim();
+                names.add(name);
+            }
+        }
+        return names;
+    }
+
+    /**
+     * 分类处理
+     * @param varNames
+     * @return
+     */
+    private List<Variate> divideType(List<String> varNames) throws IOException{
+        System.out.println(varNames);
+
+        List<Variate> vars = new ArrayList<>();
+        //获取变量的类型,并且给变量的value、type等赋值
+        for (String name:
+             varNames) {
+
+            writer.write("anaType "+name+"\n");
+            writer.flush();
+
+            String[] split = gdbReader.read(data).split("@\n");
+
+            Variate var = new Variate<>();
+
+            var.setName(name);
+
+            //第一层，var的类型
+            var.setType(split[0].substring(split[0].indexOf("=") + 2 ).trim());
+
+            //第二层，var的内存大小
+            if (split[1].contains("Cannot")){
+                var.setCapacity(0);
+            } else {
+                var.setCapacity(Integer.parseInt(split[1].substring(split[1].indexOf("=") + 2 ).trim()));
+            }
+
+            //第三层， 结构体的定义
+            List<String> members = Arrays.asList(split[2].split("\n"));
+
+            String address;
+            //指针, p获取的是地址
+            if (members.get(members.size() - 1).contains("*")) {
+                writer.write("p "+name+"\n");
+            } else {
+                // 非指针， p获取的是值，但是对于结构体，value里面要存放它的地址
+                if (members.get(0).contains("struct")) {
+                    writer.write("p &("+name+")\n");
+                }
+                // 普通变量，获取值
+                else {
+                    writer.write("p " + name + "\n");
+                }
+            }
+
+
+            writer.flush();
+            address = gdbReader.read(data);
+            // 如果read到空，说明是 p 到了空指针，给value设置为0x0
+            if (address.trim().isEmpty() || address.contains("Cannot")) {
+                var.setValue("0x0");
+            } else {
+                //如果p得到的是地址，则是以这样的形式：$8 = (BiTree) 0x6231a0，给value赋值)之后的内容
+                int index = address.lastIndexOf(")");
+                if (index == -1) {
+                    // 如果不存在），则应该是普通变量的值，如：$1 = 97 'a'，获取等号之后的值
+                    index = address.indexOf("=");
+                }
+                address = address.substring(index + 2).trim();
+                var.setValue(address);
+            }
+
+
+
+            if (members.get(0).contains("struct")) {
+                if (var.getValue().contains("0x0") ||var.getValue().contains("0x8")) {
+                    vars.add(var);
+                    continue;
+                }
+                var.setInnerObj(anaStruct(members, var));
+            }
+
+
+
+            vars.add(var);
+        }
+
+        return vars;
+    }
+
+    private List<Variate> anaStruct(List<String> elems, Variate par) throws IOException{
+
+        List<String> names = new ArrayList<>();
+        elems = elems.subList(1, elems.size() - 2);
+        Stack<Character> stack = new Stack<>();
+        //对<ElemType data；,LNode *next；>一行一行分析
+        for (String elem : elems) {
+            elem = elem.replace(";", "").trim();
+            if (elem.contains("{")) {
+                stack.push('{');
+            }
+            if (elem.contains("}")) {
+                if (!stack.isEmpty()) {
+                    stack.pop();
+                }
+                elem = elem.replace("}", "").trim();
+            }
+            int index = elem.indexOf(" ");
+            //把ElemType data中的ElemType去掉，我们只要它的名字data
+            if (index != -1) {
+                elem = elem.substring(index + 1);
+            }
+            if (stack.isEmpty()) {
+                index = elem.indexOf("[");
+                if (index != -1) {
+                    elem = elem.substring(0, index);
+                }
+                //整合一下data和p，变成p.data或者*p->data
+                String memStr = (par.getType().contains("*") || par.getName().contains("*")) ? "->" : ".";
+                // <ElemType data,LNode *next> 比如这里*next 我们只要next
+                String name = (par.getName() + memStr + elem).replace("*", "");
+
+                names.add(name);
+            }
+        }
+        List<Variate> innerObj = divideType(names);
+
+        return innerObj;
+    }
+
     /**
      * 获取局部变量和参数并设置于data的variables字段
      * @param visualData 可视化数据表，用于在变量解析过程中赋值对应的可视化数据
@@ -343,6 +514,11 @@ public class AnalLocal {
      * @param var 进行分类处理的变量
      * @return 分类处理后的变量
      * @throws IOException IOException
+     */
+    /*
+            var  name = *p
+                 type = BiTNode
+                 value = {data = 76 'L', lchild = 0x623230, rchild = 0x623200, mark = 0}
      */
     private Variate classify(Variate var) throws IOException {
         if(var.getIsCite()==2) {

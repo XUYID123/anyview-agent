@@ -87,7 +87,6 @@ public class ClassController {
 		params.put("majorIds", majorIds);
 
 		PageInfo<ClassEntity> pageInfo = classService.findByPage(pageNumber, pageSize, params);
-		pageInfo.setList(pageInfo.getList().stream().sorted((classEntity1,classEntity2)-> classEntity2.getYear()-classEntity1.getYear()).collect(Collectors.toList()));
 		return ResultDto.buildSuccessData(pageInfo);
 	}
 

@@ -8,8 +8,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.stereotype.Component;
 
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.createCodeHandlerIdOfCurrentUser;
-import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.updateHandlerLastOperateTime;
+import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 /**
  * @author ojj
@@ -31,4 +30,18 @@ public class XDBControllerUpdateTimeAspect {
         return proceedingJoinPoint.proceed();
     }
 
+    @Pointcut("@annotation(com.anyview.gdb.aop.annotation.UpdateLastDebugTime)")
+    public void updateXdbLastDebugTime(){}
+
+    /**
+     * 更新CodeHandler中上一次调试时间
+     * @param proceedingJoinPoint
+     * @return
+     * @throws Throwable
+     */
+    @Around("updateXdbLastDebugTime()")
+    public Object doUpdateLastDebugTime(ProceedingJoinPoint proceedingJoinPoint) throws Throwable {
+        updateLastDebugTime(createCodeHandlerIdOfCurrentUser());
+        return proceedingJoinPoint.proceed();
+    }
 }

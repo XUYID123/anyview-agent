@@ -47,9 +47,6 @@ public class GdbCodeHandler extends CodeHandler {
     /** 前后端交互数据集 */
     private AtomicReference<Data> data = new AtomicReference<>(new Data());
 
-    private static ExecutorService executorService = Executors.newCachedThreadPool(new ThreadFactoryBuilder()
-                                                                                    .setNameFormat("execute-pool-thread-%d")
-                                                                                    .build());
 
     public GdbCodeHandler(String id) {
         this.id = id;

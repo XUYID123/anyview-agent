@@ -3,15 +3,21 @@ package com.anyview.scheme.controller;
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.model.dto.ListPracticeQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.PracticeQuestionService;
+import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Map;
 
@@ -28,6 +34,8 @@ public class PracticeQuestionController {
     @Resource
     private PracticeQuestionService practiceQuestionService;
 
+    @Resource
+    private QuestionBankService questionBankService;
 
     /**
      * 根据id获取单个练习题
@@ -36,6 +44,20 @@ public class PracticeQuestionController {
     @GetMapping("/get")
     public ResultDto<PracticeQuestionDto> getPracticeQuestionById(@RequestParam(value = "id", defaultValue = "1") Long id) throws JsonProcessingException {
         return ResultDto.buildSuccessData(practiceQuestionService.findPracticeQuestionDto(id));
+    }
+
+    @GetMapping("/download/{bankId}")
+    public void download(@PathVariable("bankId") Long bankId,
+                         HttpServletResponse response) throws IOException {
+        QuestionBank questionBank = questionBankService.find(bankId);
+        String fileName = questionBank.getName() +
+                new SimpleDateFormat("yyyyMMddHHmmss").format(questionBank.getUpdatedDate());
+
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setCharacterEncoding("utf-8");
+        String finalFileName = URLEncoder.encode(fileName, "UTF-8").replaceAll("\\+", "%20");
+        response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + finalFileName + ".xlsx");
+        practiceQuestionService.getPracticeQuestionExcelFromBankId(response.getOutputStream(), bankId);
     }
 
     /**

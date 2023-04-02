@@ -11,7 +11,9 @@ import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.LabQuestionService;
 import com.anyview.scheme.service.PracticeQuestionService;
 import com.anyview.scheme.service.QuestionBankService;
+import com.anyview.scheme.service.excel.codequestion.GenerateQuestionsExcel;
 import com.anyview.scheme.service.excel.codequestion.processor.FileAndXmlProcessorUtil;
+import com.anyview.scheme.service.excel.labquestion.GenerateLabQuestionsExcel;
 import com.anyview.scheme.service.excel.labquestion.LabQuestionExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.labquestion.LabHtmlFileUtil;
 import com.anyview.scheme.service.excel.labquestion.processor.LabCFileAndXmlProcessor;
@@ -33,6 +35,7 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -121,6 +124,11 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         return super.deleteAll(ids);
     }
 
+
+    @Override
+    public void getLabQuestionExcelFromBankId(OutputStream outputStream, Long bankId) {
+        GenerateLabQuestionsExcel.generate(outputStream, labQuestionDao.findSimpleLabQuestionByBankId(bankId));
+    }
 
     @Override
     public LabQuestionDto getLabQuestionFromExcel(MultipartFile excel, Integer language) {

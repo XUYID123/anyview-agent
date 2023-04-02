@@ -64,6 +64,11 @@ public class LabQuestion extends MultiRoleControllable {
     /** 知识点名称 */
     private String knowledgePointNames;
 
+    /**
+     * 接收知识点的名字和编号 用于写入excel
+     */
+    private String numberAndNameOfKnowledgePoints;
+
     /** schemecontent中题目分数 */
     private Float score;
 

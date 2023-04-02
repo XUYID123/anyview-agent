@@ -47,6 +47,11 @@ public class PracticeQuestion extends MultiRoleControllable {
     /** 选项 **/
     private List<OptionSelect> optionSelects;
 
+    /**
+     * 接收知识点的名字和编号 用于写入excel
+     */
+    private String numberAndNameOfKnowledgePoints;
+
     /** 是否可以上传附件 0-否 1-是 **/
     private Integer canSubmitArchive;
 

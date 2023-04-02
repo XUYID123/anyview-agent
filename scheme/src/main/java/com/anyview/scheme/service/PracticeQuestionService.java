@@ -10,6 +10,7 @@ import com.anyview.service.BaseService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
 
+import javax.servlet.ServletOutputStream;
 import java.util.List;
 import java.util.Map;
 
@@ -21,6 +22,12 @@ import java.util.Map;
  */
 public interface PracticeQuestionService extends BaseService<Long, PracticeQuestion> {
 
+    /**
+     * 获取bankId下的题目excel表格
+     * @param outputStream controller层的响应流
+     * @param bankId 题库id
+     */
+    void getPracticeQuestionExcelFromBankId(ServletOutputStream outputStream, Long bankId);
 
     /**
      * 更新或插入一个练习题
@@ -92,5 +99,6 @@ public interface PracticeQuestionService extends BaseService<Long, PracticeQuest
      * @return :
      */
     String checkPracticeQuestionOptionSelect(PracticeQuestionDto practiceQuestionDto);
+
 
 }

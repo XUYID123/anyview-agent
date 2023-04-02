@@ -17,6 +17,13 @@ import java.util.Set;
 public interface LabQuestionDao extends BaseDao<Long, LabQuestion> {
 
     /**
+     * 根据题库id获取题目的基本信息
+     * @param bankId 题库id
+     * @return
+     */
+    List<LabQuestion> findSimpleLabQuestionByBankId(@Param("bankId") Long bankId);
+
+    /**
      * 添加题目进去作业表时，题目列表查询
      * 只需要获取指定数目信息：
      *  题目id，题目名称，章节，难度，简介，题库名称

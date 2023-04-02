@@ -4,6 +4,7 @@ import com.alibaba.spring.util.ObjectUtils;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Variate;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -549,16 +550,42 @@ public class Gdb {
         AnalLocal analLocal = new AnalLocal(p, data);
         analLocal.setFreedAddresses(freedAddresses);
         //System.out.println("set wp: "+watchPoints);
+
+        List<String> names = new ArrayList<>();
+        List<Variate> variates = null;
         for (String key : watchPoints.keySet()) {
-            writer.write("p " + key + "\n");
+            writer.write("p "+ key + "\n");
             writer.flush();
             String value = gdbReader.read(data);
 
-            if (value.equals("")) watchPoints.put(key, "未找到");
-            else {
-                watchPoints.put(key, analLocal.getVariate(key));
+            if (value.contains("No symbol")) {
+                watchPoints.put(key, "未找到");
+            } else {
+                names.add(key);
             }
         }
+        if (names.size() > 0) {
+            variates = analLocal.divideType(names);
+        }
+
+        if (variates != null) {
+            for (Variate var : variates) {
+                watchPoints.put(var.getName(), var);
+            }
+        }
+
+//        for (String key : watchPoints.keySet()) {
+//            writer.write("p " + key + "\n");
+//            writer.flush();
+//            String value = gdbReader.read(data);
+//
+//            if (value.equals("")) watchPoints.put(key, "未找到");
+//            else {
+//                List<String> l = new ArrayList<>();
+//                l.add(key);
+//                watchPoints.put(key, analLocal.divideType(l));
+//            }
+//        }
 
         data.setWatchPoint(watchPoints);
     }
@@ -1082,12 +1109,11 @@ public class Gdb {
 
             //解析局部遍历
 
-            if (this.dir.contains("DC06PE31") || this.dir.contains("DC06PE32")) {
-                System.out.println("test");
-                analLocal.getLocalNew(visualData);
-            } else {
-                analLocal.getLocal(visualData);
-            }
+
+            analLocal.getLocalNew(visualData);
+
+            //analLocal.getLocal(visualData);
+
 
             List<String> bts = getBackTrace(true);
             if (bts.get(bts.size() - 1).contains("execute"))

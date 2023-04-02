@@ -1,5 +1,6 @@
 package com.anyview.dao;
 
+import com.anyview.entity.LabQuestion;
 import com.anyview.entity.PracticeQuestion;
 import org.apache.ibatis.annotations.Param;
 import java.util.List;
@@ -12,6 +13,13 @@ import java.util.Map;
  */
 
 public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
+
+    /**
+     * 根据题库id获取题目的基本信息
+     * @param bankId 题库id
+     * @return
+     */
+    List<PracticeQuestion> findSimplePracticeQuestionByBankId(Long bankId);
 
     /**
      * 练习题库id来获取该练习题库下的练习题id

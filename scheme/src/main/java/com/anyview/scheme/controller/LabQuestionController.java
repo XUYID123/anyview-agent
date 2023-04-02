@@ -5,9 +5,11 @@ import com.anyview.constants.QuestionRedisConstants;
 import com.anyview.dto.FileDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.LabQuestion;
+import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.LabQuestionService;
+import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
@@ -17,6 +19,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
@@ -34,6 +40,9 @@ public class LabQuestionController {
     private LabQuestionService labQuestionService;
 
     @Resource
+    private QuestionBankService questionBankService;
+
+    @Resource
     private RedisTemplate<String, Object> redisTemplate;
 
     /**
@@ -42,6 +51,23 @@ public class LabQuestionController {
     @GetMapping("/get")
     public ResultDto<LabQuestionDto> getQuestionById(@RequestParam("id") Long id) {
         return ResultDto.buildSuccessData(labQuestionService.findLabQuestionDto(id));
+    }
+
+    /**
+     * 根据题库id获取excel文件
+     */
+    @GetMapping("/download/{bankId}")
+    public void download(@PathVariable("bankId") Long bankId,
+                         HttpServletResponse response) throws IOException {
+        QuestionBank questionBank = questionBankService.find(bankId);
+        String fileName = questionBank.getName() +
+                new SimpleDateFormat("yyyyMMddHHmmss").format(questionBank.getUpdatedDate());
+
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setCharacterEncoding("utf-8");
+        String finalFileName = URLEncoder.encode(fileName, "UTF-8").replaceAll("\\+", "%20");
+        response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + finalFileName + ".xlsx");
+        labQuestionService.getLabQuestionExcelFromBankId(response.getOutputStream(), bankId);
     }
 
     /**

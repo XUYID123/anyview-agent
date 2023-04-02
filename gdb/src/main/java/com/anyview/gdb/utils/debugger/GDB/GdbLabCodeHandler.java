@@ -642,10 +642,6 @@ public class GdbLabCodeHandler extends CodeHandler {
         try {
             // 重置调试时间
             changeLastDebugDate(0);
-            if (debugThread.isAlive()) {
-                kill();
-                debugThread.interrupt();
-            }
             data = gdb.end();
         } catch (Exception e) {
             StringWriter errors = new StringWriter();

@@ -197,8 +197,7 @@ public class AnalLocal {
      * @param varNames
      * @return
      */
-    private List<Variate> divideType(List<String> varNames) throws IOException{
-        System.out.println(varNames);
+    public List<Variate> divideType(List<String> varNames) throws IOException{
 
         List<Variate> vars = new ArrayList<>();
         //获取变量的类型,并且给变量的value、type等赋值

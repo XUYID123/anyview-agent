@@ -4,13 +4,9 @@ import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
 import com.alibaba.excel.write.metadata.WriteSheet;
 import com.anyview.constants.QuestionEnum;
-import com.anyview.entity.LabQuestion;
 import com.anyview.entity.PracticeQuestion;
 import com.anyview.scheme.service.excel.codequestion.ExcelQuestionReceiver;
-import com.anyview.scheme.service.excel.labquestion.ExcelLabQuestionReceiver;
-import com.anyview.scheme.service.excel.labquestion.GenerateLabQuestionsExcel;
 
-import javax.servlet.ServletOutputStream;
 import java.io.OutputStream;
 import java.util.List;
 import java.util.Map;

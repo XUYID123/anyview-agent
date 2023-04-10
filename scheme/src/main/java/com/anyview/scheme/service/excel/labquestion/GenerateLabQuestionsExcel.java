@@ -29,7 +29,7 @@ public class GenerateLabQuestionsExcel {
 
     private void generate() {
         ExcelWriter excelWriter = null;
-        excelWriter = EasyExcel.write(outputStream, ExcelQuestionReceiver.class).build();
+        excelWriter = EasyExcel.write(outputStream, ExcelLabQuestionReceiver.class).build();
 
         try {
 
@@ -48,7 +48,7 @@ public class GenerateLabQuestionsExcel {
 
 
                     for (QuestionEnum.labQuestionKindEnum value : QuestionEnum.labQuestionKindEnum.values()) {
-                        if (value.getId().equals(type)) {
+                        if (value.getId() == type) {
                             excelQuestionReceiver.setType(value.getName());
                         }
                     }

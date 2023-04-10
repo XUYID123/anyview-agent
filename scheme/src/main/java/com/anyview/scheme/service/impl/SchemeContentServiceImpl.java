@@ -116,9 +116,9 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public void deleteAll(Long schemeId, List<Long> questionIdList) {
-//        if(courseArrangeAndSchemeService.findBySchemeId(schemeId).size()>0){
-//            throw new RuntimeException("请先取消与" + schemeService.find(schemeId).getName() + "关联的课程编排！");
-//        }
+        if(courseArrangeAndSchemeService.findBySchemeId(schemeId).size()>0){
+            throw new RuntimeException("请先取消与" + schemeService.find(schemeId).getName() + "关联的课程编排！");
+        }
         questionIdList.forEach(questionId -> delete(schemeId,questionId));
     }
     public void delete(Long schemeId,Long questionId){

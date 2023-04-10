@@ -11,6 +11,7 @@ import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 
@@ -19,6 +20,8 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -79,6 +82,11 @@ public abstract class CodeHandler {
     protected final static long DEBUG_OUTDATED_TIMESTAMP = TimeUnit.MINUTES.toMillis(5);
     /** 进行编译、运行、调试等操作的上限时间 */
     protected final int sleepTime = SpringUtil.getBean(XDBProperties.class).GdbThreadSleepTime;
+
+
+    protected static ExecutorService executorService = Executors.newCachedThreadPool(new ThreadFactoryBuilder()
+            .setNameFormat("XDB-pool-thread-%d")
+            .build());
 
     public CodeHandler(){}
 

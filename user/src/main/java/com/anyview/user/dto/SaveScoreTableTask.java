@@ -1,18 +1,16 @@
 package com.anyview.user.dto;
 
 import com.anyview.dao.ScoreTableDao;
-import com.anyview.dao.StudentDao;
+import com.anyview.entity.ClassAndStudent;
 import com.anyview.entity.CourseArrangeAndScheme;
 import com.anyview.entity.ScoreTable;
-import com.anyview.entity.Student;
 import com.anyview.user.provider.BeanProvider;
+import com.anyview.user.service.ClassAndStudentService;
 import com.anyview.user.utils.ApplicationHelper;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -26,11 +24,12 @@ public class SaveScoreTableTask implements Runnable {
     private ScoreTableDao scoreTableDao;
 
     @Resource
-    private StudentDao studentDao;
+    private ClassAndStudentService classAndStudentService;
 
     private List<Long> VIDS;
 
-    private List<Student> students;
+    private List<ClassAndStudent> classAndStudents;
+
 
     /**
      * 异步初始化
@@ -38,10 +37,7 @@ public class SaveScoreTableTask implements Runnable {
      * @param studentId 学生id
      */
     public void reloadOneStudentScoreTableByAsync(Long studentId) {
-        Student student = studentDao.find(Objects.requireNonNull(studentId));
-        student.setClassId(Objects.requireNonNull(studentDao.findClassBySid(studentId).get(0)));
-        students = new ArrayList<>();
-        students.add(student);
+        classAndStudents = classAndStudentService.findByStudentId(studentId);
         SaveScoreTableTask task = new SaveScoreTableTask();
         ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
     }
@@ -52,8 +48,7 @@ public class SaveScoreTableTask implements Runnable {
      * @param classId 班级id
      */
     public void reloadOneClassScoreTableByAsync(Long classId) {
-        students = studentDao.findByClassId(Objects.requireNonNull(classId));
-        students.forEach(student -> student.setClassId(classId));
+        classAndStudents = classAndStudentService.findByClassId(classId);
         SaveScoreTableTask task = new SaveScoreTableTask();
         ApplicationHelper.SCHEDULED_THREAD_POOL.execute(task);
     }
@@ -61,8 +56,8 @@ public class SaveScoreTableTask implements Runnable {
     @Override
     public void run() {
         //初始化scoreTable
-        students.forEach(student -> {
-            Long studentId = student.getId();
+        classAndStudents.forEach(student -> {
+            Long studentId = student.getSid();
 //            这学期全部作业表
             VIDS = BeanProvider.courseArrangeAndSchemeService.findByStudentId(studentId).stream()
 //                    过滤，保留当前学期作业表
@@ -74,7 +69,7 @@ public class SaveScoreTableTask implements Runnable {
             List<Long> existedVids = scoreTableDao.findByParams(param).stream().map(ScoreTable::getVid).collect(Collectors.toList());
 //            需要添加的
             List<ScoreTable> needInsert = VIDS.stream().filter(id -> !existedVids.contains(id)).map(schemeId -> {
-                Long classId = student.getClassId();
+                Long classId = student.getCid();
                 Integer practiceProportion = scoreTableDao.findPracticeProportion(schemeId, classId);
                 Integer processProportion = scoreTableDao.findProcessProportion(schemeId, classId);
                 ScoreTable scoreTable = new ScoreTable();

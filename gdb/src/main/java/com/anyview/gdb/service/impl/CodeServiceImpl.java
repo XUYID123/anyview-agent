@@ -115,6 +115,7 @@ public class CodeServiceImpl implements CodeService {
             exercise.setContent(xml);
             exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
             exerciseService.updateExercise(exercise);
+            exerciseService.saveResultToRedis(null, exercise, "compile");
         }
         dtoMap.put(RESULT, cmpResult);
         return ResultDto.buildSuccessData(dtoMap);
@@ -169,6 +170,9 @@ public class CodeServiceImpl implements CodeService {
             }
             // 保存运行结果
             exerciseService.saveRunResult(data, runFormat.getIsTeacher(), exercise, errorOrder, exerciseService.isEndedExam(exercise), runFormat.getKind());
+            if (!runFormat.getIsTeacher() && data.isEnd()) {
+                exerciseService.saveResultToRedis(data, exercise, "run");
+            }
         }
         // return
         dtoMap.put(PASS, passed);
@@ -191,6 +195,7 @@ public class CodeServiceImpl implements CodeService {
         if (data.getStatus().contains(RUN)||data.getStatus().contains("run")||data.getStatus().contains("RepeatStart")) {
             boolean endedExam = exerciseService.isEndedExam(exercise);
             exerciseService.saveRunResult(data, isTeacher, exercise, JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class), endedExam,exeInputFormat.getKind());
+
             dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
             boolean passed = exercise.getFirstPastCode() != null;
             dtoMap.put(PASS, passed);
@@ -199,6 +204,9 @@ public class CodeServiceImpl implements CodeService {
         if (data.isEnd() && !isTeacher) {
             exerciseService.setRandom(data, exercise);
             exerciseService.saveRecord(data, exercise);
+            if (data.getStatus().contains(RUN)) {
+                exerciseService.saveResultToRedis(data, exercise, "run");
+            }
         }
         dtoMap = new HashMap<>();
         return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));

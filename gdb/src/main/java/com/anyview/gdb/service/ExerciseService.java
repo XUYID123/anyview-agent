@@ -133,6 +133,14 @@ public interface ExerciseService {
     void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam,Integer kind);
 
     /**
+     * 把一些热点数据缓存到Redis
+     * @param data 运行或调试的结果
+     * @param exercise 做题数据
+     * @param operation 操作类型：compile/run/debug
+     */
+    void saveResultToRedis(Data data, Exercise exercise, String operation);
+
+    /**
      * 设置随机数
      * @param data 运行或调试的结果
      * @param exercise 做题数据

@@ -5,9 +5,11 @@ import com.anyview.gdb.utils.debugger.GDB.utils.GdbReader;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.utils.AddressMap;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.jdbc.Null;
 
 import java.io.*;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author ?
@@ -27,6 +29,8 @@ public class AnalLocal {
 
     /** 用于变量或参数解析过程中保存变量及其地址对应关系的映射表 */
     private AddressMap addressMap = new AddressMap();
+
+    private Map<String, Variate> addressMapNew = new HashMap<>();
 
     private GdbReader gdbReader;
     /** 可视化数据表中的所有数据域长度变量名，作为缓存进行快速查询 */
@@ -148,9 +152,11 @@ public class AnalLocal {
 
 
     public void getLocalNew(List<VisualData> visualData) throws IOException {
+
+        storeSizeName(visualData);
         writer.write("getLocal\n");
         writer.flush();
-        List<String> variates = split(gdbReader.read(data));
+        String[] variates = gdbReader.read(data).split("\n");
 
         List<String> name = getName(variates);
 
@@ -160,11 +166,12 @@ public class AnalLocal {
         List<Variable> variables = new ArrayList<>();
         for (Variate variate : result) {
             Variable variable = new Variable();
-//            writer.write("ptype " + variate.getName() + "\n");
-//            writer.flush();
-//            String type = gdbReader.read(data).replace("type = ", "").trim();
-            if (!variate.getName().contains("visit")) {
-                String type = variate.getType();
+            writer.write("ptype " + variate.getName() + "\n");
+            writer.flush();
+            String type = gdbReader.read(data).replace("type = ", "").trim();
+            if ((visualData != null) && (type.contains("[") ||
+                    type.contains("struct") || type.contains("union"))) {
+                type = variate.getType();
                 variable.setVisualVariate(getVisualVariate(type, visualData));
             } else {
                 variable.setVisualVariate(null);
@@ -176,7 +183,7 @@ public class AnalLocal {
         data.setVariables(variables);
     }
 
-    private List<String > getName(List<String> variates) {
+    private List<String > getName(String [] variates) {
         List<String> names = new ArrayList<>();
         //获取变量名称
         for (String variate :
@@ -198,7 +205,7 @@ public class AnalLocal {
      * @return
      */
     public List<Variate> divideType(List<String> varNames) throws IOException{
-
+        // 给被free掉的变量的value加个free
         List<Variate> vars = new ArrayList<>();
         //获取变量的类型,并且给变量的value、type等赋值
         for (String name:
@@ -227,12 +234,13 @@ public class AnalLocal {
             List<String> members = Arrays.asList(split[2].split("\n"));
 
             String address;
-            //指针, p获取的是地址
+            //指针, p获取的是指针所指向的对象的值
             if (members.get(members.size() - 1).contains("*")) {
                 writer.write("p "+name+"\n");
             } else {
-                // 非指针， p获取的是值，但是对于结构体，value里面要存放它的地址
-                if (members.get(0).contains("struct")) {
+                // 非指针， p获取的是值
+                // 但是对于结构体和数组，value里面要存放它的地址
+                if (members.get(0).contains("struct") || members.get(0).contains("[")) {
                     writer.write("p &("+name+")\n");
                 }
                 // 普通变量，获取值
@@ -244,8 +252,8 @@ public class AnalLocal {
 
             writer.flush();
             address = gdbReader.read(data);
-            // 如果read到空，说明是 p 到了空指针，给value设置为0x0
-            if (address.trim().isEmpty() || address.contains("Cannot")) {
+            // 如果read到'Cannot access..'，说明p的变量为空，给Value赋值0x0
+            if (address.contains("Cannot")) {
                 var.setValue("0x0");
             } else {
                 //如果p得到的是地址，则是以这样的形式：$8 = (BiTree) 0x6231a0，给value赋值)之后的内容
@@ -255,18 +263,46 @@ public class AnalLocal {
                     index = address.indexOf("=");
                 }
                 address = address.substring(index + 2).trim();
+                if(freedAddresses.contains(address)) {
+                    address+="(freed)";
+                }
                 var.setValue(address);
             }
 
 
-
-            if (members.get(0).contains("struct")) {
-                if (var.getValue().contains("0x0") ||var.getValue().contains("0x8")) {
+            // 处理结构体、结构体指针
+            if (members.get(0).contains("struct") && !var.getType().contains("[")) {
+                if (var.getValue().contains("0x0")) {
                     vars.add(var);
                     continue;
                 }
-                var.setInnerObj(anaStruct(members, var));
+                if (addressMapNew.containsKey(var.getValue())) {
+                    if (addressMapNew.get(var.getValue()) != null) {
+                        Variate cvar = (Variate) clone(addressMapNew.get(var.getValue()));
+                        if (cvar.getInnerObj() != null) {
+                            var.setInnerObj(cvar.getInnerObj());
+                        } else {
+                            var.setInnerObj(cvar);
+                        }
+                    } else {
+                        var.setInnerObj(null);
+                    }
+                } else {
+                    addressMapNew.put(var.getValue(), null);
+                    //对结构体指针进行处理，主要对它的innerobj赋值
+                    var.setInnerObj(anaStruct(members, var));
+                    addressMapNew.put(var.getValue(), var);
+                }
             }
+            // 处理普通类型数组、数组指针、指针数组 、结构体数组
+            else if (var.getType().contains("[")) {
+                var.setInnerObj(anaArray(var));
+            }
+            // 处理普通类型指针
+            else if (var.getType().contains("*")) {
+                var.setInnerObj(anaPointer(var));
+            }
+
 
 
 
@@ -276,40 +312,71 @@ public class AnalLocal {
         return vars;
     }
 
+    private List<Variate> anaPointer(Variate par) throws IOException {
+
+        List<String> pointerName = new ArrayList<>();
+        pointerName.add("*"+par.getName());
+        List<Variate> variates = divideType(pointerName);
+
+        return variates;
+    }
+
+    private List<Variate> anaArray(Variate par) throws IOException{
+        List<String> arraysName = new ArrayList<>();
+
+        String name = par.getName();
+        String type = par.getType();
+        //分别是 '['的位置、']'的位置 和数组的长度
+        int start, end, length;
+        start = type.indexOf("[");
+        end =  type.indexOf("]");
+        if (type.contains("variable")) {
+            length = 1;
+        } else {
+            length  = Integer.parseInt(type.substring(start+1,end));
+        }
+
+
+        for (int i = 0; i < length; i++) {
+            String elemName;
+            // 数组指针：name = a    type = int (*)[3]，数组内元素的变量名应该为 (*a)[0]
+            if (type.contains("(*)")) {
+                elemName = "(*" + name + ")[" + i + "]";
+            } else {
+                elemName = name + "[" + i + "]";
+            }
+
+            arraysName.add(elemName);
+        }
+
+        List<Variate> variates = divideType(arraysName);
+        return variates;
+    }
+
     private List<Variate> anaStruct(List<String> elems, Variate par) throws IOException{
 
         List<String> names = new ArrayList<>();
-        elems = elems.subList(1, elems.size() - 2);
-        Stack<Character> stack = new Stack<>();
+        elems = elems.subList(1, elems.size() - 1);
         //对<ElemType data；,LNode *next；>一行一行分析
         for (String elem : elems) {
             elem = elem.replace(";", "").trim();
-            if (elem.contains("{")) {
-                stack.push('{');
-            }
-            if (elem.contains("}")) {
-                if (!stack.isEmpty()) {
-                    stack.pop();
-                }
-                elem = elem.replace("}", "").trim();
-            }
             int index = elem.indexOf(" ");
             //把ElemType data中的ElemType去掉，我们只要它的名字data
             if (index != -1) {
                 elem = elem.substring(index + 1);
             }
-            if (stack.isEmpty()) {
-                index = elem.indexOf("[");
-                if (index != -1) {
-                    elem = elem.substring(0, index);
-                }
-                //整合一下data和p，变成p.data或者*p->data
-                String memStr = (par.getType().contains("*") || par.getName().contains("*")) ? "->" : ".";
-                // <ElemType data,LNode *next> 比如这里*next 我们只要next
-                String name = (par.getName() + memStr + elem).replace("*", "");
 
-                names.add(name);
+            index = elem.indexOf("[");
+            if (index != -1) {
+                elem = elem.substring(0, index);
             }
+            //整合一下data和p，变成p.data或者*p->data
+            String memStr = (par.getType().contains("*") || par.getName().contains("*")) ? "->" : ".";
+            // <ElemType data,LNode *next> 比如这里*next 我们只要next
+            String name = (par.getName() + memStr + elem).replace("*", "");
+
+            names.add(name);
+
         }
         List<Variate> innerObj = divideType(names);
 

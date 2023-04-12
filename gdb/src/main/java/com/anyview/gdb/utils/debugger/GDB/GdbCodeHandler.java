@@ -846,7 +846,8 @@ public class GdbCodeHandler extends CodeHandler {
         if (p_debug != null && p_debug.isAlive()) {
             try {
                 AnalLocal analLocal = new AnalLocal(p_debug, data);
-                socketMsg.setContent(analLocal.getVariate(name));
+                List<String> list = Arrays.asList(name);
+                socketMsg.setContent(analLocal.divideType(list));
 
                 if (!data.getException().isEmpty()) {
                     log.info("getFollowVariate() Exception: " + data.getException());

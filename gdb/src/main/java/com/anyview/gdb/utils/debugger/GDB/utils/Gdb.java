@@ -564,28 +564,13 @@ public class Gdb {
                 names.add(key);
             }
         }
+
         if (names.size() > 0) {
             variates = analLocal.divideType(names);
-        }
-
-        if (variates != null) {
             for (Variate var : variates) {
                 watchPoints.put(var.getName(), var);
             }
         }
-
-//        for (String key : watchPoints.keySet()) {
-//            writer.write("p " + key + "\n");
-//            writer.flush();
-//            String value = gdbReader.read(data);
-//
-//            if (value.equals("")) watchPoints.put(key, "未找到");
-//            else {
-//                List<String> l = new ArrayList<>();
-//                l.add(key);
-//                watchPoints.put(key, analLocal.divideType(l));
-//            }
-//        }
 
         data.setWatchPoint(watchPoints);
     }

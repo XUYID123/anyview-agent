@@ -1,14 +1,17 @@
 package com.anyview.exercise.service.impl;
 
+import com.anyview.constants.RedisKeys;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.bo.CommentBo;
+import com.anyview.exercise.dto.visual.StuRecentHotDetailDto;
 import com.anyview.exercise.entity.ExerciseScoringCriteria;
 import com.anyview.exercise.dao.ExerciseComplexityDao;
 import com.anyview.exercise.dto.VisualDto;
+import com.anyview.exercise.entity.StuOperationInfo;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.CommonService;
 import com.anyview.exercise.service.ExerciseService;
@@ -18,6 +21,7 @@ import com.anyview.exercise.service.constant.XmlTagConstant;
 import com.anyview.exercise.service.score.ExerciseGrader2;
 import com.anyview.exercise.util.ExerciseHelper;
 import com.anyview.exercise.util.PageUtil;
+import com.anyview.exercise.util.RedisUtil;
 import com.anyview.exercise.util.SortComparator;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.utils.XmlUtil;
@@ -31,6 +35,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.anyview.exercise.util.ExerciseHelper.SCHEDULED_THREAD_POOL;
 import static com.anyview.exercise.util.ExerciseHelper.parseIfNull;
@@ -1015,5 +1020,78 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         res.put("runErrorList", runErrorList);
         res.put("accumTimeList", accumTimeList);
         return res;
+    }
+
+    @Override
+    public StuRecentHotDetailDto stuRecentDetail(Long classId, Long schemeId, Long startTime, Long endTime) {
+        //从redis获取数据
+        Set<Object> compileOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationCompileKey(classId), startTime, endTime);
+        Set<Object> runOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationRunKey(classId),startTime,endTime);
+        Set<Object> debugOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationDebugKey(classId),startTime,endTime);
+
+        //过滤schemeId,聚合成Map<StudentId,count>
+        Map<Long, Long> compileOperationMap = compileOperation.stream().
+                map(o -> new StuOperationInfo((String) o)).
+                filter(o -> schemeId.equals(o.getVid())).
+                collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));
+        Map<Long, Long> runOperationMap = runOperation.stream().
+                map(o -> new StuOperationInfo((String) o)).
+                filter(o -> schemeId.equals(o.getVid())).
+                collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));
+        Map<Long, Long> debugOperationMap = debugOperation.stream().
+                map(o -> new StuOperationInfo((String) o)).
+                filter(o -> schemeId.equals(o.getVid())).
+                collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));
+        Map<Long, Long> completeOperationMap = runOperation.stream().
+                map(o -> new StuOperationInfo((String) o)).
+                filter(o -> schemeId.equals(o.getVid()) && o.getErrorDataCount()==0).
+                collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));
+        Map<Long, Integer> errorDataMap = runOperation.stream().
+                map(o -> new StuOperationInfo((String) o)).
+                filter(o -> schemeId.equals(o.getVid()) && o.getErrorDataCount()!=0).
+                collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.summingInt(StuOperationInfo::getErrorDataCount)));
+
+        Map<Long, Student> studentMap = studentDao.findByClassId(classId).stream().collect(Collectors.toMap(Student::getId, s -> s));
+        List<StuRecentHotDetailDto.StudentHotInfo> mostCompleteStu = new LinkedList<>();
+        List<StuRecentHotDetailDto.StudentHotInfo> mostCompileStu = new LinkedList<>();
+        List<StuRecentHotDetailDto.StudentHotInfo> mostRunStu = new LinkedList<>();
+        List<StuRecentHotDetailDto.StudentHotInfo> mostDebugStu = new LinkedList<>();
+        List<StuRecentHotDetailDto.StudentHotInfo> mostErrorDataStu = new LinkedList<>();
+        studentMap.forEach((sid,student)->{
+            mostCompleteStu.add(new StuRecentHotDetailDto.StudentHotInfo(student,completeOperationMap.getOrDefault(sid,0L).intValue()));
+
+            if (!Objects.isNull(runOperationMap.get(sid))){
+                mostRunStu.add(new StuRecentHotDetailDto.StudentHotInfo(student,runOperationMap.get(sid).intValue()));
+            }
+
+            if (!Objects.isNull(debugOperationMap.get(sid))){
+                mostDebugStu.add(new StuRecentHotDetailDto.StudentHotInfo(student,debugOperationMap.get(sid).intValue()));
+            }
+
+            if (!Objects.isNull(compileOperationMap.get(sid))){
+                int count = compileOperationMap.get(sid).intValue() - runOperationMap.getOrDefault(sid,0L).intValue()
+                        - debugOperationMap.getOrDefault(sid,0L).intValue();
+                if (count!=0) {
+                    mostCompileStu.add(new StuRecentHotDetailDto.StudentHotInfo(student,count));
+                }
+            }
+
+            if (!Objects.isNull(errorDataMap.get(sid))){
+                mostErrorDataStu.add(new StuRecentHotDetailDto.StudentHotInfo(student, errorDataMap.get(sid)));
+            }
+        });
+
+
+
+        StuRecentHotDetailDto stuRecentHotDetailDto = new StuRecentHotDetailDto();
+
+        stuRecentHotDetailDto.setMostErrorDataStu(StuRecentHotDetailDto.getMostList(mostErrorDataStu));
+        stuRecentHotDetailDto.setMostDebugStu(StuRecentHotDetailDto.getMostList(mostDebugStu));
+        stuRecentHotDetailDto.setMostRunStu(StuRecentHotDetailDto.getMostList(mostRunStu));
+        stuRecentHotDetailDto.setMostCompileStu(StuRecentHotDetailDto.getMostList(mostCompileStu));
+        stuRecentHotDetailDto.setMostCompleteStu(StuRecentHotDetailDto.getMostList(mostCompleteStu));
+        stuRecentHotDetailDto.setLeastCompleteStu(StuRecentHotDetailDto.getLeastList(mostCompleteStu));
+
+        return stuRecentHotDetailDto;
     }
 }

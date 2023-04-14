@@ -65,6 +65,9 @@ public class Gdb {
     private List<VisualData> visualData;
     private List<String> freedAddresses;
 
+    // 记录malloc开辟出来的内存空间的首地址和大小
+    private Map<String, String> mallocAddressAndSize;
+
     //Debug下一步专用，记录还没开始下一步时程序所在的函数
     private String preFuncName;
 
@@ -128,6 +131,7 @@ public class Gdb {
         this.dir = dir;
         this.visualData = visualData;
         freedAddresses = new ArrayList<>();
+        mallocAddressAndSize = new HashMap<>();
         breakPoints = new ArrayList<>();
 
         //前端传过来的断点是以，为分隔符的字符串，所以此处需要对断点进行切割
@@ -221,6 +225,15 @@ public class Gdb {
         gdbReader.read(data);
         if (status.contains("Debug")) {
             writer.write("b av_free\n");
+            writer.flush();
+            gdbReader.read(data);
+            writer.write("b av_malloc\n");
+            writer.flush();
+            gdbReader.read(data);
+            writer.write("b av_realloc\n");
+            writer.flush();
+            gdbReader.read(data);
+            writer.write("b av_calloc\n");
             writer.flush();
             gdbReader.read(data);
         }
@@ -673,8 +686,6 @@ public class Gdb {
             function = "main";
         }
 
-        //通过上述操作后，可以得到当前gdb停留在哪个文件的哪个函数中
-        System.out.println("redirect " + function + " " + fileName);
 
         //获取学生入口函数名，如果gdb停留在Stu.cpp那肯定当前的函数名就是学生入口函数名
         //这里无需担心Run或者RepeatRun的时候无法获取funcName。因为在这两个状态中，不需要用到这个变量
@@ -697,6 +708,34 @@ public class Gdb {
             return;
         }
 
+        if (function.contains("av_malloc") || function.contains("av_realloc") || function.contains("av_calloc")) {
+            writer.write("next 2\n");
+            writer.flush();
+            gdbReader.read(data);
+            writer.write("call (void)fflush(0)\n");//清空缓存，获取标准输出
+            writer.flush();
+            String s = gdbReader.read(data);
+            s = s.substring(s.indexOf("address"));
+            s = s.substring(0, s.indexOf("\n"));
+
+            String address, size;
+            address = s.substring(s.indexOf("address:") + 8, s.indexOf(" "));
+            size = s.substring(s.indexOf("size:") + 5);
+
+            mallocAddressAndSize.put(address, size);
+
+            writer.write("finish\n");
+            writer.flush();
+            gdbReader.flush(data);
+
+            if (!data.isEnd()) {
+                continueByCmd();
+                redirect();
+            }
+
+            return;
+        }
+
         //av_free
         if (function.equals("av_free") && fileName.equals("Tools.cpp")&&!bts.get(1).contains("Stds.cpp")) {
             writer.write("p ptr\n");
@@ -709,47 +748,9 @@ public class Gdb {
             writer.write("finish\n");
             writer.flush();
             gdbReader.flush(data);
-            if (cmd.equals("start\n") || cmd.equals("continue\r\n")) {
-                writer.write("continue\n");
-                writer.flush();
-                gdbReader.flush(data);
-            }
+
             if (!data.isEnd()) {
-                //获取当前程序所在的函数
-                String nowFuncName = getFuncName();
-                //调试中，进行next正常应该进入当前程序的下一行
-                //但如果要next的是一个函数，并且函数中还调用了free函数，则程序会在free函数中停下，然后在进行finish跳出free函数
-                //此时程序应该是停留在free函数的下一行，所以应该再次finish到达原程序的下一行
-                if (StringUtils.isNotEmpty(preFuncName) && !preFuncName.equals(nowFuncName) && cmd.contains("next")) {
-                    writer.write("finish\n");
-                    writer.flush();
-                    gdbReader.flush(data);
-                }
-                //与next有一些类似，调出函数的时候如果遇到free函数会停下来
-                else if ("skipOut".equals(cmd)) {
-                    //如果是在main函数中调出函数，遇到free函数后应continue
-                    if ("main".equals(preFuncName)) {
-                        writer.write("continue\n");
-                        writer.flush();
-                        gdbReader.flush(data);
-                    } else {
-                        writer.write("finish\n");
-                        writer.flush();
-                        gdbReader.flush(data);
-
-                        //此时应停在free函数的下一行
-                        nowFuncName = getFuncName();
-                        while (!data.isEnd()) {
-                            writer.write("finish\n");
-                            writer.flush();
-                            gdbReader.flush(data);
-                            //先进行finish再比较nowFuncName与preFuncName
-                            if (nowFuncName.equals(preFuncName)) break;
-                            nowFuncName = getFuncName();
-                        }
-                    }
-                }
-
+                continueByCmd();
                 redirect();
             }
             return;
@@ -917,6 +918,57 @@ public class Gdb {
         }
     }
 
+    /**
+     * 调试时，我们给av_malloc、av_free等函数打了断点
+     * 要根据操作的类型（start、continue、next、skipOut）来决定应该让程序停留在哪个地方
+     */
+    private void continueByCmd() throws IOException {
+
+
+        if (cmd.equals("start\n") || cmd.equals("continue\r\n")) {
+            writer.write("continue\n");
+            writer.flush();
+            gdbReader.flush(data);
+        }
+
+        //获取当前程序所在的函数
+        String nowFuncName = getFuncName();
+        //调试中，进行next正常应该进入当前程序的下一行
+        //但如果要next的是一个函数A ，并且函数中还调用了free/alloc函数，则程序会在free/alloc函数中停下，然后在进行finish跳出free/alloc函数
+        //此时程序应该是停留在函数A中free()/alloc()的下一行，所以还应该做一些处理让程序回到函数A的下一行
+        //skipOut也是类似next的逻辑
+        if (StringUtils.isNotEmpty(preFuncName) && !preFuncName.equals(nowFuncName) && (cmd.contains("next") || "skipOut".equals(cmd))) {
+
+            //因为函数A中也有可能调用了其他函数B，而函数B中有free()/malloc()，所以要用一个循环保证程序能够回到函数A的下一行
+            while (!data.isEnd() && !nowFuncName.equals(preFuncName)) {
+                writer.write("finish\n");
+                writer.flush();
+                gdbReader.flush(data);
+                if (!data.isEnd()) redirect();
+                // 如果程序停留在断点处，则停止finish
+                String bt = getBackTrace(false).get(0);
+                String breakPointLine = bt.substring(bt.indexOf(":")+1);
+                if (breakPoints.contains(breakPointLine)) return;
+                nowFuncName = getFuncName();
+
+            }
+
+            //此时程序是在函数A的下一行，如果是进行next操作就已经结束了，但如果是skipOut则要再进行一次finish
+            if (!data.isEnd() && "skipOut".equals(cmd)) {
+                if ("main".equals(nowFuncName)) {
+                    writer.write("continue\n");
+                    writer.flush();
+                    gdbReader.flush(data);
+                } else {
+                    writer.write("finish\n");
+                    writer.flush();
+                    gdbReader.flush(data);
+                }
+            }
+        }
+
+        if (!data.isEnd()) redirect();
+    }
 
     /**
      * 判断运行结果是right还是error

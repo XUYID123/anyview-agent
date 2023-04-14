@@ -7,6 +7,7 @@ import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.bo.CommentBo;
+import com.anyview.exercise.dto.visual.QueRecentHotDetailDto;
 import com.anyview.exercise.dto.visual.StuRecentHotDetailDto;
 import com.anyview.exercise.entity.ExerciseScoringCriteria;
 import com.anyview.exercise.dao.ExerciseComplexityDao;
@@ -1025,30 +1026,27 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     @Override
     public StuRecentHotDetailDto stuRecentDetail(Long classId, Long schemeId, Long startTime, Long endTime) {
         //从redis获取数据
-        Set<Object> compileOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationCompileKey(classId), startTime, endTime);
-        Set<Object> runOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationRunKey(classId),startTime,endTime);
-        Set<Object> debugOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationDebugKey(classId),startTime,endTime);
+        Set<Object> compileOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationCompileKey(classId,schemeId), startTime, endTime);
+        Set<Object> runOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationRunKey(classId,schemeId),startTime,endTime);
+        Set<Object> debugOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationDebugKey(classId,schemeId),startTime,endTime);
 
         //过滤schemeId,聚合成Map<StudentId,count>
         Map<Long, Long> compileOperationMap = compileOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
-                filter(o -> schemeId.equals(o.getVid())).
                 collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));
         Map<Long, Long> runOperationMap = runOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
-                filter(o -> schemeId.equals(o.getVid())).
                 collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));
         Map<Long, Long> debugOperationMap = debugOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
-                filter(o -> schemeId.equals(o.getVid())).
                 collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));
         Map<Long, Long> completeOperationMap = runOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
-                filter(o -> schemeId.equals(o.getVid()) && o.getErrorDataCount()==0).
+                filter(o -> o.getErrorDataCount()==0).
                 collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));
         Map<Long, Integer> errorDataMap = runOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
-                filter(o -> schemeId.equals(o.getVid()) && o.getErrorDataCount()!=0).
+                filter(o -> o.getErrorDataCount()!=0).
                 collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.summingInt(StuOperationInfo::getErrorDataCount)));
 
         Map<Long, Student> studentMap = studentDao.findByClassId(classId).stream().collect(Collectors.toMap(Student::getId, s -> s));
@@ -1094,4 +1092,78 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
         return stuRecentHotDetailDto;
     }
+
+    @Override
+    public QueRecentHotDetailDto queRecentDetail(Long classId, Long schemeId, Long startTime, Long endTime) {
+        //从redis获取数据
+        Set<Object> compileOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationCompileKey(classId,schemeId), startTime, endTime);
+        Set<Object> runOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationRunKey(classId,schemeId),startTime,endTime);
+        Set<Object> debugOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationDebugKey(classId,schemeId),startTime,endTime);
+
+        //过滤schemeId,聚合成Map<QuestionId,count>
+        Map<Long, Long> compileOperationMap = compileOperation.stream().
+                map(o -> new StuOperationInfo((String) o)).
+                filter(o -> schemeId.equals(o.getVid())).
+                collect(Collectors.groupingBy(StuOperationInfo::getPid,Collectors.counting()));
+        Map<Long, Long> runOperationMap = runOperation.stream().
+                map(o -> new StuOperationInfo((String) o)).
+                filter(o -> schemeId.equals(o.getVid())).
+                collect(Collectors.groupingBy(StuOperationInfo::getPid,Collectors.counting()));
+        Map<Long, Long> debugOperationMap = debugOperation.stream().
+                map(o -> new StuOperationInfo((String) o)).
+                filter(o -> schemeId.equals(o.getVid())).
+                collect(Collectors.groupingBy(StuOperationInfo::getPid,Collectors.counting()));
+        Map<Long, Long> completeOperationMap = runOperation.stream().
+                map(o -> new StuOperationInfo((String) o)).
+                filter(o -> schemeId.equals(o.getVid()) && o.getErrorDataCount()==0).
+                collect(Collectors.groupingBy(StuOperationInfo::getPid,Collectors.counting()));
+        Map<Long, Integer> errorDataMap = runOperation.stream().
+                map(o -> new StuOperationInfo((String) o)).
+                filter(o -> schemeId.equals(o.getVid()) && o.getErrorDataCount()!=0).
+                collect(Collectors.groupingBy(StuOperationInfo::getPid,Collectors.summingInt(StuOperationInfo::getErrorDataCount)));
+
+        Map<Long, Question> questionMap = questionDao.findBySchemeId(schemeId).stream().collect(Collectors.toMap(Question::getId, q -> q));
+        List<QueRecentHotDetailDto.QuestionHotInfo> mostCompleteQue = new LinkedList<>();
+        List<QueRecentHotDetailDto.QuestionHotInfo> mostCompileQue = new LinkedList<>();
+        List<QueRecentHotDetailDto.QuestionHotInfo> mostRunQue = new LinkedList<>();
+        List<QueRecentHotDetailDto.QuestionHotInfo> mostDebugQue = new LinkedList<>();
+        List<QueRecentHotDetailDto.QuestionHotInfo> mostErrorDataQue = new LinkedList<>();
+        List<QueRecentHotDetailDto.QuestionHotInfo> mostAvgAccumTimeQue = new LinkedList<>();
+        questionMap.forEach((qid,question)->{
+            if (Objects.nonNull(completeOperationMap.get(qid))) {
+                mostCompleteQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question,completeOperationMap.get(qid).intValue()));
+            }
+
+            if (Objects.nonNull(compileOperationMap.get(qid))) {
+                mostCompileQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question,compileOperationMap.get(qid).intValue()));
+            }
+
+            if (Objects.nonNull(runOperationMap.get(qid))) {
+                mostRunQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question,runOperationMap.get(qid).intValue()));
+            }
+
+            if (Objects.nonNull(debugOperationMap.get(qid))) {
+                mostDebugQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question,debugOperationMap.get(qid).intValue()));
+            }
+
+            if (Objects.nonNull(errorDataMap.get(qid))) {
+                mostErrorDataQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question, errorDataMap.get(qid)));
+            }
+        });
+
+        //TODO: 存入redis,设置过期时间1小时
+        List<QuestionAccumTime> questionAccumTimes = exerciseDao.countAccumTimeByCV(classId, schemeId);
+        questionAccumTimes.stream().limit(5L).forEach(q-> mostAvgAccumTimeQue.add(new QueRecentHotDetailDto.QuestionHotInfo(questionMap.get(q.getPid()),q.getAverageTime().intValue())));
+
+        QueRecentHotDetailDto queRecentHotDetailDto = new QueRecentHotDetailDto();
+        queRecentHotDetailDto.setMostCompileQuestion(QueRecentHotDetailDto.getMostList(mostCompileQue));
+        queRecentHotDetailDto.setMostDebugQuestion(QueRecentHotDetailDto.getMostList(mostDebugQue));
+        queRecentHotDetailDto.setMostRunQuestion(QueRecentHotDetailDto.getMostList(mostRunQue));
+        queRecentHotDetailDto.setMostErrorDataQuestion(QueRecentHotDetailDto.getMostList(mostErrorDataQue));
+        queRecentHotDetailDto.setMostCompleteQuestion(QueRecentHotDetailDto.getMostList(mostCompleteQue));
+        queRecentHotDetailDto.setMostAccumTimeQuestion(mostAvgAccumTimeQue);
+        return queRecentHotDetailDto;
+    }
+
+
 }

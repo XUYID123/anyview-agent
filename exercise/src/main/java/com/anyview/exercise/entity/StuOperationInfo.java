@@ -16,10 +16,9 @@ public class StuOperationInfo {
     public StuOperationInfo(String stuOperationInfoString) {
         String[] split = stuOperationInfoString.split("-");
         this.sid = Long.parseLong(split[0]);
-        this.vid = Long.parseLong(split[1]);
-        this.pid = Long.parseLong(split[2]);
-        if (split.length > 4) {
-            this.errorDataCount = Integer.parseInt(split[3]);
+        this.pid = Long.parseLong(split[1]);
+        if (split.length > 3) {
+            this.errorDataCount = Integer.parseInt(split[2]);
         }
     }
 }

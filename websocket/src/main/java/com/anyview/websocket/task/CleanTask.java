@@ -1,6 +1,6 @@
-package com.anyview.exam.task;
+package com.anyview.websocket.task;
 
-import com.anyview.exam.websocket.WebsocketServer;
+import com.anyview.websocket.server.WebSocketServer;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -21,7 +21,7 @@ public class CleanTask {
     @XxlJob("cleanUpSessionJobHandler")
     public void cleanSession() {
         log.info("清除残余Session...");
-        WebsocketServer.cleanSession();
+        WebSocketServer.cleanSession();
     }
 }
 

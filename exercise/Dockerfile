@@ -5,7 +5,7 @@ MAINTAINER LvChengFeng 1694585033@qq.com
 
 COPY ./exercise.jar /app/exercise.jar
 COPY ./start.sh /app/start.sh
-# 声明服务运行在9002端口
+# 声明服务运行在9003端口
 VOLUME ["/app"]
 EXPOSE 5003
 EXPOSE 9003

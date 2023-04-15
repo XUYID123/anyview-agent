@@ -41,7 +41,7 @@ public class Student extends User implements AnyviewEntity {
 	/** 学生状态 */
 	private Integer state;
 
-	/** 登录状态 */
+	/** 登录状态 1为上线，0为下线*/
 	private Integer loginStatus;
 
 	/** 登录时长(单位:s)*/

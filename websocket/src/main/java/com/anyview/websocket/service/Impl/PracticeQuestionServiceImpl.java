@@ -1,0 +1,141 @@
+package com.anyview.websocket.service.Impl;
+
+import com.anyview.constants.EnumConstants;
+import com.anyview.constants.PracticeEnum;
+import com.anyview.dao.*;
+import com.anyview.dto.PracticeQuestionInfo;
+import com.anyview.dto.PracticeQuestionListDto;
+import com.anyview.dto.UserInfo;
+import com.anyview.entity.*;
+import com.anyview.websocket.service.PracticeQuestionService;
+import com.anyview.websocket.util.ExamApplicationHelper;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.*;
+
+/**
+ * @author Makonike
+ * @date 2022-01-20 11:26
+ **/
+@Service
+@Slf4j
+public class PracticeQuestionServiceImpl implements PracticeQuestionService {
+
+    @Resource
+    private PracticeContentDao practiceContentDao;
+
+    @Resource
+    private PracticeQuestionDao practiceQuestionDao;
+
+    @Resource
+    private PracticeDao practiceDao;
+
+    @Resource
+    private PracticeQuestionSolutionDao practiceQuestionSolutionDao;
+
+    @Resource
+    private OptionSelectDao optionSelectDao;
+
+    @Override
+    public PracticeQuestionInfo getById(Long practiceId, Boolean isAutoEvaluate){
+
+        List<PracticeQuestionListDto> practiceQuestionList = new ArrayList<>();
+        PracticeQuestionInfo practiceQuestionInfo = new PracticeQuestionInfo();
+        UserInfo user = null;
+        if (!isAutoEvaluate){
+            user = ExamApplicationHelper.getCurrentUserInfo();
+        }
+        // 是学生就要判断练习是不是没发布，如果没发布就不允许获取
+        if(!isAutoEvaluate && EnumConstants.authorityEnum.student.getValue().equals(user.getId())){
+            Practice practice = practiceDao.find(practiceId);
+            if (practice == null || PracticeEnum.PracticeStatusEnum.notStarted.getValue().equals(practice.getStatus())){
+                return new PracticeQuestionInfo();
+            }
+        }
+
+        List<PracticeContent> practiceContents = practiceContentDao.selectByPracticeId(practiceId);
+        if(practiceContents != null && practiceContents.size() > 0){
+            UserInfo finalUser = user;
+            practiceContents.forEach(e -> {
+                PracticeQuestionListDto practiceQuestionListDto = new PracticeQuestionListDto();
+                practiceQuestionListDto.setPracticeContent(e);
+                PracticeQuestion practiceQuestion = practiceQuestionDao.find(e.getPracticeQuestionId());
+
+                Practice practice = practiceDao.findWithCourseName(practiceId);
+                if (practice != null){
+                    practiceQuestionInfo.setPracticeName(practice.getName());
+                    practiceQuestionInfo.setCourseName(practice.getCourseName());
+                    // 获取答案，有以下几种情况
+                    // 自动批改
+                    // 非学生
+                    // 练习结束
+                    if (isAutoEvaluate || !(EnumConstants.authorityEnum.student.getValue().equals(finalUser.getRoleId()))
+                            || PracticeEnum.PracticeStatusEnum.end.getValue().equals(practice.getStatus())){
+                        addSolution(practiceQuestionListDto, e.getPracticeQuestionId());
+                    }
+                }
+
+                if(practiceQuestion != null){
+                    // 获取选择题选项
+                    practiceQuestion.setOptionSelects(getOptionSelectList(practiceQuestion.getId()));
+                    practiceQuestionListDto.setPracticeQuestion(practiceQuestion);
+                    practiceQuestionList.add(practiceQuestionListDto);
+                }
+            });
+        }
+        practiceQuestionInfo.setPracticeQuestionList(practiceQuestionList);
+        return practiceQuestionInfo;
+    }
+
+
+
+
+    @Override
+    public List<OptionSelect> getOptionSelectList(Long pqId){
+        List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pqId);
+        os.sort(Comparator.comparingInt(OptionSelect::getOrder));
+        return os;
+    }
+
+    /**
+     * 添加题目解析
+     * @param pqld 传输数据dto
+     * @param pqId 练习题id
+     */
+    @Override
+    public void addSolution(PracticeQuestionListDto pqld, Long pqId){
+        ObjectMapper objectMapper = new ObjectMapper();
+        // 添加答案解析
+        Map<String, Object> params = Collections.singletonMap("practiceQuestionId", pqId);
+        List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
+        if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
+            PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
+            pqld.setSolutionContent("");
+            String solutionContent = practiceQuestionSolution.getSolutionContent();
+            if (solutionContent != null && !"null".equals(solutionContent) && !"[]".equals(solutionContent)){
+                pqld.setSolutionContent(solutionContent);
+            }
+            List<Boolean> studentSolutions = new ArrayList<>();
+            try {
+                // 将json string转为object
+                // 选择题才转
+                if(practiceQuestionSolution.getOptionSolutionJson() != null){
+                    studentSolutions = objectMapper.readValue(practiceQuestionSolution.getOptionSolutionJson(), List.class);
+                }
+                pqld.setOptionSolution(studentSolutions);
+            } catch (JsonProcessingException ex) {
+                log.warn(">> json格式转换obj失败！ > practiceQuestionId:{} > optionSolutionJson:{}"
+                        , pqld.getPracticeQuestion().getId()
+                        , practiceQuestionSolution.getOptionSolutionJson());
+            }
+        } else {
+            pqld.setSolutionContent("");
+            pqld.setOptionSolution(new ArrayList<>());
+        }
+    }
+
+}

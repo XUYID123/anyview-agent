@@ -18,6 +18,7 @@ import java.util.Date;
 @Data
 public class CatalogInfo implements AnyviewEntity {
     private static final long serialVersionUID = 1L;
+    /** 作业表ID*/
     private Integer vid;
     /** 原题ID */
     private Integer pid;

@@ -8,10 +8,12 @@ import com.anyview.entity.Student;
 import com.anyview.exam.service.ScoreTableService;
 import com.anyview.exam.service.StudentService;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -21,7 +23,7 @@ import java.util.List;
 @Service
 public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implements StudentService {
 
-    @Autowired
+    @Resource
     private StudentDao studentDao;
 
     @Autowired
@@ -38,9 +40,24 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
         return studentDao.findByClassId(classId);
     }
 
+    /**
+     * 通过学生id查询所有的班级id
+     * @param sId 学生id
+     * @return
+     */
     @Override
     public List<Long> findClassBySid(Long sId) {
         return studentDao.findClassBySid(sId);
+    }
+
+    /**
+     * 通过学生id查询该生当前学期所在班级的班级id
+     * @param sId 学生id
+     * @return
+     */
+    @Override
+    public List<Long> findCurrentClassBySid(Long sId) {
+        return studentDao.findCurrentClassBySid(sId, AnyviewSystemUtil.getThisTerm());
     }
 
     @Override

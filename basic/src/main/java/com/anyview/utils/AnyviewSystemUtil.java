@@ -87,14 +87,14 @@ public abstract class AnyviewSystemUtil {
 		Calendar calendar = Calendar.getInstance();
 
 		int curYear = calendar.get(Calendar.YEAR);
-		int curMonth = calendar.get(Calendar.MONTH) + 1;
+		int curMonth = calendar.get(Calendar.MONTH);
 
-		if (2 <= curMonth && curMonth <= 7) {
-			calendar.set(curYear, 8, 1, 12, 0, 0);
+		if (Calendar.FEBRUARY <= curMonth && curMonth <= Calendar.JULY) {
+			calendar.set(curYear, Calendar.AUGUST, 1, 12, 0, 0);
 
 		} else {
-			int endYear = curYear >= 8 ? curYear + 1 : curYear;
-			calendar.set(endYear, 2, 1, 12, 0, 0);
+			int endYear = curMonth >= Calendar.AUGUST ? curYear + 1 : curYear;
+			calendar.set(endYear, Calendar.FEBRUARY, 1, 12, 0, 0);
 		}
 
 		return calendar.getTime();

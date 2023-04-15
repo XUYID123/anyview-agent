@@ -5,6 +5,7 @@ import com.anyview.entity.Exercise;
 import com.anyview.entity.Teacher;
 import com.anyview.exercise.dto.VisualDto;
 import com.anyview.exercise.bo.CommentBo;
+import com.anyview.exercise.dto.visual.QueRecentHotDetailDto;
 import com.anyview.exercise.dto.visual.StuRecentHotDetailDto;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
@@ -288,4 +289,14 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
      * @return
      */
     StuRecentHotDetailDto stuRecentDetail(Long classId, Long schemeId, Long startTime, Long endTime);
+
+    /**
+     * 获取题目近期热点
+     * @param classId 班级id
+     * @param schemeId 作业表id
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return
+     */
+    QueRecentHotDetailDto queRecentDetail(Long classId, Long schemeId, Long startTime, Long endTime);
 }

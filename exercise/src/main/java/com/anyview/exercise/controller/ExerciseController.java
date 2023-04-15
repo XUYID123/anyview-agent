@@ -135,4 +135,25 @@ public class ExerciseController {
             return ResultDto.getErrorMessageByEnum(ResultCodeEnum.NOT_PERMISSION);
         }
     }
+
+    /**
+     *  指定班级，作业表题目近期热点
+     * @param classId 班级id
+     * @param schemeId 作业表id
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return
+     */
+    @GetMapping("/visualChart/question/recentDetail")
+    public ResultDto<?> queRecentDetail(@RequestParam Long classId,
+                                        @RequestParam Long schemeId,
+                                        @RequestParam Long startTime,
+                                        @RequestParam Long endTime) {
+        UserInfo user = CurrentUserInfo.get();
+        if (user.isTeacher()||user.isManager()) {
+            return ResultDto.buildSuccessData(exerciseService.queRecentDetail(classId,schemeId,startTime,endTime));
+        }else {
+            return ResultDto.getErrorMessageByEnum(ResultCodeEnum.NOT_PERMISSION);
+        }
+    }
 }

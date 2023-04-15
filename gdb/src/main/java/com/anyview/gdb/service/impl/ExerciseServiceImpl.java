@@ -273,12 +273,12 @@ public class ExerciseServiceImpl implements ExerciseService {
     @Override
     public void saveResultToRedis(Data data, Exercise exercise, String operation) {
 
-        // Key: operation:compile/run/debug:cid
-        String key = "operation:" + operation + ":" + exercise.getCid();
+        // Key: operation:compile/run/debug:cid:vid
+        String key = "operation:" + operation + ":" + exercise.getCid()+":"+exercise.getVid();
         // Score:currentTimeMillis
         long score = System.currentTimeMillis();
-        // Value: sid-vid-pid(-errorDataCount)
-        String value = exercise.getSid() + "-" + exercise.getVid() + "-" + exercise.getPid();
+        // Value: sid-pid(-errorDataCount)-时间戳后8位
+        String value = exercise.getSid() + "-" + exercise.getPid();
 
         // 运行才保存errorDataCount
         if ("run".equals(operation)) {
@@ -290,7 +290,7 @@ public class ExerciseServiceImpl implements ExerciseService {
             }
         }
 
-        value += "-" + score % 16812000000L;
+        value += "-" + score % 100000000L;
 
         RedisUtil.zSet(key, value, score);
         RedisUtil.expireat(key, AnyviewSystemUtil.getEndTime());

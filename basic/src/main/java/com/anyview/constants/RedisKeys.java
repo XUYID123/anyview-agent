@@ -65,8 +65,8 @@ public class RedisKeys {
 	 * @param classId 班级id
 	 * @return
 	 */
-	public static String getStudentOperationRunKey(Long classId){
-		return STUDENT_OPERATION_KEY_PERFIX + STUDENT_OPERATION_RUN_KEY_PERFIX + classId;
+	public static String getStudentOperationRunKey(Long classId , Long schemeId){
+		return STUDENT_OPERATION_KEY_PERFIX + STUDENT_OPERATION_RUN_KEY_PERFIX + classId + ":" + schemeId;
 	}
 
 	/**
@@ -74,8 +74,8 @@ public class RedisKeys {
 	 * @param classId 班级id
 	 * @return
 	 */
-	public static String getStudentOperationDebugKey(Long classId){
-		return STUDENT_OPERATION_KEY_PERFIX + STUDENT_OPERATION_DEBUG_KEY_PERFIX + classId;
+	public static String getStudentOperationDebugKey(Long classId, Long schemeId){
+		return STUDENT_OPERATION_KEY_PERFIX + STUDENT_OPERATION_DEBUG_KEY_PERFIX + classId + ":" + schemeId;
 	}
 
 	/**
@@ -83,7 +83,7 @@ public class RedisKeys {
 	 * @param classId 班级id
 	 * @return
 	 */
-	public static String getStudentOperationCompileKey(Long classId){
-		return STUDENT_OPERATION_KEY_PERFIX + STUDENT_OPERATION_COMPILE_KEY_PERFIX + classId;
+	public static String getStudentOperationCompileKey(Long classId, Long schemeId){
+		return STUDENT_OPERATION_KEY_PERFIX + STUDENT_OPERATION_COMPILE_KEY_PERFIX + classId + ":" + schemeId;
 	}
 }

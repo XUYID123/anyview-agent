@@ -14,7 +14,17 @@ public class StuRecentHotDetailDto {
     @AllArgsConstructor
     @Data
     public static class StudentHotInfo implements Comparable<StudentHotInfo> {
-        private Student student;
+        private Long id;
+
+        /**
+         * 登录账号/用户名, 对老师来说是工号, 对学生来说是学号
+         */
+        private String username;
+
+        /**
+         * 用户的姓名
+         */
+        protected String name;
 
         private Integer count;
 
@@ -67,8 +77,8 @@ public class StuRecentHotDetailDto {
         }
 
         List<StudentHotInfo> minList = new LinkedList<>();
-        int criticality = list.get(list.size()-5).getCount();
-        for (int i = list.size()-1; i >= 0 && list.get(i).getCount() <= criticality; i--) {
+        int criticality = list.get(list.size() - 5).getCount();
+        for (int i = list.size() - 1; i >= 0 && list.get(i).getCount() <= criticality; i--) {
             minList.add(list.get(i));
         }
         return minList;

@@ -14,7 +14,12 @@ public class QueRecentHotDetailDto {
     @AllArgsConstructor
     @Data
     public static class QuestionHotInfo implements Comparable<QuestionHotInfo>{
-        private Question question;
+
+        /** ID */
+        private Long id;
+
+        /** 题目名称 */
+        private String name;
 
         private Integer count;
 

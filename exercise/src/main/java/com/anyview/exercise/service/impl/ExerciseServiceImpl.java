@@ -1056,26 +1056,26 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         List<StuRecentHotDetailDto.StudentHotInfo> mostDebugStu = new LinkedList<>();
         List<StuRecentHotDetailDto.StudentHotInfo> mostErrorDataStu = new LinkedList<>();
         studentMap.forEach((sid,student)->{
-            mostCompleteStu.add(new StuRecentHotDetailDto.StudentHotInfo(student,completeOperationMap.getOrDefault(sid,0L).intValue()));
+            mostCompleteStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),completeOperationMap.getOrDefault(sid,0L).intValue()));
 
             if (!Objects.isNull(runOperationMap.get(sid))){
-                mostRunStu.add(new StuRecentHotDetailDto.StudentHotInfo(student,runOperationMap.get(sid).intValue()));
+                mostRunStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),runOperationMap.get(sid).intValue()));
             }
 
             if (!Objects.isNull(debugOperationMap.get(sid))){
-                mostDebugStu.add(new StuRecentHotDetailDto.StudentHotInfo(student,debugOperationMap.get(sid).intValue()));
+                mostDebugStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),debugOperationMap.get(sid).intValue()));
             }
 
             if (!Objects.isNull(compileOperationMap.get(sid))){
                 int count = compileOperationMap.get(sid).intValue() - runOperationMap.getOrDefault(sid,0L).intValue()
                         - debugOperationMap.getOrDefault(sid,0L).intValue();
                 if (count!=0) {
-                    mostCompileStu.add(new StuRecentHotDetailDto.StudentHotInfo(student,count));
+                    mostCompileStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),count));
                 }
             }
 
             if (!Objects.isNull(errorDataMap.get(sid))){
-                mostErrorDataStu.add(new StuRecentHotDetailDto.StudentHotInfo(student, errorDataMap.get(sid)));
+                mostErrorDataStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(), errorDataMap.get(sid)));
             }
         });
 
@@ -1103,23 +1103,20 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         //过滤schemeId,聚合成Map<QuestionId,count>
         Map<Long, Long> compileOperationMap = compileOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
-                filter(o -> schemeId.equals(o.getVid())).
                 collect(Collectors.groupingBy(StuOperationInfo::getPid,Collectors.counting()));
         Map<Long, Long> runOperationMap = runOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
-                filter(o -> schemeId.equals(o.getVid())).
                 collect(Collectors.groupingBy(StuOperationInfo::getPid,Collectors.counting()));
         Map<Long, Long> debugOperationMap = debugOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
-                filter(o -> schemeId.equals(o.getVid())).
                 collect(Collectors.groupingBy(StuOperationInfo::getPid,Collectors.counting()));
         Map<Long, Long> completeOperationMap = runOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
-                filter(o -> schemeId.equals(o.getVid()) && o.getErrorDataCount()==0).
+                filter(o -> o.getErrorDataCount()==0).
                 collect(Collectors.groupingBy(StuOperationInfo::getPid,Collectors.counting()));
         Map<Long, Integer> errorDataMap = runOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
-                filter(o -> schemeId.equals(o.getVid()) && o.getErrorDataCount()!=0).
+                filter(o ->  o.getErrorDataCount()!=0).
                 collect(Collectors.groupingBy(StuOperationInfo::getPid,Collectors.summingInt(StuOperationInfo::getErrorDataCount)));
 
         Map<Long, Question> questionMap = questionDao.findBySchemeId(schemeId).stream().collect(Collectors.toMap(Question::getId, q -> q));
@@ -1131,29 +1128,34 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         List<QueRecentHotDetailDto.QuestionHotInfo> mostAvgAccumTimeQue = new LinkedList<>();
         questionMap.forEach((qid,question)->{
             if (Objects.nonNull(completeOperationMap.get(qid))) {
-                mostCompleteQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question,completeOperationMap.get(qid).intValue()));
+                mostCompleteQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question.getId(),question.getName(),completeOperationMap.get(qid).intValue()));
             }
 
             if (Objects.nonNull(compileOperationMap.get(qid))) {
-                mostCompileQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question,compileOperationMap.get(qid).intValue()));
+                mostCompileQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question.getId(),question.getName(),compileOperationMap.get(qid).intValue()));
             }
 
             if (Objects.nonNull(runOperationMap.get(qid))) {
-                mostRunQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question,runOperationMap.get(qid).intValue()));
+                mostRunQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question.getId(),question.getName(),runOperationMap.get(qid).intValue()));
             }
 
             if (Objects.nonNull(debugOperationMap.get(qid))) {
-                mostDebugQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question,debugOperationMap.get(qid).intValue()));
+                mostDebugQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question.getId(),question.getName(),debugOperationMap.get(qid).intValue()));
             }
 
             if (Objects.nonNull(errorDataMap.get(qid))) {
-                mostErrorDataQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question, errorDataMap.get(qid)));
+                mostErrorDataQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question.getId(),question.getName(), errorDataMap.get(qid)));
             }
         });
 
         //TODO: 存入redis,设置过期时间1小时
         List<QuestionAccumTime> questionAccumTimes = exerciseDao.countAccumTimeByCV(classId, schemeId);
-        questionAccumTimes.stream().limit(5L).forEach(q-> mostAvgAccumTimeQue.add(new QueRecentHotDetailDto.QuestionHotInfo(questionMap.get(q.getPid()),q.getAverageTime().intValue())));
+        questionAccumTimes.stream().limit(5L).forEach(q-> {
+            if (Objects.nonNull(q.getAverageTime())){
+            Question question = questionMap.get(q.getPid());
+            mostAvgAccumTimeQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question.getId(),question.getName(),q.getAverageTime().intValue()));
+            }
+        });
 
         QueRecentHotDetailDto queRecentHotDetailDto = new QueRecentHotDetailDto();
         queRecentHotDetailDto.setMostCompileQuestion(QueRecentHotDetailDto.getMostList(mostCompileQue));

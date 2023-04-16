@@ -1,6 +1,7 @@
 package com.anyview.exercise.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.constants.ResultCodeEnum;
 import com.anyview.dto.AnyviewRole;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
@@ -112,5 +113,47 @@ public class ExerciseController {
     @GetMapping("/pro/avg")
     public ResultDto<?> proExerciseAvg(@RequestParam Long classId, @RequestParam Long schemeId, @RequestParam Long proId) {
         return ResultDto.buildSuccessData(exerciseService.proExerciseAvg(classId, schemeId, proId));
+    }
+
+    /**
+     *  指定班级，作业表学生近期热点
+     * @param classId 班级id
+     * @param schemeId 作业表id
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return
+     */
+    @GetMapping("/visualChart/stu/recentDetail")
+    public ResultDto<?> stuRecentDetail(@RequestParam Long classId,
+                                        @RequestParam Long schemeId,
+                                        @RequestParam Long startTime,
+                                        @RequestParam Long endTime) {
+        UserInfo user = CurrentUserInfo.get();
+        if (user.isTeacher()||user.isManager()) {
+            return ResultDto.buildSuccessData(exerciseService.stuRecentDetail(classId,schemeId,startTime,endTime));
+        }else {
+            return ResultDto.getErrorMessageByEnum(ResultCodeEnum.NOT_PERMISSION);
+        }
+    }
+
+    /**
+     *  指定班级，作业表题目近期热点
+     * @param classId 班级id
+     * @param schemeId 作业表id
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return
+     */
+    @GetMapping("/visualChart/question/recentDetail")
+    public ResultDto<?> queRecentDetail(@RequestParam Long classId,
+                                        @RequestParam Long schemeId,
+                                        @RequestParam Long startTime,
+                                        @RequestParam Long endTime) {
+        UserInfo user = CurrentUserInfo.get();
+        if (user.isTeacher()||user.isManager()) {
+            return ResultDto.buildSuccessData(exerciseService.queRecentDetail(classId,schemeId,startTime,endTime));
+        }else {
+            return ResultDto.getErrorMessageByEnum(ResultCodeEnum.NOT_PERMISSION);
+        }
     }
 }

@@ -75,6 +75,7 @@ public class DebugServiceImpl implements DebugService {
                 exerciseService.setRandom(data, exercise);
                 exerciseService.saveRecord(data, exercise);
             }
+            exerciseService.saveResultToRedis(data, exercise, "debug");
             exercise.setBreakpoints(JSON.toJSONString(debugFormat.getBp().split(COMMA)));
             exerciseService.savePoints(exercise);
         }

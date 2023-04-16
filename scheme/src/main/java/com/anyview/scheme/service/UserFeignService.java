@@ -69,4 +69,20 @@ public interface UserFeignService {
      */
     @RequestMapping("/exercise/report")
     ResultDto<?> getReport();
+
+    /**
+     * 根据学生id初始化scoreTable
+     * @param studentId 学生id
+     * @return 报告
+     */
+    @RequestMapping("/scoreTable/student/{studentId}")
+    ResultDto<?> reloadStudentScoreTable(@PathVariable Long studentId);
+
+    /**
+     * 根据班级id初始化scoreTable
+     * @param classId 班级id
+     * @return 报告
+     */
+    @RequestMapping("/scoreTable/class/{classId}")
+    ResultDto<?> reloadClassScoreTable(@PathVariable Long classId);
 }

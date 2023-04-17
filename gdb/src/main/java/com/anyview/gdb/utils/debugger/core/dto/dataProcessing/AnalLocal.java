@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.jdbc.Null;
 
 import java.io.*;
+import java.rmi.MarshalledObject;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -31,6 +32,8 @@ public class AnalLocal {
     private AddressMap addressMap = new AddressMap();
 
     private Map<String, Variate> addressMapNew = new HashMap<>();
+
+    private Map<String, String> allocAddressMap = new HashMap<>();
 
     private GdbReader gdbReader;
     /** 可视化数据表中的所有数据域长度变量名，作为缓存进行快速查询 */
@@ -56,6 +59,10 @@ public class AnalLocal {
         this.writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
         this.data = data;
         this.gdbReader = new GdbReader(reader, writer);
+    }
+
+    public void setAllocAddressMap(Map<String, String> allocAddressMap) {
+        this.allocAddressMap = allocAddressMap;
     }
 
     public void setFreedAddresses(List<String> freedAddresses) {
@@ -240,7 +247,7 @@ public class AnalLocal {
             } else {
                 // 非指针， p获取的是值
                 // 但是对于结构体和数组，value里面要存放它的地址
-                if (members.get(0).contains("struct") || members.get(0).contains("[")) {
+                if (members.get(0).contains("struct") || members.get(0).contains("union") || members.get(0).contains("[")) {
                     writer.write("p &("+name+")\n");
                 }
                 // 普通变量，获取值
@@ -249,36 +256,67 @@ public class AnalLocal {
                 }
             }
 
-
             writer.flush();
             address = gdbReader.read(data);
             // 如果read到'Cannot access..'，说明p的变量为空，给Value赋值0x0
             if (address.contains("Cannot")) {
                 var.setValue("0x0");
             } else {
-                //如果p得到的是地址，则是以这样的形式：$8 = (BiTree) 0x6231a0，给value赋值)之后的内容
-                int index = address.lastIndexOf(")");
-                if (index == -1) {
+                //如果p得到的是地址，则是以这样的形式：$8 = (BiTree) 0x6231a0，给value赋值0x...之后的内容
+                int index = address.indexOf("0x");
+                if (index != -1) {
+                    address = address.substring(index).trim();
+                } else {
                     // 如果不存在），则应该是普通变量的值，如：$1 = 97 'a'，获取等号之后的值
                     index = address.indexOf("=");
+                    address = address.substring(index + 2).trim();
                 }
-                address = address.substring(index + 2).trim();
+
                 if(freedAddresses.contains(address)) {
                     address+="(freed)";
                 }
                 var.setValue(address);
             }
 
+            // 处理alloc出来的指针，如果指针对应类型的长度大于1，就将指针当做数组来处理
+            String lastMember = members.get(members.size() - 1);
+            String firstMember = members.get(0);
+            if (lastMember.contains("*") && allocAddressMap.containsKey(address) && !lastMember.contains("void *")) {
+                // 获取指针的类型
+                String type = "";
+                if (firstMember.contains("struct")) {
+                    type = firstMember.substring(firstMember.indexOf("struct ") + 7, firstMember.indexOf("{")).trim();
+                } else if (firstMember.contains("*")) {
+                    type = firstMember.substring(firstMember.indexOf("=") + 2, firstMember.indexOf("*")).trim();
+                }
 
-            // 处理结构体、结构体指针
-            if (members.get(0).contains("struct") && !var.getType().contains("[")) {
+                if (!type.equals("")) {
+                    // 获取一个type类型占用多少内存
+                    writer.write("p sizeof(" + type + ")\n");
+                    writer.flush();
+                    String result = gdbReader.read(data);
+                    result = result.substring(result.indexOf("=") + 2).trim();
+
+                    String mSize = allocAddressMap.get(address);
+
+                    Integer n1 = new Integer(mSize);
+                    Integer n2 = new Integer(result);
+                    Integer length = n1 / n2;
+                    if (length > 1) {
+                        var.setType(type + " [" + length + "]");
+                    }
+                }
+            }
+
+            // 处理结构体、结构体指针、联合体
+            if ((members.get(0).contains("struct") || members.get(0).contains("union"))&& !var.getType().contains("[")) {
                 if (var.getValue().contains("0x0")) {
                     vars.add(var);
                     continue;
                 }
-                if (addressMapNew.containsKey(var.getValue())) {
-                    if (addressMapNew.get(var.getValue()) != null) {
-                        Variate cvar = (Variate) clone(addressMapNew.get(var.getValue()));
+                if (addressMap.isExist(var)) {
+                    if (addressMap.getVariate(var.getValue()) != null) {
+                        Variate cvar = (Variate) clone(addressMap.getVariate(var.getValue()));
                         if (cvar.getInnerObj() != null) {
                             var.setInnerObj(cvar.getInnerObj());
                         } else {
@@ -288,23 +326,20 @@ public class AnalLocal {
                         var.setInnerObj(null);
                     }
                 } else {
-                    addressMapNew.put(var.getValue(), null);
+                    addressMap.put(var.getValue(), null, var.getName());
                     //对结构体指针进行处理，主要对它的innerobj赋值
                     var.setInnerObj(anaStruct(members, var));
-                    addressMapNew.put(var.getValue(), var);
+                    addressMap.put(var.getValue(), var, var.getName());
                 }
             }
             // 处理普通类型数组、数组指针、指针数组 、结构体数组
-            else if (var.getType().contains("[")) {
-                var.setInnerObj(anaArray(var));
+            else if (var.getType().contains("[") || members.get(members.size() -1).contains("[")) {
+                var.setInnerObj(anaArray(var, members));
             }
             // 处理普通类型指针
-            else if (var.getType().contains("*")) {
+            else if (var.getType().contains("*") || members.get(members.size() -1).contains("*")) {
                 var.setInnerObj(anaPointer(var));
             }
-
-
-
 
             vars.add(var);
         }
@@ -314,6 +349,11 @@ public class AnalLocal {
 
     private List<Variate> anaPointer(Variate par) throws IOException {
 
+        // void指针是无类型指针，不能对其进行解析
+        if ("void *".equals(par.getType())) {
+            return null;
+        }
+
         List<String> pointerName = new ArrayList<>();
         pointerName.add("*"+par.getName());
         List<Variate> variates = divideType(pointerName);
@@ -321,21 +361,27 @@ public class AnalLocal {
         return variates;
     }
 
-    private List<Variate> anaArray(Variate par) throws IOException{
+    private List<Variate> anaArray(Variate par, List<String> list) throws IOException{
         List<String> arraysName = new ArrayList<>();
 
         String name = par.getName();
         String type = par.getType();
         //分别是 '['的位置、']'的位置 和数组的长度
         int start, end, length;
-        start = type.indexOf("[");
-        end =  type.indexOf("]");
+
         if (type.contains("variable")) {
             length = 1;
         } else {
-            length  = Integer.parseInt(type.substring(start+1,end));
+            start = type.indexOf("[");
+            end = type.indexOf("]");
+            if (start == -1 || end == -1) {
+                start = list.get(list.size() - 1).indexOf("[");
+                end = list.get(list.size() - 1).indexOf("]");
+                length = Integer.parseInt(list.get(list.size() - 1).substring(start + 1, end));
+            } else {
+                length = Integer.parseInt(type.substring(start + 1, end));
+            }
         }
-
 
         for (int i = 0; i < length; i++) {
             String elemName;
@@ -357,13 +403,39 @@ public class AnalLocal {
 
         List<String> names = new ArrayList<>();
         elems = elems.subList(1, elems.size() - 1);
+        Stack<Character> stack = new Stack<>();
         //对<ElemType data；,LNode *next；>一行一行分析
         for (String elem : elems) {
+
             elem = elem.replace(";", "").trim();
+
+            // 如果结构体内包含联合体，则其ptype类似这样，我们只要un就可以
+            //type = struct GLNode {
+            //    ElemTag tag;
+            //    union {
+            //        char atom;
+            //        struct {...} ptr;
+            //    } un;
+            //} *
+            if (elem.contains("{")) {
+                stack.push('{');
+            }
+            if (elem.contains("}")) {
+                if (!stack.isEmpty()) {
+                    stack.pop();
+                }
+                elem = elem.replace("}", "").trim();
+            }
+
             int index = elem.indexOf(" ");
             //把ElemType data中的ElemType去掉，我们只要它的名字data
             if (index != -1) {
                 elem = elem.substring(index + 1);
+            }
+
+            // 如果stack不为空，则说明结构体内包含联合体
+            if (!stack.isEmpty()) {
+                continue;
             }
 
             index = elem.indexOf("[");

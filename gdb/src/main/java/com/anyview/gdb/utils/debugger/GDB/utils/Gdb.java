@@ -66,7 +66,7 @@ public class Gdb {
     private List<String> freedAddresses;
 
     // 记录malloc开辟出来的内存空间的首地址和大小
-    private Map<String, String> mallocAddressAndSize;
+    private Map<String, String> allocAddressAndSize;
 
     //Debug下一步专用，记录还没开始下一步时程序所在的函数
     private String preFuncName;
@@ -131,7 +131,7 @@ public class Gdb {
         this.dir = dir;
         this.visualData = visualData;
         freedAddresses = new ArrayList<>();
-        mallocAddressAndSize = new HashMap<>();
+        allocAddressAndSize = new HashMap<>();
         breakPoints = new ArrayList<>();
 
         //前端传过来的断点是以，为分隔符的字符串，所以此处需要对断点进行切割
@@ -231,9 +231,6 @@ public class Gdb {
             writer.flush();
             gdbReader.read(data);
             writer.write("b av_realloc\n");
-            writer.flush();
-            gdbReader.read(data);
-            writer.write("b av_calloc\n");
             writer.flush();
             gdbReader.read(data);
         }
@@ -708,21 +705,21 @@ public class Gdb {
             return;
         }
 
-        if (function.contains("av_malloc") || function.contains("av_realloc") || function.contains("av_calloc")) {
-            writer.write("next 2\n");
+        if (function.contains("av_malloc") || function.contains("av_realloc")) {
+            writer.write("next\n");
             writer.flush();
             gdbReader.read(data);
-            writer.write("call (void)fflush(0)\n");//清空缓存，获取标准输出
+            writer.write("p size\n");
             writer.flush();
-            String s = gdbReader.read(data);
-            s = s.substring(s.indexOf("address"));
-            s = s.substring(0, s.indexOf("\n"));
+            String size = gdbReader.read(data);
+            writer.write("p p\n");
+            writer.flush();
+            String address = gdbReader.read(data);
 
-            String address, size;
-            address = s.substring(s.indexOf("address:") + 8, s.indexOf(" "));
-            size = s.substring(s.indexOf("size:") + 5);
+            size = size.substring(size.indexOf("=") + 2).trim();
+            address = address.substring(address.indexOf(")") + 2).trim();
 
-            mallocAddressAndSize.put(address, size);
+            allocAddressAndSize.put(address, size);
 
             writer.write("finish\n");
             writer.flush();
@@ -1141,16 +1138,10 @@ public class Gdb {
 
             //这一部分和可视化相关
             analLocal.setFreedAddresses(freedAddresses);
-            //System.out.println("freed addr");
-            //System.out.println(freedAddresses);
+            analLocal.setAllocAddressMap(allocAddressAndSize);
 
             //解析局部遍历
-
-
             analLocal.getLocalNew(visualData);
-
-            //analLocal.getLocal(visualData);
-
 
             List<String> bts = getBackTrace(true);
             if (bts.get(bts.size() - 1).contains("execute"))

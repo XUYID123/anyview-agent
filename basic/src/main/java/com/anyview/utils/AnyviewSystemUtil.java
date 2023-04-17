@@ -28,8 +28,14 @@ public abstract class AnyviewSystemUtil {
 	 */
 	private static String term = getNewTerm();
 
+	private static Date endTime = getEndCurrentTermTime();
+
 	static {
-		SCHEDULED_EXECUTOR.scheduleAtFixedRate(() -> term = getNewTerm(), 1, 1, TimeUnit.DAYS);
+		SCHEDULED_EXECUTOR.scheduleAtFixedRate(() ->
+		{
+			term = getNewTerm();
+			endTime = getEndCurrentTermTime();
+		}, 1, 1, TimeUnit.DAYS);
 	}
 	/**
 	 * 获取当前学期 , 基于系统时间
@@ -37,6 +43,15 @@ public abstract class AnyviewSystemUtil {
 	 */
 	public static String getThisTerm() {
 		return term;
+	}
+
+	/**
+	 * 获取这个学期的结束时间
+	 *
+	 * @return
+	 */
+	public static Date getEndTime() {
+		return endTime;
 	}
 
 	/**
@@ -67,7 +82,25 @@ public abstract class AnyviewSystemUtil {
 
 		return startTime;
 	}
-	/**
+
+	public static Date getEndCurrentTermTime() {
+		Calendar calendar = Calendar.getInstance();
+
+		int curYear = calendar.get(Calendar.YEAR);
+		int curMonth = calendar.get(Calendar.MONTH);
+
+		if (Calendar.FEBRUARY <= curMonth && curMonth <= Calendar.JULY) {
+			calendar.set(curYear, Calendar.AUGUST, 1, 12, 0, 0);
+
+		} else {
+			int endYear = curMonth >= Calendar.AUGUST ? curYear + 1 : curYear;
+			calendar.set(endYear, Calendar.FEBRUARY, 1, 12, 0, 0);
+		}
+
+		return calendar.getTime();
+	}
+
+ 	/**
 	 * 简单调用了DigestUtils的md5Hex方法
 	 * @param password
 	 * @return

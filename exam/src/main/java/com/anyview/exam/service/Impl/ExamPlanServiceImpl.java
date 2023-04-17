@@ -4,12 +4,10 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dao.ExamPlanDao;
 import com.anyview.dto.AnyviewPageable;
-import com.anyview.dto.ExamRedisMsg;
 import com.anyview.entity.ClassEntity;
 import com.anyview.entity.ExamPlan;
 import com.anyview.entity.Manager;
 import com.anyview.entity.Teacher;
-import com.anyview.exam.controller.WebsocketController;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.TimeUtil;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -20,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -30,7 +29,7 @@ import java.util.stream.Collectors;
 @Service
 public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> implements ExamPlanService {
 
-    @Autowired
+    @Resource
     private ExamPlanDao examPlanDao;
 
     @Autowired
@@ -41,9 +40,6 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
 
     @Autowired
     private ManagerService managerService;
-
-    @Autowired
-    private WebsocketController websocketController;
 
 
     @Override
@@ -88,6 +84,12 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         return result;
     }
 
+    /**
+     * 更新测验的班级信息
+     * @param entity 测验
+     * @param classIds 新班级列表
+     * @return 更新的数据条数
+     */
     @Override
     @Transactional
     public Long update(ExamPlan entity, Long[] classIds) {
@@ -125,6 +127,11 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         return examPlanDao.findClassIdsByEpId(epId);
     }
 
+    /**
+     * 获取该生所在班级本学期已结束的测验
+     * @param sId 学生id
+     * @return
+     */
     @Override
     public List<ExamPlan> getHistoryExamPlanBySid(Long sId) {
         List<ExamPlan> res = new ArrayList<>();
@@ -172,6 +179,11 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         return res;
     }
 
+    /**
+     * 查询班级当前学期正在进行的测验
+     * @param classId
+     * @return
+     */
     @Override
     public List<ExamPlan> findNowByClassId(Long classId) {
         Map<String, Object> params = new HashMap<>(2);
@@ -210,6 +222,14 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
         return null;
     }
 
+    /**
+     * 检测当前测验是否与所属班级的其他测验时间冲突
+     * @param EPID 测验id
+     * @param examPlanStartTime 测验开始时间
+     * @param examPlanEndTime 测验结束时间
+     * @param classIds 所属班级ids
+     * @return 冲突返回true，否则返回false
+     */
     @Override
     public Boolean isConficted(Long EPID, Long examPlanStartTime, Long examPlanEndTime, Long[] classIds){
         //留下测验id不同的，且开始时间不是空的，且时间有冲突的
@@ -229,33 +249,5 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
     @Override
     public ExamPlan findByClassIdAndVID(Long vId, Long classId) {
         return examPlanDao.findByClassIdAndVID(vId,classId);
-    }
-
-
-    @Override
-    public <T> void sendStudentExamStatus(Long vId, Long classId, T t, Long createExamUserId){
-        ExamRedisMsg<T> examRedisMsg = new ExamRedisMsg<>();
-        examRedisMsg.setContent(t);
-        if(createExamUserId == null){
-            createExamUserId = teacherService.findTeacherIdByvId(vId, classId);
-        }
-        if(createExamUserId == null){
-            return ;
-        }
-        // 向教师发送
-        if(createExamUserId != -1L){
-            examRedisMsg.setUserId(createExamUserId);
-            examRedisMsg.setRoleId(EnumConstants.authorityEnum.teacher.getValue());
-            websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
-        }
-        Set<Long> adminIds = new HashSet<>(managerService.findByClassId(classId));
-        // 向管理员发送消息
-        if(adminIds.size() != 0){
-            adminIds.forEach(e -> {
-                examRedisMsg.setUserId(e);
-                examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());
-                websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
-            });
-        }
     }
 }

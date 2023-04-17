@@ -38,6 +38,15 @@ public interface StudentDao extends BaseDao<Long, Student>{
 	 */
 	List<Long> findClassBySid(Long sId);
 
+	/**
+	 * 通过学生id查询当前学期所在班级的班级id
+	 * @param sId 学生id
+	 * @param term 当前学期
+	 * @return
+	 */
+	List<Long> findCurrentClassBySid(@Param("sId") Long sId, @Param("term") String term);
+
+
 	void updateStudentLoginState(Long sid);
 
 	Student getStudentById(Long id);

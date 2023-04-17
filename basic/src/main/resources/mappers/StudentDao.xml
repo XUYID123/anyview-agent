@@ -329,6 +329,15 @@
 		select CID from class_studenttable where SID = #{sId}
 	</select>
 
+	<select id="findCurrentClassBySid" resultType="long">
+		select distinct cs.CID from class_studenttable cs
+		INNER JOIN course_arrange ca ON cs.CID = ca.CID
+		where cs.SID = #{sId}
+		AND ca.Term = #{term}
+		AND	ca.Enabled = 1
+	</select>
+
+
 	<select id="getStudentById" parameterType="Long" resultMap="StudentResultMap">
 		select * from studenttable where SID=#{sid} AND Enabled=1
 	</select>

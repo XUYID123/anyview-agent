@@ -8,6 +8,7 @@ import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
 import com.anyview.gdb.enums.ExerciseStatusEnum;
 import com.anyview.gdb.enums.MatchType;
+import com.anyview.gdb.enums.constants.ProblemTypeConstants;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
@@ -153,9 +154,9 @@ public class CodeServiceImpl implements CodeService {
                     // publish if not passed
                     ExamReInfo examReInfo = new ExamReInfo(exercise.getVid(),
                             exercise.getCid(), exercise.getEid());
-                    MqMsg<ExamReInfo> mqMsg = new MqMsg<>(examReInfo,
+                    ExamRedisMsg<ExamReInfo> examRedisMsg = new ExamRedisMsg<>(examReInfo,
                             EnumConstants.authorityEnum.student.getValue(), exercise.getSid());
-                    rabbitTemplate.convertAndSend("direct.exchange", "direct.routing-key", mqMsg);
+                    rabbitTemplate.convertAndSend("direct.exchange", "direct.routing-key", examRedisMsg);
                 }
                 exercise.setExerciseStatus(2);
             }

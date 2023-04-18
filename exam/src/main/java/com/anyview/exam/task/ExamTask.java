@@ -1,9 +1,9 @@
 package com.anyview.exam.task;
 
 import com.anyview.constants.ExamplanEnum;
-import com.anyview.dto.SocketMsg;
+import com.anyview.dto.ExamSocketMsg;
 import com.anyview.entity.ExamPlan;
-import com.anyview.exam.controller.WebSocketController;
+import com.anyview.exam.controller.WebsocketController;
 import com.anyview.exam.service.*;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
@@ -27,10 +27,13 @@ public class ExamTask {
     ExamPlanService examPlanService;
 
     @Autowired
+    StudentService studentService;
+
+    @Autowired
     ScoreTableService scoreTableService;
 
     @Autowired
-    WebSocketController websocketController;
+    WebsocketController websocketController;
 
     @Autowired
     RedisService redisService;
@@ -43,30 +46,29 @@ public class ExamTask {
     @Value("${scheduled.frequency}")
     int frequency;
 
+    //@Scheduled(cron = "${scheduled.cron}")
     @XxlJob("examJobHandler")
     public void task() {
         log.info("{}执行器执行",port);
-        // 获取所有不是结束状态的测验
         List<ExamPlan> examPlanList1 = examPlanService.taskFind();
         long systemTime = System.currentTimeMillis();
         boolean sendFlag = false;
-        SocketMsg<List<ExamPlan>> socketMsg = new SocketMsg<>();
+        ExamSocketMsg<List<ExamPlan>> examSocketMsg = new ExamSocketMsg<>();
         for (ExamPlan examPlan : examPlanList1) {
-            // 自动开始，处于未开始状态，但已经过了测验设置的准备开始时间的测验
             if (examPlan.isAutoStart() && examPlan.isNoStartStatus()
                     && systemTime >= examPlan.getPreparedStartTime().getTime()) {
-                // 未开始状态变为准备状态
+                // 未开始变为准备
                 examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.prepare.getValue());
                 examPlan.setDoneTime(0);
                 sendFlag = true;
                 examPlanService.update(examPlan);
-                socketMsg.setType(ExamplanEnum.ExamSocketMsgType.prepareExam.getType());
+                examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.prepareExam.getType());
             } else if (examPlan.isPrepareStatus() && systemTime >= examPlan.getStartTime().getTime()) {
                 // 准备变进行
                 examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.starting.getValue());
                 sendFlag = true;
                 examPlanService.update(examPlan);
-                socketMsg.setType(ExamplanEnum.ExamSocketMsgType.startExam.getType());
+                examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.startExam.getType());
             } else if (examPlan.isStartingStatus()
                     && systemTime >= (examPlan.getStartTime().getTime() + (examPlan.getDuration() * 60 * 1000))) {
                 // 测验结束
@@ -75,7 +77,7 @@ public class ExamTask {
                 sendFlag = true;
                 examPlanService.update(examPlan);
                 ExamPlan updateScoreExamPlan = examPlanService.find(examPlan.getEpId());
-                socketMsg.setType(ExamplanEnum.ExamSocketMsgType.endExam.getType());
+                examSocketMsg.setType(ExamplanEnum.ExamSocketMsgType.endExam.getType());
                 // DONE: 解决缺考者无scoreTable的问题
                 scoreTableService.afterExamAddScoreTable(updateScoreExamPlan);
             } else if (examPlan.isNeedUpdateDoneTime()) {
@@ -88,10 +90,10 @@ public class ExamTask {
                 //更新redis
                 List<Long> classIds = examPlanService.findClassIdsByEpId(examPlan.getEpId());
                 redisService.setExamPlan(examByEpId, classIds);
-                //推送消息到Mq
-                socketMsg.setContent(Collections.singletonList(examByEpId));
-                socketMsg.setCurrentTime(new Date());
-                websocketController.sendExamSocketMsgToTeacherAndStudent(socketMsg);
+                //推送消息到redis
+                examSocketMsg.setContent(Collections.singletonList(examByEpId));
+                examSocketMsg.setCurrentTime(new Date());
+                websocketController.sendExamMessageToRedis(examSocketMsg);
                 sendFlag = false;
             }
 

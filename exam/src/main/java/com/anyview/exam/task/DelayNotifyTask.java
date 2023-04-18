@@ -1,13 +1,25 @@
-package com.anyview.websocket.task;
+package com.anyview.exam.task;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.parser.Feature;
 import com.anyview.constants.EventEnum;
+import com.anyview.constants.ExamplanEnum;
+import com.anyview.dto.ExamReInfo;
+import com.anyview.dto.ExamRedisMsg;
+import com.anyview.dto.ExamSocketMsg;
+import com.anyview.dto.StudentExamStatus;
 import com.anyview.entity.DelayEvent;
-import com.anyview.websocket.constants.RedisConstants;
-import com.anyview.websocket.dao.DelayEventDao;
-import com.anyview.websocket.service.PracticeService;
-import com.anyview.websocket.server.WebSocketServer;
-import com.anyview.websocket.util.RedisUtil;
+import com.anyview.exam.constants.RedisConstants;
+import com.anyview.exam.dao.DelayEventDao;
+import com.anyview.exam.handler.ExamWebSocketMessageHandler;
+import com.anyview.exam.service.ExamPlanService;
+import com.anyview.exam.service.PracticeService;
+import com.anyview.exam.service.TeacherService;
+import com.anyview.exam.util.RedisUtil;
+import com.anyview.exam.websocket.WebsocketServer;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import io.lettuce.core.RedisException;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +45,16 @@ public class DelayNotifyTask {
     private PracticeService practiceService;
 
     @Resource
+    private TeacherService teacherService;
+
+    @Resource
+    private ExamWebSocketMessageHandler webSocketMessageHandler;
+
+    @Resource
+    private ExamPlanService examPlanService;
+
+
+    @Resource
     private DelayEventDao delayEventDao;
 
     /**
@@ -56,7 +78,7 @@ public class DelayNotifyTask {
                 if (split.length == 2) {
                     String roleId = split[0];
                     String userId = split[1];
-                    WebSocketServer.expTimeToCloseOneSession(Long.parseLong(userId), Long.parseLong(roleId));
+                    WebsocketServer.expTimeToCloseOneSession(Long.parseLong(userId), Long.parseLong(roleId));
                 }
             }
             log.info("finish onlineTimeCheck:'{}'", key);
@@ -88,6 +110,39 @@ public class DelayNotifyTask {
             log.info("finish autoEvaluate:'{}'", practiceId);
         }
         log.info("任务'notifyPracticeStatusFinish'执行完成");
+    }
+
+    /**
+     * 接受来自gdb的题目通过通知，截止题目计时并向教师发送状态变更信息
+     *
+     * @param message 信息
+     */
+    public void questionPassHandler(String message) {
+        // 转换格式
+        Object parse = JSON.parse(message);
+        String messageBody = parse.toString();
+        ExamRedisMsg<?> examRedisMsg = JSON.parseObject(messageBody, ExamRedisMsg.class, Feature.OrderedField);
+        ExamReInfo examReInfo = JSONObject.parseObject(examRedisMsg.getContent().toString(), ExamReInfo.class);
+        // 查询是否是exam中，如果是，返回教师id
+        Long isExamPlanOrTeacherId = teacherService.findTeacherIdByvId(examReInfo.getVId(), examReInfo.getClassId());
+        WebsocketServer websocketServer = new WebsocketServer();
+        websocketServer.setSession(null);
+        websocketServer.setUserId(examRedisMsg.getUserId());
+        websocketServer.setRoleId(examRedisMsg.getRoleId());
+        websocketServer.setWebsocketController(null);
+        // DONE: 题目通过时停止计时, 此处基于每个未通过的题目只会发送一次该消息，防止停止了别的题目的计时
+        webSocketMessageHandler.checkQuestionTime(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.checkQuestionTime.getType()), websocketServer);
+        log.info("用户:'{}', 题目已通过:'{}'", examRedisMsg.getUserId(), examReInfo.getNowExerciseId());
+        // 判断是否是测验中
+        if (isExamPlanOrTeacherId != null) {
+            StudentExamStatus examStatus = new StudentExamStatus(examRedisMsg.getUserId(),
+                    examRedisMsg.getRoleId(),
+                    ExamplanEnum.ExamSocketMsgType.examExerciseChange.getType(),
+                    examReInfo.getNowExerciseId(),
+                    ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue());
+            examPlanService.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(),
+                    examStatus, isExamPlanOrTeacherId);
+        }
     }
 
     /**
@@ -133,7 +188,6 @@ public class DelayNotifyTask {
                 }
             }
         } catch (RedisException e) {
-            // 缓存失效，从数据库获取
             List<DelayEvent> objects = new ArrayList<>();
             if (RedisConstants.Z_SET_KEY_FOR_PRACTICE.equals(key)) {
                 objects = delayEventDao.selectList(new QueryWrapper<DelayEvent>()
@@ -156,7 +210,7 @@ public class DelayNotifyTask {
                         delayEventDao.delete(new QueryWrapper<DelayEvent>()
                                 .eq("member", object.getMember())
                                 .eq("type", EventEnum.DelayEventEnum.practiceFinish.getValue()));
-                    } else {
+                    } else if (RedisConstants.Z_SET_KEY_FOR_ONLINE_TIME_CHECK.equals(key)) {
                         delayEventDao.delete(new QueryWrapper<DelayEvent>()
                                 .eq("member", object.getMember())
                                 .eq("type", EventEnum.DelayEventEnum.onlineTimeCheck.getValue()));

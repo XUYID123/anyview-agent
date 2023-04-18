@@ -102,13 +102,13 @@ public class QueueConfig {
         factory.setConnectionFactory(cachingConnectionFactory);
         // 信息转换器
         factory.setMessageConverter(new Jackson2JsonMessageConverter());
-        // 确认模式（人为调用方法应答）
+        // 确认模式
         factory.setAcknowledgeMode(AcknowledgeMode.MANUAL);
         // 最少消费者数量
         factory.setConcurrentConsumers(5);
         // 最大消费者数量
         factory.setMaxConcurrentConsumers(10);
-        // 设置每次请求发送给每个消费者的消息数量
+        // 预取数
         factory.setPrefetchCount(100);
         // channel的事务
         factory.setChannelTransacted(false);

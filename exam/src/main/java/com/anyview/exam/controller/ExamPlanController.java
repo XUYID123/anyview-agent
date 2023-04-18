@@ -10,13 +10,13 @@ import com.anyview.entity.*;
 import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.exam.websocket.WebsocketServer;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -32,7 +32,7 @@ public class ExamPlanController {
     private ExamPlanService examPlanService;
 
     @Autowired
-    private WebSocketController websocketController;
+    private WebsocketController websocketController;
 
     @Autowired
     private RedisService redisService;
@@ -57,9 +57,6 @@ public class ExamPlanController {
 
     @Autowired
     private CatalogService catalogService;
-
-    @Resource
-    private WebSocketFeignService webSocketFeignService;
 
     private static final Map<Integer, ExamplanEnum.OperationEnum> OPERATE_MAP;
 
@@ -130,7 +127,7 @@ public class ExamPlanController {
         map.put("classIds", classIds);
         UserInfo user = JwtUtil.getCurrentUser(token);
         //教师只能看自己的，管理员能看本校的
-        if(user.getRoleId().equals(EnumConstants.authorityEnum.teacher.getValue())) {
+        if(EnumConstants.authorityEnum.teacher.getValue().equals(user.getRoleId())) {
             map.put("createPersonRoleId", user.getRoleId());
             map.put("createPersonId", user.getId());
         }
@@ -181,7 +178,7 @@ public class ExamPlanController {
             result = examPlanService.update(examPlan, classIds);
         } else {
             //更新测验状态
-            SocketMsg<List<ExamPlan>> socketMsg = null;
+            ExamSocketMsg<List<ExamPlan>> examSocketMsg = null;
             List<ExamPlan> content = new ArrayList<>(1);
             Integer operation = examPlan.getOperation();
             examPlan = examPlanService.findDetailedExamByEpId(examPlan.getEpId());
@@ -204,7 +201,7 @@ public class ExamPlanController {
                     examPlan.setPreparedStartTime(new Date());
                     examPlan.setDoneTime(0);
                     result = examPlanService.update(examPlan);
-                    socketMsg = SocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.prepareExam.getType(), content);
+                    examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.prepareExam.getType(), content);
                     break;
                 case start:
                     startTimeStamp = System.currentTimeMillis();
@@ -217,7 +214,7 @@ public class ExamPlanController {
                     examPlan.setDoneTime(0);
                     examPlan.setStartTime(new Date(startTimeStamp));
                     result = examPlanService.update(examPlan);
-                    socketMsg = SocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.startExam.getType(), content);
+                    examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.startExam.getType(), content);
                     break;
                 case delayed:
                     Integer duration=examPlan.getDuration() + (time == null ? 0 : time);
@@ -230,12 +227,12 @@ public class ExamPlanController {
                     examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.starting.getValue());
                     examPlan.setDuration(duration);
                     result = examPlanService.update(examPlan);
-                    socketMsg = SocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.delayExam.getType(), content);
+                    examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.delayExam.getType(), content);
                     break;
                 case end:
                     examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.end.getValue());
                     result = examPlanService.update(examPlan);
-                    socketMsg = SocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.endExam.getType(), content);
+                    examSocketMsg = ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.endExam.getType(), content);
                     // DONE: 解决缺考者无scoreTable的问题
                     scoreTableService.afterExamAddScoreTable(examPlan);
                     break;
@@ -244,9 +241,9 @@ public class ExamPlanController {
             }
             if (result > 0) {
                 //更新redis
-                redisService.setExamPlan(socketMsg.getContent().get(0), examPlanService.findClassIdsByEpId(examPlan.getEpId()));
+                redisService.setExamPlan(examSocketMsg.getContent().get(0), examPlanService.findClassIdsByEpId(examPlan.getEpId()));
                 //推送给学生
-                websocketController.sendExamSocketMsgToStudent(socketMsg);
+                websocketController.sendExamRedisMsgToStudent(examSocketMsg);
             }
         }
         return result > 0 ? ResultDto.buildSuccessMessage(OperateMessage.OPERATE_SUCCESS) : ResultDto.buildSimpleErrorMessage(OperateMessage.OPERATE_FALSE);
@@ -367,14 +364,14 @@ public class ExamPlanController {
         });
         map.put("examPlan", examPlan);
         //计算平均值
-        for (WorktableQuestion e : questionList) {
+        questionList.forEach(e -> {
             e.countAvg(studentExerciseList.size());
             // 保留两位小数
             e.setCmpRightAvg(BigDecimal.valueOf(e.getCmpRightAvg()).setScale(2, RoundingMode.HALF_UP).floatValue());
             e.setCmpErrorAvg(BigDecimal.valueOf(e.getCmpErrorAvg()).setScale(2, RoundingMode.HALF_UP).floatValue());
             e.setRunRightAvg(BigDecimal.valueOf(e.getRunRightAvg()).setScale(2, RoundingMode.HALF_UP).floatValue());
             e.setRunErrorAvg(BigDecimal.valueOf(e.getRunErrorAvg()).setScale(2, RoundingMode.HALF_UP).floatValue());
-        }
+        });
         map.put("questionList",questionList);
         map.put("completedStudentNum", completedStudentNum);
         map.put("studentExerciseList", studentExerciseList);
@@ -387,7 +384,7 @@ public class ExamPlanController {
     @ExamControllerLog(description = "获取历史测验")
     public ResultDto<?> getHistoryExam(String timestamp){
         List<ExamPlan> examPlanList = examPlanService.getHistoryExamPlanBySid(ExamApplicationHelper.getCurrentUserInfo().getId());
-        return ResultDto.buildSuccessData(SocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.getHistoryExamRes.getType(),examPlanList,timestamp));
+        return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.getHistoryExamRes.getType(),examPlanList,timestamp));
     }
 
     @GetMapping("/getExamPlan")
@@ -404,9 +401,9 @@ public class ExamPlanController {
             }
         });
         if (currentExamPlans.size()==0){
-            return ResultDto.buildSuccessData(SocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.noUsedableExamRes.getType(),timestamp));
+            return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.noUsedableExamRes.getType(),timestamp));
         }
-        return ResultDto.buildSuccessData(SocketMsg.getInstance(examPlanService.getCurrentExamStatus(currentExamPlans.get(0).getExamStatus()),currentExamPlans,timestamp));
+        return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(examPlanService.getCurrentExamStatus(currentExamPlans.get(0).getExamStatus()),currentExamPlans,timestamp));
     }
 
     @PostMapping("/getOneScheme")
@@ -425,13 +422,13 @@ public class ExamPlanController {
                     EnumConstants.authorityEnum.student.getValue(),
                     ExamplanEnum.ExamSocketMsgType.examStatusChange.getType(),
                     ExamplanEnum.StudentExamStatusEnum.starting.getValue());
-            websocketController.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(), studentExamStatus, null);
+            examPlanService.sendStudentExamStatus(examReInfo.getVId(), examReInfo.getClassId(), studentExamStatus, null);
         }
         // 冗余
         if(scoreTable.getIsCommitted() == null){
             scoreTable.setIsCommitted(0);
         }
-        return ResultDto.buildSuccessData(SocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.getOneSchemeRes.getType(),scheme,timestamp));
+        return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.getOneSchemeRes.getType(),scheme,timestamp));
     }
 
     @PostMapping("/submitExam")
@@ -448,7 +445,7 @@ public class ExamPlanController {
         ScoreTable scoreTable = scoreTableService.findBySVC(user.getId(), examReInfo.getVId(), examPlan.getClassId());
         scoreTable.setIsCommitted(1);
         if(scoreTableService.update(scoreTable) > 0) {
-            return ResultDto.buildSuccessData(SocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitSuccessRes.getType(), timestamp));
+            return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitSuccessRes.getType(), timestamp));
         }
         return ResultDto.buildSimpleErrorMessage("交卷失败，请联系管理员或者教师");
     }
@@ -461,16 +458,16 @@ public class ExamPlanController {
         ScoreTable scoreTable = scoreTableService.findBySVC(user.getId(), examReInfo.getVId(), examReInfo.getClassId());
         // 未交卷
         if(scoreTable == null){
-            return ResultDto.buildSuccessData(SocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.unSubmitRes.getType(), timestamp));
+            return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.unSubmitRes.getType(), timestamp));
         }
         // 冗余
         if(scoreTable.getIsCommitted() == null){
             scoreTable.setIsCommitted(0);
         }
         if (scoreTable.getIsCommitted() == 0) {
-            return ResultDto.buildSuccessData(SocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.unSubmitRes.getType(), timestamp));
+            return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.unSubmitRes.getType(), timestamp));
         } else {
-            return ResultDto.buildSuccessData(SocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitedRes.getType(), timestamp));
+            return ResultDto.buildSuccessData(ExamSocketMsg.getInstance(ExamplanEnum.ExamSocketMsgType.submitedRes.getType(), timestamp));
         }
     }
 
@@ -499,12 +496,12 @@ public class ExamPlanController {
 
     @GetMapping("/count/student")
     public ResultDto<?> countStudent() {
-        return ResultDto.buildSuccessData(webSocketFeignService.countUser(EnumConstants.authorityEnum.student.getValue()));
+        return ResultDto.buildSuccessData(WebsocketServer.countUser(EnumConstants.authorityEnum.student.getValue()));
     }
 
     @GetMapping("/count")
     public ResultDto<?> count() {
-        return ResultDto.buildSuccessData(webSocketFeignService.count());
+        return ResultDto.buildSuccessData(WebsocketServer.count());
     }
 
 }

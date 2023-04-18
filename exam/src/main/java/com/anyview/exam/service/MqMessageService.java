@@ -32,4 +32,18 @@ public interface MqMessageService {
      * @param msg        信息
      */
     void sendMessageWithExpireTime(String exchange, String routingKey, Integer ttl, Object msg);
+
+    /**
+     * 广播队列监听器，用于传递信息
+     * @param message 信息
+     * @param channel 信道
+     */
+    void fanoutMsgReceiver(Message message, Channel channel);
+
+    /**
+     * 直接队列监听器，用于监听做题通过的处理通知
+     * @param message 信息
+     * @param channel 信道
+     */
+    void questionPassReceiver(Message message, Channel channel);
 }

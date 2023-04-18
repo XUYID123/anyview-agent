@@ -8,6 +8,9 @@ import java.util.UUID;
  **/
 public class RabbitMqConstants {
 
+    /** 延迟队列的交换机名 **/
+    public static final String DELAYED_EXCHANGE_NAME = "delayed.exchange";
+
     /** 广播队列 **/
     public static final String FANOUT_QUEUE_NAME = "fanout.queue";
 

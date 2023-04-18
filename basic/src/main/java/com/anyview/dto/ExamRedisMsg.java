@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class MqMsg<T> {
+public class ExamRedisMsg<T> {
 
     private T content;
 

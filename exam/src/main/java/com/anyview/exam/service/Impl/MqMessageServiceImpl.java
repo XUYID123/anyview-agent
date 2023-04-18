@@ -1,11 +1,21 @@
 package com.anyview.exam.service.Impl;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.parser.Feature;
+import com.anyview.dto.ExamRedisMsg;
 import com.anyview.exam.constants.RabbitMqConstants;
 import com.anyview.exam.service.MqMessageService;
+import com.anyview.exam.task.DelayNotifyTask;
+import com.anyview.exam.websocket.WebsocketServer;
+import com.rabbitmq.client.Channel;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
+
 import javax.annotation.Resource;
+import java.io.IOException;
 import java.util.Date;
 
 /**
@@ -19,6 +29,9 @@ public class MqMessageServiceImpl implements MqMessageService {
 
     @Resource
     private RabbitTemplate rabbitTemplate;
+
+    @Resource
+    private DelayNotifyTask notifyTask;
 
     /**
      * 指定交换机路由发送消息
@@ -57,5 +70,62 @@ public class MqMessageServiceImpl implements MqMessageService {
                 });
         log.info("'发送延迟信息' time:{},exchange:{},routing-key:{},ttl:{},消息:{}",
                 new Date(), exchange, routingKey, ttl, msg);
+    }
+
+    /**
+     * 广播队列监听器，用于传递信息
+     * @param message 信息
+     * @param channel 信道
+     */
+    @Override
+    @RabbitListener(queues = {"#{queueConfig.FANOUT_QUEUE_NAME}"})
+    public void fanoutMsgReceiver(Message message, Channel channel) {
+        final long deliveryTag = message.getMessageProperties().getDeliveryTag();
+        log.info("'收到广播信息' now:'{}',receive msg:'{}',conn:'{}'", new Date(), new String(message.getBody()), channel.getConnection());
+        try {
+            channel.basicAck(deliveryTag, false);
+            // DONE: service code
+            Object parse = JSON.parse(message.getBody());
+            String messageBody = parse.toString();
+            ExamRedisMsg<?> examRedisMsg = JSON.parseObject(messageBody,ExamRedisMsg.class, Feature.OrderedField);
+            WebsocketServer.sendObjectMessage(examRedisMsg.getContent(), examRedisMsg.getRoleId(), examRedisMsg.getUserId());
+        } catch (IOException e) {
+            log.error("消息接受'{}':'{}'失败！", deliveryTag, new String(message.getBody()));
+            try {
+                channel.basicReject(deliveryTag, true);
+            } catch (IOException ex) {
+                log.error("拒绝消息失败'{}'", deliveryTag);
+            }
+        } catch (Exception e){
+            log.error("消息处理'{}':'{}'失败！", deliveryTag, new String(message.getBody()));
+            e.printStackTrace();
+        }
+
+    }
+
+    /**
+     * 直接队列监听器，用于监听做题通过的处理通知
+     * @param message 信息
+     * @param channel 信道
+     */
+    @Override
+    @RabbitListener(queues = {RabbitMqConstants.DIRECT_QUESTION_QUEUE})
+    public void questionPassReceiver(Message message, Channel channel) {
+        final long deliveryTag = message.getMessageProperties().getDeliveryTag();
+        log.info("'收到广播信息' now:'{}',receive msg:'{}',conn:'{}'", new Date(), new String(message.getBody()), channel.getConnection());
+        try {
+            channel.basicAck(deliveryTag, false);
+            // DONE: service code
+            notifyTask.questionPassHandler(new String(message.getBody()));
+        } catch (IOException e) {
+            log.error("消息接受'{}':'{}'失败！", deliveryTag, new String(message.getBody()));
+            try {
+                channel.basicReject(deliveryTag, true);
+            } catch (IOException ex) {
+                log.error("拒绝消息失败'{}'", deliveryTag);
+            }
+        } catch (Exception e){
+            log.error("消息处理'{}':'{}'失败！", deliveryTag, new String(message.getBody()));
+        }
     }
 }

@@ -18,7 +18,7 @@ public class StudentStatus {
     /** 学生id */
     private Long userId;
 
-    /** 角色id 考虑到扩展使用 一般为3，3表示学生 */
+    /** 角色id 考虑到扩展使用 一般为3 */
     private Long roleId;
 
     /**

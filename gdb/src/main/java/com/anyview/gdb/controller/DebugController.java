@@ -1,5 +1,6 @@
 package com.anyview.gdb.controller;
 
+import com.anyview.gdb.aop.annotation.UpdateLastDebugTime;
 import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.utils.debugger.core.dto.*;
@@ -50,6 +51,7 @@ public class DebugController {
     @PostMapping("/nextStep")
     @XdbControllerLog(description = "用户请求调试下一行/继续调试操作")
     @UpdateXdbLastOperateTime
+    @UpdateLastDebugTime
     public ResultDto<?> nextStep(NextStepFormat nextStepFormat){
         nextStepFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeNextStep(nextStepFormat);
@@ -58,6 +60,7 @@ public class DebugController {
     @PostMapping("/restart")
     @XdbControllerLog(description = "用户请求重新开启调试")
     @UpdateXdbLastOperateTime
+    @UpdateLastDebugTime
     public ResultDto<?> restartDebug(RestartFormat restartFormat){
         restartFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeRestartDebug(restartFormat);
@@ -71,6 +74,7 @@ public class DebugController {
     @PostMapping("/skipOut")
     @XdbControllerLog(description = "用户请求跳出当前函数")
     @UpdateXdbLastOperateTime
+    @UpdateLastDebugTime
     public ResultDto<?> skipOut(SkipOutFormat skipOutFormat){
         skipOutFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeSkipOut(skipOutFormat);
@@ -97,6 +101,7 @@ public class DebugController {
     @GetMapping("/followVariate")
     @XdbControllerLog(description = "用户请求继续展开变量信息操作")
     @UpdateXdbLastOperateTime
+    @UpdateLastDebugTime
     public ResultDto<?> getFollowVariate(String name){
         return debugService.executeGetFollowVariate(name);
     }
@@ -109,6 +114,7 @@ public class DebugController {
     @PostMapping("/setWatchPoint")
     @XdbControllerLog(description = "用户请求修改观察点操作")
     @UpdateXdbLastOperateTime
+    @UpdateLastDebugTime
     public ResultDto<?> setWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat){
         breakPointOrWatchpointFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeSetWatchPoint(breakPointOrWatchpointFormat);

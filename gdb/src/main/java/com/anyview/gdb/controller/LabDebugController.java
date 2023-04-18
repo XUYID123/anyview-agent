@@ -1,6 +1,7 @@
 package com.anyview.gdb.controller;
 
 import com.anyview.dto.ResultDto;
+import com.anyview.gdb.aop.annotation.UpdateLastDebugTime;
 import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.LabDebugService;
@@ -31,6 +32,7 @@ public class LabDebugController {
     @PostMapping("/start")
     @XdbControllerLog(description = "用户请求开始调试操作")
     @UpdateXdbLastOperateTime
+    @UpdateLastDebugTime
     public ResultDto<?> startDebugger(@RequestBody DebugInfo debugInfo){
         debugInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeStartDebug(debugInfo);
@@ -44,6 +46,7 @@ public class LabDebugController {
     @PostMapping("/nextStep")
     @XdbControllerLog(description = "用户请求调试下一行/继续调试操作")
     @UpdateXdbLastOperateTime
+    @UpdateLastDebugTime
     public ResultDto<?> nextStep(NextStepInfo nextStepInfo){
         nextStepInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeNextStep(nextStepInfo);
@@ -57,6 +60,7 @@ public class LabDebugController {
     @PostMapping("/skipOut")
     @XdbControllerLog(description = "用户请求跳出当前函数")
     @UpdateXdbLastOperateTime
+    @UpdateLastDebugTime
     public ResultDto<?> skipOut(SkipOutInfo skipOutInfo){
         skipOutInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeSkipOut(skipOutInfo);
@@ -65,6 +69,7 @@ public class LabDebugController {
     @PostMapping("/restart")
     @XdbControllerLog(description = "用户请求重新开启调试")
     @UpdateXdbLastOperateTime
+    @UpdateLastDebugTime
     public ResultDto<?> restartDebug(RestartInfo restartInfo) {
         restartInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeRestartDebug(restartInfo);
@@ -91,6 +96,7 @@ public class LabDebugController {
     @GetMapping("/followVariate")
     @XdbControllerLog(description = "用户请求继续展开变量信息操作")
     @UpdateXdbLastOperateTime
+    @UpdateLastDebugTime
     public ResultDto<?> getFollowVariate(String name){
         return labDebugService.executeGetFollowVariate(name);
     }
@@ -103,6 +109,7 @@ public class LabDebugController {
     @PostMapping("/setWatchPoint")
     @XdbControllerLog(description = "用户请求修改观察点操作")
     @UpdateXdbLastOperateTime
+    @UpdateLastDebugTime
     public ResultDto<?> setWatchPoint(@RequestBody WatchPointInfo watchPointInfo){
         watchPointInfo.setTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeSetWatchPoint(watchPointInfo);

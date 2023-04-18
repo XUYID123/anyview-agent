@@ -314,9 +314,9 @@ public class AnalLocal {
                     vars.add(var);
                     continue;
                 }
-                if (addressMap.isExist(var)) {
-                    if (addressMap.getVariate(var.getValue()) != null) {
-                        Variate cvar = (Variate) clone(addressMap.getVariate(var.getValue()));
+                if (addressMapNew.containsKey(var.getValue())) {
+                    if (addressMapNew.get(var.getValue()) != null) {
+                        Variate cvar = (Variate) clone(addressMapNew.get(var.getValue()));
                         if (cvar.getInnerObj() != null) {
                             var.setInnerObj(cvar.getInnerObj());
                         } else {
@@ -326,10 +326,15 @@ public class AnalLocal {
                         var.setInnerObj(null);
                     }
                 } else {
-                    addressMap.put(var.getValue(), null, var.getName());
-                    //对结构体指针进行处理，主要对它的innerobj赋值
-                    var.setInnerObj(anaStruct(members, var));
-                    addressMap.put(var.getValue(), var, var.getName());
+                    if (!members.get(0).contains("union")) {
+                        addressMapNew.put(var.getValue(), null);
+                        //对结构体指针进行处理，主要对它的innerobj赋值
+                        var.setInnerObj(anaStruct(members, var));
+                        addressMapNew.put(var.getValue(), var);
+                    } else {
+                        var.setInnerObj(anaStruct(members, var));
+                    }
+
                 }
             }
             // 处理普通类型数组、数组指针、指针数组 、结构体数组

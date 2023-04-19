@@ -127,6 +127,7 @@ public class CourseArrangeController {
 		// 事务已经提交 , user那边必然能够获取数据 , 此时再进行做题数据初始化(对涉及的所有班级进行)
 		classIds.forEach(e -> {
 			userFeignService.reloadClassExercise(e);
+			userFeignService.reloadClassScoreTable(e);
 		});
 
 		return ResultDto.buildSuccessResult();
@@ -139,6 +140,5 @@ public class CourseArrangeController {
 	public ResultDto<?> getDateById(@PathVariable Long id) {
 		return ResultDto.buildSuccessData(courseArrangeService.getDataById(id));
 	}
-
 
 }

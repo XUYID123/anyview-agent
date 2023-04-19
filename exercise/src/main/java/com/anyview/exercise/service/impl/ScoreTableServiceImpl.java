@@ -135,6 +135,7 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             //TODO 补丁：暂用FirstPastTime代替ExerciseStatus来判断学生题目是否完成
             long pn = stuExercise.stream().filter(e -> e.getFirstPastTime() != null).count();
 
+            //TODO 取消懒加载，由user和scheme接管  暂不优化，先兼容本学期
             // 新生成
             if (scoreTable == null) {
                 scoreTable = new ScoreTable();
@@ -144,7 +145,7 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
                 scoreTable.setPassNum((int) pn);
                 scoreTable.setCorrectFlag(0);
                 scoreTable.setTotalTime(at);
-                scoreTable.setProcessProportion(practiceProportion);
+                scoreTable.setPracticeProportion(practiceProportion);
                 scoreTable.setProcessProportion(processProportion);
                 needInsert.add(scoreTable);
             }

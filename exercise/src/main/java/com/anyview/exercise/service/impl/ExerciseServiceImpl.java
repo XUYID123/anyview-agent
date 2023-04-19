@@ -522,6 +522,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 exercises = Collections.emptyList();
             }
 
+            //TODO 取消懒加载，由user和scheme接管  暂不优化，先兼容本学期
             //初始化scoreTable
             HashMap<String, Long> param = new HashMap<>();
             param.put(ScoreTableDao.PARAM_VID, schemeId);

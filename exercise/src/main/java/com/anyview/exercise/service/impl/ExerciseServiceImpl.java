@@ -1,5 +1,6 @@
 package com.anyview.exercise.service.impl;
 
+import com.alibaba.excel.util.CollectionUtils;
 import com.anyview.constants.RedisKeys;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.constants.SchemeEnum;
@@ -7,6 +8,7 @@ import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exercise.bo.CommentBo;
+import com.anyview.exercise.constants.RedisConstants;
 import com.anyview.exercise.dto.visual.QueRecentHotDetailDto;
 import com.anyview.exercise.dto.visual.StuRecentHotDetailDto;
 import com.anyview.exercise.entity.ExerciseScoringCriteria;
@@ -25,6 +27,7 @@ import com.anyview.exercise.util.PageUtil;
 import com.anyview.exercise.util.RedisUtil;
 import com.anyview.exercise.util.SortComparator;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.XmlUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -1024,13 +1027,18 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     }
 
     @Override
-    public StuRecentHotDetailDto stuRecentDetail(Long classId, Long schemeId, Long startTime, Long endTime) {
-        //从redis获取数据
-        Set<Object> compileOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationCompileKey(classId,schemeId), startTime, endTime);
-        Set<Object> runOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationRunKey(classId,schemeId),startTime,endTime);
-        Set<Object> debugOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationDebugKey(classId,schemeId),startTime,endTime);
+    public StuRecentHotDetailDto stuRecentDetail(Long teacherId,List<Long> classIds, Long courseId, Long schemeId, Long startTime, Long endTime) {
 
-        //过滤schemeId,聚合成Map<StudentId,count>
+        if (CollectionUtils.isEmpty(classIds)){
+            classIds = classDao.findListByHomeworkArrange(AnyviewSystemUtil.getThisTerm(),teacherId,courseId,schemeId).
+                    stream().map(ClassEntity::getId).collect(Collectors.toList());
+        }
+        //从redis获取数据
+        Set<Object> compileOperation = getStuOperation(classIds,schemeId,startTime,endTime,RedisConstants.COMPILE_STRING);
+        Set<Object> runOperation = getStuOperation(classIds,schemeId,startTime,endTime,RedisConstants.RUN_STRING);
+        Set<Object> debugOperation = getStuOperation(classIds,schemeId,startTime,endTime,RedisConstants.DEBUG_STRING);
+
+        //聚合成Map<StudentId,count>
         Map<Long, Long> compileOperationMap = compileOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
                 collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));
@@ -1049,7 +1057,9 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 filter(o -> o.getErrorDataCount()!=0).
                 collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.summingInt(StuOperationInfo::getErrorDataCount)));
 
-        Map<Long, Student> studentMap = studentDao.findByClassId(classId).stream().collect(Collectors.toMap(Student::getId, s -> s));
+        List<Student> studentList = new LinkedList<>();
+        classIds.forEach(cid-> studentList.addAll(studentDao.findByClassId(cid)));
+        Map<Long, Student> studentMap = studentList.stream().collect(Collectors.toMap(Student::getId, s -> s));
         List<StuRecentHotDetailDto.StudentHotInfo> mostCompleteStu = new LinkedList<>();
         List<StuRecentHotDetailDto.StudentHotInfo> mostCompileStu = new LinkedList<>();
         List<StuRecentHotDetailDto.StudentHotInfo> mostRunStu = new LinkedList<>();
@@ -1094,13 +1104,17 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     }
 
     @Override
-    public QueRecentHotDetailDto queRecentDetail(Long classId, Long schemeId, Long startTime, Long endTime) {
+    public QueRecentHotDetailDto queRecentDetail(Long teacherId,List<Long> classIds, Long courseId, Long schemeId, Long startTime, Long endTime) {
+        if (CollectionUtils.isEmpty(classIds)){
+            classIds = classDao.findListByHomeworkArrange(AnyviewSystemUtil.getThisTerm(),teacherId,courseId,schemeId).
+                    stream().map(ClassEntity::getId).collect(Collectors.toList());
+        }
         //从redis获取数据
-        Set<Object> compileOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationCompileKey(classId,schemeId), startTime, endTime);
-        Set<Object> runOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationRunKey(classId,schemeId),startTime,endTime);
-        Set<Object> debugOperation = RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationDebugKey(classId,schemeId),startTime,endTime);
+        Set<Object> compileOperation = getStuOperation(classIds,schemeId,startTime,endTime,RedisConstants.COMPILE_STRING);
+        Set<Object> runOperation = getStuOperation(classIds,schemeId,startTime,endTime,RedisConstants.RUN_STRING);
+        Set<Object> debugOperation = getStuOperation(classIds,schemeId,startTime,endTime,RedisConstants.DEBUG_STRING);
 
-        //过滤schemeId,聚合成Map<QuestionId,count>
+        //聚合成Map<QuestionId,count>
         Map<Long, Long> compileOperationMap = compileOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
                 collect(Collectors.groupingBy(StuOperationInfo::getPid,Collectors.counting()));
@@ -1149,7 +1163,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         });
 
         //TODO: 存入redis,设置过期时间1小时
-        List<QuestionAccumTime> questionAccumTimes = exerciseDao.countAccumTimeByCV(classId, schemeId);
+        List<QuestionAccumTime> questionAccumTimes = exerciseDao.countAccumTimeByCV(classIds, schemeId);
         questionAccumTimes.stream().limit(5L).forEach(q-> {
             if (Objects.nonNull(q.getAverageTime())){
             Question question = questionMap.get(q.getPid());
@@ -1165,6 +1179,19 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         queRecentHotDetailDto.setMostCompleteQuestion(QueRecentHotDetailDto.getMostList(mostCompleteQue));
         queRecentHotDetailDto.setMostAccumTimeQuestion(mostAvgAccumTimeQue);
         return queRecentHotDetailDto;
+    }
+
+    @Override
+    public Set<Object> getStuOperation(List<Long> classIds, Long schemeId, Long startTime, Long endTime, String operationType){
+        Set<Object> operations = new HashSet<>();
+        if (RedisConstants.COMPILE_STRING.equals(operationType)){
+            classIds.forEach(id-> operations.addAll(RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationCompileKey(id,schemeId), startTime, endTime)));
+        }else if (RedisConstants.RUN_STRING.equals(operationType)){
+            classIds.forEach(id-> operations.addAll(RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationRunKey(id,schemeId), startTime, endTime)));
+        }else if (RedisConstants.DEBUG_STRING.equals(operationType)){
+            classIds.forEach(id-> operations.addAll(RedisUtil.zSetRangeByScore(RedisKeys.getStudentOperationDebugKey(id,schemeId), startTime, endTime)));
+        }
+        return operations;
     }
 
 

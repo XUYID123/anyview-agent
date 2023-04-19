@@ -430,9 +430,9 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 
     /**
      * 计算班级作业表下题目平均通过时间(降序)
-     * @param classId 班级id
+     * @param classIds 班级id
      * @param schemeId 作业表id
      * @return
      */
-    List<QuestionAccumTime> countAccumTimeByCV(@Param("classId")Long classId, @Param("schemeId")Long schemeId);
+    List<QuestionAccumTime> countAccumTimeByCV(@Param("classIds")List<Long> classIds, @Param("schemeId")Long schemeId);
 }

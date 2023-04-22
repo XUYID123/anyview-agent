@@ -11,6 +11,7 @@ import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.user.dto.SaveCodeExerciseTask;
 import com.anyview.user.dto.SaveExerciseTaskContext;
 import com.anyview.user.dto.SaveLabExerciseTask;
+import com.anyview.user.dto.SaveScoreTableTask;
 import com.anyview.user.provider.PropertyProvider;
 import com.anyview.user.service.*;
 import com.anyview.user.utils.ApplicationHelper;
@@ -209,6 +210,9 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		context.reloadOneStudentExercisesByAsync(student.getId());
 		context.setTask(new SaveLabExerciseTask());
 		context.reloadOneStudentExercisesByAsync(student.getId());
+		//更新学生的scoreTable
+		SaveScoreTableTask task = new SaveScoreTableTask();
+		task.reloadOneStudentScoreTableByAsync(student.getId());
 		return ResultDto.buildSuccessResult("添加成功", PropertyProvider.studentDefaultPassword);
 	}
 
@@ -237,6 +241,9 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		SaveExerciseTaskContext context1 = new SaveExerciseTaskContext();
 		context1.setTask(new SaveLabExerciseTask());
 		context1.reloadOneStudentExercisesByAsync(student.getId());
+		//更新学生的scoreTable
+		SaveScoreTableTask task = new SaveScoreTableTask();
+		task.reloadOneStudentScoreTableByAsync(student.getId());
 	}
 
 	@Override

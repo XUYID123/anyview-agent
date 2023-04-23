@@ -58,6 +58,10 @@ public class BeanProvider implements ApplicationContextAware {
 
 	public static RedisTemplate<String,Object> redisTemplate;
 
+	public static ClassAndStudentService classAndStudentService;
+
+	public static ScoreTableService scoreTableService;
+
 	@Override
 	public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
 		teacherService = applicationContext.getBean(TeacherService.class);
@@ -79,5 +83,7 @@ public class BeanProvider implements ApplicationContextAware {
 		stringRedisTemplate = applicationContext.getBean(StringRedisTemplate.class);
 		redisTemplate = applicationContext.getBean("redisTemplate",RedisTemplate.class);
 		practiceQuestionService = applicationContext.getBean(PracticeQuestionService.class);
+		classAndStudentService = applicationContext.getBean(ClassAndStudentService.class);
+		scoreTableService = applicationContext.getBean(ScoreTableService.class);
 	}
 }

@@ -924,25 +924,25 @@
         p.PName,
         p.PMemo,
         p.Degree,
-        e.EID,
-        e.CmpRightCount,
-        e.CmpErrorCount,
-        e.RunRightCount,
-        e.RunErrCount,
-        e.AccumTime,
-        e.FirstPastTime,
-        e.qualityScore,
-        e.processScore,
-        e.ManualQualityScore,
-        e.ManualProcessScore,
+        exercisetable.EID,
+        exercisetable.CmpRightCount,
+        exercisetable.CmpErrorCount,
+        exercisetable.RunRightCount,
+        exercisetable.RunErrCount,
+        exercisetable.AccumTime,
+        exercisetable.FirstPastTime,
+        exercisetable.qualityScore,
+        exercisetable.processScore,
+        exercisetable.ManualQualityScore,
+        exercisetable.ManualProcessScore,
         p.subject,
         p.std_answer,
-        e.EContent,
-        e.EComment,
-        e.errorOrder
-        from exercisetable e
-        inner join problemtable p on e.PID = p.PID
-        where e.Enabled = 1
+        exercisetable.EContent,
+        exercisetable.errorOrder,
+        exercisetable.EComment
+        from exercisetable
+        inner join problemtable p on exercisetable.PID = p.PID
+        where exercisetable.Enabled = 1
         <include refid="where_column"/>
         <if test="search != null and search != ''">
             AND (

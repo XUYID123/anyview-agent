@@ -621,8 +621,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         List<StuExerciseDetail> list = exerciseDao.findProExercises(param);
         list.forEach(dto -> {
             // 解析答案、评语
-            dto.setEContent(XmlUtil.getText(dto.getEContent()));
-            dto.setEComment(XmlUtil.getText(dto.getEComment()));
+            dto.setEContent(Objects.isNull(dto.getEContent())? null : XmlUtil.getText(dto.getEContent()));
+            dto.setEComment(Objects.isNull(dto.getEComment())? null : XmlUtil.getText(dto.getEComment()));
             // 分数设置为不可修改
             dto.setQualityReadOnly(0);
             dto.setProcessReadOnly(0);
@@ -662,11 +662,11 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         dto.setAllRunErrorAvg(reAll * 1f / allSize);
         dto.setRunErrorAvg(reAll * 1f / allSize);
         dto.setAllAccumTimeAvg(atAll / allSize);
-        dto.setCompRightAvg(crPass * 1f / passSize);
-        dto.setCompErrorAvg(cePass * 1f / passSize);
-        dto.setRunRightAvg(rrPass * 1f / passSize);
-        dto.setRunErrorAvg(rePass * 1f / passSize);
-        dto.setAccumTimeAvg(atPass / passSize);
+        dto.setCompRightAvg(passSize == 0? 0 : crPass * 1f / passSize);
+        dto.setCompErrorAvg(passSize == 0? 0 : cePass * 1f / passSize);
+        dto.setRunRightAvg(passSize == 0? 0 : rrPass * 1f / passSize);
+        dto.setRunErrorAvg(passSize == 0? 0 : rePass * 1f / passSize);
+        dto.setAccumTimeAvg(passSize == 0? 0 : atPass / passSize);
         return dto;
     }
 

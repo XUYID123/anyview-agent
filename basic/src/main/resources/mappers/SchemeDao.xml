@@ -191,8 +191,7 @@
         FROM schemetable AS scheme
         INNER JOIN CourseTable AS course ON course.CourseID = scheme.CourseID
         INNER JOIN CollegeTable AS college ON college.CeID = course.CeID
-        INNER JOIN scheme_university su on scheme.VID = su.vid
-        INNER JOIN UniversityTable AS school ON school.UnID = college.UnID AND su.uid = u.UnID
+        INNER JOIN UniversityTable AS school ON school.UnID = college.UnID
         LEFT JOIN schemecontenttable AS sc ON sc.VID = scheme.VID AND sc.Enabled = 1
         LEFT JOIN t_lab_scheme_content AS lsc ON lsc.scheme_id = scheme.VID AND lsc.Enabled = 1
         LEFT JOIN teachertable AS t1 ON scheme.CreatePersonRoleId = 0 AND t1.TID=scheme.CreatePersonId
@@ -221,7 +220,6 @@
         <if test="roleId != null">
             AND (
             scheme.Visit = 2
---             OR (scheme.Visit = 1 AND school.UnID = #{schoolId})
             OR (scheme.Visit = 0 AND scheme.CreatePersonRoleId = #{roleId} AND scheme.CreatePersonId = #{userId})
             OR (scheme.Visit = 3 AND school.UnID = #{schoolId})
             OR (#{roleId} = -1)

@@ -46,7 +46,13 @@ public class ExamControllerLogger {
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         HttpServletRequest request = Objects.requireNonNull(attributes).getRequest();
         // 获取当前用户信息
-        UserInfo currentUser = CurrentUserInfo.get();
+        UserInfo currentUser = null;
+        try {
+            currentUser = CurrentUserInfo.get();
+        } catch (Exception e) {
+            currentUser = new UserInfo("sys");
+            currentUser.setId(0L);
+        }
         // 获取 @WebLog 注解的描述信息
         String methodDescription = getAspectLogDescription(proceedingJoinPoint);
         // 打印请求相关参数

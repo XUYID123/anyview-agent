@@ -13,6 +13,9 @@ import org.dom4j.DocumentHelper;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * @Author hwy
@@ -124,13 +127,14 @@ public class ExerciseController {
      * @return
      */
     @GetMapping("/visualChart/stu/recentDetail")
-    public ResultDto<?> stuRecentDetail(@RequestParam Long classId,
+    public ResultDto<?> stuRecentDetail(Long[] classId,
+                                        @RequestParam Long courseId,
                                         @RequestParam Long schemeId,
                                         @RequestParam Long startTime,
                                         @RequestParam Long endTime) {
         UserInfo user = CurrentUserInfo.get();
         if (user.isTeacher()||user.isManager()) {
-            return ResultDto.buildSuccessData(exerciseService.stuRecentDetail(classId,schemeId,startTime,endTime));
+            return ResultDto.buildSuccessData(exerciseService.stuRecentDetail(user.getId(), classId==null? Collections.emptyList() : Arrays.asList(classId), courseId,schemeId,startTime,endTime));
         }else {
             return ResultDto.getErrorMessageByEnum(ResultCodeEnum.NOT_PERMISSION);
         }
@@ -145,13 +149,14 @@ public class ExerciseController {
      * @return
      */
     @GetMapping("/visualChart/question/recentDetail")
-    public ResultDto<?> queRecentDetail(@RequestParam Long classId,
+    public ResultDto<?> queRecentDetail(Long[] classId,
+                                        @RequestParam Long courseId,
                                         @RequestParam Long schemeId,
                                         @RequestParam Long startTime,
                                         @RequestParam Long endTime) {
         UserInfo user = CurrentUserInfo.get();
         if (user.isTeacher()||user.isManager()) {
-            return ResultDto.buildSuccessData(exerciseService.queRecentDetail(classId,schemeId,startTime,endTime));
+            return ResultDto.buildSuccessData(exerciseService.queRecentDetail(user.getId(), classId==null? Collections.emptyList() : Arrays.asList(classId), courseId,schemeId,startTime,endTime));
         }else {
             return ResultDto.getErrorMessageByEnum(ResultCodeEnum.NOT_PERMISSION);
         }

@@ -1,9 +1,11 @@
 package com.anyview.scheme.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.constants.EnumConstants;
 import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.FileDto;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.dto.LabQuestionDto;
@@ -19,6 +21,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import sun.net.www.protocol.http.HttpCallerInfo;
+
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.*;
@@ -34,6 +38,10 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
 
     @Resource
     private SchemeDao schemeDao;
+    @Resource
+    private SchemeAndSchoolDao schemeAndSchoolDao;
+    @Resource
+    private SchoolDao schoolDao;
     @Resource
     private CourseArrangeAndSchemeService courseArrangeAndSchemeService;
     @Resource
@@ -67,9 +75,30 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
 
 
     @Override
-    public Scheme find(Long schemeId){
+    public Scheme find(Long schemeId) {
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         Scheme scheme = super.find(schemeId);
-        boolean isWritable = publicUtil.canWriter(scheme,scheme.getSchoolId());
+        if (scheme.getPublicLevel().equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+            //判断是否是教师，且不在该校内，则报错
+            if (userInfo.isTeacher() || userInfo.isSchoolManager()) {
+                String pattern = "(,)?" + userInfo.getSchoolId().toString() + "(,)?";
+                if (!scheme.getSchoolIdsString().matches(pattern)) {
+                    throw new RuntimeException("无权限获取该作业表");
+
+                }
+            }
+        }
+        String schoolIdsString = scheme.getSchoolIdsString();
+        List<String> stringList = new LinkedList<>();
+        if (schoolIdsString != null && !schoolIdsString.equals("")) {
+            stringList = Arrays.asList(schoolIdsString.split(","));
+        }
+        List<Long> schoolIds = new ArrayList<>();
+        for (String s : stringList) {
+            schoolIds.add(Long.parseLong(s));
+        }
+        scheme.setSchoolIds(schoolIds);
+        boolean isWritable = publicUtil.canWriter(scheme, scheme.getSchoolId());
         scheme.setIsWritable(isWritable);
         return scheme;
     }
@@ -129,6 +158,47 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         return schemeDao.findByParams(params);
     }
 
+    @Override
+    public Long insertScheme(Scheme scheme, List<Long> schoolIds) {
+        //更新公开信息
+        scheme.setPublicLevel(publicUtil.getRealPublicLevel(scheme.getPublicLevel(), schoolIds));
+        Long insert = insert(scheme);
+        //若部分公开 则添加作业表和大学的中间表关系
+        if (Objects.requireNonNull(scheme.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+            schemeAndSchoolDao.insertRelBetweenSchemeAndSchools(scheme.getId(), schoolIds);
+        }
+        //若本校公开 则添加作业表和大学的中间表关系
+        if (Objects.requireNonNull(scheme.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+            schemeAndSchoolDao.insertRelBetweenSchemeAndSchools(scheme.getId(), Collections.singletonList(scheme.getSchoolId()));
+        }
+        return insert;
+    }
+
+    @Override
+    public Long updateScheme(Scheme scheme, List<Long> schoolIds) {
+        //更新公开信息
+        scheme.setPublicLevel(publicUtil.getRealPublicLevel(scheme.getPublicLevel(), schoolIds));
+        Long update = update(scheme);
+        //若保密或者完全公开 则删除作业表和大学的中间表关系
+        if (Objects.requireNonNull(scheme.getPublicLevel()).equals(EnumConstants.publiclevelEnum.secrecy.getValue())) {
+            schemeAndSchoolDao.deleteRelBetweenSchemeAndSchools(scheme.getId());
+        }
+        if (Objects.requireNonNull(scheme.getPublicLevel()).equals(EnumConstants.publiclevelEnum.openAll.getValue())) {
+            schemeAndSchoolDao.deleteRelBetweenSchemeAndSchools(scheme.getId());
+        }
+        //若部分公开 则添加作业表和大学的中间表关系
+        if (Objects.requireNonNull(scheme.getPublicLevel()).equals(EnumConstants.publiclevelEnum.schoolOpen.getValue())) {
+            schemeAndSchoolDao.deleteRelBetweenSchemeAndSchools(scheme.getId());
+            schemeAndSchoolDao.insertRelBetweenSchemeAndSchools(scheme.getId(), schoolIds);
+        }
+        //若本校公开 则添加作业表和大学的中间表关系
+        if (Objects.requireNonNull(scheme.getPublicLevel()).equals(EnumConstants.publiclevelEnum.ownSchoolOpen.getValue())) {
+            schemeAndSchoolDao.deleteRelBetweenSchemeAndSchools(scheme.getId());
+            schemeAndSchoolDao.insertRelBetweenSchemeAndSchools(scheme.getId(), Collections.singletonList(scheme.getSchoolId()));
+        }
+        return update;
+    }
+
 
     @Override
     public JSONObject getCodeExercise(Long exerciseId) throws DocumentException {
@@ -142,12 +212,12 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             List<Complete> completes = completeDao.findCompleteByPid(question.getId());
 
             //配置响应
-            jsonObject.put("questionId",exercise.getPid());
+            jsonObject.put("questionId", exercise.getPid());
             jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());
             jsonObject.put("doc", question.getSubject());
             jsonObject.put("language", question.getLanguage());
-            jsonObject.put("completes",completes);
-            jsonObject.put("kind",question.getType());
+            jsonObject.put("completes", completes);
+            jsonObject.put("kind", question.getType());
             // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
             if (exercise.getContent() == null) {
                 //从题目模板中获取，由于python类型答案右前缀后缀，这里去除
@@ -174,14 +244,14 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             //获取代码补全
             List<LabComplete> labCompletes = labCompleteDao.findByLabQuestionId(question.getId());
             //配置响应
-            jsonObject.put("questionId",exercise.getQuestionId());
+            jsonObject.put("questionId", exercise.getQuestionId());
             jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());
             jsonObject.put("subject", question.getSubject());
-            jsonObject.put("beforeClass",question.getBeforeClass());
-            jsonObject.put("onClass",question.getOnClass());
-            jsonObject.put("afterClass",question.getAfterClass());
+            jsonObject.put("beforeClass", question.getBeforeClass());
+            jsonObject.put("onClass", question.getOnClass());
+            jsonObject.put("afterClass", question.getAfterClass());
             jsonObject.put("language", question.getLanguage());
-            jsonObject.put("completes",labCompletes);
+            jsonObject.put("completes", labCompletes);
             // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
             List<CodeContent> codeContents = codeContentDao.queryAllCodeContentByLabExerciseId(exerciseId);
             if (codeContents == null || codeContents.size() == 0) {
@@ -238,9 +308,9 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         //判断这个角色是否的写
         schemeList.forEach(scheme -> scheme.setIsWritable(publicUtil.canWriter(scheme, scheme.getSchoolId())));
-        if (userInfo.isStudent()){
+        if (userInfo.isStudent()) {
             //这里，判断是否是学生，如果，
-            log.warn("用户:{}，职位:{}，由于不是老师或管理员，无法获取作业表",  userInfo.getName(),userInfo.getRoleId());
+            log.warn("用户:{}，职位:{}，由于不是老师或管理员，无法获取作业表", userInfo.getName(), userInfo.getRoleId());
             throw new RuntimeException("无法获取角色，或者角色是学生");
         }
         return schemePageInfo;

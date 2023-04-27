@@ -1,12 +1,11 @@
 package com.anyview.exam.controller;
 
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.anyview.constants.EnumConstants;
 import com.anyview.dto.ExamRedisMsg;
 import com.anyview.dto.ExamSocketMsg;
 import com.anyview.entity.ExamPlan;
 import com.anyview.exam.service.*;
+import com.anyview.exam.websocket.WebsocketServer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -37,42 +36,29 @@ public class WebsocketController {
     @Autowired
     private ManagerService managerService;
 
-    /**
-     * 将测验转台消息推送到redis
-     *
-     * @param examSocketMsg
-     */
-    public void sendExamMessageToRedis(ExamSocketMsg<List<ExamPlan>> examSocketMsg) {
-        if (examSocketMsg == null) {
+    public void sendExamMessage(ExamSocketMsg<List<ExamPlan>> examSocketMsg) {
+        if (examSocketMsg == null || examSocketMsg.getContent().isEmpty()) {
             return;
         }
-
         examSocketMsg.getContent().forEach(examPlan -> {
-            //推到redis
-            //推给测验创建者
-            sendExamRedisMsgToManagerOrTeacher(new ExamRedisMsg<>(examPlan, examPlan.getCreatePersonRoleId(), examPlan.getCreatePersonId()));
-            //推给学生
-            sendExamRedisMsgToStudent(examSocketMsg);
-
+            WebsocketServer.sendObjectMessage(examPlan, examPlan.getCreatePersonRoleId(), examPlan.getCreatePersonId());
+            sendExamMsgToStudent(examSocketMsg);
         });
 
     }
 
-    public void sendExamRedisMsgToStudent(ExamSocketMsg<List<ExamPlan>> examSocketMsg) {
+    public void sendExamMsgToStudent(ExamSocketMsg<List<ExamPlan>> examSocketMsg) {
         //发给学生
         examPlanService.findClassIdsByEpId(examSocketMsg.getContent().get(0).getEpId()).forEach(classId ->
                 studentService.findByClassId(classId).forEach(student -> {
                     examSocketMsg.getContent().get(0).setClassId(classId);
-                    mqMessageService.sendFanoutMessage(
-                            JSON.toJSONString(new ExamRedisMsg<>(
-                                            examSocketMsg, student.getRoleId(), student.getId()),
-                                    SerializerFeature.WriteMapNullValue));
+                    WebsocketServer.sendObjectMessage(examSocketMsg, student.getRoleId(), student.getId());
                 })
         );
     }
 
-    public void sendExamRedisMsgToManagerOrTeacher(ExamRedisMsg<?> examRedisMsg) {
-        mqMessageService.sendFanoutMessage(JSON.toJSONString(examRedisMsg, SerializerFeature.WriteMapNullValue));
+    public void sendExamMsg(ExamRedisMsg<?> examRedisMsg) {
+        WebsocketServer.sendObjectMessage(examRedisMsg.getContent(), examRedisMsg.getRoleId(), examRedisMsg.getUserId());
     }
 
 
@@ -86,7 +72,7 @@ public class WebsocketController {
         if (createExamUserId != -1L) {
             examRedisMsg.setUserId(createExamUserId);
             examRedisMsg.setRoleId(EnumConstants.authorityEnum.teacher.getValue());
-            sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+            sendExamMsg(examRedisMsg);
         }
         Set<Long> adminIds = new HashSet<>(managerService.findByClassId(classId));
         // 向管理员发送消息
@@ -94,7 +80,7 @@ public class WebsocketController {
             adminIds.forEach(e -> {
                 examRedisMsg.setUserId(e);
                 examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());
-                sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+                sendExamMsg(examRedisMsg);
             });
         }
     }

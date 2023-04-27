@@ -1068,7 +1068,9 @@
     </select>
 
     <select id="countAccumTimeByCV" resultType="com.anyview.entity.QuestionAccumTime">
-        SELECT PID as pid , AVG(AccumTime) as averageTime from exercisetable where CID = #{classId} and VID = #{schemeId} GROUP BY PID ORDER BY averageTime DESC
+        SELECT PID AS pid , AVG(AccumTime) AS averageTime FROM exercisetable WHERE CID IN
+        <foreach collection="classIds" item="cid" separator="," open="(" close=")">#{cid}</foreach>
+         AND VID = #{schemeId} GROUP BY PID ORDER BY averageTime DESC
     </select>
 
 </mapper>

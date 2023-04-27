@@ -1,6 +1,7 @@
 package com.anyview.scheme.service;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.dto.ResultDto;
 import com.anyview.entity.Scheme;
 import com.anyview.service.BaseService;
 import org.dom4j.DocumentException;
@@ -61,4 +62,19 @@ public interface SchemeService extends BaseService<Long, Scheme> {
 
     List<Scheme> findByParams(Map<String, Object> params);
 
+	/**
+	 * 插入作业表
+	 * @param scheme
+	 * @param schoolIds
+	 * @return
+	 */
+    Long insertScheme(Scheme scheme, List<Long> schoolIds);
+
+	/**
+	 * 修改作业表
+	 * @param scheme
+	 * @param schoolIds
+	 * @return
+	 */
+	Long updateScheme(Scheme scheme, List<Long> schoolIds);
 }

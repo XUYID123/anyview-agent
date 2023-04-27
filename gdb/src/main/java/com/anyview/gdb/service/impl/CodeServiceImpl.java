@@ -145,7 +145,7 @@ public class CodeServiceImpl implements CodeService {
         runFormat.setContent(question.getContent());
         Data data = codeHandler.runGroup(runFormat);
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
-        boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
+        boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty() && "".equals(data.getException());
         if(!data.isNeedInput()) {
             if (passed) {
                 // exam pass

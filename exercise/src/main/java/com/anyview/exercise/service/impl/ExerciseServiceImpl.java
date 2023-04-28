@@ -214,7 +214,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     @Override
     public AnyviewPageInfo<SchemeDetailDto> problemDataListOfHomework(Long teacherId, Long courseId, Long schemeId, String term, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
-        List<SchemeDetailDto> dtos = new LinkedList<>();
+//        List<SchemeDetailDto> dtos = new LinkedList<>();
+        List<SchemeDetailDto> dtos = Collections.synchronizedList(new LinkedList<>());
         // 全部题目
         List<Question> questions = questionDao.findListBySchemeId(schemeId, null);
         if (questions == null || questions.size() <= 0) {
@@ -232,11 +233,12 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             throw new DataSimpleException("该作业表没有生成做题数据");
         }
         Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
-        for (Question question : questions) {
+        questions.parallelStream().forEach(question -> {
             List<Exercise> exerciseList = proExeMap.get(question.getId());
             if (exerciseList == null || exerciseList.size() <= 0) {
                 log.info("{}教师{}课程{}作业表{}题目{}没有做题数据", term, teacherId, courseId, schemeId, question.getId());
-                continue;
+                // lambda中使用return终止本次循环
+                return;
             }
             long passNum = exerciseList.stream().filter(e -> e.getExerciseStatus() == 2).count();
             int cr = exerciseList.stream().mapToInt(Exercise::getCmpRightCount).sum();
@@ -256,7 +258,32 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             dto.setRunErrorAvg(re * 1f / exerciseList.size());
             dto.setAccumTimeAvg(at / exerciseList.size());
             dtos.add(dto);
-        }
+        });
+//        for (Question question : questions) {
+//            List<Exercise> exerciseList = proExeMap.get(question.getId());
+//            if (exerciseList == null || exerciseList.size() <= 0) {
+//                log.info("{}教师{}课程{}作业表{}题目{}没有做题数据", term, teacherId, courseId, schemeId, question.getId());
+//                continue;
+//            }
+//            long passNum = exerciseList.stream().filter(e -> e.getExerciseStatus() == 2).count();
+//            int cr = exerciseList.stream().mapToInt(Exercise::getCmpRightCount).sum();
+//            int ce = exerciseList.stream().mapToInt(Exercise::getCmpErrorCount).sum();
+//            int rr = exerciseList.stream().mapToInt(Exercise::getRunRightCount).sum();
+//            int re = exerciseList.stream().mapToInt(Exercise::getRunErrCount).sum();
+//            long at = exerciseList.stream().mapToLong(Exercise::getAccumTime).sum();
+//            SchemeDetailDto dto = new SchemeDetailDto();
+//            dto.setPID(question.getId());
+//            dto.setVPName(question.getName());
+//            dto.setSubject(question.getRemark());
+//            dto.setDifficulty(question.getDifficulty());
+//            dto.setPassNum((int) passNum);
+//            dto.setCompRightAvg(cr * 1f / exerciseList.size());
+//            dto.setCompErrorAvg(ce * 1f / exerciseList.size());
+//            dto.setRunRightAvg(rr * 1f / exerciseList.size());
+//            dto.setRunErrorAvg(re * 1f / exerciseList.size());
+//            dto.setAccumTimeAvg(at / exerciseList.size());
+//            dtos.add(dto);
+//        }
         dtos.sort(new SortComparator(SchemeDetailDto.class, sortPropertyName, sortRule, "VPName"));
         return PageUtil.toPage(dtos, pageNumber, pageSize);
     }
@@ -370,10 +397,14 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             throw new DataSimpleException("该班级、作业表没有分数表");
         }
         Integer proportion = scoreTables.get(0).getProcessProportion();
-        List<ExerciseScoringCriteria> needUpdate = new LinkedList<>();
-        for (List<ExerciseScoringCriteria> list : escRange.values()) {
+//        List<ExerciseScoringCriteria> needUpdate = new LinkedList<>();
+        List<ExerciseScoringCriteria> needUpdate = Collections.synchronizedList(new LinkedList<>());
+        escRange.values().parallelStream().forEach(list->{
             needUpdate.addAll(ExerciseGrader2.setup(list).setProcessProportion(proportion).score(proExeMap.get(list.get(0).getPid())));
-        }
+        });
+//        for (List<ExerciseScoringCriteria> list : escRange.values()) {
+//            needUpdate.addAll(ExerciseGrader2.setup(list).setProcessProportion(proportion).score(proExeMap.get(list.get(0).getPid())));
+//        }
         for (ExerciseScoringCriteria exercise : needUpdate) {
             exerciseDao.updateAllScore(exercise.getEid(), exercise.getProcessScore(), exercise.getQualityScore(), exercise.getScore());
         }

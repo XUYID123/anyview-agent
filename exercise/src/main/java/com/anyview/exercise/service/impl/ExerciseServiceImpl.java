@@ -144,12 +144,12 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             resMap.put("runErrorAvg", 0.0);
             resMap.put("accumTimeAvg", 0.0);
 
-            resMap.put("passNum", 0);
             resMap.put("allCompRightAvg", 0.0);
             resMap.put("allCompErrorAvg", 0.0);
             resMap.put("allRunRightAvg", 0.0);
             resMap.put("allRunErrorAvg", 0.0);
             resMap.put("allAccumTimeAvg", 0.0);
+            return resMap;
         }
         // 通过
         List<Exercise> passExercises = exercises.stream().filter(e -> e.getExerciseStatus() == 2).collect(Collectors.toList());
@@ -162,7 +162,6 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         resMap.put("accumTimeAvg", passNum == 0 ? 0 : passExercises.stream().filter(e -> e.getAccumTime() != null).mapToLong(Exercise::getAccumTime).sum() / passNum);
         // 总的
         int allSize = exercises.size();
-        resMap.put("passNum", passNum);
         resMap.put("allCompRightAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getCmpRightCount() != null).mapToInt(Exercise::getCmpRightCount).sum() * 1f / allSize);
         resMap.put("allCompErrorAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getCmpErrorCount() != null).mapToInt(Exercise::getCmpErrorCount).sum() * 1f / allSize);
         resMap.put("allRunRightAvg", passNum == 0 ? 0 : exercises.stream().filter(e -> e.getRunRightCount() != null).mapToInt(Exercise::getRunRightCount).sum() * 1f / allSize);

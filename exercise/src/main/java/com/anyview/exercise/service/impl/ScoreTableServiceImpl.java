@@ -113,12 +113,61 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
         }
         Map<Long, List<Exercise>> stuExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getSid));
         // 新生成，异步插入
-        List<ScoreTable> needInsert = new LinkedList<>();
+        List<ScoreTable> needInsert = Collections.synchronizedList(new LinkedList<>());
         // 成绩表
-        List<ScoreTableDto> dtos = new LinkedList<>();
+        List<ScoreTableDto> dtos = Collections.synchronizedList(new LinkedList<>());
         Integer practiceProportion = scoreTableDao.findPracticeProportion(schemeId, classId);
         Integer processProportion = scoreTableDao.findProcessProportion(schemeId, classId);
-        for (Student student : students) {
+//        for (Student student : students) {
+//            ScoreTable scoreTable = stuScoreMap.get(student.getId());
+//            List<Exercise> stuExercise = stuExeMap.get(student.getId());
+//            if (stuExercise == null || stuExercise.size() <= 0) {
+//                log.info("作业表{}班级{}学生{}没有做题数据", schemeId, classId, student.getId());
+//                throw new DataSimpleException("学生" + student.getName() + "没有做题数据");
+//            }
+//            // 注意null
+//            int cr = stuExercise.stream().filter(e -> e.getCmpRightCount() != null).mapToInt(Exercise::getCmpRightCount).sum();
+//            int ce = stuExercise.stream().filter(e -> e.getCmpErrorCount() != null).mapToInt(Exercise::getCmpErrorCount).sum();
+//            int rr = stuExercise.stream().filter(e -> e.getRunRightCount() != null).mapToInt(Exercise::getRunRightCount).sum();
+//            int re = stuExercise.stream().filter(e -> e.getRunErrCount() != null).mapToInt(Exercise::getRunErrCount).sum();
+//            long at = stuExercise.stream().filter(e -> e.getAccumTime() != null).mapToLong(Exercise::getAccumTime).sum();
+////            long pn = stuExercise.stream().filter(e -> e.getExerciseStatus() == 2).count();
+//            //TODO 补丁：暂用FirstPastTime代替ExerciseStatus来判断学生题目是否完成
+//            long pn = stuExercise.stream().filter(e -> e.getFirstPastTime() != null).count();
+//
+//            //TODO 取消懒加载，由user和scheme接管  暂不优化，先兼容本学期
+//            // 新生成
+//            if (scoreTable == null) {
+//                scoreTable = new ScoreTable();
+//                scoreTable.setSid(student.getId());
+//                scoreTable.setCid(classId);
+//                scoreTable.setVid(schemeId);
+//                scoreTable.setPassNum((int) pn);
+//                scoreTable.setCorrectFlag(0);
+//                scoreTable.setTotalTime(at);
+//                scoreTable.setPracticeProportion(practiceProportion);
+//                scoreTable.setProcessProportion(processProportion);
+//                needInsert.add(scoreTable);
+//            }
+//            ScoreTableDto dto = new ScoreTableDto();
+//            BeanUtils.copyProperties(scoreTable, dto);
+//            BeanUtils.copyProperties(student, dto);
+//            dto.setScoreId(scoreTable.getId());
+//            dto.setClassName(cla.getName());
+//            dto.setCmpRightCount(cr);
+//            dto.setCmpErrorCount(ce);
+//            dto.setRunRightCount(rr);
+//            dto.setRunErrorCount(re);
+//            dto.setTotalTime(at);
+//            dto.setPassNum(String.valueOf(pn) + '/' + stuExercise.size());
+//            dto.setPassNumInt((int) pn);
+//            dto.setAllNumInt(stuExercise.size());
+//            dto.setManualProgram(scoreTable.getManualProgramScore());
+//            dto.setManualPractice(scoreTable.getManualPracticeScore());
+//            dtos.add(dto);
+//        }
+
+        students.parallelStream().forEach(student -> {
             ScoreTable scoreTable = stuScoreMap.get(student.getId());
             List<Exercise> stuExercise = stuExeMap.get(student.getId());
             if (stuExercise == null || stuExercise.size() <= 0) {
@@ -165,7 +214,7 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             dto.setManualProgram(scoreTable.getManualProgramScore());
             dto.setManualPractice(scoreTable.getManualPracticeScore());
             dtos.add(dto);
-        }
+        });
 
         // 异步插入
         if (needInsert.size() > 0) {

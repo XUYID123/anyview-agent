@@ -916,13 +916,58 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         Map<Long, List<Exercise>> allProExeMap = allExercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
         Map<Long, Exercise> oneProExeMap = oneExercises.stream().collect(Collectors.toMap(Exercise::getPid, e -> e));
         // 结果
-        List<VisualDto<Integer, Integer>> accumNumList = new LinkedList<>();
-        List<VisualDto<Integer, Integer>> cmpRightList = new LinkedList<>();
-        List<VisualDto<Integer, Integer>> cmpErrorList = new LinkedList<>();
-        List<VisualDto<Integer, Integer>> runRightList = new LinkedList<>();
-        List<VisualDto<Integer, Integer>> runErrorList = new LinkedList<>();
-        List<VisualDto<Integer, Long>> accumTimeList = new LinkedList<>();
-        for (Integer chapter : chaProMap.keySet()) {
+        List<VisualDto<Integer, Integer>> accumNumList = Collections.synchronizedList(new LinkedList<>());
+        List<VisualDto<Integer, Integer>> cmpRightList = Collections.synchronizedList(new LinkedList<>());
+        List<VisualDto<Integer, Integer>> cmpErrorList = Collections.synchronizedList(new LinkedList<>());
+        List<VisualDto<Integer, Integer>> runRightList = Collections.synchronizedList(new LinkedList<>());
+        List<VisualDto<Integer, Integer>> runErrorList = Collections.synchronizedList(new LinkedList<>());
+        List<VisualDto<Integer, Long>> accumTimeList = Collections.synchronizedList(new LinkedList<>());
+//        for (Integer chapter : chaProMap.keySet()) {
+//            List<Question> questionList = chaProMap.get(chapter);
+//            // 个人o和全班a: 通过p，编译正确cr/错误ce，运行正确rr/错误re，时间at
+//            int op = 0, ocr = 0, oce = 0, orr = 0, ore = 0, ap = 0, acr = 0, ace = 0, arr = 0, are = 0;
+//            long oat = 0, aat = 0;
+//            for (Question question : questionList) {
+//                // 个人完成
+//                Exercise exercise = oneProExeMap.get(question.getId());
+//                if (exercise == null) {
+//                    log.info("作业表{}班级{}学生{}题目{}没有做题数据", schemeId, classId, studentId, question.getId());
+//                    continue;
+//                }
+//                // 只统计通过的
+//                if (exercise.getExerciseStatus() == 2) {
+//                    op += 1;
+//                    ocr += ExerciseHelper.parseIfNull(exercise.getCmpRightCount(), 0);
+//                    oce += ExerciseHelper.parseIfNull(exercise.getCmpErrorCount(), 0);
+//                    orr += ExerciseHelper.parseIfNull(exercise.getRunRightCount(), 0);
+//                    ore += ExerciseHelper.parseIfNull(exercise.getRunErrCount(), 0);
+//                    oat += ExerciseHelper.parseIfNull(exercise.getAccumTime(), 0L);
+//                }
+//
+//                // 全班完成
+//                List<Exercise> exercises = allProExeMap.get(question.getId());
+//                if (exercises == null || exercises.size() <= 0) {
+//                    log.info("作业表{}班级{}题目{}没有做题数据", schemeId, studentId, question.getId());
+//                    continue;
+//                }
+//                // 只统计通过的
+//                exercises = exercises.stream().filter(e -> e.getExerciseStatus() == 2).collect(Collectors.toList());
+//                ap += exercises.stream().filter(e -> e.getExerciseStatus() == 2).count();
+//                acr += exercises.stream().filter(e -> e.getCmpRightCount() != null).mapToInt(Exercise::getCmpRightCount).sum();
+//                ace += exercises.stream().filter(e -> e.getCmpErrorCount() != null).mapToInt(Exercise::getCmpErrorCount).sum();
+//                arr += exercises.stream().filter(e -> e.getRunRightCount() != null).mapToInt(Exercise::getRunRightCount).sum();
+//                are += exercises.stream().filter(e -> e.getRunErrCount() != null).mapToInt(Exercise::getRunErrCount).sum();
+//                aat += exercises.stream().filter(e -> e.getAccumTime() != null).mapToLong(Exercise::getAccumTime).sum();
+//            }
+//            String chapterStr = "第" + chapter + "章";
+//            accumNumList.add(new VisualDto<>(chapter, chapterStr, op, ap / stuNum));
+//            cmpRightList.add(new VisualDto<>(chapter, chapterStr, ocr, acr / stuNum));
+//            cmpErrorList.add(new VisualDto<>(chapter, chapterStr, oce, ace / stuNum));
+//            runRightList.add(new VisualDto<>(chapter, chapterStr, orr, arr / stuNum));
+//            runErrorList.add(new VisualDto<>(chapter, chapterStr, ore, are / stuNum));
+//            accumTimeList.add(new VisualDto<>(chapter, chapterStr, oat, aat / stuNum));
+//        }
+        chaProMap.keySet().parallelStream().forEach(chapter->{
             List<Question> questionList = chaProMap.get(chapter);
             // 个人o和全班a: 通过p，编译正确cr/错误ce，运行正确rr/错误re，时间at
             int op = 0, ocr = 0, oce = 0, orr = 0, ore = 0, ap = 0, acr = 0, ace = 0, arr = 0, are = 0;
@@ -966,7 +1011,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             runRightList.add(new VisualDto<>(chapter, chapterStr, orr, arr / stuNum));
             runErrorList.add(new VisualDto<>(chapter, chapterStr, ore, are / stuNum));
             accumTimeList.add(new VisualDto<>(chapter, chapterStr, oat, aat / stuNum));
-        }
+        });
+
         accumNumList.sort(Comparator.comparing(VisualDto::getName));
         cmpRightList.sort(Comparator.comparing(VisualDto::getName));
         cmpErrorList.sort(Comparator.comparing(VisualDto::getName));

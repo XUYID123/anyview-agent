@@ -727,8 +727,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             }
             StuExerciseDetail dto = new StuExerciseDetail();
             BeanUtils.copyProperties(exercise, dto);
-            dto.setEContent(exercise.getContent() == null ? null : XmlUtil.getContent(exercise.getContent(), "econtent"));
-            dto.setEComment(exercise.getComment() == null ? null : XmlUtil.getContent(exercise.getComment(), "ecomment"));
+            dto.setEContent(exercise.getContent() == null ? null : XmlUtil.getContent(exercise.getContent(), XML_TAG_EXERCISE_CONTENT));
+            dto.setEComment(exercise.getComment() == null ? null : XmlUtil.getContent(exercise.getComment(), XML_TAG_EXERCISE_COMMENT));
             dto.setErrorOrder(parseErrorOrder(exercise.getErrorOrder()));
             BeanUtils.copyProperties(question, dto);
             dto.setQuestionId(question.getId());

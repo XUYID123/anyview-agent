@@ -128,7 +128,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         //刚开始设置为学生未读 - 0
         exercise.setCommentStatus(CommentStatusConstant.STUDENT_NO_READ);
         if (exerciseDao.update(exercise) > 0) {
-            return ResultDto.buildSuccessResult();
+            return ResultDto.buildSuccessMessage("保存成功");
         }
         return ResultDto.buildErrorMessage(ResultCodeEnum.ERROR.getCode(), ResultCodeEnum.ERROR.getMessage());
     }

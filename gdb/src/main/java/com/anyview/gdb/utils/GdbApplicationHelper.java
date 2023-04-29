@@ -129,6 +129,11 @@ public abstract class GdbApplicationHelper {
 			Optional.ofNullable(codeHandler).ifPresent(handler -> handler.setHandlerLastUsedTimeStamp(System.currentTimeMillis()));
 		}
 
+		public static void updateLastDebugTime(String id) {
+			CodeHandler codeHandler = getHandlerById(id);
+			Optional.ofNullable(codeHandler).ifPresent((handler -> handler.changeLastDebugDate(System.currentTimeMillis())));
+		}
+
 		public static boolean isContain(String id){
 			if(Objects.nonNull(ID_TO_CODE_HANDLER.get(id))) {
 				return true;

@@ -4,6 +4,7 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exercise.bo.CommentBo;
 import com.anyview.exercise.bo.ExerciseScoreUpdateBo;
 import com.anyview.exercise.dto.HomeworkExcelDataDto;
 import com.anyview.exercise.service.constant.HomeworkExportWayConstant;
@@ -654,14 +655,8 @@ public class ExerciseCorrectController {
                                     Long eid,
                                     String comment
     ) {
-        // 将comment从字符串转为xml，再转为字符串
-        XmlUtil xmlUtil = new XmlUtil();
-        Exercise exercise = new Exercise();
-        exercise.setEid(eid);
-        exercise.setComment(xmlUtil.convertToXmlText("ecomment", comment));
-        return exerciseService.update(exercise) > 0
-                ? ResultDto.buildSuccessMessage("保存成功")
-                : ResultDto.buildSimpleErrorMessage("保存失败");
+        CommentBo commentBo = new CommentBo(eid,comment);
+        return exerciseService.saveComment(commentBo);
     }
 
     /***

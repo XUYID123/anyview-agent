@@ -86,4 +86,16 @@ public class Variate<T> implements Serializable {
     public void setCapacity(Integer capacity) {
         this.capacity = capacity;
     }
+
+    @Override
+    public String toString() {
+        return "Variate{" +
+                "name='" + name + '\'' +
+                ", type='" + type + '\'' +
+                ", value='" + value + '\'' +
+                ", innerObj=" + innerObj +
+                ", capacity=" + capacity +
+                ", isCite=" + isCite +
+                '}';
+    }
 }

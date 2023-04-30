@@ -106,7 +106,7 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
 
         Map<Long, ScoreTable> stuScoreMap = scoreTables.stream().collect(Collectors.toMap(ScoreTable::getSid, t -> t));
         // 获取数据
-        List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, null, classId, null);
+        List<Exercise> exercises =  exerciseDao.findListBySchemeIdAndClassIds(schemeId, Collections.singletonList(classId),true);
         if (exercises == null || exercises.size() <= 0) {
             log.info("作业表{}班级{}没有做题数据", schemeId, classId);
             throw new DataSimpleException("该班没有做题数据");

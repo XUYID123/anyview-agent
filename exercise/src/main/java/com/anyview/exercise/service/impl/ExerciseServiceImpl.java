@@ -226,7 +226,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 // 筛选
                 .filter(q -> search == null || "".equals(search) || q.getName().contains(search) || q.getRemark().contains(search))
                 .collect(Collectors.toList());
-        List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, null, null, null);
+        List<Exercise> exercises = exerciseDao.findByTea(teacherId,courseId,term,schemeId,null);
         if (exercises == null || exercises.size() <= 0) {
             log.info("{}教师{}课程{}作业表{}没有做题数据", term, teacherId, courseId, schemeId);
             throw new DataSimpleException("该作业表没有生成做题数据");
@@ -445,7 +445,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         List<SchemeClassDto> dtos = new LinkedList<>();
         for (ClassEntity cla : classes) {
             // 数据
-            List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, null, cla.getId(), null);
+            List<Exercise> exercises = exerciseDao.findListBySchemeIdAndClassIds(schemeId, Collections.singletonList(cla.getId()),true);
             if (exercises == null || exercises.size() <= 0) {
                 continue;
             }

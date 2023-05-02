@@ -46,6 +46,7 @@
         <result property="className" column="Cname"/>
         <result property="sex" column="Ssex"/>
         <result property="maximumSimilarity" column="maximum_similarity"/>
+        <result property="mostSimilarVersion" column="most_similar_version"/>
     </resultMap>
 
     <!-- 带有题目的做题数据映射 -->
@@ -1073,26 +1074,25 @@
          AND VID = #{schemeId} GROUP BY PID ORDER BY averageTime DESC
     </select>
 
-    <select id="findByTea" resultMap="exerciseResultMap">
-        SELECT *
-        FROM exercisetable where
-            VID = #{schemeId}
-            AND CID IN (select c.CID
-                         from course_arrange ca
-                                     inner join scheme_course_arrange sca on ca.ID = sca.CTCID
-                                     inner join classtable c on ca.CID = c.CID
-                         where ca.Enabled = 1 and c.Enabled = 1
-                         <if test="term != null and term != ''">
-                         and ca.Term = #{term}
-                         </if>
-                         and ca.TID = #{teacherId}
-                         and ca.CourseID = #{courseId}
-                         and sca.VID = #{schemeId}
-                         group by c.CID)
-            <if test="problemId != null">
-            AND e.PID = #{problemId}
+    <select id="findSimpleListBySCVP" resultMap="exerciseResultMap">
+        SELECT EID , SID , CID , VID , PID , EComment , AccumTime , Score , RunErrCount ,  CmpRightCount , CmpErrorCount , qualityScore , processScore ,
+               ErrorDataCount , ManualQualityScore , ManualProcessScore , ExerciseStatus , maximum_similarity , most_similar_version
+        FROM exercisetable
+        <where>
+            <if test="studentId != null">
+            SID = #{studentId} AND
             </if>
-            AND Enabled = 1;
+            <if test="schemeId != null">
+            VID = #{schemeId} AND
+            </if>
+            <if test="classId != null">
+            CID = #{classId} AND
+            </if>
+            <if test="problemId != null">
+            PID = #{problemId} AND
+            </if>
+            Enabled = 1;
+        </where>
     </select>
 
 </mapper>

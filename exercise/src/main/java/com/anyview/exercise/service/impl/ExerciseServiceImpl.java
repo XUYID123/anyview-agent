@@ -582,9 +582,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                             log.info("班级{}作业表{}学生{}题目{}没有做题数据", classId, schemeId, student.getId(), question.getId());
                             continue;
                         }
-//                        chapterPass += exercise.getExerciseStatus() == 2 ? 1 : 0;
-                        //TODO 暂用FirstPastTime代替ExerciseStatus来判断学生题目是否完成
-                        chapterPass += exercise.getFirstPastTime() != null ? 1 : 0;
+                        chapterPass += exercise.getExerciseStatus() == 2 ? 1 : 0;
 
                         qualityScore += exercise.getQualityScore();
                         processScore += exercise.getProcessScore();

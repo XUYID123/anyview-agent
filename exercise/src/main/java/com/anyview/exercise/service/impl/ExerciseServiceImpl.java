@@ -1,6 +1,7 @@
 package com.anyview.exercise.service.impl;
 
 import com.alibaba.excel.util.CollectionUtils;
+import com.alibaba.fastjson.JSON;
 import com.anyview.constants.RedisKeys;
 import com.anyview.constants.ResultCodeEnum;
 import com.anyview.constants.SchemeEnum;
@@ -1043,6 +1044,9 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             classIds = classDao.findListByHomeworkArrange(AnyviewSystemUtil.getThisTerm(),teacherId,courseId,schemeId).
                     stream().map(ClassEntity::getId).collect(Collectors.toList());
         }
+        if (CollectionUtils.isEmpty(classIds)){
+            throw new DataSimpleException("该教师课程作业表未绑定班级");
+        }
         //从redis获取数据
         Set<Object> compileOperation = getStuOperation(classIds,schemeId,startTime,endTime,RedisConstants.COMPILE_STRING);
         Set<Object> runOperation = getStuOperation(classIds,schemeId,startTime,endTime,RedisConstants.RUN_STRING);
@@ -1099,8 +1103,6 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             }
         });
 
-
-
         StuRecentHotDetailDto stuRecentHotDetailDto = new StuRecentHotDetailDto();
 
         stuRecentHotDetailDto.setMostErrorDataStu(StuRecentHotDetailDto.getMostList(mostErrorDataStu));
@@ -1118,6 +1120,9 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         if (CollectionUtils.isEmpty(classIds)){
             classIds = classDao.findListByHomeworkArrange(AnyviewSystemUtil.getThisTerm(),teacherId,courseId,schemeId).
                     stream().map(ClassEntity::getId).collect(Collectors.toList());
+        }
+        if (CollectionUtils.isEmpty(classIds)){
+            throw new DataSimpleException("该教师课程作业表未绑定班级");
         }
         //从redis获取数据
         Set<Object> compileOperation = getStuOperation(classIds,schemeId,startTime,endTime,RedisConstants.COMPILE_STRING);
@@ -1172,9 +1177,17 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             }
         });
 
-        //TODO: 存入redis,设置过期时间1小时
-        List<QuestionAccumTime> questionAccumTimes = exerciseDao.countAccumTimeByCV(classIds, schemeId);
-        questionAccumTimes.stream().limit(5L).forEach(q-> {
+        //存入redis,设置过期时间5小时
+        List<QuestionAccumTime> questionAccumTimes;
+        Object accumTimeCount = RedisUtil.get(RedisConstants.getAccumTimeCountKey(classIds, schemeId));
+        if (accumTimeCount == null) {
+            questionAccumTimes = exerciseDao.countAccumTimeByCV(classIds, schemeId).stream().limit(5L).collect(Collectors.toList());
+            String questionAccumTimesString = JSON.toJSONString(questionAccumTimes);
+            RedisUtil.set(RedisConstants.getAccumTimeCountKey(classIds, schemeId),questionAccumTimesString,RedisConstants.COMMON_CACHE_TIME);
+        }else {
+            questionAccumTimes = JSON.parseArray((String)accumTimeCount,QuestionAccumTime.class);
+        }
+        questionAccumTimes.forEach(q-> {
             if (Objects.nonNull(q.getAverageTime())){
             Question question = questionMap.get(q.getPid());
             mostAvgAccumTimeQue.add(new QueRecentHotDetailDto.QuestionHotInfo(question.getId(),question.getName(),q.getAverageTime().intValue()));

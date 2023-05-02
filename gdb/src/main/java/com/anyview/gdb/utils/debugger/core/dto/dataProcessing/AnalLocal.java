@@ -223,6 +223,10 @@ public class AnalLocal {
 
             String[] split = gdbReader.read(data).split("@\n");
 
+            if (split.length < 3) {
+                log.error("变量{}解析失败，错误信息：{}\n",name,split);
+                continue;
+            }
             Variate var = new Variate<>();
 
             var.setName(name);
@@ -446,9 +450,15 @@ public class AnalLocal {
                 continue;
             }
 
+            // 有'['的是数组
             index = elem.indexOf("[");
             if (index != -1) {
                 elem = elem.substring(0, index);
+            }
+            // 有')'的是函数指针
+            index = elem.indexOf(")");
+            if (index != -1) {
+                elem = elem.substring(1, index);
             }
             //整合一下data和p，变成p.data或者*p->data
             String memStr = (par.getType().contains("*") || par.getName().contains("*")) ? "->" : ".";

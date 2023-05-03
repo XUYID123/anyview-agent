@@ -12,4 +12,19 @@ public class RedisConstants {
     /** 实验练习题缓存 **/
     public static final String REDIS_LAB_CORRECT_CLASS_DATA_CACHE = "lab:correct:class:";
 
+    /**
+     * 学生操作：调试
+     */
+    public static final String DEBUG_STRING = "debug";
+
+    /**
+     * 学生操作：运行
+     */
+    public static final String RUN_STRING = "run";
+
+    /**
+     * 学生操作：编译
+     */
+    public static final String COMPILE_STRING = "compile";
+
 }

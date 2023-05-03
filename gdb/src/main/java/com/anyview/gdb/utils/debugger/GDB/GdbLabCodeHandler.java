@@ -17,6 +17,7 @@ import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import com.anyview.gdb.utils.debugger.core.enums.SocketMsgEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import com.anyview.gdb.utils.debugger.core.utils.XMLUtil;
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.dom4j.DocumentException;
@@ -27,6 +28,7 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
 import static com.anyview.gdb.utils.debugger.GDB.constant.FileSuffixConstants.*;
 import static com.anyview.gdb.utils.debugger.core.constants.PointOperateConstant.ADD;
@@ -54,6 +56,7 @@ public class GdbLabCodeHandler extends CodeHandler {
     private Thread inputThread;
     /** 前后端交互数据集 */
     private AtomicReference<Data> data = new AtomicReference<>(new Data());
+
 
     public GdbLabCodeHandler(String id) {
         this.id = id;
@@ -135,29 +138,7 @@ public class GdbLabCodeHandler extends CodeHandler {
         setCurrentFileNamesOfGdb(answerCodeInfos);
         this.codingFileInfos = answerCodeInfos;
         questionName = compileInfo.getQuestionFullName();
-        //计时线程，在sleepTime时间过后若编译线程cmpThread还在超时运行，则中止编译线程
-        Thread timer = new Thread(() -> {
-            try {
-                //设定编译时间上限
-                Thread.sleep(sleepTime);
-            } catch (InterruptedException e) {
-                StringWriter errors = new StringWriter();
-                e.printStackTrace(new PrintWriter(errors));
-                log.info("TimerThread计时器 睡眠被中断: {}", errors);
-                return;
-            }
-            catch (Exception e) {
-                StringWriter errors = new StringWriter();
-                e.printStackTrace(new PrintWriter(errors));
-                log.info("TimerThread RuntimeException: {}", errors);
-                return;
-            }
-            if (cmpThread != null && cmpThread.isAlive()) {
-                cmpThread.interrupt();
-                cmpResult.set("编译失败：超时!<br>");
-            }
-        });
-        cmpThread = new Thread(() -> {
+        Future<?> future = executorService.submit(() -> {
             try {
                 // 遍历代码 往当前用户对应这道题的文件夹中的Stu.cpp写入用户自己的答案
                 for (CodingFileInfo answerCodeInfo : answerCodeInfos) {
@@ -248,27 +229,30 @@ public class GdbLabCodeHandler extends CodeHandler {
                         .replace(";psbn&", " ");
 
                 cmpResult.set(result);
-                if (timer.isAlive()) {
-                    timer.interrupt();
-                }
             } catch (IOException e) {
-                //e.printStackTrace();
                 StringWriter errors = new StringWriter();
                 e.printStackTrace(new PrintWriter(errors));
                 log.error("CompileThread Exception: {}", errors);
                 cmpResult.set("编译失败：创建文件/线程失败!<br>");
+            } catch (Exception e) {
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("Compile unCatchException: {}", errors);
+                cmpResult.set("编译失败：未知的错误，请联系管理员<br>");
             }
         });
 
-        cmpThread.start();
-        timer.start();
         try {
-            timer.join();
-            cmpThread.join();
-        } catch (InterruptedException e) {
+            future.get(sleepTime, TimeUnit.MILLISECONDS);
+        } catch (TimeoutException e) {
             StringWriter errors = new StringWriter();
             e.printStackTrace(new PrintWriter(errors));
             log.warn("CompileThread Exception: {}", errors);
+            cmpResult.set("编译失败：超时!<br>");
+        }catch (Exception e){
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.error("Compile unCatchException: {}", errors);
             return "编译中断!<br>";
         }
         log.info("labExerciseId为{}用户结束调用编译方法", compileInfo.getLabExerciseId());
@@ -300,27 +284,7 @@ public class GdbLabCodeHandler extends CodeHandler {
         // 设置当前运行的我所有文件名
         setCurrentFileNamesOfGdb(runInfo.getCodeInfos());
         if (exeFile.exists()) {
-            Thread timer = new Thread(() -> {
-                try {
-                    Thread.sleep(sleepTime);
-                    //防止执行超时
-                    if (runThread != null && runThread.isAlive()) {
-                        kill();
-                        runThread.interrupt();
-                        Thread.sleep(300);
-                        data.set(gdb.getData());
-                        data.get().setEnd(true);
-                        data.get().setException("程序执行超时!<br>请重试");
-                        gdb.quit();
-                    }
-                } catch (InterruptedException | IOException e) {
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.info("TimerThread Exception: {}", errors);
-                }
-            });
-
-            runThread = new Thread(() -> {
+            Future<?> future = executorService.submit(() -> {
                 try {
                     List<String> watchPoints = new ArrayList<>();
                     // gdb start
@@ -328,27 +292,38 @@ public class GdbLabCodeHandler extends CodeHandler {
                     if (data.get().getException().contains("please check your code")) {
                         data.get().setException(data.get().getException().replace("please check your code", ""));
                     }
-                    if (timer.isAlive()) {
-                        timer.interrupt();
-                    }
                 } catch (IOException e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("RunThread Exception: {}", errors);
+                } catch (Exception e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("RunThread unCatch Exception: {}", errors);
                 }
             });
 
             // 启动线程
             try {
-                runThread.start();
-                timer.start();
-                timer.join();
-                runThread.join();
-            } catch (InterruptedException e) {
-                if (runThread.isInterrupted()) {
+                future.get(sleepTime, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException e) {
+                try {
+                    kill();
+                    Thread.sleep(300);
                     data.set(gdb.getData());
-                    data.get().setException("运行中断!<br>");
+                    data.get().setEnd(true);
+                    data.get().setException("程序执行超时!<br>请重试");
+                    gdb.quit();
+                } catch (Exception ex) {
+                    StringWriter errors = new StringWriter();
+                    ex.printStackTrace(new PrintWriter(errors));
+                    log.info("TimerThread Exception: {}", errors);
                 }
+            }catch (Exception e) {
+                data.get().setException("运行失败!未知的问题,请联系管理员<br>");
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("RunThread unCatch Exception: {}", errors);
             } finally {
                 checkData(data);
             }
@@ -399,50 +374,44 @@ public class GdbLabCodeHandler extends CodeHandler {
         setCurrentFileNamesOfGdb(debugInfo.getBreakPointInfo());
 
         if (exeFile.exists()) {
-            Thread timer = new Thread(() -> {
-                try {
-                    Thread.sleep(sleepTime);
-                    if (debugThread != null && debugThread.isAlive()) {
-                        kill();
-                        debugThread.interrupt();
-                        Thread.sleep(300);
-                        data.set(gdb.getData());
-                        data.get().setException("程序执行超时!");
-                        data.get().setEnd(true);
-                        gdb.quit();
-                    }
-                } catch (InterruptedException | IOException e) {
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.info("TimerThread Exception: {}", errors);
-                }
-            });
-            debugThread = new Thread(() -> {
+            Future<?> future = executorService.submit(() -> {
                 try {
                     debugging = true;
                     changeLastDebugDate(System.currentTimeMillis());
                     data.set(gdb.startLab(formatCodeFileInfoToMapAndFilterEmptyBreakPointFile(debugInfo.getBreakPointInfo()), path, "Debug", visualData, watchPoints));
-                    if (timer.isAlive()) {
-                        timer.interrupt();
-                    }
 
                 } catch (IOException e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("DebugThread Exception: {}", errors);
+                } catch (Exception e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread unCatch Exception: {}", errors);
                 }
             });
             try {
-                debugThread.start();
-                timer.start();
-                timer.join();
-                debugThread.join();
-            } catch (InterruptedException e) {
-                if (debugThread.isInterrupted()) {
-                    p_debug.destroy();
+                future.get(sleepTime, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException e) {
+                try {
+                    kill();
+                    Thread.sleep(300);
                     data.set(gdb.getData());
-                    data.get().setException("调试中断！<br>");
+                    data.get().setException("程序执行超时!");
+                    data.get().setEnd(true);
+                    gdb.quit();
+                }catch (Exception ex){
+                    StringWriter errors = new StringWriter();
+                    ex.printStackTrace(new PrintWriter(errors));
+                    log.info("Timeout Exception: {}", errors);
                 }
+            }catch (Exception e){
+                p_debug.destroy();
+                data.set(gdb.getData());
+                data.get().setException("调试失败!未知的问题,请联系管理员<br>");
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("DebugThread unCatch Exception: {}", errors);
             } finally {
                 checkData(data);
             }
@@ -505,48 +474,42 @@ public class GdbLabCodeHandler extends CodeHandler {
         AtomicReference<Data> data = new AtomicReference<>(new Data());
 
         if (p_debug != null && p_debug.isAlive()) {
-            Thread timer = new Thread(() -> {
-                try {
-                    Thread.sleep(sleepTime);
-                    if (debugThread != null && debugThread.isAlive()) {
-                        kill();
-                        debugThread.interrupt();
-                        Thread.sleep(300);
-                        data.set(gdb.getData());
-                        data.get().setException("程序执行超时!");
-                        data.get().setEnd(true);
-                        gdb.quit();
-                    }
-                } catch (InterruptedException | IOException e) {
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.info("TimerThread Exception: {}", errors);
-                }
-            });
-
-            debugThread = new Thread(() -> {
+            Future<?> future = executorService.submit(() -> {
                 try {
                     data.set(gdb.nextStep(cmd));
-                    if (timer.isAlive()) {
-                        timer.interrupt();
-                    }
                 } catch (IOException e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("DebugThread Exception: {}", errors);
+                }catch (Exception e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread unCatch Exception: {}", errors);
                 }
             });
 
             try {
-                debugThread.start();
-                timer.start();
-                timer.join();
-                debugThread.join();
-            } catch (InterruptedException e) {
-                if (debugThread.isInterrupted()) {
+                future.get(sleepTime, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException e) {
+                try {
+                    kill();
+                    Thread.sleep(300);
                     data.set(gdb.getData());
-                    data.get().setException("调试中断！<br>");
+                    data.get().setException("程序执行超时!");
+                    data.get().setEnd(true);
+                    gdb.quit();
+                } catch (Exception ex) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("Timeout Exception: {}", errors);
                 }
+            }catch (Exception e){
+                p_debug.destroy();
+                data.set(gdb.getData());
+                data.get().setException("调试失败!未知的问题,请联系管理员<br>");
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("DebugThread unCatch Exception: {}", errors);
             } finally {
                 checkData(data);
             }
@@ -565,48 +528,42 @@ public class GdbLabCodeHandler extends CodeHandler {
         AtomicReference<Data> data = new AtomicReference<>(new Data());
 
         if (p_debug != null && p_debug.isAlive()) {
-            Thread timer = new Thread(() -> {
-                try {
-                    Thread.sleep(sleepTime);
-                    if (debugThread != null && debugThread.isAlive()) {
-                        kill();
-                        debugThread.interrupt();
-                        Thread.sleep(300);
-                        data.set(gdb.getData());
-                        data.get().setException("程序执行超时!");
-                        data.get().setEnd(true);
-                        gdb.quit();
-                    }
-                } catch (InterruptedException | IOException e) {
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.info("TimerThread Exception: {}", errors);
-                }
-            });
-
-            debugThread = new Thread(() -> {
+            Future<?> future = executorService.submit(() -> {
                 try {
                     data.set(gdb.skipOut());
-                    if (timer.isAlive()) {
-                        timer.interrupt();
-                    }
                 } catch (IOException e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("DebugThread Exception: {}", errors);
+                } catch (Exception e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread unCatch Exception: {}", errors);
                 }
             });
 
             try {
-                debugThread.start();
-                timer.start();
-                timer.join();
-                debugThread.join();
-            } catch (InterruptedException e) {
-                if (debugThread.isInterrupted()) {
+                future.get(sleepTime, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException e) {
+                try {
+                    kill();
+                    Thread.sleep(300);
                     data.set(gdb.getData());
-                    data.get().setException("调试中断！<br>");
+                    data.get().setException("程序执行超时!");
+                    data.get().setEnd(true);
+                    gdb.quit();
+                } catch (Exception ex) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("Timeout Exception: {}", errors);
                 }
+            }catch (Exception e){
+                p_debug.destroy();
+                data.set(gdb.getData());
+                data.get().setException("调试失败!未知的问题,请联系管理员<br>");
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("DebugThread unCatch Exception: {}", errors);
             } finally {
                 checkData(data);
             }
@@ -626,49 +583,43 @@ public class GdbLabCodeHandler extends CodeHandler {
         AtomicReference<Data> data = new AtomicReference<>(new Data());
 
         if (p_debug != null && p_debug.isAlive()) {
-            Thread timer = new Thread(() -> {
-                try {
-                    Thread.sleep(sleepTime);
-                    if (debugThread != null && debugThread.isAlive()) {
-                        kill();
-                        debugThread.interrupt();
-                        Thread.sleep(300);
-                        data.set(gdb.getData());
-                        data.get().setException("程序执行超时!");
-                        data.get().setEnd(true);
-                        gdb.quit();
-                    }
-                } catch (InterruptedException | IOException e) {
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.info("TimerThread Exception: {}", errors);
-                }
-            });
-
-            debugThread = new Thread(() -> {
+            Future<?> future = executorService.submit(() -> {
                 try {
                     data.set(gdb.restartDebug());
-                    if (timer.isAlive()) {
-                        timer.interrupt();
-                    }
                 } catch (IOException e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("DebugThread Exception: {}", errors);
+                } catch (Exception e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread unCatch Exception: {}", errors);
                 }
             });
 
             try {
-                debugThread.start();
-                timer.start();
-                timer.join();
-                debugThread.join();
-            } catch (InterruptedException e) {
-                if (debugThread.isInterrupted()) {
+                future.get(sleepTime, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException e) {
+                try{
+                    kill();
+                    Thread.sleep(300);
                     data.set(gdb.getData());
-                    data.get().setException("调试中断！<br>");
+                    data.get().setException("程序执行超时!");
+                    data.get().setEnd(true);
+                    gdb.quit();
+                }catch (Exception ex){
+                    StringWriter errors = new StringWriter();
+                    ex.printStackTrace(new PrintWriter(errors));
+                    log.info("Timeout Exception: {}", errors);
                 }
-            } finally {
+            } catch (Exception e){
+                p_debug.destroy();
+                data.set(gdb.getData());
+                data.get().setException("调试失败!未知的问题,请联系管理员<br>");
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("DebugThread unCatch Exception: {}", errors);
+            }finally {
                 checkData(data);
             }
 
@@ -688,10 +639,6 @@ public class GdbLabCodeHandler extends CodeHandler {
         try {
             // 重置调试时间
             changeLastDebugDate(0);
-            if (debugThread.isAlive()) {
-                kill();
-                debugThread.interrupt();
-            }
             data = gdb.end();
         } catch (Exception e) {
             StringWriter errors = new StringWriter();
@@ -707,47 +654,43 @@ public class GdbLabCodeHandler extends CodeHandler {
         data = new AtomicReference<>(new Data());
 
         if ((p_run != null && p_run.isAlive()) || (p_debug != null && p_debug.isAlive())) {
-            Thread timer = new Thread(() -> {
-                try {
-                    Thread.sleep(sleepTime);
-                    if (inputThread != null && inputThread.isAlive()) {
-                        kill();
-                        inputThread.interrupt();
-                        Thread.sleep(300);
-                        data.set(gdb.getData());
-                        data.get().setException("程序执行超时!");
-                        data.get().setEnd(true);
-                        gdb.quit();
-                    }
-                } catch (InterruptedException | IOException e) {
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.info("TimerThread Exception: {}", errors);
-                }
-            });
-
-            inputThread = new Thread(() -> {
+            Future<?> future = executorService.submit(() -> {
                 try {
                     data.set(gdb.exeInput(inputStr));
-                    if (timer.isAlive()) {
-                        timer.interrupt();
-                    }
                 } catch (IOException e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("InputThread Exception: {}", errors);
+                } catch (Exception e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("InputThread unCatch Exception: {}", errors);
                 }
             });
 
             try {
-                inputThread.start();
-                timer.start();
-                timer.join();
-                inputThread.join();
+                future.get(sleepTime, TimeUnit.MILLISECONDS);
+            }catch (TimeoutException e) {
+                try {
+                    kill();
+                    Thread.sleep(300);
+                    data.set(gdb.getData());
+                    data.get().setException("程序执行超时!");
+                    data.get().setEnd(true);
+                    gdb.quit();
+                } catch (Exception ex) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.info("Timeout Exception: {}", errors);
+                }
             } catch (InterruptedException e) {
                 StringWriter errors = new StringWriter();
                 e.printStackTrace(new PrintWriter(errors));
                 log.warn("exeInput Exception: {}", errors);
+            }catch (Exception e) {
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("InputThread unCatch Exception: {}", errors);
             } finally {
                 checkData(data);
             }

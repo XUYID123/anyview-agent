@@ -25,6 +25,14 @@ public class RedisKeys {
 	 */
 	public static final String STUDENT_LOGIN_TOKEN_HASH_KEY = "StudentLastLoginTokenHash";
 
+	public static final String STUDENT_OPERATION_KEY_PERFIX = "operation:";
+
+	public static final String STUDENT_OPERATION_DEBUG_KEY_PERFIX = "debug:";
+
+	public static final String STUDENT_OPERATION_COMPILE_KEY_PERFIX = "compile:";
+
+	public static final String STUDENT_OPERATION_RUN_KEY_PERFIX = "run:";
+
 	/**
 	 * 获取这个用户在Hash里面的位置
 	 * @param user
@@ -50,5 +58,32 @@ public class RedisKeys {
 	 */
 	public static String getLoginBitmapRedisKey(Long roleId) {
 		return BITMAP_KEY_PERFIX + Objects.requireNonNull(roleId);
+	}
+
+	/**
+	 * 获取学生运行操作键
+	 * @param classId 班级id
+	 * @return
+	 */
+	public static String getStudentOperationRunKey(Long classId , Long schemeId){
+		return STUDENT_OPERATION_KEY_PERFIX + STUDENT_OPERATION_RUN_KEY_PERFIX + classId + ":" + schemeId;
+	}
+
+	/**
+	 * 获取学生调试操作键
+	 * @param classId 班级id
+	 * @return
+	 */
+	public static String getStudentOperationDebugKey(Long classId, Long schemeId){
+		return STUDENT_OPERATION_KEY_PERFIX + STUDENT_OPERATION_DEBUG_KEY_PERFIX + classId + ":" + schemeId;
+	}
+
+	/**
+	 * 获取学生编译操作键
+	 * @param classId 班级id
+	 * @return
+	 */
+	public static String getStudentOperationCompileKey(Long classId, Long schemeId){
+		return STUDENT_OPERATION_KEY_PERFIX + STUDENT_OPERATION_COMPILE_KEY_PERFIX + classId + ":" + schemeId;
 	}
 }

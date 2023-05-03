@@ -4,6 +4,7 @@ import com.anyview.dto.SchemeDetailDto;
 import com.anyview.dto.StuExerciseDetail;
 import com.anyview.entity.CodeBase;
 import com.anyview.entity.Exercise;
+import com.anyview.entity.QuestionAccumTime;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.Date;
@@ -427,4 +428,11 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 
     List<Exercise> getAllExerciseMaster();
 
+    /**
+     * 计算班级作业表下题目平均通过时间(降序)
+     * @param classIds 班级id
+     * @param schemeId 作业表id
+     * @return
+     */
+    List<QuestionAccumTime> countAccumTimeByCV(@Param("classIds")List<Long> classIds, @Param("schemeId")Long schemeId);
 }

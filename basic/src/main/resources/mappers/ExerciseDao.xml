@@ -1067,4 +1067,10 @@
         WHERE maximum_similarity > -1
     </select>
 
+    <select id="countAccumTimeByCV" resultType="com.anyview.entity.QuestionAccumTime">
+        SELECT PID AS pid , AVG(AccumTime) AS averageTime FROM exercisetable WHERE CID IN
+        <foreach collection="classIds" item="cid" separator="," open="(" close=")">#{cid}</foreach>
+         AND VID = #{schemeId} GROUP BY PID ORDER BY averageTime DESC
+    </select>
+
 </mapper>

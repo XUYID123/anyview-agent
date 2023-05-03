@@ -409,6 +409,28 @@
         AND pq.Enabled = 1
     </select>
 
+    <select id="findSimplePracticeQuestionByBankId" resultMap="practiceQuestionMap">
+        SELECT
+             p.id
+            ,p.name
+            ,p.chapter
+            ,p.difficulty
+            ,p.type
+            ,p.remark
+            ,p.UpdateTime
+            ,IFNULL(m2.NAME, t2.TName) AS UpdatePerson
+            ,GROUP_CONCAT(kp.number,' ',kp.name SEPARATOR ';') AS number_and_name_of_knowledgePoints
+        FROM practice_question AS p
+        LEFT JOIN practice_question_knowledge_point pkp ON p.id = pkp.practice_question_id
+        LEFT JOIN knowledge_point kp ON pkp.knowledge_point_id = kp.id
+        LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+        LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+        WHERE p.Enabled = 1
+        AND p.question_lib_id = 332
+        GROUP BY p.id
+        ORDER BY p.chapter ,p.name
+    </select>
+
     <insert id="insert" useGeneratedKeys="true"  keyProperty="id">
         INSERT INTO practice_question
         (<include refid="base_column"/>)VALUE(<include refid="base_value_column"/>)

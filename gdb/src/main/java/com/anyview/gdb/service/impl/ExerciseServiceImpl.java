@@ -12,8 +12,10 @@ import com.anyview.gdb.enums.constants.ProblemTypeConstants;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.QuestionService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
+import com.anyview.gdb.utils.RedisUtil;
 import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.utils.AnyviewSystemUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
 import org.springframework.amqp.core.Message;
@@ -265,6 +267,33 @@ public class ExerciseServiceImpl implements ExerciseService {
             exercise.setLastPastTime(getDate());
             updateExercise(exercise);
         }
+
+    }
+
+    @Override
+    public void saveResultToRedis(Data data, Exercise exercise, String operation) {
+
+        // Key: operation:compile/run/debug:cid:vid
+        String key = "operation:" + operation + ":" + exercise.getCid()+":"+exercise.getVid();
+        // Score:currentTimeMillis
+        long score = System.currentTimeMillis();
+        // Value: sid-pid(-errorDataCount)-时间戳后8位
+        String value = exercise.getSid() + "-" + exercise.getPid();
+
+        // 运行才保存errorDataCount
+        if ("run".equals(operation)) {
+            // 题目已经完成后，errorDataCount一律设为0
+            if (exercise.getExerciseStatus().equals(ExerciseStatusEnum.COMPLETED.getStatus())) {
+                value += "-0";
+            } else {
+                value += "-"+data.getError_num();
+            }
+        }
+
+        value += "-" + score % 100000000L;
+
+        RedisUtil.zSet(key, value, score);
+        RedisUtil.expireat(key, AnyviewSystemUtil.getEndTime());
 
     }
 

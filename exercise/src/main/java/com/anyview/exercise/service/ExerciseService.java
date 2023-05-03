@@ -5,12 +5,15 @@ import com.anyview.entity.Exercise;
 import com.anyview.entity.Teacher;
 import com.anyview.exercise.dto.VisualDto;
 import com.anyview.exercise.bo.CommentBo;
+import com.anyview.exercise.dto.visual.QueRecentHotDetailDto;
+import com.anyview.exercise.dto.visual.StuRecentHotDetailDto;
 import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public interface ExerciseService extends BaseService<Long, Exercise> {
     /**
@@ -277,4 +280,39 @@ public interface ExerciseService extends BaseService<Long, Exercise> {
      * @return
      */
     Map<String, Object> visualStuChapter(Long schemeId, Long classId, Long studentId, Integer chapter);
+
+    /**
+     * 获取学生近期热点
+     * @param teacherId 教师id
+     * @param classIds 班级id
+     * @param courseId 课程id
+     * @param schemeId 作业表id
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return
+     */
+    StuRecentHotDetailDto stuRecentDetail(Long teacherId, List<Long> classIds, Long courseId, Long schemeId, Long startTime, Long endTime);
+
+    /**
+     * 获取题目近期热点
+     * @param teacherId 教师id
+     * @param classIds 班级id
+     * @param courseId 课程id
+     * @param schemeId 作业表id
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @return
+     */
+    QueRecentHotDetailDto queRecentDetail(Long teacherId, List<Long> classIds, Long courseId, Long schemeId, Long startTime, Long endTime);
+
+    /**
+     * 从redis中获取学生操作
+     * @param classIds 班级id
+     * @param schemeId 作业表id
+     * @param startTime 开始时间
+     * @param endTime 结束时间
+     * @param operationType 操作类型 run/debug/compile
+     * @return
+     */
+    Set<Object> getStuOperation(List<Long> classIds, Long schemeId, Long startTime, Long endTime, String operationType);
 }

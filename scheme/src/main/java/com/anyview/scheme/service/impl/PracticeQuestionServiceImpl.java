@@ -1,4 +1,6 @@
 package com.anyview.scheme.service.impl;
+import com.anyview.scheme.service.excel.labquestion.GenerateLabQuestionsExcel;
+import com.anyview.scheme.service.excel.practicequestion.GeneratePracticeQuestionsExcel;
 import org.springframework.data.redis.core.RedisTemplate;
 
 import com.anyview.constants.EnumConstants;
@@ -25,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
 import javax.annotation.Resource;
+import javax.servlet.ServletOutputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 import static java.util.Collections.max;
@@ -74,6 +77,11 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         super.baseDao = practiceQuestionDao;
     }
 
+
+    @Override
+    public void getPracticeQuestionExcelFromBankId(ServletOutputStream outputStream, Long bankId) {
+        GeneratePracticeQuestionsExcel.generate(outputStream, practiceQuestionDao.findSimplePracticeQuestionByBankId(bankId));
+    }
 
     @Override
     public ResultDto<String> updateOrInsert(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {

@@ -263,7 +263,10 @@ public class AnalLocal {
                 var.setValue("0x0");
             } else {
                 //如果p得到的是地址，则是以这样的形式：$8 = (BiTree) 0x6231a0，给value赋值0x...之后的内容
-                int index = address.indexOf("0x");
+                //如果变量是一个指针的引用变量，则p得的结果是这样的$3 = (int *&) @0x7fffffffe368: 0x602010，':'之后才是真正的地址
+                int index = address.indexOf(":");
+                // 没有':'就去获取'0x'的位置
+                index = (index == -1) ? address.indexOf("0x") : index + 2;
                 if (index != -1) {
                     address = address.substring(index).trim();
                 } else {

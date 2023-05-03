@@ -145,7 +145,7 @@ public class CodeServiceImpl implements CodeService {
         runFormat.setContent(question.getContent());
         Data data = codeHandler.runGroup(runFormat);
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
-        boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty();
+        boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty() && "".equals(data.getException());
         if(!data.isNeedInput()) {
             if (passed) {
                 // exam pass
@@ -195,7 +195,9 @@ public class CodeServiceImpl implements CodeService {
         if (data.getStatus().contains(RUN)||data.getStatus().contains("run")||data.getStatus().contains("RepeatStart")) {
             boolean endedExam = exerciseService.isEndedExam(exercise);
             exerciseService.saveRunResult(data, isTeacher, exercise, JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class), endedExam,exeInputFormat.getKind());
-
+            if (data.isEnd()) {
+                exerciseService.saveResultToRedis(data, exercise, "run");
+            }
             dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
             boolean passed = exercise.getFirstPastCode() != null;
             dtoMap.put(PASS, passed);
@@ -204,9 +206,6 @@ public class CodeServiceImpl implements CodeService {
         if (data.isEnd() && !isTeacher) {
             exerciseService.setRandom(data, exercise);
             exerciseService.saveRecord(data, exercise);
-            if (data.getStatus().contains(RUN)) {
-                exerciseService.saveResultToRedis(data, exercise, "run");
-            }
         }
         dtoMap = new HashMap<>();
         return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));

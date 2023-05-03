@@ -285,7 +285,7 @@ public class ExamWebSocketMessageHandler {
             teacherIds.forEach(e -> {
                 examRedisMsg.setUserId(e);
                 examRedisMsg.setRoleId(EnumConstants.authorityEnum.teacher.getValue());
-                websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+                websocketController.sendExamMsg(examRedisMsg);
             });
         }
 
@@ -294,7 +294,7 @@ public class ExamWebSocketMessageHandler {
             adminIds.forEach(e -> {
                 examRedisMsg.setUserId(e);
                 examRedisMsg.setRoleId(EnumConstants.authorityEnum.schoolManager.getValue());
-                websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+                websocketController.sendExamMsg(examRedisMsg);
             });
         }
 
@@ -303,7 +303,7 @@ public class ExamWebSocketMessageHandler {
             superAdminIds.forEach(e -> {
                 examRedisMsg.setUserId(e);
                 examRedisMsg.setRoleId(EnumConstants.authorityEnum.superManager.getValue());
-                websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+                websocketController.sendExamMsg(examRedisMsg);
             });
         }
     }
@@ -516,7 +516,7 @@ public class ExamWebSocketMessageHandler {
 
         ExamRedisMsg<StudentStatus> examRedisMsg = new ExamRedisMsg<>(studentStatus,
                 websocketServer.getRoleId(), websocketServer.getUserId());
-        websocketController.sendExamRedisMsgToManagerOrTeacher(examRedisMsg);
+        websocketController.sendExamMsg(examRedisMsg);
     }
 
 }

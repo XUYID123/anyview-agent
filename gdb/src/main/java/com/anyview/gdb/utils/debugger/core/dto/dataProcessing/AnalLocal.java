@@ -321,28 +321,32 @@ public class AnalLocal {
                     vars.add(var);
                     continue;
                 }
+
                 if (addressMapNew.containsKey(var.getValue())) {
-                    if (addressMapNew.get(var.getValue()) != null) {
-                        Variate cvar = (Variate) clone(addressMapNew.get(var.getValue()));
+                    Variate cvar = (Variate) clone(addressMapNew.get(var.getValue()));
+                    writer.write("getType " + var.getType().replaceAll(" ", "") + " " + cvar.getType().replaceAll(" ", "") + "\n");
+                    writer.flush();
+                    String[] types = gdbReader.read(data).split("\n");
+                    if (types[0].contains("*") && types[0].contains(types[1])) {
                         if (cvar.getInnerObj() != null) {
                             var.setInnerObj(cvar.getInnerObj());
                         } else {
-                            var.setInnerObj(cvar);
+                            var.setInnerObj(null);
                         }
-                    } else {
-                        var.setInnerObj(null);
+                        vars.add(var);
+                        continue;
                     }
-                } else {
-                    if (!members.get(0).contains("union")) {
-                        addressMapNew.put(var.getValue(), null);
-                        //对结构体指针进行处理，主要对它的innerobj赋值
-                        var.setInnerObj(anaStruct(members, var));
-                        addressMapNew.put(var.getValue(), var);
-                    } else {
-                        var.setInnerObj(anaStruct(members, var));
-                    }
-
                 }
+
+                if (!members.get(0).contains("union")) {
+                    addressMapNew.put(var.getValue(), var);
+                    //对结构体指针进行处理，主要对它的innerobj赋值
+                    var.setInnerObj(anaStruct(members, var));
+                    addressMapNew.put(var.getValue(), var);
+                } else {
+                    var.setInnerObj(anaStruct(members, var));
+                }
+
             }
             // 处理普通类型数组、数组指针、指针数组 、结构体数组
             else if (var.getType().contains("[") || members.get(members.size() -1).contains("[")) {

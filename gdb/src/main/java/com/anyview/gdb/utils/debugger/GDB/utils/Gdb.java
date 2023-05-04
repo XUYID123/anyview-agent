@@ -223,6 +223,9 @@ public class Gdb {
         writer.write("source /var/my_anyview1/DC06PE31/getLocal.gdb\n");
         writer.flush();
         gdbReader.read(data);
+        writer.write("source /var/my_anyview1/DC06PE31/getType.gdb\n");
+        writer.flush();
+        gdbReader.read(data);
         if (status.contains("Debug")) {
             writer.write("b av_free\n");
             writer.flush();

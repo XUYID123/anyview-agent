@@ -705,24 +705,4 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         return ResultDto.buildSimpleErrorMessage("修改失败，请联系管理员！");
     }
 
-//    @Override
-//    public void autoScoreUpdate(List<Exercise> exercises, Long schemeId, Long classId) {
-//        Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
-//        HashMap<String, Long> param = new HashMap<>(2);
-//        param.put(ScoreTableDao.PARAM_VID, schemeId);
-//        param.put(ScoreTableDao.PARAM_CID, classId);
-//        List<ScoreTable> scoreTables = scoreTableDao.findByParams(param);
-//        if (scoreTables == null || scoreTables.size() <= 0) {
-//            log.info("作业表{}班级{}没有分数表", schemeId, classId);
-//            throw new DataSimpleException("该班级、作业表没有分数表");
-//        }
-//        Integer proportion = scoreTables.get(0).getProcessProportion();
-//        List<Exercise> needUpdate = new LinkedList<>();
-//        for (List<Exercise> list : proExeMap.values()) {
-//            needUpdate.addAll(ExerciseGrader.setup(list).setProcessProportion(proportion).score(list));
-//        }
-//        for (Exercise exercise : needUpdate) {
-//            exerciseDao.updateAllScore(exercise.getEid(), exercise.getProcessScore(), exercise.getQualityScore(), exercise.getScore());
-//        }
-//    }
 }

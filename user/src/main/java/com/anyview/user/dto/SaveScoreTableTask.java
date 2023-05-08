@@ -8,10 +8,7 @@ import com.anyview.user.provider.BeanProvider;
 import com.anyview.user.service.ScoreTableService;
 import com.anyview.user.utils.ApplicationHelper;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -51,6 +48,7 @@ public class SaveScoreTableTask implements Runnable {
 
     @Override
     public void run() {
+        Date currentTime = new Date();
         ScoreTableService scoreTableService =BeanProvider.scoreTableService;
         //初始化scoreTable
         classAndStudents.forEach(student -> {
@@ -70,13 +68,9 @@ public class SaveScoreTableTask implements Runnable {
             List<ScoreTable> needInsert =VIDS.stream().filter(id -> !existedVids.contains(id)).map(schemeId -> {
                 Integer practiceProportion = scoreTableService.findPracticeProportion(schemeId, classId);
                 Integer processProportion = scoreTableService.findProcessProportion(schemeId, classId);
-                ScoreTable scoreTable = new ScoreTable();
-                scoreTable.setPassNum(0);
-                scoreTable.setCorrectFlag(0);
-                scoreTable.setTotalTime(0L);
-                scoreTable.setSid(studentId);
-                scoreTable.setCid(classId);
-                scoreTable.setVid(schemeId);
+                ScoreTable scoreTable = new ScoreTable(studentId, schemeId, classId,
+                        0f, 0f, 0f, 0, 0, 0L, 0, null, currentTime, null,
+                        currentTime, true);
                 scoreTable.setPracticeProportion(practiceProportion == null ? 0 : practiceProportion);
                 scoreTable.setProcessProportion(processProportion == null ? 30 : processProportion);
                 return scoreTable;

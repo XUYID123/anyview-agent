@@ -102,6 +102,9 @@ public class ExerciseGrader2 {
                 }
                 float score = (process * processProportion + quality * (100 - processProportion)) / 100;
                 if (isNeedUpdateAndSet(process, quality, score, eidMap.get(esc.getEid()))) {
+                    esc.setProcessScore(process);
+                    esc.setQualityScore(quality);
+                    esc.setScore(score);
                     needUpdate.add(esc);
                 }
             }
@@ -119,6 +122,9 @@ public class ExerciseGrader2 {
                 }
                 float score = (process * processProportion + quality * (100 - processProportion)) / 100;
                 if (isNeedUpdateAndSet(process, quality, score, eidMap.get(esc.getEid()))) {
+                    esc.setProcessScore(process);
+                    esc.setQualityScore(quality);
+                    esc.setScore(score);
                     needUpdate.add(esc);
                 }
             }

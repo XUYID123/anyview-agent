@@ -4,4 +4,4 @@
 # Filename: start.sh
 # Description: 启动exam
 cd  /data
-nohup java -Xdebug -Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=5003 -Duser.timezone=Asia/Shanghai -jar /app/exercise.jar --spring.profiles.active=dev-res >> /data/logs.txt
+nohup java -Xdebug -Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=5003 -Duser.timezone=Asia/Shanghai -jar /app/exercise.jar --spring.profiles.active=dev-res >> /datalogs.txt

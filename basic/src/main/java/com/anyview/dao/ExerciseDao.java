@@ -435,4 +435,14 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      * @return
      */
     List<QuestionAccumTime> countAccumTimeByCV(@Param("classIds")List<Long> classIds, @Param("schemeId")Long schemeId);
+
+    /**
+     * 根据学生id,班级id,作业表id,题目id查询部分做题信息
+     * @param studentId
+     * @param classId
+     * @param schemeId
+     * @param problemId
+     * @return
+     */
+    List<Exercise> findSimpleListBySCVP(@Param("studentId")Long studentId , @Param("classId")Long classId , @Param("schemeId")Long schemeId, @Param("problemId")Long problemId);
 }

@@ -12,6 +12,7 @@ import com.anyview.exercise.bo.CommentBo;
 import com.anyview.exercise.constants.RedisConstants;
 import com.anyview.exercise.dto.visual.QueRecentHotDetailDto;
 import com.anyview.exercise.dto.visual.StuRecentHotDetailDto;
+import com.anyview.exercise.entity.ExerciseComplexity;
 import com.anyview.exercise.entity.ExerciseScoringCriteria;
 import com.anyview.exercise.dao.ExerciseComplexityDao;
 import com.anyview.exercise.dto.VisualDto;
@@ -363,9 +364,11 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     @Override
     public void autoScoreUpdate(List<Exercise> exercises, Long schemeId, Long classId) {
         Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
-        Map<Long, List<ExerciseScoringCriteria>>  escRange = exerciseComplexityDao.
-                selectEscByPidsAndCid(Arrays.asList(proExeMap.keySet().toArray(new Long[0])), classId, schemeId).
-                stream().collect(Collectors.groupingBy(ExerciseScoringCriteria::getPid));
+        List<ExerciseComplexity> exerciseComplexityList = exerciseComplexityDao.selectEscByCidAndVid(classId, schemeId);
+        Map<Long, List<ExerciseComplexity>>  escRange = exerciseComplexityList.stream().collect(Collectors.groupingBy(ExerciseComplexity::getPid));
+//        Map<Long, List<ExerciseScoringCriteria>>  escRange = exerciseComplexityDao.
+//                selectEscByPidsAndCid(Arrays.asList(proExeMap.keySet().toArray(new Long[0])), classId, schemeId).
+//                stream().collect(Collectors.groupingBy(ExerciseScoringCriteria::getPid));
         HashMap<String, Long> param = new HashMap<>();
         param.put(ScoreTableDao.PARAM_VID, schemeId);
         param.put(ScoreTableDao.PARAM_CID, classId);
@@ -377,7 +380,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         Integer proportion = scoreTables.get(0).getProcessProportion();
 //        List<ExerciseScoringCriteria> needUpdate = new LinkedList<>();
         List<ExerciseScoringCriteria> needUpdate = Collections.synchronizedList(new LinkedList<>());
-        escRange.values().parallelStream().forEach(list->{
+        proExeMap.values().parallelStream().forEach(proExeList->{
+            List<ExerciseScoringCriteria>  list = ExerciseScoringCriteria.buildExerciseScoringCriteria(proExeList,escRange.get(proExeList.get(0).getPid()));
             needUpdate.addAll(ExerciseGrader2.setup(list).setProcessProportion(proportion).score(proExeMap.get(list.get(0).getPid())));
         });
 //        for (List<ExerciseScoringCriteria> list : escRange.values()) {
@@ -476,7 +480,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         // 每个班
         List<Exercise> exercises = new LinkedList<>();
         for (Long classId : classIdList) {
-            List<Exercise> classExercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, null, classId, null);
+            List<Exercise> classExercises = exerciseDao.findSimpleListBySCVP(null,classId,schemeId,null);
             if (classExercises == null || classExercises.size() <= 0) {
                 continue;
             }
@@ -503,7 +507,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     @Override
     public AnyviewPageInfo<StuScore> studentDataListOfHomework(Long teacherId, String term, Long courseId, Long schemeId, List<Long> classIds, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
-        List<StuScore> dtos = new LinkedList<>();
+        List<StuScore> dtos = Collections.synchronizedList(new LinkedList<>());
         List<Question> questions = questionDao.findBySchemeId(schemeId);
         // 题目
         if (questions == null || questions.size() <= 0) {
@@ -525,7 +529,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             if (students.size() <= 0) {
                 continue;
             }
-            List<Exercise> exercises = exerciseDao.simpleFindList(teacherId, term, courseId, schemeId, null, classId, null);
+            List<Exercise> exercises = exerciseDao.findSimpleListBySCVP(null,classId,schemeId,null);
             if (exercises == null || exercises.size() <= 0) {
                 log.info("班级{}作业表{}没有做题数据", classId, schemeId);
                 exercises = Collections.emptyList();
@@ -561,11 +565,11 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             autoScoreUpdate(exercises, schemeId, classId);
             Map<Long, List<Exercise>> stuExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getSid));
             // 每个学生
-            for (Student student : students) {
+            students.parallelStream().forEach(student -> {
                 List<Exercise> list = stuExeMap.get(student.getId());
                 if (list == null || list.size() <= 0) {
                     log.info("班级{}作业表{}学生{}没有做题数据", classId, schemeId, student.getId());
-                    continue;
+                    return;
                 }
                 Map<Long, Exercise> proExeMap = list.stream().collect(Collectors.toMap(Exercise::getPid, e -> e));
                 List<String> chapters = new LinkedList<>();
@@ -612,7 +616,59 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 dto.setQualityReadOnly(0);
                 dto.setProcessReadOnly(0);
                 dtos.add(dto);
-            }
+            });
+//            for (Student student : students) {
+//                List<Exercise> list = stuExeMap.get(student.getId());
+//                if (list == null || list.size() <= 0) {
+//                    log.info("班级{}作业表{}学生{}没有做题数据", classId, schemeId, student.getId());
+//                    continue;
+//                }
+//                Map<Long, Exercise> proExeMap = list.stream().collect(Collectors.toMap(Exercise::getPid, e -> e));
+//                List<String> chapters = new LinkedList<>();
+//                int passNum = 0;
+//                float qualityScore = 0f, processScore = 0f, score = 0f;
+//                long accumTime = 0;
+//                // 学生的章节
+//                for (Integer chapter : chapterList) {
+//                    List<Question> quesList = chapterQuesMap.get(chapter);
+//                    int chapterPass = 0;
+//                    for (Question question : quesList) {
+//                        Exercise exercise = proExeMap.get(question.getId());
+//                        if (exercise == null) {
+//                            log.info("班级{}作业表{}学生{}题目{}没有做题数据", classId, schemeId, student.getId(), question.getId());
+//                            continue;
+//                        }
+//                        chapterPass += exercise.getExerciseStatus() == 2 ? 1 : 0;
+//
+//                        qualityScore += exercise.getQualityScore();
+//                        processScore += exercise.getProcessScore();
+//                        score += exercise.getScore();
+//                        accumTime += exercise.getAccumTime();
+//                    }
+//                    chapters.add(String.valueOf(chapter) + '-' + chapterPass + '/' + quesList.size());
+//                    passNum += chapterPass;
+//                }
+//                StuScore dto = new StuScore();
+//                dto.setSid(student.getId());
+//                dto.setVid(schemeId);
+//                dto.setCid(classId);
+//                dto.setCourseId(courseId);
+//                dto.setClassName(classEntity.getName());
+//                dto.setUsername(student.getUsername());
+//                dto.setName(student.getName());
+//                dto.setSex(student.getSex());
+//                dto.setQualityScore(qualityScore / proExeMap.size());
+//                dto.setProcessScore(processScore / proExeMap.size());
+//                dto.setScore(score / proExeMap.size());
+//                dto.setPassNum(String.valueOf(passNum) + '/' + proExeMap.size());
+//                dto.setPassNumInt(passNum);
+//                dto.setAllNumInt(proExeMap.size());
+//                dto.setTotalTime(accumTime);
+//                dto.setChapters(chapters);
+//                dto.setQualityReadOnly(0);
+//                dto.setProcessReadOnly(0);
+//                dtos.add(dto);
+//            }
         }
         dtos.sort(new SortComparator(StuScore.class, sortPropertyName, sortRule, "className"));
         return PageUtil.toPage(dtos, pageNumber, pageSize);

@@ -444,7 +444,7 @@
 
     <update id="setAllScoreToZero">
         UPDATE exercisetable
-        set processScore = 0, qualityScore = 0, Score = 0, ManualQualityScore = 1, ManualProcessScore = 1
+        set processScore = 0, qualityScore = 0, Score = 0, ManualQualityScore = 0, ManualProcessScore = 0
         WHERE VID = #{schemeId} AND CID = #{classId}
     </update>
 

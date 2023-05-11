@@ -35,7 +35,7 @@ public class Scheme extends MultiRoleControllable {
 	/** 课程id */
 	private Long courseId;
 
-	/** 级别： 0，完全保密  1，公开特定学校  2，完全公开  3. 本校公开*/
+	/** 级别： 0，完全保密  1，本校公开  2，完全公开 */
 	private Integer publicLevel;
 
 	/** 状态: 0，停用  1，启用 */
@@ -55,13 +55,6 @@ public class Scheme extends MultiRoleControllable {
 
 	/** 学校id **/
 	private Long schoolId;
-
-	/** 对于部分公开而言 公开的大学列表 */
-	private String specificSchools;
-
-	private String schoolIdsString;
-
-	private List<Long> schoolIds;
 
 	/** 包含学生做题信息等内容 */
 	private List<CatalogInfo> catalogs;

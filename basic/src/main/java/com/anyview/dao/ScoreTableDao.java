@@ -38,22 +38,6 @@ public interface ScoreTableDao extends BaseDao<Long, ScoreTable>{
                                                          @Param("classId") Long classId,
                                                          @Param("search") String search);
 
-    /** TODO 暂用FirstPastTime代替ExerciseStatus来判断学生题目是否完成
-     * 获取学生成绩列表(temp)
-     * @param teacherId 教师id
-     * @param term 学期
-     * @param courseId 课程id
-     * @param schemeId 作业表id
-     * @param classId 班级id
-     * @param search 模糊查询：班级、学号、姓名
-     * @return StuScore列表
-     */
-    List<StuScore> tempFindStuScoreListBySchemeCourseArrange(@Param("teacherId") Long teacherId,
-                                                         @Param("term") String term,
-                                                         @Param("courseId") Long courseId,
-                                                         @Param("schemeId") Long schemeId,
-                                                         @Param("classId") Long classId,
-                                                         @Param("search") String search);
 
     /**
      * 获取练习分比重

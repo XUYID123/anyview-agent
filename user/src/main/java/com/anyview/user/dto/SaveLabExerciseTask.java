@@ -108,8 +108,7 @@ public class SaveLabExerciseTask extends SaveTaskStrategy{
     }
 
     public void run2() {
-        // 复用实体
-        LabExercise exercise = new LabExercise();
+        Date currentTime = new Date();
         PracticeQuestionExercise pqe = new PracticeQuestionExercise();
         // 按课程编排id分组
         Map<Long, List<CourseArrangeAndScheme>> listMap = list.stream().collect(Collectors.groupingBy(CourseArrangeAndScheme::getCourseArrangeId));
@@ -131,10 +130,7 @@ public class SaveLabExerciseTask extends SaveTaskStrategy{
                         Set<Long> pidSet = exerciseList.stream().map(LabExercise::getQuestionId).collect(Collectors.toSet());
                         // 遍历添加做题数据前 , 过滤已经添加过的题目pid , 避免无用的添加(减少数据库IO)
                         labQuestionList.stream().filter(question -> !pidSet.contains(question.getId())).forEach(q -> {
-                            exercise.setSchemeId(relation.getSchemeId());
-                            exercise.setStudentId(studentId);
-                            exercise.setQuestionId(q.getId());
-                            exercise.setClassId(relation.getClassId());
+                            LabExercise exercise = new LabExercise(studentId,relation.getClassId(),relation.getSchemeId(),q.getId(),0f,currentTime,0);
                             // exerciseService 底层sql用的是insert ignore , 就不怕插入出错了
                             BeanProvider.labExerciseService.insertWithNotCheck(exercise);
                             // 每个实验题都有若干个附带的练习题，在此初始化

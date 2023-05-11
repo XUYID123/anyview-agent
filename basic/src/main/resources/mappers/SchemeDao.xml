@@ -23,8 +23,6 @@
         <result property="idOfUpdatedBy" column="UpdatePersonId"/>
         <result property="roleIdOfUpdatedBy" column="UpdatePersonRoleId"/>
         <result property="enabled" column="Enabled"/>
-        <result property="specificSchools" column="specific_schools"/>
-        <result property="schoolIdsString" column="schoolIds"/>
 
         <result property="questionCount" column="questionCount"/>
         <result property="schoolId" column="UnID"/>
@@ -125,20 +123,17 @@
         school.UnID,
         course.CourseName,
         <!-- count函数只会计算非NULL的行数 -->
-        COUNT(NULLIF(sc.Enabled, 0)) AS questionCount,
-        GROUP_CONCAT(DISTINCT school.UnName) AS specific_schools,
-        GROUP_CONCAT(DISTINCT school.UnID) AS schoolIds
+        COUNT(NULLIF(sc.Enabled, 0)) AS questionCount
         FROM schemetable AS scheme
         INNER JOIN CourseTable AS course ON course.CourseID = scheme.CourseID
         INNER JOIN CollegeTable AS college ON college.CeID = course.CeID
-        LEFT JOIN scheme_university su on scheme.VID = su.vid
-        LEFT JOIN UniversityTable AS school ON school.UnID = college.UnID AND su.uid = school.UnID
+        INNER JOIN UniversityTable AS school ON school.UnID = college.UnID
         LEFT JOIN schemecontenttable AS sc ON sc.VID = scheme.VID
         LEFT JOIN problemtable AS p ON p.PID = sc.PID
         WHERE scheme.VID = #{id}
         AND scheme.Enabled = 1
         AND college.Enabled = 1
---         AND school.Enabled = 1
+        AND school.Enabled = 1
         AND course.Enabled = 1
         GROUP BY scheme.VID
     </select>
@@ -220,8 +215,8 @@
         <if test="roleId != null">
             AND (
             scheme.Visit = 2
+            OR (scheme.Visit = 1 AND school.UnID = #{schoolId})
             OR (scheme.Visit = 0 AND scheme.CreatePersonRoleId = #{roleId} AND scheme.CreatePersonId = #{userId})
-            OR (scheme.Visit = 3 AND school.UnID = #{schoolId})
             OR (#{roleId} = -1)
             )
         </if>

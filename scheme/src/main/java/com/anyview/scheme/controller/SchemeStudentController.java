@@ -120,6 +120,7 @@ public class SchemeStudentController {
     @GetMapping("/getQuestionTemplate/student/{exerciseId}")
     public ResultDto<String> getCodeTemplateByEid(@PathVariable("exerciseId") Long exerciseId)  {
         String studentAnswer = questionService.getCodeTemplateByExerciseId(exerciseId);
+        studentAnswer = studentAnswer.replaceAll("[\\w\\W]*####AV_DisplayArea_BEGIN:?\\d*-*\n?", "").replaceAll("\n?####AV_DisplayArea_END[\\w\\W]*", "");
         return ResultDto.buildSuccessData(studentAnswer);
     }
 

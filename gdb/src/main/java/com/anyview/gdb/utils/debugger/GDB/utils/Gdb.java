@@ -223,6 +223,9 @@ public class Gdb {
         writer.write("source /var/my_anyview1/DC06PE31/getLocal.gdb\n");
         writer.flush();
         gdbReader.read(data);
+        writer.write("source /var/my_anyview1/DC06PE31/getType.gdb\n");
+        writer.flush();
+        gdbReader.read(data);
         if (status.contains("Debug")) {
             writer.write("b av_free\n");
             writer.flush();
@@ -568,7 +571,7 @@ public class Gdb {
             writer.flush();
             String value = gdbReader.read(data);
 
-            if (value.contains("No symbol")) {
+            if (value.contains("No symbol") || value.contains("There is no member named ")) {
                 watchPoints.put(key, "未找到");
             } else {
                 names.add(key);

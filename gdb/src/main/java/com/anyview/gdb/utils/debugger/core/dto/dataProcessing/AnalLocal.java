@@ -288,29 +288,38 @@ public class AnalLocal {
             // 处理alloc出来的指针，如果指针对应类型的长度大于1，就将指针当做数组来处理
             String lastMember = members.get(members.size() - 1);
             String firstMember = members.get(0);
-            if (lastMember.contains("*") && allocAddressMap.containsKey(address) && !lastMember.contains("void *")) {
-                // 获取指针的类型
-                String type = "";
-                if (firstMember.contains("struct")) {
-                    type = firstMember.substring(firstMember.indexOf("struct ") + 7, firstMember.indexOf("{")).trim();
-                } else if (firstMember.contains("*")) {
-                    type = firstMember.substring(firstMember.indexOf("=") + 2, firstMember.indexOf("*")).trim();
-                }
+            if (lastMember.contains("*") && !lastMember.contains("void *")) {
+                for (String key : allocAddressMap.keySet()) {
+                    if (address.contains(key)) {
+                        // 获取指针所指向的变量的类型
+                        String type = "";
+                        if (firstMember.contains("struct")) {
+                            type = firstMember.substring(firstMember.indexOf("struct ") + 7, firstMember.indexOf("{")).trim();
+                        } else if (firstMember.contains("*")) {
+                            type = firstMember.substring(firstMember.indexOf("=") + 2, firstMember.indexOf("*")).trim();
+                        }
+                        // 多重指针要在type后面加“*”，例如int类型的二重指针，它指向的应该是一个int类型的一重指针，type应该是int*
+                        int multi = countString(lastMember, "*");
+                        while (multi >1) {
+                            type += "*";
+                            multi--;
+                        }
+                        if (!type.equals("")) {
+                            // 获取一个type类型占用多少内存
+                            writer.write("p sizeof(" + type + ")\n");
+                            writer.flush();
+                            String result = gdbReader.read(data);
+                            result = result.substring(result.indexOf("=") + 2).trim();
 
-                if (!type.equals("")) {
-                    // 获取一个type类型占用多少内存
-                    writer.write("p sizeof(" + type + ")\n");
-                    writer.flush();
-                    String result = gdbReader.read(data);
-                    result = result.substring(result.indexOf("=") + 2).trim();
+                            String mSize = allocAddressMap.get(key);
 
-                    String mSize = allocAddressMap.get(address);
-
-                    Integer n1 = new Integer(mSize);
-                    Integer n2 = new Integer(result);
-                    Integer length = n1 / n2;
-                    if (length > 1) {
-                        var.setType(type + " [" + length + "]");
+                            Integer n1 = new Integer(mSize);
+                            Integer n2 = new Integer(result);
+                            Integer length = n1 / n2;
+                            if (length > 1) {
+                                var.setType(type + " [" + length + "]");
+                            }
+                        }
                     }
                 }
             }
@@ -1315,6 +1324,17 @@ public class AnalLocal {
         }
 
         return 0;
+    }
+
+    /**
+     * 获取字符串str中ch的数量
+     * @param str
+     * @param ch
+     * @return 返回ch的个数
+     */
+    private int countString(String str, String ch) {
+        String s = str.replace(ch,"");
+        return (str.length() - s.length())   / ch.length();
     }
 
 }

@@ -15,7 +15,7 @@
 
     <!-- boolean insertBatch(List<OptionSelect> options); -->
     <insert id="insertBatch" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
-        INSERT INTO `t_option_select_question`
+        REPLACE INTO `t_option_select_question`
         (id, `practice_question_id`, `order`, `content`) VALUES
         <foreach collection="options" separator="," item="item">
             (#{item.id}, #{item.practiceQuestionId}, #{item.order}, #{item.content})

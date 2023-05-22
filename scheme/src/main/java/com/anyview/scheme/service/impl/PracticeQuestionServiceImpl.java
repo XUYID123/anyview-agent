@@ -323,7 +323,9 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
             ObjectMapper objectMapper = new ObjectMapper();
             PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
             String optionSolutionJson = practiceQuestionSolution.getOptionSolutionJson();
-            practiceQuestionSolution.setOptionSolution(objectMapper.readValue(optionSolutionJson,List.class));
+            if (optionSolutionJson != null) {
+                practiceQuestionSolution.setOptionSolution(objectMapper.readValue(optionSolutionJson,List.class));
+            }
             return practiceQuestionSolution;
         }
         return new PracticeQuestionSolution();

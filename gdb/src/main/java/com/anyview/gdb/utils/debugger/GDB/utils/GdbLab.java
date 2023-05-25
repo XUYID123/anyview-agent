@@ -254,16 +254,41 @@ public class GdbLab {
         data.setStatus(status);
         if ("main".equals(function)){
             writer.write("continue\n");
+            writer.flush();
+            gdbReader.flush(data);
         }else {
             writer.write("finish\n");
+            writer.flush();
+            gdbReader.flush(data);
+            //            若当前函数有返回值，执行finish会停留在调用处，所以需要再执行next
+            boolean equals = "void".equals(getFuncType(function));
+            if (!equals) {
+                writer.write("next\n");
+                writer.flush();
+                gdbReader.flush(data);
+            }
         }
-        writer.flush();
-        gdbReader.flush(data);
         if (!data.isEnd()){
             redirect();
         }
         setDebugDetailsLab();
         return data;
+    }
+
+    /**
+     * 根据函数名获取函数返回类型
+     * @param name 函数名
+     * @return
+     * @throws IOException
+     */
+    private String getFuncType(String name) throws IOException{
+        writer.write("ptype "+name+"\n");
+        writer.flush();
+        String read = gdbReader.read(data);
+//        read:type = double (void)
+        int start = read.indexOf("=");
+        int end = read.indexOf("(");
+        return read.substring(start+2,end-1).trim();
     }
 
     /**

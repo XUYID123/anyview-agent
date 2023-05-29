@@ -222,84 +222,22 @@ public class AnalLocal {
         //获取变量的类型,并且给变量的value、type等赋值
         for (String name:
              varNames) {
-
-            writer.write("anaType "+name+"\n");
-            writer.flush();
-
-            String[] split = gdbReader.read(data).split("@\n");
-
-            if (split.length < 3) {
-                log.error("变量{}解析失败，错误信息：{}\n",name,split);
-                continue;
-            }
             Variate var = new Variate<>();
 
-            var.setName(name);
-
-            //第一层，var的类型
-
-            var.setType(split[0]
-                    .replace("type = ", "")
-                    .replace("&", "")
-                    .trim());
-
-            //第二层，var的内存大小
-            if (split[1].contains("Cannot")){
-                var.setCapacity(0);
-            } else {
-                var.setCapacity(Integer.parseInt(split[1].substring(split[1].indexOf("=") + 2 ).trim()));
+            List<String> members = anaVariateSimpleFiled(var, name);
+            if (members == null) {
+                continue;
             }
-
-            //第三层， 结构体的定义
-            List<String> members = Arrays.asList(split[2].split("\n"));
-
-            String address;
-            //指针, p获取的是指针所指向的对象的值
-            if (members.get(members.size() - 1).contains("*")) {
-                writer.write("p "+name+"\n");
-            } else {
-                // 非指针， p获取的是值
-                // 但是对于结构体和数组，value里面要存放它的地址
-                if (members.get(0).contains("struct") || members.get(0).contains("union") || members.get(0).contains("[")) {
-                    writer.write("p &("+name+")\n");
-                }
-                // 普通变量，获取值
-                else {
-                    writer.write("p " + name + "\n");
-                }
-            }
-
-            writer.flush();
-            address = gdbReader.read(data);
-            // 如果read到'Cannot access..'，说明p的变量为空，给Value赋值0x0
-            if (address.contains("Cannot")) {
-                var.setValue("0x0");
-            } else {
-                //如果p得到的是地址，则是以这样的形式：$8 = (BiTree) 0x6231a0，给value赋值0x...之后的内容
-                //如果变量是一个指针的引用变量，则p得的结果是这样的$3 = (int *&) @0x7fffffffe368: 0x602010，':'之后才是真正的地址
-                int index = address.indexOf(":");
-                // 没有':'就去获取'0x'的位置
-                index = (index == -1) ? address.indexOf("0x") : index + 2;
-                if (index != -1) {
-                    address = address.substring(index).trim();
-                } else {
-                    // 如果不存在），则应该是普通变量的值，如：$1 = 97 'a'，获取等号之后的值
-                    index = address.indexOf("=");
-                    address = address.substring(index + 2).trim();
-                }
-
-                if(freedAddresses.contains(address)) {
-                    address+="(freed)";
-                }
-                var.setValue(address);
-            }
+            int memberSize = members.size();
+            // ptype的第一行，可以判断变量是否结构体、联合体
+            String firstMember = members.get(0);
+            // ptype的最后一行，可以判断变量是否指针
+            String lastMember = members.get(memberSize - 1);
 
             // 处理alloc出来的指针，如果指针对应类型的长度大于1，就将指针当做数组来处理
-            String lastMember = members.get(members.size() - 1);
-            String firstMember = members.get(0);
             if (lastMember.contains("*") && !lastMember.contains("void *")) {
                 for (String key : allocAddressMap.keySet()) {
-                    if (address.contains(key)) {
+                    if (var.getValue().contains(key)) {
                         // 获取指针所指向的变量的类型
                         String type = "";
                         if (firstMember.contains("struct")) {
@@ -319,7 +257,6 @@ public class AnalLocal {
                             writer.flush();
                             String result = gdbReader.read(data);
                             result = result.substring(result.indexOf("=") + 2).trim();
-
                             String mSize = allocAddressMap.get(key);
 
                             Integer n1 = new Integer(mSize);
@@ -334,7 +271,7 @@ public class AnalLocal {
             }
 
             // 处理结构体、结构体指针、联合体
-            if ((members.get(0).contains("struct") || members.get(0).contains("union"))&& !var.getType().contains("[")) {
+            if ((firstMember.contains("struct") || firstMember.contains("union"))&& !var.getType().contains("[")) {
                 if (var.getValue().contains("0x0")) {
                     vars.add(var);
                     continue;
@@ -356,7 +293,7 @@ public class AnalLocal {
                     }
                 }
 
-                if (!members.get(0).contains("union")) {
+                if (!firstMember.contains("union")) {
                     addressMapNew.put(var.getValue(), var);
                     //对结构体指针进行处理，主要对它的innerobj赋值
                     var.setInnerObj(anaStruct(members, var));
@@ -367,11 +304,11 @@ public class AnalLocal {
 
             }
             // 处理普通类型数组、数组指针、指针数组 、结构体数组
-            else if (var.getType().contains("[") || members.get(members.size() -1).contains("[")) {
-                var.setInnerObj(anaArray(var, members));
+            else if (var.getType().contains("[") || lastMember.contains("[")) {
+                var.setInnerObj(anaArray(var, lastMember));
             }
             // 处理普通类型指针
-            else if (var.getType().contains("*") || members.get(members.size() -1).contains("*")) {
+            else if (var.getType().contains("*") || lastMember.contains("*")) {
                 var.setInnerObj(anaPointer(var));
             }
 
@@ -381,6 +318,101 @@ public class AnalLocal {
         return vars;
     }
 
+    /**
+     * 解析变量的type、capacity、value属性
+     * @param var 空的variate对象，直接给这个对象设置type、capacity、value
+     * @param name 变量名称
+     * @return 返回变量的ptype信息，方便后面根据变量的类型解析其innerObj
+     * @throws IOException
+     */
+    private List<String> anaVariateSimpleFiled(Variate var, String name) throws IOException{
+        writer.write("anaType "+name+"\n");
+        writer.flush();
+
+        String[] split = gdbReader.read(data).split("@\n");
+
+        if (split.length < 3) {
+            log.error("变量{}解析失败，错误信息：{}\n",name,split);
+            return null;
+        }
+        // 变量的whatis信息
+        String whatis = split[0];
+        // 变量所占用的内存大小
+        String size = split[1];
+        // 变量的ptype信息
+        String ptype = split[2];
+
+        var.setName(name);
+
+        // 设置变量的type属性
+        var.setType(whatis
+                .replace("type = ", "")
+                .replace("&", "")
+                .trim());
+
+        //设置变量的capacity属性
+        if (size.contains("Cannot")){
+            var.setCapacity(0);
+        } else {
+            var.setCapacity(Integer.parseInt(size.substring(size.indexOf("=") + 2 ).trim()));
+        }
+
+        // 将变量的ptype信息分割，此处是针对结构体变量，结构体变量的ptype包括其所有属性
+        List<String> members = Arrays.asList(ptype.split("\n"));
+        int memberSize = members.size();
+        // ptype的第一行，可以判断变量是否结构体、联合体
+        String firstMember = members.get(0);
+        // ptype的最后一行，可以判断变量是否指针
+        String lastMember = members.get(memberSize - 1);
+
+        // 设置变量的value属性，指针、结构体、数组变量value属性是其地址，其他变量value是它的值
+        String address;
+        // 要用ptype信息的最后一行来判断变量是否指针，因为结构体可以有其他类型名称，whatis的变量类型不能准确判断结构体变量是否指针
+        // 结构体、联合体、数组，用p &(变量名)获取其地址
+        if ((firstMember.contains("struct") ||
+                firstMember.contains("union") ||
+                firstMember.contains("["))
+                && !lastMember.contains("*")) {
+            writer.write("p &("+name+")\n");
+        }
+        // 指针，p 获取的是指针所指向的地址；普通变量，p 获取的是变量的值
+        else {
+            writer.write("p " + name + "\n");
+        }
+
+        writer.flush();
+        address = gdbReader.read(data);
+        // 如果read到'Cannot access..'，说明p的变量为空，给Value赋值0x0
+        if (address.contains("Cannot")) {
+            var.setValue("0x0");
+        } else {
+            //如果p得到的是地址，则是以这样的形式：$8 = (BiTree) 0x6231a0，给value赋值0x...之后的内容
+            //如果变量是一个指针的引用变量，则p得的结果是这样的$3 = (int *&) @0x7fffffffe368: 0x602010，':'之后才是真正的地址
+            int index = address.indexOf(":");
+            // 没有':'就去获取'0x'的位置
+            index = (index == -1) ? address.indexOf("0x") : index + 2;
+            if (index != -1) {
+                address = address.substring(index).trim();
+            } else {
+                // 如果不存在），则应该是普通变量的值，如：$1 = 97 'a'，获取等号之后的值
+                index = address.indexOf("=");
+                address = address.substring(index + 2).trim();
+            }
+
+            if(freedAddresses.contains(address)) {
+                address+="(freed)";
+            }
+            var.setValue(address);
+        }
+        return members;
+    }
+
+    /**
+     * 解析指针
+     * @param par 指针变量
+     * @return 返回解析完成的指针所指向的变量
+     * @throws IOException
+     */
     private List<Variate> anaPointer(Variate par) throws IOException {
 
         // void指针是无类型指针，不能对其进行解析
@@ -395,7 +427,15 @@ public class AnalLocal {
         return variates;
     }
 
-    private List<Variate> anaArray(Variate par, List<String> list) throws IOException{
+    /**
+     * 解析数组
+     * 先解析出数组中每一个元素的名称，再调用divideType
+     * @param par 数组变量
+     * @param lastMember whatis中最后一行
+     * @return 返回解析完成的元素集合
+     * @throws IOException
+     */
+    private List<Variate> anaArray(Variate par, String lastMember) throws IOException{
         List<String> arraysName = new ArrayList<>();
 
         String name = par.getName();
@@ -409,9 +449,9 @@ public class AnalLocal {
             start = type.indexOf("[");
             end = type.indexOf("]");
             if (start == -1 || end == -1) {
-                start = list.get(list.size() - 1).indexOf("[");
-                end = list.get(list.size() - 1).indexOf("]");
-                length = Integer.parseInt(list.get(list.size() - 1).substring(start + 1, end));
+                start = lastMember.indexOf("[");
+                end = lastMember.indexOf("]");
+                length = Integer.parseInt(lastMember.substring(start + 1, end));
             } else {
                 length = Integer.parseInt(type.substring(start + 1, end));
             }
@@ -433,6 +473,14 @@ public class AnalLocal {
         return variates;
     }
 
+    /**
+     * 解析结构体，本质是解析出结构体的成员的变量名
+     * 例如一个结构体a，有一个成员data，将解析出a->data，再去调用divideType(a->data)
+     * @param elems 结构体的成员列表
+     * @param par 结构体变量
+     * @return 返回解析完成的成员变量集合
+     * @throws IOException
+     */
     private List<Variate> anaStruct(List<String> elems, Variate par) throws IOException{
 
         List<Variate> innerObj = new ArrayList<>();
@@ -526,9 +574,17 @@ public class AnalLocal {
         return innerObj;
     }
 
+    /**
+     * 解析需要可视化的结构体变量数据域的长度
+     * @param par 结构体变量
+     * @param elem 结构体的数据域名称
+     * @param sizeName 结构体中代表数据域长度的成员名称
+     * @return 返回解析完成的数据域的变量，将添加到par的innerObj中
+     * @throws IOException
+     */
     private Variate anaStructMemberSize(Variate par, String elem, String sizeName) throws IOException {
 
-        Variate var = null;
+        Variate var = new Variate();
 
         //解析出变量par与其成员之间的连接符，例如par是个指针，则连接符为"->"，即par->elem
         String memStr = (par.getType().contains("*") || par.getName().contains("*")) ? "->" : ".";
@@ -575,7 +631,7 @@ public class AnalLocal {
             if(!shape.isEmpty()) {
                // 解析结构体par的内部成员elem的name、type、value等属性
                 elemName = (par.getName() + memStr + elem).replace("*", "");
-                var = divideType(elemName);
+                anaVariateSimpleFiled(var, elemName);
 
                 List<Variate> arrs = new ArrayList<>(shape.get(0));
                 String arrType = null;

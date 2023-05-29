@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
 @Slf4j
 @SpringBootApplication
 @Configuration
-@MapperScan("com.anyview.dao")
+@MapperScan({"com.anyview.dao", "com.anyview.service.impl"})
 @EnableCaching
 @EnableDiscoveryClient
 public class GdbApplication {

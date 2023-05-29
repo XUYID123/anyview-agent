@@ -206,6 +206,11 @@ public class AnalLocal {
         return names;
     }
 
+    public Variate divideType(String varName) throws IOException {
+        List<String> name = new ArrayList<>();
+        name.add(varName);
+        return divideType(name).get(0);
+    }
     /**
      * 分类处理
      * @param varNames
@@ -232,7 +237,11 @@ public class AnalLocal {
             var.setName(name);
 
             //第一层，var的类型
-            var.setType(split[0].substring(split[0].indexOf("=") + 2 ).trim());
+
+            var.setType(split[0]
+                    .replace("type = ", "")
+                    .replace("&", "")
+                    .trim());
 
             //第二层，var的内存大小
             if (split[1].contains("Cannot")){
@@ -288,29 +297,38 @@ public class AnalLocal {
             // 处理alloc出来的指针，如果指针对应类型的长度大于1，就将指针当做数组来处理
             String lastMember = members.get(members.size() - 1);
             String firstMember = members.get(0);
-            if (lastMember.contains("*") && allocAddressMap.containsKey(address) && !lastMember.contains("void *")) {
-                // 获取指针的类型
-                String type = "";
-                if (firstMember.contains("struct")) {
-                    type = firstMember.substring(firstMember.indexOf("struct ") + 7, firstMember.indexOf("{")).trim();
-                } else if (firstMember.contains("*")) {
-                    type = firstMember.substring(firstMember.indexOf("=") + 2, firstMember.indexOf("*")).trim();
-                }
+            if (lastMember.contains("*") && !lastMember.contains("void *")) {
+                for (String key : allocAddressMap.keySet()) {
+                    if (address.contains(key)) {
+                        // 获取指针所指向的变量的类型
+                        String type = "";
+                        if (firstMember.contains("struct")) {
+                            type = firstMember.substring(firstMember.indexOf("struct ") + 7, firstMember.indexOf("{")).trim();
+                        } else if (firstMember.contains("*")) {
+                            type = firstMember.substring(firstMember.indexOf("=") + 2, firstMember.indexOf("*")).trim();
+                        }
+                        // 多重指针要在type后面加“*”，例如int类型的二重指针，它指向的应该是一个int类型的一重指针，type应该是int*
+                        int multi = countString(lastMember, "*");
+                        while (multi >1) {
+                            type += "*";
+                            multi--;
+                        }
+                        if (!type.equals("")) {
+                            // 获取一个type类型占用多少内存
+                            writer.write("p sizeof(" + type + ")\n");
+                            writer.flush();
+                            String result = gdbReader.read(data);
+                            result = result.substring(result.indexOf("=") + 2).trim();
 
-                if (!type.equals("")) {
-                    // 获取一个type类型占用多少内存
-                    writer.write("p sizeof(" + type + ")\n");
-                    writer.flush();
-                    String result = gdbReader.read(data);
-                    result = result.substring(result.indexOf("=") + 2).trim();
+                            String mSize = allocAddressMap.get(key);
 
-                    String mSize = allocAddressMap.get(address);
-
-                    Integer n1 = new Integer(mSize);
-                    Integer n2 = new Integer(result);
-                    Integer length = n1 / n2;
-                    if (length > 1) {
-                        var.setType(type + " [" + length + "]");
+                            Integer n1 = new Integer(mSize);
+                            Integer n2 = new Integer(result);
+                            Integer length = n1 / n2;
+                            if (length > 1) {
+                                var.setType(type + " [" + length + "]");
+                            }
+                        }
                     }
                 }
             }
@@ -417,6 +435,17 @@ public class AnalLocal {
 
     private List<Variate> anaStruct(List<String> elems, Variate par) throws IOException{
 
+        List<Variate> innerObj = new ArrayList<>();
+
+
+        // 判断是否为可视化相关，并且数据域长度需要额外解析的类型
+        boolean isAnalyzeMemberSize = false;
+        Set<Map<String, String>> nameMap = null;
+        if (sizeNameMap.containsKey(par.getType())) {
+            isAnalyzeMemberSize = true;
+            nameMap = sizeNameMap.get(par.getType());
+        }
+
         List<String> names = new ArrayList<>();
         elems = elems.subList(1, elems.size() - 1);
         Stack<Character> stack = new Stack<>();
@@ -464,17 +493,119 @@ public class AnalLocal {
             if (index != -1) {
                 elem = elem.substring(1, index);
             }
-            //整合一下data和p，变成p.data或者*p->data
-            String memStr = (par.getType().contains("*") || par.getName().contains("*")) ? "->" : ".";
-            // <ElemType data,LNode *next> 比如这里*next 我们只要next
-            String name = (par.getName() + memStr + elem).replace("*", "");
 
-            names.add(name);
+            elem = elem.replace("*", "");
+
+            boolean isNeedToDealMemberSize = false;
+
+            if (isAnalyzeMemberSize == true && nameMap != null) {
+                // 获取nameMap中type与sizeName的映射关系
+                for(Map<String, String> map: nameMap) {
+                    if(map.get(elem) != null) {
+                        isNeedToDealMemberSize = true;
+                        String sizeName = map.get(elem);
+                        Variate variate = anaStructMemberSize(par, elem, sizeName);
+                        innerObj.add(variate);
+                    }
+                }
+            }
+
+            if (!isNeedToDealMemberSize) {
+                //整合一下data和p，变成p.data或者*p->data
+                String memStr = (par.getType().contains("*") || par.getName().contains("*")) ? "->" : ".";
+                // <ElemType data,LNode *next> 比如这里*next 我们只要next
+                String name = (par.getName() + memStr + elem).replace("*", "");
+
+                names.add(name);
+            }
+
 
         }
-        List<Variate> innerObj = divideType(names);
+        innerObj.addAll(divideType(names));
 
         return innerObj;
+    }
+
+    private Variate anaStructMemberSize(Variate par, String elem, String sizeName) throws IOException {
+
+        Variate var = null;
+
+        //解析出变量par与其成员之间的连接符，例如par是个指针，则连接符为"->"，即par->elem
+        String memStr = (par.getType().contains("*") || par.getName().contains("*")) ? "->" : ".";
+        String elemName = "";
+
+        // 处理sizenamemap中对应数据结构的数据域，通过获取如长度(size)等数据，对该数据域进行二次解析
+        // 如rcd->size，在获取size后对动态数组rcd进行二次解析，实现动态数组的解析
+        if (sizeName != null) {
+            // 用于处理数据域长度变量名中存在类似 elem:lastIndex#+1 的情况
+            // 上述情况下，bias 即为 +1，添加到下面的size中
+            int bias = 0;
+            int index = sizeName.indexOf("#");
+            if(index != -1) {
+                bias = evalBias(sizeName.substring(index + 1));
+                sizeName = sizeName.substring(0, index);
+            }
+            // 当sizeName是类似m*n的情况时，将m与n分别保存到sizeNameList中
+            // 若并非此情况，则sizeNameList长度为1，唯一元素为sizeName，方便统一处理
+            String[] sizeNameList;
+            if(sizeName.contains("*")) {
+                sizeNameList = sizeName.split("\\*");
+            } else {
+                sizeNameList = new String[1];
+                sizeNameList[0] = sizeName;
+            }
+            // 将字符串的size转换成数字，并进行合法性判断与偏移处理
+            List<Integer> shape = new ArrayList<>();
+            for(String s: sizeNameList) {
+                elemName = (par.getName() + memStr + s).replace("*", "");
+                //把G.vexs换成G.n 这样就可以打印出这个G有多少个顶点，然后遍历查询
+                writer.write("p " + elemName + "\n");
+                writer.flush();
+                String value = gdbReader.read(data);
+                if(value.indexOf("=") != -1) {
+                    int size = Integer.parseInt(value.substring(value.indexOf("=") + 2).trim());
+                    size += bias;
+                    // 添加限制，防止size因为未初始化而产生的随机数导致gdb卡在下面的for循环中
+                    if (size < sizeLowerLimit || size > sizeUpperLimit) {
+                        size = 0;
+                    }
+                    shape.add(size);
+                }
+            }
+            if(!shape.isEmpty()) {
+               // 解析结构体par的内部成员elem的name、type、value等属性
+                elemName = (par.getName() + memStr + elem).replace("*", "");
+                var = divideType(elemName);
+
+                List<Variate> arrs = new ArrayList<>(shape.get(0));
+                String arrType = null;
+                for (int i = 0; i <shape.get(0); i++) {
+                    String arrName = elemName + "[" + i + "]";
+                    Variate arr = divideType(arrName);
+
+                    // 当arrType还没赋值时获取变量类型，之后不再获取以提高解析速度
+                    if (arrType == null) {
+                        // 获取arr的类型
+                        writer.write("whatis " + arrName + "\n");
+                        writer.flush();
+                        arrType = gdbReader.read(data)
+                                .replace("type = ", "")
+                                .replace("&", "").trim();
+                    }
+
+                    // 目前的数据结构当中最多是二重指针
+                    if (shape.size() >= 2) {
+                        String type = arrType +  "[" +shape.get(1) + "]";
+                        arr.setType(type);
+                        arr.setInnerObj(anaArray(arr, null));
+                    }
+                    arrs.add(arr);
+                }
+                var.setInnerObj(arrs);
+            }
+        }
+
+        return var;
     }
 
     /**
@@ -1315,6 +1446,17 @@ public class AnalLocal {
         }
 
         return 0;
+    }
+
+    /**
+     * 获取字符串str中ch的数量
+     * @param str
+     * @param ch
+     * @return 返回ch的个数
+     */
+    private int countString(String str, String ch) {
+        String s = str.replace(ch,"");
+        return (str.length() - s.length())   / ch.length();
     }
 
 }

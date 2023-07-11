@@ -20,4 +20,6 @@ public class XDBSocketMsg<T> implements Serializable {
     private String type;
 
     private T content;
+
+    private String token;
 }

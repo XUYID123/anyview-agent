@@ -17,15 +17,23 @@ public class StuRecentHotDetailDto {
         private Long id;
 
         /**
-         * 登录账号/用户名, 对老师来说是工号, 对学生来说是学号
+         * 登录账号/用户名, 学号
          */
         private String username;
 
         /**
          * 用户的姓名
          */
-        protected String name;
+        private String name;
 
+        /**
+         * 班级名字
+         */
+        private String className;
+
+        /**
+         * 数量
+         */
         private Integer count;
 
         @Override

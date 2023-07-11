@@ -6,10 +6,7 @@ import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.gdb.constant.XdbWebsocketEnum;
-import com.anyview.gdb.service.CodeService;
-import com.anyview.gdb.service.DebugService;
-import com.anyview.gdb.service.LabCodeService;
-import com.anyview.gdb.service.LabDebugService;
+import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.service.impl.DebugServiceImpl;
 import com.anyview.gdb.service.impl.LabCodeServiceImpl;
@@ -47,7 +44,7 @@ import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.ge
 @Slf4j
 @Component
 @Data
-@ServerEndpoint("/websocket/{token}/{workType}/{languageId}")
+@ServerEndpoint("/websocket/{token}")
 public class WebSocketServer {
 
     private UserInfo userInfo;
@@ -92,6 +89,13 @@ public class WebSocketServer {
         WebSocketServer.labDebugService = labDebugService;
     }
 
+    public static AccessControlService accessControlService;
+
+    @Autowired
+    public void setAccessControlService(AccessControlService accessControlService) {
+        WebSocketServer.accessControlService = accessControlService;
+    }
+
     private final static ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     // CodeService和DebugService中的Method对象
@@ -118,28 +122,16 @@ public class WebSocketServer {
     }
 
     @OnOpen
-    public void onOpen(Session session, @PathParam("token") String token, @PathParam("workType") Integer workType,
-                       @PathParam("languageId") Integer languageId) {
+    public void onOpen(Session session, @PathParam("token") String token) {
 
         UserInfo currentUser = JwtUtil.getCurrentUser(token);
         this.roleId = currentUser.getRoleId();
         this.userId = currentUser.getId();
         this.userInfo = currentUser;
-
-        if (token != null && !token.isEmpty()) {
-
-            GdbApplicationHelper.setCurrentUserInfo(JwtUtil.getCurrentUser(token));
-        }
+        this.session = session;
 
         userSessions.get(roleId).put(userId,session);
         log.info("{},{} 建立连接", roleId, userId);
-
-        this.workType = workType;
-        this.languageId = languageId;
-        InitInfo initInfo = new InitInfo(languageId, workType);
-        codeService.executeInitDebugger(initInfo);
-
-        GdbApplicationHelper.removeCurrentUserInfo();
 
     }
 
@@ -168,12 +160,39 @@ public class WebSocketServer {
         XDBSocketMsg<?> xdbSocketMsg = JSON.parseObject(message, XDBSocketMsg.class);
         if (xdbSocketMsg == null) {
             sendObjectMessage(ResultDto.buildSimpleErrorMessage("传递参数结构异常"));
+            GdbApplicationHelper.removeCurrentUserInfo();
             return;
+        }
+
+        String token = xdbSocketMsg.getToken();
+        if (token == null) {
+            sendObjectMessage(ResultDto.buildErrorMessage(401, "缺少token"));
+            GdbApplicationHelper.removeCurrentUserInfo();
+            return;
+        }
+        UserInfo user = JwtUtil.getCurrentUser(token);
+        if (user.isStudent() &&
+                !accessControlService.isCurrentUser(user, token)) {
+            sendObjectMessage(ResultDto.buildErrorMessage(406, "token已失效，请重新创建连接"));
+            GdbApplicationHelper.removeCurrentUserInfo();
+            close();
         }
 
         // 心跳机制
         if (XdbWebsocketEnum.ping.getRequest().equals(xdbSocketMsg.getType())) {
             sendObjectMessage(ResultDto.buildSuccessMessage("pong"));
+            GdbApplicationHelper.removeCurrentUserInfo();
+            return;
+        }
+
+        // 初始化CodeHandler
+        if (XdbWebsocketEnum.init.getRequest().equals(xdbSocketMsg.getType())) {
+            InitInfo initInfo = JSON.parseObject(xdbSocketMsg.getContent().toString(), InitInfo.class);
+            this.workType = initInfo.getWorkType();
+            this.languageId = initInfo.getLanguageId();
+            ResultDto<?> resultDto = codeService.executeInitDebugger(initInfo);
+            sendObjectMessage(resultDto);
+            GdbApplicationHelper.removeCurrentUserInfo();
             return;
         }
 
@@ -181,6 +200,7 @@ public class WebSocketServer {
         String methodName = XdbWebsocketEnum.valueOf(xdbSocketMsg.getType()).getMethod();
         if (methodName == null) {
             sendObjectMessage(ResultDto.buildSimpleErrorMessage("传递参数结构异常"));
+            GdbApplicationHelper.removeCurrentUserInfo();
             return;
         }
         // OJ题

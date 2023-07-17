@@ -18,6 +18,7 @@ import com.anyview.gdb.utils.debugger.core.dto.websocket.XDBSocketMsg;
 import com.anyview.utils.JwtUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.wnameless.json.unflattener.JsonUnflattener;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,8 @@ import javax.websocket.*;
 import javax.websocket.server.PathParam;
 import javax.websocket.server.ServerEndpoint;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -115,10 +118,10 @@ public class WebSocketServer {
         userSessions.put(EnumConstants.authorityEnum.teacher.getValue(), new ConcurrentHashMap<>());
         userSessions.put(EnumConstants.authorityEnum.student.getValue(), new ConcurrentHashMap<>());
 
-        Arrays.stream(ReflectionUtils.getDeclaredMethods(CodeServiceImpl.class)).forEach((Method m)-> OjMethodMap.put(m.getName(),m));
-        Arrays.stream(ReflectionUtils.getDeclaredMethods(DebugServiceImpl.class)).forEach((Method m)-> OjMethodMap.put(m.getName(),m));
-        Arrays.stream(ReflectionUtils.getDeclaredMethods(LabCodeServiceImpl.class)).forEach((Method m)-> LabMethodMap.put(m.getName(),m));
-        Arrays.stream(ReflectionUtils.getDeclaredMethods(LabDebugServiceImpl.class)).forEach((Method m)-> LabMethodMap.put(m.getName(),m));
+        Arrays.stream(ReflectionUtils.getDeclaredMethods(CodeServiceImpl.class)).forEach((Method m) -> OjMethodMap.put(m.getName(), m));
+        Arrays.stream(ReflectionUtils.getDeclaredMethods(DebugServiceImpl.class)).forEach((Method m) -> OjMethodMap.put(m.getName(), m));
+        Arrays.stream(ReflectionUtils.getDeclaredMethods(LabCodeServiceImpl.class)).forEach((Method m) -> LabMethodMap.put(m.getName(), m));
+        Arrays.stream(ReflectionUtils.getDeclaredMethods(LabDebugServiceImpl.class)).forEach((Method m) -> LabMethodMap.put(m.getName(), m));
     }
 
     @OnOpen
@@ -130,7 +133,7 @@ public class WebSocketServer {
         this.userInfo = currentUser;
         this.session = session;
 
-        userSessions.get(roleId).put(userId,session);
+        userSessions.get(roleId).put(userId, session);
         log.info("{},{} 建立连接", roleId, userId);
 
     }
@@ -147,7 +150,11 @@ public class WebSocketServer {
     @OnError
     public void onError(Throwable error) {
         GdbApplicationHelper.setCurrentUserInfo(userInfo);
-        log.error("websocket异常关闭:'{}', errorMessage:'{}', cause:'{}'", session, error.getMessage(), error.getCause());
+        StringWriter errors = new StringWriter();
+        error.printStackTrace(new PrintWriter(errors));
+        log.error("'{}','{}'的websocket连接异常关闭:'{}'", userId, userInfo.getName(), session);
+
+        log.error("WebSocket unCatchException: {}", errors);
         release();
         GdbApplicationHelper.removeCurrentUserInfo();
     }
@@ -157,7 +164,13 @@ public class WebSocketServer {
         GdbApplicationHelper.setCurrentUserInfo(userInfo);
         ResultDto<?> result = null;
 
-        XDBSocketMsg<?> xdbSocketMsg = JSON.parseObject(message, XDBSocketMsg.class);
+
+        XDBSocketMsg xdbSocketMsg = JSON.parseObject(message, XDBSocketMsg.class);
+        // 反扁平化
+        if (xdbSocketMsg.getContent() != null) {
+            xdbSocketMsg.setContent(JsonUnflattener.unflatten(xdbSocketMsg.getContent()));
+        }
+
         if (xdbSocketMsg == null) {
             sendObjectMessage(ResultDto.buildSimpleErrorMessage("传递参数结构异常"));
             GdbApplicationHelper.removeCurrentUserInfo();
@@ -187,7 +200,7 @@ public class WebSocketServer {
 
         // 初始化CodeHandler
         if (XdbWebsocketEnum.init.getRequest().equals(xdbSocketMsg.getType())) {
-            InitInfo initInfo = JSON.parseObject(xdbSocketMsg.getContent().toString(), InitInfo.class);
+            InitInfo initInfo = JSON.parseObject(xdbSocketMsg.getContent(), InitInfo.class);
             this.workType = initInfo.getWorkType();
             this.languageId = initInfo.getLanguageId();
             ResultDto<?> resultDto = codeService.executeInitDebugger(initInfo);
@@ -210,7 +223,7 @@ public class WebSocketServer {
             // 获取方法参数类型
             Class<?> parameterType = method.getParameterTypes()[0];
             // 根据方法参数类型将json字符串转换成java对象
-            Object parameter = JSON.parseObject(xdbSocketMsg.getContent().toString(), parameterType);
+            Object parameter = JSON.parseObject(xdbSocketMsg.getContent(), parameterType);
             // CodeService中的方法
             if (method.getDeclaringClass().equals(CodeServiceImpl.class)) {
                 log.info("用户{}请求{}", userId, methodName);
@@ -229,7 +242,7 @@ public class WebSocketServer {
             // 获取方法参数类型
             Class<?> parameterType = method.getParameterTypes()[0];
             // 根据方法参数类型将json字符串转换成java对象
-            Object parameter = JSON.parseObject(xdbSocketMsg.getContent().toString(), parameterType);
+            Object parameter = JSON.parseObject(xdbSocketMsg.getContent(), parameterType);
             // CodeService中的方法
             if (method.getDeclaringClass().equals(LabCodeServiceImpl.class)) {
                 log.info("用户{}请求{}", userId, methodName);
@@ -260,6 +273,7 @@ public class WebSocketServer {
             log.error("websocket发送消息:{} 失败,{}", message, e.getMessage());
         }
     }
+
     public void sendObjectMessage(Object message) {
         try {
             sendStringMessage(OBJECT_MAPPER.writeValueAsString(message));
@@ -307,12 +321,11 @@ public class WebSocketServer {
         CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
         if (codeHandler != null) {
             codeHandler.cleanFiles();
-            log.info("成功释放用户({})的codeHandler",userInfoLogString);
+            log.info("成功释放用户({})的codeHandler", userInfoLogString);
         } else {
-            log.info("无需释放用户({})的codeHandler,数据已经被清除",userInfoLogString);
+            log.info("无需释放用户({})的codeHandler,数据已经被清除", userInfoLogString);
         }
     }
-
 
 
 }

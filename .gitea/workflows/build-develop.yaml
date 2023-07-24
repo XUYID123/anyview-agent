@@ -148,7 +148,7 @@ jobs:
   deploy:
     if: true
     needs: [pre-build,build]
-    run-on: runner1
+    runs-on: runner1
     env:
       TAG_NAME: dev-${{ needs.pre-build.outputs.tag }} 
       REGISTRY: https://anyview.gdut.edu.cn/mirror-git     

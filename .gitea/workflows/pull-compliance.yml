@@ -1,0 +1,125 @@
+name: compliance
+
+on:
+  pull_request:
+
+jobs:
+  # files-changed:
+  #   runs-on: runner1
+  #   uses: ./.gitea/workflows/files-changed.yml
+
+  pre-build:
+    runs-on: runner1
+    outputs:
+      gateway: ${{ steps.changes.outputs.gateway }}
+      exam: ${{ steps.changes.outputs.exam }}
+      exercise: ${{ steps.changes.outputs.exercise }}
+      user: ${{ steps.changes.outputs.user }}
+      gdb: ${{ steps.changes.outputs.gdb }}
+      scheme: ${{ steps.changes.outputs.scheme }}
+    container:
+      # 使用支持docker的act镜像
+      image: catthehacker/ubuntu:act-latest
+      volumes: 
+        - /var/anyview/gitea_runner/cache:/root/.m2
+    env:
+      RUNNER_TOOL_CACHE: /toolcache
+    
+
+    steps:
+
+    - name: Checkout
+      uses: https://git.dsvision.net/actions/checkout@v3
+      with:
+        fetch-depth: 1
+        github-server-url: https://git.dsvision.net
+
+    - name: Files Changed
+      uses: https://git.dsvision.net/actions/paths-filter@v2
+      id: changes
+      with:
+        base: ${{ gitea.ref }}
+        filters: |
+          exercise:
+            - exercise/**
+            - basic/**
+            - pom.xml
+          gdb:
+            - gdb/**
+            - basic/**
+            - pom.xml
+          exam:
+            - exam/**
+            - basic/**
+            - pom.xml
+          user:
+            - user/**
+            - basic/**
+            - pom.xml
+          scheme:
+            - scheme/**
+            - basic/**
+            - pom.xml
+          gateway:
+            - gateway/**
+            - basic/**
+            - pom.xml
+
+
+    - name: Set up Maven
+      uses: https://git.dsvision.net/actions/setup-maven@v4.5
+      with:
+        maven-version: 3.6.3
+     
+    - name: Set up JDK 8
+      uses: https://git.dsvision.net/actions/setup-java@v3.11.0
+      with:
+        java-version: '8'
+        distribution: 'temurin'
+        # cache: 'maven'
+
+    - name: Build with Maven
+      run: |
+        mvn clean install
+        cd basic && mvn clean install                              
+
+  build:
+    env:
+      RUNNER_TOOL_CACHE: /toolcache
+      TZ: Asia/Shanghai
+    strategy:
+      matrix:
+        service: [exercise, exam, user, gdb, scheme, gateway]
+        include:
+          - service: exercise
+            isBuild: ${{ needs.pre-build.outputs.exercise }}
+          - service: exam
+            isBuild: ${{ needs.pre-build.outputs.exam }}
+          - service: user
+            isBuild: ${{ needs.pre-build.outputs.user }}
+          - service: gdb
+            isBuild: ${{ needs.pre-build.outputs.gdb }}
+          - service: scheme
+            isBuild: ${{ needs.pre-build.outputs.scheme }}
+          - service: gateway
+            isBuild: ${{ needs.pre-build.outputs.gateway }}
+    needs: [pre-build]
+    runs-on: runner1
+    if: matrix.isBuild == 'true' 
+    container:
+      # 使用支持docker的act镜像
+      image: anyview.gdut.edu.cn/mirror-git/lib/ubuntu-java:act-latest
+      volumes: 
+        - /var/anyview/gitea_runner/cache:/root/.m2
+
+    steps:
+       
+    - name: Checkout
+      uses: https://git.dsvision.net/actions/checkout@v3
+      with:
+        github-server-url: https://git.dsvision.net
+
+
+    - name: Build with Maven
+      run: |
+        cd ${{ matrix.service }} && mvn package                                      

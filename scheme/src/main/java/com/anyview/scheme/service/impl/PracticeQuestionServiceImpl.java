@@ -30,6 +30,8 @@ import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static java.util.Collections.list;
 import static java.util.Collections.max;
 import static java.util.Comparator.comparing;
 
@@ -254,6 +256,19 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         List<Long> publicSchoolIds = practiceQuestionAndSchoolDao.getIdByPracticeQuestionId(question.getId());
         practiceQuestionDto.setSpecificSchoolIds(publicSchoolIds);
 
+        //查询已有的题号
+        Long bankId = question.getBankId();
+        List<PracticeQuestion> simplePracticeQuestion = practiceQuestionDao.findSimplePracticeQuestionByBankId(bankId);
+        Set<Integer> simplePracticeQuestionNums = simplePracticeQuestion.stream().map(PracticeQuestion::getNum).collect(Collectors.toSet());
+        simplePracticeQuestionNums.add(1);
+        //获取所有的题号
+        List<Integer> totalPracticeQuestionNums = new ArrayList<>();
+        for (int i = 1; i < 1000; i++) {
+            totalPracticeQuestionNums.add(i);
+        }
+        //得到可用的题号
+        totalPracticeQuestionNums.removeAll(simplePracticeQuestionNums);
+        practiceQuestionDto.setAvailableNums(new ArrayList<>(totalPracticeQuestionNums));
 
         return practiceQuestionDto;
     }

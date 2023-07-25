@@ -159,7 +159,7 @@ jobs:
 
     - name: Deploy Exercise
       uses: https://git.dsvision.net/actions/ssh-action@master
-      if: ${{ needs.pre-build.outputs.exercise }}
+      if: needs.pre-build.outputs.exercise == 'true'
       with:
         host: ${{ secrets.DEV_HOST }}
         username: ${{ secrets.DEV_USERNAME }}
@@ -173,7 +173,7 @@ jobs:
 
     - name: Deploy Exam
       uses: https://git.dsvision.net/actions/ssh-action@master
-      if: ${{ needs.pre-build.outputs.exam }}
+      if: needs.pre-build.outputs.exam == 'true'
       with:
         host: ${{ secrets.DEV_HOST }}
         username: ${{ secrets.DEV_USERNAME }}
@@ -187,7 +187,7 @@ jobs:
 
     - name: Deploy User
       uses: https://git.dsvision.net/actions/ssh-action@master
-      if: ${{ needs.pre-build.outputs.user }}
+      if: needs.pre-build.outputs.user == 'true'
       with:
         host: ${{ secrets.DEV_HOST }}
         username: ${{ secrets.DEV_USERNAME }}
@@ -201,7 +201,7 @@ jobs:
 
     - name: Deploy Gateway
       uses: https://git.dsvision.net/actions/ssh-action@master
-      if: ${{ needs.pre-build.outputs.gateway }}
+      if: needs.pre-build.outputs.gateway == 'true'
       with:
         host: ${{ secrets.DEV_HOST }}
         username: ${{ secrets.DEV_USERNAME }}
@@ -215,7 +215,7 @@ jobs:
 
     - name: Deploy Scheme
       uses: https://git.dsvision.net/actions/ssh-action@master
-      if: ${{ needs.pre-build.outputs.scheme }}
+      if: needs.pre-build.outputs.scheme == 'true'
       with:
         host: ${{ secrets.DEV_HOST }}
         username: ${{ secrets.DEV_USERNAME }}
@@ -230,7 +230,7 @@ jobs:
 
     - name: Deploy Gdb
       uses: https://git.dsvision.net/actions/ssh-action@master
-      if: ${{ needs.pre-build.outputs.gdb }}
+      if: needs.pre-build.outputs.gdb == 'true'
       with:
         host: ${{ secrets.DEV_HOST }}
         username: ${{ secrets.DEV_USERNAME }}

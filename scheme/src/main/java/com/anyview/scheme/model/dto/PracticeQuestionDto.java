@@ -59,4 +59,6 @@ public class PracticeQuestionDto extends PracticeQuestion {
     /** 练习题截至时间 */
     private Date finishTime;
 
+    /** 可用的题号 */
+    private List<Integer> availableNums;
 }

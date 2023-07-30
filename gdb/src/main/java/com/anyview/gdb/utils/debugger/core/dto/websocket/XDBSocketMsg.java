@@ -15,9 +15,11 @@ import java.io.Serializable;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class XDBSocketMsg<T> implements Serializable {
+public class XDBSocketMsg implements Serializable {
 
     private String type;
 
-    private T content;
+    private String content;
+
+    private String token;
 }

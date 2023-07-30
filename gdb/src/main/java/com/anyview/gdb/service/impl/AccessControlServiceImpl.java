@@ -6,6 +6,8 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.AccessControl;
 import com.anyview.gdb.service.AccessControlService;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.anyview.utils.JwtUtil;
+import lombok.var;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -62,6 +64,7 @@ public class AccessControlServiceImpl extends BaseServiceImpl<Long, AccessContro
 
     @Override
     public boolean isCurrentUser(UserInfo user, String token) {
-        return Objects.equals(token, redisTemplate.opsForHash().get(RedisKeys.STUDENT_LOGIN_TOKEN_HASH_KEY, RedisKeys.getRedisHashKey(user)));
+        Long lastLoginTime =  JwtUtil.getIssuedAt(JwtUtil.getBody(token)).getTime();
+        return Objects.equals(lastLoginTime, redisTemplate.opsForHash().get(RedisKeys.LOGIN_DATE_HASH_KEY, RedisKeys.getRedisHashKey(user)));
     }
 }

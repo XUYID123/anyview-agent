@@ -60,7 +60,6 @@ public class LabDebugServiceImpl implements LabDebugService {
     LabQuestIonService labQuestionService;
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public ResultDto<?> executeStartDebug(DebugInfo debugInfo) {
         LabExercise labExercise = labExerciseService.getExercise(debugInfo.getLabExerciseId());
         // 获取作业答案中的观测点

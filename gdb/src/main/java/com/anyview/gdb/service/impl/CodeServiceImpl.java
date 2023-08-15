@@ -74,7 +74,6 @@ public class CodeServiceImpl implements CodeService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public ResultDto<?> executeCompile(CompileFormat compileFormat) throws TransformerConfigurationException {
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
         Integer eId = compileFormat.getEID();
@@ -122,7 +121,6 @@ public class CodeServiceImpl implements CodeService {
     }
 
     @Override
-    @Transactional
     public ResultDto<?> executeRunGroup(RunFormat runFormat) throws TransformerConfigurationException {
         Exercise exercise = exerciseService.getExercise(runFormat.getEID());
         Date randomUpdateTime = exercise.getRandomUpdateTime();

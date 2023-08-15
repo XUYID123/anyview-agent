@@ -5,7 +5,7 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
-import com.anyview.gdb.constant.XdbWebsocketEnum;
+import com.anyview.gdb.enums.XdbWebsocketEnum;
 import com.anyview.gdb.service.*;
 import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.service.impl.DebugServiceImpl;

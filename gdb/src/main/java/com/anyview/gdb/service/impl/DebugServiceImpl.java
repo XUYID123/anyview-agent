@@ -46,7 +46,6 @@ public class DebugServiceImpl implements DebugService {
     QuestionService questionService;
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public ResultDto<?> executeStartDebug(DebugFormat debugFormat) {
         Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
         // 获取作业答案中的观测点

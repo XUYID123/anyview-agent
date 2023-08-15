@@ -57,7 +57,6 @@ public class LabCodeServiceImpl implements LabCodeService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public ResultDto<?> executeCompile(CompileInfo compileInfo){
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
         Long eId = compileInfo.getLabExerciseId();

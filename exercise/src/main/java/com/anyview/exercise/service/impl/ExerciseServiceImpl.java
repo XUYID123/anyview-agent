@@ -545,6 +545,8 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             Integer processProportion = scoreTableDao.findProcessProportion(schemeId, classId);
             //过滤已添加的成绩表
             List<ScoreTable> needInsert = students.stream().filter(student -> !existedSids.contains(student.getId())).map(student -> {
+                //埋点
+                log.error("studentDataListOfScheme方法懒加载触发,sid:{},cid:{},vid:{}",student.getId(),classId,schemeId);
                 ScoreTable scoreTable = new ScoreTable();
                 scoreTable.setPassNum(0);
                 scoreTable.setCorrectFlag(0);

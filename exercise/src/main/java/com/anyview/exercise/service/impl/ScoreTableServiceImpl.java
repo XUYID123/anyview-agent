@@ -136,6 +136,8 @@ public class ScoreTableServiceImpl extends BaseServiceImpl<Long, ScoreTable> imp
             //TODO 取消懒加载，由user和scheme接管  暂不优化，先兼容本学期
             // 新生成
             if (scoreTable == null) {
+                //埋点
+                log.error("studentDataListOfScheme方法懒加载触发,sid:{},cid:{},vid:{}",student.getId(),classId,schemeId);
                 scoreTable = new ScoreTable();
                 scoreTable.setSid(student.getId());
                 scoreTable.setCid(classId);

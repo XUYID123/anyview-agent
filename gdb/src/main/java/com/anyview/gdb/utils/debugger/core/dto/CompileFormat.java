@@ -12,9 +12,9 @@ import java.util.Date;
 public class CompileFormat {
 
     /**
-     * 解析后的题目内容
+     * 题目名称
      */
-    private QuestionRes questionRes;
+    private String questionFullName;
     /**
      * 题目id
      */

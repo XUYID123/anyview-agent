@@ -63,13 +63,15 @@ public class CodeServiceImpl implements CodeService {
     @Override
     public ResultDto<?> executeInitDebugger(InitInfo initInfo) {
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();
-//        cleanCodeHandler(codeHandlerId);
-        // todo 资源清理
-//        if(isContain(codeHandlerId)){
-//            cleanAllResource(codeHandlerId);
-//        }
-        CodeHandler codeHandler = createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
-        putCodeHandler(codeHandlerId, codeHandler);
+
+        CodeHandler oldHandler = getHandlerById(codeHandlerId);
+        CodeHandler newHandler = createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
+
+        if (Objects.isNull(oldHandler) || (oldHandler.getClass() != newHandler.getClass())) {
+            log.info("更换新的Handler");
+            putCodeHandler(codeHandlerId, newHandler);
+        }
+
         return ResultDto.buildSuccessResult();
     }
 
@@ -122,6 +124,11 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     public ResultDto<?> executeRunGroup(RunFormat runFormat) throws TransformerConfigurationException {
+        ResultDto<?> resultDto = executeCompile(runFormat);
+        if (!resultDto.toString().contains("编译成功<br>")) {
+            return resultDto;
+        }
+
         Exercise exercise = exerciseService.getExercise(runFormat.getEID());
         Date randomUpdateTime = exercise.getRandomUpdateTime();
         Question question = questionService.getById(exercise.getPid());

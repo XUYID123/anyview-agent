@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import javax.xml.transform.TransformerConfigurationException;
 import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.COMMA;
@@ -31,6 +32,9 @@ public class DebugServiceImpl implements DebugService {
 
     @Resource
     private ExerciseService exerciseService;
+
+    @Resource
+    private CodeServiceImpl codeService;
 
     @Resource
     private VisualService visualService;
@@ -46,7 +50,12 @@ public class DebugServiceImpl implements DebugService {
     QuestionService questionService;
 
     @Override
-    public ResultDto<?> executeStartDebug(DebugFormat debugFormat) {
+    public ResultDto<?> executeStartDebug(DebugFormat debugFormat) throws TransformerConfigurationException {
+        ResultDto<?> resultDto = codeService.executeCompile(debugFormat);
+        if (!resultDto.toString().contains("编译成功<br>")) {
+            return resultDto;
+        }
+
         Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
         // 获取作业答案中的观测点
         List<String> watchPointList = exerciseService.getExerciseWatchPoints(exercise);

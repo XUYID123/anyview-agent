@@ -183,7 +183,7 @@ jobs:
             docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_stable:${{ env.TAG_NAME }} 
           fi
           if ${{ needs.pre-build.outputs.gdb }} ; then 
-            docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_stable:${{ env.TAG_NAME }} /usr/sbin/init 
+            docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_stable:${{ env.TAG_NAME }} 
           fi
           echo ----------暂停容器----------
           docker stop fe_all && docker start fe_maintain

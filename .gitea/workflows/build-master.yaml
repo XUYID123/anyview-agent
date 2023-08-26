@@ -192,10 +192,10 @@ jobs:
       uses: https://git.dsvision.net/actions/ssh-action@master
       if: needs.pre-build.outputs.exercise == 'true'
       with:
-        host: ${{ secrets.DEV_HOST }}
-        username: ${{ secrets.DEV_USERNAME }}
-        key: ${{ secrets.DEV_KEY }}
-        port: ${{ secrets.DEV_PORT }}
+        host: ${{ secrets.MASTER_HOST }}
+        username: ${{ secrets.MASTER_USERNAME }}
+        key: ${{ secrets.MASTER_KEY }}
+        port: ${{ secrets.MASTER_PORT }}
         command_timeout: 900s
         script: |
           docker rm -f be_exercise_test 
@@ -206,10 +206,10 @@ jobs:
       uses: https://git.dsvision.net/actions/ssh-action@master
       if: needs.pre-build.outputs.exam == 'true'
       with:
-        host: ${{ secrets.DEV_HOST }}
-        username: ${{ secrets.DEV_USERNAME }}
-        key: ${{ secrets.DEV_KEY }}
-        port: ${{ secrets.DEV_PORT }}
+        host: ${{ secrets.MASTER_HOST }}
+        username: ${{ secrets.MASTER_USERNAME }}
+        key: ${{ secrets.MASTER_KEY }}
+        port: ${{ secrets.MASTER_PORT }}
         command_timeout: 900s
         script: |
           docker rm -f be_exam_test 
@@ -220,10 +220,10 @@ jobs:
       uses: https://git.dsvision.net/actions/ssh-action@master
       if: needs.pre-build.outputs.user == 'true'
       with:
-        host: ${{ secrets.DEV_HOST }}
-        username: ${{ secrets.DEV_USERNAME }}
-        key: ${{ secrets.DEV_KEY }}
-        port: ${{ secrets.DEV_PORT }}
+        host: ${{ secrets.MASTER_HOST }}
+        username: ${{ secrets.MASTER_USERNAME }}
+        key: ${{ secrets.MASTER_KEY }}
+        port: ${{ secrets.MASTER_PORT }}
         command_timeout: 900s
         script: |
           docker rm -f be_user_test 
@@ -234,10 +234,10 @@ jobs:
       uses: https://git.dsvision.net/actions/ssh-action@master
       if: needs.pre-build.outputs.gateway == 'true'
       with:
-        host: ${{ secrets.DEV_HOST }}
-        username: ${{ secrets.DEV_USERNAME }}
-        key: ${{ secrets.DEV_KEY }}
-        port: ${{ secrets.DEV_PORT }}
+        host: ${{ secrets.MASTER_HOST }}
+        username: ${{ secrets.MASTER_USERNAME }}
+        key: ${{ secrets.MASTER_KEY }}
+        port: ${{ secrets.MASTER_PORT }}
         command_timeout: 900s
         script: |
           docker rm -f be_gateway_test 
@@ -248,10 +248,10 @@ jobs:
       uses: https://git.dsvision.net/actions/ssh-action@master
       if: needs.pre-build.outputs.scheme == 'true'
       with:
-        host: ${{ secrets.DEV_HOST }}
-        username: ${{ secrets.DEV_USERNAME }}
-        key: ${{ secrets.DEV_KEY }}
-        port: ${{ secrets.DEV_PORT }}
+        host: ${{ secrets.MASTER_HOST }}
+        username: ${{ secrets.MASTER_USERNAME }}
+        key: ${{ secrets.MASTER_KEY }}
+        port: ${{ secrets.MASTER_PORT }}
         command_timeout: 900s
         script: |
           docker rm -f be_scheme_test 
@@ -263,10 +263,10 @@ jobs:
       uses: https://git.dsvision.net/actions/ssh-action@master
       if: needs.pre-build.outputs.gdb == 'true'
       with:
-        host: ${{ secrets.DEV_HOST }}
-        username: ${{ secrets.DEV_USERNAME }}
-        key: ${{ secrets.DEV_KEY }}
-        port: ${{ secrets.DEV_PORT }}
+        host: ${{ secrets.MASTER_HOST }}
+        username: ${{ secrets.MASTER_USERNAME }}
+        key: ${{ secrets.MASTER_KEY }}
+        port: ${{ secrets.MASTER_PORT }}
         command_timeout: 900s
         script: |
           docker rm -f be_gdb_test 

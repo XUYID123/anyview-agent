@@ -24,6 +24,7 @@ import org.dozer.DozerBeanMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
 import javax.annotation.Resource;
@@ -31,7 +32,6 @@ import javax.servlet.ServletOutputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static java.util.Collections.list;
 import static java.util.Collections.max;
 import static java.util.Comparator.comparing;
 
@@ -192,9 +192,9 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
     private void insertOptionSelectJsons(PracticeQuestionDto practiceQuestionDto) {
         //选择题添加选项
         if (QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(practiceQuestionDto.getType())
-                ||QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(practiceQuestionDto.getType())) {
+                || QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(practiceQuestionDto.getType())) {
             //添加practiceQuestionId
-            for (int i = 0;i<practiceQuestionDto.getOptionSelects().size();i++) {
+            for (int i = 0; i < practiceQuestionDto.getOptionSelects().size(); i++) {
                 practiceQuestionDto.getOptionSelects().get(i).setPracticeQuestionId(practiceQuestionDto.getId());
                 practiceQuestionDto.getOptionSelects().get(i).setOrder(i);
             }
@@ -246,9 +246,13 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         practiceQuestionDto.setOptionSolution(practiceQuestionSolution.getOptionSolution());
         //获取选项
         if (QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue().equals(practiceQuestionDto.getType())
-                ||QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(practiceQuestionDto.getType())) {
+                || QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue().equals(practiceQuestionDto.getType())) {
             List<OptionSelect> optionSelects = getOptionSelectList(practiceQuestionDto.getId());
             practiceQuestionDto.setOptionSelects(optionSelects);
+        }
+        // 前端不能接收null
+        if (practiceQuestionDto.getOptionSelects() == null) {
+            practiceQuestionDto.setOptionSelects(new ArrayList<>());
         }
         //添加学校
         List<String> publicSchools = practiceQuestionAndSchoolDao.getNameByPracticeQuestionId(question.getId());
@@ -322,15 +326,18 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
     }
 
 
-
-    /** 根据practiceQuestion获取选项 */
-    public List<OptionSelect> getOptionSelectList(Long pqId){
+    /**
+     * 根据practiceQuestion获取选项
+     */
+    public List<OptionSelect> getOptionSelectList(Long pqId) {
         List<OptionSelect> os = optionSelectDao.findListByLabPracticeQuestionId(pqId);
         os.sort(Comparator.comparingInt(OptionSelect::getOrder));
         return os;
     }
 
-    /** 根据practiceQuestion获取答案 */
+    /**
+     * 根据practiceQuestion获取答案
+     */
     public PracticeQuestionSolution getSolution(Long practiceQuestionId) throws JsonProcessingException {
         Map<String, Object> params = Collections.singletonMap("practiceQuestionId", practiceQuestionId);
         List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
@@ -339,7 +346,7 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
             PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
             String optionSolutionJson = practiceQuestionSolution.getOptionSolutionJson();
             if (optionSolutionJson != null) {
-                practiceQuestionSolution.setOptionSolution(objectMapper.readValue(optionSolutionJson,List.class));
+                practiceQuestionSolution.setOptionSolution(objectMapper.readValue(optionSolutionJson, List.class));
             }
             return practiceQuestionSolution;
         }
@@ -360,7 +367,7 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
                 // TODO: 待定--注意这里分数也要初始化，还有练习状态等
                 String exerciseJson = Arrays.toString(new boolean[practiceQuestion.getOptionSelects().size()]);
                 practiceExerciseDao.updateExerciseByPracticeContentId(practiceContent.getId(), exerciseJson);
-            } else  if (!oldType.equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())
+            } else if (!oldType.equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())
                     && practiceQuestion.getType().equals(QuestionEnum.practiceQuestionTypeEnum.FILL_THE_BLANKS.getValue())) {
                 // 如果之前是填空题，现在不是填空题，需要把学生答案置空
                 practiceExerciseDao.updateExerciseByPracticeContentId(practiceContent.getId(), "");
@@ -387,8 +394,8 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
      */
     private void practiceQuestionCheckAndConversion(PracticeQuestionDto practiceQuestionDto) throws JsonProcessingException {
         //不是选择题直接返回
-        if (!practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())&&
-                !practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue())){
+        if (!practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue()) &&
+                !practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue())) {
             return;
         }
         //检验选择题选项和答案
@@ -404,8 +411,8 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
     @Override
     public String checkPracticeQuestionOptionSelect(PracticeQuestionDto practiceQuestionDto) {
         //不是选择题直接返回
-        if (!practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue())&&
-                !practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue())){
+        if (!practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.SINGLE_CHOICE.getValue()) &&
+                !practiceQuestionDto.getType().equals(QuestionEnum.practiceQuestionTypeEnum.MULTIPLE_CHOICE.getValue())) {
             return null;
         }
         //检验选项
@@ -418,7 +425,7 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         }
         //检验单选题和多选题正确答案数目是否正确
         int num = 0;
-        for (int i =0; i < practiceQuestionDto.getOptionSolution().size();i++) {
+        for (int i = 0; i < practiceQuestionDto.getOptionSolution().size(); i++) {
             if (practiceQuestionDto.getOptionSolution().get(i)) {
                 num++;
             }
@@ -462,11 +469,11 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
 
     private void checkKnowledgePoint(List<KnowledgePoint> knowledgePoints) {
         BigDecimal d = new BigDecimal("0");
-        for(KnowledgePoint knowledgePoint : knowledgePoints){
+        for (KnowledgePoint knowledgePoint : knowledgePoints) {
             BigDecimal weight = new BigDecimal(Double.toString(knowledgePoint.getWeight()));
             d = new BigDecimal(Double.toString(d.add(weight).doubleValue()));
         }
-        if (!new Double(1).equals( d.doubleValue())) {
+        if (!new Double(1).equals(d.doubleValue())) {
             throw new RuntimeException("知识点权值不为1");
         }
     }

@@ -1,5 +1,4 @@
 package com.anyview.scheme.service.impl;
-
 import com.anyview.scheme.service.excel.labquestion.GenerateLabQuestionsExcel;
 import com.anyview.scheme.service.excel.practicequestion.GeneratePracticeQuestionsExcel;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -261,6 +260,19 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         List<Long> publicSchoolIds = practiceQuestionAndSchoolDao.getIdByPracticeQuestionId(question.getId());
         practiceQuestionDto.setSpecificSchoolIds(publicSchoolIds);
 
+        //查询已有的题号
+        Long bankId = question.getBankId();
+        List<PracticeQuestion> simplePracticeQuestion = practiceQuestionDao.findSimplePracticeQuestionByBankId(bankId);
+        Set<Integer> simplePracticeQuestionNums = simplePracticeQuestion.stream().map(PracticeQuestion::getNum).collect(Collectors.toSet());
+        simplePracticeQuestionNums.add(1);
+        //获取所有的题号
+        List<Integer> totalPracticeQuestionNums = new ArrayList<>();
+        for (int i = 1; i < 1000; i++) {
+            totalPracticeQuestionNums.add(i);
+        }
+        //得到可用的题号
+        totalPracticeQuestionNums.removeAll(simplePracticeQuestionNums);
+        practiceQuestionDto.setAvailableNums(new ArrayList<>(totalPracticeQuestionNums));
 
         return practiceQuestionDto;
     }
@@ -328,7 +340,7 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
      */
     public PracticeQuestionSolution getSolution(Long practiceQuestionId) throws JsonProcessingException {
         Map<String, Object> params = Collections.singletonMap("practiceQuestionId", practiceQuestionId);
-        List<PracticeQuestionSolution> practiceQuestionSolutions = practiceQuestionSolutionDao.findByParams(params);
+        List<PracticeQuestionSolution> practiceQuestionSolutions =  practiceQuestionSolutionDao.findByParams(params);
         if (practiceQuestionSolutions != null && practiceQuestionSolutions.size() > 0) {
             ObjectMapper objectMapper = new ObjectMapper();
             PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);

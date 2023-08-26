@@ -1,0 +1,62 @@
+name: files-changed
+
+on:
+  workflow_call:
+    outputs:
+      basic:
+        value: ${{ jobs.detect.outputs.basic }}
+      gateway:
+        value: ${{ jobs.detect.outputs.gateway }}
+      exam:
+        value: ${{ jobs.detect.outputs.exam }}
+      exercise:
+        value: ${{ jobs.detect.outputs.exercise }}
+      user:
+        value: ${{ jobs.detect.outputs.user }}
+      gdb:
+        value: ${{ jobs.detect.outputs.gdb }}
+      scheme:
+        value: ${{ jobs.detect.outputs.scheme }}
+
+jobs:
+  detect:
+    runs-on: runner1
+    outputs:
+      gateway: ${{ steps.changes.outputs.gateway }}
+      exam: ${{ steps.changes.outputs.exam }}
+      exercise: ${{ steps.changes.outputs.exercise }}
+      user: ${{ steps.changes.outputs.user }}
+      gdb: ${{ steps.changes.outputs.gdb }}
+      scheme: ${{ steps.changes.outputs.scheme }}
+    steps:
+      - uses: https://git.dsvision.net/actions/checkout@v3
+      - uses: https://git.dsvision.net/actions/paths-filter@v2
+        id: changes
+        with:
+          base: ${{ gitea.ref }}
+          filters: |
+
+            exercise:
+              - exercise/**
+              - basic/**
+              - pom.xml
+            gdb:
+              - gdb/**
+              - basic/**
+              - pom.xml
+            exam:
+              - exam/**
+              - basic/**
+              - pom.xml
+            user:
+              - user/**
+              - basic/**
+              - pom.xml
+            scheme:
+              - scheme/**
+              - basic/**
+              - pom.xml
+            gateway:
+              - gateway/**
+              - basic/**
+              - pom.xml

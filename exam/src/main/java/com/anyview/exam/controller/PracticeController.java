@@ -182,17 +182,19 @@ public class PracticeController {
 
     /***
      * @param examCorrectExcelDataDtoList   需要导出表格数据的
+     * @param flag   导出excel的内容,0为成绩,1为完成题目数
      * @param response  当前http响应
      * @throws IOException IOException
      */
     @PostMapping("/download")
     @ExamControllerLog(description = "导出练习信息")
     public void download(@RequestBody List<ExamCorrectExcelDataDto> examCorrectExcelDataDtoList,
+                         @RequestParam(defaultValue = "0") int flag,
                          HttpServletResponse response) throws IOException {
-        // 只需要 班级 || 学号 || 姓名 || xxx第1章作业(作业名) || xxx第二章作业(作业名)
+        // 只需要 班级 || 学号 || 姓名 || xxx第1章作业(作业名) || xxx第二章作业(作业名) || 总成绩
         //                          >> 每人、每次作业总分
         // 本地map存储，筛选每个学生的信息，get后向里添加。一次练习得新添加一个格
-        List<Map<String, Object>> mapList = practiceService.solveExcelData(examCorrectExcelDataDtoList);
+        List<Map<String, Object>> mapList = practiceService.solveExcelData(examCorrectExcelDataDtoList,flag);
         response.setContentType("application/octet-stream");
         response.setHeader("Content-disposition", "attachment;filename=practiceSituation.xlsx");
         response.flushBuffer();

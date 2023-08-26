@@ -1,9 +1,16 @@
 package com.anyview.exercise.entity;
 
+import com.anyview.entity.Exercise;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Data
 @NoArgsConstructor
@@ -86,45 +93,55 @@ public class ExerciseScoringCriteria {
     /**
      * 圈复杂度
      */
-    @TableField(value = "cyclomatic_complexity")
     private double cyclomaticComplexity;
 
     /**
      * 数据结构复杂度
      */
-    @TableField(value = "data_structure_complexity")
     private double dataStructureComplexity;
 
     /**
      * 扇入扇出复杂度
      */
-    @TableField(value = "fanin_fanout_complexity")
     private double faninFanoutComplexity;
 
     /**
      * 程序长度复杂度
      */
-    @TableField(value = "halstead_complexity")
     private double halsteadComplexity;
 
     /**
      * 嵌套复杂度
      */
-    @TableField(value = "nested_complexity")
     private double nestedComplexity;
 
     /**
      * 时间复杂度
      */
-    @TableField(value = "time_complexity")
     private double timeComplexity;
 
     /**
      * 空间复杂度
      */
-    @TableField(value = "space_complexity")
     private double spaceComplexity;
 
 
-
+    public static List<ExerciseScoringCriteria> buildExerciseScoringCriteria(List<Exercise> proExeList, List<ExerciseComplexity> exerciseComplexities) {
+        if (CollectionUtils.isEmpty(exerciseComplexities)){
+            return proExeList.stream().map(e -> new ExerciseScoringCriteria(e.getEid(), e.getPid(), e.getRunErrCount(), e.getCmpCount(), e.getCmpRightCount(), e.getCmpErrorCount(),
+                    e.getRunRightCount(), e.getExerciseStatus(), e.getAccumTime(), e.getScore(), e.getQualityScore(), e.getProcessScore(),
+                    e.getManualQualityScore(), e.getManualProcessScore(), 0, 0,
+                    0, 0, 0,
+                    0, 0)).collect(Collectors.toList());
+        }
+        Map<Long, List<ExerciseComplexity>> collect = exerciseComplexities.stream().collect(Collectors.groupingBy(ExerciseComplexity::getPid));
+        return proExeList.stream().map(e -> {
+            ExerciseComplexity exerciseComplexity = collect.get(e.getPid()).get(0);
+            return new ExerciseScoringCriteria(e.getEid(), e.getPid(), e.getRunErrCount(), e.getCmpCount(), e.getCmpRightCount(), e.getCmpErrorCount(),
+                    e.getRunRightCount(), e.getExerciseStatus(), e.getAccumTime(), e.getScore(), e.getQualityScore(), e.getProcessScore(),
+                    e.getManualQualityScore(), e.getManualProcessScore(), exerciseComplexity.getCyclomaticComplexity(), exerciseComplexity.getDataStructureComplexity(),
+                    exerciseComplexity.getFaninFanoutComplexity(), exerciseComplexity.getHalsteadComplexity(), exerciseComplexity.getNestedComplexity(),
+                    exerciseComplexity.getTimeComplexity(), exerciseComplexity.getSpaceComplexity());
+        }).collect(Collectors.toList());
+    }
 }

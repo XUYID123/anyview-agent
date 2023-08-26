@@ -18,6 +18,9 @@ public class PracticeCorrectDto {
     private String studentName;
     /** 可能有多个班级 **/
     private List<String> className;
-    /** 对应的是练习-分数 **/
-    private Map<Long, Integer> score;
+    /** 对应的是练习-(分数)/(完成题目/总题目) **/
+    private Map<Long, String> score;
+
+    /** 总成绩 **/
+    private String totalScore;
 }

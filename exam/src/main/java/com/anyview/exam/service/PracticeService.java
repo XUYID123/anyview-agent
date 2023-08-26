@@ -153,9 +153,10 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * 整理需要导出表格的数据
      *
      * @param practiceCorrectExcelDataDtoList 可获取的信息
+     * @param flag  导出excel的内容,0为成绩,1为完成题目数
      * @return 整理后的数据
      */
-    List<Map<String, Object>> solveExcelData(List<ExamCorrectExcelDataDto> practiceCorrectExcelDataDtoList);
+    List<Map<String, Object>> solveExcelData(List<ExamCorrectExcelDataDto> practiceCorrectExcelDataDtoList,int flag);
 
     /**
      * 获取二维码：懒加载

@@ -98,6 +98,7 @@ public class ExcelUtils {
             entity.setNeedMerge(true);
             colList.add(entity);
         }
+        colList.add(new ExcelExportEntity("总成绩", "totalScore", 18));
 
         List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
         Map<Long, PracticeCorrectDto> studentData = (Map<Long, PracticeCorrectDto>) params.get("studentData");
@@ -112,7 +113,8 @@ public class ExcelUtils {
             valMap.put("className", s);
             valMap.put("studentNo", pcd.getStudentNo());
             valMap.put("studentName", pcd.getStudentName());
-            Map<Long, Integer> score = pcd.getScore();
+            valMap.put("totalScore", pcd.getTotalScore());
+            Map<Long, String> score = pcd.getScore();
             for (Long ks : keySet) {
                 if (score.get(ks) == null) {
                     valMap.put(QUESTION_PRE + ks, "未参加");

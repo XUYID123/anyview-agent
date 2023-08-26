@@ -211,13 +211,11 @@ public class ExamPlanServiceImpl extends BaseServiceImpl<Long, ExamPlan> impleme
     }
 
     @Override
-    public Boolean isConficted(Long EPID, Long examPlanStartTime, Long examPlanEndTime, Long[] classIds){
-        //留下测验id不同的，且开始时间不是空的，且时间有冲突的
+    public Boolean isConflicted(Long EPId, Long examPlanStartTime, Long examPlanEndTime, Long[] classIds){
         return examPlanDao.findByClassesAndKind(ExamplanEnum.ExamStatusEnum.end.getValue(), classIds)
                 .stream().anyMatch(examPlan ->
                         //留下测验id不同的，且开始时间不是空的，且时间有冲突的
-                        EPID.compareTo(examPlan.getEpId()) != 0 && examPlan.getStartTime() != null &&
-
+                        EPId.compareTo(examPlan.getEpId()) != 0 && examPlan.getStartTime() != null &&
                                 ((examPlanStartTime >= examPlan.getStartTime().getTime() &&
                                         examPlanStartTime <= examPlan.getStartTime().getTime()
                                                 + examPlan.getDuration() * 60 * 1000) ||

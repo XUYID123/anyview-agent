@@ -192,7 +192,7 @@ public class ExamPlanController {
                 case prepared:
                     examPlan.setExamStatus(ExamplanEnum.ExamStatusEnum.prepare.getValue());
                     startTimeStamp = System.currentTimeMillis() + (time == null ? 0 : time) * 60 * 1000;
-                    if(examPlanService.isConficted(examPlan.getEpId(),startTimeStamp,
+                    if(examPlanService.isConflicted(examPlan.getEpId(),startTimeStamp,
                             startTimeStamp+examPlan.getDuration()*60*1000,
                             classIds)){
                         return ResultDto.buildSimpleErrorMessage("有的班级在该测验所设定的时间已经存在测验，请重新设定测验准备时间时间");
@@ -205,7 +205,7 @@ public class ExamPlanController {
                     break;
                 case start:
                     startTimeStamp = System.currentTimeMillis();
-                    if(examPlanService.isConficted(examPlan.getEpId(),startTimeStamp,
+                    if(examPlanService.isConflicted(examPlan.getEpId(),startTimeStamp,
                             startTimeStamp+examPlan.getDuration()*60*1000,
                             classIds)){
                         return ResultDto.buildSimpleErrorMessage("有的班级在该时间已经存在测验，请在合适的时候开始测验");
@@ -219,7 +219,7 @@ public class ExamPlanController {
                 case delayed:
                     Integer duration=examPlan.getDuration() + (time == null ? 0 : time);
                     startTimeStamp=examPlan.getStartTime().getTime();
-                    if(examPlanService.isConficted(examPlan.getEpId(),startTimeStamp,
+                    if(examPlanService.isConflicted(examPlan.getEpId(),startTimeStamp,
                             startTimeStamp+duration*60*1000,
                             classIds)){
                         return ResultDto.buildSimpleErrorMessage("有的班级在该测验所设定延时的时间已经存在测验，请重新设定测验的延时时间并保存");
@@ -258,7 +258,7 @@ public class ExamPlanController {
     @ExamControllerLog(description = "添加测验编排")
     public ResultDto<?> insert(ExamPlan examPlan, Long[] classIds, @RequestHeader("token") String token) {
         if(examPlan.isAutoStart()
-                && examPlanService.isConficted(null,examPlan.getStartTime().getTime(),
+                && examPlanService.isConflicted(0L, examPlan.getStartTime().getTime(),
                 examPlan.getStartTime().getTime()+examPlan.getDuration()*60*1000,
                 classIds)){
             return ResultDto.buildSimpleErrorMessage("有的班级在该测验所设定的时间已经存在测验，请重新设定测验时间并添加测验");

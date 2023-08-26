@@ -95,6 +95,16 @@ public class LabExercise implements AnyviewEntity {
     /** 逻辑删除标志位 1-未删除 0-已删除 **/
     private Integer enabled;
 
+    public LabExercise(Long studentId, Long classId, Long schemeId, Long questionId, Float score, Date createTime, Integer exerciseStatus) {
+        this.studentId = studentId;
+        this.classId = classId;
+        this.schemeId = schemeId;
+        this.questionId = questionId;
+        this.score = score;
+        this.createTime = createTime;
+        this.exerciseStatus = exerciseStatus;
+    }
+
     //*****************************非数据库字段*****************************
 
     /** 总运行次数 **/

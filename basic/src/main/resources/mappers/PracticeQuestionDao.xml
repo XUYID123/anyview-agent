@@ -13,6 +13,7 @@
         <result property="type" column="type"/>
         <result property="bankId" column="question_lib_id"/>
         <result property="name" column="name"/>
+        <result property="num" column="num"/>
         <result property="publicLevel" column="public_level"/>
         <result property="canSubmitArchive" column="can_submit_archive"/>
         <result property="enabled" column="Enable"/>
@@ -99,6 +100,7 @@
         p.public_level,
         p.question_lib_id,
         p.name,
+        p.num,
         p.can_submit_archive,
         p.Enabled,
         p.CreateTime,
@@ -264,6 +266,7 @@
         p.public_level,
         p.question_lib_id,
         p.name,
+        p.num,
         p.can_submit_archive,
         p.Enabled,
         p.CreateTime,
@@ -413,6 +416,7 @@
         SELECT
              p.id
             ,p.name
+            ,p.num
             ,p.chapter
             ,p.difficulty
             ,p.type

@@ -23,7 +23,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResultDto<?> exceptionHandler(Exception exception) {
-        log.error("未知错误：{},{} {}", exception.getClass().getName(), exception.getMessage(), getStackTrace(exception));
+        log.error("未知错误：{} {}", exception.getClass().getName(), getStackTrace(exception));
         return ResultDto.buildErrorMessage(ResultCodeEnum.ERROR.getCode(), ResultCodeEnum.ERROR.getMessage());
     }
 
@@ -35,38 +35,38 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(DataSimpleException.class)
     public ResultDto<?> dataSimpleExceptionHandler(DataSimpleException exception) {
-        log.error("数据异常：{},{} {}", exception.getClass().getName(), exception.getMessage(), getStackTrace(exception));
+        log.error("数据异常：{} {}", exception.getClass().getName(), getStackTrace(exception));
         return ResultDto.buildSimpleErrorMessage(exception.getMessage());
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResultDto<?> methodNotSupportException(HttpRequestMethodNotSupportedException exception) {
-        log.error("错误请求: {},{} {}", exception.getClass().getName(), exception.getMethod(), getStackTrace(exception));
+        log.error("错误请求: {} {}", exception.getClass().getName(), getStackTrace(exception));
         return ResultDto.buildErrorMessage(ResultCodeEnum.BAG_REQUEST.getCode(), ResultCodeEnum.BAG_REQUEST.getMessage());
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResultDto<?> parameterExceptionHandler(MissingServletRequestParameterException exception) {
-        log.error("错误请求：{},{} {}", exception.getClass().getName(), exception.getMessage(), getStackTrace(exception));
+        log.error("错误请求：{} {}", exception.getClass().getName(), getStackTrace(exception));
         return ResultDto.buildErrorMessage(ResultCodeEnum.BAG_REQUEST.getCode(), ResultCodeEnum.BAG_REQUEST.getMessage());
     }
 
     @ExceptionHandler(NoHandlerFoundException.class)
     public ResultDto<?> notFountHandler(NoHandlerFoundException exception) {
-        log.error("404错误:{},{} {}", exception.getClass().getName(), exception.getMessage(), getStackTrace(exception));
+        log.error("404错误:{} {}", exception.getClass().getName(), getStackTrace(exception));
         return ResultDto.buildErrorMessage(ResultCodeEnum.NOT_FOUND.getCode(), ResultCodeEnum.NOT_FOUND.getMessage());
     }
 
 
     @ExceptionHandler(ExpiredJwtException.class)
     public ResultDto<?> expiredHandler(ExpiredJwtException exception) {
-        log.error("token超时错误:{},{} {}", exception.getClass().getName(), exception.getMessage(), getStackTrace(exception));
+        log.error("token超时错误:{} {}", exception.getClass().getName(), getStackTrace(exception));
         return ResultDto.buildErrorMessage(ResultCodeEnum.IDENTITY_INVALID.getCode(), ResultCodeEnum.IDENTITY_INVALID.getMessage());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResultDto<?> illegalArgumentHandler(IllegalArgumentException exception) {
-        log.error("非法参数:{},{} {} ", exception.getClass().getName(), exception.getMessage(), getStackTrace(exception));
+        log.error("非法参数:{} {} ", exception.getClass().getName(), getStackTrace(exception));
         return ResultDto.buildErrorMessage(ResultCodeEnum.BAG_REQUEST.getCode(), ResultCodeEnum.BAG_REQUEST.getMessage());
     }
 

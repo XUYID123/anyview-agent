@@ -1,15 +1,11 @@
 package com.anyview.gdb.controller;
 
-import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
+import com.anyview.gdb.dto.ExerciseCodeFormat;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.ExerciseService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
@@ -29,16 +25,15 @@ public class ExerciseController {
 
     /**
      * 学生练习保存代码
-     * @param eID 做题练习id
-     * @param studentCode 代码
+     * @param exerciseCodeFormat eID和学生代码
      * @return ResultDto<JSONObject>
      * @throws TransformerConfigurationException TransformerConfigurationException
      * @throws UnsupportedEncodingException UnsupportedEncodingException
      */
     @PostMapping("/saveStudentCode")
     @XdbControllerLog(description = "用户请求保存代码操作")
-    public ResultDto<?> saveStudentCode(Integer eID, String studentCode) throws TransformerConfigurationException, UnsupportedEncodingException {
-        return exerciseService.saveStudentCode(eID, studentCode);
+    public ResultDto<?> saveStudentCode(@RequestBody ExerciseCodeFormat exerciseCodeFormat) throws Exception {
+        return exerciseService.saveStudentCode(exerciseCodeFormat.getEID(), exerciseCodeFormat.getStudentCode());
     }
 
     /**

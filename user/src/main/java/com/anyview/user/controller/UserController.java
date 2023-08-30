@@ -70,13 +70,6 @@ public class UserController {
         return ResultDto.buildSuccessMessage("验证码将在一分钟内发送到你的邮箱，请到邮箱查收验证码！");
     }
 
-    /**
-     *验证验证码是否正确
-     */
-    @PostMapping("checkAuthCode")
-    public ResultDto<?> checkAuthCode(String email,String authCode){
-        return ResultDto.buildSuccessData(authCode.equals(RedisStrongUtil.get(email)));
-    }
 
     /**
      * 用户修改密码，发送邮箱验证码给用户

@@ -125,7 +125,7 @@ public class PersonalController {
 			return ResultDto.buildSimpleErrorMessage("请先登陆！");
 		}
 		//如果验证码错误
-		if(!checkCode.equals(RedisStrongUtil.get(currentUser.getEmail()))){
+		if(!checkCode.equals(RedisStrongUtil.get(email))){
 			return ResultDto.buildSimpleErrorMessage("验证码错误！");
 		}
 

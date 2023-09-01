@@ -20,6 +20,8 @@ import com.github.pagehelper.PageInfo;
 import org.dozer.DozerBeanMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -102,9 +104,14 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
         //添加到数据库
         addQuestionToScheme(schemeContents, schemeId);
         List<Long> classIdList = classService.findBySchemeId(schemeId);
-        if(classIdList!=null && classIdList.size()>0) {
-            classIdList.forEach(userFeignService::reloadClassExercise);
-        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+            @Override
+            public void afterCommit() {
+                if(classIdList!=null && classIdList.size()>0) {
+                    classIdList.forEach(userFeignService::reloadClassExercise);
+                }
+            }
+        });
         return num;
     }
 

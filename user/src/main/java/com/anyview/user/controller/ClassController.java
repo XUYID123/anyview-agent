@@ -150,7 +150,7 @@ public class ClassController {
 	public ResultDto<?> putUpdate(ClassEntity classEntity) throws Exception {
 		classEntity.setNewestInfo();
 		Objects.requireNonNull(classEntity.getId());
-		return classService.update(classEntity) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
+		return classService.update(classEntity) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSuccessMessage("修改失败");
 	}
 
 	/**
@@ -161,7 +161,7 @@ public class ClassController {
 	@PostMapping(CommonOperation.OPERATE)
 	public ResultDto<?> postInsert(ClassEntity classEntity) throws Exception {
 		classEntity.setNewestInfo();
-		return classService.insert(classEntity) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSimpleErrorMessage("添加失败");
+		return classService.insert(classEntity) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSuccessMessage("添加失败");
 	}
 
 }

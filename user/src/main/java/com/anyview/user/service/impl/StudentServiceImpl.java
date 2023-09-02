@@ -199,7 +199,7 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 	public ResultDto<?> insert(Student student, List<Long> classIds) {
 		// 先保存学生 , 获取自增id主键
 		if(insert(student) <= 0){
-			return ResultDto.buildSimpleErrorMessage("该学号已存在");
+			return ResultDto.buildSuccessMessage("该学号已存在");
 		}
 
 		// 再添加学生-班级关系

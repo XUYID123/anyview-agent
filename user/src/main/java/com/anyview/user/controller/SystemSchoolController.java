@@ -82,13 +82,13 @@ public class SystemSchoolController {
 				return ResultDto.buildSuccessMessage("成功导入" + systemSchoolList.size() + "个学校");
 			} catch (Exception e) {
 				e.printStackTrace();
-				return ResultDto.buildSimpleErrorMessage(e.getMessage());
+				return ResultDto.buildSuccessMessage(e.getMessage());
 			}
 
 		} else {
 			// 非excel文件的处理
 
-			return ResultDto.buildSimpleErrorMessage("请上传xlsx或xls文件");
+			return ResultDto.buildSuccessMessage("请上传xlsx或xls文件");
 		}
 	}
 

@@ -108,7 +108,7 @@ public class SchoolController {
 			RedisStrongUtil.del(schoolsRedisKey);
 			return ResultDto.buildSuccessMessage("成功注册" + insertedCount + "个学校");
 		}
-		return ResultDto.buildSimpleErrorMessage("注册学校失败");
+		return ResultDto.buildSuccessMessage("注册学校失败");
 	}
 
 	/**
@@ -122,7 +122,7 @@ public class SchoolController {
 			RedisStrongUtil.del(schoolsRedisKey);
 			return ResultDto.buildSuccessMessage("删除成功");
 		}
-		return ResultDto.buildSimpleErrorMessage("删除失败");
+		return ResultDto.buildSuccessMessage("删除失败");
 	}
 
 }

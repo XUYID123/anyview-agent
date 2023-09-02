@@ -24,9 +24,9 @@ public class AccessController {
     @PostMapping("/addUrl")
     public ResultDto<?> addUrl(@RequestParam("url") String url, @RequestParam("description") String description) {
         if(accessControlService.findUrlId(url)!=null){
-            return ResultDto.buildSimpleErrorMessage("该权限已存在数据库");
+            return ResultDto.buildSuccessMessage("该权限已存在数据库");
         }
-        return accessControlService.addUrl(url, description) > 0 ? ResultDto.buildSuccessData("添加成功") : ResultDto.buildSimpleErrorMessage("添加失败");
+        return accessControlService.addUrl(url, description) > 0 ? ResultDto.buildSuccessData("添加成功") : ResultDto.buildSuccessMessage("添加失败");
     }
 
     @PostMapping("/addUrlToRole")
@@ -35,7 +35,7 @@ public class AccessController {
             RedisStrongUtil.del("access_" + roleId);
             return ResultDto.buildSuccessData("添加成功");
         }
-        return ResultDto.buildSimpleErrorMessage("添加失败");
+        return ResultDto.buildSuccessMessage("添加失败");
     }
 
     @PostMapping("/addAccessToRoles")

@@ -143,7 +143,7 @@ public class StudentController {
 	 */
 	@DeleteMapping(CommonOperation.OPERATE)
 	public ResultDto<?> delete(@RequestParam Long[] ids) {
-		return studentService.deleteAll(ids) > 0 ? ResultDto.buildSuccessMessage("删除成功") : ResultDto.buildSimpleErrorMessage("删除失败");
+		return studentService.deleteAll(ids) > 0 ? ResultDto.buildSuccessMessage("删除成功") : ResultDto.buildSuccessMessage("删除失败");
 	}
 
 	/**
@@ -166,7 +166,7 @@ public class StudentController {
 	public ResultDto<?> batchImport(MultipartFile file) throws Exception {
 		if (file != null && FileUtil.isExcelFile(file)) {
 			if (file.isEmpty()) {
-				return ResultDto.buildSimpleErrorMessage("请上传一个非空文件");
+				return ResultDto.buildSuccessMessage("请上传一个非空文件");
 			}
 			// 对这个excel文件的处理: 从用户上传的文件中, 获取学生List
 			List<Student> studentList = ExcelUtil.readStudentExcelByPoi(file);
@@ -181,7 +181,7 @@ public class StudentController {
 			return ResultDto.buildSuccessData("成功保存" + studentList.size() + "行学生信息信息！默认密码为" + PropertyProvider.studentDefaultPassword);
 		} else {
 			// 非excel文件的处理
-			return ResultDto.buildSimpleErrorMessage("请上传xlsx或xls文件");
+			return ResultDto.buildSuccessMessage("请上传xlsx或xls文件");
 		}
 	}
 

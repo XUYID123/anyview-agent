@@ -3,7 +3,9 @@ package com.anyview.user.service;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.AccessControl;
 import com.anyview.user.bo.AddAccessBo;
+import com.anyview.user.dto.AccessControlDto;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -53,4 +55,10 @@ public interface AccessControlService {
      * @return List<AccessControl>
      */
     ResultDto<List<AccessControl>> listAccess();
+
+    List<AddAccessBo> listAccessControlRole(String url,Long roleId);
+
+    Integer deleteAccess(Long accessId,Long roleId);
+
+    Integer updateAccess(AddAccessBo addAccessBo);
 }

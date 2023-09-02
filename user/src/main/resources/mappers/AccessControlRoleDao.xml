@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.user.dao.AccessControlRoleDao">
+
+
+    <select id="findAccess" resultType="com.anyview.user.dto.AccessControlDto">
+        SELECT ac.id as accessId, url, description,acr.id as accessControlRoleId , roleId
+        FROM access_control ac
+        LEFT JOIN access_control_role acr ON acr.accessId = ac.id
+        <where>
+            <if test="url != null">
+                and url like concat('%',#{url},'%')
+            </if>
+            <if test="roleId!=null">
+                and roleId = #{roleId}
+            </if>
+        </where>
+        ORDER BY url , roleId
+    </select>
+
+    <select id="findAccessById" resultType="com.anyview.user.dto.AccessControlDto">
+        SELECT ac.id as accessId, url, description,acr.id as accessControlRoleId , roleId
+        FROM access_control ac
+        LEFT JOIN access_control_role acr ON acr.accessId = ac.id
+        where ac.id = #{accessId}
+    </select>
+
+    <select id="exitAccessRoleId" resultType="java.lang.Long">
+        SELECT id
+        FROM access_control_role
+        where accessId = #{accessId} and roleId = #{roleId}
+    </select>
+
+
+    <insert id="addAccessControlRoleId">
+        INSERT INTO access_control_role(roleId, accessId)
+        VALUES (#{roleId}, #{accessId})
+    </insert>
+
+    <insert id="addAccessControl">
+        INSERT INTO access_control(url, description)
+        VALUES (#{url}, #{description})
+    </insert>
+
+    <delete id="deteleAccessControl">
+        DELETE FROM access_control WHERE id = #{id}
+    </delete>
+
+    <delete id="deteleAccessControlRoleId">
+        DELETE FROM access_control_role WHERE id = #{id}
+    </delete>
+
+    <update id="updateAccessControl">
+        UPDATE access_control
+        <set>
+            <if test="url!=null">
+                url = #{url},
+            </if>
+            <if test="description!=null">
+                description = #{description},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+
+</mapper>

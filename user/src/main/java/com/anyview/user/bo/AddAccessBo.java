@@ -2,6 +2,7 @@ package com.anyview.user.bo;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -11,7 +12,14 @@ import java.util.List;
  */
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class AddAccessBo {
+
+    /**
+     * 接口权限id
+     */
+    private Long accessId;
+
     /**
      * 权限
      */
@@ -24,4 +32,10 @@ public class AddAccessBo {
      * 该权限的拥有者
      */
     private List<Long> roleIds;
+
+    public AddAccessBo(String url, String description, List<Long> roleIds) {
+        this.url = url;
+        this.description = description;
+        this.roleIds = roleIds;
+    }
 }

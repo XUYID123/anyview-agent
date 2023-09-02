@@ -18,6 +18,9 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -79,11 +82,16 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
         //添加到数据库
         addQuestionToScheme(schemeContentTables, schemeId);
         List<Long> classIdList = classService.findBySchemeId(schemeId);
-        if(classIdList!=null && classIdList.size()>0) {
-            classIdList.forEach(e -> {
-                userFeignService.reloadClassExercise(e);
-            });
-        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+            @Override
+            public void afterCommit() {
+                if(classIdList!=null && classIdList.size()>0) {
+                    classIdList.forEach(e -> {
+                        userFeignService.reloadClassExercise(e);
+                    });
+                }
+            }
+        });
         return num;
     }
 

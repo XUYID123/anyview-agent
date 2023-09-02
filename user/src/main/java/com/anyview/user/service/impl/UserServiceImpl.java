@@ -83,7 +83,7 @@ public class UserServiceImpl implements UserService {
 
         // 密码校验失败
         if (user == null || !user.compareInputPassword(password)) {
-            return ResultDto.buildSuccessMessage("用户名或密码错误");
+            return ResultDto.buildSimpleErrorMessage("用户名或密码错误");
         }
         // 密码校验成功
         // 如果用户为学生 判断用户状态 如果为禁用则禁止登陆
@@ -91,7 +91,7 @@ public class UserServiceImpl implements UserService {
             params.remove("roleId");
             Student student = studentService.find(params);
             if (DISABLE.getValue().equals(student.getState())) {
-                return ResultDto.buildSuccessMessage("该用户已被禁用");
+                return ResultDto.buildSimpleErrorMessage("该用户已被禁用");
             }
         }
         // 设置用户的登录信息(最后一次登录的时间/ip地址等)

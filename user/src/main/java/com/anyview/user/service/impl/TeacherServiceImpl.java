@@ -91,7 +91,7 @@ public class TeacherServiceImpl extends BaseServiceImpl<Long, Teacher> implement
 			Teacher teacher,
 			boolean useDefaultPassword
 	) throws Exception {
-		return insert(teacher) > 0 ? ApplicationHelper.resetTeacherPassword(Objects.requireNonNull(teacher.getId()), useDefaultPassword) : ResultDto.buildSuccessMessage("添加失败");
+		return insert(teacher) > 0 ? ApplicationHelper.resetTeacherPassword(Objects.requireNonNull(teacher.getId()), useDefaultPassword) : ResultDto.buildSimpleErrorMessage("添加失败");
 	}
 
 	@Override
@@ -103,7 +103,7 @@ public class TeacherServiceImpl extends BaseServiceImpl<Long, Teacher> implement
 	public ResultDto<?> getCurrentTeacherDetailInfo() {
 		User currentUser = getCurrentUserEntity();
 		if(!currentUser.isTeacher()) {
-			return ResultDto.buildSuccessMessage("当前用户身份不为教师");
+			return ResultDto.buildSimpleErrorMessage("当前用户身份不为教师");
 		}
 		Map<String, Long> params = new HashMap<>();
 		params.put("id",currentUser.getId());

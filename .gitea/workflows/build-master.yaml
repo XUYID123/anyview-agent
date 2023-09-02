@@ -148,7 +148,7 @@ jobs:
 
   deploy:
     if: true
-    needs: [pre-build,build]
+    needs: [pre-build]
     runs-on: baolei_server
     env:
       TAG_NAME: ${{ needs.pre-build.outputs.tag }} 

@@ -88,7 +88,8 @@ jobs:
             isBuild: ${{ needs.pre-build.outputs.scheme }}
           - service: gateway
             isBuild: ${{ needs.pre-build.outputs.gateway }}
-    needs: [pre-build,files-changed]
+    needs: [pre-build]
+    if: matrix.isBuild == 'true'
     runs-on: runner1 
     container:
       # 使用支持docker的act镜像
@@ -102,12 +103,10 @@ jobs:
       uses: https://git.dsvision.net/actions/checkout@v3
       with:
         github-server-url: https://git.dsvision.net
-      if: matrix.isBuild == 'true'
 
     - name: Build with Maven
       run: |
-        cd ${{ matrix.service }} && mvn package           
-      if: matrix.isBuild == 'true'             
+        cd ${{ matrix.service }} && mvn package        
 
     - name: Move Jar
       run: |

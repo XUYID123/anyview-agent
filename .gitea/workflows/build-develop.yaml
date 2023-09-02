@@ -98,7 +98,7 @@ jobs:
             isBuild: ${{ needs.pre-build.outputs.scheme }}
           - service: gateway
             isBuild: ${{ needs.pre-build.outputs.gateway }}
-    needs: [pre-build,files-changed]
+    needs: [pre-build]
     runs-on: runner1 
     container:
       # 使用支持docker的act镜像

@@ -10,10 +10,7 @@ import com.anyview.user.utils.ApplicationHelper;
 import com.anyview.user.utils.RedisStrongUtil;
 import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletRequest;
@@ -65,13 +62,14 @@ public class UserController {
     }
 
     /**
-     * 注册时，根据发送验证码给用户
+     * 发送验证码给用户
      */
     @GetMapping("sendAuthCode")
     public ResultDto<?> send(String email) throws MessagingException {
         ApplicationHelper.sendAuthCode(email);
-        return ResultDto.buildSuccessMessage("验证码将在一分钟内发送到你所注册的邮箱，请到你所注册的邮箱查收验证码！");
+        return ResultDto.buildSuccessMessage("验证码将在一分钟内发送到你的邮箱，请到邮箱查收验证码！");
     }
+
 
     /**
      * 用户修改密码，发送邮箱验证码给用户

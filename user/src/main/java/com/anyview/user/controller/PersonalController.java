@@ -115,15 +115,26 @@ public class PersonalController {
 	 * @return 统一返回结果
 	 */
 	@PutMapping(CommonOperation.OPERATE)
-	public ResultDto<?> update(String email) {
-		// 获取用户实体
-		User user = ApplicationHelper.getCurrentUserEntity();
+	public ResultDto<?> update(String email,String checkCode) {
+		if(checkCode == null){
+			return ResultDto.buildSimpleErrorMessage("请输入验证码");
+		}
+		// 从数据库中获取当前请求的用户对象
+		User currentUser = ApplicationHelper.getCurrentUserEntity();
+		if(currentUser == null){
+			return ResultDto.buildSimpleErrorMessage("请先登陆！");
+		}
+		//如果验证码错误
+		if(!checkCode.equals(RedisStrongUtil.get(email))){
+			return ResultDto.buildSimpleErrorMessage("验证码错误！");
+		}
+
 
 		// 设置最新的个人信息
-		user.setEmail(email);
+		currentUser.setEmail(email);
 
 		// 更新用户的个人信息
-		return ApplicationHelper.update(user) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
+		return ApplicationHelper.update(currentUser) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
 	}
 
 

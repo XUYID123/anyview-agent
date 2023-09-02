@@ -370,7 +370,7 @@
 		AND ca.CourseID = #{courseId}
 		AND ca.`TID` = #{teacherId}
 		AND ca.`term` = #{term}
-		GROUP BY c.`CID`
+		GROUP BY c.`CID` ORDER BY c.StartYear DESC
 	</select>
 
 	<!-- List<ClassSelectDto> findBySchoolIdAndCourseId(Integer schoolId, Long courseId, String term); -->

@@ -97,7 +97,7 @@ public class ManagerController {
 	 */
 	@DeleteMapping(CommonOperation.OPERATE)
 	public ResultDto<?> delete(@RequestParam Long[] ids) {
-		return managerService.deleteAll(ids) > 0 ? ResultDto.buildSuccessMessage("删除成功") : ResultDto.buildSuccessMessage("删除失败");
+		return managerService.deleteAll(ids) > 0 ? ResultDto.buildSuccessMessage("删除成功") : ResultDto.buildSimpleErrorMessage("删除失败");
 	}
 
 	/**
@@ -119,7 +119,7 @@ public class ManagerController {
 	public ResultDto<?> putUpdate(Manager manager) throws Exception {
 		manager.setNewestInfo();
 		Objects.requireNonNull(manager.getId());
-		return managerService.update(manager) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSuccessMessage("修改失败");
+		return managerService.update(manager) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
 	}
 
 

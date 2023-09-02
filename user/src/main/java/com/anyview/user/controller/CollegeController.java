@@ -108,7 +108,7 @@ public class CollegeController {
 	 */
 	@DeleteMapping(CommonOperation.OPERATE)
 	public ResultDto<?> delete(@RequestParam Long[] ids) {
-		return collegeService.deleteAll(ids) > 0 ? ResultDto.buildSuccessMessage("删除成功") : ResultDto.buildSuccessMessage("删除失败");
+		return collegeService.deleteAll(ids) > 0 ? ResultDto.buildSuccessMessage("删除成功") : ResultDto.buildSimpleErrorMessage("删除失败");
 	}
 
 	/**
@@ -130,7 +130,7 @@ public class CollegeController {
 	public ResultDto<?> putUpdate(College college) throws Exception {
 		college.setNewestInfo();
 		Objects.requireNonNull(college.getId());
-		return collegeService.update(college) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSuccessMessage("修改失败");
+		return collegeService.update(college) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
 	}
 
 	/**
@@ -141,7 +141,7 @@ public class CollegeController {
 	@PostMapping(CommonOperation.OPERATE)
 	public ResultDto<?> postInsert(College college) throws Exception {
 		college.setNewestInfo();
-		return collegeService.insert(college) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSuccessMessage("添加失败");
+		return collegeService.insert(college) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSimpleErrorMessage("添加失败");
 	}
 
 }

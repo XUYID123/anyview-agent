@@ -56,6 +56,6 @@ public class ManagerServiceImpl extends BaseServiceImpl<Long, Manager> implement
 			boolean useDefaultPassword
 	) throws Exception {
 
-		return insert(manager) > 0 ? ApplicationHelper.resetManagerPassword(Objects.requireNonNull(manager.getId()), useDefaultPassword) : ResultDto.buildSuccessMessage("添加失败");
+		return insert(manager) > 0 ? ApplicationHelper.resetManagerPassword(Objects.requireNonNull(manager.getId()), useDefaultPassword) : ResultDto.buildSimpleErrorMessage("添加失败");
 	}
 }

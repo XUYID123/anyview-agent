@@ -54,7 +54,7 @@ public class AccessControlServiceImpl implements AccessControlService {
     public ResultDto<?> addAccessToRoles(AddAccessBo addAccessBo) {
         //新权限已经存在数据库，不能在添加了
         if (findUrlId(addAccessBo.getUrl()) != null) {
-            return ResultDto.buildSuccessMessage("该权限已经存在数据库，无法重复添加");
+            return ResultDto.buildSimpleErrorMessage("该权限已经存在数据库，无法重复添加");
         }
         //添加新权限到access_controller表
         addUrl(addAccessBo.getUrl(), addAccessBo.getDescription());

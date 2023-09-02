@@ -111,7 +111,7 @@ public class MajorController {
 	 */
 	@DeleteMapping(CommonOperation.OPERATE)
 	public ResultDto<?> delete(@RequestParam Long[] ids) {
-		return majorService.deleteAll(ids) > 0 ? ResultDto.buildSuccessMessage("删除成功") : ResultDto.buildSuccessMessage("删除失败");
+		return majorService.deleteAll(ids) > 0 ? ResultDto.buildSuccessMessage("删除成功") : ResultDto.buildSimpleErrorMessage("删除失败");
 	}
 
 	/**
@@ -133,7 +133,7 @@ public class MajorController {
 	public ResultDto<?> putUpdate(Major major) throws Exception {
 		major.setNewestInfo();
 		Objects.requireNonNull(major.getId());
-		return majorService.update(major) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSuccessMessage("修改失败");
+		return majorService.update(major) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
 	}
 
 	/**
@@ -144,7 +144,7 @@ public class MajorController {
 	@PostMapping(CommonOperation.OPERATE)
 	public ResultDto<?> postInsert(Major major) throws Exception {
 		major.setNewestInfo();
-		return majorService.insert(major) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSuccessMessage("添加失败");
+		return majorService.insert(major) > 0 ? ResultDto.buildSuccessMessage("添加成功") : ResultDto.buildSimpleErrorMessage("添加失败");
 	}
 
 }

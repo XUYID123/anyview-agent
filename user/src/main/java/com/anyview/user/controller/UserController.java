@@ -4,6 +4,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
 import com.anyview.entity.Manager;
 import com.anyview.entity.Student;
+import com.anyview.user.global.constant.UserConstants;
 import com.anyview.user.service.*;
 import com.anyview.user.utils.AnyviewSecurityUtil;
 import com.anyview.user.utils.ApplicationHelper;
@@ -107,7 +108,7 @@ public class UserController {
     @PostMapping("/register")
     public ResultDto<?> register(String password, String email, String name, String sex,String authCode) throws Exception{
         //如果验证码错误
-        if(!authCode.equals(RedisStrongUtil.get(email))){
+        if(!authCode.equals(RedisStrongUtil.get(UserConstants.AUTH_CODE +email))){
             return ResultDto.buildSimpleErrorMessage("验证码错误！");
         }
         Manager superManager=managerService.find("username","admin");

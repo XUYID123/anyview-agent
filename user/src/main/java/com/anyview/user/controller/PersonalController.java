@@ -3,6 +3,7 @@ package com.anyview.user.controller;
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
+import com.anyview.user.global.constant.UserConstants;
 import com.anyview.user.service.UserService;
 import com.anyview.user.utils.AnyviewSecurityUtil;
 import com.anyview.user.utils.ApplicationHelper;
@@ -125,7 +126,7 @@ public class PersonalController {
 			return ResultDto.buildSimpleErrorMessage("请先登陆！");
 		}
 		//如果验证码错误
-		if(!checkCode.equals(RedisStrongUtil.get(email))){
+		if(!checkCode.equals(RedisStrongUtil.get(UserConstants.AUTH_CODE +email))){
 			return ResultDto.buildSimpleErrorMessage("验证码错误！");
 		}
 

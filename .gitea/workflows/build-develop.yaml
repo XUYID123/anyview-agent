@@ -98,7 +98,7 @@ jobs:
             isBuild: ${{ needs.pre-build.outputs.scheme }}
           - service: gateway
             isBuild: ${{ needs.pre-build.outputs.gateway }}
-    needs: [pre-build,files-changed]
+    needs: [pre-build]
     runs-on: runner1 
     container:
       # 使用支持docker的act镜像
@@ -227,7 +227,7 @@ jobs:
           docker run --name=be2_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_alpha:${{ env.TAG_NAME }} 
           docker images | egrep anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_alpha | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi
           
-
+    # 设置gdb_constant避免后续kill gdb.jar时将执行脚本kill掉
     - name: Deploy Gdb
       uses: https://git.dsvision.net/actions/ssh-action@master
       if: needs.pre-build.outputs.gdb == 'true'
@@ -238,11 +238,12 @@ jobs:
         port: ${{ secrets.DEV_PORT }}
         command_timeout: 900s
         script: |
+          export gdb_constant="gdb" 
           docker rm -f be2_gdb_test 
           docker run --name=be2_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_alpha:${{ env.TAG_NAME }}  /usr/sbin/init
           docker stop be2_gdb_test 
-          ps -ef --sort=start_time |grep gdb.jar |awk '{print $2}'| awk 'NR==1' | xargs kill -9 
+          ps -ef --sort=start_time |grep $gdb_constant.jar |awk '{print $2}'| awk 'NR==1' | xargs kill -9 
           cd /var/anyview/be_gdb_test
-          docker cp be2_gdb_test:/app/gdb.jar ./gdb.jar 
-          nohup java -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/gdb.jar --spring.profiles.active=develop > /var/anyview/be_gdb_test/logs.txt 2>&1 &
+          docker cp be2_gdb_test:/app/$gdb_constant.jar ./$gdb_constant.jar 
+          nohup java -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/$gdb_constant.jar --spring.profiles.active=develop > /var/anyview/be_gdb_test/logs.txt 2>&1 &
           docker images | egrep anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_alpha | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi

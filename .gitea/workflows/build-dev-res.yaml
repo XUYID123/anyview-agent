@@ -62,27 +62,16 @@ jobs:
             - basic/**
             - pom.xml
 
-    - name: SetUp TagNmae
-      id: tag
-      run:  echo "::set-output name=date::$(date +'%Y%m%d%H%M')"
-
     - name: Build with Maven
       run: |
         mvn clean install
         cd basic && mvn clean install            
 
-  # files-changed:
-  #   runs-on: runner1
-  #   uses: ./.gitea/workflows/files-changed.yml        
 
-# TODO: 可以使用矩阵策略,使用strategy:matrix:service:${{ needs.pre-build.outputs.changes }},但是gitea action目前不支持解析表达式
-#       see https://github.com/go-gitea/gitea/issues/25179 ,如果按pr检查那样子使用build，会导致deploy作业被忽略
-
-  build:
+  build-deploy:
     env:
       RUNNER_TOOL_CACHE: /toolcache
       TZ: Asia/Shanghai
-      REGISTRY: https://anyview.gdut.edu.cn/mirror-git/
     strategy:
       matrix:
         service: [exercise, exam, user, gdb, scheme, gateway]
@@ -99,7 +88,8 @@ jobs:
             isBuild: ${{ needs.pre-build.outputs.scheme }}
           - service: gateway
             isBuild: ${{ needs.pre-build.outputs.gateway }}
-    needs: [pre-build,files-changed]
+    needs: [pre-build]
+    if: matrix.isBuild == 'true'
     runs-on: runner1 
     container:
       # 使用支持docker的act镜像
@@ -113,94 +103,27 @@ jobs:
       uses: https://git.dsvision.net/actions/checkout@v3
       with:
         github-server-url: https://git.dsvision.net
-      if: matrix.isBuild == 'true'
 
     - name: Build with Maven
       run: |
-        cd ${{ matrix.service }} && mvn package           
-      if: matrix.isBuild == 'true'             
+        cd ${{ matrix.service }} && mvn package        
 
-    - name: Docker Build Pre
+    - name: Move Jar
       run: |
         cd ${{ github.workspace }}/${{ matrix.service }}/
         mv target/${{ matrix.service }}-1.0.jar ./${{ matrix.service }}.jar
-        mv start-dev-res.sh start.sh          
-      if: matrix.isBuild == 'true'
-
-    - name: Login
-      uses: https://git.dsvision.net/actions/login-action@v2
+        
+    - name: Copy Source to Server
+      uses: https://git.dsvision.net/actions/ssh-deploy@v4.1.0
       with:
-        registry: ${{ env.REGISTRY }}
-        username: ${{ secrets.OWNNER }}
-        password: ${{ secrets.PASSWORD }}
-      if: matrix.isBuild == 'true'
-
-    - name: Build && Push
-      uses: https://git.dsvision.net/actions/build-push-action@v2
-      with:
-        context: ${{ github.workspace }}/${{ matrix.service }} #这里似乎不能使用$GITHUB_WORKSPACE这个变量
-        # file: ./Dockerfile
-        push: true
-        tags: anyview.gdut.edu.cn/mirror-git/anyview/be_${{ matrix.service }}_alpha:${{ env.TAG_NAME }}     
-      env:
-        TAG_NAME: devres-${{ needs.pre-build.outputs.tag }} 
-      if: matrix.isBuild == 'true'
-
-  deploy:
-    if: true
-    needs: [pre-build,build]
-    runs-on: runner1
-    env:
-      TAG_NAME: devres-${{ needs.pre-build.outputs.tag }} 
-      REGISTRY: https://anyview.gdut.edu.cn/mirror-git     
-    container:
-      # 使用支持docker的act镜像
-      image: catthehacker/ubuntu:act-latest
-    steps:
-
-    - name: Deploy
-      uses: https://git.dsvision.net/actions/ssh-action@master
-      with:
-        host: ${{ secrets.DEVRES_HOST }}
-        username: ${{ secrets.DEVRES_USERNAME }}
-        key: ${{ secrets.DEVRES_KEY }}
-        port: ${{ secrets.DEVRES_PORT }}
-        command_timeout: 900s
-        script: |
-          if ${{ needs.pre-build.outputs.exercise }} ; then 
-            docker rm -f be_exercise_test 
-            docker run --name=be_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_exercise_alpha:${{ env.TAG_NAME }} 
-            docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_exercise_alpha | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
-          fi
-          if ${{ needs.pre-build.outputs.exam }} ; then 
-            docker rm -f be_exam_test 
-            docker run --name=be_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_exam_alpha:${{ env.TAG_NAME }} 
-            docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_exam_alpha | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
-          fi
-          if ${{ needs.pre-build.outputs.user }} ; then 
-            docker rm -f be_user_test 
-            docker run --name=be_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_user_alpha:${{ env.TAG_NAME }} 
-            docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_user_alpha | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
-          fi
-          if ${{ needs.pre-build.outputs.gateway }} ; then 
-            docker rm -f be_gateway_test 
-            docker run --name=be_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_gateway_alpha:${{ env.TAG_NAME }} 
-            docker images | egrep anyview.gdut.edu.cn/mirror-git/anyview/be_gateway_alpha | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
-          fi
-          if ${{ needs.pre-build.outputs.scheme }} ; then 
-            docker rm -f be_scheme_test 
-            docker run --name=be_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_alpha:${{ env.TAG_NAME }} 
-            docker images | egrep anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_alpha | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
-          fi
-          if ${{ needs.pre-build.outputs.gdb }} ; then 
-            docker rm -f be_gdb_test 
-            docker run --name=be_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_alpha:${{ env.TAG_NAME }} /usr/sbin/init 
-            docker stop be_gdb_test 
-            ps -ef --sort=start_time |grep gdb.jar |awk '{print $2}'| awk 'NR==1' | xargs kill -9 
-            cd /var/anyview/be_gdb_test
-            docker cp be_gdb_test:/app/gdb.jar ./gdb.jar 
-            nohup java -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/gdb.jar --spring.profiles.active=dev-res > /var/anyview/be_gdb_test/logs.txt 2>&1 &
-            docker images | egrep anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_alpha | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi
-          fi
-
-                    
+        REMOTE_HOST: ${{ secrets.DEVRES_HOST }} # 远程服务器地址，从 secrets 中读取
+        REMOTE_USER: ${{ secrets.DEVRES_USERNAME }} # 远程服务器用户名，从 secrets 中读取
+        REMOTE_PORT: ${{ secrets.DEVRES_PORT }} # 远程服务器端口号，从 secrets 中读取
+        SSH_PRIVATE_KEY: ${{ secrets.DEVRES_KEY }} # SSH 密钥，从 secrets 中读取
+        SOURCE: "${{ matrix.service }}.jar" # 要拷贝的文件路径
+        TARGET: "/var/tmp/jar"
+      SCRIPT_AFTER: |
+        cd /var/anyview/be_${{ matrix.service }}_test/
+        mv /var/tmp/jar/${{ matrix.service }}.jar ./
+        docker cp ${{ matrix.service }}.jar be2_${{ matrix.service }}_test:/app
+        docker restart be2_${{ matrix.service }}_test

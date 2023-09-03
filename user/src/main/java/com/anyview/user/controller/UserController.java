@@ -4,16 +4,14 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
 import com.anyview.entity.Manager;
 import com.anyview.entity.Student;
+import com.anyview.user.global.constant.UserConstants;
 import com.anyview.user.service.*;
 import com.anyview.user.utils.AnyviewSecurityUtil;
 import com.anyview.user.utils.ApplicationHelper;
 import com.anyview.user.utils.RedisStrongUtil;
 import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletRequest;
@@ -65,13 +63,14 @@ public class UserController {
     }
 
     /**
-     * 注册时，根据发送验证码给用户
+     * 发送验证码给用户
      */
     @GetMapping("sendAuthCode")
     public ResultDto<?> send(String email) throws MessagingException {
         ApplicationHelper.sendAuthCode(email);
-        return ResultDto.buildSuccessMessage("验证码将在一分钟内发送到你所注册的邮箱，请到你所注册的邮箱查收验证码！");
+        return ResultDto.buildSuccessMessage("验证码将在一分钟内发送到你的邮箱，请到邮箱查收验证码！");
     }
+
 
     /**
      * 用户修改密码，发送邮箱验证码给用户
@@ -109,7 +108,7 @@ public class UserController {
     @PostMapping("/register")
     public ResultDto<?> register(String password, String email, String name, String sex,String authCode) throws Exception{
         //如果验证码错误
-        if(!authCode.equals(RedisStrongUtil.get(email))){
+        if(!authCode.equals(RedisStrongUtil.get(UserConstants.AUTH_CODE +email))){
             return ResultDto.buildSimpleErrorMessage("验证码错误！");
         }
         Manager superManager=managerService.find("username","admin");

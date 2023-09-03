@@ -8,6 +8,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.Manager;
 import com.anyview.entity.Student;
 import com.anyview.entity.Teacher;
+import com.anyview.user.global.constant.UserConstants;
 import com.anyview.user.provider.BeanProvider;
 import com.anyview.user.provider.PropertyProvider;
 import com.anyview.dto.AnyviewRole;
@@ -331,7 +332,7 @@ public abstract class ApplicationHelper {
 					mimeMessageHelper.setText("验证码："+authCode+"，5分钟内有效，请勿泄露验证码！");
 					BeanProvider.javaMailSender.send(mimeMessageHelper.getMimeMessage());
 					/**将验证码存入redis*/
-					RedisStrongUtil.set(email,authCode,300L);
+					RedisStrongUtil.set(UserConstants.AUTH_CODE +email,authCode,300L);
 				}
 			});
 		}

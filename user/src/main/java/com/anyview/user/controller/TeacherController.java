@@ -149,7 +149,7 @@ public class TeacherController {
 	public ResultDto<?> putUpdate(Teacher teacher) throws Exception {
 		teacher.setNewestInfo();
 		Objects.requireNonNull(teacher.getId());
-		return teacherService.update(teacher) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSuccessMessage("修改失败");
+		return teacherService.update(teacher) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
 	}
 
 
@@ -160,7 +160,7 @@ public class TeacherController {
 	 */
 	@DeleteMapping(CommonOperation.OPERATE)
 	public ResultDto<?> delete(@RequestParam Long[] ids) {
-		return teacherService.deleteAll(ids) > 0 ? ResultDto.buildSuccessMessage("删除成功") : ResultDto.buildSuccessMessage("删除失败");
+		return teacherService.deleteAll(ids) > 0 ? ResultDto.buildSuccessMessage("删除成功") : ResultDto.buildSimpleErrorMessage("删除失败");
 	}
 
 	/**

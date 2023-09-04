@@ -7,6 +7,11 @@ package com.anyview.user.global.constant;
 public class UserConstants {
 
     /**
+     * 邮箱验证码redis键前缀
+     */
+    public static final String AUTH_CODE = "authCode:";
+
+    /**
      * 用户邮箱验证码redis键后缀
      * redis键形式为 email + 后缀
      */

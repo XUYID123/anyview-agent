@@ -104,6 +104,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
         //添加到数据库
         addQuestionToScheme(schemeContents, schemeId);
         List<Long> classIdList = classService.findBySchemeId(schemeId);
+        //异步更新在事务提交后执行，否则可能会导致事务未提交异步线程获取不到班级关系
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
             @Override
             public void afterCommit() {

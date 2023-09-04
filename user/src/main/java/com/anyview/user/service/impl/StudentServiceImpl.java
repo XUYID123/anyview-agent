@@ -19,6 +19,8 @@ import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -199,20 +201,26 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 	public ResultDto<?> insert(Student student, List<Long> classIds) {
 		// 先保存学生 , 获取自增id主键
 		if(insert(student) <= 0){
-			return ResultDto.buildSuccessMessage("该学号已存在");
+			return ResultDto.buildSimpleErrorMessage("该学号已存在");
 		}
 
 		// 再添加学生-班级关系
 		classAndStudentService.insert(student, classIds);
-		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
-		context.setTask(new SaveCodeExerciseTask());
-		// 最后更新学生的做题数据
-		context.reloadOneStudentExercisesByAsync(student.getId());
-		context.setTask(new SaveLabExerciseTask());
-		context.reloadOneStudentExercisesByAsync(student.getId());
-		//更新学生的scoreTable
-		SaveScoreTableTask task = new SaveScoreTableTask();
-		task.reloadOneStudentScoreTableByAsync(student.getId());
+		//异步更新在事务提交后执行，否则可能会导致事务未提交异步线程获取不到班级关系
+		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+			@Override
+			public void afterCommit() {
+				SaveExerciseTaskContext context = new SaveExerciseTaskContext();
+				context.setTask(new SaveCodeExerciseTask());
+				// 最后更新学生的做题数据
+				context.reloadOneStudentExercisesByAsync(student.getId());
+				context.setTask(new SaveLabExerciseTask());
+				context.reloadOneStudentExercisesByAsync(student.getId());
+				//更新学生的scoreTable
+				SaveScoreTableTask task = new SaveScoreTableTask();
+				task.reloadOneStudentScoreTableByAsync(student.getId());
+			}
+		});
 		return ResultDto.buildSuccessResult("添加成功", PropertyProvider.studentDefaultPassword);
 	}
 
@@ -235,15 +243,21 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		// 再添加学生-班级关系
 		classAndStudentService.insert(student, selectedClassIds);
 		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
-		context.setTask(new SaveCodeExerciseTask());
-		// 最后更新学生的做题数据
-		context.reloadOneStudentExercisesByAsync(student.getId());
-		SaveExerciseTaskContext context1 = new SaveExerciseTaskContext();
-		context1.setTask(new SaveLabExerciseTask());
-		context1.reloadOneStudentExercisesByAsync(student.getId());
-		//更新学生的scoreTable
-		SaveScoreTableTask task = new SaveScoreTableTask();
-		task.reloadOneStudentScoreTableByAsync(student.getId());
+		//异步更新在事务提交后执行，否则可能会导致事务未提交异步线程获取不到班级关系
+		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+			@Override
+			public void afterCommit() {
+				context.setTask(new SaveCodeExerciseTask());
+				// 最后更新学生的做题数据
+				context.reloadOneStudentExercisesByAsync(student.getId());
+				SaveExerciseTaskContext context1 = new SaveExerciseTaskContext();
+				context1.setTask(new SaveLabExerciseTask());
+				context1.reloadOneStudentExercisesByAsync(student.getId());
+				//更新学生的scoreTable
+				SaveScoreTableTask task = new SaveScoreTableTask();
+				task.reloadOneStudentScoreTableByAsync(student.getId());
+			}
+		});
 	}
 
 	@Override

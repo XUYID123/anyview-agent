@@ -82,7 +82,7 @@ public class CourseServiceImpl extends BaseServiceImpl<Long, Course> implements 
 			}
 		}
 
-		return update(course) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSuccessMessage("修改失败");
+		return update(course) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
 	}
 
 	@Override

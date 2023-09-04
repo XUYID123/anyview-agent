@@ -3,6 +3,7 @@ package com.anyview.user.controller;
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
+import com.anyview.user.global.constant.UserConstants;
 import com.anyview.user.service.UserService;
 import com.anyview.user.utils.AnyviewSecurityUtil;
 import com.anyview.user.utils.ApplicationHelper;
@@ -44,21 +45,21 @@ public class PersonalController {
 			@RequestParam String checkCode
 	) throws Exception {
 		if(checkCode == null){
-			return ResultDto.buildSuccessMessage("请输入验证码");
+			return ResultDto.buildSimpleErrorMessage("请输入验证码");
 		}
 		// 从数据库中获取当前请求的用户对象
 		User currentUser = ApplicationHelper.getCurrentUserEntity();
 		if(currentUser == null){
-			return ResultDto.buildSuccessMessage("请先登陆！");
+			return ResultDto.buildSimpleErrorMessage("请先登陆！");
 		}
 		// 判断用户验证邮箱是否绑定
 		String userEmail = userService.getEmailIfAbsent(currentUser);
 		if(userEmail == null || "".equals(userEmail)){
-			return ResultDto.buildSuccessMessage("用户未绑定邮箱!");
+			return ResultDto.buildSimpleErrorMessage("用户未绑定邮箱!");
 		}
 		//如果验证码错误
 		if(!checkCode.equals(RedisStrongUtil.get(currentUser.getEmail() + UPDATE_PWD_CHECK_CODE))){
-			return ResultDto.buildSuccessMessage("验证码错误！");
+			return ResultDto.buildSimpleErrorMessage("验证码错误！");
 		}
 		// 解密
 		oldPassword = AnyviewSecurityUtil.decrypt(oldPassword);
@@ -74,7 +75,7 @@ public class PersonalController {
 
 			return ResultDto.buildSuccessMessage("修改密码成功");
 		}
-		return ResultDto.buildSuccessMessage("您输入的旧密码有误");
+		return ResultDto.buildSimpleErrorMessage("您输入的旧密码有误");
 	}
 
 	/**
@@ -117,16 +118,16 @@ public class PersonalController {
 	@PutMapping(CommonOperation.OPERATE)
 	public ResultDto<?> update(String email,String checkCode) {
 		if(checkCode == null){
-			return ResultDto.buildSuccessMessage("请输入验证码");
+			return ResultDto.buildSimpleErrorMessage("请输入验证码");
 		}
 		// 从数据库中获取当前请求的用户对象
 		User currentUser = ApplicationHelper.getCurrentUserEntity();
 		if(currentUser == null){
-			return ResultDto.buildSuccessMessage("请先登陆！");
+			return ResultDto.buildSimpleErrorMessage("请先登陆！");
 		}
 		//如果验证码错误
-		if(!checkCode.equals(RedisStrongUtil.get(email))){
-			return ResultDto.buildSuccessMessage("验证码错误！");
+		if(!checkCode.equals(RedisStrongUtil.get(UserConstants.AUTH_CODE +email))){
+			return ResultDto.buildSimpleErrorMessage("验证码错误！");
 		}
 
 
@@ -134,7 +135,7 @@ public class PersonalController {
 		currentUser.setEmail(email);
 
 		// 更新用户的个人信息
-		return ApplicationHelper.update(currentUser) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSuccessMessage("修改失败");
+		return ApplicationHelper.update(currentUser) > 0 ? ResultDto.buildSuccessMessage("修改成功") : ResultDto.buildSimpleErrorMessage("修改失败");
 	}
 
 
@@ -146,15 +147,15 @@ public class PersonalController {
 	 */
 	private static ResultDto<?> checkUserAndEmail(User user,String email){
 		if(user == null){
-			return ResultDto.buildSuccessMessage("在此大学中无此账号");
+			return ResultDto.buildSimpleErrorMessage("在此大学中无此账号");
 		}
 		// 未绑定邮箱 返回
 		if(user.getEmail() == null || "".equals(user.getEmail())){
-			return ResultDto.buildSuccessMessage("用户未绑定邮箱，无法重置密码");
+			return ResultDto.buildSimpleErrorMessage("用户未绑定邮箱，无法重置密码");
 		}
 		// 输入邮箱非用户绑定邮箱 返回
 		if(!email.equals(user.getEmail())){
-			return ResultDto.buildSuccessMessage("输入邮箱非用户绑定邮箱");
+			return ResultDto.buildSimpleErrorMessage("输入邮箱非用户绑定邮箱");
 		}
 		return ResultDto.buildSuccessResult();
 	}

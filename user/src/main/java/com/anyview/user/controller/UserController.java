@@ -4,6 +4,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
 import com.anyview.entity.Manager;
 import com.anyview.entity.Student;
+import com.anyview.user.global.constant.UserConstants;
 import com.anyview.user.service.*;
 import com.anyview.user.utils.AnyviewSecurityUtil;
 import com.anyview.user.utils.ApplicationHelper;
@@ -56,7 +57,7 @@ public class UserController {
         User currentUser = ApplicationHelper.getCurrentUserEntity();
         String email = userService.getEmailIfAbsent(currentUser);
         if(email == null || "".equals(email)){
-            return ResultDto.buildSuccessMessage("未设置邮箱");
+            return ResultDto.buildSimpleErrorMessage("未设置邮箱");
         }
         return ResultDto.buildSuccessData(email);
     }
@@ -85,7 +86,7 @@ public class UserController {
         }
         // 如果已经发送过了验证码
         if(RedisStrongUtil.get(currentUser.getEmail() + UPDATE_PWD_CHECK_CODE) != null){
-            return ResultDto.buildSuccessMessage("已经发送验证码到绑定邮箱！请接收");
+            return ResultDto.buildSimpleErrorMessage("已经发送验证码到绑定邮箱！请接收");
         }
         ApplicationHelper.sendForUpdateAuthPwd(currentUser.getEmail());
         return ResultDto.buildSuccessMessage("验证码将在一分钟内发送至绑定邮箱！请接收");
@@ -107,8 +108,8 @@ public class UserController {
     @PostMapping("/register")
     public ResultDto<?> register(String password, String email, String name, String sex,String authCode) throws Exception{
         //如果验证码错误
-        if(!authCode.equals(RedisStrongUtil.get(email))){
-            return ResultDto.buildSuccessMessage("验证码错误！");
+        if(!authCode.equals(RedisStrongUtil.get(UserConstants.AUTH_CODE +email))){
+            return ResultDto.buildSimpleErrorMessage("验证码错误！");
         }
         Manager superManager=managerService.find("username","admin");
         //解密

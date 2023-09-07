@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.*;
+import java.net.URL;
 import java.util.*;
 
 /**
@@ -80,18 +81,15 @@ public class Gdb {
 
     static {
         try {
-            String path = Gdb.class.getClassLoader().getResource("init.gdb").getPath();
-            FileInputStream fis = new FileInputStream(path );
-            byte[] buffer = new byte[100];
+            URL resource = Gdb.class.getClassLoader().getResource("init.gdb");
+            BufferedReader reader = new BufferedReader(new InputStreamReader(resource.openStream(), "utf-8"));
+            String line;
             StringBuilder sb = new StringBuilder();
-            while (true) {
-                    if (!(fis.read(buffer) != -1)) {
-                        break;
-                    }
-                sb.append(new String(buffer));
-                buffer = new byte[10];
+
+            while ((line = reader.readLine()) != null) {
+                sb.append(line).append("\n");
             }
-            fis.close();
+
             initScript = sb.toString();
         } catch (IOException e) {
             e.printStackTrace();
@@ -125,7 +123,7 @@ public class Gdb {
      * @param dir 运行gdb的目标路径
      * @throws IOException
      */
-    private void configGdb(String dir) throws IOException {
+    public void configGdb(String dir) throws IOException {
         BufferedWriter bw = new BufferedWriter(new FileWriter(dir + "init.gdb"));
         String fileStr = initScript;
         bw.write(fileStr);

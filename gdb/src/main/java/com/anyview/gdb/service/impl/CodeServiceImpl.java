@@ -30,6 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
@@ -67,10 +69,18 @@ public class CodeServiceImpl implements CodeService {
         CodeHandler oldHandler = getHandlerById(codeHandlerId);
         CodeHandler newHandler = createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
 
-        if (Objects.isNull(oldHandler) || (oldHandler.getClass() != newHandler.getClass())) {
-            log.info("更换新的Handler");
-            putCodeHandler(codeHandlerId, newHandler);
+        try {
+            if (Objects.isNull(oldHandler) || (oldHandler.getClass() != newHandler.getClass())) {
+                log.info("更换新的Handler");
+                putCodeHandler(codeHandlerId, newHandler);
+            }
+        } catch (Exception e) {
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.error(errors.toString());
+            log.error("参数：{},{},{},{}",initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
         }
+
 
         return ResultDto.buildSuccessResult();
     }

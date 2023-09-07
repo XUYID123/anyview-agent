@@ -29,7 +29,7 @@
         <spring-cloud-starter-alibaba-nacos-discovery.version>2.2.3.RELEASE</spring-cloud-starter-alibaba-nacos-discovery.version>
         <spring-cloud-starter-alibaba-nacos-config.version>2.2.3.RELEASE
         </spring-cloud-starter-alibaba-nacos-config.version>
-        <druid-spring-boot-starter.version>1.2.1</druid-spring-boot-starter.version>
+        <druid-spring-boot-starter.version>1.2.9</druid-spring-boot-starter.version>
         <mybatis-pagehelper.version>5.2.0</mybatis-pagehelper.version>
         <poi.version>4.1.0</poi.version>
         <easypoi.version>4.1.0</easypoi.version>

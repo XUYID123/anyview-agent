@@ -1,6 +1,5 @@
 package com.anyview.gdb.utils.debugger.GDB.utils;
 
-import com.alibaba.spring.util.ObjectUtils;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
@@ -77,6 +76,28 @@ public class Gdb {
 
     private boolean anyview_main = false;
 
+    private static String initScript;
+
+    static {
+        try {
+            String path = Gdb.class.getClassLoader().getResource("init.gdb").getPath();
+            FileInputStream fis = new FileInputStream(path );
+            byte[] buffer = new byte[100];
+            StringBuilder sb = new StringBuilder();
+            while (true) {
+                    if (!(fis.read(buffer) != -1)) {
+                        break;
+                    }
+                sb.append(new String(buffer));
+                buffer = new byte[10];
+            }
+            fis.close();
+            initScript = sb.toString();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
 
     public Gdb(String id) {
         this.ID = id;
@@ -106,11 +127,7 @@ public class Gdb {
      */
     private void configGdb(String dir) throws IOException {
         BufferedWriter bw = new BufferedWriter(new FileWriter(dir + "init.gdb"));
-        String fileStr = "set print elements 0\n" +
-                "set print null-stop on\n" +
-                "set print repeats 0\n" +
-                "set print union on\n" +
-                "set width 0\n";
+        String fileStr = initScript;
         bw.write(fileStr);
         bw.flush();
         bw.close();
@@ -215,15 +232,6 @@ public class Gdb {
         gdbReader.read(data);
         //阻塞在av-getchar，通知前端输入数据
         writer.write("b av_getchar\n");
-        writer.flush();
-        gdbReader.read(data);
-        writer.write("source /var/my_anyview1/DC06PE31/analocal.gdb\n");
-        writer.flush();
-        gdbReader.read(data);
-        writer.write("source /var/my_anyview1/DC06PE31/getLocal.gdb\n");
-        writer.flush();
-        gdbReader.read(data);
-        writer.write("source /var/my_anyview1/DC06PE31/getType.gdb\n");
         writer.flush();
         gdbReader.read(data);
         if (status.contains("Debug")) {

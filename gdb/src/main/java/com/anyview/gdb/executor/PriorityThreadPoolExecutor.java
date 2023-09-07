@@ -1,5 +1,5 @@
 package com.anyview.gdb.executor;
-import com.anyview.gdb.task.XdbTask;
+import com.anyview.gdb.executor.task.XdbTask;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.concurrent.*;

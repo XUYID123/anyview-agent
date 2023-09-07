@@ -1,4 +1,4 @@
-package com.anyview.gdb.task;
+package com.anyview.gdb.executor.task;
 
 import com.anyview.dto.UserInfo;
 import com.anyview.gdb.utils.GdbApplicationHelper;
@@ -26,7 +26,7 @@ public class XdbTask<ResultDto> implements Callable<com.anyview.dto.ResultDto<?>
     }
 
     @Override
-    public com.anyview.dto.ResultDto<?> call() throws Exception {
+    public com.anyview.dto.ResultDto<?> call() {
         GdbApplicationHelper.setCurrentUserInfo(userInfo);
         com.anyview.dto.ResultDto<?> result = (com.anyview.dto.ResultDto<?>) ReflectionUtils.invokeMethod(method, service, parameter);
         GdbApplicationHelper.removeCurrentUserInfo();

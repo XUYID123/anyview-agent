@@ -1,6 +1,5 @@
 package com.anyview.gdb.enums;
 
-import org.springframework.stereotype.Component;
 
 /**
  * @author kyr
@@ -69,6 +68,15 @@ public enum XdbWebsocketEnum {
     public String getMethod() {
         return method;
     }
+    
+    public static String getMethodByRequest(String request) {
+        XdbWebsocketEnum[] values = values();
 
-
+        for (XdbWebsocketEnum value : values) {
+            if (value.getRequest().equals(request)) {
+                return value.getMethod();
+            }
+        }
+        return null;
+    }
 }

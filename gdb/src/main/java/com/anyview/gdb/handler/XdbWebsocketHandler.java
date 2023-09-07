@@ -3,7 +3,9 @@ package com.anyview.gdb.handler;
 import com.alibaba.fastjson.JSON;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.executor.PriorityThreadPoolExecutor;
+import com.anyview.gdb.executor.task.XdbTask;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.DebugService;
 import com.anyview.gdb.service.LabCodeService;
@@ -12,18 +14,17 @@ import com.anyview.gdb.service.impl.CodeServiceImpl;
 import com.anyview.gdb.service.impl.DebugServiceImpl;
 import com.anyview.gdb.service.impl.LabCodeServiceImpl;
 import com.anyview.gdb.service.impl.LabDebugServiceImpl;
-import com.anyview.gdb.task.XdbTask;
-import com.anyview.gdb.utils.GdbApplicationHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ReflectionUtils;
 
 import javax.annotation.Resource;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
 /**
@@ -61,7 +62,8 @@ public class XdbWebsocketHandler {
         pool = new PriorityThreadPoolExecutor(processors, processors);
     }
 
-    public ResultDto handle(String methodName, String content, UserInfo userInfo) throws ExecutionException, InterruptedException {
+    @UpdateXdbLastOperateTime
+    public ResultDto handle(String methodName, String content, UserInfo userInfo) {
         // 获取Method对象
         Method method = methodMap.get(methodName);
         // 获取对应的Service对象
@@ -71,19 +73,22 @@ public class XdbWebsocketHandler {
         // 根据方法参数类型将json字符串转换成java对象
         Object parameter = JSON.parseObject(content, parameterType);
 
-        GdbApplicationHelper.setCurrentUserInfo(userInfo);
-
         // 调用方法
         ResultDto result = null;
-        if (isEnterQueue(methodName)) {
-            // 编译、运行、开始调试需要进入队列
-            Future submit = pool.submit(new XdbTask(method, service, parameter, userInfo),1);
-            result = (ResultDto) submit.get();
-        } else {
-            GdbApplicationHelper.setCurrentUserInfo(userInfo);
-            result = (ResultDto<?>) ReflectionUtils.invokeMethod(method, service, parameter);
-            GdbApplicationHelper.removeCurrentUserInfo();
+        try {
+            if (isEnterQueue(methodName)) {
+                // 编译、运行、开始调试需要进入队列
+                Future submit = pool.submit(new XdbTask(method, service, parameter, userInfo),1);
+                result = (ResultDto) submit.get();
+            } else {
+                result = (ResultDto<?>) ReflectionUtils.invokeMethod(method, service, parameter);
+            }
+        } catch (Exception e) {
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.error(errors.toString());
         }
+
         return result;
     }
 

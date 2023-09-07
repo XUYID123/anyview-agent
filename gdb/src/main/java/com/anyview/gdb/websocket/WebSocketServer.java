@@ -7,6 +7,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.gdb.enums.XdbWebsocketEnum;
 import com.anyview.gdb.handler.XdbWebsocketHandler;
 import com.anyview.gdb.service.*;
+import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.websocket.XDBSocketMsg;
 import com.anyview.utils.JwtUtil;
@@ -87,7 +88,6 @@ public class WebSocketServer {
     public void onClose() {
         log.info("角色id:{}，用户id:{}，websocket连接关闭:{}", roleId, userId, session);
         close();
-        release();
         seq.decrementAndGet();
     }
 
@@ -97,12 +97,10 @@ public class WebSocketServer {
         error.printStackTrace(new PrintWriter(errors));
         log.error("'{}','{}'的websocket连接异常关闭:'{}'", userId, userInfo.getName(), session);
         log.error("WebSocket unCatchException: {}", errors);
-        release();
-        seq.decrementAndGet();
     }
 
     @OnMessage
-    public void onMessage(String message) throws ExecutionException, InterruptedException {
+    public void onMessage(String message) {
         XDBSocketMsg xdbSocketMsg = JSON.parseObject(message, XDBSocketMsg.class);
 
         String token = xdbSocketMsg.getToken();
@@ -120,7 +118,7 @@ public class WebSocketServer {
         }
 
         // 获取方法名
-        String methodName = XdbWebsocketEnum.valueOf(xdbSocketMsg.getType()).getMethod();
+        String methodName = XdbWebsocketEnum.getMethodByRequest(xdbSocketMsg.getType());
         if (methodName == null) {
             sendObjectMessage(ResultDto.buildSimpleErrorMessage("传递参数结构异常"));
             return;
@@ -129,8 +127,9 @@ public class WebSocketServer {
         if (xdbSocketMsg.getContent() != null) {
             xdbSocketMsg.setContent(JsonUnflattener.unflatten(xdbSocketMsg.getContent()));
         }
-        ResultDto result = xdbWebsocketHandler.handle(methodName, xdbSocketMsg.getContent(), user);
-
+        GdbApplicationHelper.setCurrentUserInfo(userInfo);
+        ResultDto result = xdbWebsocketHandler.handle(methodName, xdbSocketMsg.getContent(), userInfo);
+        GdbApplicationHelper.removeCurrentUserInfo();
         sendObjectMessage(result);
     }
 

@@ -94,7 +94,9 @@
 		practiceScore,
         ManualProgramScore,
         ManualPracticeScore,
-        Commited
+        Commited,
+        practiceProportion,
+        processProportion
     </sql>
     <sql id="base_value">
         #{sid},
@@ -118,7 +120,9 @@
         #{practiceScore},
         #{manualProgramScore},
         #{manualPracticeScore},
-        #{isCommitted}
+        #{isCommitted},
+        #{practiceProportion},
+        #{processProportion}
     </sql>
 
     <insert id="insert">

@@ -232,6 +232,8 @@ public class ExerciseServiceImpl implements ExerciseService {
                     exercise.setFirstPastCode(studentAnswer);
                     exercise.setLastPastCode(studentAnswer);
                     savePastCode(exercise);
+                    //保存第一次通过热点数据
+                    saveResultToRedis(data,exercise,"complete");
                     //代码检测，只检测第一次通过的,事务提交后检测
                     TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
                         @Override
@@ -273,7 +275,7 @@ public class ExerciseServiceImpl implements ExerciseService {
     @Override
     public void saveResultToRedis(Data data, Exercise exercise, String operation) {
 
-        // Key: operation:compile/run/debug:cid:vid
+        // Key: operation:complete/compile/run/debug:cid:vid
         String key = "operation:" + operation + ":" + exercise.getCid()+":"+exercise.getVid();
         // Score:currentTimeMillis
         long score = System.currentTimeMillis();

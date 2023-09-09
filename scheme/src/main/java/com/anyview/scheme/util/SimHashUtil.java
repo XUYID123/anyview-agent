@@ -21,38 +21,7 @@ public class SimHashUtil {
      */
     public static Double getSimilar(String oldText, String newText) {
 
-        Double similar = getSimilarityRatio(oldText, newText);
-        return similar;
-    }
-
-    public static void main(String[] args) {
-        // 准备测试标题内容数据
-        List<String> titleList = new ArrayList<>();
-        titleList.add("有哪些养猫必须知道的冷知识");
-        titleList.add("有哪些养猫必须知道的冷");
-        titleList.add("有哪些养猫必须知道");
-        titleList.add("有哪些养猫");
-        titleList.add("有哪些");
-
-        // 原始标题内容数据
-        String originalTitle = "有哪些养猫必须知道的冷知识？";
-
-        System.out.println("======================================");
-        long startTime = System.currentTimeMillis();
-        System.out.println("原始标题：" + originalTitle);
-
-        // 计算相似度
-        titleList.forEach(title -> {
-            double similarityRatio = getSimilarityRatio(title, originalTitle);
-            System.out.println(similarityRatio);
-        });
-
-        // 求得运算时长（单位：毫秒）
-        long endTime = System.currentTimeMillis();
-        long totalTime = endTime - startTime;
-        System.out.println("\n本次运算总耗时" + totalTime + "毫秒");
-
-        System.out.println("======================================");
+        return getSimilarityRatio(oldText, newText);
     }
 
     /**

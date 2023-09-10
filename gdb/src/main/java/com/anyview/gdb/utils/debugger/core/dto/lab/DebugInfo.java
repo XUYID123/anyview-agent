@@ -13,7 +13,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class DebugInfo {
+public class DebugInfo extends RunInfo {
     /**
      * 题目名称
      */

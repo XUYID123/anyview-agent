@@ -4,17 +4,15 @@ import com.anyview.gdb.aop.annotation.UpdateLastDebugTime;
 import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.utils.debugger.core.dto.*;
-import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
-import com.anyview.dto.UserInfo;
 import com.anyview.gdb.service.DebugService;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.xml.transform.TransformerConfigurationException;
 
 /**
  * @author oujiajun
@@ -38,7 +36,7 @@ public class DebugController {
     @PostMapping("/start")
     @XdbControllerLog(description = "用户请求开始调试操作")
     @UpdateXdbLastOperateTime
-    public ResultDto<?> startDebugger(DebugFormat debugFormat){
+    public ResultDto<?> startDebugger(DebugFormat debugFormat) throws TransformerConfigurationException {
         debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeStartDebug(debugFormat);
     }

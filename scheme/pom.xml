@@ -50,6 +50,12 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
+
+		<!-- springAop -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-aop</artifactId>
+		</dependency>
 		<!--数据库-->
 		<dependency>
 			<groupId>mysql</groupId>

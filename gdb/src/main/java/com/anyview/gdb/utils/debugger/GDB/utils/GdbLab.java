@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 
 
 import java.io.*;
+import java.net.URL;
 import java.util.*;
 
 /**
@@ -63,6 +64,24 @@ public class GdbLab {
      */
     private WokeTypeEnum wokeTypeEnum;
 
+    private static String initScript;
+
+    static {
+        try {
+            URL resource = Gdb.class.getClassLoader().getResource("init.gdb");
+            BufferedReader reader = new BufferedReader(new InputStreamReader(resource.openStream(), "utf-8"));
+            String line;
+            StringBuilder sb = new StringBuilder();
+
+            while ((line = reader.readLine()) != null) {
+                sb.append(line).append("\n");
+            }
+
+            initScript = sb.toString();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 
     public GdbLab(String id) {
         this.ID = id;
@@ -74,13 +93,9 @@ public class GdbLab {
      * @param dir 运行gdb的目标路径
      * @throws IOException
      */
-    private void configGdb(String dir) throws IOException {
+    public void configGdb(String dir) throws IOException {
         BufferedWriter bw = new BufferedWriter(new FileWriter(dir + "init.gdb"));
-        String fileStr = "set print elements 0\n" +
-                "set print null-stop on\n" +
-                "set print repeats 0\n" +
-                "set print union on\n" +
-                "set width 0\n";
+        String fileStr = initScript;
         bw.write(fileStr);
         bw.flush();
         bw.close();
@@ -695,7 +710,7 @@ public class GdbLab {
             //System.out.println("freed addr");
             //System.out.println(freedAddresses);
             //解析局部遍历
-            analLocal.getLocal(visualData);
+            analLocal.getLocalNew(visualData);
             List<String> bts = getBackTrace(true);
             if (bts.get(bts.size() - 1).contains("execute")) {
                 bts = bts.subList(0, bts.size() - 1);

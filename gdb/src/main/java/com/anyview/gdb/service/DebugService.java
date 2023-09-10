@@ -13,7 +13,7 @@ public interface DebugService {
      * @param debugFormat 调试信息
      * @return 统一返回
      */
-    ResultDto<?> executeStartDebug(DebugFormat debugFormat);
+    ResultDto<?> executeStartDebug(DebugFormat debugFormat) throws TransformerConfigurationException;
 
     /**
      * 执行调试下一步

@@ -30,6 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.*;
 
 import static com.anyview.gdb.constant.DebugConstants.CompileConstants.*;
@@ -63,19 +65,29 @@ public class CodeServiceImpl implements CodeService {
     @Override
     public ResultDto<?> executeInitDebugger(InitInfo initInfo) {
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();
-//        cleanCodeHandler(codeHandlerId);
-        // todo 资源清理
-//        if(isContain(codeHandlerId)){
-//            cleanAllResource(codeHandlerId);
-//        }
-        CodeHandler codeHandler = createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
-        putCodeHandler(codeHandlerId, codeHandler);
+
+        CodeHandler oldHandler = getHandlerById(codeHandlerId);
+        CodeHandler newHandler = createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
+
+        try {
+            if (Objects.isNull(oldHandler) || (oldHandler.getClass() != newHandler.getClass())) {
+                log.info("更换新的Handler");
+                putCodeHandler(codeHandlerId, newHandler);
+            }
+        } catch (Exception e) {
+            StringWriter errors = new StringWriter();
+            e.printStackTrace(new PrintWriter(errors));
+            log.error(errors.toString());
+            log.error("参数：{},{},{},{}",initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
+        }
+
+
         return ResultDto.buildSuccessResult();
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public ResultDto<?> executeCompile(CompileFormat compileFormat) throws TransformerConfigurationException {
+        compileFormat.setQuestionFullName(compileFormat.getQuestionRes().getQuestionFullName());
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
         Integer eId = compileFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eId);
@@ -122,8 +134,13 @@ public class CodeServiceImpl implements CodeService {
     }
 
     @Override
-    @Transactional
     public ResultDto<?> executeRunGroup(RunFormat runFormat) throws TransformerConfigurationException {
+
+//        ResultDto<?> resultDto = executeCompile(runFormat);
+//        if (!resultDto.toString().contains("编译成功<br>")) {
+//            return resultDto;
+//        }
+
         Exercise exercise = exerciseService.getExercise(runFormat.getEID());
         Date randomUpdateTime = exercise.getRandomUpdateTime();
         Question question = questionService.getById(exercise.getPid());

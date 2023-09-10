@@ -76,13 +76,14 @@ public class XdbWebsocketHandler {
         // 调用方法
         ResultDto result = null;
         try {
-            if (isEnterQueue(methodName)) {
-                // 编译、运行、开始调试需要进入队列
-                Future submit = pool.submit(new XdbTask(method, service, parameter, userInfo),1);
-                result = (ResultDto) submit.get();
-            } else {
+            // 后续需取消注释
+//            if (isEnterQueue(methodName)) {
+//                // 编译、运行、开始调试需要进入队列
+//                Future submit = pool.submit(new XdbTask(method, service, parameter, userInfo),1);
+//                result = (ResultDto) submit.get();
+//            } else {
                 result = (ResultDto<?>) ReflectionUtils.invokeMethod(method, service, parameter);
-            }
+//            }
         } catch (Exception e) {
             StringWriter errors = new StringWriter();
             e.printStackTrace(new PrintWriter(errors));

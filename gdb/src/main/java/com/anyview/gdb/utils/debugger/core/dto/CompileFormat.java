@@ -11,6 +11,9 @@ import java.util.Date;
 @AllArgsConstructor
 public class CompileFormat {
 
+    // 后面需删除该属性
+    private QuestionRes questionRes;
+
     /**
      * 题目名称
      */

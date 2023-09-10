@@ -51,10 +51,10 @@ public class DebugServiceImpl implements DebugService {
 
     @Override
     public ResultDto<?> executeStartDebug(DebugFormat debugFormat) throws TransformerConfigurationException {
-        ResultDto<?> resultDto = codeService.executeCompile(debugFormat);
-        if (!resultDto.toString().contains("编译成功<br>")) {
-            return resultDto;
-        }
+//        ResultDto<?> resultDto = codeService.executeCompile(debugFormat);
+//        if (!resultDto.toString().contains("编译成功<br>")) {
+//            return resultDto;
+//        }
 
         Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
         // 获取作业答案中的观测点

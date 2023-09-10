@@ -64,10 +64,10 @@ public class LabDebugServiceImpl implements LabDebugService {
 
     @Override
     public ResultDto<?> executeStartDebug(DebugInfo debugInfo) {
-        ResultDto<?> resultDto = labCodeService.executeCompile(debugInfo);
-        if (!resultDto.toString().contains("编译成功<br>")) {
-            return resultDto;
-        }
+//        ResultDto<?> resultDto = labCodeService.executeCompile(debugInfo);
+//        if (!resultDto.toString().contains("编译成功<br>")) {
+//            return resultDto;
+//        }
 
         LabExercise labExercise = labExerciseService.getExercise(debugInfo.getLabExerciseId());
         // 获取作业答案中的观测点

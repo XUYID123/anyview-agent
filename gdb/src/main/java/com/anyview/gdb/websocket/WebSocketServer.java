@@ -127,6 +127,9 @@ public class WebSocketServer {
         if (xdbSocketMsg.getContent() != null) {
             xdbSocketMsg.setContent(JsonUnflattener.unflatten(xdbSocketMsg.getContent()));
         }
+        if (xdbSocketMsg.getContent().contains("lab")) {
+            methodName = "lab-" + methodName;
+        }
         GdbApplicationHelper.setCurrentUserInfo(userInfo);
         ResultDto result = xdbWebsocketHandler.handle(methodName, xdbSocketMsg.getContent(), userInfo);
         GdbApplicationHelper.removeCurrentUserInfo();

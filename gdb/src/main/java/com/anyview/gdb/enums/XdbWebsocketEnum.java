@@ -38,7 +38,7 @@ public enum XdbWebsocketEnum {
      * 以下对应LabCodeService中的方法
      */
     labCompile("lab-compile", "lab-executeCompile"),
-    labRun("lab-run", "lab-executeRun"),
+    labRun("run", "executeRun"),
     labExeInput("lab-exeInput", "lab-executeExeInput"),
     labInterruptInput("lab-interruptInput", "lab-executeInterruptInput"),
 

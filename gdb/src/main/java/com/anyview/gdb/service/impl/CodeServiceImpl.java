@@ -87,6 +87,7 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     public ResultDto<?> executeCompile(CompileFormat compileFormat) throws TransformerConfigurationException {
+        compileFormat.setQuestionFullName(compileFormat.getQuestionRes().getQuestionFullName());
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
         Integer eId = compileFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eId);
@@ -134,10 +135,11 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     public ResultDto<?> executeRunGroup(RunFormat runFormat) throws TransformerConfigurationException {
-        ResultDto<?> resultDto = executeCompile(runFormat);
-        if (!resultDto.toString().contains("编译成功<br>")) {
-            return resultDto;
-        }
+
+//        ResultDto<?> resultDto = executeCompile(runFormat);
+//        if (!resultDto.toString().contains("编译成功<br>")) {
+//            return resultDto;
+//        }
 
         Exercise exercise = exerciseService.getExercise(runFormat.getEID());
         Date randomUpdateTime = exercise.getRandomUpdateTime();

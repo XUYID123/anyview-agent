@@ -66,10 +66,10 @@ public class CodeServiceImpl implements CodeService {
     public ResultDto<?> executeInitDebugger(InitInfo initInfo) {
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();
 
-        CodeHandler oldHandler = getHandlerById(codeHandlerId);
-        CodeHandler newHandler = createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
-
         try {
+            CodeHandler oldHandler = getHandlerById(codeHandlerId);
+            CodeHandler newHandler = createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
+
             if (Objects.isNull(oldHandler) || (oldHandler.getClass() != newHandler.getClass())) {
                 log.info("更换新的Handler");
                 putCodeHandler(codeHandlerId, newHandler);

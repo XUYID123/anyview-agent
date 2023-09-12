@@ -832,7 +832,7 @@ public class GdbLabCodeHandler extends CodeHandler {
         if (p_debug != null && p_debug.isAlive()) {
             try {
                 AnalLocal analLocal = new AnalLocal(p_debug, data);
-                socketMsg.setContent(analLocal.getVariate(name));
+                socketMsg.setContent(analLocal.divideType(name));
 
                 if (!data.getException().isEmpty()) {
                     log.info("getFollowVariate() Exception: " + data.getException());

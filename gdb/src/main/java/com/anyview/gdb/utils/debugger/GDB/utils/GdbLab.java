@@ -4,6 +4,7 @@ import com.anyview.gdb.exception.NullBackTraceInfoException;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Variate;
 import com.anyview.gdb.utils.debugger.core.enums.WokeTypeEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import lombok.extern.slf4j.Slf4j;
@@ -539,15 +540,24 @@ public class GdbLab {
         AnalLocal analLocal = new AnalLocal(p, data);
         analLocal.setFreedAddresses(freedAddresses);
         //System.out.println("set wp: "+watchPoints);
+        List<String> names = new ArrayList<>();
+        List<Variate> variates = null;
         for (String key : watchPoints.keySet()) {
-            writer.write("p " + key + "\n");
+            writer.write("p "+ key + "\n");
             writer.flush();
             String value = gdbReader.read(data);
 
-            if (value.equals("")) {
+            if (value.contains("No symbol") || value.contains("There is no member named ")) {
                 watchPoints.put(key, "未找到");
             } else {
-                watchPoints.put(key, analLocal.getVariate(key));
+                names.add(key);
+            }
+        }
+
+        if (names.size() > 0) {
+            variates = analLocal.divideType(names);
+            for (Variate var : variates) {
+                watchPoints.put(var.getName(), var);
             }
         }
 

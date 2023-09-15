@@ -18,7 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ReflectionUtils;
-import org.springframework.util.StringUtils;
 
 import javax.websocket.*;
 import javax.websocket.server.PathParam;
@@ -26,7 +25,6 @@ import javax.websocket.server.ServerEndpoint;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -284,42 +282,5 @@ public class WebsocketServer {
                 longSessionMap.get(ks).setMaxIdleTimeout(RedisConstants.FLUSH_CLEAN_SESSION_TIME);
             });
         });
-    }
-
-    public static void clearSome(List<String> closeClients) {
-        closeClients.forEach(e-> {
-            try {
-                String[] s = StringUtils.split(e, "-");
-                if (s != null && s.length == 2) {
-                    userSessions.get(Long.valueOf(s[0])).get(Long.valueOf(s[1])).close();
-                    userSessions.get(Long.valueOf(s[0])).remove(Long.valueOf(s[1]));
-                }
-            } catch (IOException ex) {
-                ex.printStackTrace();
-                log.error("清除部分session失败");
-            }
-        });
-    }
-
-    public static void clearAll() {
-        userSessions.keySet().forEach(e-> userSessions.get(e)
-                .keySet()
-                .forEach(b-> {
-            try {
-                userSessions.get(e).get(b).close();
-                userSessions.get(e).remove(b);
-            } catch (IOException ex) {
-                ex.printStackTrace();
-                log.error("清空session失败");
-            }
-        }));
-    }
-
-    /**
-     * 计算session总数
-     * @return session总数
-     */
-    public static Integer count() {
-        return userSessions.keySet().stream().mapToInt(e -> userSessions.get(e).size()).sum();
     }
 }

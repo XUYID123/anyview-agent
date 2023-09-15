@@ -1,9 +1,6 @@
 package com.anyview.exam.config;
 
-import com.anyview.constants.HashRingConstant;
 import com.anyview.exam.constants.RabbitMqConstants;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.amqp.core.*;
 import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
@@ -23,8 +20,6 @@ public class QueueConfig {
 
     public static final String FANOUT_QUEUE_NAME = RabbitMqConstants.FANOUT_QUEUE_NAME + RabbitMqConstants.FANOUT_APP_ID;
 
-    private static final Logger log = LoggerFactory.getLogger(QueueConfig.class);
-
     /**
      * 用于通信的广播队列
      * @return 广播队列
@@ -32,30 +27,6 @@ public class QueueConfig {
     @Bean("fanoutQueue")
     public Queue fanoutQueue(){
         return new Queue(FANOUT_QUEUE_NAME, true, false, true);
-    }
-
-    @Bean("websocketFanoutExchange")
-    public FanoutExchange websocketFanoutExchange() {
-        log.info("创建广播交换机 [{}]", HashRingConstant.FANOUT_EXCHANGE_NAME);
-        return new FanoutExchange(HashRingConstant.FANOUT_EXCHANGE_NAME);
-    }
-
-    @Bean("queueForWebSocket")
-    public AnonymousQueue queueForWebSocket() {
-        log.info("创建用于 WebSocket 的匿名队列");
-        return new AnonymousQueue();
-    }
-
-    /**
-     * @param fanoutExchange    交换机
-     * @param queueForWebSocket 队列
-     * @return Binding
-     */
-    @Bean
-    public Binding bindingSingle(@Qualifier("websocketFanoutExchange") FanoutExchange fanoutExchange,
-                                 @Qualifier("queueForWebSocket") AnonymousQueue queueForWebSocket) {
-        log.info("把队列 [{}] 绑定到广播交换器 [{}]", queueForWebSocket.getName(), fanoutExchange.getName());
-        return BindingBuilder.bind(queueForWebSocket).to(fanoutExchange);
     }
 
     /**

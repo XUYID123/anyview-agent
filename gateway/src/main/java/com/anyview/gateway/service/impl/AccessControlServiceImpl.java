@@ -25,7 +25,7 @@ public class AccessControlServiceImpl extends BaseServiceImpl<Long, AccessContro
     @Resource
     private AccessControlDao accessControlDao;
 
-    @Qualifier("redisTemplate1")
+    @Resource
     private RedisTemplate<Object, Object> redisTemplate;
 
     @Override

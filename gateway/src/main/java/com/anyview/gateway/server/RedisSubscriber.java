@@ -42,7 +42,7 @@ public class RedisSubscriber {
     public RedisSubscriber(DiscoveryClient discoveryClient,
                            WebSocketProperties webSocketProperties,
                            ConsistentHashRouter<ServiceNode> consistentHashRouter,
-                           @Qualifier("redisTemplate1") RedisTemplate<String, Object> redisTemplate,
+                           RedisTemplate<String, Object> redisTemplate,
                            FanoutSender fanoutSender) {
         this.discoveryClient = discoveryClient;
         this.webSocketProperties = webSocketProperties;

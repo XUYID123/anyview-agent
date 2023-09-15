@@ -39,7 +39,7 @@ public class HashRingConfig {
 
     private static ObjectMapper objectMapper = new ObjectMapper();
 
-    public HashRingConfig(@Qualifier("redisTemplate1") RedisTemplate<String, Object> redisTemplate,
+    public HashRingConfig(RedisTemplate<String, Object> redisTemplate,
                           WebSocketProperties websocketProperties,
                           LoadBalancerClientFactory clientFactory) {
         this.redisTemplate = redisTemplate;

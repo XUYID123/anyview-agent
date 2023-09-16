@@ -81,8 +81,7 @@ public class GdbCodeHandler extends CodeHandler {
 
     public String runCompile(CompileFormat compileFormat, String econtent) {
         log.info("eID为{}用户开始调用预编译方法", compileFormat.getEID());
-        QuestionRes questionRes = compileFormat.getQuestionRes();
-        String fullName = questionRes.getQuestionFullName();
+        String fullName = compileFormat.getQuestionFullName();
         String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         Map<String, String> files;
         File filePath = new File(path);
@@ -127,13 +126,12 @@ public class GdbCodeHandler extends CodeHandler {
         //原子操作
         log.info("eID为{}用户开始调用编译方法", compileFormat.getEID());
         AtomicReference<String> cmpResult = new AtomicReference<>("");
-        QuestionRes questionRes = compileFormat.getQuestionRes();
-        String fullName = questionRes.getQuestionFullName();
+        String fullName = compileFormat.getQuestionFullName();
         String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         String answerCode = compileFormat.getStuCode();
         studentCode = answerCode;
         eid = compileFormat.getEID();
-        questionName = compileFormat.getQuestionRes().getQuestionFullName();
+        questionName = compileFormat.getQuestionFullName();
         if (answerCode == null || "".equals(answerCode.trim())) {
             cmpResult.set("编译失败：编译内容为空!<br>");
         } else {
@@ -362,8 +360,7 @@ public class GdbCodeHandler extends CodeHandler {
 
     @Override
     public String compile(CompileFormat compileFormat) {
-        QuestionRes questionRes = compileFormat.getQuestionRes();
-        String fullName = questionRes.getQuestionFullName();
+        String fullName = compileFormat.getQuestionFullName();
         String path = CodeHandler.FILES_PATH + this.id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         String cmpResult;
         boolean isTeacher = compileFormat.getIsTeacher();

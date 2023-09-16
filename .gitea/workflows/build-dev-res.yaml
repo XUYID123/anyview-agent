@@ -120,10 +120,10 @@ jobs:
         REMOTE_USER: ${{ secrets.DEVRES_USERNAME }} # 远程服务器用户名，从 secrets 中读取
         REMOTE_PORT: ${{ secrets.DEVRES_PORT }} # 远程服务器端口号，从 secrets 中读取
         SSH_PRIVATE_KEY: ${{ secrets.DEVRES_KEY }} # SSH 密钥，从 secrets 中读取
-        SOURCE: "${{ matrix.service }}.jar" # 要拷贝的文件路径
+        SOURCE: "${{ matrix.service }}/${{ matrix.service }}.jar" # 要拷贝的文件路径
         TARGET: "/var/tmp/jar"
-      SCRIPT_AFTER: |
-        cd /var/anyview/be_${{ matrix.service }}_test/
-        mv /var/tmp/jar/${{ matrix.service }}.jar ./
-        docker cp ${{ matrix.service }}.jar be2_${{ matrix.service }}_test:/app
-        docker restart be2_${{ matrix.service }}_test
+        SCRIPT_AFTER: |
+          cd /var/anyview/be_${{ matrix.service }}_test/
+          mv /var/tmp/jar/${{ matrix.service }}.jar ./
+          docker cp ${{ matrix.service }}.jar be2_${{ matrix.service }}_test:/app
+          docker restart be2_${{ matrix.service }}_test

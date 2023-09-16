@@ -11,10 +11,13 @@ import java.util.Date;
 @AllArgsConstructor
 public class CompileFormat {
 
-    /**
-     * 解析后的题目内容
-     */
+    // 后面需删除该属性
     private QuestionRes questionRes;
+
+    /**
+     * 题目名称
+     */
+    private String questionFullName;
     /**
      * 题目id
      */

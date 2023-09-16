@@ -10,6 +10,7 @@ import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import com.anyview.scheme.service.LabQuestionService;
 import com.anyview.scheme.service.QuestionBankService;
+import com.anyview.scheme.util.QuestionUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.github.pagehelper.PageInfo;
@@ -40,7 +41,7 @@ public class LabQuestionController {
     private LabQuestionService labQuestionService;
 
     @Resource
-    private QuestionBankService questionBankService;
+    private QuestionUtil questionUtil;
 
     @Resource
     private RedisTemplate<String, Object> redisTemplate;
@@ -59,14 +60,7 @@ public class LabQuestionController {
     @GetMapping("/download/{bankId}")
     public void download(@PathVariable("bankId") Long bankId,
                          HttpServletResponse response) throws IOException {
-        QuestionBank questionBank = questionBankService.find(bankId);
-        String fileName = questionBank.getName() +
-                new SimpleDateFormat("yyyyMMddHHmmss").format(questionBank.getUpdatedDate());
-
-        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        response.setCharacterEncoding("utf-8");
-        String finalFileName = URLEncoder.encode(fileName, "UTF-8").replaceAll("\\+", "%20");
-        response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + finalFileName + ".xlsx");
+        questionUtil.downloadPrepared(bankId,response);
         labQuestionService.getLabQuestionExcelFromBankId(response.getOutputStream(), bankId);
     }
 

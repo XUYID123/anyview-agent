@@ -10,13 +10,17 @@ import com.anyview.entity.*;
 import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
+import com.anyview.exam.util.IpUtil;
 import com.anyview.exam.websocket.WebsocketServer;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
+import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -331,6 +335,9 @@ public class ExamPlanController {
             List<StudentExercise> studentExercisesByClassId = studentService.findStudentExercisesByClassId(classId, examPlan.getVId());
             for(int index = 0; index < questionNum; index++) {
                 for (StudentExercise student: studentExercisesByClassId) {
+                    HttpServletRequest request = ((ServletRequestAttributes) (RequestContextHolder.currentRequestAttributes())).getRequest();
+                    String ipAddress = IpUtil.getIpAddress(request);
+                    student.setIpAddress(ipAddress);
                     if (student.getExerciseStatus() == null) {
                         student.setExerciseStatus(new Integer[questionNum]);
                         student.setExerciseId(new Long[questionNum]);

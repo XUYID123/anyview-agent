@@ -56,6 +56,11 @@ public class ExamCorrectDto {
     private Float score;
 
     /**
+     * IP地址
+     */
+    private String ipAddress;
+
+    /**
      * 做题情况
      */
     private AnswerStatus[] answerStatuses;

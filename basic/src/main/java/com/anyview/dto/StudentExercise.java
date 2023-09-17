@@ -56,4 +56,6 @@ public class StudentExercise implements Serializable {
 	 */
 	private Integer studentExamStatus;
 
+	/** IP地址 */
+	private String ipAddress;
 }

@@ -23,4 +23,7 @@ public class PracticeCorrectDto {
 
     /** 总成绩 **/
     private String totalScore;
+
+    /** IP地址 **/
+    private String ipAddress;
 }

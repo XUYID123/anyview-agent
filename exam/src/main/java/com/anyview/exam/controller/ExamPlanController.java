@@ -335,8 +335,7 @@ public class ExamPlanController {
             List<StudentExercise> studentExercisesByClassId = studentService.findStudentExercisesByClassId(classId, examPlan.getVId());
             for(int index = 0; index < questionNum; index++) {
                 for (StudentExercise student: studentExercisesByClassId) {
-                    HttpServletRequest request = ((ServletRequestAttributes) (RequestContextHolder.currentRequestAttributes())).getRequest();
-                    String ipAddress = IpUtil.getIpAddress(request);
+                    String ipAddress = studentService.getIpAddressById(student.getId());
                     student.setIpAddress(ipAddress);
                     if (student.getExerciseStatus() == null) {
                         student.setExerciseStatus(new Integer[questionNum]);

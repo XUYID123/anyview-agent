@@ -143,8 +143,7 @@ public class ExerciseController {
                 examCorrectDto.setUsername(student.getUsername());
                 examCorrectDto.setSex(student.getSex());
                 examCorrectDto.setName(student.getName());
-                HttpServletRequest request = ((ServletRequestAttributes) (RequestContextHolder.currentRequestAttributes())).getRequest();
-                String ipAddress = IpUtil.getIpAddress(request);
+                String ipAddress = studentService.getIpAddressById(student.getId());
                 examCorrectDto.setIpAddress(ipAddress);
                 //班级信息
                 examCorrectDto.setClassId(classEntity.getId());

@@ -99,6 +99,7 @@ public class ExcelUtils {
             colList.add(entity);
         }
         colList.add(new ExcelExportEntity("总成绩", "totalScore", 18));
+        colList.add(new ExcelExportEntity("IP地址", "ipAddress", 22));
 
         List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
         Map<Long, PracticeCorrectDto> studentData = (Map<Long, PracticeCorrectDto>) params.get("studentData");
@@ -114,6 +115,7 @@ public class ExcelUtils {
             valMap.put("studentNo", pcd.getStudentNo());
             valMap.put("studentName", pcd.getStudentName());
             valMap.put("totalScore", pcd.getTotalScore());
+            valMap.put("ipAddress", pcd.getIpAddress());
             Map<Long, String> score = pcd.getScore();
             for (Long ks : keySet) {
                 if (score.get(ks) == null) {
@@ -147,6 +149,7 @@ public class ExcelUtils {
         colList.add(new ExcelExportEntity("学号", "username", 14));
         colList.add(new ExcelExportEntity("姓名", "name", 18));
         colList.add(new ExcelExportEntity("得分", "score", 10));
+        colList.add(new ExcelExportEntity("IP地址", "ipAddress", 22));
         colList.add(new ExcelExportEntity("完成题数 (总题数：" + params.get("questionNum") + ")", "completedNum", 22));
 
         List<WorktableQuestion> questionList = (List<WorktableQuestion>) params.get("questionList");
@@ -172,6 +175,7 @@ public class ExcelUtils {
             valMap.put("username", examCorrectDto.getUsername());
             valMap.put("name", examCorrectDto.getName());
             valMap.put("score", examCorrectDto.getScore());
+            valMap.put("ipAddress", examCorrectDto.getIpAddress());
             valMap.put("completedNum", examCorrectDto.getCompletedNum());
             /// 题目情况，呃，这个如果是缺交的话会显示空白
             Arrays.stream(examCorrectDto.getAnswerStatuses()).forEach(answerStatus -> {

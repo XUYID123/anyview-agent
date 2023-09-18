@@ -389,4 +389,8 @@
 		AND s.`Enabled` = 1
 	</select>
 
+    <select id="getIpAddressById" resultType="java.lang.String">
+		SELECT LAST_LOGIN_IP from `studenttable` WHERE SID = #{id}
+	</select>
+
 </mapper>

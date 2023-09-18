@@ -9,14 +9,18 @@ import com.anyview.entity.*;
 import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExcelUtils;
+import com.anyview.exam.util.IpUtil;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.servlet.resource.HttpResource;
 
 import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -139,6 +143,8 @@ public class ExerciseController {
                 examCorrectDto.setUsername(student.getUsername());
                 examCorrectDto.setSex(student.getSex());
                 examCorrectDto.setName(student.getName());
+                String ipAddress = studentService.getIpAddressById(student.getId());
+                examCorrectDto.setIpAddress(ipAddress);
                 //班级信息
                 examCorrectDto.setClassId(classEntity.getId());
                 examCorrectDto.setClassName(classEntity.getName());

@@ -76,4 +76,10 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
         });
         return studentExercises;
     }
+
+    @Override
+    public String getIpAddressById(Long id) {
+
+        return studentDao.getIpAddressById(id);
+    }
 }

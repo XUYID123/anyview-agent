@@ -10,6 +10,7 @@ import com.anyview.scheme.model.dto.QuestionDto;
 import com.anyview.scheme.model.dto.QuestionListDto;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.QuestionService;
+import com.anyview.scheme.util.QuestionUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +38,7 @@ public class QuestionController {
     @Resource
     private QuestionService questionService;
     @Resource
-    private QuestionBankService questionBankService;
+    private QuestionUtil questionUtil;
 
     /**
      * 根据题目id获取题目信息
@@ -53,14 +54,7 @@ public class QuestionController {
     @GetMapping("/download/{bankId}")
     public void download(@PathVariable("bankId") Long bankId,
                          HttpServletResponse response) throws IOException {
-        QuestionBank questionBank = questionBankService.find(bankId);
-        String fileName = questionBank.getName() +
-                new SimpleDateFormat("yyyyMMddHHmmss").format(questionBank.getUpdatedDate());
-
-        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        response.setCharacterEncoding("utf-8");
-        String finalFileName = URLEncoder.encode(fileName, "UTF-8").replaceAll("\\+", "%20");
-        response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + finalFileName + ".xlsx");
+        questionUtil.downloadPrepared(bankId,response);
         questionService.getQuestionExcelFromBankId(response.getOutputStream(), bankId);
     }
 

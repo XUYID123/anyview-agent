@@ -82,4 +82,6 @@ public interface StudentDao extends BaseDao<Long, Student>{
 	 * @return 该班下所有学生的id集合
 	 */
 	List<Long> selectAllStudentIdByClassId(@Param("classId") Long classId);
+
+	String getIpAddressById(@Param("id") Long id);
 }

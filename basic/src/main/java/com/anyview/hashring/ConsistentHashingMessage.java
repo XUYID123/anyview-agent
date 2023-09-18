@@ -14,9 +14,9 @@ import java.util.Date;
  * @author Makonike
  * @date 2022-10-05 21:11
  **/
-public class WebSocketMessage implements Serializable {
+public class ConsistentHashingMessage implements Serializable {
 
-    private static final Logger logger = LoggerFactory.getLogger(WebSocketMessage.class);
+    private static final Logger logger = LoggerFactory.getLogger(ConsistentHashingMessage.class);
     private static final long serialVersionUID = -6637831845278182827L;
 
     /** 消息类型 **/
@@ -25,8 +25,6 @@ public class WebSocketMessage implements Serializable {
     /** 消息内容 **/
     private String content;
 
-    /** 客户端所连接的服务端的连接数量，仅展示用 **/
-    private Integer serverUserCount;
 
     /** 客户端所连接的服务端的局域网 IP，或唯一标识 **/
     private String serverIp;
@@ -35,10 +33,9 @@ public class WebSocketMessage implements Serializable {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date timestamp;
 
-    public static WebSocketMessage toUserOrServerMessage(final MessageTypeEnum type, final String content, final Integer connectSize) {
-        WebSocketMessage webSocketMessage = new WebSocketMessage()
+    public static ConsistentHashingMessage toUserOrServerMessage(final MessageTypeEnum type, final String content) {
+        ConsistentHashingMessage webSocketMessage = new ConsistentHashingMessage()
                 .setType(type.code()).setContent(content)
-                .setServerUserCount(connectSize)
                 .setTimestamp(new Date());
         try {
             webSocketMessage = webSocketMessage.setServerIp(InetAddress.getLocalHost().getHostAddress());
@@ -54,7 +51,7 @@ public class WebSocketMessage implements Serializable {
         return type;
     }
 
-    public WebSocketMessage setType(Integer type) {
+    public ConsistentHashingMessage setType(Integer type) {
         this.type = type;
         return this;
     }
@@ -63,17 +60,8 @@ public class WebSocketMessage implements Serializable {
         return content;
     }
 
-    public WebSocketMessage setContent(String content) {
+    public ConsistentHashingMessage setContent(String content) {
         this.content = content;
-        return this;
-    }
-
-    public Integer getServerUserCount() {
-        return serverUserCount;
-    }
-
-    public WebSocketMessage setServerUserCount(Integer serverUserCount) {
-        this.serverUserCount = serverUserCount;
         return this;
     }
 
@@ -81,7 +69,7 @@ public class WebSocketMessage implements Serializable {
         return serverIp;
     }
 
-    public WebSocketMessage setServerIp(String serverIp) {
+    public ConsistentHashingMessage setServerIp(String serverIp) {
         this.serverIp = serverIp;
         return this;
     }
@@ -90,7 +78,7 @@ public class WebSocketMessage implements Serializable {
         return timestamp;
     }
 
-    public WebSocketMessage setTimestamp(Date timestamp) {
+    public ConsistentHashingMessage setTimestamp(Date timestamp) {
         this.timestamp = timestamp;
         return this;
     }
@@ -100,7 +88,6 @@ public class WebSocketMessage implements Serializable {
         return "WebSocketMessage{" +
                 "type=" + type +
                 ", content='" + content + '\'' +
-                ", serverUserCount=" + serverUserCount +
                 ", serverIp='" + serverIp + '\'' +
                 ", timestamp=" + timestamp +
                 '}';

@@ -5,7 +5,7 @@ import com.anyview.constants.HashRingConstant;
 import com.anyview.gateway.config.HashLoadBalanceProperties;
 import com.anyview.hashring.ConsistentHashRouter;
 import com.anyview.hashring.VirtualNode;
-import com.anyview.hashring.WebSocketMessage;
+import com.anyview.hashring.ConsistentHashingMessage;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -63,11 +63,11 @@ public class RedisSubscriber {
      */
     @SuppressWarnings("unused")
     public void handleMessage(String webSocketMessageJson) throws InterruptedException {
-        WebSocketMessage webSocketMessage = JSON.parseObject(webSocketMessageJson, WebSocketMessage.class);
-        logger.info("【Redis 订阅】网关收到 WebSocket 实例变化消息: {}", webSocketMessage);
-        String upOrDown = webSocketMessage.getContent();
+        ConsistentHashingMessage consistentHashingMessage = JSON.parseObject(webSocketMessageJson, ConsistentHashingMessage.class);
+        logger.info("【Redis 订阅】网关收到 WebSocket 实例变化消息: {}", consistentHashingMessage);
+        String upOrDown = consistentHashingMessage.getContent();
         // 实例的标识：IP
-        String serverIp = webSocketMessage.getServerIp();
+        String serverIp = consistentHashingMessage.getServerIp();
         logger.info("【哈希环】该实例上线之前为 {}, 稍后将更新...", JSON.toJSONString(consistentHashRouter.getRing()));
         if (HashRingConstant.SERVER_UP_MESSAGE.equalsIgnoreCase(upOrDown)) {
             // 实例上线, 但 Nacos 可能尚未发现服务，此处再等 Nacos 获取到最新服务列表

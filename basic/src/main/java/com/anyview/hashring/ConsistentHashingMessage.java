@@ -5,9 +5,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 
+
 import java.io.Serializable;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
+
 import java.util.Date;
 
 /**
@@ -33,17 +33,12 @@ public class ConsistentHashingMessage implements Serializable {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date timestamp;
 
-    public static ConsistentHashingMessage toUserOrServerMessage(final MessageTypeEnum type, final String content) {
+    public static ConsistentHashingMessage toUserOrServerMessage(final MessageTypeEnum type, final String content, final String serverIp) {
         ConsistentHashingMessage webSocketMessage = new ConsistentHashingMessage()
                 .setType(type.code()).setContent(content)
-                .setTimestamp(new Date());
-        try {
-            webSocketMessage = webSocketMessage.setServerIp(InetAddress.getLocalHost().getHostAddress());
-        } catch (UnknownHostException e) {
-            String unknownIp = "0.0.0.0";
-            logger.error("获取实例 IP 失败，将被赋值为 {}: {}", unknownIp, e.getMessage());
-            webSocketMessage.setServerIp(unknownIp);
-        }
+                .setTimestamp(new Date())
+                .setServerIp(serverIp);
+
         return webSocketMessage;
     }
 

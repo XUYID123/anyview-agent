@@ -10,7 +10,6 @@ import com.anyview.hashring.VirtualNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.cloud.gateway.config.LoadBalancerProperties;
@@ -33,17 +32,17 @@ public class HashRingConfig {
 
     final RedisTemplate<String, Object> redisTemplate;
 
-    final WebSocketProperties websocketProperties;
+    final HashLoadBalanceProperties hashLoadBalanceProperties;
 
     private final LoadBalancerClientFactory clientFactory;
 
     private static ObjectMapper objectMapper = new ObjectMapper();
 
     public HashRingConfig(RedisTemplate<String, Object> redisTemplate,
-                          WebSocketProperties websocketProperties,
+                          HashLoadBalanceProperties websocketProperties,
                           LoadBalancerClientFactory clientFactory) {
         this.redisTemplate = redisTemplate;
-        this.websocketProperties = websocketProperties;
+        this.hashLoadBalanceProperties = websocketProperties;
         this.clientFactory = clientFactory;
     }
 
@@ -61,7 +60,7 @@ public class HashRingConfig {
                                                                            DiscoveryClient discoveryClient) {
         logger.debug("初始化 自定义响应式负载均衡器: {}, {}", client, loadBalancerProperties);
         return new CustomReactiveLoadBalanceFilter(clientFactory, loadBalancerProperties,
-                consistentHashRouter, discoveryClient, websocketProperties);
+                consistentHashRouter, discoveryClient, hashLoadBalanceProperties);
     }
 
     @Bean

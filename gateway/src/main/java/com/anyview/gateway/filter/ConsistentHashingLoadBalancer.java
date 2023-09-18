@@ -2,10 +2,9 @@ package com.anyview.gateway.filter;
 
 import com.anyview.constants.HashRingConstant;
 import com.anyview.dto.UserInfo;
-import com.anyview.gateway.config.WebSocketProperties;
+import com.anyview.gateway.config.HashLoadBalanceProperties;
 import com.anyview.gateway.server.ServiceNode;
 import com.anyview.hashring.ConsistentHashRouter;
-import com.anyview.utils.JsonUtil;
 import com.anyview.utils.JwtUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,29 +26,30 @@ import reactor.core.publisher.Mono;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Websocket负载均衡器
  * @author Makonike
  * @date 2022-10-05 20:51
  **/
-public class WebSocketSessionLoadBalancer implements ReactorServiceInstanceLoadBalancer {
+public class ConsistentHashingLoadBalancer implements ReactorServiceInstanceLoadBalancer {
 
-    private static final Logger logger = LoggerFactory.getLogger(WebSocketSessionLoadBalancer.class);
+    private static final Logger logger = LoggerFactory.getLogger(ConsistentHashingLoadBalancer.class);
 
     final ConsistentHashRouter<ServiceNode> consistentHashRouter;
     final DiscoveryClient discoveryClient;
-    final WebSocketProperties webSocketProperties;
+    final HashLoadBalanceProperties hashLoadBalanceProperties;
     private final ObjectProvider<ServiceInstanceListSupplier> serviceInstanceListSupplierProvider;
 
-    public WebSocketSessionLoadBalancer(ObjectProvider<ServiceInstanceListSupplier> serviceInstanceListSupplierProvider,
-                                        ConsistentHashRouter<ServiceNode> consistentHashRouter,
-                                        DiscoveryClient discoveryClient,
-                                        WebSocketProperties webSocketProperties) {
+    public ConsistentHashingLoadBalancer(ObjectProvider<ServiceInstanceListSupplier> serviceInstanceListSupplierProvider,
+                                         ConsistentHashRouter<ServiceNode> consistentHashRouter,
+                                         DiscoveryClient discoveryClient,
+                                         HashLoadBalanceProperties webSocketProperties) {
         this.serviceInstanceListSupplierProvider = serviceInstanceListSupplierProvider;
         this.consistentHashRouter = consistentHashRouter;
         this.discoveryClient = discoveryClient;
-        this.webSocketProperties = webSocketProperties;
+        this.hashLoadBalanceProperties = webSocketProperties;
     }
 
 
@@ -59,13 +59,24 @@ public class WebSocketSessionLoadBalancer implements ReactorServiceInstanceLoadB
         ServerWebExchange exchange = (ServerWebExchange) request.getContext();
         URI originalUrl = (URI) exchange.getAttributes().get(ServerWebExchangeUtils.GATEWAY_REQUEST_URL_ATTR);
         String instancesId = originalUrl.getHost();
-        if (webSocketProperties.getServiceName().equals(instancesId)) {
-            // 获取需要参与哈希的字段，此项目为 roleId-userId
-            String hashKey = getUserIdFromRequest(exchange);
+        String originalUrlPath = originalUrl.getPath();
+
+        Optional<HashLoadBalanceProperties.Service> optionalService = hashLoadBalanceProperties.getServices()
+                        .stream()
+                        .filter(service -> service.getName().equals(instancesId))
+                        .findFirst();
+        long count = optionalService.map(service -> service.getPath().stream()
+                        .filter(path -> originalUrlPath.contains(path))
+                        .count())
+                        .orElse(0L);
+
+        if (count > 0L) {
+            // 从请求头中获取eid
+            String eid = exchange.getRequest().getHeaders().getFirst("eid");
             if (null != this.serviceInstanceListSupplierProvider) {
-                // 请求参数中有 userId，需要经过哈希环的路由
+                // 使用eid进入哈希环负载均衡
                 ServiceInstanceListSupplier supplier = serviceInstanceListSupplierProvider.getIfAvailable(NoopServiceInstanceListSupplier::new);
-                return (supplier.get()).next().map(list -> getServiceInstanceByUserId(hashKey, instancesId));
+                return (supplier.get()).next().map(list -> getServiceInstanceByEid(eid, instancesId));
             }
         }
         return choose();
@@ -74,20 +85,19 @@ public class WebSocketSessionLoadBalancer implements ReactorServiceInstanceLoadB
     @Override
     @SuppressWarnings("deprecation")
     public Mono<Response<ServiceInstance>> choose() {
-        logger.debug("【RoundRobin】无 userId 的请求，对于 WebSocket 服务也没有意义，轮询转发...");
-        RoundRobinLoadBalancer roundRobinLoadBalancer = new RoundRobinLoadBalancer(serviceInstanceListSupplierProvider, webSocketProperties.getServiceName());
+        logger.debug("【RoundRobin】不需要一致性哈希负载均衡");
+        RoundRobinLoadBalancer roundRobinLoadBalancer = new RoundRobinLoadBalancer(serviceInstanceListSupplierProvider, hashLoadBalanceProperties.getServices().get(0).getName());
         return roundRobinLoadBalancer.choose();
     }
 
     /**
-     * 哈希环的使用，根据 userId 来查询对应的节点
-     *
-     * @param hashKey     用户ID，关联了 WebSocket Session
+     * XDB模块一致性哈希：根据 eid 来查询对应的节点
+     * @param hashKey     题目eid
      * @param instancesId 服务名
      * @return 服务实例的 Response
      */
     @SuppressWarnings("deprecation")
-    private Response<ServiceInstance> getServiceInstanceByUserId(final String hashKey, String instancesId) {
+    private Response<ServiceInstance> getServiceInstanceByEid(final String hashKey, String instancesId) {
         ServiceNode serviceNode = consistentHashRouter.routeNode(hashKey);
         if (null != serviceNode) {
             // 获取当前注册中心的实例
@@ -101,7 +111,7 @@ public class WebSocketSessionLoadBalancer implements ReactorServiceInstanceLoadB
                 }
             }
         }
-        logger.warn("网关监测到当前无哈希环, 即无 WebSocket 服务实例，尝试取第一个实例，可能为 null");
+        logger.warn("网关监测到当前无哈希环, 即无 XDB 服务实例，尝试取第一个实例，可能为 null");
         return new DefaultResponse(discoveryClient.getInstances(instancesId).get(0));
     }
 

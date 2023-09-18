@@ -1,6 +1,6 @@
 package com.anyview.gateway.filter;
 
-import com.anyview.gateway.config.WebSocketProperties;
+import com.anyview.gateway.config.HashLoadBalanceProperties;
 import com.anyview.gateway.server.ServiceNode;
 import com.anyview.hashring.ConsistentHashRouter;
 import org.slf4j.Logger;
@@ -36,7 +36,7 @@ public class CustomReactiveLoadBalanceFilter extends ReactiveLoadBalancerClientF
 
     final ConsistentHashRouter<ServiceNode> consistentHashRouter;
     final DiscoveryClient discoveryClient;
-    final WebSocketProperties webSocketProperties;
+    final HashLoadBalanceProperties hashLoadBalanceProperties;
     final LoadBalancerClientFactory clientFactory;
     final LoadBalancerProperties properties;
 
@@ -44,20 +44,20 @@ public class CustomReactiveLoadBalanceFilter extends ReactiveLoadBalancerClientF
                                            LoadBalancerProperties properties,
                                            ConsistentHashRouter<ServiceNode> consistentHashRouter,
                                            DiscoveryClient discoveryClient,
-                                           WebSocketProperties webSocketProperties) {
+                                           HashLoadBalanceProperties webSocketProperties) {
         super(clientFactory, properties);
         this.clientFactory = clientFactory;
         this.properties = properties;
         this.consistentHashRouter = consistentHashRouter;
         this.discoveryClient = discoveryClient;
-        this.webSocketProperties = webSocketProperties;
+        this.hashLoadBalanceProperties = webSocketProperties;
     }
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         URI url = exchange.getAttribute(GATEWAY_REQUEST_URL_ATTR);
         String schemePrefix = exchange.getAttribute(GATEWAY_SCHEME_PREFIX_ATTR);
-        if (url == null || (!"lb".equals(url.getScheme()) && !"lb".equals(schemePrefix))) {
+        if ( url == null || (!"lb".equals(url.getScheme()) && !"lb".equals(schemePrefix))) {
             return chain.filter(exchange);
         }
         // preserve the original url
@@ -99,11 +99,11 @@ public class CustomReactiveLoadBalanceFilter extends ReactiveLoadBalancerClientF
     private Mono<Response<ServiceInstance>> chooseInstance(ServerWebExchange exchange) {
         URI uri = exchange.getAttribute(ServerWebExchangeUtils.GATEWAY_REQUEST_URL_ATTR);
         assert uri != null;
-        WebSocketSessionLoadBalancer loadBalancer = new WebSocketSessionLoadBalancer(
+        ConsistentHashingLoadBalancer loadBalancer = new ConsistentHashingLoadBalancer(
                 clientFactory.getLazyProvider(uri.getHost(), ServiceInstanceListSupplier.class),
                 consistentHashRouter,
                 discoveryClient,
-                webSocketProperties);
+                hashLoadBalanceProperties);
         return loadBalancer.choose(this.createRequest(exchange));
     }
 

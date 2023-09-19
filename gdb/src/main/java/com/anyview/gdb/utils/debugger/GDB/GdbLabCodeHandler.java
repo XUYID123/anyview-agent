@@ -65,9 +65,10 @@ public class GdbLabCodeHandler extends CodeHandler {
         handlerLastUsedTimeStamp = System.currentTimeMillis();
     }
 
-    public GdbLabCodeHandler(String id, Integer workType){
+    public GdbLabCodeHandler(String id, Integer workType, Integer languageId){
         this.id = id;
         this.workType = workType;
+        this.languageId = languageId;
         gdb = new GdbLab(this.id);
         debugging = false;
         handlerLastUsedTimeStamp = System.currentTimeMillis();

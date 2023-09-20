@@ -3,6 +3,7 @@ package com.anyview.gateway.service.impl;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.entity.ExamPlan;
 import com.anyview.gateway.service.RedisService;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 

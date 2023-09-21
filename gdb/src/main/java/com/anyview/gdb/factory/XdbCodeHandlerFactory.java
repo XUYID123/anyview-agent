@@ -28,9 +28,9 @@ public class XdbCodeHandlerFactory {
             switch (language) {
                 case "C":
                 case "C++":
-                    return new GdbCodeHandler(id, workType);
+                    return new GdbCodeHandler(id, workType, languageId);
                 case "Python":
-                    return new PdbCodeHandler(id, workType);
+                    return new PdbCodeHandler(id, workType, languageId);
                 case "Java":
                     throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
                 case "JavaScript":
@@ -45,7 +45,7 @@ public class XdbCodeHandlerFactory {
             switch (language) {
                 case "C":
                 case "C++":
-                    return new GdbLabCodeHandler(id, workType);
+                    return new GdbLabCodeHandler(id, workType, languageId);
                 case "Python":
                     throw new NullPointerException("无"+ new LanguageEnum().getLanguageByValue(languageId) +"语言的编程功能");
                 case "Java":
@@ -72,7 +72,8 @@ public class XdbCodeHandlerFactory {
     public static CodeHandler getHandlerOfCurUserIfNullWillReCreate(int languageId, int workType){
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();
         CodeHandler codeHandler = getHandlerById(codeHandlerId);
-        if(Objects.isNull(codeHandler)){
+        // 没有Handler或者Handler的类型不一样则重新生成
+        if(Objects.isNull(codeHandler) || codeHandler.getLanguageId() != languageId || codeHandler.getWorkType() != workType){
             codeHandler =  createCodeHandler(languageId, workType, codeHandlerId, CurrentUserInfo.get().getName());
             putCodeHandler(codeHandlerId, codeHandler);
         }

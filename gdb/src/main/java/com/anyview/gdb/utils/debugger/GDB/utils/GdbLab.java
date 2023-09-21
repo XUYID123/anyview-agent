@@ -223,20 +223,21 @@ public class GdbLab {
         if (!data.isEnd()) {
             redirect();
         }
-        setDebugDetailsLab();
 
         //如果下一步中调用了库函数，并且有赋值等其他操作，程序会在这一行停留两次，这里我们再次执行下一步
         // 若断点设在循环条件处，下一次循环时会停两次
         // 如果需要用户输入，此时行号有可能会与之前相同，但是这里不能再次执行下一步
-        if (lastLineNum.equals(lineNum) && lastPath.equals(path) && !data.isNeedInput()) {
-            if (!cmd.contains("continue")) {
+        setLineNum();
+        if (lastLineNum.equals(lineNum)
+                && lastPath.equals(path)
+                && !data.isNeedInput()
+                && !cmd.contains("continue")
+                && !data.isEnd()) {
                 writer.write(cmd);
                 writer.flush();
                 gdbReader.flush(data);
-                setLineNum();
-            }
         }
-
+        setDebugDetailsLab();
         return data;
     }
 

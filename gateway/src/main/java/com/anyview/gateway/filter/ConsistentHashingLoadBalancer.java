@@ -6,6 +6,7 @@ import com.anyview.gateway.config.HashLoadBalanceProperties;
 import com.anyview.gateway.server.ServiceNode;
 import com.anyview.hashring.ConsistentHashRouter;
 import com.anyview.utils.JwtUtil;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -21,6 +22,7 @@ import org.springframework.cloud.loadbalancer.core.RoundRobinLoadBalancer;
 import org.springframework.cloud.loadbalancer.core.ServiceInstanceListSupplier;
 import org.springframework.http.server.PathContainer;
 import org.springframework.util.MultiValueMap;
+import org.springframework.util.ObjectUtils;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
@@ -73,6 +75,10 @@ public class ConsistentHashingLoadBalancer implements ReactorServiceInstanceLoad
         if (count > 0L) {
             // 从请求头中获取eid
             String eid = exchange.getRequest().getHeaders().getFirst("eid");
+            if (StringUtils.isBlank(eid)) {
+                // 没有eid轮询选择一个服务
+                return choose();
+            }
             if (null != this.serviceInstanceListSupplierProvider) {
                 // 使用eid进入哈希环负载均衡
                 ServiceInstanceListSupplier supplier = serviceInstanceListSupplierProvider.getIfAvailable(NoopServiceInstanceListSupplier::new);

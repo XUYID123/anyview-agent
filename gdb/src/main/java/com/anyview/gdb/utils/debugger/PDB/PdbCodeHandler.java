@@ -67,9 +67,10 @@ public class PdbCodeHandler  extends CodeHandler {
         pdb=new Pdb(id);
     }
 
-    public PdbCodeHandler(String id, Integer workType){
+    public PdbCodeHandler(String id, Integer workType, Integer languageId){
         ID=id;
         this.workType = workType;
+        this.languageId = languageId;
         pdb=new Pdb(id);
     }
 

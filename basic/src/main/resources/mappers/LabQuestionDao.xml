@@ -366,7 +366,8 @@
         LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
         LEFT JOIN teachertable 			AS t1 		ON p.CreatePersonRoleId = 0 AND t1.TID = p.CreatePersonId
         LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
-        LEFT JOIN t_lab_question_university u on p.id = u.lab_question_id
+        LEFT JOIN t_lab_question_university AS pu ON p.id = pu.lab_question_id
+        LEFT JOIN universitytable AS u ON pu.university_id = u.UnID
         <where>
             p.Enabled = 1
             <if test="id != null and id != 0">

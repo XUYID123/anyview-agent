@@ -1,4 +1,4 @@
-package com.anyview.scheme.config;
+package com.anyview.utils.minio;
 
 import io.minio.MinioClient;
 import org.springframework.beans.factory.annotation.Value;

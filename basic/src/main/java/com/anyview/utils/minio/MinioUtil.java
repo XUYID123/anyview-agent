@@ -1,4 +1,4 @@
-package com.anyview.utils;
+package com.anyview.utils.minio;
 
 import io.minio.GetObjectArgs;
 import io.minio.MinioClient;

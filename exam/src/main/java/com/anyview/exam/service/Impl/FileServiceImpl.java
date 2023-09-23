@@ -8,17 +8,15 @@ import com.anyview.entity.FileInformation;
 import com.anyview.exam.service.FileService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.ExamFileUtil;
-import com.anyview.utils.MinioUtil;
-import com.anyview.utils.ftp.FtpUtil;
+
+import com.anyview.utils.minio.MinioUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-import java.io.IOException;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -35,7 +33,7 @@ public class FileServiceImpl implements FileService {
     @Resource
     private FileInformationDao fileInformationDao;
 
-    @Autowired
+    @Resource
     private MinioUtil minioUtil;
 
     @Override

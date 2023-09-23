@@ -9,9 +9,10 @@ import com.anyview.entity.FileInformation;
 import com.anyview.entity.Student;
 import com.anyview.scheme.service.FileService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
+
 import com.anyview.scheme.util.SchemeFileUtil;
-import com.anyview.utils.MinioUtil;
 import com.anyview.utils.ftp.FtpUtil;
+import com.anyview.utils.minio.MinioUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Value;

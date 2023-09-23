@@ -3,16 +3,20 @@ package com.anyview.scheme.service.impl;
 import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.FileEnum;
 import com.anyview.dao.FileInformationDao;
+import com.anyview.dao.StudentDao;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.FileInformation;
+import com.anyview.entity.Student;
 import com.anyview.scheme.service.FileService;
-import com.anyview.scheme.util.MinioUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.SchemeFileUtil;
+import com.anyview.utils.MinioUtil;
 import com.anyview.utils.ftp.FtpUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,7 +28,7 @@ import java.util.*;
 
 
 /**
- * @author fzw
+ * @author fzw hxj
  * 文件服务
  * @date 2021-11-12 15:14
  */
@@ -46,6 +50,9 @@ public class FileServiceImpl implements FileService {
     @Resource
     private MinioUtil minioUtil;
 
+    @Resource
+    private StudentDao studentDao;
+
     @Override
     public JSONObject saveFile(MultipartFile multipartFile) {
 
@@ -58,12 +65,13 @@ public class FileServiceImpl implements FileService {
         String realityName = SchemeFileUtil.getFileName("." + extension);
         //获取当前时间
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM");
-        String time = format.format(new Date());
+        String timeDir = format.format(new Date());
         //保存文件
         boolean isSuccess = true;
         if (isPicture(realityName) || isVideo(realityName) || isVoice(realityName)) {
             try (InputStream inputStream = multipartFile.getInputStream()) {
-                minioUtil.uploadFile(realityName, time, multipartFile);
+                String dir = timeDir + "/" + "pvFile";
+                minioUtil.uploadFile(realityName, dir, multipartFile);
                 //ftpUtil.uploadFile(realityName,"/" +time,inputStream);
                 insertFileInformation(realityName, filename);
             } catch (IOException e) {
@@ -71,10 +79,24 @@ public class FileServiceImpl implements FileService {
                 log.warn("warn", e);
             }
         }
-
+        if (isWordOrPdf(filename)) {
+            UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+            Long id = userInfo.getId();
+            Student student = studentDao.find(id);
+            String username = student.getUsername();
+            String studentName = student.getName();
+            format = new SimpleDateFormat("yyyyMMdd");
+            String time = format.format(new Date());
+            // 根据格式重命名文件
+            realityName = username + studentName + time + "." + extension;
+            // 设置保存目录
+            String dir = timeDir + "/" + "wordFile";
+            isSuccess = minioUtil.uploadFile(realityName, dir, multipartFile);
+            insertFileInformation(realityName, filename);
+        }
         //根据不同类型返回不同result
         JSONObject object = new JSONObject();
-        object.put("url", readUrl + time + "/" + realityName);
+        object.put("url", readUrl + timeDir + "/" + realityName);
         object.put("type", getFileType(filename));
         object.put("isSuccess", isSuccess && Objects.nonNull(getFileType(filename)));
         return object;
@@ -84,7 +106,7 @@ public class FileServiceImpl implements FileService {
     @Override
     public String saveFile(InputStream inputStream, String filename) {
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM");
-        String time = format.format(new Date());
+        String timeDir = format.format(new Date());
         //获取文件后缀名
         String extension = FilenameUtils.getExtension(filename);
         String realityName;
@@ -94,8 +116,15 @@ public class FileServiceImpl implements FileService {
             realityName = SchemeFileUtil.getFileName("." + extension);
         }
         insertFileInformation(realityName, filename);
-        ftpUtil.uploadFile(realityName, "/" + time, inputStream);
-        return readUrl + time + "/" + realityName;
+        MultipartFile multipartFile = null;
+        try {
+            multipartFile = new MockMultipartFile(filename, filename, MediaType.MULTIPART_FORM_DATA_VALUE, inputStream);
+        } catch (IOException ex) {
+            log.warn("multipartFile转换失败: {}", ex.getMessage());
+        }
+        minioUtil.uploadFile(realityName, timeDir, multipartFile);
+//        ftpUtil.uploadFile(realityName, "/" + timeDir, inputStream);
+        return readUrl + timeDir + "/" + realityName;
     }
 
     /**
@@ -143,6 +172,9 @@ public class FileServiceImpl implements FileService {
         fileInformation.setName(filename);
         fileInformation.setReadFrequency(0);
         fileInformation.setRecentReadTime(new Date());
+        if (fileInformationDao.findByRealityName(realityName) != null) {
+            fileInformationDao.update(fileInformation);
+        }
         fileInformationDao.insert(fileInformation);
     }
 
@@ -187,6 +219,11 @@ public class FileServiceImpl implements FileService {
     private boolean isVideo(String filename) {
         String videoType = "(.*\\.?(?i)(mpg|mpeg|avi|rm|rmvb|mov|wmv|mkv|asf|mp4))$";
         return filename.matches(videoType);
+    }
+
+    private boolean isWordOrPdf(String filename) {
+        String fileType = "(.*\\.?(?i)(docx|pdf))$";
+        return filename.matches(fileType);
     }
 
     private Integer getFileType(String filename) {

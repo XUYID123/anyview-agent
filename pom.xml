@@ -51,6 +51,7 @@
         <spring-core.version>5.3.9</spring-core.version>
         <mybatis-plus-boot-starter.version>3.5.2</mybatis-plus-boot-starter.version>
         <mybatis-spring-boot-autoconfigure.version>2.2.2</mybatis-spring-boot-autoconfigure.version>
+        <okhttp3.version>4.9.0</okhttp3.version>
     </properties>
 
     <dependencyManagement>

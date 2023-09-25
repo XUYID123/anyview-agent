@@ -74,7 +74,7 @@ public class ConsistentHashingLoadBalancer implements ReactorServiceInstanceLoad
 
         if (count > 0L) {
             // 从请求头中获取eid
-            String eid = exchange.getRequest().getHeaders().getFirst("eid");
+            String eid = exchange.getRequest().getHeaders().getFirst("Eid");
             if (StringUtils.isBlank(eid)) {
                 // 没有eid轮询选择一个服务
                 return choose();
@@ -109,15 +109,14 @@ public class ConsistentHashingLoadBalancer implements ReactorServiceInstanceLoad
             // 获取当前注册中心的实例
             List<ServiceInstance> instances = discoveryClient.getInstances(instancesId);
             for (ServiceInstance instance : instances) {
-                // 如果 userId 映射后的真实节点的 IP 与某个实例 IP 一致，就转发
-                logger.info("instance:{}, serviceNode:{}", instance.getHost(), serviceNode.getKey());
-                if (instance.getHost().equals(serviceNode.getKey())) {
-                    logger.debug("当前客户端[{}]匹配到真实节点 {}", hashKey, serviceNode.getKey());
+                // 如果 eid 映射后的真实节点的 InstanceId 与某个实例 InstanceId 一致，就转发
+                if (instance.getMetadata().get("nacos.instanceId").equals(serviceNode.getKey())) {
+                    logger.info("当前Eid为【{}】的请求匹配到真实节点 {}", hashKey, serviceNode.getKey());
                     return new DefaultResponse(instance);
                 }
             }
         }
-        logger.warn("网关监测到当前无哈希环, 即无 XDB 服务实例，尝试取第一个实例，可能为 null");
+        logger.warn("哈希环为空或者哈希后得到的InstanceId无法与实例列表中的InstanceId匹配，尝试获取第一个实例");
         return new DefaultResponse(discoveryClient.getInstances(instancesId).get(0));
     }
 

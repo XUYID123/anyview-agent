@@ -52,6 +52,10 @@ public abstract class CodeHandler {
      * 1 Oj作业
      */
     protected int workType;
+    /**
+     * 语言类型
+     */
+    protected int languageId;
     /** 题目内容id */
     protected Integer eid;
     /**
@@ -98,6 +102,14 @@ public abstract class CodeHandler {
      */
     public String compile(CompileFormat compileFormat){
         throw new UnsupportedOperationException("compile");
+    }
+
+    public int getLanguageId() {
+        return languageId;
+    }
+
+    public void setLanguageId(int languageId) {
+        this.languageId = languageId;
     }
 
     /**

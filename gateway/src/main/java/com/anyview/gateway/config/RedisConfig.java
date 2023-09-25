@@ -1,7 +1,6 @@
 package com.anyview.gateway.config;
 
 import com.anyview.constants.HashRingConstant;
-import com.anyview.gateway.server.RedisSubscriber;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
@@ -69,29 +68,4 @@ public class RedisConfig {
         return template;
     }
 
-    /**
-     * 监听message适配器
-     * @param redisSubscriber 调用方法
-     * @return 适配器
-     */
-    @Bean
-    MessageListenerAdapter listenerAdapter(RedisSubscriber redisSubscriber) {
-        // 该构造的第二个参数是 消费方的方法名字符串
-        return new MessageListenerAdapter(redisSubscriber);
-    }
-
-    /**
-     * 监听器的容器
-     * @param connectionFactory Redis连接工厂
-     * @param listenerAdapter   监听适配器
-     * @return 容器
-     */
-    @Bean
-    RedisMessageListenerContainer container(RedisConnectionFactory connectionFactory,
-                                            MessageListenerAdapter listenerAdapter) {
-        RedisMessageListenerContainer container = new RedisMessageListenerContainer();
-        container.setConnectionFactory(connectionFactory);
-        container.addMessageListener(listenerAdapter, new PatternTopic(HashRingConstant.REDIS_TOPIC_CHANNEL));
-        return container;
-    }
 }

@@ -27,6 +27,10 @@ public class ConsistentHashRouter<T extends Node> {
         return ring;
     }
 
+    public ConsistentHashRouter() {
+        this.hashAlgorithm = new MD5Hash();
+    }
+
     public ConsistentHashRouter(Collection<T> physicalNodes, Integer virtualNodeCount) {
         this(physicalNodes, virtualNodeCount, new MD5Hash());
     }
@@ -76,7 +80,9 @@ public class ConsistentHashRouter<T extends Node> {
         Integer virtualNodeCountExistBefore = getVirtualNodeCountOf(physicalNode);
         // 为该真实节点添加虚拟节点
         for (int i = 0; i < virtualNodeCount; i++) {
+
             VirtualNode<T> virtualNode = new VirtualNode<>(physicalNode, virtualNodeCountExistBefore + i);
+            logger.info("放入新节点：{}", this.hashAlgorithm.hash(virtualNode.getKey()));
             ring.put(this.hashAlgorithm.hash(virtualNode.getKey()), virtualNode);
         }
     }

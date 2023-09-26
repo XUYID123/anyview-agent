@@ -161,7 +161,7 @@ public class DebugServiceImpl implements DebugService {
         if (!isTeacher) {
             saveBp(breakPointOrWatchpointFormat);
         }
-        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(breakPointOrWatchpointFormat.getEID(), 1).changeBreakPoint(breakPointOrWatchpointFormat).getContent());
+        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(exerciseService.getExerciseLanguageType(breakPointOrWatchpointFormat.getEID()), 1).changeBreakPoint(breakPointOrWatchpointFormat).getContent());
     }
 
     @Override

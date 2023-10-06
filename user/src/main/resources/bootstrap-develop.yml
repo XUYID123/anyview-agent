@@ -1,6 +1,8 @@
 spring:
   cloud:
     nacos:
+      username: nacos
+      password: np123456*.*
       config:
         file-extension: yaml
         server-addr: 61.174.243.15:8848

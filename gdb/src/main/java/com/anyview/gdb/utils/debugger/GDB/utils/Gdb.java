@@ -236,12 +236,12 @@ public class Gdb {
             writer.write("b av_free\n");
             writer.flush();
             gdbReader.read(data);
-            writer.write("b av_malloc\n");
-            writer.flush();
-            gdbReader.read(data);
-            writer.write("b av_realloc\n");
-            writer.flush();
-            gdbReader.read(data);
+//            writer.write("b av_malloc\n");
+//            writer.flush();
+//            gdbReader.read(data);
+//            writer.write("b av_realloc\n");
+//            writer.flush();
+//            gdbReader.read(data);
         }
 
         writer.write("p anyview_main\n");

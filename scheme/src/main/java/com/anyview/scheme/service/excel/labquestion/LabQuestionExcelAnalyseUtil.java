@@ -56,7 +56,7 @@ public class LabQuestionExcelAnalyseUtil {
     private final int MIN_OF_DIFFICULTY = 1;
 
     /** 类型范围 */
-    private final int MAX_OF_TYPE = 0;
+    private final int MAX_OF_TYPE = 1;
     private final int MIN_OF_TYPE = 0;
 
 

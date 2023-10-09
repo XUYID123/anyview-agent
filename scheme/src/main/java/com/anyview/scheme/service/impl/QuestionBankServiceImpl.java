@@ -159,7 +159,8 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long, QuestionBank>
             //并添加入数据库 并返回数据
             return saveCodeQuestions(questionBank, schoolIds, questions);
         }
-        if (questionBank.getKind().equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())) {
+        if (questionBank.getKind().equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())||
+                questionBank.getKind().equals(QuestionEnum.questionKind.Course_Design_QUESTION.getValue())) {
             //解析实验题列表
             List<LabQuestionDto> labQuestionDtos = LabQuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
             checkRepeatCodeQuestionName(labQuestionDtos.stream().map(LabQuestionDto::getName).collect(Collectors.toList()));

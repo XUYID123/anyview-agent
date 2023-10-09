@@ -320,12 +320,14 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
         List<PracticeQuestionDto> updatePracticeQuestions = new ArrayList<>();
         //需要插入的练习题列表
         List<PracticeQuestionDto> insertPracticeQuestions = new ArrayList<>();
-        for (PracticeQuestionDto practiceQuestion : labQuestion.getPracticeQuestions()) {
-            if (nameSet.contains(practiceQuestion.getName())) {
-                updatePracticeQuestions.add(practiceQuestion);
-                nameSet.remove(practiceQuestion.getName());
-            } else {
-                insertPracticeQuestions.add(practiceQuestion);
+        if(labQuestion.getPracticeQuestions()!=null){
+            for (PracticeQuestionDto practiceQuestion : labQuestion.getPracticeQuestions()) {
+                if (nameSet.contains(practiceQuestion.getName())) {
+                    updatePracticeQuestions.add(practiceQuestion);
+                    nameSet.remove(practiceQuestion.getName());
+                } else {
+                    insertPracticeQuestions.add(practiceQuestion);
+                }
             }
         }
         //删除

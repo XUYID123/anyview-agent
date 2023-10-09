@@ -11,7 +11,8 @@ public class QuestionEnum {
         /** 题目类型 */
         CODE_QUESTION("编程题", 1),
         PRACTICE_QUESTION("练习题", 2),
-        LAB_QUESTION("实验题",3);
+        LAB_QUESTION("实验题",3),
+        Course_Design_QUESTION("课程设计题",4);
         private Integer value;
         private String text;
         private questionKind(String text, Integer value){

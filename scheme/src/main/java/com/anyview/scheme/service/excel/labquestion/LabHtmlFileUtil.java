@@ -10,6 +10,7 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
@@ -17,6 +18,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+
 import static com.anyview.scheme.provider.BeanProvider.*;
 
 /**
@@ -24,22 +26,33 @@ import static com.anyview.scheme.provider.BeanProvider.*;
  * 先转换为html
  * 然后分配到beforeClass,onClass,afterClass
  * 然后添加练习
+ *
  * @author fzw
  * @date 2022-06-17 19:58
  */
 @Slf4j
 public class LabHtmlFileUtil {
 
-    /** 实验题中练习题总分 */
+    /**
+     * 实验题中练习题总分
+     */
     private static final Integer pointSum = 100;
-    /** 记录解析到的练习题的order */
+    /**
+     * 记录解析到的练习题的order
+     */
     private Integer practiceQuestionOrder = 1;
     private LabQuestionDto labQuestionDto;
-    /** 检验练习题编号是否重复 */
+    /**
+     * 检验练习题编号是否重复
+     */
     private Set<String> practiceQuestionNumberSet = new HashSet<>();
-    /** 记录上下文 */
+    /**
+     * 记录上下文
+     */
     private String proText;
-    /** subject,beforeClass等的elements集合 */
+    /**
+     * subject,beforeClass等的elements集合
+     */
     private List<Elements> workElementsList;
 
     public LabHtmlFileUtil(LabQuestionDto labQuestionDto) {
@@ -55,47 +68,55 @@ public class LabHtmlFileUtil {
 
     }
 
-    /** 解析html 并添加到labQuestion中*/
+    /**
+     * 解析html 并添加到labQuestion中
+     */
     public static void parse(List<ZipEntry> zipEntries, ZipFile zipFile, LabQuestionDto labQuestion) throws IOException {
         LabHtmlFileUtil labHtmlFileUtil = new LabHtmlFileUtil();
         //解析出subject,beforeClass，onClass,afterClass到labQuestion中
-        List<Elements> elements = parseWorksStringFromZipEntries(zipEntries,zipFile,labQuestion);
+        List<Elements> elements = parseWorksStringFromZipEntries(zipEntries, zipFile, labQuestion);
         labHtmlFileUtil.labQuestionDto = labQuestion;
         labHtmlFileUtil.workElementsList = elements;
         //解析练习题
-        try {
-            labHtmlFileUtil.parsePracticeQuestions();
-        }catch (Exception e) {
-            throw new RuntimeException("解析【" + labQuestion.getName()+"】文件出错：" + e.getMessage());
+        if (labQuestion.getType() == 0) {
+            try {
+                labHtmlFileUtil.parsePracticeQuestions();
+            } catch (Exception e) {
+                throw new RuntimeException("解析【" + labQuestion.getName() + "】文件出错：" + e.getMessage());
+            }
         }
     }
 
-    /** 解析实验题中的beforeClass，onClass,afterClass的练习题*/
+    /**
+     * 解析实验题中的beforeClass，onClass,afterClass的练习题
+     */
     public static void parseLabPracticeQuestions(LabQuestionDto labQuestionDto) {
         //解析练习题
         new LabHtmlFileUtil(labQuestionDto).parsePracticeQuestions();
     }
 
-    /** 取代实验题中beforeClass，onClass,afterClass中练习题变为标签 */
+    /**
+     * 取代实验题中beforeClass，onClass,afterClass中练习题变为标签
+     */
     public static void practiceQuestionLabelReplace(LabQuestionDto labQuestionDto) {
         LabHtmlFileUtil labHtmlFileUtil = new LabHtmlFileUtil();
         labQuestionDto.setBeforeClass(labHtmlFileUtil.practiceQuestionLabelReplace(labQuestionDto.getBeforeClass(),
-                labQuestionDto.getName(),labQuestionDto.getId()));
+                labQuestionDto.getName(), labQuestionDto.getId()));
         labQuestionDto.setOnClass(labHtmlFileUtil.practiceQuestionLabelReplace(labQuestionDto.getOnClass(),
-                labQuestionDto.getName(),labQuestionDto.getId()));
+                labQuestionDto.getName(), labQuestionDto.getId()));
         labQuestionDto.setAfterClass(labHtmlFileUtil.practiceQuestionLabelReplace(labQuestionDto.getAfterClass(),
-                labQuestionDto.getName(),labQuestionDto.getId()));
+                labQuestionDto.getName(), labQuestionDto.getId()));
 
     }
 
 
     private static List<Elements> parseWorksStringFromZipEntries(List<ZipEntry> zipEntries, ZipFile zipFile, LabQuestionDto labQuestion) throws IOException {
         //文件过滤
-        ZipEntry htmlZipEntry = filterHtmlFile(zipEntries,labQuestion.getName());
+        ZipEntry htmlZipEntry = filterHtmlFile(zipEntries, labQuestion.getName());
         if (Objects.isNull(htmlZipEntry)) {
-            throw new RuntimeException("["+labQuestion.getName() + "]文件中不含[Quiz_" + labQuestion.getName() + ".html]文件,或者文件位置不对");
+            throw new RuntimeException("[" + labQuestion.getName() + "]文件中不含[Quiz_" + labQuestion.getName() + ".html]文件,或者文件位置不对");
         }
-        Map<String,ZipEntry> imgZipEntryMap = filterImgFile(zipEntries,labQuestion.getName());
+        Map<String, ZipEntry> imgZipEntryMap = filterImgFile(zipEntries, labQuestion.getName());
         //获取html
         InputStream inputStream = zipFile.getInputStream(htmlZipEntry);
         String html = IOUtils.toString(inputStream, "gbk");
@@ -109,13 +130,13 @@ public class LabHtmlFileUtil {
         Elements imgElements = doc.select("img");
         for (Element element : imgElements) {
             String imgUrl = element.attr("src");
-            String imgName = imgUrl.substring(imgUrl.lastIndexOf("/")+1);
+            String imgName = imgUrl.substring(imgUrl.lastIndexOf("/") + 1);
             ZipEntry imgZipEntry = imgZipEntryMap.get(imgName);
-            String newImgUrl = fileService.saveFile(zipFile.getInputStream(imgZipEntry),imgName);
-            element.attr("src",newImgUrl);
+            String newImgUrl = fileService.saveFile(zipFile.getInputStream(imgZipEntry), imgName);
+            element.attr("src", newImgUrl);
         }
         //解析出beforeClass,onClass,afterClass
-        return parseH1(doc,labQuestion);
+        return parseH1(doc, labQuestion);
     }
 
     /**
@@ -124,7 +145,7 @@ public class LabHtmlFileUtil {
      */
     private static List<Elements> parseH1(Document doc, LabQuestionDto labQuestionDto) {
         List<Elements> workElementsList = new ArrayList<>();
-        for (int i=0;i<4;i++) {
+        for (int i = 0; i < 4; i++) {
             workElementsList.add(new Elements());
         }
         //获取所有页的内容
@@ -137,14 +158,26 @@ public class LabHtmlFileUtil {
         int flag = -1;
         for (Element element : elements) {
             if ("h1".equals(element.tagName())) {
-                if ("实验目的".equals(element.text())) {
-                    flag = 0;
-                } else if ("课前预习".equals(element.text())) {
-                    flag = 1;
-                } else if ("课堂学习".equals(element.text())) {
-                    flag = 2;
-                } else if ("课后复习".equals(element.text())) {
-                    flag = 3;
+                if (labQuestionDto.getType() == 0) {
+                    if ("实验目的".equals(element.text())) {
+                        flag = 0;
+                    } else if ("课前预习".equals(element.text())) {
+                        flag = 1;
+                    } else if ("课堂学习".equals(element.text())) {
+                        flag = 2;
+                    } else if ("课后复习".equals(element.text())) {
+                        flag = 3;
+                    }
+                } else if (labQuestionDto.getType() == 1) {
+                    if ("问题描述".equals(element.text())) {
+                        flag = 0;
+                    } else if ("基本要求".equals(element.text())) {
+                        flag = 1;
+                    } else if ("测试数据".equals(element.text())) {
+                        flag = 2;
+                    } else if ("选做内容".equals(element.text())) {
+                        flag = 3;
+                    }
                 }
             } else {
                 if (flag != -1) {
@@ -165,26 +198,28 @@ public class LabHtmlFileUtil {
 
     private static ZipEntry filterHtmlFile(List<ZipEntry> zipEntries, String questionFolderName) {
         for (ZipEntry zipEntry : zipEntries) {
-            if (zipEntry.getName().matches(questionFolderName + "/Quiz_" + questionFolderName+"\\.(html|htm)")) {
+            if (zipEntry.getName().matches(questionFolderName + "/Quiz_" + questionFolderName + "\\.(html|htm)")) {
                 return zipEntry;
             }
         }
         return null;
     }
 
-    private static Map<String,ZipEntry> filterImgFile(List<ZipEntry> zipEntries, String questionFolderName) {
-        Map<String,ZipEntry> imgZipEntryMap = new HashMap<>();
+    private static Map<String, ZipEntry> filterImgFile(List<ZipEntry> zipEntries, String questionFolderName) {
+        Map<String, ZipEntry> imgZipEntryMap = new HashMap<>();
         for (ZipEntry zipEntry : zipEntries) {
-            Pattern pattern = Pattern.compile("^"+questionFolderName + "/Quiz_" + questionFolderName+"\\.files/(.*)$");
+            Pattern pattern = Pattern.compile("^" + questionFolderName + "/Quiz_" + questionFolderName + "\\.files/(.*)$");
             Matcher matcher = pattern.matcher(zipEntry.getName());
             if (matcher.find()) {
-                imgZipEntryMap.put(matcher.group(1),zipEntry);
+                imgZipEntryMap.put(matcher.group(1), zipEntry);
             }
         }
         return imgZipEntryMap;
     }
 
-    /** 如果字符串不为空，这获取html中body部分，如果为空，直接新建一个element*/
+    /**
+     * 如果字符串不为空，这获取html中body部分，如果为空，直接新建一个element
+     */
     private void addHtmlToWorkElements(String html) {
         if (Objects.nonNull(html) && !"".equals(html)) {
             this.workElementsList.add(Jsoup.parse(html).body().children());
@@ -202,12 +237,12 @@ public class LabHtmlFileUtil {
             //通过第一个格子来判断是否是练习题的表格
             String text = element.select("tr").get(0).select("td").get(0).text();
             if (text.contains("题目编号")) {
-                PracticeQuestionDto practiceQuestionDto = parsePracticeQuestionNumberAndRemark(element,labQuestionName);
+                PracticeQuestionDto practiceQuestionDto = parsePracticeQuestionNumberAndRemark(element, labQuestionName);
                 //获取练习题id
-                Long practiceQuestionId = practiceQuestionDao.findIdByNameAndLabQuestionId(practiceQuestionDto.getName(),labQuestionId);
+                Long practiceQuestionId = practiceQuestionDao.findIdByNameAndLabQuestionId(practiceQuestionDto.getName(), labQuestionId);
                 Element newElement = new Element("p");
                 Element newElementChild = new Element("button");
-                newElementChild.attr("id","p_"+practiceQuestionId);
+                newElementChild.attr("id", "p_" + practiceQuestionId);
                 newElementChild.attr("class", "practice_question_button");
                 newElementChild.text(practiceQuestionDto.getRemark());
                 newElement.appendChild(newElementChild);
@@ -219,13 +254,13 @@ public class LabHtmlFileUtil {
 
     private void parsePracticeQuestions() {
         labQuestionDto.setPracticeQuestions(new ArrayList<>());
-        for (int i = 1; i < workElementsList.size();i++) {
+        for (int i = 1; i < workElementsList.size(); i++) {
             //遍历每一个beforeClass,onClass,afterClass，一个h3标签并且下一个标签为table则为练习题
             for (Element element : workElementsList.get(i).select("table")) {
                 //通过第一个格子来判断是否是练习题的表格
                 String text = element.select("tr").get(0).select("td").get(0).text();
                 if (text.contains("题目编号")) {
-                    PracticeQuestionDto practiceQuestion = parsePracticeQuestion(element,i);
+                    PracticeQuestionDto practiceQuestion = parsePracticeQuestion(element, i);
                     practiceQuestion.setOrder(practiceQuestionOrder);
                     practiceQuestionOrder++;
                     labQuestionDto.getPracticeQuestions().add(practiceQuestion);
@@ -238,12 +273,13 @@ public class LabHtmlFileUtil {
             sum += practiceQuestionDto.getPoint() * 100;
         }
         if (sum != pointSum * 100F) {
-            throw new RuntimeException("["+ proText + "]附近解析[练习题编号]出错，练习题分值之和不为["+pointSum+"]");
+            throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，练习题分值之和不为[" + pointSum + "]");
         }
     }
 
 
-    /** 解析练习题
+    /**
+     * 解析练习题
      * \ 题目编号  \   \
      * \ 题目名称  \   \
      * \ 题型      \   \
@@ -252,7 +288,7 @@ public class LabHtmlFileUtil {
      * \ 题干      \   \
      * \  选择题或填空题答案\  \
      */
-    private PracticeQuestionDto parsePracticeQuestion(Element tableElement,Integer flag) {
+    private PracticeQuestionDto parsePracticeQuestion(Element tableElement, Integer flag) {
         proText = tableElement.text();
         PracticeQuestionDto practiceQuestion = new PracticeQuestionDto();
         Elements trList = tableElement.select("tr");
@@ -283,10 +319,10 @@ public class LabHtmlFileUtil {
                 throw new RuntimeException("系统错误");
         }
         if (practiceQuestionNumberSet.contains(number)) {
-            throw new RuntimeException("[" + proText + "]附近解析[练习题编号]["+ number +"]重复,请检查docx文件，并且确认是否已把最新文件导出为html");
+            throw new RuntimeException("[" + proText + "]附近解析[练习题编号][" + number + "]重复,请检查docx文件，并且确认是否已把最新文件导出为html");
         }
         practiceQuestionNumberSet.add(number);
-        practiceQuestion.setName(getPracticeQuestionName(labQuestionDto.getName(),number));
+        practiceQuestion.setName(getPracticeQuestionName(labQuestionDto.getName(), number));
         //添加remark
         practiceQuestion.setRemark(trList.get(index++).select("td").get(1).text());
         //类型
@@ -296,10 +332,10 @@ public class LabHtmlFileUtil {
         int canSubmitArchive = checkAndGetCanSubmitArchive(trList.get(index++).select("td").get(1).text());
         practiceQuestion.setCanSubmitArchive(canSubmitArchive);
         //难度
-        int difficulty =checkAndGetDifficulty(trList.get(index++).select("td").get(1).text());
+        int difficulty = checkAndGetDifficulty(trList.get(index++).select("td").get(1).text());
         practiceQuestion.setDifficulty(difficulty);
         //分值
-        double point =  checkAndGetPoint(trList.get(index++).select("td").get(1).text());
+        double point = checkAndGetPoint(trList.get(index++).select("td").get(1).text());
         practiceQuestion.setPoint(point);
         //题干
         practiceQuestion.setQuestionStem(trList.get(index++).select("td").get(1).html());
@@ -316,7 +352,7 @@ public class LabHtmlFileUtil {
                 //检验是否是正确选项
                 if ("√".equals(trList.get(index).select("td").get(0).text().trim())) {
                     optionSolution.add(true);
-                } else{
+                } else {
                     optionSolution.add(false);
                 }
                 optionSelect.setOrder(order);
@@ -329,10 +365,10 @@ public class LabHtmlFileUtil {
             //进行检验
             String s = practiceQuestionService.checkPracticeQuestionOptionSelect(practiceQuestion);
             if (s != null) {
-                throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，"+ s + "，请检查docx文件，并且确认是否已把最新文件导出为html");
+                throw new RuntimeException("[" + proText + "]附近解析[练习题编号]出错，" + s + "，请检查docx文件，并且确认是否已把最新文件导出为html");
             }
         } else {
-        //如果是解答题，则获取答案
+            //如果是解答题，则获取答案
             practiceQuestion.setSolutionContent(trList.get(7).select("td").get(1).html());
         }
         return practiceQuestion;
@@ -360,14 +396,14 @@ public class LabHtmlFileUtil {
             throw new RuntimeException(message);
         }
         int canSubmitArchive = Integer.parseInt(s);
-            if (canSubmitArchive==0 || canSubmitArchive == 1) {
+        if (canSubmitArchive == 0 || canSubmitArchive == 1) {
             return canSubmitArchive;
         } else {
             throw new RuntimeException(message);
         }
     }
 
-    private Integer checkAndGetDifficulty(String s){
+    private Integer checkAndGetDifficulty(String s) {
         String message = "[" + proText + "]附近解析[难度]出错,必须是[1-5]的数字，请检查docx文件，并且确认是否已把最新文件导出为html";
         if (!s.trim().matches("\\d+")) {
             throw new RuntimeException(message);
@@ -383,9 +419,9 @@ public class LabHtmlFileUtil {
         if (!s.trim().matches("[0-9]*\\.?[0-9]+")) {
             throw new RuntimeException("[" + proText + "]附近[分值]必须是数字，请检查docx文件，并且确认是否已把最新文件导出为html");
         }
-        double point =  Double.parseDouble(s);
+        double point = Double.parseDouble(s);
         if (point > pointSum) {
-            throw new RuntimeException("[" + proText + "]附近[分值]范围不可超过[" + pointSum +"]，请检查docx文件，并且确认是否已把最新文件导出为html");
+            throw new RuntimeException("[" + proText + "]附近[分值]范围不可超过[" + pointSum + "]，请检查docx文件，并且确认是否已把最新文件导出为html");
         }
         return point;
     }
@@ -395,19 +431,18 @@ public class LabHtmlFileUtil {
         return labQuestionName + "-" + practiceQuestionNumber;
     }
 
-    /** 解析练习题，仅仅解析出练习题的题内名称和remark */
-    private PracticeQuestionDto parsePracticeQuestionNumberAndRemark(Element tableElement,String labQuestionName) {
+    /**
+     * 解析练习题，仅仅解析出练习题的题内名称和remark
+     */
+    private PracticeQuestionDto parsePracticeQuestionNumberAndRemark(Element tableElement, String labQuestionName) {
         PracticeQuestionDto practiceQuestionDto = new PracticeQuestionDto();
         Elements trList = tableElement.select("tr");
         //编号
         String number = trList.get(0).select("td").get(1).text();
-        practiceQuestionDto.setName(getPracticeQuestionName(labQuestionName,number));
+        practiceQuestionDto.setName(getPracticeQuestionName(labQuestionName, number));
         practiceQuestionDto.setRemark(trList.get(1).select("td").get(1).text());
         return practiceQuestionDto;
     }
-
-
-
 
 
 }

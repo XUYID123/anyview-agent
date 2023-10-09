@@ -117,6 +117,8 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
                 throw new RuntimeException("添加的题目不是练习题");
             } else if (!type1.equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())) {
                 throw new RuntimeException("添加的题目不是实验题");
+            } else if (!type1.equals(QuestionEnum.questionKind.Course_Design_QUESTION.getValue())) {
+                throw new RuntimeException("添加的题目不是课程设计题");
             }
         }
 

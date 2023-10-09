@@ -90,6 +90,9 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
             if (scheme.getQuestionType().equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())) {
                 questionCount += labQuestionService.findQuestionCountBySchemeId(scheme.getId());
             }
+			if (scheme.getQuestionType().equals(QuestionEnum.questionKind.Course_Design_QUESTION.getValue())) {
+				questionCount += labQuestionService.findQuestionCountBySchemeId(scheme.getId());
+			}
 			// 如果这个作业表的题目数量大于0
 			if (questionCount > 0L) {
 				throw new RuntimeException("请先删除作业表\"" + scheme.getName() + "\"下的所有题目");

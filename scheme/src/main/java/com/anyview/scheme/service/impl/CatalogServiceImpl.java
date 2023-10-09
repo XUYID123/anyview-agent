@@ -66,7 +66,9 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implem
             catalogInfoList = getCodeCatalogs(schemeId,studentId, classId);
         } else if (QuestionEnum.questionKind.LAB_QUESTION.getValue().equals(type)) {
             catalogInfoList = getLabCatalogs(schemeId, studentId, classId);
-        } else {
+        } else if (QuestionEnum.questionKind.Course_Design_QUESTION.getValue().equals(type)) {
+            catalogInfoList = getLabCatalogs(schemeId, studentId, classId);
+        }  else {
             throw new RuntimeException("系统错误");
         }
         //减少信息量

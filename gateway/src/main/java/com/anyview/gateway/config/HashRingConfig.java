@@ -65,24 +65,7 @@ public class HashRingConfig {
 
     @Bean
     public ConsistentHashRouter<ServiceNode> init() {
-        // 先从 Redis 中获取哈希环(网关集群)
-        final Map<Object, Object> ring = redisTemplate.opsForHash().entries(HashRingConstant.HASH_RING_REDIS);
-        // 获取环中的所有真实节点
-        logger.info("ring:{}", ring);
-        // 保证真实结点不重复
-        Set<ServiceNode> serviceNodes = new HashSet<>();
-        for (Object key : ring.keySet()) {
-            logger.info("key:{}", ring.get(key));
-            try {
-                VirtualNode<ServiceNode> virtualNode = objectMapper.readValue((String)ring.get(key), new TypeReference<VirtualNode<ServiceNode>>(){});
-                logger.info("virtualNode:{}", virtualNode);
-                ServiceNode physicalNode = virtualNode.getPhysicalNode();
-                serviceNodes.add(physicalNode);
-            } catch (JsonProcessingException e) {
-                e.printStackTrace();
-            }
-        }
-        ConsistentHashRouter<ServiceNode> consistentHashRouter = new ConsistentHashRouter<>(serviceNodes, HashRingConstant.VIRTUAL_COUNT);
+        ConsistentHashRouter<ServiceNode> consistentHashRouter = new ConsistentHashRouter<>();
         logger.debug("初始化 ConsistentHashRouter: {}", consistentHashRouter);
         return consistentHashRouter;
     }

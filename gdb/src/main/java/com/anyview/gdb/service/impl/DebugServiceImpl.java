@@ -161,7 +161,7 @@ public class DebugServiceImpl implements DebugService {
         if (!isTeacher) {
             saveBp(breakPointOrWatchpointFormat);
         }
-        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(breakPointOrWatchpointFormat.getEID(), 1).changeBreakPoint(breakPointOrWatchpointFormat).getContent());
+        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(exerciseService.getExerciseLanguageType(breakPointOrWatchpointFormat.getEID()), 1).changeBreakPoint(breakPointOrWatchpointFormat).getContent());
     }
 
     @Override
@@ -184,7 +184,7 @@ public class DebugServiceImpl implements DebugService {
             exercise.setWatchpoints(JSON.toJSONString(changeWatchPoint(watchPoints,addedWatchPoints,deletedWatchPoints)));
             exerciseService.savePoints(exercise);
         }
-        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(breakPointOrWatchpointFormat.getEID(), 1).setWatchPoint(breakPointOrWatchpointFormat).getContent());
+        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(exerciseService.getExerciseLanguageType(breakPointOrWatchpointFormat.getEID()), 1).setWatchPoint(breakPointOrWatchpointFormat).getContent());
     }
 
     /**

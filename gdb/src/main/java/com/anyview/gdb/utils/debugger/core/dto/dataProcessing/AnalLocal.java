@@ -332,7 +332,7 @@ public class AnalLocal {
         String[] split = gdbReader.read(data).split("@\n");
 
         if (split.length < 3) {
-            log.error("变量{}解析失败，错误信息：{}\n",name,split);
+            log.warn("变量{}解析失败，错误信息：{}\n",name,split);
             return null;
         }
         // 变量的whatis信息

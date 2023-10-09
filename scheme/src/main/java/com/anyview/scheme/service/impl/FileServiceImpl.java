@@ -123,9 +123,10 @@ public class FileServiceImpl implements FileService {
         } catch (IOException ex) {
             log.warn("multipartFile转换失败: {}", ex.getMessage());
         }
-        minioUtil.uploadFile(realityName, timeDir, multipartFile);
+        String dir = timeDir + "/" + "pvFile";
+        minioUtil.uploadFile(realityName, dir, multipartFile);
 //        ftpUtil.uploadFile(realityName, "/" + timeDir, inputStream);
-        return readUrl + timeDir + "/" + realityName;
+        return readUrl + dir + "/" + realityName;
     }
 
     /**

@@ -80,7 +80,8 @@ public class QuestionEnum {
 
     public enum labQuestionKindEnum {
         /** 实验题类型 */
-        LabQuestion("实验题", 0);
+        LabQuestion("实验题", 0),
+        CourseDesignQuestion("课程设计题", 1);
         private int id;
         private String name;
         private labQuestionKindEnum(

@@ -180,6 +180,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             jsonObject.put("beforeClass",question.getBeforeClass());
             jsonObject.put("onClass",question.getOnClass());
             jsonObject.put("afterClass",question.getAfterClass());
+            jsonObject.put("type",question.getType());
             jsonObject.put("language", question.getLanguage());
             jsonObject.put("completes",labCompletes);
             // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板

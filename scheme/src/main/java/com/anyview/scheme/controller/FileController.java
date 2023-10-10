@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
 import javax.annotation.Resource;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletRequest;
@@ -16,6 +17,7 @@ import java.io.*;
 
 /**
  * 存储文件，获取文件相关的controller
+ *
  * @author fzw
  * @date 2021-11-12 15:08
  */
@@ -29,8 +31,8 @@ public class FileController {
     private FileService fileService;
 
 
-    @RequestMapping(value = CommonOperation.OPERATE,method={RequestMethod.POST,RequestMethod.PUT})
-    public ResultDto<?> saveFile(@RequestParam("file") MultipartFile file)  {
+    @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
+    public ResultDto<?> saveFile(@RequestParam("file") MultipartFile file) {
         return ResultDto.buildSuccessData(fileService.saveFile(file));
     }
 
@@ -44,15 +46,33 @@ public class FileController {
         String extension = FilenameUtils.getExtension(fileName);
         String mimeType = httpServletRequest.getSession().getServletContext().getMimeType("." + extension);
         httpServletResponse.setHeader("content-type", mimeType);
-        try (ServletOutputStream servletOutputStream = httpServletResponse.getOutputStream()){
+        try (ServletOutputStream servletOutputStream = httpServletResponse.getOutputStream()) {
             fileService.readFile(time, fileName, servletOutputStream);
         } catch (IOException ex) {
-            log.warn("warn",ex);
+            log.warn("warn", ex);
         }
     }
 
-    @DeleteMapping(CommonOperation.OPERATE+"/{time}/{fileName}")
-    public ResultDto<String> deleteFile(@PathVariable("time") String time, @PathVariable("fileName")String fileName){
+    @RequestMapping("/read/{time}/{dirName}/{fileName}")
+    public void readFileV2(@PathVariable("fileName") String fileName,
+                         @PathVariable("time") String time,
+                         @PathVariable("dirName") String dirName,
+                         HttpServletRequest httpServletRequest,
+                         HttpServletResponse httpServletResponse) {
+        //配置响应头
+        String extension = FilenameUtils.getExtension(fileName);
+        String mimeType = httpServletRequest.getSession().getServletContext().getMimeType("." + extension);
+        httpServletResponse.setHeader("content-type", mimeType);
+        time += "/" + dirName;
+        try (ServletOutputStream servletOutputStream = httpServletResponse.getOutputStream()) {
+            fileService.readFile(time, fileName, servletOutputStream);
+        } catch (IOException ex) {
+            log.warn("warn", ex);
+        }
+    }
+
+    @DeleteMapping(CommonOperation.OPERATE + "/{time}/{fileName}")
+    public ResultDto<String> deleteFile(@PathVariable("time") String time, @PathVariable("fileName") String fileName) {
         return ResultDto.buildSuccessData(fileService.deleteFile(time, fileName));
     }
 }

@@ -7,6 +7,7 @@ import com.anyview.entity.*;
 import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.dao.DelayEventDao;
 import com.anyview.exam.dto.StuInfoAndContent;
+import com.anyview.exam.dto.StuPracticeVisualDto;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.RedisUtil;
@@ -1240,5 +1241,83 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         resultMap.put("submitNum", submitNum);
         resultMap.put("submitStuList", submitStuList);
         return ResultDto.buildSuccessData(resultMap);
+    }
+
+    @Override
+    public ResultDto<?> getPracticePercentage(Long practiceId, Long[] classIds) {
+        if (classIds.length == 0){
+            classIds = practiceDao.selectPracticeClasses(practiceId).toArray(new Long[0]);
+        }
+        int submitNum = 0, unSubmitNum = 0;
+        for (Long classId:
+             classIds) {
+            List<PracticeExerciseScore> pesList = practiceExerciseScoreDao.findByPracticeIdAndCid(practiceId, classId);
+            for(PracticeExerciseScore pes:
+                pesList){
+                if(pes.getIsSubmit() == 1){
+                    submitNum++;
+                }else {
+                    unSubmitNum++;
+                }
+            }
+        }
+        Map<String,Integer> resultMap = new HashMap<>(2);
+        resultMap.put("submitNum",submitNum);
+        resultMap.put("unSubmitNum",unSubmitNum);
+        return ResultDto.buildSuccessData(resultMap);
+    }
+
+    @Override
+    public ResultDto<?> getStudentExerciseData(Long courseId, Long[] classIds, String term){
+        if (classIds.length == 0){
+            classIds = classService.getSelect(courseId,term).stream().map(ClassSelectDto::getClassId).toArray(Long[]::new);
+        }
+        Map<Long,StuPracticeVisualDto.StudentData>  studentDataMap = new HashMap<>();
+        //获取到所有练习
+        Set<Practice> practiceSet = new HashSet<>();
+        for (Long classId:
+             classIds) {
+            studentDao.findByClassId(classId).forEach(student -> studentDataMap.put(student.getId(),new StuPracticeVisualDto.StudentData(student.getId(),student.getName(),0)));
+            practiceSet.addAll(practiceDao.selectPracticeByCId(classId));
+        }
+        //遍历practiceSet, 获取PracticeData数据
+        for (Practice practice:
+             practiceSet) {
+            StuPracticeVisualDto.PracticeData practiceData = new StuPracticeVisualDto.PracticeData();
+            practiceData.setPracticeId(practice.getId());
+            practiceData.setPracticeName(practice.getName());
+            for (Long classId:
+                classIds){
+                List<PracticeQuestionExercise> pqeList = practiceExerciseDao.selectListByCId(practice.getId(),classId);
+                //分组Map<studentId, pqe>
+                Map<Long, List<PracticeQuestionExercise>> pqeMap = pqeList.stream().collect(Collectors.groupingBy(PracticeQuestionExercise::getStudentId));
+                for (Long studentId:
+                     pqeMap.keySet()) {
+                    StuPracticeVisualDto.StudentData studentData = studentDataMap.get(studentId);
+                    List<PracticeQuestionExercise> practiceQuestionExercises = pqeMap.get(studentId);
+                    //判断该学生是否完成该练习(所有题目均完成)
+                    boolean flag = true;
+                    //学生完成的题目时
+                    int questionFinishCount = 0;
+                    for (PracticeQuestionExercise pqe:
+                        practiceQuestionExercises) {
+                        // 均与默认答案不相等
+                        if (!PracticeEnum.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent())
+                                && !PracticeEnum.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())){
+                            questionFinishCount++;
+                        }else {
+                            flag = false;
+                        }
+                    }
+                    if(flag){
+                        studentData.setFinishCount(studentData.getFinishCount() + 1);
+                    }
+                    studentData.putPracticeData(practice.getId(),practice.getName(),questionFinishCount);
+                    studentDataMap.put(studentId,studentData);
+                }
+            }
+        }
+        return ResultDto.buildSuccessData(studentDataMap.values());
+
     }
 }

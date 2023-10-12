@@ -175,4 +175,8 @@ public interface PracticeService extends BaseService<Long, Practice> {
      * @return 各个选项选择人数及学生信息，未提交人数及学生信息
      */
     ResultDto<?> getPrSubmitInfo(Long practiceId, Long[] classIds, Long practiceQuestionId) ;
+
+    ResultDto<?> getPracticePercentage(Long practiceId, Long[] classIds);
+
+    ResultDto<?> getStudentExerciseData(Long courseId, Long[] classIds, String term);
 }

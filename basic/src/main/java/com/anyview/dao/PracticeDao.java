@@ -82,4 +82,5 @@ public interface PracticeDao extends BaseDao<Long, Practice> {
      */
     Integer findPracticeStatus(@Param("practiceId") Long practiceId);
 
+    List<Practice> selectPracticeByCId(@Param("classId") Long classId);
 }

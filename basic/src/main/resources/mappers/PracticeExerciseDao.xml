@@ -381,4 +381,17 @@
             #{practiceQuestionId}
         </foreach>
     </delete>
+
+    <select id="selectListByCId" resultMap="exerciseMap">
+        SELECT
+            <include refid="exercise_basic_column"/>,pcontent.practice_question_id
+        FROM
+        practice_question_exercise pqe
+        LEFT JOIN practice_content pcontent ON pqe.practice_content_id = pcontent.id
+        LEFT JOIN class_studenttable cs ON cs.SID = pqe.student_id AND cs.SID = pqe.student_id
+        WHERE
+        cs.CID = #{classId}
+        AND pcontent.practice_id = #{practiceId}
+        AND pqe.Enabled = 1
+    </select>
 </mapper>

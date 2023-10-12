@@ -176,7 +176,29 @@ public interface PracticeService extends BaseService<Long, Practice> {
      */
     ResultDto<?> getPrSubmitInfo(Long practiceId, Long[] classIds, Long practiceQuestionId) ;
 
+    /**
+     * 获取练习的总题目提交数和未提交数
+     * @param practiceId 练习id
+     * @param classIds 班级id
+     * @return 提交数/未提交数
+     */
     ResultDto<?> getPracticePercentage(Long practiceId, Long[] classIds);
 
+    /**
+     * 获取学生练习做题数据(学生角度)
+     * @param courseId 课程id
+     * @param classIds 班级id
+     * @param term 学期
+     * @return
+     */
     ResultDto<?> getStudentExerciseData(Long courseId, Long[] classIds, String term);
+
+    /**
+     * 获取学生做题数据(作业角度)
+     * @param courseId 课程
+     * @param classIds 班级
+     * @param term 学期
+     * @return
+     */
+    ResultDto<?> getPracticeExerciseData(Long courseId, Long[] classIds, String term);
 }

@@ -1283,9 +1283,6 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         //遍历practiceSet, 获取PracticeData数据
         for (Practice practice:
              practiceSet) {
-            StuPracticeVisualDto.PracticeData practiceData = new StuPracticeVisualDto.PracticeData();
-            practiceData.setPracticeId(practice.getId());
-            practiceData.setPracticeName(practice.getName());
             for (Long classId:
                 classIds){
                 List<PracticeQuestionExercise> pqeList = practiceExerciseDao.selectListByCId(practice.getId(),classId);
@@ -1319,5 +1316,55 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         }
         return ResultDto.buildSuccessData(studentDataMap.values());
 
+    }
+
+    @Override
+    public ResultDto<?> getPracticeExerciseData(Long courseId, Long[] classIds, String term) {
+        if (classIds.length == 0){
+            classIds = classService.getSelect(courseId,term).stream().map(ClassSelectDto::getClassId).toArray(Long[]::new);
+        }
+        //获取到所有练习
+        Set<Practice> practiceSet = new HashSet<>();
+        for (Long classId:
+                classIds) {
+            practiceSet.addAll(practiceDao.selectPracticeByCId(classId));
+        }
+        List<StuPracticeVisualDto.PracticeData> practiceDataList = new ArrayList<>();
+        //遍历practiceSet, 获取PracticeData数据
+        for (Practice practice:
+                practiceSet) {
+            StuPracticeVisualDto.PracticeData practiceData = new StuPracticeVisualDto.PracticeData(practice.getId(),practice.getName(),0);
+            Map<Long,Integer> questionCount = new HashMap<>();
+            List<PracticeQuestion> pqList = practiceQuestionDao.findByPracticeId(practice.getId());
+            pqList.forEach(pq -> questionCount.put(pq.getId(),0));
+            for (Long classId:
+                    classIds){
+                List<PracticeQuestionExercise> pqeList = practiceExerciseDao.selectListByCId(practice.getId(),classId);
+                //分组Map<studentId, pqe>
+                Map<Long, List<PracticeQuestionExercise>> pqeMap = pqeList.stream().collect(Collectors.groupingBy(PracticeQuestionExercise::getStudentId));
+                for (Long studentId:
+                        pqeMap.keySet()) {
+                    List<PracticeQuestionExercise> practiceQuestionExercises = pqeMap.get(studentId);
+                    //判断该学生是否完成该练习(所有题目均完成)
+                    boolean flag = true;
+                    for (PracticeQuestionExercise pqe:
+                            practiceQuestionExercises) {
+                        // 均与默认答案不相等
+                        if (!PracticeEnum.EMPTY_EXERCISE_CONTENT.equals(pqe.getExerciseContent())
+                                && !PracticeEnum.EMPTY_OPTION_CONTENT.equals(pqe.getExerciseContent())){
+                            questionCount.put(pqe.getPracticeQuestionId(),questionCount.get(pqe.getPracticeQuestionId()) + 1);
+                        }else {
+                            flag = false;
+                        }
+                    }
+                    if(flag){
+                        practiceData.setFinishCount(practiceData.getFinishCount() + 1);
+                    }
+                }
+            }
+            pqList.forEach(pq -> practiceData.putPracticeQuestionData(pq.getId(),pq.getName(),questionCount.get(pq.getId())));
+            practiceDataList.add(practiceData);
+        }
+        return ResultDto.buildSuccessData(practiceDataList);
     }
 }

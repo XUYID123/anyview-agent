@@ -531,4 +531,14 @@
             id = #{practiceQuestionId}
         </foreach>
     </update>
+
+
+    <select id="findByPracticeId" resultMap="practiceQuestionMap">
+        SELECT
+            <include refid="base_column_specify" />
+        FROM
+            practice_question pq
+        LEFT JOIN practice_content pc on pc.practice_question_id = pq.id
+        WHERE pc.practice_id = #{practiceId}
+    </select>
 </mapper>

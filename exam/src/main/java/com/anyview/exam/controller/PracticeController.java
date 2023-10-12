@@ -274,4 +274,15 @@ public class PracticeController {
         return practiceService.getStudentExerciseData(courseId,classIds,term);
     }
 
+    /**
+     * 可视化-学生做题数据(学生角度)
+     * @param courseId 课程id
+     * @param classIds 班级id
+     * @return
+     */
+    @GetMapping("/visual/practiceExerciseData")
+    public ResultDto<?> visualPracticeExerciseData(@RequestParam Long courseId,@RequestParam Long[] classIds,@RequestParam String term) {
+        return practiceService.getPracticeExerciseData(courseId,classIds,term);
+    }
+
 }

@@ -58,12 +58,10 @@ public class StuPracticeVisualDto {
             this.sId = sId;
             this.name = name;
             this.finishCount = finishCount;
+            this.stuPracticeDataList = new ArrayList<>();
         }
 
         public void putPracticeData(Long pid, String practiceName, Integer finishCount) {
-            if (this.stuPracticeDataList == null) {
-                this.stuPracticeDataList = new ArrayList<>();
-            }
             stuPracticeDataList.add(new StuPracticeData(pid, practiceName, finishCount));
         }
     }
@@ -93,6 +91,8 @@ public class StuPracticeVisualDto {
          */
         private List<PracticeQuestionData> practiceQuestionDataList;
 
+        @Data
+        @AllArgsConstructor
         static class PracticeQuestionData {
 
             /**
@@ -109,6 +109,17 @@ public class StuPracticeVisualDto {
              * 完成题目人数
              */
             private Integer finishCount;
+        }
+
+        public PracticeData(Long practiceId, String practiceName, Integer finishCount) {
+            this.practiceId = practiceId;
+            this.practiceName = practiceName;
+            this.finishCount = finishCount;
+            this.practiceQuestionDataList = new ArrayList<>();
+        }
+
+        public void putPracticeQuestionData(Long questionId, String questionName, Integer finishCount){
+            this.practiceQuestionDataList.add(new PracticeQuestionData(questionId,questionName,finishCount));
         }
 
     }

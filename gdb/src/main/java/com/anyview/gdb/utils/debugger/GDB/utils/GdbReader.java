@@ -89,10 +89,17 @@ public class GdbReader {
                 data.setEnd(true);
             }
 
-            if (result.contains("Program terminated with signal")) {
+            if ((index = result.indexOf("Program terminated with signal")) != -1) {
+                exception = result.substring(index)
+                        .replace("\n", "<br>")
+                        .replace("SIGSYS, Bad system call.", "SIGSYS(非法系统调用), Bad system call.");
+                // 临时日志，如果有大量的日志出现，说明我们的seccomp规则有问题，需要修改
+                if (exception.contains("Bad system call.")) {
+                    log.warn("涉及非法调用，程序已终止");
+                }
                 //data.setOutput(result);
                 if (!interrupted) {
-                    data.setException(result);
+                    data.setException(exception);
                 }
                 data.setEnd(true);
             }

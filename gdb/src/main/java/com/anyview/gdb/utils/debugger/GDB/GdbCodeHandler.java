@@ -156,12 +156,16 @@ public class GdbCodeHandler extends CodeHandler {
                             cmdList.add(fileName);
                         }
                     }
+                    // 执行seccomp配置代码
+                    cmdList.add("/init_seccomp.so");
                     cmdList.add("-std=c++11");
                     cmdList.add("-O0");
                     cmdList.add("-w");
                     cmdList.add("-g");
                     cmdList.add("-o");
                     cmdList.add("Dx");
+                    // 链接seccomp
+                    cmdList.add("-lseccomp");
 
                     ProcessBuilder processBuilder = new ProcessBuilder(cmdList);
                     //设置这个process的工作环境

@@ -65,7 +65,8 @@ public class CodeQuestionExcelAnalyseUtil {
 
     private final int MIN_OF_DIFFICULTY = 1;
 
-    private final int MAX_OF_TYPE = 3;
+    // 暂时废弃
+    private final int MAX_OF_TYPE = 4;
 
     private final int MIN_OF_TYPE = 0;
 
@@ -86,7 +87,8 @@ public class CodeQuestionExcelAnalyseUtil {
 
     /**
      * excel文件解析主要函数
-     * @param is excel文件输入流
+     *
+     * @param is                 excel文件输入流
      * @param questionFolderName 题目文件名称
      * @return 解析生成的题目内容
      */
@@ -99,7 +101,7 @@ public class CodeQuestionExcelAnalyseUtil {
     }
 
     private Question getQuestionFromExcel(InputStream is, String questionFolderName) {
-        this.tip = "["+ questionFolderName + "]文件夹的";
+        this.tip = "[" + questionFolderName + "]文件夹的";
         return getQuestionFromExcel(is);
     }
 
@@ -120,6 +122,7 @@ public class CodeQuestionExcelAnalyseUtil {
 
     /**
      * 从excel中读取数据
+     *
      * @param is
      */
     private void readExcel(InputStream is) {
@@ -204,6 +207,7 @@ public class CodeQuestionExcelAnalyseUtil {
 
     /**
      * Subject或head数据的获取
+     *
      * @param rowIndexToMapOfColIndexToValue excel的行索引->(excel的列索引->单元格中的值)
      * @param sheetName
      * @return
@@ -238,10 +242,10 @@ public class CodeQuestionExcelAnalyseUtil {
     }
 
     private void checkAndSetQuestionType() {
-        //判断类型的合法性 类型的范围为0-3
+        //判断类型的合法性 类型的范围为>0
         int questionType = getAttrIntegerValue(QUESTION_TYPE_ATTR_NAME, attrs);
 
-        if (questionType > MAX_OF_TYPE || questionType < MIN_OF_TYPE) {
+        if (questionType < MIN_OF_TYPE) {
             throw new RuntimeException(getTypeErrorTip());
         }
 
@@ -267,7 +271,7 @@ public class CodeQuestionExcelAnalyseUtil {
 
     private void checkAndSetQuestionIsRecursion() {
         Integer isRecursion = getAttrIntegerValue(QUESTION_IS_RECURSION, attrs);
-        if (isRecursion != 1 && isRecursion != 0){
+        if (isRecursion != 1 && isRecursion != 0) {
             throw new RuntimeException(getIsRecursionErrorTip());
         }
         question.setIsRecursion(isRecursion);
@@ -280,13 +284,13 @@ public class CodeQuestionExcelAnalyseUtil {
      * ####AV_DisplayArea_BEGIN
      * ####AV_DisplayArea_END
      */
-    private void checkAndSetQuestionStuAnswer(){
+    private void checkAndSetQuestionStuAnswer() {
         //判断是何种语言
         Integer language = getAttrIntegerValue(QUESTION_LANGUAGE_ATTR_NAME, attrs);
-        if (!language.equals(FileAndXmlProcessorUtil.XmlMaker.PYTHON_PROCESSOR.getLanguage())){
+        if (!language.equals(FileAndXmlProcessorUtil.XmlMaker.PYTHON_PROCESSOR.getLanguage())) {
             //设置学生答题模板
             question.setStuAnswer(getSubjectOrHeadValue(head, HEAD_SHEET_NAME));
-        } else{
+        } else {
             checkHeadIsPythonType();
             question.setStuAnswer(getSubjectOrHeadValue(head, HEAD_SHEET_NAME));
         }
@@ -296,25 +300,25 @@ public class CodeQuestionExcelAnalyseUtil {
     /**
      * 判断head的格式是否是python专有的格式
      */
-    private void checkHeadIsPythonType(){
+    private void checkHeadIsPythonType() {
         String headValue = getSubjectOrHeadValue(head, HEAD_SHEET_NAME);
         int beginIndex = headValue.indexOf("####AV_DisplayArea_BEGIN");
         int endIndex = headValue.indexOf("####AV_DisplayArea_END");
-        if (beginIndex == -1){
+        if (beginIndex == -1) {
             throw new RuntimeException(tip + "文件中的head内容中" + "不含有####AV_DisplayArea_BEGIN");
         }
         if (endIndex == -1) {
             throw new RuntimeException(tip + "文件中的head内容中" + "不含有####AV_DisplayArea_END");
         }
         //判断是否在一行的开头
-        if (beginIndex != 0 && headValue.charAt(beginIndex - 1) != '\n'){
+        if (beginIndex != 0 && headValue.charAt(beginIndex - 1) != '\n') {
             throw new RuntimeException(tip + "文件中的head内容中" + "####AV_DisplayArea_BEGIN不在一行的开头");
         }
-        if (headValue.charAt(endIndex - 1) != '\n'){
+        if (headValue.charAt(endIndex - 1) != '\n') {
             throw new RuntimeException(tip + "文件中的head内容中" + "####AV_DisplayArea_END不在一行的开头");
         }
         //判断####AV_DisplayArea_BEGIN是否在不含有####AV_DisplayArea_END之前
-        if (beginIndex >= endIndex){
+        if (beginIndex >= endIndex) {
             throw new RuntimeException(tip + "文件中的head内容中" + "####AV_DisplayArea_END不应该在####AV_DisplayArea_BEGIN之前");
         }
     }
@@ -324,7 +328,7 @@ public class CodeQuestionExcelAnalyseUtil {
     }
 
     private String getTypeErrorTip() {
-        return getErrorTip(MIN_OF_TYPE, MAX_OF_TYPE, QUESTION_TYPE_ATTR_NAME);
+        return getErrorTip(MIN_OF_TYPE, true, QUESTION_TYPE_ATTR_NAME);
     }
 
     private String getDifficultyErrorTip() {
@@ -347,8 +351,21 @@ public class CodeQuestionExcelAnalyseUtil {
                 .toString();
     }
 
+    private String getErrorTip(int num, boolean moreOrLess, String attrName) {
+        // moreOrLess为true是大于，false是小于
+        return new StringBuilder()
+                .append(tip)
+                .append("Attr.xls名为attrs的sheet中的[")
+                .append(attrName)
+                .append("]必须")
+                .append(moreOrLess ? "大于" : "小于")
+                .append(num)
+                .toString();
+    }
+
     /**
      * 获取到各属性名
+     *
      * @throws RuntimeException
      */
     private String getAttrStringValue(String attrName, List<Map<Integer, String>> colIndexToValue) {
@@ -364,6 +381,7 @@ public class CodeQuestionExcelAnalyseUtil {
 
     /**
      * 获取整型数据
+     *
      * @throws RuntimeException
      */
     private Integer getAttrIntegerValue(String attrName, List<Map<Integer, String>> colIndexToValue) {
@@ -383,7 +401,7 @@ public class CodeQuestionExcelAnalyseUtil {
 
     private void checkAndSetQuestionKnowledgePoints() {
         //用来判重
-        HashMap<String,Boolean> map = new HashMap<>();
+        HashMap<String, Boolean> map = new HashMap<>();
         checkKnowledgePointsIsEmpty();
 
         double count = 0.0;
@@ -392,7 +410,7 @@ public class CodeQuestionExcelAnalyseUtil {
             checkKnowledgePointWeight(knowledgePoint.getWeight());
             checkKnowledgePointNumber(knowledgePoint.getNumber());
             if (Objects.isNull(map.get(knowledgePoint.getNumber()))) {
-                map.put(knowledgePoint.getNumber(),true);
+                map.put(knowledgePoint.getNumber(), true);
             } else {
                 //如果有重复
                 throw new RuntimeException(tip + "中知识点有重复");

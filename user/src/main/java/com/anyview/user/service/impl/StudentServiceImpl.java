@@ -215,7 +215,7 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		if(students.size()==0){
 			insert(student);
 		}
-//		存在且姓名与数据库不匹配，此时id为null且要过滤添加重复班级
+//		存在且姓名与数据库匹配，此时id为null，需要过滤重复班级(这种情况是要把不在老师班级但在数据库中存在的学生加入当前教师班级，比如重修)
 		if (student.getId()==null){
 			student.setId(students.get(0).getId());
 //			已经添加的班级id

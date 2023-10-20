@@ -209,18 +209,23 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		List<Student> students = studentDao.findByParams(map);
 //		存在但姓名与数据库不匹配
 		if (students.size()>0&&!students.get(0).getName().equals(student.getName())){
-			return ResultDto.buildSimpleErrorMessage("学号或姓名输入错误");
+			return ResultDto.buildSimpleErrorMessage("姓名输入错误");
 		}
-//		剩下1、学生不存在，增加到数据库 2、学生存在且姓名与数据库匹配，添加班级学生关系
+//		学生不存在，增加到数据库 添加班级学生关系
 		if(students.size()==0){
 			insert(student);
 		}
-//		第2种情况此时id为null
+//		存在且姓名与数据库不匹配，此时id为null且要过滤添加重复班级
 		if (student.getId()==null){
 			student.setId(students.get(0).getId());
+//			已经添加的班级id
+			List<Long> oldClass = classAndStudentService.findByStudentId(student.getId()).stream().map(ClassAndStudent::getCid).collect(Collectors.toList());
+			classIds=classIds.stream().filter(e->!oldClass.contains(e)).collect(Collectors.toList());
+			if (classIds.size()==0){
+				return ResultDto.buildSimpleErrorMessage("学生已在该班级");
+			}
 		}
 		// 再添加学生-班级关系
-		// 如果是第2种情况且添加重复班级，因为班级学生表有唯一索引不会添加已经有的班级，初始化数据有过滤，所以不会重复添加数据
 		classAndStudentService.insert(student, classIds);
 		//异步更新在事务提交后执行，否则可能会导致事务未提交异步线程获取不到班级关系
 		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {

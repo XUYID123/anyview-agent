@@ -8,7 +8,7 @@ import com.alibaba.excel.read.metadata.ReadSheet;
 import com.anyview.entity.KnowledgePoint;
 import com.anyview.scheme.model.dto.CourseDesignDto;
 import com.anyview.scheme.service.excel.codequestion.AnalysisEventListenerAdapter;
-import com.anyview.scheme.service.excel.coursedesign.processor.CourseDesignFileAndXmlProcessorUtil;
+import com.anyview.scheme.service.excel.labquestion.processor.LabFileAndXmlProcessorUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.InputStream;
@@ -200,8 +200,9 @@ public class CourseDesignExcelAnalyseUtil {
 
     private void checkAndSetCourseDesignLanguage() {
         Integer language = getAttrIntegerValue(COURSEDESSIGN_LANGUAGE_ATTR_NAME, attrs);
-        CourseDesignFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(language);
-
+        // 暂时复用了实验题的工具类
+        // TODO 抽取此工具类作为实验题和课程设计题的公用工具类
+        LabFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(language);
         CourseDesign.setLanguage(language);
     }
 

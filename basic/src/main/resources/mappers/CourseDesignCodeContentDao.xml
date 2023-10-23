@@ -55,10 +55,16 @@
 		(<include refid="base_value_column"/>)
 	</insert>
 
-	<delete id="deleteByCourseDesignCodeContentId">
+	<delete id="deleteByCourseDesignCodeContentId" parameterType="java.lang.Long">
 		DELETE
 		FROM t_course_design_code_content
 		WHERE code_content_id = #{id}
+	</delete>
+
+	<delete id="deleteAllCourseDesignCodeContentByExerciseId" parameterType="java.lang.Long">
+		DELETE
+		FROM t_course_design_code_content
+		WHERE course_design_exercise_id = #{eid}
 	</delete>
 
 	<update id="updateCourseDesignCodeContent" parameterType="com.anyview.entity.CourseDesignCodeContent">
@@ -69,7 +75,7 @@
 		WHERE code_content_id = #{codeContentId}
 	</update>
 
-    <select id="findByEid" resultMap="CourseDesignCodeContentResultMap">
+    <select id="queryAllCourseDesignExerciseByLabExerciseId" resultMap="CourseDesignCodeContentResultMap">
 		SELECT *
 		FROM t_course_design_code_content
 		WHERE course_design_exercise_id = #{eid}

@@ -1,6 +1,7 @@
 package com.anyview.dao;
 
 import com.anyview.entity.CourseDesignExercise;
+import com.anyview.entity.LabExercise;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -14,12 +15,14 @@ public interface CourseDesignExerciseDao {
      * @param courseDesignExerciseId 课程设计题id
      * @return
      */
-    CourseDesignExercise findCourseDesignExerciseById(@Param("id") Long courseDesignExerciseId);
+    CourseDesignExercise getExerciseByEid(@Param("id") Long courseDesignExerciseId);
 
     /**
-     * 更像watchpoints
+     * 保存watchpoints
      * @param courseDesignExercise 里面的id和watchpoints不能为空
      * @return
      */
-    Integer updateWatchpoints(CourseDesignExercise courseDesignExercise);
+    Integer saveWatchPoints(CourseDesignExercise courseDesignExercise);
+
+
 }

@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * 课程设计题
@@ -88,9 +89,14 @@ public class CourseDesignExercise implements AnyviewEntity{
     private Integer exerciseStatus;
 
 
+    //*****************************非数据库字段*****************************
 
 
 
+    /**
+     * 单级文件目录下 代码信息列表
+     */
+    private List<CourseDesignCodeContent> codeContentList;
 
 
 

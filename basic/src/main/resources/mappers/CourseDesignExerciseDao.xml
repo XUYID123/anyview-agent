@@ -40,13 +40,13 @@
 
 
 
-    <select id="findCourseDesignExerciseById" resultMap="CourseDesignExerciseResultMap">
+    <select id="getExerciseByEid" resultMap="CourseDesignExerciseResultMap">
 		SELECT *
 		FROM t_course_design_exercise
 		WHERE id = #{id}
 	</select>
 
-    <update id="updateWatchpoints" parameterType="com.anyview.entity.CourseDesignExercise">
+    <update id="saveWatchPoints" parameterType="com.anyview.entity.CourseDesignExercise">
         UPDATE t_course_design_exercise
         SET watchpoints = #{watchpoints}
         WHERE id = #{id}

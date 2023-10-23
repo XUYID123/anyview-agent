@@ -28,7 +28,7 @@
     </resultMap>
 
 
-    <select id="findLanguageByEid" resultType="java.lang.Integer">
+    <select id="findLanguageByExerciseId" resultType="java.lang.Integer">
         SELECT q.language
         FROM t_course_design_question q
         INNER JOIN t_course_design_exercise e ON e.question_id = q.id
@@ -40,7 +40,8 @@
     <select id="findCourseDesignQuestionById" resultMap="CourseDesignQuestionResultMap">
 		SELECT *
 		FROM t_course_design_question
-		WHERE id = #{id}
+		WHERE Enabled = 1
+		AND id = #{id}
 	</select>
 
 </mapper>

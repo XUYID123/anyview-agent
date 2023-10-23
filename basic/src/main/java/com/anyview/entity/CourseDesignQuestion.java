@@ -1,5 +1,6 @@
 package com.anyview.entity;
 
+import com.anyview.entity.base.MultiRoleControllable;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,7 +14,7 @@ import java.util.Date;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CourseDesignQuestion implements AnyviewEntity{
+public class CourseDesignQuestion extends MultiRoleControllable {
     private Integer id;
     /** 题库id **/
     private Integer bankId;

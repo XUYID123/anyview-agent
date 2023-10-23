@@ -10,10 +10,10 @@ import com.anyview.gdb.utils.debugger.core.dto.codeData.PointChangeInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.AnalLocal;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
-import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.DebugInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
+import com.anyview.gdb.utils.debugger.core.dto.basic.BreakPointInfo;
+import com.anyview.gdb.utils.debugger.core.dto.basic.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.basic.DebugInfo;
+import com.anyview.gdb.utils.debugger.core.dto.basic.RunInfo;
 import com.anyview.gdb.utils.debugger.core.enums.SocketMsgEnum;
 import com.anyview.gdb.utils.debugger.core.utils.Killer;
 import com.anyview.gdb.utils.debugger.core.utils.XMLUtil;
@@ -91,7 +91,7 @@ public class GdbLabCodeHandler extends CodeHandler {
     }
 
     public String runCompileLab(CompileInfo compileInfo, String questionContent) {
-        log.info("eID为{}用户开始调用预编译方法", compileInfo.getLabExerciseId());
+        log.info("eID为{}用户开始调用预编译方法", compileInfo.getExerciseId());
         String fullName = compileInfo.getQuestionFullName();
         String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         Map<String, String> files;
@@ -124,13 +124,13 @@ public class GdbLabCodeHandler extends CodeHandler {
             log.error("Compile Exception: {}", errors);
             return "编译失败：创建文件/线程失败!<br>";
         }
-        log.info("eID为{}用户结束调用预编译方法", compileInfo.getLabExerciseId());
+        log.info("eID为{}用户结束调用预编译方法", compileInfo.getExerciseId());
         return runCompileLab(compileInfo);
     }
 
     public String runCompileLab(CompileInfo compileInfo) {
         //原子操作
-        log.info("labExerciseId为{}用户开始调用编译方法", compileInfo.getLabExerciseId());
+        log.info("labExerciseId为{}用户开始调用编译方法", compileInfo.getExerciseId());
         AtomicReference<String> cmpResult = new AtomicReference<>("");
         String fullName = compileInfo.getQuestionFullName();
         String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
@@ -256,7 +256,7 @@ public class GdbLabCodeHandler extends CodeHandler {
             log.error("Compile unCatchException: {}", errors);
             return "编译中断!<br>";
         }
-        log.info("labExerciseId为{}用户结束调用编译方法", compileInfo.getLabExerciseId());
+        log.info("labExerciseId为{}用户结束调用编译方法", compileInfo.getExerciseId());
         return cmpResult.get();
     }
 
@@ -348,7 +348,7 @@ public class GdbLabCodeHandler extends CodeHandler {
         File filePath = new File(path);
         //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
         Date folderLastModified = new Date(filePath.lastModified());
-        log.info("labExerciseId{}的用户关于实验题{}的编译文件最新时间为: {}", compileInfo.getLabExerciseId(), fullName, folderLastModified);
+        log.info("labExerciseId{}的用户关于实验题{}的编译文件最新时间为: {}", compileInfo.getExerciseId(), fullName, folderLastModified);
         Date questionLastUpdated = compileInfo.getQuestionLastUpdated();
         log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
         // 删除文件，避免之前的编译文件残留

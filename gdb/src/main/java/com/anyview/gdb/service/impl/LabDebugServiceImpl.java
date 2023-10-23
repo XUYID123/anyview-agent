@@ -7,7 +7,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.gdb.service.LabDebugService;
 import com.anyview.gdb.service.LabExerciseService;
-import com.anyview.gdb.service.LabQuestIonService;
+import com.anyview.gdb.service.LabQuestionService;
 import com.anyview.gdb.service.VisualService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
@@ -16,11 +16,10 @@ import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.PointChangeInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
-import com.anyview.gdb.utils.debugger.core.dto.lab.*;
+import com.anyview.gdb.utils.debugger.core.dto.basic.*;
 import com.anyview.gdb.vo.BreakPointVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -60,7 +59,7 @@ public class LabDebugServiceImpl implements LabDebugService {
     }
 
     @Resource
-    LabQuestIonService labQuestionService;
+    LabQuestionService labQuestionService;
 
     @Override
     public ResultDto<?> executeStartDebug(DebugInfo debugInfo) {
@@ -156,7 +155,7 @@ public class LabDebugServiceImpl implements LabDebugService {
         if (!isTeacher) {
             saveBreakPoints(breakPointInfo);
         }
-        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(labExerciseService.getQuestionLanguageByExerciseId(breakPointInfo.getLabExerciseId()), 0).changeBreakPointLab(breakPointInfo).getContent());
+        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(labExerciseService.getQuestionLanguageByExerciseId(breakPointInfo.getExerciseId()), 0).changeBreakPointLab(breakPointInfo).getContent());
     }
 
     @Override
@@ -197,12 +196,12 @@ public class LabDebugServiceImpl implements LabDebugService {
     }
 
     private void saveBreakPoints(BreakPointInfo breakPointInfo){
-        List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(breakPointInfo.getLabExerciseId());
+        List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(breakPointInfo.getExerciseId());
             // 修改代码的逻辑
             for (PointChangeInfo info : breakPointInfo.getPointInfo()) {
                 for(CodeContent content : codeContentList){
                     if(content.getPath().equals(info.getPath())){
-                        content.setLabExerciseId(breakPointInfo.getLabExerciseId());
+                        content.setLabExerciseId(breakPointInfo.getExerciseId());
                         String[] addedBreakPoints = info.getAddPoints().trim().split(COMMA);
                         String[] deletedBreakPoints = info.getDelPoints().trim().split(COMMA);
                         List<String> breakpoints = new ArrayList<>();

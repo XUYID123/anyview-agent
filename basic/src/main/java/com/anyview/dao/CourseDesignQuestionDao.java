@@ -15,7 +15,7 @@ public interface CourseDesignQuestionDao {
      * @param eid 课设题目id
      * @return language对应题目的语言类型
      */
-    Integer findLanguageByEid(@Param("eid") Long eid);
+    Integer findLanguageByExerciseId(@Param("eid") Long eid);
 
     /**
      * 根据id查询题目

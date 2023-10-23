@@ -1,5 +1,6 @@
 package com.anyview.entity;
 
+import com.anyview.dao.BaseDao;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CourseDesignCodeContent{
+public class CourseDesignCodeContent implements AnyviewEntity  {
     /**
      * 学生代码内容
      */

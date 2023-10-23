@@ -9,7 +9,7 @@ import com.anyview.entity.LabQuestion;
 import com.anyview.gdb.enums.MatchType;
 import com.anyview.gdb.service.LabCodeService;
 import com.anyview.gdb.service.LabExerciseService;
-import com.anyview.gdb.service.LabQuestIonService;
+import com.anyview.gdb.service.LabQuestionService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.SensitiveWordsUtil;
@@ -17,12 +17,11 @@ import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
-import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.ExeInputInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
+import com.anyview.gdb.utils.debugger.core.dto.basic.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.basic.ExeInputInfo;
+import com.anyview.gdb.utils.debugger.core.dto.basic.RunInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
@@ -49,7 +48,7 @@ public class LabCodeServiceImpl implements LabCodeService {
     LabExerciseService labExerciseService;
 
     @Resource
-    LabQuestIonService labQuestIonService;
+    LabQuestionService labQuestIonService;
 
     @Override
     public ResultDto<?> executeInitDebugger(Integer languageId) {
@@ -59,7 +58,7 @@ public class LabCodeServiceImpl implements LabCodeService {
     @Override
     public ResultDto<?> executeCompile(CompileInfo compileInfo){
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
-        Long eId = compileInfo.getLabExerciseId();
+        Long eId = compileInfo.getExerciseId();
         LabExercise labExercise = labExerciseService.getExercise(eId);
         if (labExercise == null) {
             return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eId);
@@ -108,7 +107,7 @@ public class LabCodeServiceImpl implements LabCodeService {
 //            return resultDto;
 //        }
 
-        LabExercise labExercise = labExerciseService.getExercise(runInfo.getLabExerciseId());
+        LabExercise labExercise = labExerciseService.getExercise(runInfo.getExerciseId());
         Date exerciseUpdateTime = labExercise.getUpdateTime();
         LabQuestion labQuestion = labQuestIonService.getById(labExercise.getQuestionId());
         Date questionUpdateTime = labQuestion.getUpdatedDate();
@@ -174,7 +173,7 @@ public class LabCodeServiceImpl implements LabCodeService {
 
     @Override
     public ResultDto<?> executeExeInput(ExeInputInfo exeInputInfo) {
-        Long labExerciseId = exeInputInfo.getLabExerciseId();
+        Long labExerciseId = exeInputInfo.getExerciseId();
         String inputStr = exeInputInfo.getInputStr();
         boolean isTeacher = exeInputInfo.getIsTeacher();
         Data data = getHandlerOfCurUserIfNullWillReCreate(labExerciseService.getQuestionLanguageByExerciseId(labExerciseId), 0).exeInput(inputStr);

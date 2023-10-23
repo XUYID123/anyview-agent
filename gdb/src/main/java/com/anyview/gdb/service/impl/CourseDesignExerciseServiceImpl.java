@@ -1,0 +1,179 @@
+package com.anyview.gdb.service.impl;
+
+import com.alibaba.fastjson.JSON;
+import com.anyview.dao.*;
+import com.anyview.dto.ResultDto;
+import com.anyview.entity.CodeContent;
+import com.anyview.entity.CourseDesignCodeContent;
+import com.anyview.entity.CourseDesignExercise;
+import com.anyview.gdb.service.CourseDesignExerciseService;
+import com.anyview.gdb.utils.XMLUtil;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.annotations.Param;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
+
+import javax.annotation.Resource;
+import javax.xml.transform.TransformerConfigurationException;
+import java.util.List;
+import java.util.Optional;
+
+import static com.anyview.gdb.constant.DebugConstants.COMMA;
+
+/**
+@author 王子晴
+@create 2023-10-23-13:11
+*/
+@Service
+@Slf4j
+public class CourseDesignExerciseServiceImpl implements CourseDesignExerciseService {
+
+    @Resource
+    private CourseDesignQuestionDao courseDesignQuestionDao;
+
+    @Resource
+    private CourseDesignExerciseDao courseDesignExerciseDao;
+
+    @Resource
+    private CourseDesignCodeContentDao courseDesignCodeContentDao;
+
+    @Resource
+    private RabbitTemplate rabbitTemplate;
+
+
+    @Override
+    public ResultDto<?> saveRunResult(Data data, CourseDesignExercise courseDesignExercise) {
+        return null;
+    }
+
+    @Override
+    public ResultDto<List<CourseDesignCodeContent>> getCode(Long courseDesignExerciseId) {
+        return ResultDto.buildSuccessData(courseDesignCodeContentDao.queryAllCourseDesignExerciseByLabExerciseId(courseDesignExerciseId));
+
+    }
+
+    @Override
+    public ResultDto<?> deleteExerciseAllCodeContent(Long courseDesignExerciseId) {
+        if(courseDesignCodeContentDao.deleteAllCourseDesignCodeContentByExerciseId(courseDesignExerciseId) < 0){
+            return ResultDto.buildSimpleErrorMessage("删除代码信息失败 courseDesignExerciseId: " + courseDesignExerciseId);
+        }
+        return ResultDto.buildSuccessResult();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Throwable.class)
+    public ResultDto<?> saveCode(Long courseDesignExerciseId, List<CodingFileInfo> codeInfo) {
+        List<CourseDesignCodeContent> codeContentList = courseDesignCodeContentDao.queryAllCourseDesignExerciseByLabExerciseId(courseDesignExerciseId);
+
+        for (CodingFileInfo info : codeInfo) {
+            // 修改代码的逻辑
+            // 寻找数据库中与info.path相同的数据
+            Optional<CourseDesignCodeContent> codeContentOptional = codeContentList.stream().filter(codeContent -> codeContent.getPath().equals(info.getPath())).findAny();
+            if(codeContentOptional.isPresent()){
+                CourseDesignCodeContent content = codeContentOptional.get();
+                // 匹配到数据库中有相同的文件名数据 从codeContentList删除，之后要从数据库中删除codeContentList多出来的数据
+                codeContentList.remove(content);
+                // 断点或者代码信息不相同才更新
+                try {
+                    if(JSON.toJSONString(info.getBreakPoints().split(COMMA)).equals(content.getBreakpoint()) && new XMLUtil().stringToXML_String(info.getCodeContent()).equals(content.getEContent())){
+                        continue;
+                    }
+                } catch (TransformerConfigurationException e) {
+                    e.printStackTrace();
+                    // 回滚
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                    return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                }
+                // 格式转换 info 2 content
+                ResultDto<?> result = codingFileInfo2CodeContent(courseDesignExerciseId, info, content);
+                // 判断转换结果
+                if(result.isErrorResult()){
+                    return  result;
+                }
+                // 更新
+                if(courseDesignCodeContentDao.update(content) <= 0){
+                    // 更新失败
+                    // 回滚
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                    return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                }
+            }
+            // 插入逻辑
+            else {
+                CourseDesignCodeContent codeContent = new CourseDesignCodeContent();
+                // 格式转换 info 2 content
+                ResultDto<?> result = codingFileInfo2CodeContent(courseDesignExerciseId, info, codeContent);
+                // 判断转换结果
+                if(result.isErrorResult()){
+                    return  result;
+                }
+                if(courseDesignCodeContentDao.insert(codeContent) <= 0) {
+                    // 回滚
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                    return ResultDto.buildSimpleErrorMessage("保存代码失败");
+                }
+            }
+        }
+        // 删除逻辑
+        for (CourseDesignCodeContent codeContent : codeContentList) {
+            courseDesignCodeContentDao.delete(codeContent.getCodeContentId());
+        }
+        return ResultDto.buildSuccessResult();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public CourseDesignExercise getExercise(Long courseDesignExerciseId) {
+        CourseDesignExercise courseDesignExercise = courseDesignExerciseDao.getExerciseByEid(courseDesignExerciseId);
+        courseDesignExercise.setCodeContentList(courseDesignCodeContentDao.queryAllCourseDesignExerciseByLabExerciseId(courseDesignExerciseId));
+        return courseDesignExercise;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Throwable.class)
+    public CourseDesignExercise getDetailCourseDesignExercise(Long courseDesignExerciseId) {
+        List<CourseDesignCodeContent> codeContentList = courseDesignCodeContentDao.queryAllCourseDesignExerciseByLabExerciseId(courseDesignExerciseId);
+        CourseDesignExercise courseDesignExercise = courseDesignExerciseDao.getExerciseByEid(courseDesignExerciseId);
+        courseDesignExercise.setCodeContentList(codeContentList);
+        return courseDesignExercise;
+    }
+
+    @Override
+    public ResultDto<?> updateDetailCourseDesignExercise(CourseDesignExercise courseDesignExercise) {
+        return null;
+    }
+
+    @Override
+    public ResultDto<Void> saveWatchPoint(CourseDesignExercise courseDesignExercise) {
+        courseDesignExerciseDao.saveWatchPoints(courseDesignExercise);
+        return ResultDto.buildSuccessResult();
+    }
+
+    @Override
+    public int getQuestionLanguageByExerciseId(@Param("exerciseId") long courseDesignExerciseId) {
+        return courseDesignQuestionDao.findLanguageByExerciseId(courseDesignExerciseId);
+    }
+
+    private ResultDto<?> codingFileInfo2CodeContent(Long labExerciseId, CodingFileInfo info, CourseDesignCodeContent content){
+        content.setCourseDesignExerciseId(labExerciseId);
+        try {
+            content.setEContent(new XMLUtil().stringToXML_String(info.getCodeContent()));
+        } catch (TransformerConfigurationException e) {
+            e.printStackTrace();
+            // 回滚
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            return ResultDto.buildSimpleErrorMessage("保存代码失败");
+        }
+        Optional.ofNullable(info.getBreakPoints())
+                .ifPresent(
+                        breakPoints -> content.setBreakpoint(JSON.toJSONString(breakPoints.split(COMMA)))
+                );
+        content.setPath(info.getPath());
+        return ResultDto.buildSuccessResult();
+    }
+
+}

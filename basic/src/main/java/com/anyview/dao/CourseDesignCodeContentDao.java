@@ -1,5 +1,6 @@
 package com.anyview.dao;
 
+import com.anyview.entity.CodeContent;
 import com.anyview.entity.CourseDesignCodeContent;
 import org.apache.ibatis.annotations.Param;
 
@@ -9,7 +10,7 @@ import java.util.List;
  * @author 王子晴
  * @create 2023-10-16-16:45
  */
-public interface CourseDesignCodeContentDao {
+public interface CourseDesignCodeContentDao  extends BaseDao<Long, CourseDesignCodeContent>{
 
     /**
      * 添加
@@ -26,6 +27,13 @@ public interface CourseDesignCodeContentDao {
     Integer deleteByCourseDesignCodeContentId(@Param("id") Long courseDesignCodeContentId);
 
     /**
+     * 根据eid删除
+     * @param courseDesignExerciseId eid
+     * @return
+     */
+    Integer deleteAllCourseDesignCodeContentByExerciseId(@Param("eid") Long courseDesignExerciseId);
+
+    /**
      * 根据id修改课设题内容
      * codeContentId: !null
      * @param courseDesignCodeContent 课设题内容
@@ -38,5 +46,5 @@ public interface CourseDesignCodeContentDao {
      * @param eid courseDesignExerciseId 课设练习题id
      * @return 课设题内容
      */
-    List<CourseDesignCodeContent> findByEid(@Param("eid")Long eid);
+    List<CourseDesignCodeContent> queryAllCourseDesignExerciseByLabExerciseId(@Param("eid")Long eid);
 }

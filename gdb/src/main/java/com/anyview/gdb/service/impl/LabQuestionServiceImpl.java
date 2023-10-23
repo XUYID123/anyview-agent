@@ -2,8 +2,7 @@ package com.anyview.gdb.service.impl;
 
 import com.anyview.dao.LabQuestionDao;
 import com.anyview.entity.LabQuestion;
-import com.anyview.entity.Question;
-import com.anyview.gdb.service.LabQuestIonService;
+import com.anyview.gdb.service.LabQuestionService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -12,7 +11,7 @@ import javax.annotation.Resource;
  * @author 欧家骏
  */
 @Service
-public class LabQuestionServiceImpl implements LabQuestIonService {
+public class LabQuestionServiceImpl implements LabQuestionService {
 
     @Resource
     LabQuestionDao labQuestionDao;

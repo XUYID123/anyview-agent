@@ -1,9 +1,9 @@
 package com.anyview.gdb.service;
 
 import com.anyview.dto.ResultDto;
-import com.anyview.gdb.utils.debugger.core.dto.basic.CompileInfo;
-import com.anyview.gdb.utils.debugger.core.dto.basic.ExeInputInfo;
-import com.anyview.gdb.utils.debugger.core.dto.basic.RunInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.ExeInputInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 
 import javax.xml.transform.TransformerConfigurationException;
 

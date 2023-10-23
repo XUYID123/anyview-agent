@@ -14,7 +14,7 @@ import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.PointChangeInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
-import com.anyview.gdb.utils.debugger.core.dto.basic.*;
+import com.anyview.gdb.utils.debugger.core.dto.lab.*;
 import com.anyview.gdb.vo.BreakPointVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -67,7 +67,7 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
 //            return resultDto;
 //        }
 
-        CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(debugInfo.getExerciseId());
+        CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(debugInfo.getLabExerciseId());
         // 获取作业答案中的观测点
         List<String> watchPointList = formatWatchPointList(courseDesignExercise.getWatchPoints());
         // 根据问题更新时间决定是否重置做题数据
@@ -154,7 +154,7 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
         if (!isTeacher) {
             saveBreakPoints(breakPointInfo);
         }
-        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(courseDesignExerciseService.getQuestionLanguageByExerciseId(breakPointInfo.getExerciseId()), 0).changeBreakPointLab(breakPointInfo).getContent());
+        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(courseDesignExerciseService.getQuestionLanguageByExerciseId(breakPointInfo.getLabExerciseId()), 0).changeBreakPointLab(breakPointInfo).getContent());
     }
 
     @Override
@@ -196,12 +196,12 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
     }
 
     private void saveBreakPoints(BreakPointInfo breakPointInfo){
-        List<CourseDesignCodeContent> codeContentList = courseDesignCodeContentDao.queryAllCourseDesignExerciseByLabExerciseId(breakPointInfo.getExerciseId());
+        List<CourseDesignCodeContent> codeContentList = courseDesignCodeContentDao.queryAllCourseDesignExerciseByLabExerciseId(breakPointInfo.getLabExerciseId());
         // 修改代码的逻辑
         for (PointChangeInfo info : breakPointInfo.getPointInfo()) {
             for(CourseDesignCodeContent content : codeContentList){
                 if(content.getPath().equals(info.getPath())){
-                    content.setCourseDesignExerciseId(breakPointInfo.getExerciseId());
+                    content.setCourseDesignExerciseId(breakPointInfo.getLabExerciseId());
                     String[] addedBreakPoints = info.getAddPoints().trim().split(COMMA);
                     String[] deletedBreakPoints = info.getDelPoints().trim().split(COMMA);
                     List<String> breakpoints = new ArrayList<>();

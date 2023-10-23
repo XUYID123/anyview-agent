@@ -16,7 +16,7 @@ import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.PointChangeInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
-import com.anyview.gdb.utils.debugger.core.dto.basic.*;
+import com.anyview.gdb.utils.debugger.core.dto.lab.*;
 import com.anyview.gdb.vo.BreakPointVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -155,7 +155,7 @@ public class LabDebugServiceImpl implements LabDebugService {
         if (!isTeacher) {
             saveBreakPoints(breakPointInfo);
         }
-        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(labExerciseService.getQuestionLanguageByExerciseId(breakPointInfo.getExerciseId()), 0).changeBreakPointLab(breakPointInfo).getContent());
+        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(labExerciseService.getQuestionLanguageByExerciseId(breakPointInfo.getLabExerciseId()), 0).changeBreakPointLab(breakPointInfo).getContent());
     }
 
     @Override
@@ -196,12 +196,12 @@ public class LabDebugServiceImpl implements LabDebugService {
     }
 
     private void saveBreakPoints(BreakPointInfo breakPointInfo){
-        List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(breakPointInfo.getExerciseId());
+        List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(breakPointInfo.getLabExerciseId());
             // 修改代码的逻辑
             for (PointChangeInfo info : breakPointInfo.getPointInfo()) {
                 for(CodeContent content : codeContentList){
                     if(content.getPath().equals(info.getPath())){
-                        content.setLabExerciseId(breakPointInfo.getExerciseId());
+                        content.setLabExerciseId(breakPointInfo.getLabExerciseId());
                         String[] addedBreakPoints = info.getAddPoints().trim().split(COMMA);
                         String[] deletedBreakPoints = info.getDelPoints().trim().split(COMMA);
                         List<String> breakpoints = new ArrayList<>();

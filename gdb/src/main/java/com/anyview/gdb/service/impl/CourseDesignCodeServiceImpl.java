@@ -13,9 +13,9 @@ import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
-import com.anyview.gdb.utils.debugger.core.dto.basic.CompileInfo;
-import com.anyview.gdb.utils.debugger.core.dto.basic.ExeInputInfo;
-import com.anyview.gdb.utils.debugger.core.dto.basic.RunInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.ExeInputInfo;
+import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -57,7 +57,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
     @Override
     public ResultDto<?> executeCompile(CompileInfo compileInfo){
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
-        Long eId = compileInfo.getExerciseId();
+        Long eId = compileInfo.getLabExerciseId();
         CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(eId);
         if (courseDesignExercise == null) {
             return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eId);
@@ -106,7 +106,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
 //            return resultDto;
 //        }
 
-        CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(runInfo.getExerciseId());
+        CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(runInfo.getLabExerciseId());
         Date exerciseUpdateTime = courseDesignExercise.getUpdateTime();
         CourseDesignQuestion  courseDesignQuestion = courseDesignQuestIonService.getById(courseDesignExercise.getQuestionId());
         Date questionUpdateTime = courseDesignQuestion.getUpdatedDate();
@@ -172,7 +172,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
 
     @Override
     public ResultDto<?> executeExeInput(ExeInputInfo exeInputInfo) {
-        Long courseDesignExerciseId = exeInputInfo.getExerciseId();
+        Long courseDesignExerciseId = exeInputInfo.getLabExerciseId();
         String inputStr = exeInputInfo.getInputStr();
         boolean isTeacher = exeInputInfo.getIsTeacher();
         Data data = getHandlerOfCurUserIfNullWillReCreate(courseDesignExerciseService.getQuestionLanguageByExerciseId(courseDesignExerciseId), 0).exeInput(inputStr);

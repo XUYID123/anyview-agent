@@ -76,7 +76,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
         CourseDesignQuestion question = courseDesignQuestIonService.getById(courseDesignExercise.getQuestionId());
         setCompileInfo(compileInfo, question);
         // 编译
-        String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 0).compileCourseDesign(compileInfo);
+        String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 0).compileLab(compileInfo);
 
         // 保存代码
         if(courseDesignExerciseService.saveCode(courseDesignExercise.getId(), compileInfo.getCodeInfos()).isErrorResult()){
@@ -117,7 +117,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
         }
         runInfo.setContent(courseDesignQuestion.getQuestionContent());
         // gdb运行
-        Data data = codeHandler.runCourseDesign(runInfo);
+        Data data = codeHandler.runLab(runInfo);
         Map<String, Object> dtoMap = MapUtil.obj2Map(courseDesignExercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0;
 //        需要代码检测

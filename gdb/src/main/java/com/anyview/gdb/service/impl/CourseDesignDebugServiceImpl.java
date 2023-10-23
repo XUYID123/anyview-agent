@@ -79,7 +79,7 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
         if (updateTime == null || updateTime.before(questionUpdateTime)) {
             courseDesignExercise.setUpdateTime(Calendar.getInstance().getTime());
         }
-        Data data = getHandlerOfCurUserIfNullWillReCreate(courseDesignQuestion.getLanguage(), 0).startDebugCourseDesign(debugInfo, visualData, watchPointList);
+        Data data = getHandlerOfCurUserIfNullWillReCreate(courseDesignQuestion.getLanguage(), 0).startDebugLab(debugInfo, visualData, watchPointList);
         // 结果集
         Map<String, Object> dtoMap = new HashMap<>();
         // data.Exception ?
@@ -107,7 +107,7 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
             return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
-        Data data = codeHandler.nextStepCourseDesign(cmd);
+        Data data = codeHandler.nextStepLab(cmd);
         Map<String, Object> dtoMap = new HashMap<>();
         return ResultDto.buildSuccessData(wrapData(dtoMap, data));
     }
@@ -119,7 +119,7 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
             return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
-        Data data = codeHandler.skipOutCourseDesign();
+        Data data = codeHandler.skipOutLab();
         Map<String, Object> dtoMap = new HashMap<>(16);
         return ResultDto.buildSuccessData(wrapData(dtoMap, data));
     }
@@ -131,7 +131,7 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
             return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
-        Data data = codeHandler.restartDebugCourseDesign();
+        Data data = codeHandler.restartDebugLab();
         Map<String, Object> dtoMap = new HashMap<>();
         return ResultDto.buildSuccessData(wrapData(dtoMap, data));
     }

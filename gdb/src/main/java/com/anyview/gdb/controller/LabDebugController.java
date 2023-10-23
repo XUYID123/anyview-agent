@@ -7,7 +7,7 @@ import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.LabDebugService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
-import com.anyview.gdb.utils.debugger.core.dto.lab.*;
+import com.anyview.gdb.utils.debugger.core.dto.basic.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 

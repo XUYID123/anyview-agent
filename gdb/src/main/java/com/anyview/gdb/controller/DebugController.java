@@ -36,7 +36,7 @@ public class DebugController {
     @PostMapping("/start")
     @XdbControllerLog(description = "用户请求开始调试操作")
     @UpdateXdbLastOperateTime
-    public ResultDto<?> startDebugger(DebugFormat debugFormat) throws TransformerConfigurationException {
+    public ResultDto<?> startDebugger(DebugFormat debugFormat) {
         debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeStartDebug(debugFormat);
     }

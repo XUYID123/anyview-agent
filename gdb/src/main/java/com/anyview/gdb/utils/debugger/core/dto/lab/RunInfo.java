@@ -16,7 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @Data
 @AllArgsConstructor
-public class RunInfo extends CompileInfo{
+public class RunInfo {
     /**
      * 题目名称
      */

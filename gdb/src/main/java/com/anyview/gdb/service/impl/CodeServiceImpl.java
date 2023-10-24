@@ -135,12 +135,6 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     public ResultDto<?> executeRunGroup(RunFormat runFormat) throws TransformerConfigurationException {
-
-//        ResultDto<?> resultDto = executeCompile(runFormat);
-//        if (!resultDto.toString().contains("编译成功<br>")) {
-//            return resultDto;
-//        }
-
         Exercise exercise = exerciseService.getExercise(runFormat.getEID());
         Date randomUpdateTime = exercise.getRandomUpdateTime();
         Question question = questionService.getById(exercise.getPid());

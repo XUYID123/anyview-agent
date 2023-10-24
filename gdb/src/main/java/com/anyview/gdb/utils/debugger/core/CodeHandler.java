@@ -59,9 +59,9 @@ public abstract class CodeHandler {
     /** 题目内容id */
     protected Integer eid;
     /**
-     * 实验题做题数据id
+     * 做题数据id
      */
-    protected Long labExerciseId;
+    protected Long exerciseId;
     /** 用户名 */
     protected String username;
     /** 错误数据 */
@@ -123,6 +123,16 @@ public abstract class CodeHandler {
     }
 
     /**
+     * 开始编译
+     *
+     * @param compileInfo 编译数据结构
+     * @return 编译结果
+     */
+    public String compileCourseDesign(CompileInfo compileInfo){
+        throw new UnsupportedOperationException("compileCourseDesign");
+    }
+
+    /**
      * 中断编译
      */
     public abstract void interruptCompile();
@@ -144,6 +154,16 @@ public abstract class CodeHandler {
     public Data runLab(RunInfo runInfo){
         throw new UnsupportedOperationException("runLab");
     }
+
+    /**
+     * 开始运行
+     * @param runInfo 运行数据
+     * @return gdb中运行和调试的结果
+     */
+    public Data runCourseDesign(RunInfo runInfo){
+        throw new UnsupportedOperationException("runCourseDesign");
+    }
+
 
     /**
      * 中断运行
@@ -173,6 +193,19 @@ public abstract class CodeHandler {
     public Data startDebugLab(DebugInfo debugInfo, List<VisualData> visualData, List<String> watchPoints){
         throw new UnsupportedOperationException("startDebugLab");
     }
+
+    /**
+     * 开始调试
+     *
+     * @param debugInfo 调试数据结构
+     * @param visualData  变量可视化数据表
+     * @param watchPoints 观察点
+     * @return 运行后的Data信息
+     */
+    public Data startDebugCourseDesign(DebugInfo debugInfo, List<VisualData> visualData, List<String> watchPoints){
+        throw new UnsupportedOperationException("startDebugCourseDesign");
+    }
+
     /**
      * 调试——下一步
      *
@@ -194,6 +227,17 @@ public abstract class CodeHandler {
     }
 
     /**
+     * 调试——下一步
+     *
+     * @param cmd next\step\continue
+     * @return 运行后的Data信息
+     */
+    public Data nextStepCourseDesign(String cmd){
+        throw new UnsupportedOperationException("nextStepCourseDesign");
+    }
+
+
+    /**
      * 跳出当前函数
      * @return Data
      */
@@ -210,6 +254,15 @@ public abstract class CodeHandler {
     }
 
     /**
+     * 跳出当前函数
+     * @return Data
+     */
+    public Data skipOutCourseDesign(){
+        throw new UnsupportedOperationException("skipOutCourseDesign");
+    }
+
+
+    /**
      * 重新开启调试
      * @return
      */
@@ -222,8 +275,17 @@ public abstract class CodeHandler {
      * @return
      */
     public Data restartDebugLab(){
-        throw new UnsupportedOperationException("restartDebug");
+        throw new UnsupportedOperationException("restartDebugLab");
     }
+
+    /**
+     * 重新开启调试
+     * @return
+     */
+    public Data restartDebugCourseDesign(){
+        throw new UnsupportedOperationException("restartDebugCourseDesign");
+    }
+
 
     /**
      * 退出调试
@@ -244,6 +306,15 @@ public abstract class CodeHandler {
     }
 
     /**
+     * 退出调试
+     *
+     * @return 运行后的Data信息
+     */
+    public Data quitDebugCourseDesign(){
+        throw new UnsupportedOperationException("quitDebugCourseDesign");
+    }
+
+    /**
      * 修改断点信息
      *
      * @param breakPointOrWatchpointFormat 断点数据结构
@@ -252,6 +323,7 @@ public abstract class CodeHandler {
     public SocketMsg<?> changeBreakPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat){
         throw new UnsupportedOperationException("changeBreakPoint");
     }
+
     /**
      * 修改断点信息
      *
@@ -260,6 +332,16 @@ public abstract class CodeHandler {
      */
     public SocketMsg<?> changeBreakPointLab(BreakPointInfo breakPointInfo){
         throw new UnsupportedOperationException("changeBreakPointLab");
+    }
+
+    /**
+     * 修改断点信息
+     *
+     * @param breakPointInfo 断点信息
+     * @return Socket信息
+     */
+    public SocketMsg<?> changeBreakPointCourseDesign(BreakPointInfo breakPointInfo){
+        throw new UnsupportedOperationException("changeBreakPointCourseDesign");
     }
 
     /**
@@ -281,6 +363,17 @@ public abstract class CodeHandler {
     public SocketMsg<Map<String, Object>> setWatchPointLab(WatchPointInfo watchPointInfo){
         throw new UnsupportedOperationException("setWatchPointLab");
     }
+
+    /**
+     * 设定观察点给gdb，将设定完后返回的信息保存到SocketMsg并返回
+     *
+     * @param watchPointInfo 观察点信息
+     * @return Socket信息
+     */
+    public SocketMsg<Map<String, Object>> setWatchPointCourseDesign(WatchPointInfo watchPointInfo){
+        throw new UnsupportedOperationException("setWatchPointCourseDesign");
+    }
+
 
     /**
      * 获取进程中指定变量的信息，返回给前端

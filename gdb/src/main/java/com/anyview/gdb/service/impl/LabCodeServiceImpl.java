@@ -9,7 +9,7 @@ import com.anyview.entity.LabQuestion;
 import com.anyview.gdb.enums.MatchType;
 import com.anyview.gdb.service.LabCodeService;
 import com.anyview.gdb.service.LabExerciseService;
-import com.anyview.gdb.service.LabQuestIonService;
+import com.anyview.gdb.service.LabQuestionService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.SensitiveWordsUtil;
@@ -22,7 +22,6 @@ import com.anyview.gdb.utils.debugger.core.dto.lab.ExeInputInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
@@ -49,7 +48,7 @@ public class LabCodeServiceImpl implements LabCodeService {
     LabExerciseService labExerciseService;
 
     @Resource
-    LabQuestIonService labQuestIonService;
+    LabQuestionService labQuestIonService;
 
     @Override
     public ResultDto<?> executeInitDebugger(Integer languageId) {

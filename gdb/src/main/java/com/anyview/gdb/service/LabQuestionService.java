@@ -6,7 +6,7 @@ import com.anyview.entity.Question;
 /**
  * @author ojj
  */
-public interface LabQuestIonService {
+public interface LabQuestionService {
 
     LabQuestion getById(Long id);
 }

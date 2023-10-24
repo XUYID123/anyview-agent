@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.CourseDesignCodeContentDao">
+
+	<resultMap id="CourseDesignCodeContentResultMap" type="com.anyview.entity.CourseDesignCodeContent">
+		<id property="codeContentId" column="code_content_id" />
+		<result property="eContent" column="e_content" />
+		<result property="courseDesignExerciseId" column="course_design_exercise_id" />
+		<result property="breakpoint" column="breakpoint"/>
+		<result property="path" column="path" />
+	</resultMap>
+
+	<sql id="base_column">
+		e_content
+		,course_design_exercise_id
+		,breakpoint
+		,path
+        ,code_content_id
+	</sql>
+
+	<sql id="base_value_column">
+		#{eContent}
+		,#{courseDesignExerciseId}
+		,#{breakpoint}
+		,#{path}
+        ,#{codeContentId}
+	</sql>
+
+	<sql id="set_column">
+		<if test="eContent != null and eContent != ''">
+			eContent = #{eContent},
+		</if>
+		<if test="courseDesignExerciseId != null and courseDesignExerciseId > 0">
+			course_design_exercise_id = #{courseDesignExerciseId},
+		</if>
+		<if test="breakpoint != null and breakpoint != ''">
+			breakpoint = #{breakpoint},
+		</if>
+		<if test="path != null and path != ''">
+			path = #{path},
+		</if>
+		<if test="codeContentId != null and codeContentId > 0">
+			code_content_id = #{codeContentId},
+		</if>
+	</sql>
+
+
+	<insert id="insertCourseDesignCodeContent" useGeneratedKeys="true" keyProperty="codeContentId">
+		INSERT INTO t_course_design_code_content
+		(<include refid="base_column"/>)
+		VALUES
+		(<include refid="base_value_column"/>)
+	</insert>
+
+	<delete id="deleteByCourseDesignCodeContentId" parameterType="java.lang.Long">
+		DELETE
+		FROM t_course_design_code_content
+		WHERE code_content_id = #{id}
+	</delete>
+
+	<delete id="deleteAllCourseDesignCodeContentByExerciseId" parameterType="java.lang.Long">
+		DELETE
+		FROM t_course_design_code_content
+		WHERE course_design_exercise_id = #{eid}
+	</delete>
+
+	<update id="updateCourseDesignCodeContent" parameterType="com.anyview.entity.CourseDesignCodeContent">
+		UPDATE t_course_design_code_content
+		<set>
+			<include refid="set_column"/>
+		</set>
+		WHERE code_content_id = #{codeContentId}
+	</update>
+
+    <select id="queryAllCourseDesignExerciseByLabExerciseId" resultMap="CourseDesignCodeContentResultMap">
+		SELECT *
+		FROM t_course_design_code_content
+		WHERE course_design_exercise_id = #{eid}
+	</select>
+
+</mapper>

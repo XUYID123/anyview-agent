@@ -7,7 +7,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.*;
 import com.anyview.gdb.service.LabDebugService;
 import com.anyview.gdb.service.LabExerciseService;
-import com.anyview.gdb.service.LabQuestIonService;
+import com.anyview.gdb.service.LabQuestionService;
 import com.anyview.gdb.service.VisualService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
@@ -20,7 +20,6 @@ import com.anyview.gdb.utils.debugger.core.dto.lab.*;
 import com.anyview.gdb.vo.BreakPointVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -57,7 +56,7 @@ public class LabDebugServiceImpl implements LabDebugService {
     }
 
     @Resource
-    LabQuestIonService labQuestionService;
+    LabQuestionService labQuestionService;
 
     @Override
     public ResultDto<?> executeStartDebug(DebugInfo debugInfo) {

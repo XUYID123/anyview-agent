@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.CourseDesignExerciseDao">
+
+    <resultMap id="CourseDesignExerciseResultMap" type="com.anyview.entity.CourseDesignExercise">
+        <id property="id" column="id" />
+        <result property="studentId" column="student_id" />
+        <result property="classId" column="class_id" />
+        <result property="questionId" column="question_id"/>
+        <result property="schemeId" column="scheme_id" />
+        <result property="score" column="score" />
+        <result property="runRightCount" column="RunRightCount" />
+        <result property="accumTime" column="accum_time"/>
+        <result property="runCount" column="RunCount" />
+        <result property="runErrCount" column="RunErrCount" />
+        <result property="exerciseComment" column="exercise_comment" />
+        <result property="lastTime" column="LastTime"/>
+        <result property="createTime" column="CreateTime" />
+        <result property="enabled" column="Enabled" />
+        <result property="pageScore" column="pageScore" />
+        <result property="cmpCount" column="CmpCount"/>
+        <result property="cmpErrorCount" column="CmpErrorCount" />
+        <result property="cmpRightCount" column="CmpRightCount" />
+        <result property="manualPaperScore" column="ManualPaperScore" />
+        <result property="manualAttitudeScore" column="ManualAttitudeScore" />
+        <result property="debugCount" column="DebugCount"/>
+        <result property="watchPoints" column="watchpoints" />
+        <result property="commentStatus" column="commentStatus" />
+        <result property="attitudeScore" column="attitudeScore" />
+        <result property="errorOrder" column="errorOrder"/>
+        <result property="exceptionCount" column="ExceptionCount" />
+        <result property="updateTime" column="update_time" />
+        <result property="exerciseStatus" column="ExerciseStatus" />
+
+    </resultMap>
+
+
+
+
+    <select id="getExerciseByEid" resultMap="CourseDesignExerciseResultMap">
+		SELECT *
+		FROM t_course_design_exercise
+		WHERE id = #{id}
+	</select>
+
+    <update id="saveWatchPoints" parameterType="com.anyview.entity.CourseDesignExercise">
+        UPDATE t_course_design_exercise
+        SET watchpoints = #{watchpoints}
+        WHERE id = #{id}
+    </update>
+
+
+
+</mapper>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.CourseDesignQuestionDao">
+
+    <resultMap id="CourseDesignQuestionResultMap" type="com.anyview.entity.CourseDesignQuestion">
+        <id property="id" column="id" />
+        <result property="bankId" column="bank_id" />
+        <result property="name" column="name" />
+        <result property="chapter" column="chapter"/>
+        <result property="language" column="language" />
+        <result property="publicLevel" column="public_level" />
+        <result property="difficulty" column="difficulty" />
+        <result property="enabled" column="Enabled"/>
+        <result property="createPersonId" column="CreatePersonId" />
+        <result property="createPersonRoleId" column="CreatePersonRoleId" />
+        <result property="createTime" column="CreateTime" />
+        <result property="updatePersonId" column="UpdatePersonId"/>
+        <result property="updatePersonRoleId" column="UpdatePersonRoleId"/>
+        <result property="updateTime" column="UpdateTime" />
+        <result property="type" column="type" />
+        <result property="remark" column="remark" />
+        <result property="subject" column="subject"/>
+        <result property="questionContent" column="question_content" />
+
+    </resultMap>
+
+
+    <select id="findLanguageByExerciseId" resultType="java.lang.Integer">
+        SELECT q.language
+        FROM t_course_design_question q
+        INNER JOIN t_course_design_exercise e ON e.question_id = q.id
+        WHERE e.question_id = #{eid}
+	</select>
+
+
+
+    <select id="findCourseDesignQuestionById" resultMap="CourseDesignQuestionResultMap">
+		SELECT *
+		FROM t_course_design_question
+		WHERE Enabled = 1
+		AND id = #{id}
+	</select>
+
+</mapper>

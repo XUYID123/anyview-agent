@@ -108,11 +108,14 @@ public class GdbCodeHandler extends CodeHandler {
                     Files.write(Paths.get(path + fileName), files.get(fileName).trim().getBytes());
                 }
             }
-        } catch (DocumentException | IOException e) {
+        } catch (IOException e) {
+            log.warn("[{}]Compile Thread Exception: IO流已关闭", id);
+            return "编译失败：创建线程失败!<br>";
+        } catch (DocumentException e) {
             StringWriter errors = new StringWriter();
             e.printStackTrace(new PrintWriter(errors));
             log.error("Compile Exception: {}", errors);
-            return "编译失败：创建文件/线程失败!<br>";
+            return "编译失败：创建文件失败!<br>";
         } catch (Exception e){
             StringWriter errors = new StringWriter();
             e.printStackTrace(new PrintWriter(errors));
@@ -156,12 +159,16 @@ public class GdbCodeHandler extends CodeHandler {
                             cmdList.add(fileName);
                         }
                     }
+                    // 执行seccomp配置代码
+                    cmdList.add("/init_seccomp.so");
                     cmdList.add("-std=c++11");
                     cmdList.add("-O0");
                     cmdList.add("-w");
                     cmdList.add("-g");
                     cmdList.add("-o");
                     cmdList.add("Dx");
+                    // 链接seccomp
+                    cmdList.add("-lseccomp");
 
                     ProcessBuilder processBuilder = new ProcessBuilder(cmdList);
                     //设置这个process的工作环境
@@ -215,10 +222,7 @@ public class GdbCodeHandler extends CodeHandler {
 
                     cmpResult.set(result);
                 } catch (IOException e) {
-                    //e.printStackTrace();
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.error("CompileThread Exception: {}", errors);
+                    log.warn("[{}]Compile Thread Exception: IO流已关闭", id);
                     cmpResult.set("编译失败：创建文件/线程失败!<br>");
                 } catch (Exception e) {
                     StringWriter errors = new StringWriter();
@@ -310,9 +314,7 @@ public class GdbCodeHandler extends CodeHandler {
                         data.get().setException(data.get().getException().replace("please check your code", ""));
                     }
                 } catch (IOException e) {
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.error("RunThread Exception: {}", errors);
+                    log.warn("[{}]Run Thread Exception: IO流已关闭", id);
                 } catch (Exception e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
@@ -399,9 +401,7 @@ public class GdbCodeHandler extends CodeHandler {
             gdb.quit();
             gdb.setCheckNumber(0);
         } catch (IOException e) {
-            StringWriter errors = new StringWriter();
-            e.printStackTrace(new PrintWriter(errors));
-            log.warn("GDB Exception: {}", errors);
+            log.warn("[{}]Run Thread Exception: IO流已关闭", id);
         }
     }
 
@@ -435,9 +435,7 @@ public class GdbCodeHandler extends CodeHandler {
                         data.set(gdb.start(bp, path, "Debug", visualData, watchPoints));
                     }
                 } catch (IOException e) {
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.error("DebugThread Exception: {}", errors);
+                    log.warn("[{}]Debug Thread Exception: IO流已关闭", id);
                 } catch (Exception e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
@@ -492,9 +490,7 @@ public class GdbCodeHandler extends CodeHandler {
                 try {
                     data.set(gdb.restartDebug());
                 } catch (IOException e) {
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.error("DebugThread Exception: {}", errors);
+                    log.warn("[{}]Debug Thread Exception: IO流已关闭", id);
                 } catch (Exception e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
@@ -548,9 +544,7 @@ public class GdbCodeHandler extends CodeHandler {
                     try {
                         data.set(gdb.nextStep(cmd));
                     } catch (IOException e) {
-                        StringWriter errors = new StringWriter();
-                        e.printStackTrace(new PrintWriter(errors));
-                        log.error("DebugThread Exception: {}", errors);
+                        log.warn("[{}]Debug Thread Exception: IO流已关闭", id);
                     } catch (Exception e) {
                         StringWriter errors = new StringWriter();
                         e.printStackTrace(new PrintWriter(errors));
@@ -628,9 +622,7 @@ public class GdbCodeHandler extends CodeHandler {
                 try {
                     data.set(gdb.skipOut());
                 } catch (IOException e) {
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.error("DebugThread Exception: {}", errors);
+                    log.warn("[{}]Debug Thread Exception: IO流已关闭", id);
                 } catch (Exception e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
@@ -703,9 +695,7 @@ public class GdbCodeHandler extends CodeHandler {
                 try {
                     data.set(gdb.exeInput(inputStr));
                 } catch (IOException e) {
-                    StringWriter errors = new StringWriter();
-                    e.printStackTrace(new PrintWriter(errors));
-                    log.error("InputThread Exception: {}", errors);
+                    log.warn("[{}]Input Exception: IO流已关闭", id);
                 } catch (Exception e) {
                     StringWriter errors = new StringWriter();
                     e.printStackTrace(new PrintWriter(errors));
@@ -764,9 +754,7 @@ public class GdbCodeHandler extends CodeHandler {
         try {
             gdb.quit();
         } catch (IOException e) {
-            StringWriter errors = new StringWriter();
-            e.printStackTrace(new PrintWriter(errors));
-            log.warn("GDB Exception: {}", errors);
+            log.warn("[{}]Input Exception: IO流已关闭", id);
         }
     }
 
@@ -808,10 +796,7 @@ public class GdbCodeHandler extends CodeHandler {
             try {
                 gdb.changeBp(breakPointOrWatchpointFormat.getAddPoints(), breakPointOrWatchpointFormat.getDelPoints());
             } catch (IOException e) {
-                //e.printStackTrace();
-                StringWriter errors = new StringWriter();
-                e.printStackTrace(new PrintWriter(errors));
-                log.warn("ChangeBp Exception: {}", errors);
+                log.warn("[{}]Change Breakpoints Exception: IO流已关闭", id);
             }
         }
 
@@ -827,10 +812,7 @@ public class GdbCodeHandler extends CodeHandler {
                 Map<String, Object> wpMap = gdb.setWatchPoint(breakPointOrWatchpointFormat.getAddPoints(), breakPointOrWatchpointFormat.getDelPoints());
                 socketMsg.setContent(wpMap);
             } catch (IOException e) {
-                //e.printStackTrace();
-                StringWriter errors = new StringWriter();
-                e.printStackTrace(new PrintWriter(errors));
-                log.warn("SetWatchPoint Exception: {}", errors);
+                log.warn("[{}]Set WatchPoint Exception: IO流已关闭", id);
             }
         }
         return socketMsg;

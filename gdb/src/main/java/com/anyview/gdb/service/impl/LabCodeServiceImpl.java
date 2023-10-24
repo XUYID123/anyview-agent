@@ -102,11 +102,6 @@ public class LabCodeServiceImpl implements LabCodeService {
 
     @Override
     public ResultDto<?> executeRun(RunInfo runInfo) throws TransformerConfigurationException {
-//        ResultDto<?> resultDto = executeCompile(runInfo);
-//        if (!resultDto.toString().contains("编译成功<br>")) {
-//            return resultDto;
-//        }
-
         LabExercise labExercise = labExerciseService.getExercise(runInfo.getLabExerciseId());
         Date exerciseUpdateTime = labExercise.getUpdateTime();
         LabQuestion labQuestion = labQuestIonService.getById(labExercise.getQuestionId());

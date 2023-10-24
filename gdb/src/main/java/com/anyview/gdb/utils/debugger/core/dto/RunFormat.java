@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 @AllArgsConstructor
-public class RunFormat extends CompileFormat{
+public class RunFormat{
     /**
      * 章节目录
      */

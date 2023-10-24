@@ -43,9 +43,6 @@ public class LabDebugServiceImpl implements LabDebugService {
     private LabExerciseService labExerciseService;
 
     @Resource
-    private LabCodeServiceImpl labCodeService;
-
-    @Resource
     private VisualService visualService;
 
     @Resource
@@ -63,11 +60,6 @@ public class LabDebugServiceImpl implements LabDebugService {
 
     @Override
     public ResultDto<?> executeStartDebug(DebugInfo debugInfo) {
-//        ResultDto<?> resultDto = labCodeService.executeCompile(debugInfo);
-//        if (!resultDto.toString().contains("编译成功<br>")) {
-//            return resultDto;
-//        }
-
         LabExercise labExercise = labExerciseService.getExercise(debugInfo.getLabExerciseId());
         // 获取作业答案中的观测点
         List<String> watchPointList = formatWatchPointList(labExercise.getWatchPoints());

@@ -34,7 +34,6 @@ public class CourseDesignQuestion extends MultiRoleControllable {
     /** 公开级别 **/
     private Integer publicLevel;
     private Integer difficulty;
-    private Integer enabled;
     private Integer createPersonId;
     private Integer createPersonRoleId;
     private Date createTime;

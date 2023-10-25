@@ -34,9 +34,6 @@ public class DebugServiceImpl implements DebugService {
     private ExerciseService exerciseService;
 
     @Resource
-    private CodeServiceImpl codeService;
-
-    @Resource
     private VisualService visualService;
 
     private List<VisualData> visualData;
@@ -50,12 +47,7 @@ public class DebugServiceImpl implements DebugService {
     QuestionService questionService;
 
     @Override
-    public ResultDto<?> executeStartDebug(DebugFormat debugFormat) throws TransformerConfigurationException {
-//        ResultDto<?> resultDto = codeService.executeCompile(debugFormat);
-//        if (!resultDto.toString().contains("编译成功<br>")) {
-//            return resultDto;
-//        }
-
+    public ResultDto<?> executeStartDebug(DebugFormat debugFormat) {
         Exercise exercise = exerciseService.getExercise(debugFormat.getEID());
         // 获取作业答案中的观测点
         List<String> watchPointList = exerciseService.getExerciseWatchPoints(exercise);

@@ -70,15 +70,6 @@
             <artifactId>gson</artifactId>
             <version>2.8.5</version>
         </dependency>
-
-        <!-- json字符串的扁平化与反扁平化-->
-        <dependency>
-            <groupId>com.github.wnameless.json</groupId>
-            <artifactId>json-flattener</artifactId>
-            <version>0.8.1</version>
-        </dependency>
-
-
         <!--数据库-->
         <dependency>
             <groupId>mysql</groupId>

@@ -159,11 +159,14 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 
 		// 最后以班级为单位(以前是以学生为单位), 初始化学生数据
 		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
+		SaveScoreTableTask task = new SaveScoreTableTask();
 		classIdSet.forEach(e -> {
 			context.setTask(new SaveCodeExerciseTask());
 			context.reloadOneClassExercisesByAsync(e);
 			context.setTask(new SaveLabExerciseTask());
 			context.reloadOneClassExercisesByAsync(e);
+			//更新学生的scoreTable
+			task.reloadOneClassScoreTableByAsync(e);
 		});
 
 		// 最后, 修改更新者信息
@@ -197,11 +200,29 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 
 	@Override
 	public ResultDto<?> insert(Student student, List<Long> classIds) {
-		// 先保存学生 , 获取自增id主键
-		if(insert(student) <= 0){
-			return ResultDto.buildSimpleErrorMessage("该学号已存在");
-		}
+//		先看学生存不存在
+		Map<String,Object> map = new HashMap<>(2);
+		map.put("username",student.getUsername());
 
+		List<Student> students = studentDao.findByParams(map);
+//		存在但姓名与数据库不匹配
+		if (students.size()>0&&!students.get(0).getName().equals(student.getName())){
+			return ResultDto.buildSimpleErrorMessage("姓名输入错误");
+		}
+//		学生不存在，增加到数据库 添加班级学生关系
+		if(students.size()==0){
+			insert(student);
+		}
+//		存在且姓名与数据库匹配，此时id为null，需要过滤重复班级(这种情况是要把不在老师班级但在数据库中存在的学生加入当前教师班级，比如重修)
+		if (student.getId()==null){
+			student.setId(students.get(0).getId());
+//			已经添加的班级id
+			List<Long> oldClass = classAndStudentService.findByStudentId(student.getId()).stream().map(ClassAndStudent::getCid).collect(Collectors.toList());
+			classIds=classIds.stream().filter(e->!oldClass.contains(e)).collect(Collectors.toList());
+			if (classIds.size()==0){
+				return ResultDto.buildSimpleErrorMessage("学生已在该班级");
+			}
+		}
 		// 再添加学生-班级关系
 		classAndStudentService.insert(student, classIds);
 		SaveExerciseTaskContext context = new SaveExerciseTaskContext();

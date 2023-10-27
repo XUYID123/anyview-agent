@@ -2,7 +2,6 @@ package com.anyview.scheme.model.dto;
 
 import com.anyview.dto.FileDto;
 import com.anyview.entity.KnowledgePoint;
-import com.anyview.entity.base.MultiRoleControllable;
 import lombok.Data;
 
 import java.util.List;
@@ -13,7 +12,7 @@ import java.util.List;
  */
 
 @Data
-public class CourseDesignDto extends MultiRoleControllable {
+public class CourseDesignDto {
     /** ID */
     private Long id;
 
@@ -47,7 +46,7 @@ public class CourseDesignDto extends MultiRoleControllable {
     /** 课后复习内容 */
     private String afterClass;
 
-    /** 实验题目内容 */
+    /** 课程设计题目内容 */
     private String subject;
 
     /** 题库ID */

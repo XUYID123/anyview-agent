@@ -27,7 +27,6 @@
 
     <select id="findKnowledgePointByCourseDesignId" resultMap="KnowledgePointResultMap">
         SELECT
-        -- 查知识点的基础字段、关联的节的id和name、关联的章的id和name、课程设计题的权重(感觉不需要)、系统课程的名称
         knowledge_point.id,
         knowledge_point.name,
         knowledge_point.number,

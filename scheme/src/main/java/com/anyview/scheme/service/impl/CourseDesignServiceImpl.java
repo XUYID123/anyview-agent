@@ -107,11 +107,9 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesign>
         // 5.同上获取公开学校名称
         List<String> schoolNames = courseDesignAndSchoolDao.getNameByCourseDesignId(id);
         courseDesignDto.setSpecificSchools(schoolNames);
-        // TODO 以上三个查询都没问题，都查出来正确的数据，报的空指针异常
         // 6.解析xml字符串获取文件内容
         try {
             FileAndXmlProcessor<CourseDesignDto> processor = CDFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(courseDesign.getLanguage());
-            // TODO bug在此处
             List<FileDto> fileDtos = processor.getFiles(courseDesign.getQuestionContent());
             Collections.sort(fileDtos);
             courseDesignDto.setFiles(fileDtos);

@@ -24,10 +24,21 @@ public class CourseDesignController {
     /**
      * 从excel文件中获取题目对象
      * @param excel excel文件
+     * @param language excel文件中的语言
      */
     @PostMapping("/getFromExcel")
     public ResultDto<CourseDesignDto> getLabQuestionFromExcel(@RequestParam("excel") MultipartFile excel,
                                                               Integer language) {
         return ResultDto.buildSuccessData(courseDesignService.getCourseDesignFromExcel(excel, language));
     }
+
+    /**
+     * 根据题目id获取题目信息
+     * @param id 课程设计题id
+     */
+    @GetMapping("/get")
+    public ResultDto<CourseDesignDto> getCourseDesignById(@RequestParam("id") Long id) {
+        return ResultDto.buildSuccessData(courseDesignService.findCourseDesignDto(id));
+    }
+
 }

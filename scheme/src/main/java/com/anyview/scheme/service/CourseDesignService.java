@@ -1,12 +1,9 @@
 package com.anyview.scheme.service;
 
 import com.anyview.entity.CourseDesign;
-import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.model.dto.CourseDesignDto;
 import com.anyview.service.BaseService;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
 
 /**
  * 课程设计service
@@ -24,12 +21,9 @@ public interface CourseDesignService extends BaseService<Long, CourseDesign> {
     CourseDesignDto getCourseDesignFromExcel(MultipartFile excel, Integer language);
 
     /**
-     * 保存课程设计题目
-     *
-     * @param questions    解析获取的题目列表
-     * @param questionBank 题目对应的题库
-     * @param schoolIds    题目对应部分公开的大学id
-     * @return 用于传给前端的字符串内容
+     * 获取一个课程设计题的详细信息
+     * @param id :课程设计题id
+     * @return :课程设计题
      */
-    Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<CourseDesignDto> questions);
+    CourseDesignDto findCourseDesignDto(Long id);
 }

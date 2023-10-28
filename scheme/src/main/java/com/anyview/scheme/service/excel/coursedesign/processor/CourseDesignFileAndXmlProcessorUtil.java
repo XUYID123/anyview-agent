@@ -8,14 +8,14 @@ import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessor;
  * @author cjm
  * @date 2023-10-25 10:40
  */
-public class CDFileAndXmlProcessorUtil {
+public class CourseDesignFileAndXmlProcessorUtil {
 
     /**
      * 根据语言获取不通的processor
      */
     public static FileAndXmlProcessor<CourseDesignDto> checkLanguageAndGetXmlMaker(Integer language) {
         if (language.equals(VisualTypeEnum.languageEnum.C.getVaule())) {
-            return new CDCFileAndXmlProcessor();
+            return new CourseDesignCFileAndXmlProcessor();
         } else {
             throw new RuntimeException("无法处理该语言");
         }

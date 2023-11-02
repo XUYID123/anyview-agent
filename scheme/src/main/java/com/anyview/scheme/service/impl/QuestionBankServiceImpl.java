@@ -6,15 +6,15 @@ import com.anyview.constants.QuestionRedisConstants;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.UserInfo;
+import com.anyview.entity.CourseDesign;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.entity.SaveQuestionsObj;
+import com.anyview.scheme.model.dto.CourseDesignDto;
 import com.anyview.scheme.model.dto.LabQuestionDto;
-import com.anyview.scheme.service.LabQuestionService;
-import com.anyview.scheme.service.PracticeQuestionService;
-import com.anyview.scheme.service.QuestionBankService;
-import com.anyview.scheme.service.QuestionService;
+import com.anyview.scheme.service.*;
 import com.anyview.scheme.service.excel.codequestion.CodeQuestionBankUtil;
+import com.anyview.scheme.service.excel.coursedesign.CourseDesignQuestionBankUtil;
 import com.anyview.scheme.service.excel.labquestion.LabQuestionBankUtil;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.RedisUtil;
@@ -59,6 +59,8 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long, QuestionBank>
     private QuestionService questionService;
     @Resource
     private LabQuestionService labQuestionService;
+    @Resource
+    private CourseDesignService courseDesignService;
     @Resource
     private LabQuestionDao labQuestionDao;
     @Resource
@@ -159,16 +161,22 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long, QuestionBank>
             //并添加入数据库 并返回数据
             return saveCodeQuestions(questionBank, schoolIds, questions);
         }
-        if (questionBank.getKind().equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())||
-                questionBank.getKind().equals(QuestionEnum.questionKind.Course_Design_QUESTION.getValue())) {
+        if (questionBank.getKind().equals(QuestionEnum.questionKind.LAB_QUESTION.getValue())) {
             //解析实验题列表
             List<LabQuestionDto> labQuestionDtos = LabQuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
             checkRepeatCodeQuestionName(labQuestionDtos.stream().map(LabQuestionDto::getName).collect(Collectors.toList()));
             return saveLabQuestions(questionBank, schoolIds, labQuestionDtos);
         }
+        if (questionBank.getKind().equals(QuestionEnum.questionKind.Course_Design_QUESTION.getValue())) {
+            // 目前大致同实验题
+            // 根据excel和html 解析课程设计题
+            List<CourseDesignDto> courseDesignDtos = CourseDesignQuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
+            //检测题目重名问题
+            checkRepeatCodeQuestionName(courseDesignDtos.stream().map(CourseDesignDto::getName).collect(Collectors.toList()));
+            return saveCourseDesignQuestions(questionBank, schoolIds, courseDesignDtos);
+        }
         return "该题库类型无需添加压缩包";
     }
-
 
     /**
      * 批量删除题目注意返回的是删除的题目数量
@@ -245,6 +253,19 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long, QuestionBank>
      */
     private String saveLabQuestions(QuestionBank questionBank, List<Long> schoolIds, List<LabQuestionDto> questions) throws JsonProcessingException {
         Integer updateNum = labQuestionService.saveQuestions(questionBank, schoolIds, questions);
+        return "题库导入成功，共导入" + questions.size() + "道题目（其中更新了" + updateNum + "道题目）";
+    }
+
+    /**
+     * 保存课程设计题目
+     *
+     * @param questions    解析获取的题目列表
+     * @param questionBank 题目对应的题库
+     * @param schoolIds    题目对应部分公开的大学id
+     * @return 用于传给前端的字符串内容
+     */
+    private String saveCourseDesignQuestions(QuestionBank questionBank, List<Long> schoolIds, List<CourseDesignDto> questions) {
+        Integer updateNum = courseDesignService.saveQuestions(questionBank, schoolIds, questions);
         return "题库导入成功，共导入" + questions.size() + "道题目（其中更新了" + updateNum + "道题目）";
     }
 

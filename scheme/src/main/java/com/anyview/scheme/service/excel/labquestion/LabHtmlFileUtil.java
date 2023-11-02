@@ -168,16 +168,6 @@ public class LabHtmlFileUtil {
                     } else if ("课后复习".equals(element.text())) {
                         flag = 3;
                     }
-                } else if (labQuestionDto.getType() == 1) {
-                    if ("问题描述".equals(element.text())) {
-                        flag = 0;
-                    } else if ("基本要求".equals(element.text())) {
-                        flag = 1;
-                    } else if ("测试数据".equals(element.text())) {
-                        flag = 2;
-                    } else if ("选做内容".equals(element.text())) {
-                        flag = 3;
-                    }
                 }
             } else {
                 if (flag != -1) {

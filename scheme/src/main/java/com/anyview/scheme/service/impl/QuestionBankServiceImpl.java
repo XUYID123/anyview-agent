@@ -9,7 +9,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.entity.SaveQuestionsObj;
-import com.anyview.scheme.model.dto.CourseDesignDto;
+import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.service.*;
 import com.anyview.scheme.service.excel.codequestion.CodeQuestionBankUtil;
@@ -169,9 +169,9 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long, QuestionBank>
         if (questionBank.getKind().equals(QuestionEnum.questionKind.Course_Design_QUESTION.getValue())) {
             // 目前大致同实验题
             // 根据excel和html 解析课程设计题
-            List<CourseDesignDto> courseDesignDtos = CourseDesignQuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
+            List<CourseDesignQuestionDto> courseDesignDtos = CourseDesignQuestionBankUtil.getQuestionsFromMultipartFile(zip, questionBank);
             //检测题目重名问题
-            checkRepeatCodeQuestionName(courseDesignDtos.stream().map(CourseDesignDto::getName).collect(Collectors.toList()));
+            checkRepeatCodeQuestionName(courseDesignDtos.stream().map(CourseDesignQuestionDto::getName).collect(Collectors.toList()));
             return saveCourseDesignQuestions(questionBank, schoolIds, courseDesignDtos);
         }
         return "该题库类型无需添加压缩包";
@@ -263,7 +263,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long, QuestionBank>
      * @param schoolIds    题目对应部分公开的大学id
      * @return 用于传给前端的字符串内容
      */
-    private String saveCourseDesignQuestions(QuestionBank questionBank, List<Long> schoolIds, List<CourseDesignDto> questions) {
+    private String saveCourseDesignQuestions(QuestionBank questionBank, List<Long> schoolIds, List<CourseDesignQuestionDto> questions) {
         Integer updateNum = courseDesignQuestionService.saveQuestions(questionBank, schoolIds, questions);
         return "题库导入成功，共导入" + questions.size() + "道题目（其中更新了" + updateNum + "道题目）";
     }

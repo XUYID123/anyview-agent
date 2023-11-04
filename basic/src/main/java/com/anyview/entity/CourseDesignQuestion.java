@@ -54,5 +54,13 @@ public class CourseDesignQuestion extends MultiRoleControllable {
      * 所关联的知识点的名字和编号 用于写入excel
      */
     private String numberAndNameOfKnowledgePoints;
-
+    /** schemecontent中题目分数 */
+    private Float score;
+    /** 所属题库名称 */
+    private String questionBankName;
+    /** 所有关联的scheme名称 */
+    private String schemeNames;
+    /** 所有关联的知识点名称 */
+    private String knowledgePointNames;
+    
 }

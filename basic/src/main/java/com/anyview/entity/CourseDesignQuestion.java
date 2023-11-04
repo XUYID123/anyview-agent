@@ -62,5 +62,5 @@ public class CourseDesignQuestion extends MultiRoleControllable {
     private String schemeNames;
     /** 所有关联的知识点名称 */
     private String knowledgePointNames;
-    
+
 }

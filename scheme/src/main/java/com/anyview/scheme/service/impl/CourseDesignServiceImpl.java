@@ -92,6 +92,11 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesign>
     }
 
     @Override
+    public CourseDesignDto findCourseDesignDto(Long id) {
+        return null;
+    }
+
+    @Override
     public Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<CourseDesignDto> questions) {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         //根据题库id获取数据库中题目列表

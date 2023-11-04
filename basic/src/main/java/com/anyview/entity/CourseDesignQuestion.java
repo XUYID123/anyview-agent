@@ -48,6 +48,11 @@ public class CourseDesignQuestion extends MultiRoleControllable {
     private String subject;
     /** 题目内容，其实在lab中仅存文件 **/
     private String questionContent;
-
+    /** 是否被选中 */
+    private Boolean selected;
+    /**
+     * 所关联的知识点的名字和编号 用于写入excel
+     */
+    private String numberAndNameOfKnowledgePoints;
 
 }

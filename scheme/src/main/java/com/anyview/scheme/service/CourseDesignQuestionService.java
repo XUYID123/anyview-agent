@@ -24,12 +24,19 @@ public interface CourseDesignQuestionService extends BaseService<Long, CourseDes
     CourseDesignQuestionDto getCourseDesignQuestionFromExcel(MultipartFile excel, Integer language);
 
     /**
-     * 保存课程设计题目
+     * 获取一个课程设计题的详细信息
+     * @param id :课程设计题id
+     * @return :课程设计题
+     */
+    CourseDesignDto findCourseDesignDto(Long id);
+
+    /**
+     * 保存课设题
      *
-     * @param questions    解析获取的题目列表
-     * @param questionBank 题目对应的题库
-     * @param schoolIds    题目对应部分公开的大学id
-     * @return 用于传给前端的字符串内容
+     * @param questionBank 题库
+     * @param schoolIds 学校ids
+     * @param questions 保存的问题
+     * @return
      */
     Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<CourseDesignQuestionDto> questions);
 }

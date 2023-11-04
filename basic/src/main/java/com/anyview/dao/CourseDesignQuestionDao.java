@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Param;
  * @author 王子晴
  * @create 2023-10-16-19:20
  */
-public interface CourseDesignQuestionDao {
+public interface CourseDesignQuestionDao extends BaseDao<Long, CourseDesignQuestion>{
 
     /**
      * 根据eid查询对应题目的语言类型

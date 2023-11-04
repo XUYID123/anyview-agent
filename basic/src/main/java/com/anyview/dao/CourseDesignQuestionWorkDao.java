@@ -1,7 +1,6 @@
 package com.anyview.dao;
 
 import com.anyview.entity.CourseDesignQuestionWork;
-import com.anyview.entity.LabQuestionWork;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -10,7 +9,7 @@ import org.apache.ibatis.annotations.Param;
  * @author hxj
  * @date 2023-10-23
  */
-public interface CourseQuestionWorkDao{
+public interface CourseDesignQuestionWorkDao {
 
     /**
      * 根据课程设计题删除courseDesignQuestionWork

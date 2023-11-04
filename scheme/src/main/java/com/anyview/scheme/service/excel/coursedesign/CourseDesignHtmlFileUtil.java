@@ -1,9 +1,7 @@
 package com.anyview.scheme.service.excel.coursedesign;
 
-import com.anyview.constants.QuestionEnum;
-import com.anyview.entity.OptionSelect;
-import com.anyview.scheme.model.dto.CourseDesignDto;
-import com.anyview.scheme.model.dto.LabQuestionDto;
+
+import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
 import com.anyview.scheme.model.dto.PracticeQuestionDto;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
@@ -34,7 +32,7 @@ import static com.anyview.scheme.provider.BeanProvider.*;
 @Slf4j
 public class CourseDesignHtmlFileUtil {
 
-    private CourseDesignDto courseDesignDto;
+    private CourseDesignQuestionDto CourseDesignQuestionDto;
     /**
      * 记录上下文
      */
@@ -44,13 +42,13 @@ public class CourseDesignHtmlFileUtil {
      */
     private List<Elements> workElementsList;
 
-    public CourseDesignHtmlFileUtil(CourseDesignDto courseDesignDto) {
-        this.courseDesignDto = courseDesignDto;
+    public CourseDesignHtmlFileUtil(CourseDesignQuestionDto CourseDesignQuestionDto) {
+        this.CourseDesignQuestionDto = CourseDesignQuestionDto;
         this.workElementsList = new ArrayList<>();
-        addHtmlToWorkElements(courseDesignDto.getSubject());
-        addHtmlToWorkElements(courseDesignDto.getBeforeClass());
-        addHtmlToWorkElements(courseDesignDto.getOnClass());
-        addHtmlToWorkElements(courseDesignDto.getAfterClass());
+        addHtmlToWorkElements(CourseDesignQuestionDto.getSubject());
+        addHtmlToWorkElements(CourseDesignQuestionDto.getBeforeClass());
+        addHtmlToWorkElements(CourseDesignQuestionDto.getOnClass());
+        addHtmlToWorkElements(CourseDesignQuestionDto.getAfterClass());
     }
 
     public CourseDesignHtmlFileUtil() {
@@ -60,23 +58,23 @@ public class CourseDesignHtmlFileUtil {
     /**
      * 解析html 并添加到labQuestion中
      */
-    public static void parse(List<ZipEntry> zipEntries, ZipFile zipFile, CourseDesignDto courseDesignDto) throws IOException {
+    public static void parse(List<ZipEntry> zipEntries, ZipFile zipFile, CourseDesignQuestionDto CourseDesignQuestionDto) throws IOException {
         CourseDesignHtmlFileUtil labHtmlFileUtil = new CourseDesignHtmlFileUtil();
         //解析出subject,beforeClass，onClass,afterClass到labQuestion中
-        List<Elements> elements = parseWorksStringFromZipEntries(zipEntries, zipFile, courseDesignDto);
-        labHtmlFileUtil.courseDesignDto = courseDesignDto;
+        List<Elements> elements = parseWorksStringFromZipEntries(zipEntries, zipFile, CourseDesignQuestionDto);
+        labHtmlFileUtil.CourseDesignQuestionDto = CourseDesignQuestionDto;
         labHtmlFileUtil.workElementsList = elements;
         // 暂时不用解析练习题
     }
 
 
-    private static List<Elements> parseWorksStringFromZipEntries(List<ZipEntry> zipEntries, ZipFile zipFile, CourseDesignDto courseDesignDto) throws IOException {
+    private static List<Elements> parseWorksStringFromZipEntries(List<ZipEntry> zipEntries, ZipFile zipFile, CourseDesignQuestionDto CourseDesignQuestionDto) throws IOException {
         //文件过滤
-        ZipEntry htmlZipEntry = filterHtmlFile(zipEntries, courseDesignDto.getName());
+        ZipEntry htmlZipEntry = filterHtmlFile(zipEntries, CourseDesignQuestionDto.getName());
         if (Objects.isNull(htmlZipEntry)) {
-            throw new RuntimeException("[" + courseDesignDto.getName() + "]文件中不含[Quiz_" + courseDesignDto.getName() + ".html]文件,或者文件位置不对");
+            throw new RuntimeException("[" + CourseDesignQuestionDto.getName() + "]文件中不含[Quiz_" + CourseDesignQuestionDto.getName() + ".html]文件,或者文件位置不对");
         }
-        Map<String, ZipEntry> imgZipEntryMap = filterImgFile(zipEntries, courseDesignDto.getName());
+        Map<String, ZipEntry> imgZipEntryMap = filterImgFile(zipEntries, CourseDesignQuestionDto.getName());
         //获取html
         InputStream inputStream = zipFile.getInputStream(htmlZipEntry);
         String html = IOUtils.toString(inputStream, "gbk");
@@ -96,14 +94,14 @@ public class CourseDesignHtmlFileUtil {
             element.attr("src", newImgUrl);
         }
         //解析出beforeClass,onClass,afterClass
-        return parseH1(doc, courseDesignDto);
+        return parseH1(doc, CourseDesignQuestionDto);
     }
 
     /**
      * 解析html中的所有h1，分配到beforeClass,onClass,afterClass,
      * 返回解析出的subject,beforeClass,onClass,afterClass的elements
      */
-    private static List<Elements> parseH1(Document doc, CourseDesignDto courseDesignDto) {
+    private static List<Elements> parseH1(Document doc, CourseDesignQuestionDto CourseDesignQuestionDto) {
         List<Elements> workElementsList = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
             workElementsList.add(new Elements());
@@ -118,7 +116,7 @@ public class CourseDesignHtmlFileUtil {
         int flag = -1;
         for (Element element : elements) {
             if ("h1".equals(element.tagName())) {
-                if (courseDesignDto.getType() == 1) {
+                if (CourseDesignQuestionDto.getType() == 1) {
                     if ("问题描述".equals(element.text())) {
                         flag = 0;
                     } else if ("基本要求".equals(element.text())) {
@@ -139,10 +137,10 @@ public class CourseDesignHtmlFileUtil {
         for (Elements es : workElementsList) {
             es.addAll(doc.select("head").select("style"));
         }
-        courseDesignDto.setSubject(workElementsList.get(0).toString());
-        courseDesignDto.setBeforeClass(workElementsList.get(1).toString());
-        courseDesignDto.setOnClass(workElementsList.get(2).toString());
-        courseDesignDto.setAfterClass(workElementsList.get(3).toString());
+        CourseDesignQuestionDto.setSubject(workElementsList.get(0).toString());
+        CourseDesignQuestionDto.setBeforeClass(workElementsList.get(1).toString());
+        CourseDesignQuestionDto.setOnClass(workElementsList.get(2).toString());
+        CourseDesignQuestionDto.setAfterClass(workElementsList.get(3).toString());
         return workElementsList;
     }
 

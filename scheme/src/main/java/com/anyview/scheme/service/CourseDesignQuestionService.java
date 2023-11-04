@@ -1,8 +1,8 @@
 package com.anyview.scheme.service;
 
-import com.anyview.entity.CourseDesign;
+import com.anyview.entity.CourseDesignQuestion;
 import com.anyview.entity.QuestionBank;
-import com.anyview.scheme.model.dto.CourseDesignDto;
+import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
 import com.anyview.service.BaseService;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,14 +14,14 @@ import java.util.List;
  * @date 2023-10-17
  */
 
-public interface CourseDesignService extends BaseService<Long, CourseDesign> {
+public interface CourseDesignQuestionService extends BaseService<Long, CourseDesignQuestion> {
 
     /**
      * 解析excel文件获取题目信息
      * @param excel excel文件
      * @return 解析完成的题目对象
      */
-    CourseDesignDto getCourseDesignFromExcel(MultipartFile excel, Integer language);
+    CourseDesignQuestionDto getCourseDesignQuestionFromExcel(MultipartFile excel, Integer language);
 
     /**
      * 保存课程设计题目
@@ -31,5 +31,5 @@ public interface CourseDesignService extends BaseService<Long, CourseDesign> {
      * @param schoolIds    题目对应部分公开的大学id
      * @return 用于传给前端的字符串内容
      */
-    Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<CourseDesignDto> questions);
+    Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<CourseDesignQuestionDto> questions);
 }

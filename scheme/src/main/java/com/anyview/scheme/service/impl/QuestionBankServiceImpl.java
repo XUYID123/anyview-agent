@@ -6,7 +6,6 @@ import com.anyview.constants.QuestionRedisConstants;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.UserInfo;
-import com.anyview.entity.CourseDesign;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
 import com.anyview.entity.SaveQuestionsObj;
@@ -60,7 +59,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long, QuestionBank>
     @Resource
     private LabQuestionService labQuestionService;
     @Resource
-    private CourseDesignService courseDesignService;
+    private CourseDesignQuestionService courseDesignQuestionService;
     @Resource
     private LabQuestionDao labQuestionDao;
     @Resource
@@ -265,7 +264,7 @@ public class QuestionBankServiceImpl extends BaseServiceImpl<Long, QuestionBank>
      * @return 用于传给前端的字符串内容
      */
     private String saveCourseDesignQuestions(QuestionBank questionBank, List<Long> schoolIds, List<CourseDesignDto> questions) {
-        Integer updateNum = courseDesignService.saveQuestions(questionBank, schoolIds, questions);
+        Integer updateNum = courseDesignQuestionService.saveQuestions(questionBank, schoolIds, questions);
         return "题库导入成功，共导入" + questions.size() + "道题目（其中更新了" + updateNum + "道题目）";
     }
 

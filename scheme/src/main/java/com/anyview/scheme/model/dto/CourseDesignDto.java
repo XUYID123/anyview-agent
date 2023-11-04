@@ -13,7 +13,7 @@ import java.util.List;
  */
 
 @Data
-public class CourseDesignQuestionDto extends MultiRoleControllable {
+public class CourseDesignDto extends MultiRoleControllable {
     /** ID */
     private Long id;
 

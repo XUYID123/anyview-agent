@@ -1,9 +1,13 @@
-package com.anyview.scheme.service.excel.coursedesignquestion;
+package com.anyview.scheme.service.excel.coursedesign;
 
 import com.anyview.dto.FileDto;
+import com.anyview.entity.LabQuestion;
 import com.anyview.entity.QuestionBank;
-import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
+import com.anyview.scheme.model.dto.CourseDesignDto;
 import com.anyview.scheme.model.dto.LabQuestionDto;
+import com.anyview.scheme.service.excel.labquestion.LabHtmlFileUtil;
+import com.anyview.scheme.service.excel.labquestion.LabQuestionBankUtil;
+import com.anyview.scheme.service.excel.labquestion.LabQuestionExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.labquestion.processor.LabFileAndXmlProcessorUtil;
 import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessor;
 import com.anyview.scheme.util.ZipFileUtil;
@@ -53,26 +57,26 @@ public class CourseDesignQuestionBankUtil {
      * @param questionBank 题库对象 用于获取内容
      * @return 该题库下的解析完的所有题目对象
      */
-    public static List<CourseDesignQuestionDto> getQuestionsFromMultipartFile(File zip, QuestionBank questionBank) throws IOException {
+    public static List<CourseDesignDto> getQuestionsFromMultipartFile(File zip, QuestionBank questionBank) throws IOException {
         return new CourseDesignQuestionBankUtil(zip, questionBank).getQuestionsFromMultipartFile();
     }
 
-    private List<CourseDesignQuestionDto> getQuestionsFromMultipartFile() throws IOException {
+    private List<CourseDesignDto> getQuestionsFromMultipartFile() throws IOException {
         try {
             zipFile = new ZipFile(Objects.requireNonNull(zip), Charset.forName("gbk"));
-            List<CourseDesignQuestionDto> questions = new LinkedList<>();
+            List<CourseDesignDto> questions = new LinkedList<>();
             for (Map.Entry<String, List<ZipEntry>> entry : getFileNameToZipEntriesEntrySetFromZipFile()) {
                 //所有文件夹下的第一层就是题目的文件
                 questionFolderName = entry.getKey();
                 //判断文件名称是否合理
                 judgeQuestionFolderNameIfValid();
                 //根据entry中的value，来获取labQuestion对象
-                CourseDesignQuestionDto courseDesignQuestionDto = getQuestionFromZipEntries(entry.getValue());
+                CourseDesignDto courseDesignDto = getQuestionFromZipEntries(entry.getValue());
                 //继承数据的设值
-                courseDesignQuestionDto.setBankId(questionBank.getId());
-                courseDesignQuestionDto.setPublicLevel(questionBank.getPublicLevel());
+                courseDesignDto.setBankId(questionBank.getId());
+                courseDesignDto.setPublicLevel(questionBank.getPublicLevel());
 
-                questions.add(courseDesignQuestionDto);
+                questions.add(courseDesignDto);
             }
             return questions;
         } finally {
@@ -88,16 +92,16 @@ public class CourseDesignQuestionBankUtil {
      * 从Src_{题目名称}中获取编程文件信息
      * 从Quiz_{题目名称}中获取侧边信息
      */
-    private CourseDesignQuestionDto getQuestionFromZipEntries(List<ZipEntry> zipEntries) throws IOException {
+    private CourseDesignDto getQuestionFromZipEntries(List<ZipEntry> zipEntries) throws IOException {
         //从zipEntries中的attr文件中获取question
-        CourseDesignQuestionDto courseDesignQuestion = getQuestionAfterAnalysingTheExcel(zipEntries);
+        CourseDesignDto courseDesignQuestion = getQuestionAfterAnalysingTheExcel(zipEntries);
         //检验题目名称是否和文件夹名称一致
         if (!questionFolderName.equals(courseDesignQuestion.getName())) {
             throw new RuntimeException("文件[" + questionFolderName + "]中文件名称和题目名称不一致");
         }
 
         //解析word
-        CourseDesignQuestionHtmlFileUtil.parse(zipEntries, zipFile, courseDesignQuestion);
+        CourseDesignHtmlFileUtil.parse(zipEntries, zipFile, courseDesignQuestion);
 
         // 暂时先复用实验题的
         //检测编程文件和 生成xml字符串
@@ -132,14 +136,14 @@ public class CourseDesignQuestionBankUtil {
     /**
      * 从zipEntries中的Attr_{题目文件名称}文件获取题目基本信息
      */
-    private CourseDesignQuestionDto getQuestionAfterAnalysingTheExcel(List<ZipEntry> zipEntries) throws IOException {
+    private CourseDesignDto getQuestionAfterAnalysingTheExcel(List<ZipEntry> zipEntries) throws IOException {
         for (ZipEntry zipEntry : zipEntries) {
             //通过attr文件生成question对象
             boolean isAttrExcel = ZipFileUtil.isTargetDepth(zipEntry, 1) &&
                     (ZipFileUtil.isTargetFileByEntry(zipEntry, "Attr_" + questionFolderName + ".xlsx") ||
                             ZipFileUtil.isTargetFileByEntry(zipEntry, "Attr_" + questionFolderName + ".xls"));
             if (isAttrExcel) {
-                return CourseDesignQuestionExcelAnalyseUtil.invoke(zipFile.getInputStream(zipEntry), questionFolderName);
+                return CourseDesignExcelAnalyseUtil.invoke(zipFile.getInputStream(zipEntry), questionFolderName);
             }
         }
 

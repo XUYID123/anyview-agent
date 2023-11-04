@@ -1,4 +1,4 @@
-package com.anyview.scheme.service.excel.coursedesignquestion;
+package com.anyview.scheme.service.excel.coursedesign;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelReader;
@@ -6,7 +6,7 @@ import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.exception.ExcelAnalysisException;
 import com.alibaba.excel.read.metadata.ReadSheet;
 import com.anyview.entity.KnowledgePoint;
-import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
+import com.anyview.scheme.model.dto.CourseDesignDto;
 import com.anyview.scheme.service.excel.codequestion.AnalysisEventListenerAdapter;
 import com.anyview.scheme.service.excel.labquestion.processor.LabFileAndXmlProcessorUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -19,11 +19,11 @@ import java.util.*;
  * @date 2023-10-17
  * 以easyExcel做主要api, 以stream api为辅助
  * easyExcel是以每行为单位获取值
- * 从excel中分析出CourseDesignQuestion的工具
- * 这里返回的是CourseDesignQuestionDto
+ * 从excel中分析出labCourseDesign的工具
+ * 这里返回的是CourseDesignDto
  */
 @Slf4j
-public class CourseDesignQuestionExcelAnalyseUtil {
+public class CourseDesignExcelAnalyseUtil {
 
     /**
      * 设置前置提示，标注当前所处章节
@@ -64,10 +64,10 @@ public class CourseDesignQuestionExcelAnalyseUtil {
     private final List<KnowledgePoint> knowledgePoints;
 
     /** 用于存储解析出来的题目 */
-    private final CourseDesignQuestionDto CourseDesign;
+    private final CourseDesignDto CourseDesign;
 
-    private CourseDesignQuestionExcelAnalyseUtil() {
-        CourseDesign = new CourseDesignQuestionDto();
+    private CourseDesignExcelAnalyseUtil() {
+        CourseDesign = new CourseDesignDto();
         attrs = new LinkedList<>();
         knowledgePoints = new LinkedList<>();
     }
@@ -79,20 +79,20 @@ public class CourseDesignQuestionExcelAnalyseUtil {
      * @return 解析生成的题目内容
      * @throws RuntimeException
      */
-    public static CourseDesignQuestionDto invoke(InputStream is, String CourseDesignFolderName) throws RuntimeException {
-        return new CourseDesignQuestionExcelAnalyseUtil().getCourseDesignFromExcel(is, CourseDesignFolderName);
+    public static CourseDesignDto invoke(InputStream is, String CourseDesignFolderName) throws RuntimeException {
+        return new CourseDesignExcelAnalyseUtil().getCourseDesignFromExcel(is, CourseDesignFolderName);
     }
 
-    public static CourseDesignQuestionDto invoke(InputStream is) {
-        return new CourseDesignQuestionExcelAnalyseUtil().getCourseDesignFromExcel(is);
+    public static CourseDesignDto invoke(InputStream is) {
+        return new CourseDesignExcelAnalyseUtil().getCourseDesignFromExcel(is);
     }
 
-    private CourseDesignQuestionDto getCourseDesignFromExcel(InputStream is, String CourseDesignFolderName) {
+    private CourseDesignDto getCourseDesignFromExcel(InputStream is, String CourseDesignFolderName) {
         this.tip = "["+ CourseDesignFolderName + "]文件夹的";
         return getCourseDesignFromExcel(is);
     }
 
-    private CourseDesignQuestionDto getCourseDesignFromExcel(InputStream is) {
+    private CourseDesignDto getCourseDesignFromExcel(InputStream is) {
         //------读取数据------
         readExcel(is);
         //------逻辑判断，获取值和设值------

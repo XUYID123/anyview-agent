@@ -200,4 +200,11 @@
         </set>
         WHERE id = #{id}
     </update>
+    <select id="find" resultMap="CourseDesignQuestionResultMap">
+        SELECT *
+        FROM t_course_design_question
+        WHERE Enabled = 1
+          AND id = #{pk}
+    </select>
+
 </mapper>

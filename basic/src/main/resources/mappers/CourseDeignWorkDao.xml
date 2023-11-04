@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.CourseDesignWorkDao">
+
+    <resultMap id="CourseDesignWorkResultMap" type="com.anyview.entity.CourseDesignWork">
+        <id property="id" column="id"/>
+        <result property="courseDesignId" column="course_design_question_id"/>
+        <result property="name" column="name"/>
+        <result property="content" column="content"/>
+    </resultMap>
+
+    <!-- 排序规则 -->
+    <sql id="order_rule">
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+    </sql>
+
+    <sql id="base_column">
+        id
+        ,lab_question_id
+        ,name
+        ,content
+    </sql>
+
+    <select id="findByCourseDesignId" resultMap="CourseDesignWorkResultMap">
+        SELECT id, course_design_question_id, name, content
+        FROM t_course_design_question_work
+        WHERE course_design_question_id = #{courseDesignId}
+    </select>
+
+</mapper>

@@ -3,7 +3,6 @@ package com.anyview.scheme.controller;
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.CourseDesignQuestion;
-import com.anyview.entity.LabQuestion;
 import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
 import com.anyview.scheme.service.CourseDesignQuestionService;
 import com.anyview.scheme.util.SchemeApplicationHelper;

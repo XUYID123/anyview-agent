@@ -1,7 +1,7 @@
 package com.anyview.scheme.service.excel.coursedesign.processor;
 
 import com.anyview.dto.FileDto;
-import com.anyview.scheme.model.dto.CourseDesignDto;
+import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
 import com.anyview.scheme.service.excel.processorAbstract.AbstractFileAndXmlProcessor;
 import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessingUtil;
 import com.anyview.scheme.util.ZipFileUtil;
@@ -16,7 +16,7 @@ import java.util.zip.ZipEntry;
  * @author cjm
  * @date 2023-10-25 10:50
  */
-public class CourseDesignCFileAndXmlProcessor extends AbstractFileAndXmlProcessor<CourseDesignDto> {
+public class CourseDesignCFileAndXmlProcessor extends AbstractFileAndXmlProcessor<CourseDesignQuestionDto> {
     {
         Map<String,Boolean> fileTypeToContentType = new HashMap<>(3);
 
@@ -37,7 +37,7 @@ public class CourseDesignCFileAndXmlProcessor extends AbstractFileAndXmlProcesso
 
 
     @Override
-    public void makeXml(CourseDesignDto question, List<FileDto> fileDtos) {
+    public void makeXml(CourseDesignQuestionDto question, List<FileDto> fileDtos) {
         String xml = fileAndXmlProcessingUtil.makeXml(fileDtos);
         question.setQuestionContent(xml);
     }

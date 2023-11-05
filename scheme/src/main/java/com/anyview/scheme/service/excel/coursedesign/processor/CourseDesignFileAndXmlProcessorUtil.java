@@ -1,7 +1,7 @@
 package com.anyview.scheme.service.excel.coursedesign.processor;
 
 import com.anyview.constants.VisualTypeEnum;
-import com.anyview.scheme.model.dto.CourseDesignDto;
+import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
 import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessor;
 
 /**
@@ -13,7 +13,7 @@ public class CourseDesignFileAndXmlProcessorUtil {
     /**
      * 根据语言获取不通的processor
      */
-    public static FileAndXmlProcessor<CourseDesignDto> checkLanguageAndGetXmlMaker(Integer language) {
+    public static FileAndXmlProcessor<CourseDesignQuestionDto> checkLanguageAndGetXmlMaker(Integer language) {
         if (language.equals(VisualTypeEnum.languageEnum.C.getVaule())) {
             return new CourseDesignCFileAndXmlProcessor();
         } else {

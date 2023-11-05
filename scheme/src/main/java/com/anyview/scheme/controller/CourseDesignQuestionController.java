@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * @author cjm
@@ -51,6 +52,16 @@ public class CourseDesignQuestionController {
         // 保存课程设计题
         courseDesignQuestionService.saveQuestion(courseDesignQuestionDto);
         return ResultDto.buildSuccessData("操作完毕");
+    }
+
+    /**
+     * 删除课程设计题
+     * @param ids 要删除的题目id集合
+     */
+    @DeleteMapping(CommonOperation.OPERATE)
+    public ResultDto<String> deleteCourseDesignQuestion(@RequestParam("ids") List<Long> ids) {
+        Long deletedNum = courseDesignQuestionService.deleteAll(ids);
+        return ResultDto.buildSuccessData("删除成功," + "共删除了" + deletedNum + "条数据");
     }
 
 }

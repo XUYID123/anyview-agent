@@ -212,4 +212,12 @@
         (<include refid="base_value_column"/>)
     </insert>
 
+    <delete id="delete">
+        UPDATE t_course_design_question
+        SET Enabled = 0,
+        <!--使该数据相对无效的同时，修改题目名称为"原名称(Pid)" 避免后续重名现象-->
+        name = CONCAT(name,'(',id,')')
+        WHERE id = #{id}
+    </delete>
+
 </mapper>

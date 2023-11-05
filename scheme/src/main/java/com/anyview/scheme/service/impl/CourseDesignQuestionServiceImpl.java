@@ -2,6 +2,8 @@ package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.dao.*;
+import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
@@ -17,6 +19,8 @@ import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.ZipFileUtil;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.DocumentException;
@@ -289,6 +293,28 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
         updateSchoolAndQuestionRelation(courseDesignQuestion, courseDesignQuestionDto.getSchoolIds());
         // 先删除该题目对应的所有知识点关系后添加知识点
         updateCourseDesignQuestionAndKnowledgePoint(courseDesignQuestion.getId(), courseDesignQuestionDto.getKnowledgePointList());
+    }
+
+    @Override
+    public PageInfo<CourseDesignQuestion> findPageAnother(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+        AnyviewPageable pageable = new AnyviewPageable(pageNumber, pageSize, params);
+        // 判断是否可分页
+        if (pageable.isPageable()) {
+            PageHelper.startPage(pageable.getPageNumber(), pageable.getPageSize());
+        }
+
+        List<CourseDesignQuestion> questionList = courseDesignQuestionDao.findByPageAnother(pageable.getParams());
+        // 判断题目是否被选中
+        if (params.get("questionBankName") != null && !Objects.equals(params.get("questionBankName"), "") && params.get("schemeId") != null) {
+            // 前提是参数中的questionBankName和schemeId不为空
+            Set<Long> questionIdsInScheme = courseDesignQuestionDao.findIdBySchemeId((Long)params.get("schemeId"));
+            questionList.forEach(courseDesignQuestion -> {
+                if (questionIdsInScheme.contains(courseDesignQuestion.getId())) {
+                    courseDesignQuestion.setSelected(true);
+                }
+            });
+        }
+        return new AnyviewPageInfo<>(questionList);
     }
 
     /**

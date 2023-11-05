@@ -2,14 +2,20 @@ package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
+import com.anyview.entity.CourseDesignQuestion;
+import com.anyview.entity.LabQuestion;
 import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
 import com.anyview.scheme.service.CourseDesignQuestionService;
+import com.anyview.scheme.util.SchemeApplicationHelper;
+import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author cjm
@@ -64,4 +70,26 @@ public class CourseDesignQuestionController {
         return ResultDto.buildSuccessData("删除成功," + "共删除了" + deletedNum + "条数据");
     }
 
+    /**
+     * 打开作业表添加题目时对题目列表查询
+     */
+    @GetMapping("/homework" + CommonOperation.LIST)
+    public ResultDto<PageInfo<CourseDesignQuestion>> list(
+            Integer pageNumber,
+            Integer pageSize,
+            String sortPropertyName,
+            String sortRule,
+            String questionBankName,
+            String schemeName,
+            Long schemeId
+    ) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("user", SchemeApplicationHelper.getCurrentUserInfo());
+        params.put("sortPropertyName", sortPropertyName);
+        params.put("sortRule", sortRule);
+        params.put("questionBankName", questionBankName);
+        params.put("schemeName", schemeName);
+        params.put("schemeId", schemeId);
+        return ResultDto.buildSuccessData(courseDesignQuestionService.findPageAnother(pageNumber, pageSize, params));
+    }
 }

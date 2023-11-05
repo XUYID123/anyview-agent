@@ -4,9 +4,11 @@ import com.anyview.entity.CourseDesignQuestion;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
 import com.anyview.service.BaseService;
+import com.github.pagehelper.PageInfo;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 课程设计service
@@ -45,4 +47,13 @@ public interface CourseDesignQuestionService extends BaseService<Long, CourseDes
      * @param courseDesignQuestionDto 课程设计题
      * */
     void saveQuestion(CourseDesignQuestionDto courseDesignQuestionDto);
+
+    /**
+     * 作业表选题时的实验题列表查询
+     * @param pageNumber : 页码
+     * @param pageSize : 每页条目数
+     * @param params : 查询所需参数集合
+     * @return : 元素类型为CourseDesignQuestion的分页对象
+     */
+    PageInfo<CourseDesignQuestion> findPageAnother(Integer pageNumber, Integer pageSize, Map<String, Object> params);
 }

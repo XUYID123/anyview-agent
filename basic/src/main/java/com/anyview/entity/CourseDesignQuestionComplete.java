@@ -23,5 +23,5 @@ public class CourseDesignQuestionComplete implements AnyviewEntity {
     private Integer score;
 
     /** 对应的课程设计题id*/
-    private Long courseDesignId;
+    private Long courseDesignQuestionId;
 }

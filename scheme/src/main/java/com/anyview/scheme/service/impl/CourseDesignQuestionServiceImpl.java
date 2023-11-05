@@ -12,6 +12,8 @@ import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.excel.coursedesign.CourseDesignExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.coursedesign.processor.CourseDesignFileAndXmlProcessorUtil;
 import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessor;
+import com.anyview.scheme.util.CompleteUtil;
+import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.ZipFileUtil;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -51,7 +53,16 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
     private CourseDesignQuestionWorkDao courseDesignQuestionWorkDao;
 
     @Resource
+    private PublicUtil publicUtil;
+
+    @Resource
+    private CourseDesignQuestionCompleteDao courseDesignQuestionCompleteDao;
+
+    @Resource
     private CourseDesignQuestionAndSchoolDao courseDesignQuestionAndSchoolDao;
+
+    @Resource
+    private CompleteUtil completeUtil;
 
     @Resource
     private QuestionBankService questionBankService;
@@ -165,13 +176,13 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
                 Long findUpdateQuestionId = courseDesignQuestionDao.findByParams(findUpdateQuestionParams).get(0).getId();
                 questionDto.setId(findUpdateQuestionId);
                 DozerBeanMapper mapper = new DozerBeanMapper();
-                CourseDesignQuestion courseDesign = mapper.map(questionDto, CourseDesignQuestion.class);
-                courseDesignQuestionDao.update(courseDesign);
+                CourseDesignQuestion courseDesignQuestion = mapper.map(questionDto, CourseDesignQuestion.class);
+                courseDesignQuestionDao.update(courseDesignQuestion);
                 //添加work
-                courseDesignQuestionWorkDao.deleteByCourseQuestionId(questionDto.getId());
+                courseDesignQuestionWorkDao.deleteByCourseDesignQuestionId(questionDto.getId());
                 insertQuestionWorks(questionDto);
                 //添加题目和大学的中间表关系
-                updateSchoolAndQuestionRelation(courseDesign, schoolIds);
+                updateSchoolAndQuestionRelation(courseDesignQuestion, schoolIds);
                 updateNumber++;
             } else {
                 //添加
@@ -179,9 +190,9 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
                 questionDto.setCreatedUserData(userInfo);
                 //找不到同名的题目则过滤 并添加入数据库的列表中去
                 DozerBeanMapper mapper = new DozerBeanMapper();
-                CourseDesignQuestion courseDesign = mapper.map(questionDto, CourseDesignQuestion.class);
-                courseDesignQuestionDao.insert(courseDesign);
-                questionDto.setId(courseDesign.getId());
+                CourseDesignQuestion courseDesignQuestion = mapper.map(questionDto, CourseDesignQuestion.class);
+                courseDesignQuestionDao.insert(courseDesignQuestion);
+                questionDto.setId(courseDesignQuestion.getId());
                 //添加work
                 insertQuestionWorks(questionDto);
                 //若部分公开 则添加题目和大学的中间表关系
@@ -202,6 +213,96 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
             updateQuestionAndKnowledgePoint(question.getId(), knowledgePoints);
         }
         return updateNumber;
+    }
+
+    @Override
+    public void saveQuestion(CourseDesignQuestionDto courseDesignQuestionDto) {
+        // 将课程设计Dto对象映射为课程设计题对象
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        CourseDesignQuestion courseDesignQuestion = mapper.map(courseDesignQuestionDto, CourseDesignQuestion.class);
+        // 无论是添加还是更新都要赋值的属性
+        // 1.当前用户信息
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        // 2.公开级别
+        courseDesignQuestion.setPublicLevel(publicUtil.getRealPublicLevel(courseDesignQuestionDto.getPublicLevel(), courseDesignQuestionDto.getSchoolIds()));
+        // 获取文件dto 生成xml字符串,并存储到courseDesign的files里
+        FileAndXmlProcessor<CourseDesignQuestionDto> xmlMaker = CourseDesignFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(courseDesignQuestionDto.getLanguage());
+        xmlMaker.checkAndGetValidFileDtos(courseDesignQuestionDto.getFiles(), courseDesignQuestion.getName());
+        xmlMaker.makeXml(courseDesignQuestionDto, courseDesignQuestionDto.getFiles());
+        courseDesignQuestion.setQuestionContent(courseDesignQuestionDto.getQuestionContent());
+        // 判断该课程设计题在题库中是否有重名现象
+        // 获取题库中的题目信息
+        Map<String, Object> params = new HashMap<>(2);
+        params.put("bankId", courseDesignQuestionDto.getBankId());
+        params.put("name", courseDesignQuestionDto.getName());
+        CourseDesignQuestion findCourseDesign = super.find(params);
+        // 获取要操作的课程设计题id
+        Long courseDesignId = courseDesignQuestionDto.getId();
+        // 判断是否重名,在同一个题库里找到了相同的名称的题目且它们的id不同，即为重名
+        if (findCourseDesign != null && findCourseDesign.getId().equals(courseDesignId)) {
+            throw new RuntimeException("该题库已存在名为[" + courseDesignQuestion.getName() + "]的题目");
+        }
+
+        if (courseDesignQuestion.getId() != null) {
+            // 说明是已经存在数据库的题目，执行更新操作
+            // 设置当前更新者信息
+            courseDesignQuestion.setUpdatedUserData(userInfo);
+            // 更新数据库信息
+            courseDesignQuestionDao.update(courseDesignQuestion);
+            // 删除原有的courseDesignWork
+            courseDesignQuestionWorkDao.deleteByCourseDesignQuestionId(courseDesignQuestion.getId());
+            // 插入新的courseDesignWork
+            insertQuestionWorks(courseDesignQuestionDto);
+            // 删除原有的代码补全
+            courseDesignQuestionCompleteDao.deleteByCourseDesignQuestionId(courseDesignQuestionDto.getId());
+        } else {
+            // 执行新增操作
+            // 设置当前更新者信息
+            courseDesignQuestion.setUpdatedUserData(userInfo);
+            // 设置当前创建者信息,创建者和更新者是同一个人
+            courseDesignQuestion.setCreatedUserData(userInfo);
+            // 写入数据库
+            courseDesignQuestionDao.insert(courseDesignQuestion);
+            // Dto设置新的id
+            courseDesignQuestionDto.setId(courseDesignQuestion.getId());
+            // 插入新的courseDesignWork
+            insertQuestionWorks(courseDesignQuestionDto);
+        }
+        // TODO：将课程设计题中的英文(不包含C语言关键字，XXX.cpp,课后复习中的Anyview)提取出来存到map，此处代码暂时复用实验题
+        Map<String, Integer> map = completeUtil.labFindWord(
+                courseDesignQuestionDto.getBeforeClass(),
+                courseDesignQuestionDto.getBeforeClass(),
+                courseDesignQuestionDto.getAfterClass(),
+                courseDesignQuestionDto.getSubject());
+        if (map != null) {
+            // 存到表里
+            CourseDesignQuestionComplete courseDesignComplete = new CourseDesignQuestionComplete();
+            Set<String> set = map.keySet();
+            for (String value : set) {
+                courseDesignComplete.setValue(value);
+                courseDesignComplete.setScore(map.get(value));
+                courseDesignComplete.setCourseDesignQuestionId(courseDesignQuestion.getId());
+                courseDesignQuestionCompleteDao.insert(courseDesignComplete);
+            }
+        }
+        // 更新学校题目关系
+        updateSchoolAndQuestionRelation(courseDesignQuestion, courseDesignQuestionDto.getSchoolIds());
+        // 先删除该题目对应的所有知识点关系后添加知识点
+        updateCourseDesignQuestionAndKnowledgePoint(courseDesignQuestion.getId(), courseDesignQuestionDto.getKnowledgePointList());
+    }
+
+    /**
+     * 添加或更新题目时先删除知识点再添加知识点
+     * */
+    private void updateCourseDesignQuestionAndKnowledgePoint(Long courseDesignQuestionId, List<KnowledgePoint> knowledgePoints) {
+        // 删除原有知识点-题目关系
+        courseDesignQuestionAndKnowledgePointDao.deleteByCourseDesignQuestionId(courseDesignQuestionId);
+        // 判断知识点是否合理
+        knowledgePointService.knowledgePointsIsExist(knowledgePoints);
+        // 添加知识点-题目关系
+        if (knowledgePoints.size() > 0) {
+            courseDesignQuestionAndKnowledgePointDao.insertList(courseDesignQuestionId, knowledgePoints);
+        }
     }
 
     /**

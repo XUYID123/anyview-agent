@@ -24,9 +24,91 @@
         <result property="remark" column="remark" />
         <result property="subject" column="subject"/>
         <result property="questionContent" column="question_content" />
-
     </resultMap>
 
+    <sql id="set_column">
+        <if test="name != null and name != ''">
+            name = #{name},
+        </if>
+        <if test="chapter != null">
+            chapter = #{chapter},
+        </if>
+        <if test="language != null">
+            language = #{language},
+        </if>
+        <if test="publicLevel != null">
+            public_level = #{publicLevel},
+        </if>
+        <if test="difficulty != null">
+            difficulty = #{difficulty},
+        </if>
+        <if test="type != null">
+            type = #{type},
+        </if>
+        <if test="remark != null and remark != ''">
+            remark = #{remark},
+        </if>
+        <if test="subject != null and subject != ''">
+            subject = #{subject},
+        </if>
+        <if test="bankId != null and bankId > 0">
+            bank_id = #{bankId},
+        </if>
+        <if test="questionContent != null and questionContent != ''">
+            question_content = #{questionContent},
+        </if>
+        <if test="idOfUpdatedBy != null and idOfUpdatedBy > 0">
+            UpdatePersonId = #{idOfUpdatedBy},
+        </if>
+        <if test="roleIdOfUpdatedBy != null">
+            UpdatePersonRoleId = #{roleIdOfUpdatedBy},
+        </if>
+        <if test="updatedDate != null">
+            UpdateTime = #{updatedDate},
+        </if>
+    </sql>
+
+    <sql id="base_column">
+        id
+        ,name
+		,chapter
+		,public_level
+        ,language
+		,difficulty
+		,type
+		,remark
+		,subject
+		,bank_id
+		,question_content
+        ,CreatePersonId
+		,CreatePersonRoleId
+		,CreateTime
+		,UpdatePersonId
+		,UpdatePersonRoleId
+		,UpdateTime
+		,Enabled
+    </sql>
+
+    <sql id="base_value_column">
+        #{id}
+        ,#{name}
+        ,#{chapter}
+        ,#{publicLevel}
+        ,#{language}
+        ,#{difficulty}
+        ,#{type}
+        ,#{remark}
+        ,#{subject}
+        ,#{bankId}
+        ,#{questionContent}
+        ,#{idOfCreatedBy}
+        ,#{roleIdOfCreatedBy}
+        ,#{createdDate}
+        ,#{idOfUpdatedBy}
+        ,#{roleIdOfUpdatedBy}
+        ,#{updatedDate}
+        ,#{enabled}
+    </sql>
 
     <select id="findLanguageByExerciseId" resultType="java.lang.Integer">
         SELECT q.language
@@ -115,6 +197,19 @@
         </where>
     </select>
 
+    <update id="update" parameterType="com.anyview.entity.Question">
+        UPDATE t_course_design_question
+        <set>
+            <include refid="set_column"/>
+        </set>
+        WHERE id = #{id}
+    </update>
 
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_course_design_question
+        (<include refid="base_column"/>)
+        VALUES
+        (<include refid="base_value_column"/>)
+    </insert>
 
 </mapper>

@@ -1,5 +1,6 @@
 package com.anyview.scheme.controller;
 
+import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
 import com.anyview.scheme.service.CourseDesignQuestionService;
@@ -27,7 +28,7 @@ public class CourseDesignQuestionController {
      * @param language excel文件中的语言
      */
     @PostMapping("/getFromExcel")
-    public ResultDto<CourseDesignQuestionDto> getCourseDesignFromExcel(@RequestParam("excel") MultipartFile excel,
+    public ResultDto<CourseDesignQuestionDto> getCourseDesignQuestionFromExcel(@RequestParam("excel") MultipartFile excel,
                                                                            Integer language) {
         return ResultDto.buildSuccessData(courseDesignQuestionService.getCourseDesignQuestionFromExcel(excel, language));
     }
@@ -37,10 +38,19 @@ public class CourseDesignQuestionController {
      * @param id 课程设计题id
      */
     @GetMapping("/get")
-    public ResultDto<CourseDesignQuestionDto> getCourseDesignById(@RequestParam("id") Long id) {
+    public ResultDto<CourseDesignQuestionDto> getCourseDesignQuestionById(@RequestParam("id") Long id) {
         return ResultDto.buildSuccessData(courseDesignQuestionService.findCourseDesignQuestionDto(id));
     }
 
-
+    /**
+     * 添加或更新课程设计题
+     * @param courseDesignQuestionDto 要添加或更新的课程设计题
+     */
+    @RequestMapping(value = CommonOperation.OPERATE, method = {RequestMethod.POST, RequestMethod.PUT})
+    public ResultDto insertCourseDesignQuestion(@RequestBody CourseDesignQuestionDto courseDesignQuestionDto) {
+        // 保存课程设计题
+        courseDesignQuestionService.saveQuestion(courseDesignQuestionDto);
+        return ResultDto.buildSuccessData("操作完毕");
+    }
 
 }

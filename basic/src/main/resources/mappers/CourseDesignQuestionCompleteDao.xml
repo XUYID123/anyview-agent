@@ -11,7 +11,7 @@
     </delete>
 
     <insert id="insert" parameterType="com.anyview.entity.CourseDesignQuestionComplete">
-        INSERT INTO t_course_design_complete (value, score, course_design_id)
+        INSERT INTO t_course_design_complete (value, score, question_id)
         VALUES (#{value}, #{score}, #{courseDesignQuestionId})
     </insert>
 

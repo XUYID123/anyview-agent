@@ -39,4 +39,10 @@ public interface CourseDesignQuestionService extends BaseService<Long, CourseDes
      * @return 操作成功的题目数量
      */
     Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<CourseDesignQuestionDto> questions);
+
+    /**
+     * 更新或添加单个课程设计题
+     * @param courseDesignQuestionDto 课程设计题
+     * */
+    void saveQuestion(CourseDesignQuestionDto courseDesignQuestionDto);
 }

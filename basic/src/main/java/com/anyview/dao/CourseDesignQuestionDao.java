@@ -20,7 +20,7 @@ public interface CourseDesignQuestionDao extends BaseDao<Long, CourseDesignQuest
     /**
      * 根据id查询题目
      * @param courseDesignQuestionId 题目id
-     * @return
+     * @return id对应的课程设计题
      */
     CourseDesignQuestion findCourseDesignQuestionById(@Param("id") Integer courseDesignQuestionId);
 

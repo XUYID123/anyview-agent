@@ -17,7 +17,7 @@ public interface CourseDesignQuestionWorkDao {
      * 根据课程设计题删除courseDesignQuestionWork
      * @param courseDesignQuestionId:实验题id
      */
-    void deleteByCourseQuestionId(@Param("courseDesignQuestionId") Long courseDesignQuestionId);
+    void deleteByCourseDesignQuestionId(@Param("courseDesignQuestionId") Long courseDesignQuestionId);
 
     /**
      * 添加一个作业

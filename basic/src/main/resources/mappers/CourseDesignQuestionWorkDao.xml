@@ -17,7 +17,7 @@
         VALUES(#{id}, #{courseDesignQuestionId}, #{name}, #{content})
     </insert>
 
-    <delete id="deleteByCourseQuestionId">
+    <delete id="deleteByCourseDesignQuestionId">
         DELETE FROM t_course_design_question_work
         WHERE course_design_question_id = #{courseDesignQuestionId}
     </delete>

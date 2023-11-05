@@ -211,8 +211,10 @@
         COUNT(DISTINCT p.PID)
         WHEN 2 THEN
         COUNT(DISTINCT pq.id)
-        ELSE
+        WHEN 3 THEN
         COUNT(DISTINCT lq.id)
+        ELSE
+        COUNT(DISTINCT cdq.id)
         END
         )  AS questionCount
         ,GROUP_CONCAT(DISTINCT u.UnName) AS specific_schools
@@ -222,6 +224,7 @@
         INNER JOIN system_course 	     AS course 	ON lib.system_course_id = course.id
         LEFT JOIN problemtable 	         AS p 		ON (p.LID = lib.LID AND p.Enabled = 1)
         LEFT JOIN t_lab_question         AS lq      ON (lq.bank_id = lib.LID AND lq.Enabled = 1)
+        LEFT JOIN t_course_design_question         AS cdq      ON (cdq.bank_id = lib.LID AND cdq.Enabled = 1)
         LEFT JOIN practice_question      AS pq      ON (pq.question_lib_id = lib.LID AND pq.Enabled = 1)
         LEFT JOIN problemlib_university  AS pu      ON lib.LID = pu.lid
         LEFT JOIN universitytable        AS u       ON pu.uid = u.UnID

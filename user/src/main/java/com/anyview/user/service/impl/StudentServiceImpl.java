@@ -208,11 +208,11 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 
 		List<Student> students = studentDao.findByParams(map);
 //		存在但姓名与数据库不匹配
-		if (students.size()>0&&!students.get(0).getName().equals(student.getName())){
+		if (!students.isEmpty()&&!students.get(0).getName().equals(student.getName())){
 			return ResultDto.buildSimpleErrorMessage("姓名输入错误");
 		}
 //		学生不存在，增加到数据库 添加班级学生关系
-		if(students.size()==0){
+		if(students.isEmpty()){
 			insert(student);
 		}
 //		存在且姓名与数据库匹配，此时id为null，需要过滤重复班级(这种情况是要把不在老师班级但在数据库中存在的学生加入当前教师班级，比如重修)
@@ -221,7 +221,7 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 //			已经添加的班级id
 			List<Long> oldClass = classAndStudentService.findByStudentId(student.getId()).stream().map(ClassAndStudent::getCid).collect(Collectors.toList());
 			classIds=classIds.stream().filter(e->!oldClass.contains(e)).collect(Collectors.toList());
-			if (classIds.size()==0){
+			if (classIds.isEmpty()){
 				return ResultDto.buildSimpleErrorMessage("学生已在该班级");
 			}
 		}

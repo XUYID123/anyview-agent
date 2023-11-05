@@ -3,6 +3,8 @@ package com.anyview.dao;
 import com.anyview.entity.CourseDesignQuestionWork;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * 存放课程设计题目中html内容
  *
@@ -22,4 +24,12 @@ public interface CourseDesignQuestionWorkDao {
      * @param courseDesignQuestionWork： 附加作业
      */
     Long insert(CourseDesignQuestionWork courseDesignQuestionWork);
+
+    /**
+     * 根据课程设计题id获取其附加的作业
+     * @param courseDesignQuestionId 课程设计题id
+     * @return 附加的作业列表
+     * */
+    List<CourseDesignQuestionWork> findByCourseDesignQuestionId(Long courseDesignQuestionId);
+
 }

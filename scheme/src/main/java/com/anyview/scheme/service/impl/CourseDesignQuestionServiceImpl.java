@@ -2,6 +2,7 @@ package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.dao.*;
+import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
@@ -9,11 +10,14 @@ import com.anyview.scheme.service.CourseDesignQuestionService;
 import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.excel.coursedesign.CourseDesignExcelAnalyseUtil;
+import com.anyview.scheme.service.excel.coursedesign.processor.CourseDesignFileAndXmlProcessorUtil;
+import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessor;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.ZipFileUtil;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
+import org.dom4j.DocumentException;
 import org.dozer.DozerBeanMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -93,7 +97,50 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
 
     @Override
     public CourseDesignQuestionDto findCourseDesignQuestionDto(Long id) {
-        return null;
+        // 1.根据id查询出对应的课程设计题对象
+        CourseDesignQuestion courseDesignQuestion = super.find(id);
+        // 2.根据课程设计题对象通过mapper映射得到对应的Dto
+        DozerBeanMapper mapper = new DozerBeanMapper();
+        CourseDesignQuestionDto courseDesignQuestionDto = mapper.map(courseDesignQuestion, CourseDesignQuestionDto.class);
+        // 3.根据id查询该课程设计题的知识点集合并set进Dto
+        List<KnowledgePoint> knowledgePoints = courseDesignQuestionAndKnowledgePointDao.findKnowledgePointByCourseDesignQuestionId(courseDesignQuestion.getId());
+        courseDesignQuestionDto.setKnowledgePointList(knowledgePoints);
+        // 4.同上获取公开学校id
+        List<Long> schoolIds = courseDesignQuestionAndSchoolDao.getIdByCourseDesignId(id);
+        courseDesignQuestionDto.setSchoolIds(schoolIds);
+        // 5.同上获取公开学校名称
+        List<String> schoolNames = courseDesignQuestionAndSchoolDao.getNameByCourseDesignId(id);
+        courseDesignQuestionDto.setSpecificSchools(schoolNames);
+        // 6.解析xml字符串获取文件内容
+        try {
+            FileAndXmlProcessor<CourseDesignQuestionDto> processor = CourseDesignFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(courseDesignQuestion.getLanguage());
+            List<FileDto> fileDtos = processor.getFiles(courseDesignQuestion.getQuestionContent());
+            Collections.sort(fileDtos);
+            courseDesignQuestionDto.setFiles(fileDtos);
+        } catch (DocumentException e) {
+            log.error("ERROR", e);
+            throw new RuntimeException("系统解析文件异常");
+        }
+        //添加courseDesignQuestionWorks
+        setCourseDesignQuestionWorks(courseDesignQuestionDto);
+        // 7.返回Dto
+        return courseDesignQuestionDto;
+    }
+
+    private void setCourseDesignQuestionWorks(CourseDesignQuestionDto courseDesignQuestionDto) {
+        //通过courseDesignId获取所有工作
+        List<CourseDesignQuestionWork> courseDesignQuestionWorks = courseDesignQuestionWorkDao.findByCourseDesignQuestionId(courseDesignQuestionDto.getId());
+        for (CourseDesignQuestionWork courseDesignQuestionWork : courseDesignQuestionWorks) {
+            if ("beforeClass".equals(courseDesignQuestionWork.getName())) {
+                courseDesignQuestionDto.setBeforeClass(courseDesignQuestionWork.getContent());
+            }
+            if ("onClass".equals(courseDesignQuestionWork.getName())) {
+                courseDesignQuestionDto.setOnClass(courseDesignQuestionWork.getContent());
+            }
+            if ("afterClass".equals(courseDesignQuestionWork.getName())) {
+                courseDesignQuestionDto.setAfterClass(courseDesignQuestionWork.getContent());
+            }
+        }
     }
 
     @Override

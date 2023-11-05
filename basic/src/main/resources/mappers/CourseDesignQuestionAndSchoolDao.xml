@@ -19,4 +19,19 @@
         course_design_question_id = #{courseDesignQuestionId}
     </delete>
 
+    <select id="getIdByCourseDesignId" resultType="java.lang.Long">
+        SELECT university_id
+        FROM t_course_design_question_university
+        WHERE course_design_question_id = #{courseDesignId}
+    </select>
+
+    <select id="getNameByCourseDesignId" resultType="java.lang.String">
+        SELECT UnName
+        FROM universitytable,
+             t_course_design_question_university
+        WHERE university_id = UnId
+          AND course_design_question_id = #{courseDesignId}
+    </select>
+
+
 </mapper>

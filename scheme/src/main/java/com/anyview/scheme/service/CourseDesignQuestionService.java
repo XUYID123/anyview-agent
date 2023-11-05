@@ -36,7 +36,7 @@ public interface CourseDesignQuestionService extends BaseService<Long, CourseDes
      * @param questionBank 题库
      * @param schoolIds 学校ids
      * @param questions 保存的问题
-     * @return
+     * @return 操作成功的题目数量
      */
     Integer saveQuestions(QuestionBank questionBank, List<Long> schoolIds, List<CourseDesignQuestionDto> questions);
 }

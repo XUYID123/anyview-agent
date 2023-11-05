@@ -44,4 +44,77 @@
 		AND id = #{id}
 	</select>
 
+    <select id="find" resultMap="CourseDesignQuestionResultMap">
+        SELECT * FROM t_course_design_question
+        WHERE Enabled = 1
+        AND id = #{pk}
+    </select>
+
+    <select id="findByParams" resultMap="CourseDesignQuestionResultMap">
+        SELECT
+        p.id
+        ,p.name
+        ,p.chapter
+        ,p.public_level
+        ,p.language
+        ,p.difficulty
+        ,p.type
+        ,p.remark
+        ,p.subject
+        ,p.bank_id
+        ,p.question_content
+        ,p.UpdatePersonId
+        ,p.UpdatePersonRoleId
+        ,p.UpdateTime
+        ,p.CreatePersonId
+        ,p.CreatePersonRoleId
+        ,p.CreateTime
+        ,p.Enabled
+        FROM t_course_design_question
+        AS p LEFT JOIN t_course_design_scheme_content AS s ON p.id = s.question_id
+        <where>
+            <if test="useEnabled != false">
+                AND p.Enabled = 1
+            </if>
+            <if test="schemeId != null">
+                AND s.scheme_id = #{schemeId}
+            </if>
+            <if test="bankId != null">
+                AND p.bank_id = #{bankId}
+            </if>
+            <if test="id != null">
+                AND p.id = #{id}
+            </if>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT("%",#{name},"%")
+            </if>
+            <if test="chapter != null">
+                AND p.chapter = #{chapter}
+            </if>
+            <if test="publicLevel != null">
+                AND p.public_level = #{publicLevel}
+            </if>
+            <if test="difficulty != null">
+                AND p.difficulty = #{difficulty}
+            </if>
+            <if test="type != null">
+                AND p.type = #{type}
+            </if>
+            <if test="idOfCreatedBy != null">
+                AND p.CreatePersonId = #{idOfCreatedBy}
+            </if>
+            <if test="roleIdOfCreatedBy != null">
+                AND p.CreatePersonRoleId = #{roleIdOfCreatedBy}
+            </if>
+            <if test="idOfUpdatedBy != null">
+                AND p.UpdatePersonId = #{idOfUpdatedBy}
+            </if>
+            <if test="roleIOfUpdatedBy != null">
+                AND p.UpdatePersonRoleId = #{roleIdOfUpdatedBy}
+            </if>
+        </where>
+    </select>
+
+
+
 </mapper>

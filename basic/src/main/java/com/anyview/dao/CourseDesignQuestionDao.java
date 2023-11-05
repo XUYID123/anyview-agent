@@ -24,4 +24,6 @@ public interface CourseDesignQuestionDao extends BaseDao<Long, CourseDesignQuest
      */
     CourseDesignQuestion findCourseDesignQuestionById(@Param("id") Integer courseDesignQuestionId);
 
+
+
 }

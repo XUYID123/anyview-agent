@@ -4,6 +4,26 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.anyview.dao.CourseDesignQuestionAndKnowledgePointDao">
 
+    <resultMap type="com.anyview.entity.KnowledgePoint" id="KnowledgePointResultMap">
+        <!--将数据库中的查询结果映射到一个特定的Java对象-->
+        <!--property:java对象的属性名 column: 数据库查询结果的列名-->
+        <id property="id" column="id"/>
+        <result property="number" column="number"/>
+        <result property="name" column="name"/>
+        <result property="sectionId" column="section_id"/>
+        <result property="definition" column="definition"/>
+        <result property="anotherName" column="another_name"/>
+        <result property="requiredOfMastery" column="required_of_mastery"/>
+        <result property="degreeOfDifficulty" column="degree_of_difficulty"/>
+        <result property="remark" column="remark"/>
+        <result property="chapterId" column="chapterId"/>
+        <result property="sectionId" column="sectionId"/>
+        <result property="courseName" column="courseName"/>
+        <result property="chapterName" column="chapterName"/>
+        <result property="sectionName" column="sectionName"/>
+        <result property="weight" column="weight"/>
+    </resultMap>
+
     <insert id="insertList">
         INSERT INTO t_course_design_question_knowledge_point
         (course_design_question_id, knowledge_point_id, weight)
@@ -18,4 +38,29 @@
         WHERE
         course_design_question_id = #{courseDesignQuestionId}
     </delete>
+
+    <select id="findKnowledgePointByCourseDesignQuestionId" resultMap="KnowledgePointResultMap">
+        SELECT
+            knowledge_point.id,
+            knowledge_point.name,
+            knowledge_point.number,
+            knowledge_point.definition,
+            knowledge_point.another_name,
+            knowledge_point.required_of_mastery,
+            knowledge_point.degree_of_difficulty,
+            knowledge_point.remark,
+            section.id AS sectionId,
+            chapter.id AS chapterId,
+            section.name AS sectionName,
+            chapter.name AS chapterName,
+            pk.weight,
+            system_course.name AS courseName
+            -- 知识点表联查节表、章表、系统课程表、课程设计题目表
+        FROM knowledge_point
+                 INNER JOIN section ON section.id = knowledge_point.section_id
+                 INNER JOIN chapter ON chapter.id = section.chapter_id
+                 INNER JOIN system_course ON system_course.id = chapter.system_course_id
+                 INNER JOIN t_course_design_question_knowledge_point AS pk ON knowledge_point.id = pk.knowledge_point_id
+        WHERE course_design_question_id = #{courseDesignId}
+    </select>
 </mapper>

@@ -1,0 +1,40 @@
+package com.anyview.scheme.controller;
+
+import com.anyview.dto.ResultDto;
+import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
+import com.anyview.scheme.service.CourseDesignQuestionService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.annotation.Resource;
+
+/**
+ * @author cjm
+ * @date 2023-10-17
+ */
+@Slf4j
+@RestController
+@RequestMapping("/courseDesignQuestion")
+public class CourseDesignQuestionController {
+
+    @Resource
+    private CourseDesignQuestionService courseDesignQuestionService;
+
+    /**
+     * 从excel文件中获取题目对象
+     * @param excel excel文件
+     * @param language excel文件中的语言
+     */
+    @PostMapping("/getFromExcel")
+    public ResultDto<CourseDesignQuestionDto> getCourseDesignFromExcel(@RequestParam("excel") MultipartFile excel,
+                                                                           Integer language) {
+        return ResultDto.buildSuccessData(courseDesignQuestionService.getCourseDesignQuestionFromExcel(excel, language));
+    }
+
+
+
+}

@@ -28,7 +28,7 @@ public interface CourseDesignQuestionService extends BaseService<Long, CourseDes
      * @param id :课程设计题id
      * @return :课程设计题
      */
-    CourseDesignDto findCourseDesignDto(Long id);
+    CourseDesignQuestionDto findCourseDesignQuestionDto(Long id);
 
     /**
      * 保存课设题

@@ -65,7 +65,8 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
     }
 
     @Override
-    public CourseDesignQuestionDto getCourseDesignQuestionFromExcel(MultipartFile excel, Integer language) {
+    public CourseDesignQuestionDto
+    getCourseDesignQuestionFromExcel(MultipartFile excel, Integer language) {
         //判断文件是否为excel文件
         String xlsExcel = "xls";
         String xlsxExcel = "xlsx";
@@ -88,6 +89,11 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
             log.error("ERROR", e);
             throw new RuntimeException("获取excel中题目信息出现系统异常");
         }
+    }
+
+    @Override
+    public CourseDesignQuestionDto findCourseDesignQuestionDto(Long id) {
+        return null;
     }
 
     @Override

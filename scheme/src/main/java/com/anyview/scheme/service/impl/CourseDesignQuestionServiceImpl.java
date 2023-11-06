@@ -14,7 +14,6 @@ import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.excel.coursedesign.CourseDesignExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.coursedesign.GenerateCourseDesignQuestionsExcel;
 import com.anyview.scheme.service.excel.coursedesign.processor.CourseDesignFileAndXmlProcessorUtil;
-import com.anyview.scheme.service.excel.labquestion.GenerateLabQuestionsExcel;
 import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessor;
 import com.anyview.scheme.util.CompleteUtil;
 import com.anyview.scheme.util.PublicUtil;
@@ -311,7 +310,7 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
         // 判断题目是否被选中
         if (params.get("questionBankName") != null && !Objects.equals(params.get("questionBankName"), "") && params.get("schemeId") != null) {
             // 前提是参数中的questionBankName和schemeId不为空
-            Set<Long> questionIdsInScheme = courseDesignQuestionDao.findIdBySchemeId((Long)params.get("schemeId"));
+            Set<Long> questionIdsInScheme = courseDesignQuestionDao.findIdBySchemeId((Long) params.get("schemeId"));
             questionList.forEach(courseDesignQuestion -> {
                 if (questionIdsInScheme.contains(courseDesignQuestion.getId())) {
                     courseDesignQuestion.setSelected(true);
@@ -360,9 +359,32 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
         GenerateCourseDesignQuestionsExcel.generate(outputStream, courseDesignQuestionDao.findSimpleCourseDesignQuestionByBankId(bankId));
     }
 
+    @Override
+    public List<FileDto> getFileDtoFromFileAccordingToLanguage(List<MultipartFile> multipartFiles, List<Date> lastUpdateDates, Integer language) {
+        try {
+            // 判断文件是否有内容
+            if (multipartFiles.size() == 0) {
+                throw new RuntimeException("文件内容长度为空");
+            }
+            List<FileDto> fileDtos = new LinkedList<>();
+            // 确保语言类型为C语言并获取processor
+            FileAndXmlProcessor<CourseDesignQuestionDto> fileAndXmlProcessor = CourseDesignFileAndXmlProcessorUtil.checkLanguageAndGetXmlMaker(language);
+            // 遍历文件内容并将数据保存到fileDtos
+            for (int i = 0; i < multipartFiles.size(); i++) {
+                fileDtos.add(fileAndXmlProcessor.getFileValue(multipartFiles.get(i).getOriginalFilename(),
+                                lastUpdateDates.get(i),
+                                multipartFiles.get(i).getInputStream()));
+            }
+            return fileDtos;
+        } catch (IOException e) {
+            log.error("ERROR", e);
+            throw new RuntimeException("系统异常");
+        }
+    }
+
     /**
      * 添加或更新题目时先删除知识点再添加知识点
-     * */
+     */
     private void updateCourseDesignQuestionAndKnowledgePoint(Long courseDesignQuestionId, List<KnowledgePoint> knowledgePoints) {
         // 删除原有知识点-题目关系
         courseDesignQuestionAndKnowledgePointDao.deleteByCourseDesignQuestionId(courseDesignQuestionId);
@@ -388,14 +410,14 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
     /**
      * 增改题目的时候先删除知识点后再添加知识点
      */
-    private void updateQuestionAndKnowledgePoint(Long courseDesignQuestionId,List<KnowledgePoint> knowledgePoints) {
+    private void updateQuestionAndKnowledgePoint(Long courseDesignQuestionId, List<KnowledgePoint> knowledgePoints) {
         //删除久的知识点和题目关系
         courseDesignQuestionAndKnowledgePointDao.deleteByCourseDesignQuestionId(courseDesignQuestionId);
         //判断知识点是否合理
         knowledgePointService.knowledgePointsIsExist(knowledgePoints);
         //添加知识点关系
-        if (knowledgePoints.size() > 0 ){
-            courseDesignQuestionAndKnowledgePointDao.insertList(courseDesignQuestionId,knowledgePoints);
+        if (knowledgePoints.size() > 0) {
+            courseDesignQuestionAndKnowledgePointDao.insertList(courseDesignQuestionId, knowledgePoints);
         }
     }
 

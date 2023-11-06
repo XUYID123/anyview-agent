@@ -1,6 +1,7 @@
 package com.anyview.scheme.controller;
 
 import com.anyview.constants.CommonOperation;
+import com.anyview.dto.FileDto;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.CourseDesignQuestion;
 import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
@@ -16,6 +17,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -126,5 +128,17 @@ public class CourseDesignQuestionController {
         // 下载前处理
         questionUtil.downloadPrepared(bankId, response);
         courseDesignQuestionService.getCourseDesignQuestionExcelFromBankId(response.getOutputStream(), bankId);
+    }
+
+    /**
+     * 获取file的相关信息 名称 大小 以及对应的内容
+     * @param language 编程语言
+     */
+    @PostMapping("/getFilesValue")
+    public ResultDto<List<FileDto>> getFileValue(@RequestParam("language") Integer language,
+                                                 @RequestParam("file") List<MultipartFile> files,
+                                                 @RequestParam("lastUpdateDate") List<Date> lastUpdateDate) {
+        List<FileDto> fileDtos = courseDesignQuestionService.getFileDtoFromFileAccordingToLanguage(files,lastUpdateDate,language);
+        return ResultDto.buildSuccessData(fileDtos);
     }
 }

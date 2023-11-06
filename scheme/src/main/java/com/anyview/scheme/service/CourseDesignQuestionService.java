@@ -1,5 +1,6 @@
 package com.anyview.scheme.service;
 
+import com.anyview.dto.FileDto;
 import com.anyview.entity.CourseDesignQuestion;
 import com.anyview.entity.QuestionBank;
 import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
@@ -8,6 +9,7 @@ import com.github.pagehelper.PageInfo;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.OutputStream;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,4 +77,13 @@ public interface CourseDesignQuestionService extends BaseService<Long, CourseDes
      * @param bankId 题库id
      */
     void getCourseDesignQuestionExcelFromBankId(OutputStream outputStream, Long bankId);
+
+    /**
+     * 根据语言类型获取对应的文件内容
+     * @param multipartFiles 文件
+     * @param language 语言类型
+     * @param lastUpdateDates 该文件最近更新时间
+     * @return : 文件Dto集合
+     */
+    List<FileDto> getFileDtoFromFileAccordingToLanguage(List<MultipartFile> multipartFiles, List<Date> lastUpdateDates, Integer language);
 }

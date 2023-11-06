@@ -23,6 +23,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.google.common.collect.ImmutableMap;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 import org.dom4j.DocumentException;
 import org.dozer.DozerBeanMapper;
 import org.springframework.stereotype.Service;
@@ -315,6 +316,40 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
             });
         }
         return new AnyviewPageInfo<>(questionList);
+    }
+
+    @Override
+    public PageInfo<CourseDesignQuestionDto> findSimpleCourseDesignQuestionByPage(Integer pageNumber, Integer pageSize, HashMap<String, Object> params) {
+        AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
+        // 判断是否可分页
+        if (anyviewPageable.isPageable()) {
+            // 开始分页
+            PageHelper.startPage(anyviewPageable.getPageNumber(), anyviewPageable.getPageSize());
+        }
+        // 查询题目
+        List<CourseDesignQuestion> courseDesignQuestions = courseDesignQuestionDao.findSimpleCourseDesignQuestionByPage(params);
+        PageInfo<CourseDesignQuestion> pageInfo = new PageInfo<>(courseDesignQuestions);
+        List<CourseDesignQuestionDto> courseDesignQuestionDtos = new LinkedList<>();
+        // 遍历题库内的课程设计题
+        for (CourseDesignQuestion courseDesignQuestion : courseDesignQuestions) {
+            // 获取题目关联学校名称
+            List<String> publicSchools = courseDesignQuestionAndSchoolDao.getNameByCourseDesignId(courseDesignQuestion.getId());
+            // 将CourseDesignQuestion映射为CourseDesignQuestionDto
+            DozerBeanMapper mapper = new DozerBeanMapper();
+            CourseDesignQuestionDto courseDesignQuestionDto = mapper.map(courseDesignQuestion, CourseDesignQuestionDto.class);
+            // 为Dto添加学校信息
+            courseDesignQuestionDto.setSpecificSchools(publicSchools);
+            // 获取相关知识点集合名称
+            List<String> knowledgePointNames = courseDesignQuestionAndKnowledgePointDao.getKnowledgePointNameByCourseDesignQuestionId(courseDesignQuestion.getId());
+            // 拼接知识点集合并添加到Dto中
+            courseDesignQuestionDto.setKnowledgePointNames(StringUtils.join(knowledgePointNames, ","));
+            // 属性设置完毕，保存到集合中
+            courseDesignQuestionDtos.add(courseDesignQuestionDto);
+        }
+        // 转为分页对象
+        AnyviewPageInfo<CourseDesignQuestionDto> courseDesignQuestionPageInfo = new AnyviewPageInfo<>(courseDesignQuestionDtos);
+        courseDesignQuestionPageInfo.setTotal(pageInfo.getTotal());
+        return courseDesignQuestionPageInfo;
     }
 
     /**

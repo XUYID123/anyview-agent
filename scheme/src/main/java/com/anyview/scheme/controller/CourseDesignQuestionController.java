@@ -91,4 +91,22 @@ public class CourseDesignQuestionController {
         params.put("schemeId", schemeId);
         return ResultDto.buildSuccessData(courseDesignQuestionService.findPageAnother(pageNumber, pageSize, params));
     }
+
+    /**
+     * 根据题库id查询课程设计题
+     */
+    @GetMapping(CommonOperation.LIST)
+    public ResultDto<PageInfo<CourseDesignQuestionDto>> listCourseDesignQuestionsByBankId(
+            @RequestParam("pageNumber") Integer pageNumber,
+            @RequestParam("pageSize") Integer pageSize,
+            @RequestParam Map<String, String> pageParams,
+            Long bankId
+    ) {
+        HashMap<String, Object> params = new HashMap<>(10);
+        // 整合查询参数
+        params.put("user", SchemeApplicationHelper.getCurrentUserInfo());
+        params.put("bankId", bankId);
+        params.putAll(pageParams);
+        return ResultDto.buildSuccessData(courseDesignQuestionService.findSimpleCourseDesignQuestionByPage(pageNumber, pageSize, params));
+    }
 }

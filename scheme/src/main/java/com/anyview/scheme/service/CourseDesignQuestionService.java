@@ -7,6 +7,7 @@ import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -56,4 +57,14 @@ public interface CourseDesignQuestionService extends BaseService<Long, CourseDes
      * @return : 元素类型为CourseDesignQuestion的分页对象
      */
     PageInfo<CourseDesignQuestion> findPageAnother(Integer pageNumber, Integer pageSize, Map<String, Object> params);
+
+    /**
+     * 根据题库id获取简单的课程设计题
+     * 不包含选项和题干信息
+     * @param pageNumber :页码
+     * @param pageSize :每页条目数
+     * @param params :查询参数
+     * @return :包含课程设计题的分页对象
+     */
+    PageInfo<CourseDesignQuestionDto> findSimpleCourseDesignQuestionByPage(Integer pageNumber, Integer pageSize, HashMap<String, Object> params);
 }

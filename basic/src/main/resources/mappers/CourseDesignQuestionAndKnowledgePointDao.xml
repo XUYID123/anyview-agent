@@ -63,4 +63,12 @@
                  INNER JOIN t_course_design_question_knowledge_point AS pk ON knowledge_point.id = pk.knowledge_point_id
         WHERE course_design_question_id = #{courseDesignId}
     </select>
+
+    <select id="getKnowledgePointNameByCourseDesignQuestionId" resultType="java.lang.String">
+        SELECT name
+        FROM knowledge_point AS k,
+             t_course_design_question_knowledge_point AS pk
+        WHERE pk.knoledge_point_id = k.id
+          AND pk.course_design_question_id = #{courseDesignQuestionId}
+    </select>
 </mapper>

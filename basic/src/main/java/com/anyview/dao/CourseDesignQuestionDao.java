@@ -3,6 +3,7 @@ package com.anyview.dao;
 import com.anyview.entity.CourseDesignQuestion;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,4 +44,11 @@ public interface CourseDesignQuestionDao extends BaseDao<Long, CourseDesignQuest
      * @return 课程设计题id集合
      */
     Set<Long> findIdBySchemeId(Long schemeId);
+
+    /**
+     * 简单获取题库中课程设计题列表
+     * @param params : 查询参数
+     * @return 课程设计题集合
+     */
+    List<CourseDesignQuestion> findSimpleCourseDesignQuestionByPage(HashMap<String, Object> params);
 }

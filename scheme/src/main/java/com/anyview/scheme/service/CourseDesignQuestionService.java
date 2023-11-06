@@ -7,6 +7,7 @@ import com.anyview.service.BaseService;
 import com.github.pagehelper.PageInfo;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,4 +68,11 @@ public interface CourseDesignQuestionService extends BaseService<Long, CourseDes
      * @return :包含课程设计题的分页对象
      */
     PageInfo<CourseDesignQuestionDto> findSimpleCourseDesignQuestionByPage(Integer pageNumber, Integer pageSize, HashMap<String, Object> params);
+
+    /**
+     * 获取bankId下的题目excel表格
+     * @param outputStream controller层的响应流
+     * @param bankId 题库id
+     */
+    void getCourseDesignQuestionExcelFromBankId(OutputStream outputStream, Long bankId);
 }

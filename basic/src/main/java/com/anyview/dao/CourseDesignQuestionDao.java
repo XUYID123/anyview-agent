@@ -51,4 +51,11 @@ public interface CourseDesignQuestionDao extends BaseDao<Long, CourseDesignQuest
      * @return 课程设计题集合
      */
     List<CourseDesignQuestion> findSimpleCourseDesignQuestionByPage(HashMap<String, Object> params);
+
+    /**
+     * 根据题库id获取题目的基本信息
+     * @param bankId 题库id
+     * @return 课程设计题集合
+     */
+    List<CourseDesignQuestion> findSimpleCourseDesignQuestionByBankId(Long bankId);
 }

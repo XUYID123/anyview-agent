@@ -12,7 +12,9 @@ import com.anyview.scheme.service.CourseDesignQuestionService;
 import com.anyview.scheme.service.KnowledgePointService;
 import com.anyview.scheme.service.QuestionBankService;
 import com.anyview.scheme.service.excel.coursedesign.CourseDesignExcelAnalyseUtil;
+import com.anyview.scheme.service.excel.coursedesign.GenerateCourseDesignQuestionsExcel;
 import com.anyview.scheme.service.excel.coursedesign.processor.CourseDesignFileAndXmlProcessorUtil;
+import com.anyview.scheme.service.excel.labquestion.GenerateLabQuestionsExcel;
 import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessor;
 import com.anyview.scheme.util.CompleteUtil;
 import com.anyview.scheme.util.PublicUtil;
@@ -33,6 +35,7 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -350,6 +353,11 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
         AnyviewPageInfo<CourseDesignQuestionDto> courseDesignQuestionPageInfo = new AnyviewPageInfo<>(courseDesignQuestionDtos);
         courseDesignQuestionPageInfo.setTotal(pageInfo.getTotal());
         return courseDesignQuestionPageInfo;
+    }
+
+    @Override
+    public void getCourseDesignQuestionExcelFromBankId(OutputStream outputStream, Long bankId) {
+        GenerateCourseDesignQuestionsExcel.generate(outputStream, courseDesignQuestionDao.findSimpleCourseDesignQuestionByBankId(bankId));
     }
 
     /**

@@ -407,4 +407,26 @@
         <include refid="order_rule"/>
     </select>
 
+    <select id="findSimpleCourseDesignQuestionByBankId" resultMap="CourseDesignQuestionResultMap">
+        SELECT p.id
+             , p.name
+             , p.chapter
+             , p.difficulty
+             , p.type
+             , p.remark
+             , p.UpdateTime
+             , p.subject
+             , IFNULL(m2.NAME, t2.TName)                           AS UpdatePerson
+             , GROUP_CONCAT(kp.number, ' ', kp.name SEPARATOR ';') AS number_and_name_of_knowledgePoints
+        FROM t_course_design_question AS p
+                 LEFT JOIN t_course_design_question_knowledge_point pkp on p.id = pkp.course_design_question_id
+                 LEFT JOIN knowledge_point kp on pkp.knowledge_point_id = kp.id
+                 LEFT JOIN managertable AS m2 ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
+                 LEFT JOIN teachertable AS t2 ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
+        WHERE p.Enabled = 1
+          AND p.bank_id = #{bankId}
+        GROUP BY p.id
+        ORDER BY p.chapter ,p.name
+    </select>
+
 </mapper>

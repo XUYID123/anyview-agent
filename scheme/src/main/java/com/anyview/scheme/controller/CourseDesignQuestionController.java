@@ -5,6 +5,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.entity.CourseDesignQuestion;
 import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
 import com.anyview.scheme.service.CourseDesignQuestionService;
+import com.anyview.scheme.util.QuestionUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +31,9 @@ public class CourseDesignQuestionController {
 
     @Resource
     private CourseDesignQuestionService courseDesignQuestionService;
+
+    @Resource
+    private QuestionUtil questionUtil;
 
     /**
      * 从excel文件中获取题目对象
@@ -108,5 +115,16 @@ public class CourseDesignQuestionController {
         params.put("bankId", bankId);
         params.putAll(pageParams);
         return ResultDto.buildSuccessData(courseDesignQuestionService.findSimpleCourseDesignQuestionByPage(pageNumber, pageSize, params));
+    }
+
+    /**
+     * 根据题库id获取excel文件
+     */
+    @GetMapping("/download/{bankId}")
+    public void download(@PathVariable("bankId") Long bankId,
+                         HttpServletResponse response) throws IOException {
+        // 下载前处理
+        questionUtil.downloadPrepared(bankId, response);
+        courseDesignQuestionService.getCourseDesignQuestionExcelFromBankId(response.getOutputStream(), bankId);
     }
 }

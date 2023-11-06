@@ -15,7 +15,7 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CourseDesignQuestion extends MultiRoleControllable {
-    private Integer id;
+    private Long id;
     /** 题库id **/
     private Integer bankId;
     /** 题目名称 **/
@@ -48,6 +48,19 @@ public class CourseDesignQuestion extends MultiRoleControllable {
     private String subject;
     /** 题目内容，其实在lab中仅存文件 **/
     private String questionContent;
-
+    /** 所属题库名称 */
+    private String questionBankName;
+    /** 所有关联的scheme名称 */
+    private String schemeNames;
+    /** 知识点名称 */
+    private String knowledgePointNames;
+    /**
+     * 接收知识点的名字和编号 用于写入excel
+     */
+    private String numberAndNameOfKnowledgePoints;
+    /** schemecontent中题目分数 */
+    private Float score;
+    /** 是否被选中 */
+    private Boolean selected;
 
 }

@@ -13,7 +13,7 @@ import java.util.List;
  */
 
 @Data
-public class CourseDesignDto extends MultiRoleControllable {
+public class CourseDesignQuestionDto extends MultiRoleControllable {
     /** ID */
     private Long id;
 
@@ -47,7 +47,7 @@ public class CourseDesignDto extends MultiRoleControllable {
     /** 课后复习内容 */
     private String afterClass;
 
-    /** 实验题目内容 */
+    /** 课程设计题目内容 */
     private String subject;
 
     /** 题库ID */

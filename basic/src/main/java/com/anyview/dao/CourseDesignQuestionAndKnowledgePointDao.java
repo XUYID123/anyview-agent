@@ -26,4 +26,18 @@ public interface CourseDesignQuestionAndKnowledgePointDao {
      * @return : 增加数量
      */
     int insertList(@Param("courseDesignQuestionId") Long cId, @Param("knowledgePoints") List<KnowledgePoint> knowledgePoints);
+
+    /**
+     * 通过courseDesignId获取知识点集合
+     * @param courseDesignQuestionId 课程设计题id
+     * @return 知识点集合
+     */
+    List<KnowledgePoint> findKnowledgePointByCourseDesignQuestionId(Long courseDesignQuestionId);
+
+    /**
+     * 通过课程设计题id来获取该课程设计题关联的知识点名称集合
+     * @param courseDesignQuestionId 课程设计题id
+     * @return 知识点名称的集合
+     */
+    List<String> getKnowledgePointNameByCourseDesignQuestionId(Long courseDesignQuestionId);
 }

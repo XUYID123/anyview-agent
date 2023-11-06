@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.CourseDesignQuestionCompleteDao">
+
+    <delete id="deleteByCourseDesignQuestionId">
+        DELETE
+        FROM t_course_design_complete
+        WHERE question_id = #{courseDesignQuestionId}
+    </delete>
+
+    <insert id="insert" parameterType="com.anyview.entity.CourseDesignQuestionComplete">
+        INSERT INTO t_course_design_complete (value, score, question_id)
+        VALUES (#{value}, #{score}, #{courseDesignQuestionId})
+    </insert>
+
+
+</mapper>

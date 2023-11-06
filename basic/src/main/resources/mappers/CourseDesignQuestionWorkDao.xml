@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.CourseDesignQuestionWorkDao">
+
+    <resultMap id="CourseDesignWorkResultMap" type="com.anyview.entity.CourseDesignQuestionWork">
+        <id property="id" column="id"/>
+        <result property="courseDesignQuestionId" column="course_design_question_id"/>
+        <result property="name" column="name"/>
+        <result property="content" column="content"/>
+    </resultMap>
+
+    <insert id="insert">
+        INSERT INTO t_course_design_question_work
+        (id, course_design_question_id, name, content)
+        VALUES(#{id}, #{courseDesignQuestionId}, #{name}, #{content})
+    </insert>
+
+    <delete id="deleteByCourseDesignQuestionId">
+        DELETE FROM t_course_design_question_work
+        WHERE course_design_question_id = #{courseDesignQuestionId}
+    </delete>
+
+    <select id="findByCourseDesignQuestionId" resultMap="CourseDesignWorkResultMap">
+        SELECT id, course_design_question_id, name, content
+        FROM t_course_design_question_work
+        WHERE course_design_question_id = #{courseDesignId}
+    </select>
+</mapper>

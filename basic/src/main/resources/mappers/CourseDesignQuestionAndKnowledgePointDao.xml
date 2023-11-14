@@ -68,7 +68,7 @@
         SELECT name
         FROM knowledge_point AS k,
              t_course_design_question_knowledge_point AS pk
-        WHERE pk.knoledge_point_id = k.id
+        WHERE pk.knowledge_point_id = k.id
           AND pk.course_design_question_id = #{courseDesignQuestionId}
     </select>
 </mapper>

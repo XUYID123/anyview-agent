@@ -5,6 +5,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.LabSchemeContent;
 import com.anyview.entity.Scheme;
+import com.anyview.scheme.service.CourseDesignSchemeContentService;
 import com.anyview.scheme.service.LabSchemeContentService;
 import com.anyview.scheme.service.SchemeContentService;
 import com.anyview.scheme.service.SchemeService;
@@ -32,6 +33,8 @@ public class SchemeContentController {
     private SchemeService schemeService;
     @Resource
     private LabSchemeContentService labSchemeContentService;
+    @Resource
+    private CourseDesignSchemeContentService courseDesignSchemeContentService;
 
     /**
      * 添加编程题目到作业表
@@ -134,6 +137,24 @@ public class SchemeContentController {
         scheme.setUpdatedUserData(SchemeApplicationHelper.getCurrentUserInfo());
         schemeService.update(scheme);
         return ResultDto.buildSuccessMessage("删除成功");
+    }
+
+
+    /**
+     * 添加课程设计题目到作业表
+     */
+    @PostMapping("/courseDesign" + CommonOperation.OPERATE)
+    public ResultDto<String> courseDesignContentInsert(
+            Long schemeId,
+            @RequestParam(value = "scores") List<Float> scores,
+            @RequestParam(value = "questionIds") List<Long> questionIds
+    ) {
+        Integer num = courseDesignSchemeContentService.addCourseDesignQuestionToScheme(schemeId, questionIds, scores);
+        if (num > 0) {
+            return ResultDto.buildSuccessMessage("添加成功");
+        } else {
+            return ResultDto.buildSimpleErrorMessage("添加失败");
+        }
     }
 
     /**

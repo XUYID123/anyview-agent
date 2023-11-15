@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.CourseDesignSchemeContentDao">
+	<resultMap id="CourseDesignSchemeContentResultMap" type="com.anyview.entity.CourseDesignSchemeContent">
+		<id property="schemeContentId" column="scheme_content_id"/>
+		<result property="schemeId" column="scheme_id"/>
+		<result property="questionId" column="question_id"/>
+		<result property="startTime" column="StartTime"/>
+		<result property="finishTime" column="FinishTime"/>
+		<result property="score" column="Score"/>
+	</resultMap>
+
+    <insert id="insert" useGeneratedKeys="true"  keyProperty="schemeContentId">
+		insert into t_course_design_scheme_content
+		(scheme_content_id,scheme_id, question_id,score,Enabled)
+		values(#{schemeContentId},#{schemeId},#{questionId},#{score},#{enabled})
+	</insert>
+
+	<update id="updateScoreByCourseDesignQuestionIdAndSchemeId">
+        UPDATE t_course_design_scheme_content
+		SET Enabled=1,Score=#{score}
+		where scheme_id=#{schemeId}
+		and question_id=#{questionId}
+    </update>
+
+	<select id="findByParams" resultMap="CourseDesignSchemeContentResultMap">
+		SELECT *
+		FROM t_course_design_scheme_content
+		WHERE Enabled=1
+		<if test="questionId != null and questionId != ''">
+			AND question_id=#{questionId}
+		</if>
+		<if test="schemeId != null and schemeId != ''">
+			AND scheme_id=#{schemeId}
+		</if>
+	</select>
+</mapper>

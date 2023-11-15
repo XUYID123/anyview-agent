@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.FileCourseDesignExerciseDao">
+
+    <insert id="insertWithCourseDesignExerciseId">
+        INSERT INTO file_coursedesign_exercise
+        (`courseDesign_exercise_id`,`file_info_id`,`student_id`,`dir`)
+        VALUES
+        (#{exerciseId},#{fileId},#{studentId},#{timeDir})
+    </insert>
+
+    <delete id="deleteByExerciseId">
+        DELETE FROM file_coursedesign_exercise WHERE `courseDesign_exercise_id` = #{exerciseId}
+    </delete>
+
+    <select id="findByExerciseId" resultType="com.anyview.entity.FileCourseDesignExercise">
+        SELECT id, courseDesign_exercise_id, file_info_id, student_id, dir FROM file_coursedesign_exercise
+        WHERE courseDesign_exercise_id = #{exerciseId}
+    </select>
+</mapper>

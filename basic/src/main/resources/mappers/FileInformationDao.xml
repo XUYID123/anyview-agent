@@ -50,8 +50,25 @@
         SELECT name FROM file_information WHERE reality_name = #{realityName}
     </select>
 
+    <select id="findByRealityNameLike" resultMap="fileInformationMap">
+        SELECT id, name, reality_name, read_frequency, recent_read_time
+        FROM file_information
+        WHERE reality_name like #{realityName}
+    </select>
+
     <delete id="deleteByRealityName">
         DELETE FROM file_information
         WHERE reality_name = #{realityName}
+    </delete>
+
+    <select id="find" resultMap="fileInformationMap">
+        SELECT id, name, reality_name, read_frequency, recent_read_time
+        FROM file_information
+        WHERE id = #{fileId}
+    </select>
+
+    <delete id="delete">
+        DELETE FROM file_information
+        WHERE id = #{fileId}
     </delete>
 </mapper>

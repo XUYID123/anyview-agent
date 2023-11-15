@@ -1,5 +1,6 @@
 package com.anyview.scheme.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.EnumConstants;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
@@ -8,17 +9,12 @@ import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
-import com.anyview.scheme.service.CourseDesignQuestionService;
-import com.anyview.scheme.service.KnowledgePointService;
-import com.anyview.scheme.service.QuestionBankService;
+import com.anyview.scheme.service.*;
 import com.anyview.scheme.service.excel.coursedesign.CourseDesignExcelAnalyseUtil;
 import com.anyview.scheme.service.excel.coursedesign.GenerateCourseDesignQuestionsExcel;
 import com.anyview.scheme.service.excel.coursedesign.processor.CourseDesignFileAndXmlProcessorUtil;
 import com.anyview.scheme.service.excel.processorAbstract.FileAndXmlProcessor;
-import com.anyview.scheme.util.CompleteUtil;
-import com.anyview.scheme.util.PublicUtil;
-import com.anyview.scheme.util.SchemeApplicationHelper;
-import com.anyview.scheme.util.ZipFileUtil;
+import com.anyview.scheme.util.*;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
@@ -79,6 +75,9 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
 
     @Resource
     private CourseDesignQuestionAndKnowledgePointDao courseDesignQuestionAndKnowledgePointDao;
+
+    @Resource
+    private CourseDesignFileService courseDesignFileService;
 
     @Override
     @PostConstruct
@@ -380,6 +379,17 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
             log.error("ERROR", e);
             throw new RuntimeException("系统异常");
         }
+    }
+
+    @Override
+    public JSONObject saveFile(MultipartFile multipartFile, Long exerciseId) {
+        return courseDesignFileService.saveFile(multipartFile,exerciseId);
+    }
+
+    @Override
+    public String deleteFile(Long exerciseId) {
+       courseDesignFileService.deleteFile(exerciseId);
+        return "删除成功";
     }
 
     /**

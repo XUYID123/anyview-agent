@@ -1,5 +1,6 @@
 package com.anyview.scheme.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.anyview.dto.FileDto;
 import com.anyview.entity.CourseDesignQuestion;
 import com.anyview.entity.QuestionBank;
@@ -86,4 +87,20 @@ public interface CourseDesignQuestionService extends BaseService<Long, CourseDes
      * @return : 文件Dto集合
      */
     List<FileDto> getFileDtoFromFileAccordingToLanguage(List<MultipartFile> multipartFiles, List<Date> lastUpdateDates, Integer language);
+
+    /**
+     * 保存学生上传的课设题文档
+     *
+     * @param multipartFile 上传的文件
+     * @param exerciseId 练习id
+     * @return 可以访问的url路径
+     */
+    JSONObject saveFile(MultipartFile multipartFile, Long exerciseId);
+
+    /**
+     * 删除一个文件
+     * @param exerciseId 练习的id
+     * @return 是否删除成功
+     */
+    String deleteFile(Long exerciseId);
 }

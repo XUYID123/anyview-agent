@@ -141,4 +141,21 @@ public class CourseDesignQuestionController {
         List<FileDto> fileDtos = courseDesignQuestionService.getFileDtoFromFileAccordingToLanguage(files,lastUpdateDate,language);
         return ResultDto.buildSuccessData(fileDtos);
     }
+
+    /**
+     * 学生上传课设题文档
+     *
+     * @param file 上传的文档
+     * @return 可以访问的url路径
+     */
+    @RequestMapping(value = "saveFile", method = {RequestMethod.POST, RequestMethod.PUT})
+    public ResultDto<?> saveFile(@RequestParam("file") MultipartFile file, @RequestParam("exerciseId") Long exerciseId) {
+        return ResultDto.buildSuccessData(courseDesignQuestionService.saveFile(file,exerciseId));
+    }
+
+    @DeleteMapping(value = "deleteFile")
+    public ResultDto<String> deleteFile(@RequestParam("exerciseId") Long exerciseId) {
+        return ResultDto.buildSuccessData(courseDesignQuestionService.deleteFile(exerciseId));
+    }
+
 }

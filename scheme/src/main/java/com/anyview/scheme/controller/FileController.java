@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import javax.servlet.ServletContext;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -36,7 +37,6 @@ public class FileController {
         return ResultDto.buildSuccessData(fileService.saveFile(file));
     }
 
-
     @RequestMapping("/read/{time}/{fileName}")
     public void readFile(@PathVariable("fileName") String fileName,
                          @PathVariable("time") String time,
@@ -53,12 +53,15 @@ public class FileController {
         }
     }
 
+    /**
+     * 读取除图片、音频外的文件，还未使用
+     */
     @RequestMapping("/read/{time}/{dirName}/{fileName}")
     public void readFileV2(@PathVariable("fileName") String fileName,
-                         @PathVariable("time") String time,
-                         @PathVariable("dirName") String dirName,
-                         HttpServletRequest httpServletRequest,
-                         HttpServletResponse httpServletResponse) {
+                           @PathVariable("time") String time,
+                           @PathVariable("dirName") String dirName,
+                           HttpServletRequest httpServletRequest,
+                           HttpServletResponse httpServletResponse) {
         //配置响应头
         String extension = FilenameUtils.getExtension(fileName);
         String mimeType = httpServletRequest.getSession().getServletContext().getMimeType("." + extension);

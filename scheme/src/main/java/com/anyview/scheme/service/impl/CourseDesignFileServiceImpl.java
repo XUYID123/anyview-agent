@@ -1,0 +1,123 @@
+package com.anyview.scheme.service.impl;
+
+import com.alibaba.fastjson.JSONObject;
+import com.anyview.dao.FileCourseDesignExerciseDao;
+import com.anyview.dao.FileInformationDao;
+import com.anyview.dao.StudentDao;
+import com.anyview.dto.UserInfo;
+import com.anyview.entity.FileCourseDesignExercise;
+import com.anyview.entity.FileInformation;
+import com.anyview.entity.Student;
+import com.anyview.scheme.service.CourseDesignFileService;
+import com.anyview.scheme.util.FileUtil;
+import com.anyview.scheme.util.SchemeApplicationHelper;
+import com.anyview.scheme.util.SchemeFileUtil;
+import com.anyview.utils.minio.MinioUtil;
+import org.apache.commons.io.FilenameUtils;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.annotation.Resource;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Objects;
+
+@Service
+public class CourseDesignFileServiceImpl implements CourseDesignFileService {
+
+    @Value("${file.readUrl}")
+    private String readUrl;
+
+    @Resource
+    private MinioUtil minioUtil;
+
+    @Resource
+    private StudentDao studentDao;
+
+    @Resource
+    private FileInformationDao fileInformationDao;
+
+    @Resource
+    private FileCourseDesignExerciseDao fileCourseDesignExerciseDao;
+
+    @Override
+    public JSONObject saveFile(MultipartFile multipartFile, Long exerciseId) {
+        //检测文件
+        FileUtil.checkFile(multipartFile);
+        //获取文件名称
+        String filename = FileUtil.getName(multipartFile);
+        //获取文件后缀名
+        String extension = FilenameUtils.getExtension(filename);
+        String realityName = SchemeFileUtil.getFileName("." + extension);
+        //获取当前时间
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM");
+        String timeDir = format.format(new Date());
+        //保存文件
+        boolean isSuccess = true;
+        if (!FileUtil.isWordOrPdf(filename)) {
+            JSONObject object = new JSONObject();
+            object.put("isSuccess", false);
+            return object;
+        }
+        // 学生课设文件重命名
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        Long id = userInfo.getId();
+        Student student = studentDao.find(id);
+        String username = student.getUsername();
+        String studentName = student.getName();
+        format = new SimpleDateFormat("yyyyMMdd");
+        String time = format.format(new Date());
+        // 如果是docx，下载回来的不是正确的文件
+        if (extension.equalsIgnoreCase("docx")) extension = "doc";
+        // 根据格式重命名文件
+        realityName = username + studentName + time + "." + extension;
+        // 设置保存目录
+//        timeDir += "/" + "courseDesign";
+        isSuccess = minioUtil.uploadFile(realityName, timeDir, multipartFile);
+        insertFileInformation(realityName, filename);
+        Long fileId = fileInformationDao.findByRealityNameLike(realityName).getId();
+        // 关联练习和文件
+        fileCourseDesignExerciseDao.insertWithCourseDesignExerciseId(fileId, exerciseId, student.getId(), timeDir);
+        //根据不同类型返回不同result
+        JSONObject object = new JSONObject();
+        object.put("url", readUrl + timeDir + "/" + realityName);
+        object.put("type", FileUtil.getFileType(filename));
+        object.put("isSuccess", isSuccess && Objects.nonNull(FileUtil.getFileType(filename)));
+        return object;
+    }
+
+    @Override
+    public void deleteFile(Long exerciseId) {
+
+        FileCourseDesignExercise fileCourseDesignExercise = fileCourseDesignExerciseDao.findByExerciseId(exerciseId);
+        Long fileId = fileCourseDesignExercise.getFileInfoId();
+        FileInformation fileInformation = fileInformationDao.find(fileId);
+        fileInformationDao.delete(fileId);
+        fileCourseDesignExerciseDao.deleteByExerciseId(exerciseId);
+        String fileName = fileInformation.getRealityName();
+        String time = fileCourseDesignExercise.getDir();
+        minioUtil.deleteFile(fileName, time);
+    }
+
+
+    /**
+     * 存储文件信息到数据库
+     */
+    private void insertFileInformation(String realityName, String filename) {
+        UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
+        FileInformation fileInformation = new FileInformation();
+        fileInformation.setCreatedUserData(userInfo);
+        fileInformation.setRealityName(realityName);
+        fileInformation.setName(filename);
+        fileInformation.setReadFrequency(0);
+        fileInformation.setRecentReadTime(new Date());
+        // 去除日期和后缀模糊查询，保证只有一个文件
+        if (fileInformationDao.findByRealityNameLike(realityName.substring(0, realityName.length() - 12)) != null) {
+            fileInformationDao.update(fileInformation);
+        }
+        fileInformationDao.insert(fileInformation);
+    }
+
+
+}

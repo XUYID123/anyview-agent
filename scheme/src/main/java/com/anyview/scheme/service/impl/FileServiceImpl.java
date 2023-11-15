@@ -51,9 +51,6 @@ public class FileServiceImpl implements FileService {
     @Resource
     private MinioUtil minioUtil;
 
-    @Resource
-    private StudentDao studentDao;
-
     @Override
     public JSONObject saveFile(MultipartFile multipartFile) {
 
@@ -71,29 +68,13 @@ public class FileServiceImpl implements FileService {
         boolean isSuccess = true;
         if (isPicture(realityName) || isVideo(realityName) || isVoice(realityName)) {
             try (InputStream inputStream = multipartFile.getInputStream()) {
-                String dir = timeDir + "/" + "pvFile";
-                minioUtil.uploadFile(realityName, dir, multipartFile);
+                minioUtil.uploadFile(realityName, timeDir, multipartFile);
                 //ftpUtil.uploadFile(realityName,"/" +time,inputStream);
                 insertFileInformation(realityName, filename);
             } catch (IOException e) {
                 isSuccess = false;
                 log.warn("warn", e);
             }
-        }
-        if (isWordOrPdf(filename)) {
-            UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
-            Long id = userInfo.getId();
-            Student student = studentDao.find(id);
-            String username = student.getUsername();
-            String studentName = student.getName();
-            format = new SimpleDateFormat("yyyyMMdd");
-            String time = format.format(new Date());
-            // 根据格式重命名文件
-            realityName = username + studentName + time + "." + extension;
-            // 设置保存目录
-            String dir = timeDir + "/" + "wordFile";
-            isSuccess = minioUtil.uploadFile(realityName, dir, multipartFile);
-            insertFileInformation(realityName, filename);
         }
         //根据不同类型返回不同result
         JSONObject object = new JSONObject();

@@ -1,6 +1,7 @@
 package com.anyview.dao;
 
 import com.anyview.entity.FileInformation;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * @author fzw
@@ -28,4 +29,12 @@ public interface FileInformationDao extends BaseDao<Long, FileInformation>{
      * @param realityName 文件存储在服务器上的名称
      */
     void deleteByRealityName(String realityName);
+
+    /**
+     * 根据文件存储的名称来模糊获取文件信息
+     * @param realityName 文件存储在服务器上的名称
+     * @return 文件信息
+     */
+    FileInformation findByRealityNameLike(@Param("realityName") String realityName);
+
 }

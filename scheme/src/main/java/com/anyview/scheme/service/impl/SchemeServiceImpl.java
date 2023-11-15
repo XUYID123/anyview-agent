@@ -87,6 +87,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
         //获取codeScheme和labScheme
         List<Scheme> schemes = schemeDao.findCodeSchemesOfHomeworkByStudentId(studentId);
         schemes.addAll(schemeDao.findLabSchemesOfHomeworkByStudentId(studentId));
+        schemes.addAll(schemeDao.findCourseDesignSchemesOfHomeworkByStudentId(studentId));
 
         return schemes.stream().filter(scheme -> {
             //遍历该学生所处班级的所有课程安排，若有对应的作业表且在本学期的则不过滤且赋值该作业表的完成题目数，否则过滤掉

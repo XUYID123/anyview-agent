@@ -3,6 +3,7 @@ package com.anyview.dao;
 import com.anyview.entity.Scheme;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -127,4 +128,11 @@ public interface SchemeDao extends BaseDao<Long, Scheme> {
 	 * @return 作业表列表
 	 */
 	List<Scheme> findHomeworkListByTeacher(@Param("teacherId") Long teacherId, @Param("term") String term, @Param("search") String search);
+
+	/**
+	 * 根据学生id获取课程设计题作业表
+	 * @param studentId 学生id
+	 * @return :
+	 */
+	List<Scheme> findCourseDesignSchemesOfHomeworkByStudentId(Long studentId);
 }

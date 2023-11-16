@@ -72,7 +72,7 @@ public class Gdb {
     private String preFuncName;
 
     //进入check函数的次数
-    private Integer checkNumber=0;
+    private Integer checkNumber = 0;
 
 
     private boolean anyview_main = false;
@@ -112,6 +112,7 @@ public class Gdb {
     public Integer getCheckNumber() {
         return checkNumber;
     }
+
     public List<Integer> getErrorOrderList() {
         return errorOrderList;
     }
@@ -120,6 +121,7 @@ public class Gdb {
 
     /**
      * 配置gdb的基础信息，比如输出格式等等
+     *
      * @param dir 运行gdb的目标路径
      * @throws IOException
      */
@@ -315,10 +317,11 @@ public class Gdb {
 
     /**
      * 跳出当前函数，若在其他函数执行finish，若在主函数执行continue 因为主函数不能执行finish
+     *
      * @return Data
      * @throws IOException
      */
-    public Data skipOut() throws IOException{
+    public Data skipOut() throws IOException {
         cmd = "skipOut";
         //当前在哪个函数
         preFuncName = getFuncName();
@@ -328,11 +331,11 @@ public class Gdb {
         data.setStatus(status);
         data.setLineNum(lineNum);
 
-        if ("main".equals(preFuncName)){
+        if ("main".equals(preFuncName)) {
             writer.write("continue\n");
             writer.flush();
             gdbReader.flush(data);
-        }else {
+        } else {
             writer.write("finish\n");
             writer.flush();
             gdbReader.flush(data);
@@ -344,7 +347,7 @@ public class Gdb {
                 gdbReader.flush(data);
             }
         }
-        if (!data.isEnd()){
+        if (!data.isEnd()) {
             redirect();
         }
         setDebugDetails();
@@ -353,18 +356,19 @@ public class Gdb {
 
     /**
      * 根据函数名获取函数返回类型
+     *
      * @param name 函数名
      * @return
      * @throws IOException
      */
-    private String getFuncType(String name) throws IOException{
-        writer.write("ptype "+name+"\n");
+    private String getFuncType(String name) throws IOException {
+        writer.write("ptype " + name + "\n");
         writer.flush();
         String read = gdbReader.read(data);
 //        read:type = double (void)
         int start = read.indexOf("=");
         int end = read.indexOf("(");
-        return read.substring(start+2,end-1).trim();
+        return read.substring(start + 2, end - 1).trim();
     }
 
     /**
@@ -470,7 +474,7 @@ public class Gdb {
         writer.write(inputStr);
         writer.flush();
         gdbReader.judgeInput(data);
-        System.out.print("336此时长度为"+this.errorOrderMap.size()+"\n");
+        System.out.print("336此时长度为" + this.errorOrderMap.size() + "\n");
         if (!data.isNeedInput()) {
             if (cmd.equals("continue\n") || status.contains("Run")) {
                 writer.write("continue\n");
@@ -510,7 +514,7 @@ public class Gdb {
      */
     private void changeBp(String action) throws IOException {
         if (breakPoints.isEmpty()) return;
-//b 是 break缩写
+        //b 是 break缩写
         String cmd = action.equals("add") ? "b " : "clear ";
 
         for (String b : breakPoints) {
@@ -596,7 +600,7 @@ public class Gdb {
         List<String> names = new ArrayList<>();
         List<Variate> variates = null;
         for (String key : watchPoints.keySet()) {
-            writer.write("p "+ key + "\n");
+            writer.write("p " + key + "\n");
             writer.flush();
             String value = gdbReader.read(data);
 
@@ -631,11 +635,28 @@ public class Gdb {
             start = start == -1 ? bts[i].indexOf(" ") + 1 : start + 4;
             if (trim) {
                 end = bts[i].indexOf(" at ", start);
-                if (end != -1)
+
+                String lineNumber = null;
+                if(bts[i].contains("at")){
+                    int lineIndex = bts[i].lastIndexOf(":");
+                    if (lineIndex != -1) {
+                        lineNumber = bts[i].substring(lineIndex + 1 ).trim();
+                    }
+                }
+
+                if (end != -1) {
                     bts[i] = bts[i].substring(start, end);
+                }
+
                 bts[i] = bts[i].replace("\n", "").replace("\t", "").trim();
-            } else bts[i] = bts[i].substring(start).replace("\n", "")
-                    .replace("\t", "").trim();
+                if(lineNumber!=null) {
+                    bts[i] = bts[i] + " Line " + lineNumber;
+                }
+
+            } else {
+                bts[i] = bts[i].substring(start).replace("\n", "")
+                        .replace("\t", "").trim();
+            }
 
             String temp;
             while ((start = bts[i].indexOf("\\", start + 1)) != -1) {
@@ -657,16 +678,16 @@ public class Gdb {
 
     /**
      * 获取当前程序所在的函数
+     *
      * @return
      * @throws IOException
      */
-    private String getFuncName() throws IOException{
+    private String getFuncName() throws IOException {
         String bt = getBackTrace(true).get(0);
         int end = bt.indexOf("(");
 
         return end == -1 ? bt : bt.substring(0, end).trim();
     }
-
 
 
     /**
@@ -768,7 +789,7 @@ public class Gdb {
         }
 
         //av_free
-        if (function.equals("av_free") && fileName.equals("Tools.cpp")&&!bts.get(1).contains("Stds.cpp")) {
+        if (function.equals("av_free") && fileName.equals("Tools.cpp") && !bts.get(1).contains("Stds.cpp")) {
             writer.write("p ptr\n");
             writer.flush();
             String freedAddr = gdbReader.read(data);
@@ -792,7 +813,7 @@ public class Gdb {
         //在Repeat中，如果当前数据不是错误数据，那么便不需要用户输入。
         if (function.contains("scanf") || function.contains("getchar")
                 || function.contains("av_scan") || function.contains("av_getchar")) {
-            System.out.print("609此时长度为"+this.errorOrderMap.size()+"\n");
+            System.out.print("609此时长度为" + this.errorOrderMap.size() + "\n");
             //如果状态中不包含Repeat，说明此时是Run或者Debug。说明它没有错误数据，那便需要用户输入。
             //还有一种状态需要用户输入，便是当前状态包含Repeate，而且当前运行数据是错误数据。
             if (!status.contains("Repeat") || (status.contains("Repeat") && order == errorOrder - 1)) {
@@ -857,7 +878,7 @@ public class Gdb {
             }
             //停在非主文件，也就是Tool.cpp文件中，直接退出
             else {
-                System.out.print("674此时长度为"+this.errorOrderMap.size()+"\n");
+                System.out.print("674此时长度为" + this.errorOrderMap.size() + "\n");
                 //进入check函数次数，用于统计测试数据组数(没有exception的情况下)
                 checkNumber++;
                 writer.write("finish\n");
@@ -978,7 +999,7 @@ public class Gdb {
                 if (!data.isEnd()) redirect();
                 // 如果程序停留在断点处，则停止finish
                 String bt = getBackTrace(false).get(0);
-                String breakPointLine = bt.substring(bt.indexOf(":")+1);
+                String breakPointLine = bt.substring(bt.indexOf(":") + 1);
                 if (breakPoints.contains(breakPointLine)) return;
                 nowFuncName = getFuncName();
 
@@ -1020,8 +1041,8 @@ public class Gdb {
         else if (order != errorOrder) {
             data.clearUnusefulOutput();
         }
-            //在重复调试或者运作中，当前的运行数据是错误数据，除了要把之前的运行结果添加至outputText(gdb类里面的)，还要添加一个换行符号
-        else if(order == errorOrder) {
+        //在重复调试或者运作中，当前的运行数据是错误数据，除了要把之前的运行结果添加至outputText(gdb类里面的)，还要添加一个换行符号
+        else if (order == errorOrder) {
             outputText.append(data.getOutput().replace(outputText, "").trim()).append("\n");
         }
         //如果错了
@@ -1157,7 +1178,6 @@ public class Gdb {
         data.replaceOutput(outputText);
     }
 
-
     /**
      * 设置data行号、局部变量、堆栈和观察点等信息
      *
@@ -1181,10 +1201,12 @@ public class Gdb {
             if (bts.get(bts.size() - 1).contains("execute"))
                 bts = bts.subList(0, bts.size() - 1);
             data.setBackTrace(bts);
+
             setWPValue();
         }
         //设置行号，更新一下GDB运行到哪一行
         setLineNum();
+
         //处理获取的运行结果，删去不必要的信息
         dealOutput();
         data.setP(p);
@@ -1197,9 +1219,8 @@ public class Gdb {
             outputText.append(data.getOutput()).append("<br>--------ERROR--------");
             errorOrderMap.put(String.valueOf(order + 1),
                     getErrorResult() + "<br>" +
-                            data.getException().replace("please check your code",""));
+                            data.getException().replace("please check your code", ""));
         }
-
 
 
         if (status.contains("Repeat") && order == errorOrder - 1 && !data.getOutput().trim().equals("")

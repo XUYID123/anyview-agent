@@ -527,7 +527,7 @@
         SELECT question_type FROM schemetable WHERE VID = #{id} AND Enabled = 1
     </select>
 
-    <select id="findCourseDesignSchemesOfHomeworkByStudentId" resultType="com.anyview.entity.Scheme">
+    <select id="findCourseDesignSchemesOfHomeworkByStudentId" resultMap="SchemeResultMap">
         SELECT
         s.*
         ,e.class_id AS classId

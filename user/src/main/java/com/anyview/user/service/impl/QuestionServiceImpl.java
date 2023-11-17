@@ -1,7 +1,9 @@
 package com.anyview.user.service.impl;
 
+import com.anyview.dao.CourseDesignQuestionDao;
 import com.anyview.dao.LabQuestionDao;
 import com.anyview.dao.QuestionDao;
+import com.anyview.entity.CourseDesignQuestion;
 import com.anyview.entity.LabQuestion;
 import com.anyview.entity.Question;
 import com.anyview.service.impl.BaseServiceImpl;
@@ -22,11 +24,14 @@ import java.util.List;
 @Transactional
 public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> implements QuestionService {
 
-	@Autowired
+	@Resource
 	private QuestionDao questionDao;
 
 	@Resource
 	private LabQuestionDao labQuestionDao;
+
+	@Resource
+	private CourseDesignQuestionDao courseDesignQuestionDao;
 
 	@Override
 	@PostConstruct
@@ -43,4 +48,9 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 	public List<LabQuestion> findLabBySchemeId(Long schemeId) {
 		return labQuestionDao.findBySchemeId(schemeId);
 	}
+
+    @Override
+    public List<CourseDesignQuestion> findCourseDesignBySchemeId(Long schemeId) {
+        return courseDesignQuestionDao.findBySchemeId(schemeId);
+    }
 }

@@ -2,6 +2,7 @@ package com.anyview.user.controller;
 
 import com.anyview.dto.ResultDto;
 import com.anyview.user.dto.SaveCodeExerciseTask;
+import com.anyview.user.dto.SaveCourseDesignExerciseTask;
 import com.anyview.user.dto.SaveExerciseTaskContext;
 import com.anyview.user.dto.SaveLabExerciseTask;
 import com.anyview.user.service.ClassService;
@@ -76,6 +77,8 @@ public class ExerciseController {
 		// 执行异步任务
 		context.reloadOneClassExercisesByAsync(classId);
 		context.setTask(new SaveLabExerciseTask());
+		context.reloadOneClassExercisesByAsync(classId);
+		context.setTask(new SaveCourseDesignExerciseTask());
 		context.reloadOneClassExercisesByAsync(classId);
 		// 返回报告
 		return context.getCurrentReport();

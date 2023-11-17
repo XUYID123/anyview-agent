@@ -215,7 +215,7 @@
 
     <select id="findByParams" resultMap="CourseDesignQuestionResultMap">
         SELECT
-        p.id
+         p.id
         ,p.name
         ,p.chapter
         ,p.public_level
@@ -427,6 +427,33 @@
           AND p.bank_id = #{bankId}
         GROUP BY p.id
         ORDER BY p.chapter ,p.name
+    </select>
+
+    <select id="findBySchemeId" resultMap="CourseDesignQuestionResultMap">
+         SELECT
+         p.id
+        ,p.name
+        ,p.chapter
+        ,p.public_level
+        ,p.difficulty
+        ,p.type
+        ,p.remark
+        ,p.subject
+        ,p.bank_id
+        ,p.CreateTime
+        ,p.CreatePersonId
+        ,p.CreatePersonRoleId
+        ,p.UpdateTime
+        ,p.UpdatePersonId
+        ,p.UpdatePersonRoleId
+        ,p.Enabled
+        FROM t_course_design_question AS p
+        INNER JOIN t_course_design_scheme_content AS sc ON sc.question_id = p.id
+        INNER JOIN schemetable AS s ON s.VID = sc.scheme_id
+        WHERE p.Enabled = 1
+        AND sc.Enabled = 1
+        AND s.VID = #{schemeId}
+        GROUP BY p.id
     </select>
 
 </mapper>

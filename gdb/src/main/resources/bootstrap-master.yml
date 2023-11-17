@@ -2,7 +2,7 @@ spring:
   cloud:
     nacos:
       username: nacos
-      password: nacos#a258*$
+      password: nacos*baoleiji*258
       config:
         file-extension: yaml
         server-addr: anyview.gdut.edu.cn:9527

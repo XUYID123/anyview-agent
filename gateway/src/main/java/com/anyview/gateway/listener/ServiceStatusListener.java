@@ -1,7 +1,8 @@
 package com.anyview.gateway.listener;
 
 
-import com.alibaba.nacos.api.naming.NamingFactory;
+import com.alibaba.cloud.nacos.NacosDiscoveryProperties;
+import com.alibaba.cloud.nacos.NacosServiceManager;
 import com.alibaba.nacos.api.naming.NamingService;
 import com.alibaba.nacos.api.naming.listener.NamingEvent;
 import com.alibaba.nacos.api.naming.pojo.Instance;
@@ -12,7 +13,9 @@ import com.anyview.gateway.server.ServiceNode;
 import com.anyview.hashring.ConsistentHashRouter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.stereotype.Component;
 
@@ -26,14 +29,14 @@ import java.util.concurrent.ConcurrentHashMap;
 @RefreshScope
 public class ServiceStatusListener implements InitializingBean {
 
-    @Value("${spring.cloud.nacos.discovery.server-addr}")
-    private String nacosUrl;
-
-    @Value("${spring.cloud.nacos.discovery.namespace}")
-    private String namespace;
-
     @Resource
     private HashLoadBalanceProperties hashLoadBalanceProperties;
+
+    @Resource
+    private NacosServiceManager nacosServiceManager;
+
+    @Resource
+    private NacosDiscoveryProperties nacosDiscoveryProperties;
 
     /**
      * key:服务名 value：InstanceId
@@ -63,10 +66,7 @@ public class ServiceStatusListener implements InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
         log.info("afterPropertiesSet........");
-        Properties properties = System.getProperties();
-        properties.setProperty("serverAddr", nacosUrl);
-        properties.setProperty("namespace", namespace);
-        NamingService naming = NamingFactory.createNamingService(properties);
+        NamingService naming = nacosServiceManager.getNamingService(nacosDiscoveryProperties.getNacosProperties());
         List<HashLoadBalanceProperties.Service> services = hashLoadBalanceProperties.getServices();
         log.info("需要监控的服务数:{}", services.size());
         for (HashLoadBalanceProperties.Service service : services) {

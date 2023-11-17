@@ -177,8 +177,10 @@
             CASE scheme.question_type
             WHEN 1 THEN
             COUNT(sc.VID)
-            ELSE
+            WHEN 3 THEN
             COUNT(lsc.scheme_content_id)
+            WHEN 4 THEN
+            COUNT(cdsc.scheme_content_id)
             END
         )  AS questionCount,
         IFNULL(t1.TName,m1.Name) AS creator,
@@ -189,6 +191,7 @@
         INNER JOIN UniversityTable AS school ON school.UnID = college.UnID
         LEFT JOIN schemecontenttable AS sc ON sc.VID = scheme.VID AND sc.Enabled = 1
         LEFT JOIN t_lab_scheme_content AS lsc ON lsc.scheme_id = scheme.VID AND lsc.Enabled = 1
+        LEFT JOIN t_course_design_scheme_content AS cdsc ON cdsc.scheme_id = scheme.VID AND cdsc.Enabled = 1
         LEFT JOIN teachertable AS t1 ON scheme.CreatePersonRoleId = 0 AND t1.TID=scheme.CreatePersonId
         LEFT JOIN managertable AS m1 ON (scheme.CreatePersonRoleId = 1 OR scheme.CreatePersonRoleId = -1) AND
         m1.MID = scheme.CreatePersonId

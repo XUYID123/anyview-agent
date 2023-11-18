@@ -158,6 +158,23 @@ public class SchemeContentController {
     }
 
     /**
+     * 从作业表中删除课程设计题目
+     */
+    @DeleteMapping("/courseDesign" +CommonOperation.OPERATE)
+    public ResultDto<?> courseDesignContentDelete(
+            Long schemeId,
+            @RequestParam(value = "questionIds") List<Long> questionIds
+    ) {
+        courseDesignSchemeContentService.deleteAll(schemeId, questionIds);
+        Scheme scheme = new Scheme();
+        scheme.setId(schemeId);
+        scheme.setUpdatedUserData(SchemeApplicationHelper.getCurrentUserInfo());
+        schemeService.update(scheme);
+        return ResultDto.buildSuccessMessage("删除成功");
+    }
+
+
+    /**
      * 查询某张实验题题作业表内所有的题目
      */
     @GetMapping("/lab"+ CommonOperation.LIST)

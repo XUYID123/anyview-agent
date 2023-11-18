@@ -20,4 +20,11 @@ public interface CourseDesignSchemeContentService extends BaseService<Long, Cour
      * @return 添加题目数量
      */
     Integer addCourseDesignQuestionToScheme(Long schemeId, List<Long> questionIds, List<Float> scores);
+
+    /**
+     * 删除scheme中多个题目
+     * @param schemeId schemeId
+     * @param questionIdList 题目ids
+     */
+    void deleteAll(Long schemeId, List<Long> questionIdList);
 }

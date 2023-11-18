@@ -25,7 +25,15 @@
 		and question_id=#{questionId}
     </update>
 
-	<select id="findByParams" resultMap="CourseDesignSchemeContentResultMap">
+	<delete id="deleteBySchemeIdAndQuestionId">
+		UPDATE
+		t_course_design_scheme_content
+		SET Enabled=0
+		WHERE scheme_id=#{schemeId}
+		and question_id=#{questionId}
+    </delete>
+
+    <select id="findByParams" resultMap="CourseDesignSchemeContentResultMap">
 		SELECT *
 		FROM t_course_design_scheme_content
 		WHERE Enabled=1

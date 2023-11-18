@@ -39,6 +39,9 @@ public class CourseDesignSchemeContentServiceImpl extends BaseServiceImpl<Long, 
     @Resource
     private SchemeService schemeService;
 
+    @Resource
+    private CourseArrangeAndSchemeServiceImpl courseArrangeAndSchemeService;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -68,6 +71,20 @@ public class CourseDesignSchemeContentServiceImpl extends BaseServiceImpl<Long, 
         }
         return num;
     }
+
+    @Override
+    @Transactional(rollbackFor = {Exception.class, Error.class})
+    public void deleteAll(Long schemeId, List<Long> questionIdList) {
+        if (courseArrangeAndSchemeService.findBySchemeId(schemeId).size() > 0) {
+            throw new RuntimeException("请先取消与" + schemeService.find(schemeId).getName() + "关联的课程编排！");
+        }
+        questionIdList.forEach(questionId -> delete(schemeId, questionId));
+    }
+
+    public void delete(Long schemeId, Long questionId) {
+        courseDesignSchemeContentDao.deleteBySchemeIdAndQuestionId(schemeId, questionId);
+    }
+
 
     private void checkSchemeType(Long schemeId) {
         //获取scheme类型

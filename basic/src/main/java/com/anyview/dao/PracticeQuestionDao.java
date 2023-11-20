@@ -143,5 +143,11 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      */
     Long findIdByNameAndLabQuestionId(@Param("name") String name, @Param("labQuestionId") Long labQuestionId);
 
+    /**
+     * 通过主键查询多个练习题
+     * @param practiceId 多个练习题id
+     * @return 删除个数
+     */
+    List<PracticeQuestion> findByPracticeId(@Param("practiceId") Long practiceId);
 
 }

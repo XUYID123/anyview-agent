@@ -230,4 +230,10 @@ public interface PracticeExerciseDao extends BaseDao<Long, Practice> {
      */
     Integer countFinishNumByPracticeQuestionId(Long practiceQuestionId);
 
+    /**
+     * 根据练习id和班级id查询该班级下所有做题数据
+     * @param practiceId 练习id
+     * @param classId 班级id
+     */
+    List<PracticeQuestionExercise> selectListByCId(@Param("practiceId") Long practiceId, @Param("classId") Long classId);
 }

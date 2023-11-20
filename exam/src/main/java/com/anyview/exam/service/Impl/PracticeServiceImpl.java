@@ -1277,7 +1277,7 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
                 classIds) {
             //查询学生并初始化该班级的学生的StudentData
             List<Student> studentList = studentDao.findByClassId(classId);
-            studentList.forEach(student -> studentDataMap.put(student.getId(), new StuPracticeVisualDto.StudentData(student.getId(), student.getName(), 0)));
+            studentList.forEach(student -> studentDataMap.put(student.getId(), new StuPracticeVisualDto.StudentData(student.getId(), student.getName(), student.getUsername(), 0)));
             List<Practice> practiceList = practiceDao.selectPracticeByCId(classId);
             //遍历该班级下的练习
             for (Practice practice :

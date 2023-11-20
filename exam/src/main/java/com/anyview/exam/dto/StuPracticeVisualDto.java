@@ -27,7 +27,7 @@ public class StuPracticeVisualDto {
         /**
          * 学号
          */
-        private String userName;
+        private String username;
 
         /**
          * 学生完成练习个数
@@ -59,10 +59,10 @@ public class StuPracticeVisualDto {
             private Integer finishCount;
         }
 
-        public StudentData(Long sId, String name, String userName, Integer finishCount) {
+        public StudentData(Long sId, String name, String username, Integer finishCount) {
             this.sId = sId;
             this.name = name;
-            this.userName = userName;
+            this.username = username;
             this.finishCount = finishCount;
             this.stuPracticeDataList = new ArrayList<>();
         }

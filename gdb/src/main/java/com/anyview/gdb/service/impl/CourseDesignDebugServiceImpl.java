@@ -217,7 +217,7 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
                     }
                     breakpoints.removeAll(Arrays.asList(deletedBreakPoints));
                     content.setBreakpoint(JSON.toJSONString(breakpoints));
-                    courseDesignCodeContentDao.update(content);
+                    courseDesignCodeContentDao.updateCourseDesignCodeContent(content);
                     break;
                 }
             }

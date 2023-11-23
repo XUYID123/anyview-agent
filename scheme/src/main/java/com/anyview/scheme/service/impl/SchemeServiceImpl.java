@@ -159,11 +159,10 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             jsonObject.put("language", question.getLanguage());
             jsonObject.put("completes",courseDesignCompletes);
             // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
-            List<CodeContent> codeContents = codeContentDao.queryAllCodeContentByCourseDesignExerciseId(exerciseId);
+            List<CourseDesignCodeContent> codeContents = codeContentDao.queryAllCodeContentByCourseDesignExerciseId(exerciseId);
             if (codeContents == null || codeContents.size() == 0) {
                 //从题目模板中获取
-                // TODO: python是否有实验题
-//                String studentAnswer = question.getQuestionContent().replaceAll("[\\w\\W]*####AV_DisplayArea_BEGIN:?\\d*-*\n?", "");
+                //                String studentAnswer = question.getQuestionContent().replaceAll("[\\w\\W]*####AV_DisplayArea_BEGIN:?\\d*-*\n?", "");
 //                studentAnswer = studentAnswer.replaceAll("\n?####AV_DisplayArea_END[\\w\\W]*", "");
                 //保存到数据库
                 List<FileDto> files = question.getFiles();
@@ -175,7 +174,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
                 jsonObject.put("stuCode", files);
             } else {
                 List<FileDto> list = new ArrayList<>();
-                for (CodeContent c : codeContents) {
+                for (CourseDesignCodeContent c : codeContents) {
                     String path = c.getPath();
                     String fileName = SchemeFileUtil.getNameByPath(path);
                     FileDto fileDto = new FileDto(fileName, new Date(), SchemeXMLUtil.exerciseContent(c.getEContent()));

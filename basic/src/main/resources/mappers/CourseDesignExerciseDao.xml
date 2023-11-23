@@ -143,4 +143,10 @@
         </where>
     </select>
 
+    <select id="find" resultMap="CourseDesignExerciseResultMap">
+        SELECT * FROM t_course_design_exercise cse
+        WHERE cse.Enabled = 1
+          AND cse.id = #{id}
+    </select>
+
 </mapper>

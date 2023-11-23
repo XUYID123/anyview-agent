@@ -194,7 +194,7 @@ public class PracticeController {
         // 只需要 班级 || 学号 || 姓名 || xxx第1章作业(作业名) || xxx第二章作业(作业名) || 总成绩
         //                          >> 每人、每次作业总分
         // 本地map存储，筛选每个学生的信息，get后向里添加。一次练习得新添加一个格
-        List<Map<String, Object>> mapList = practiceService.solveExcelData(examCorrectExcelDataDtoList,flag);
+        List<Map<String, Object>> mapList = practiceService.solveExcelData(examCorrectExcelDataDtoList, flag);
         response.setContentType("application/octet-stream");
         response.setHeader("Content-disposition", "attachment;filename=practiceSituation.xlsx");
         response.flushBuffer();
@@ -239,15 +239,50 @@ public class PracticeController {
 
     /**
      * 根据练习id ,班级id , 题目id 查询学生做题结果(选择题)
-     * @param practiceId 练习id
-     * @param classIds 班级id
+     *
+     * @param practiceId         练习id
+     * @param classIds           班级id
      * @param practiceQuestionId 题目id
      * @return 各个选项选择人数及学生信息，未提交人数及学生信息
      */
     @GetMapping("/practice-problem/getSubmitInfo")
-    public ResultDto<?> getPrSubmitInfo(@RequestParam Long practiceId ,
-                             @RequestParam Long[] classIds ,
-                             @RequestParam Long practiceQuestionId ){
+    public ResultDto<?> getPrSubmitInfo(@RequestParam Long practiceId,
+                                        @RequestParam Long[] classIds,
+                                        @RequestParam Long practiceQuestionId) {
         return practiceService.getPrSubmitInfo(practiceId, classIds, practiceQuestionId);
     }
+
+    /**
+     * 可视化-饼状图-显示练习(书面作业)下的未提交人数 / 已提交人数
+     * @param practiceId 练习id
+     * @param classIds 班级id
+     * @return
+     */
+    @GetMapping("/visual/percentage")
+    public ResultDto<?> visualPercentage(Long practiceId, Long[] classIds) {
+        return practiceService.getPracticePercentage(practiceId,classIds);
+    }
+
+    /**
+     * 可视化-学生做题数据(学生角度)
+     * @param courseId 课程id
+     * @param classIds 班级id
+     * @return
+     */
+    @GetMapping("/visual/studentExerciseData")
+    public ResultDto<?> visualStudentExerciseData(@RequestParam Long courseId,@RequestParam Long[] classIds,@RequestParam String term) {
+        return practiceService.getStudentExerciseData(courseId,classIds,term);
+    }
+
+    /**
+     * 可视化-学生做题数据(学生角度)
+     * @param courseId 课程id
+     * @param classIds 班级id
+     * @return
+     */
+    @GetMapping("/visual/practiceExerciseData")
+    public ResultDto<?> visualPracticeExerciseData(@RequestParam Long courseId,@RequestParam Long[] classIds,@RequestParam String term) {
+        return practiceService.getPracticeExerciseData(courseId,classIds,term);
+    }
+
 }

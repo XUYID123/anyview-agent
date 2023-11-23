@@ -119,5 +119,17 @@
         LIMIT 1
     </select>
 
+    <select id="findByPracticeIdAndCid" resultType="com.anyview.entity.PracticeExerciseScore" resultMap="scoreMap">
+        SELECT
+            pes.*
+        FROM
+            practice_exercise_score pes
+                LEFT JOIN class_studenttable cs ON pes.student_id = cs.SID
+        WHERE
+            practice_id = #{practiceId}
+          AND CID = #{classId}
+          AND pes.enabled = 1
+    </select>
+
 
 </mapper>

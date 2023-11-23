@@ -6,6 +6,7 @@ import com.anyview.dao.*;
 import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
+import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.service.*;
 import com.anyview.scheme.service.excel.labquestion.LabHtmlFileUtil;
@@ -47,7 +48,11 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     @Resource
     private LabQuestionService labQuestionService;
     @Resource
+    private CourseDesignQuestionService courseDesignQuestionService;
+    @Resource
     private LabExerciseDao labExerciseDao;
+    @Resource
+    private CourseDesignExerciseDao courseDesignExerciseDao;
     @Resource
     private CodeContentDao codeContentDao;
     @Resource
@@ -56,6 +61,9 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     private CompleteDao completeDao;
     @Resource
     private LabCompleteDao labCompleteDao;
+    @Resource
+    private CourseDesignQuestionCompleteDao courseDesignQuestionCompleteDao;
+
 
 
 
@@ -128,6 +136,58 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
     @Override
     public List<Scheme> findByParams(Map<String, Object> params) {
         return schemeDao.findByParams(params);
+    }
+
+    @Override
+    public JSONObject getCourseDesignExercise(Long exerciseId) throws DocumentException {
+        JSONObject jsonObject = new JSONObject();
+        CourseDesignExercise exercise = courseDesignExerciseDao.find(exerciseId);
+        // 如果没有删除
+        if (exercise != null) {
+            //获取题目
+            CourseDesignQuestionDto question = courseDesignQuestionService.findCourseDesignQuestionDto(Long.valueOf(exercise.getQuestionId()));
+            //获取代码补全
+            List<CourseDesignQuestionComplete> courseDesignCompletes = courseDesignQuestionCompleteDao.findByCourseDesignQuestionId(question.getId());
+            //配置响应
+            jsonObject.put("questionId",exercise.getQuestionId());
+            jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());
+            jsonObject.put("subject", question.getSubject());
+            jsonObject.put("beforeClass",question.getBeforeClass());
+            jsonObject.put("onClass",question.getOnClass());
+            jsonObject.put("afterClass",question.getAfterClass());
+            jsonObject.put("type",question.getType());
+            jsonObject.put("language", question.getLanguage());
+            jsonObject.put("completes",courseDesignCompletes);
+            // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
+            List<CodeContent> codeContents = codeContentDao.queryAllCodeContentByCourseDesignExerciseId(exerciseId);
+            if (codeContents == null || codeContents.size() == 0) {
+                //从题目模板中获取
+                // TODO: python是否有实验题
+//                String studentAnswer = question.getQuestionContent().replaceAll("[\\w\\W]*####AV_DisplayArea_BEGIN:?\\d*-*\n?", "");
+//                studentAnswer = studentAnswer.replaceAll("\n?####AV_DisplayArea_END[\\w\\W]*", "");
+                //保存到数据库
+                List<FileDto> files = question.getFiles();
+                files.forEach(e -> {
+                    if (e.getFilename().endsWith(".o")) {
+                        e.setFileValue("");
+                    }
+                });
+                jsonObject.put("stuCode", files);
+            } else {
+                List<FileDto> list = new ArrayList<>();
+                for (CodeContent c : codeContents) {
+                    String path = c.getPath();
+                    String fileName = SchemeFileUtil.getNameByPath(path);
+                    FileDto fileDto = new FileDto(fileName, new Date(), SchemeXMLUtil.exerciseContent(c.getEContent()));
+                    if (fileDto.getFilename().endsWith(".o")) {
+                        fileDto.setFileValue("");
+                    }
+                    list.add(fileDto);
+                }
+                jsonObject.put("stuCode", list);
+            }
+        }
+        return jsonObject;
     }
 
 

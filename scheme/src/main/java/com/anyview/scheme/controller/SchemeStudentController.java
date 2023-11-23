@@ -83,6 +83,16 @@ public class SchemeStudentController {
     }
 
     /**
+     * 单个实验题答题具体信息获取，内容+学生答案
+     * @param exerciseId exerciseId
+     */
+    @GetMapping("/list/student/courseDesign/{exerciseId}")
+    public ResultDto<JSONObject> getCourseDesignExercise(@PathVariable("exerciseId") Long exerciseId) throws DocumentException {
+        JSONObject jsonObject = schemeService.getCourseDesignExercise(exerciseId);
+        return ResultDto.buildSuccessData(QuestionRes.getCode(), jsonObject);
+    }
+
+    /**
      * 获取某个作业表的具体信息
      */
     @GetMapping("/list/student/detail/{exerciseId}")

@@ -67,7 +67,7 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implem
         } else if (QuestionEnum.questionKind.LAB_QUESTION.getValue().equals(type)) {
             catalogInfoList = getLabCatalogs(schemeId, studentId, classId);
         } else if (QuestionEnum.questionKind.Course_Design_QUESTION.getValue().equals(type)) {
-            catalogInfoList = getLabCatalogs(schemeId, studentId, classId);
+            catalogInfoList = getCourseDesignCatalogs(schemeId, studentId, classId);
         }  else {
             throw new RuntimeException("系统错误");
         }
@@ -98,6 +98,11 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implem
         }
         return smallerCatalogInfoList;
 
+    }
+
+    @Override
+    public List<CatalogInfo> getCourseDesignCatalogs(Long schemeId, Long studentId, Long classId) {
+        return catalogDao.getCourseDesignCatalogs(schemeId,studentId,classId);
     }
 
 }

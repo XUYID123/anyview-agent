@@ -39,6 +39,12 @@ public interface CatalogService extends BaseService<Long, CatalogInfo> {
             Long classId
     );
 
-
-
+	/**
+	 * 获取学生课程设计题做题目录
+	 * @param schemeId  作业表id
+	 * @param studentId ：
+	 * @param classId ：
+	 * @return 虚拟目录列表
+	 */
+	List<CatalogInfo> getCourseDesignCatalogs(Long schemeId, Long studentId, Long classId);
 }

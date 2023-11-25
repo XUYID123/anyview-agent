@@ -211,7 +211,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                 labExercises = Collections.emptyList();
             }
             // TODO: 自动评分
-//            autoScoreUpdate(labExercises, schemeId, classId);
+            //autoScoreUpdate(labExercises, schemeId, classId);
             // 每个学生该作业表所有的题目直接罗列出来
             // >>因为实验题的题目一般不多，所以就不按照章节来罗列了
             Map<Long, List<LabExercise>> stuExeMap = labExercises.stream()

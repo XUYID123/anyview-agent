@@ -193,6 +193,7 @@ public class Gdb {
 
 
         //启动gdb
+        //https://blog.csdn.net/chenthe1/article/details/131241341
         ProcessBuilder processBuilder = new ProcessBuilder("gdb", "-x", "init.gdb", dir + "Dx");
         processBuilder.directory(new File(dir));
         processBuilder.redirectErrorStream(true);

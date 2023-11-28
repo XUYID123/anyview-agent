@@ -22,4 +22,6 @@ public class ExamCorrectExcelDataDto {
     /** 本次测验需要导出记录的班级 **/
     private List<Long> classIds;
 
+
+
 }

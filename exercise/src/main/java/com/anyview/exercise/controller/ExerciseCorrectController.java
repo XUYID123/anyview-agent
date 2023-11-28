@@ -66,10 +66,11 @@ public class ExerciseCorrectController {
      */
     @GetMapping("/list/term")
     public ResultDto<?> termListOfTeacher(@RequestHeader("token") String token) {
-        if (!EnumConstants.authorityEnum.teacher.getValue().equals(JwtUtil.getCurrentUser(token).getRoleId())) {
+        Long roleId = JwtUtil.getCurrentUser(token).getRoleId();
+        if (!EnumConstants.authorityEnum.teacher.getValue().equals(roleId)) {
             return ExerciseHelper.notPermission();
         }
-        return ResultDto.buildSuccessData(courseArrangeAndSchemeService.termListOfTeacher(JwtUtil.getCurrentUser(token).getId()));
+        return ResultDto.buildSuccessData(courseArrangeAndSchemeService.termListOfTeacher(roleId));
     }
 
     /**

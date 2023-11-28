@@ -228,6 +228,7 @@ public class DebugServiceImpl implements DebugService {
     public void saveBp(BreakPointOrWatchpointFormat changeBpOrWpFormat) {
         Integer exerciseId = changeBpOrWpFormat.getEID();
         Exercise exercise = exerciseService.getExercise(exerciseId);
+        // 目前是断点的删除和添加都是一个请求  每一个请求都是只有一个添加或者删除 可以直接拿的感觉
         String[] addedBreakPoints = changeBpOrWpFormat.getAddPoints().trim().split(COMMA);
         String[] deletedBreakPoints = changeBpOrWpFormat.getDelPoints().trim().split(COMMA);
         List<String> breakpoints = new ArrayList<>();
@@ -235,6 +236,9 @@ public class DebugServiceImpl implements DebugService {
         if (bpStr != null) {
             breakpoints = JSON.toJavaObject(JSON.parseArray(bpStr), List.class);
         }
+        //循环ArrayList时，普通for循环比foreach循环花费的时间要少一点；
+        // 循环LinkList时，普通for循环比foreach循环花费的时间要多很多
+        //为什么不用普通for
         for (String bp : addedBreakPoints) {
             bp = bp.trim();
             if (!"".equals(bp) && !breakpoints.contains(bp)) {

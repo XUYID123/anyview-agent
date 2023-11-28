@@ -74,6 +74,7 @@ public class WebsocketServer {
         //初始化methodMap
         Method[] methods = ReflectionUtils.getDeclaredMethods(ExamWebSocketMessageHandler.class);
 
+
         for (Method method : methods) {
             if (method.getAnnotation(ExamType.class) != null) {
                 methodMap.put(method.getAnnotation(ExamType.class).type(), method);

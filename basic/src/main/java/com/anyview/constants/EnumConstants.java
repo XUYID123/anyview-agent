@@ -33,10 +33,7 @@ public class EnumConstants {
 
 		private String text;
 
-		private publiclevelEnum(
-				String status,
-				int desc
-		) {
+		private publiclevelEnum(String status, int desc) {
 			text = status;
 			value = desc;
 		}

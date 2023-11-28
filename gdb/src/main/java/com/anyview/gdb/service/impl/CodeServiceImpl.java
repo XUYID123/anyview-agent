@@ -136,12 +136,16 @@ public class CodeServiceImpl implements CodeService {
     @Override
     public ResultDto<?> executeRunGroup(RunFormat runFormat) throws TransformerConfigurationException {
         Exercise exercise = exerciseService.getExercise(runFormat.getEID());
+        //获取题目的更新日期？
         Date randomUpdateTime = exercise.getRandomUpdateTime();
         Question question = questionService.getById(exercise.getPid());
+        //获取题目的更新日期？
         Date questionUpdateTime = question.getUpdatedDate();
         Map<?, ?> errorOrder = new HashMap<>();
+        //申请一个code容器  虽然不知道怎么实现的
         CodeHandler codeHandler = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 1);
         // 做题数据的时间早于题目更新时间，该做题数据进行重置
+        // 题目更新 直接将自己本来写的代码归空
         if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
             exerciseService.resetRunExercise(exercise);
             exerciseService.saveRandom(exercise);
@@ -180,7 +184,9 @@ public class CodeServiceImpl implements CodeService {
                 exercise.setContent(new XMLUtil().stringToXML_String(runFormat.getStuCode()));
             }
             // 保存运行结果
-            exerciseService.saveRunResult(data, runFormat.getIsTeacher(), exercise, errorOrder, exerciseService.isEndedExam(exercise), runFormat.getKind());
+            exerciseService.saveRunResult(data, runFormat.getIsTeacher(),
+                    exercise, errorOrder, exerciseService.isEndedExam(exercise),
+                    runFormat.getKind());
             if (!runFormat.getIsTeacher() && data.isEnd()) {
                 exerciseService.saveResultToRedis(data, exercise, "run");
             }

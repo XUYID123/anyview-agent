@@ -52,7 +52,7 @@ public class AnyviewPageable {
 			Integer pageNumber,
 			Integer pageSize,
 			Map<String, Object> params
-	) {
+	){
 		this.pageNumber = pageNumber;
 		this.pageSize = pageSize;
 		this.params = Objects.requireNonNull(params);

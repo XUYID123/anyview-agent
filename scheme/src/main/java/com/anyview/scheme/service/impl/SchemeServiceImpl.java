@@ -107,6 +107,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
                     //该作业表是否有新评语,即评语数量
                     scheme.setNewCommentNum(exerciseDao.countNewCommentByVs(schemeId, studentId));
                 } else {
+                    //实验题不用通过的题目数量
                     scheme.setNewCommentNum(labExerciseDao.countNewCommentByVs(schemeId, studentId));
                 }
                 return true;

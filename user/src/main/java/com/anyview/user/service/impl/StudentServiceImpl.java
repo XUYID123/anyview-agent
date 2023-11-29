@@ -12,6 +12,10 @@ import com.anyview.user.dto.SaveCodeExerciseTask;
 import com.anyview.user.dto.SaveExerciseTaskContext;
 import com.anyview.user.dto.SaveLabExerciseTask;
 import com.anyview.user.dto.SaveScoreTableTask;
+import com.anyview.user.init.SaveCodeExercise;
+import com.anyview.user.init.SaveCodeScore;
+import com.anyview.user.init.SaveCourseExercise;
+import com.anyview.user.init.SaveLabExercise;
 import com.anyview.user.provider.PropertyProvider;
 import com.anyview.user.service.*;
 import com.anyview.user.utils.ApplicationHelper;
@@ -160,15 +164,25 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		});
 
 		// 最后以班级为单位(以前是以学生为单位), 初始化学生数据
-		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
-		SaveScoreTableTask task = new SaveScoreTableTask();
-		classIdSet.forEach(e -> {
-			context.setTask(new SaveCodeExerciseTask());
-			context.reloadOneClassExercisesByAsync(e);
-			context.setTask(new SaveLabExerciseTask());
-			context.reloadOneClassExercisesByAsync(e);
-			//更新学生的scoreTable
-			task.reloadOneClassScoreTableByAsync(e);
+//		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
+//		SaveScoreTableTask task = new SaveScoreTableTask();
+//		classIdSet.forEach(e -> {
+//			context.setTask(new SaveCodeExerciseTask());
+//			context.reloadOneClassExercisesByAsync(e);
+//			context.setTask(new SaveLabExerciseTask());
+//			context.reloadOneClassExercisesByAsync(e);
+//			//更新学生的scoreTable
+//			task.reloadOneClassScoreTableByAsync(e);
+//		});
+		SaveCodeExercise saveCodeExercise = new SaveCodeExercise();
+		SaveLabExercise saveLabExercise = new SaveLabExercise();
+		SaveCourseExercise saveCourseExercise = new SaveCourseExercise();
+		SaveCodeScore saveCodeScore = new SaveCodeScore();
+		classIdSet.forEach(e->{
+			saveCodeExercise.reloadOneClassExercise(e);
+			saveLabExercise.reloadOneClassExercise(e);
+			saveCourseExercise.reloadOneClassExercise(e);
+			saveCodeScore.reloadOneClassScore(e);
 		});
 
 		// 最后, 修改更新者信息
@@ -231,15 +245,15 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
 			@Override
 			public void afterCommit() {
-				SaveExerciseTaskContext context = new SaveExerciseTaskContext();
-				context.setTask(new SaveCodeExerciseTask());
-				// 最后更新学生的做题数据
-				context.reloadOneStudentExercisesByAsync(student.getId());
-				context.setTask(new SaveLabExerciseTask());
-				context.reloadOneStudentExercisesByAsync(student.getId());
-				//更新学生的scoreTable
-				SaveScoreTableTask task = new SaveScoreTableTask();
-				task.reloadOneStudentScoreTableByAsync(student.getId());
+				SaveCodeExercise saveCodeExercise = new SaveCodeExercise();
+				SaveLabExercise saveLabExercise = new SaveLabExercise();
+				SaveCourseExercise saveCourseExercise = new SaveCourseExercise();
+				SaveCodeScore saveCodeScore = new SaveCodeScore();
+                saveCodeExercise.reloadOneStudentExercise(student.getId());
+                saveLabExercise.reloadOneStudentExercise(student.getId());
+                saveCourseExercise.reloadOneStudentExercise(student.getId());
+                saveCodeScore.reloadOneStudentScore(student.getId());
+
 			}
 		});
 		return ResultDto.buildSuccessResult("添加成功", PropertyProvider.studentDefaultPassword);
@@ -263,20 +277,19 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 
 		// 再添加学生-班级关系
 		classAndStudentService.insert(student, selectedClassIds);
-		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
+
 		//异步更新在事务提交后执行，否则可能会导致事务未提交异步线程获取不到班级关系
 		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
 			@Override
 			public void afterCommit() {
-				context.setTask(new SaveCodeExerciseTask());
-				// 最后更新学生的做题数据
-				context.reloadOneStudentExercisesByAsync(student.getId());
-				SaveExerciseTaskContext context1 = new SaveExerciseTaskContext();
-				context1.setTask(new SaveLabExerciseTask());
-				context1.reloadOneStudentExercisesByAsync(student.getId());
-				//更新学生的scoreTable
-				SaveScoreTableTask task = new SaveScoreTableTask();
-				task.reloadOneStudentScoreTableByAsync(student.getId());
+                SaveCodeExercise saveCodeExercise = new SaveCodeExercise();
+                SaveLabExercise saveLabExercise = new SaveLabExercise();
+                SaveCourseExercise saveCourseExercise = new SaveCourseExercise();
+                SaveCodeScore saveCodeScore = new SaveCodeScore();
+                saveCodeExercise.reloadOneStudentExercise(student.getId());
+                saveLabExercise.reloadOneStudentExercise(student.getId());
+                saveCourseExercise.reloadOneStudentExercise(student.getId());
+                saveCodeScore.reloadOneStudentScore(student.getId());
 			}
 		});
 	}

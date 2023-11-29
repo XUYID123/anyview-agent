@@ -25,4 +25,22 @@
         SELECT * FROM t_course_design_score where student_id = #{studentId}
     </select>
 
+    <select id="findByClassIdAndLabQuestionId" resultMap="courseDesignScoreResultMap">
+        SELECT score, submit_time,
+               update_person_role_id, update_person_id,
+               update_time, create_person_role_id, create_person_id,
+               create_time, id, student_id, course_design_exercise_id
+        FROM t_course_design_score cds
+        WHERE cds.enabled = 1
+          AND cds.student_id IN (
+            SELECT SID
+            FROM class_studenttable cs
+            WHERE CID = #{classId})
+          AND cds.course_design_exercise_id IN (
+            SELECT tce.id
+            FROM t_course_design_exercise tce
+            WHERE tce.question_id = #{courseDesignQuestionId}
+              AND tce.Enabled = 1);
+    </select>
+
 </mapper>

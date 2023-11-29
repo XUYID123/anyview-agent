@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.CourseDesignScoreDao">
+    <resultMap id="courseDesignScore" type="com.anyview.entity.CourseDesignScore">
+        <id property="id" column="id" jdbcType="BIGINT"/>
+        <result property="studentId" column="student_id" jdbcType="BIGINT"/>
+        <result property="courseDesignExerciseId" column="course_design_exercise_id" jdbcType="BIGINT"/>
+        <result property="score" column="score" jdbcType="INTEGER"/>
+        <result property="submitTime" column="submit_time" jdbcType="TIMESTAMP"/>
+        <result property="enabled" column="enabled" jdbcType="INTEGER"/>
+        <result property="updatePersonRoleId" column="update_person_role_id" jdbcType="INTEGER"/>
+        <result property="updatePersonId" column="update_person_id" jdbcType="BIGINT"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="createPersonRoleId" column="create_person_role_id" jdbcType="INTEGER"/>
+        <result property="createPersonId" column="create_person_id" jdbcType="BIGINT"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+    
+    <select id="findByClassIdAndLabQuestionId" resultMap="courseDesignScore">
+        SELECT score, submit_time,
+               update_person_role_id, update_person_id,
+               update_time, create_person_role_id, create_person_id,
+               create_time, id, student_id, course_design_exercise_id
+        FROM t_course_design_score cds
+        WHERE cds.enabled = 1
+          AND cds.student_id IN (
+            SELECT SID
+            FROM class_studenttable cs
+            WHERE CID = #{classId})
+          AND cds.course_design_exercise_id IN (
+            SELECT tce.id
+            FROM t_course_design_exercise tce
+            WHERE tce.question_id = #{courseDesignQuestionId}
+              AND tce.Enabled = 1);
+    </select>
+</mapper>

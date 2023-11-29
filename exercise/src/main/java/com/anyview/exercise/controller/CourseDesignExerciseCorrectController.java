@@ -65,8 +65,43 @@ public class CourseDesignExerciseCorrectController {
         teacherId = role.isTeacher() ? currentUser.getId() : teacherId;
         return ResultDto.buildSuccessData(courseDesignService.getClassDataList(teacherId, courseId, schemeId, term, proportion, search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
-    @GetMapping("/t")
-    public ResultDto<?> t(){
-        return ResultDto.buildSuccessResult();
+
+
+
+
+    /**
+     * 指定作业表、班级下的学生列表
+     *
+     * @param schemeId 作业表id
+     * @param classIds 班级id
+     * @param search   模糊查询：班级、学号、姓名
+     */
+    @GetMapping("/list/homework/student-data")
+    public ResultDto<?> studentDataListOfHomework(@RequestParam(value = "teacherId") Long teacherId,
+                                                  @RequestParam(value = "term") String term,
+                                                  @RequestParam(value = "courseId") Long courseId,
+                                                  @RequestParam(value = "schemeId") Long schemeId,
+                                                  @RequestParam(value = "classIds") List<Long> classIds,
+                                                  @RequestParam(value = "search", required = false) String search,
+                                                  @RequestParam(value = "sortPropertyName", required = false) String sortPropertyName,
+                                                  @RequestParam(value = "sortRule", required = false) String sortRule,
+                                                  @RequestParam(value = "pageNumber", required = false) Integer pageNumber,
+                                                  @RequestParam(value = "pageSize", required = false) Integer pageSize
+    ) {
+        UserInfo currentUser = CurrentUserInfo.get();
+        AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
+        if (!role.isTeacher() && !role.isManager()) {
+            throw new RuntimeException("权限不足");
+        }
+        Collections.addAll(classIds);
+        // 参数处理
+        if ("".equals(search)) {
+            search = null;
+        }
+        if ("".equals(sortPropertyName)) {
+            sortPropertyName = null;
+        }
+        teacherId = role.isTeacher() ? currentUser.getId() : teacherId;
+        return ResultDto.buildSuccessData(courseDesignService.getStudentDataList(teacherId, term, courseId, schemeId, classIds, search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
 }

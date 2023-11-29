@@ -1,15 +1,12 @@
 package com.anyview.exercise.service.impl;
 
 import com.anyview.constants.ExamplanEnum;
-import com.anyview.dao.ClassAndStudentDao;
-import com.anyview.dao.ClassDao;
-import com.anyview.dao.CourseDesignExerciseDao;
-import com.anyview.dao.CourseDesignQuestionDao;
+import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.SchemeClassDto;
-import com.anyview.entity.ClassEntity;
-import com.anyview.entity.CourseDesignExercise;
-import com.anyview.entity.CourseDesignQuestion;
+import com.anyview.entity.*;
+import com.anyview.exercise.dto.CourseDesignListDisplayDto;
+import com.anyview.exercise.dto.StuCourseDesignScore;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.CourseDesignService;
 import com.anyview.exercise.util.PageUtil;
@@ -22,10 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
 
 /**
@@ -45,10 +40,16 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
     private ClassDao classDao;
 
     @Resource
+    private StudentDao studentDao;
+
+    @Resource
     private ClassAndStudentDao classAndStudentDao;
 
     @Resource
     private CourseDesignQuestionDao courseDesignQuestionDao;
+
+    @Resource
+    private CourseDesignScoreDao courseDesignScoreDao;
 
     @Override
     @PostConstruct
@@ -119,6 +120,140 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
         return PageUtil.toPage(schemeClassDs, pageNumber, pageSize);
     }
 
+    @Override
+    public CourseDesignListDisplayDto getStudentDataList(Long teacherId, String term, Long courseId, Long schemeId, List<Long> classIds, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize) {
+        CourseDesignListDisplayDto result = new CourseDesignListDisplayDto();
+        result.setCourseId(courseId);
+        result.setSchemeId(schemeId);
+
+        List<StuCourseDesignScore> studentDataList = new ArrayList<>();
+        List<CourseDesignQuestion> questions = courseDesignQuestionDao.findBySchemeId(schemeId);
+        if (IterableUtils.isEmpty(questions)){
+            log.info("作业表{}没有题目", schemeId);
+            throw new DataSimpleException("该作业表没有题目");
+        }
+        Map<Integer, List<CourseDesignQuestion>> chapterQuesMap = questions.stream()
+                .collect(Collectors.groupingBy(CourseDesignQuestion::getChapter));
+        List<Integer> chapterList = chapterQuesMap.keySet()
+                .stream()
+                .sorted()
+                .collect(Collectors.toList());
+        //排序后的CourseDesignQuestion
+        List<CourseDesignQuestion> resCourseDesignQuestionList = new ArrayList<>();
+        for (Integer chapter : chapterList){
+            List<CourseDesignQuestion> quesList = chapterQuesMap.get(chapter);
+            resCourseDesignQuestionList.addAll(quesList);
+        }
+
+        Map<String, Object> simpleFindParams = new HashMap<>(5);
+        simpleFindParams.put("teacherId", teacherId);
+        simpleFindParams.put("term", term);
+        simpleFindParams.put("courseId", courseId);
+        simpleFindParams.put("schemeId", schemeId);
+
+        List<Long> quesIds = questions.stream().map(CourseDesignQuestion ::getId).collect(Collectors.toList());
+
+        for (Long classId : classIds){
+            ClassEntity classEntity = classDao.find(classId);
+            List<Student> students = studentDao.findByClassId(classId);
+            students = students.stream()
+                    // 筛选
+                    .filter(s -> search == null || "".equals(search) || classEntity.getName().contains(search) || s.getUsername().contains(search) || s.getName().contains(search))
+                    .collect(Collectors.toList());
+            // 学生全被过滤，不继续
+            if (IterableUtils.isEmpty(students)) {
+                continue;
+            }
+            simpleFindParams.put("classId", classId);
+            //这个班的课程设计题做题数据
+            List<CourseDesignExercise> courseDesignExercises = courseDesignExerciseDao.simpleFindList(simpleFindParams);
+            if (IterableUtils.isEmpty(courseDesignExercises)){
+                log.info("班级{}作业表{}没有做题数据", classId, schemeId);
+                courseDesignExercises = Collections.emptyList();
+            }
 
 
+            Map<Integer, List<CourseDesignExercise>> stuExeMap = courseDesignExercises.stream()
+                    .collect(Collectors.groupingBy(CourseDesignExercise ::getStudentId));
+
+
+            List<CourseDesignScore> stuCourseDesignScore = new ArrayList<>();
+            //一次性获取指定班级，指定作业表的所有课程设计题分数数据
+            for (Long quesId : quesIds){
+                stuCourseDesignScore.addAll(courseDesignScoreDao.findByClassIdAndLabQuestionId(classId, quesId));
+            }
+            //每个同学的课程设计题成绩数据
+            Map<Long, List<CourseDesignScore>> stuScoreMap = stuCourseDesignScore.stream()
+                    .collect(Collectors.groupingBy(CourseDesignScore::getStudentId));
+            for (Student student : students){
+                List<CourseDesignExercise> list = stuExeMap.get(student.getId().intValue());
+
+                if (IterableUtils.isEmpty(list)){
+                    log.info("班级{}作业表{}学生{}没有做题数据", classId, schemeId, student.getId());
+                    continue;
+                }
+                Map<Integer, CourseDesignExercise>proExeMap = list.stream()
+                        .collect(Collectors.toMap(CourseDesignExercise::getQuestionId, e -> e));
+                Map<Long, CourseDesignScore> proScoreMap = null;
+                if (!IterableUtils.isEmpty(stuScoreMap.get(student.getId()))){
+                    proScoreMap = stuScoreMap.get(student.getId())
+                            .stream()
+                            .distinct()
+                            .collect(Collectors.toMap(
+                                    CourseDesignScore::getCourseDesignExerciseId,
+                                    e -> e,
+                                    BinaryOperator.maxBy(
+                                            (o1, o2) -> o1.getCreateTime().before(o2.getCreateTime() )? 0 : -1)));
+                }
+                //所有课程设计题的总分
+                Float totalScore = 0F;
+                List<Integer> status = new ArrayList<>();
+                //分数
+                List<CourseDesignScore> courseDesignScores = new ArrayList<>();
+                for (Integer chapter:chapterList){
+                    List<CourseDesignQuestion> quesList = chapterQuesMap.get(chapter);
+                    for (CourseDesignQuestion courseDesignQuestion:quesList){
+                        CourseDesignExercise courseDesignExercise = proExeMap.get(courseDesignQuestion.getId().intValue());
+                        if (Objects.isNull(courseDesignExercise)){
+                            log.info("班级'{}'作业表'{}'学生'{}'题目'{}'没有做题数据", classId, schemeId, student.getId(), courseDesignQuestion.getId());
+                            continue;
+                        }
+                        //获取课程设计题状态
+                        status.add(courseDesignExercise.getExerciseStatus());
+                        //初始化CourseDesignScore
+                        CourseDesignScore courseDesignScore = null;
+                        if (proScoreMap != null){
+                            courseDesignScore = proScoreMap.get(courseDesignExercise.getId());
+                        }
+                        if (Objects.isNull(courseDesignScore)){
+                            courseDesignScore = new CourseDesignScore();
+                            courseDesignScore.init(courseDesignExercise.getId(),student.getId());
+                            courseDesignScoreDao.insert(courseDesignScore);
+                        }
+                        totalScore += courseDesignScore.getScore();
+                        courseDesignScores.add(courseDesignScore);
+                    }
+                }
+                StuCourseDesignScore score = new StuCourseDesignScore();
+                score.setScore(totalScore);
+                totalScore /= list.size();
+                score.setSid(student.getId());
+                score.setCid(classId);
+                score.setClassName(classEntity.getName());
+                score.setUsername(student.getUsername());
+                score.setName(student.getName());
+                score.setSex(student.getSex());
+                score.setCourseDesignScore(courseDesignScores);
+                score.setTotalScore(totalScore);
+                score.setStatus(status);
+                studentDataList.add(score);
+
+            }
+        }
+
+        studentDataList.sort(new SortComparator(StuCourseDesignScore.class,sortPropertyName,sortRule,"className"));
+        result.setStudentData(PageUtil.toPage(studentDataList,pageNumber,pageSize));
+        result.setCourseDesignQuestions(resCourseDesignQuestionList);
+        return result;
+    }
 }

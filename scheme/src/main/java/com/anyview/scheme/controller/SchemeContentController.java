@@ -173,6 +173,29 @@ public class SchemeContentController {
         return ResultDto.buildSuccessMessage("删除成功");
     }
 
+    /**
+     * 查询某张课程设计题作业表内所有的题目
+     */
+    @GetMapping("/courseDesign"+ CommonOperation.LIST)
+    public ResultDto<?>listCourseDesignSchemeContent(
+            @RequestParam("schemeId") Long schemeId,
+            String questionName,
+            String sortPropertyName,
+            String sortRule,
+            @RequestParam("pageNumber") Integer pageNumber,
+            @RequestParam("pageSize") Integer pageSize
+    ) {
+        Map<String, Object> params = new HashMap<>();
+        //作业表id
+        params.put("schemeId", schemeId);
+        //搜索框参数
+        params.put("questionName", questionName);
+        //排序参数
+        params.put("sortPropertyName", sortPropertyName);
+        params.put("sortRule", sortRule);
+
+        return ResultDto.buildSuccessData(courseDesignSchemeContentService.findCourseDesignSchemeContent(pageNumber, pageSize, params));
+    }
 
     /**
      * 查询某张实验题题作业表内所有的题目

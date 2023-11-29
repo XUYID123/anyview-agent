@@ -63,7 +63,7 @@ public class SaveScoreTableTask implements Runnable {
             Map<String, Long> param = new HashMap<>(2);
             param.put(ScoreTableDao.PARAM_SID, studentId);
             param.put(ScoreTableDao.PARAM_CID, classId);
-            List<Long> existedVids = scoreTableService.findByParams(param).stream().map(ScoreTable::getVid).collect(Collectors.toList());
+            Set<Long> existedVids = scoreTableService.findByParams(param).stream().map(ScoreTable::getVid).collect(Collectors.toSet());
 //            需要添加的
             List<ScoreTable> needInsert =VIDS.stream().filter(id -> !existedVids.contains(id)).map(schemeId -> {
                 Integer practiceProportion = scoreTableService.findPracticeProportion(schemeId, classId);

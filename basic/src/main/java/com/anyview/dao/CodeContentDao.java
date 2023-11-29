@@ -1,6 +1,8 @@
 package com.anyview.dao;
 
 import com.anyview.entity.CodeContent;
+import com.anyview.entity.CourseDesignCodeContent;
+import org.apache.ibatis.annotations.Param;
 import org.apache.xmlbeans.impl.xb.ltgfmt.Code;
 
 import java.util.List;
@@ -40,4 +42,11 @@ public interface CodeContentDao  extends BaseDao<Long, CodeContent>{
      * @return 代码信息
      */
     List<CodeContent> queryAllCodeContentByLabExerciseId(Long labExerciseId);
+
+    /**
+     * 查询作业数据中所有的代码信息
+     * @param courseDesignExerciseId 作业数据id
+     * @return 代码信息
+     */
+    List<CourseDesignCodeContent> queryAllCodeContentByCourseDesignExerciseId(@Param("courseDesignExerciseId") Long courseDesignExerciseId);
 }

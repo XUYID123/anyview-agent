@@ -31,10 +31,7 @@
 
 	<sql id="set_column">
 		<if test="eContent != null and eContent != ''">
-			eContent = #{eContent},
-		</if>
-		<if test="courseDesignExerciseId != null and courseDesignExerciseId > 0">
-			course_design_exercise_id = #{courseDesignExerciseId},
+			e_Content = #{eContent},
 		</if>
 		<if test="breakpoint != null and breakpoint != ''">
 			breakpoint = #{breakpoint},

@@ -143,33 +143,10 @@
         </where>
     </select>
 
-    <select id="simpleFindList" resultMap="CourseDesignExerciseResultMap">
-        SELECT et.* FROM course_arrange ca
-        INNER JOIN scheme_course_arrange sca on ca.ID = sca.CTCID
-        INNER JOIN t_course_design_exercise AS et on  et.class_id = ca.CID AND sca.VID = et.scheme_id
-        WHERE ca.Enabled = 1 AND et.Enabled = 1
-        <if test="term != null and term != ''">
-            AND ca.Term = #{term}
-        </if>
-        <if test="teacherId != null">
-            and ca.TID = #{teacherId}
-        </if>
-        <if test="courseId != null">
-            and ca.CourseID = #{courseId}
-        </if>
-        <if test="studentId != null">
-            and et.student_id = #{studentId}
-        </if>
-        <if test="classId != null">
-            and ca.CID = #{classId}
-        </if>
-        <if test="schemeId != null">
-            and sca.VID = #{schemeId}
-        </if>
-        <if test="questionId != null">
-            and et.question_id = #{questionId}
-        </if>
-        GROUP BY et.id
+    <select id="find" resultMap="CourseDesignExerciseResultMap">
+        SELECT * FROM t_course_design_exercise cse
+        WHERE cse.Enabled = 1
+          AND cse.id = #{id}
     </select>
 
 </mapper>

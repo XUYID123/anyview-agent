@@ -7,14 +7,13 @@ import lombok.NoArgsConstructor;
 import java.util.Date;
 
 /**
- * @author ou`zi`ming
- * @date 2023年11月26日19时
- * discription
+ * @author hjq
+ * @date 2023/11/28 22:26
  */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CourseDesignScore implements AnyviewEntity {
+public class CourseDesignScore implements AnyviewEntity{
     private Long id;
 
     private Long studentId;
@@ -27,19 +26,19 @@ public class CourseDesignScore implements AnyviewEntity {
 
     private Integer enabled;
 
-    private Integer updatePersonRoleId;
-
     private Long updatePersonId;
+
+    private Integer updatePersonRoleId;
 
     private Date updateTime;
 
-    private Integer createPersonRoleId;
-
     private Long createPersonId;
+
+    private Integer createPersonRoleId;
 
     private Date createTime;
 
-    public void init(Long courseDesignExerciseId, Long studentId){
+    public void init(Long courseDesignExerciseId, Long studentId) {
         this.setScore(0);
         this.setCourseDesignExerciseId(courseDesignExerciseId);
         this.setStudentId(studentId);

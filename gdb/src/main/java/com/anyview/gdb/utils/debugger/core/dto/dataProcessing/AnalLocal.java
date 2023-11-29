@@ -35,6 +35,8 @@ public class AnalLocal {
 
     private Map<String, String> allocAddressMap = new HashMap<>();
 
+    private int structNum = 0;
+
     private GdbReader gdbReader;
     /** 可视化数据表中的所有数据域长度变量名，作为缓存进行快速查询 */
     private Map<String, Set<Map<String, String>>> sizeNameMap = new HashMap<>();
@@ -271,7 +273,8 @@ public class AnalLocal {
             }
 
             // 处理结构体、结构体指针、联合体
-            if ((firstMember.contains("struct") || firstMember.contains("union"))&& !var.getType().contains("[")) {
+            // 如果 structNum 大于200，说明可能存在野指针，解析陷入死循环，不再解析结构体
+            if ((firstMember.contains("struct") || firstMember.contains("union")) && !var.getType().contains("[") && structNum++ < 100) {
                 if (var.getValue().contains("0x0")) {
                     vars.add(var);
                     continue;

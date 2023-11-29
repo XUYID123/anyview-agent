@@ -5,6 +5,10 @@ import com.anyview.user.dto.SaveCodeExerciseTask;
 import com.anyview.user.dto.SaveCourseDesignExerciseTask;
 import com.anyview.user.dto.SaveExerciseTaskContext;
 import com.anyview.user.dto.SaveLabExerciseTask;
+import com.anyview.user.init.ExerciseInit;
+import com.anyview.user.init.SaveCodeExercise;
+import com.anyview.user.init.SaveCourseExercise;
+import com.anyview.user.init.SaveLabExercise;
 import com.anyview.user.service.ClassService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -72,16 +76,24 @@ public class ExerciseController {
 	 */
 	@RequestMapping("/class/{classId}")
 	public ResultDto<?> reloadClassExercise(@PathVariable Long classId) {
-		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
-		context.setTask(new SaveCodeExerciseTask());
-		// 执行异步任务
-		context.reloadOneClassExercisesByAsync(classId);
-		context.setTask(new SaveLabExerciseTask());
-		context.reloadOneClassExercisesByAsync(classId);
-		context.setTask(new SaveCourseDesignExerciseTask());
-		context.reloadOneClassExercisesByAsync(classId);
-		// 返回报告
-		return context.getCurrentReport();
+//		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
+//		context.setTask(new SaveCodeExerciseTask());
+//		// 执行异步任务
+//		context.reloadOneClassExercisesByAsync(classId);
+//		context.setTask(new SaveLabExerciseTask());
+//		context.reloadOneClassExercisesByAsync(classId);
+//		context.setTask(new SaveCourseDesignExerciseTask());
+//		context.reloadOneClassExercisesByAsync(classId);
+//		// 返回报告
+//		return context.getCurrentReport();
+
+		SaveCodeExercise saveCodeExercise = new SaveCodeExercise();
+		saveCodeExercise.reloadOneClassExercise(classId);
+		SaveLabExercise saveLabExercise = new SaveLabExercise();
+		saveLabExercise.reloadOneClassExercise(classId);
+		SaveCourseExercise saveCourseExercise = new SaveCourseExercise();
+		saveCourseExercise.reloadOneClassExercise(classId);
+		return ResultDto.buildSuccessResult();
 	}
 
 	/**

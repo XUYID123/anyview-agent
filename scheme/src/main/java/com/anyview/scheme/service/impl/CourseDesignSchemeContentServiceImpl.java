@@ -1,17 +1,23 @@
 package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.QuestionEnum;
+import com.anyview.dao.CourseDesignQuestionDao;
 import com.anyview.dao.CourseDesignSchemeContentDao;
 import com.anyview.dao.SchemeDao;
-import com.anyview.entity.CourseDesignSchemeContent;
-import com.anyview.entity.Scheme;
-import com.anyview.entity.SchemeContentTable;
+import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.dto.AnyviewPageable;
+import com.anyview.entity.*;
+import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
+import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.service.ClassService;
 import com.anyview.scheme.service.CourseDesignSchemeContentService;
 import com.anyview.scheme.service.SchemeService;
 import com.anyview.scheme.service.UserFeignService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
+import org.dozer.DozerBeanMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +26,8 @@ import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class CourseDesignSchemeContentServiceImpl extends BaseServiceImpl<Long, CourseDesignSchemeContent> implements CourseDesignSchemeContentService {
@@ -29,6 +37,9 @@ public class CourseDesignSchemeContentServiceImpl extends BaseServiceImpl<Long, 
 
     @Resource
     private SchemeDao schemeDao;
+
+    @Resource
+    private CourseDesignQuestionDao courseDesignQuestionDao;
 
     @Resource
     private ClassService classService;
@@ -81,6 +92,26 @@ public class CourseDesignSchemeContentServiceImpl extends BaseServiceImpl<Long, 
         questionIdList.forEach(questionId -> delete(schemeId, questionId));
     }
 
+    @Override
+    public PageInfo<CourseDesignQuestionDto> findCourseDesignSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params) {
+        //创建对象时已经检查了是否分页安全
+        AnyviewPageable anyviewPageable = new AnyviewPageable(pageNumber, pageSize, params);
+        if (anyviewPageable.isPageable()) {
+            PageHelper.startPage(pageNumber, pageSize);
+        }
+        List<CourseDesignQuestion> courseDesignQuestions = courseDesignQuestionDao.findBySchemeIdAndQuestionName(params);
+        List<CourseDesignQuestionDto> courseDesignQuestionDtos =  courseDesignQuestions.stream().map(p->{
+            DozerBeanMapper dozerBeanMapper = new DozerBeanMapper();
+            CourseDesignQuestionDto courseDesignQuestionDto = dozerBeanMapper.map(p,CourseDesignQuestionDto.class);
+            courseDesignQuestionDto.setSchemeId((Long)params.get("schemeId"));
+            return courseDesignQuestionDto;
+        }).collect(Collectors.toList());
+        PageInfo<CourseDesignQuestion> pageInfo = new PageInfo<>(courseDesignQuestions);
+        AnyviewPageInfo<CourseDesignQuestionDto> courseDesignQuestionDtoAnyviewPageInfo = new AnyviewPageInfo<>(courseDesignQuestionDtos);
+        courseDesignQuestionDtoAnyviewPageInfo.setTotal(pageInfo.getTotal());
+        return courseDesignQuestionDtoAnyviewPageInfo;
+    }
+
     public void delete(Long schemeId, Long questionId) {
         courseDesignSchemeContentDao.deleteBySchemeIdAndQuestionId(schemeId, questionId);
     }
@@ -95,7 +126,7 @@ public class CourseDesignSchemeContentServiceImpl extends BaseServiceImpl<Long, 
     }
 
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
-    void addQuestionToScheme(List<CourseDesignSchemeContent> courseDesignSchemeContents, Long schemeId) {
+    public void addQuestionToScheme(List<CourseDesignSchemeContent> courseDesignSchemeContents, Long schemeId) {
         for (CourseDesignSchemeContent courseDesignSchemeContent : courseDesignSchemeContents) {
             insert(courseDesignSchemeContent);
         }

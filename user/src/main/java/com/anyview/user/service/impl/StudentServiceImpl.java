@@ -19,8 +19,6 @@ import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronizationAdapter;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -208,11 +206,11 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 
 		List<Student> students = studentDao.findByParams(map);
 //		存在但姓名与数据库不匹配
-		if (!students.isEmpty()&&!students.get(0).getName().equals(student.getName())){
+		if (students.size()>0&&!students.get(0).getName().equals(student.getName())){
 			return ResultDto.buildSimpleErrorMessage("姓名输入错误");
 		}
 //		学生不存在，增加到数据库 添加班级学生关系
-		if(students.isEmpty()){
+		if(students.size()==0){
 			insert(student);
 		}
 //		存在且姓名与数据库匹配，此时id为null，需要过滤重复班级(这种情况是要把不在老师班级但在数据库中存在的学生加入当前教师班级，比如重修)
@@ -221,27 +219,21 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 //			已经添加的班级id
 			List<Long> oldClass = classAndStudentService.findByStudentId(student.getId()).stream().map(ClassAndStudent::getCid).collect(Collectors.toList());
 			classIds=classIds.stream().filter(e->!oldClass.contains(e)).collect(Collectors.toList());
-			if (classIds.isEmpty()){
+			if (classIds.size()==0){
 				return ResultDto.buildSimpleErrorMessage("学生已在该班级");
 			}
 		}
 		// 再添加学生-班级关系
 		classAndStudentService.insert(student, classIds);
-		//异步更新在事务提交后执行，否则可能会导致事务未提交异步线程获取不到班级关系
-		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
-			@Override
-			public void afterCommit() {
-				SaveExerciseTaskContext context = new SaveExerciseTaskContext();
-				context.setTask(new SaveCodeExerciseTask());
-				// 最后更新学生的做题数据
-				context.reloadOneStudentExercisesByAsync(student.getId());
-				context.setTask(new SaveLabExerciseTask());
-				context.reloadOneStudentExercisesByAsync(student.getId());
-				//更新学生的scoreTable
-				SaveScoreTableTask task = new SaveScoreTableTask();
-				task.reloadOneStudentScoreTableByAsync(student.getId());
-			}
-		});
+		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
+		context.setTask(new SaveCodeExerciseTask());
+		// 最后更新学生的做题数据
+		context.reloadOneStudentExercisesByAsync(student.getId());
+		context.setTask(new SaveLabExerciseTask());
+		context.reloadOneStudentExercisesByAsync(student.getId());
+		//更新学生的scoreTable
+		SaveScoreTableTask task = new SaveScoreTableTask();
+		task.reloadOneStudentScoreTableByAsync(student.getId());
 		return ResultDto.buildSuccessResult("添加成功", PropertyProvider.studentDefaultPassword);
 	}
 
@@ -264,21 +256,15 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		// 再添加学生-班级关系
 		classAndStudentService.insert(student, selectedClassIds);
 		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
-		//异步更新在事务提交后执行，否则可能会导致事务未提交异步线程获取不到班级关系
-		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
-			@Override
-			public void afterCommit() {
-				context.setTask(new SaveCodeExerciseTask());
-				// 最后更新学生的做题数据
-				context.reloadOneStudentExercisesByAsync(student.getId());
-				SaveExerciseTaskContext context1 = new SaveExerciseTaskContext();
-				context1.setTask(new SaveLabExerciseTask());
-				context1.reloadOneStudentExercisesByAsync(student.getId());
-				//更新学生的scoreTable
-				SaveScoreTableTask task = new SaveScoreTableTask();
-				task.reloadOneStudentScoreTableByAsync(student.getId());
-			}
-		});
+		context.setTask(new SaveCodeExerciseTask());
+		// 最后更新学生的做题数据
+		context.reloadOneStudentExercisesByAsync(student.getId());
+		SaveExerciseTaskContext context1 = new SaveExerciseTaskContext();
+		context1.setTask(new SaveLabExerciseTask());
+		context1.reloadOneStudentExercisesByAsync(student.getId());
+		//更新学生的scoreTable
+		SaveScoreTableTask task = new SaveScoreTableTask();
+		task.reloadOneStudentScoreTableByAsync(student.getId());
 	}
 
 	@Override

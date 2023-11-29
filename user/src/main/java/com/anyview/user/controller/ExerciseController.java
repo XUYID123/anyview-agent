@@ -179,7 +179,8 @@ public class ExerciseController {
 	 */
 	@RequestMapping("/report")
 	public ResultDto<?> getReport() {
-		return ResultDto.buildSuccessResult();
+		SaveExerciseTaskContext context = new SaveExerciseTaskContext();
+		return context.getCurrentReport();
 	}
 
 }

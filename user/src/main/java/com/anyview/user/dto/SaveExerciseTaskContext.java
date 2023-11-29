@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
  * @author Makonike
  * @date 2022-06-02 10:52
  **/
+@Deprecated
 public class SaveExerciseTaskContext {
 
     /** 最多展示的任务的数量 **/

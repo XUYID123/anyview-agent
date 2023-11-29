@@ -19,6 +19,7 @@ import java.util.stream.Stream;
  * @author hjq
  * @date 2023/4/3 18:33
  */
+@Deprecated
 public class SaveScoreTableTask implements Runnable {
 
     private List<Long> VIDS;

@@ -40,6 +40,14 @@ public interface UserFeignService {
     ResultDto<?> reloadClassLabExercise(@PathVariable Long classId);
 
     /**
+     * 异步更新班级的课程设计题做题数据
+     * @param classId 班级id
+     * @return 更新做题数据的进度
+     */
+    @RequestMapping("/exercise/course/class/{classId}")
+    ResultDto<?> reloadClassCourseExercise(@PathVariable Long classId);
+
+    /**
      * 异步更新学生的做题数据
      * @param studentId 学生id
      * @return 更新做题数据的进度
@@ -56,12 +64,20 @@ public interface UserFeignService {
     ResultDto<?> reloadStudentCodeExercise(@PathVariable Long studentId);
 
     /**
-     * 异步更新班级的实验题做题数据
+     * 异步更新学生的实验题做题数据
      * @param studentId 学生id
      * @return 更新做题数据的进度
      */
     @RequestMapping("/exercise/lab/student/{studentId}")
     ResultDto<?> reloadStudentLabExercise(@PathVariable Long studentId);
+
+    /**
+     * 异步更新学生的课程设计题做题数据
+     * @param studentId 学生id
+     * @return 更新做题数据的进度
+     */
+    @RequestMapping("/exercise/course/student/{studentId}")
+    ResultDto<?> reloadStudentCourseExercise(@PathVariable Long studentId);
 
     /***
      * 获取更新做题数据的进度

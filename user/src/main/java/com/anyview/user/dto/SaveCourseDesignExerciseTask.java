@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
  * @author hxj
  * @date 2023-11-17
  */
+@Deprecated
 public class SaveCourseDesignExerciseTask extends SaveTaskStrategy{
 
     public SaveCourseDesignExerciseTask() {

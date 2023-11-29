@@ -1,6 +1,7 @@
 package com.anyview.scheme.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.anyview.constants.FileEnum;
 import com.anyview.dao.FileCourseDesignExerciseDao;
 import com.anyview.dao.FileInformationDao;
 import com.anyview.dao.StudentDao;
@@ -74,15 +75,16 @@ public class CourseDesignFileServiceImpl implements CourseDesignFileService {
         realityName = username + studentName + time + "." + extension;
         // 设置保存目录
 //        timeDir += "/" + "courseDesign";
-        isSuccess = minioUtil.uploadFile(realityName, timeDir, multipartFile);
-        insertFileInformation(realityName, filename);
+        insertOrUpdateFileInformation(realityName, filename);
         Long fileId = fileInformationDao.findByRealityNameLike(realityName).getId();
         // 关联练习和文件
         fileCourseDesignExerciseDao.insertWithCourseDesignExerciseId(fileId, exerciseId, student.getId(), timeDir);
+        isSuccess = minioUtil.uploadFile(realityName, timeDir, multipartFile);
         //根据不同类型返回不同result
         JSONObject object = new JSONObject();
         object.put("url", readUrl + timeDir + "/" + realityName);
         object.put("type", FileUtil.getFileType(filename));
+        // TODO:判断文件格式要修改一下，现在会返回"isSuccess": false
         object.put("isSuccess", isSuccess && Objects.nonNull(FileUtil.getFileType(filename)));
         return object;
     }
@@ -104,7 +106,8 @@ public class CourseDesignFileServiceImpl implements CourseDesignFileService {
     /**
      * 存储文件信息到数据库
      */
-    private void insertFileInformation(String realityName, String filename) {
+    // TODO: 覆盖文件这里还是有点问题，这样不能关联到练习，现在这种名字用户名的判断，可能导致题目冲突，互相覆盖
+    private void insertOrUpdateFileInformation(String realityName, String filename) {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         FileInformation fileInformation = new FileInformation();
         fileInformation.setCreatedUserData(userInfo);
@@ -115,9 +118,12 @@ public class CourseDesignFileServiceImpl implements CourseDesignFileService {
         // 去除日期和后缀模糊查询，保证只有一个文件
         if (fileInformationDao.findByRealityNameLike(realityName.substring(0, realityName.length() - 12)) != null) {
             fileInformationDao.update(fileInformation);
+        }else {
+            fileInformationDao.insert(fileInformation);
         }
-        fileInformationDao.insert(fileInformation);
     }
 
-
+    private Integer getFileType(String filename) {
+        return null;
+    }
 }

@@ -72,7 +72,7 @@ public class FileUtil {
     }
 
     public static boolean isWordOrPdf(String filename) {
-        String fileType = "(.*\\.?(?i)(docx|pdf))$";
+        String fileType = "(.*\\.?(?i)(doc|docx|pdf))$";
         return filename.matches(fileType);
     }
 

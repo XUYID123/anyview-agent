@@ -30,4 +30,13 @@ public interface CatalogDao extends BaseDao<Long,CatalogInfo>{
      * @return :
      */
     List<CatalogInfo> getLabCatalogs(@Param("vid") Long schemeId, @Param("sid") Long sid, @Param("cid") Long cid);
+
+    /**
+     * 课程设计题虚拟作业表 获取学生做题详细信息
+     * @param vid 作业表id
+     * @param sid 学生id
+     * @param cid 班级id
+     * @return :
+     */
+    List<CatalogInfo> getCourseDesignCatalogs(@Param("vid") Long vid, @Param("sid") Long sid, @Param("cid") Long cid);
 }

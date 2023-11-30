@@ -34,10 +34,71 @@
         <result property="exceptionCount" column="ExceptionCount" />
         <result property="updateTime" column="update_time" />
         <result property="exerciseStatus" column="ExerciseStatus" />
-
     </resultMap>
 
+    <sql id="basic_column">
+        id,
+        student_id,
+        class_id,
+        scheme_id,
+        question_id,
+        exercise_comment,
+        accum_time,
+        score,
+        RunCount,
+        RunErrCount,
+        RunRightCount,
+        CmpCount,
+        CmpRightCount,
+        CmpErrorCount,
+        DebugCount,
+        LastTime,
+        CreateTime,
+        pageScore,
+        attitudeScore,
+        watchpoints,
+        ExceptionCount,
+        ManualPaperScore,
+        ManualAttitudeScore,
+        update_time,
+        commentStatus,
+        ExerciseStatus
+    </sql>
 
+    <sql id="basic_value">
+        #{id},
+        #{studentId},
+        #{classId},
+        #{schemeId},
+        #{questionId},
+        #{exerciseComment},
+        #{accumTime},
+        #{score},
+        #{runCount},
+        #{runErrCount},
+        #{runRightCount},
+        #{cmpCount},
+        #{cmpRightCount},
+        #{cmpErrorCount},
+        #{debugCount},
+        #{lastTime},
+        #{createTime},
+        #{pageScore},
+        #{attitudeScore},
+        #{watchPoints},
+        #{exceptionCount},
+        #{manualPaperScore},
+        #{manualAttitudeScore},
+        #{updateTime},
+        #{commentStatus},
+        #{exerciseStatus}
+    </sql>
+
+    <insert id="insertIgnore">
+        insert ignore into t_course_design_exercise
+        (<include refid="basic_column"/>)
+        VALUES (<include refid="basic_value"/>)
+    </insert>
 
 
     <select id="getExerciseByEid" resultMap="CourseDesignExerciseResultMap">
@@ -52,6 +113,40 @@
         WHERE id = #{id}
     </update>
 
+    <select id="findByParams" resultMap="CourseDesignExerciseResultMap">
+        SELECT et.*
+        FROM t_course_design_exercise AS et
+        INNER JOIN studenttable AS st ON st.SID = et.student_id
+        <where>
+            st.Enabled = 1
+            <if test="enabled == true">
+                AND et.Enabled = 1
+            </if>
+            <if test="id != null and id !=''">
+                AND et.id = #{id}
+            </if>
+            <if test="questionId != null and questionId !=''">
+                AND et.question_id = #{questionId}
+            </if>
+            <if test="schemeId != null">
+                AND et.scheme_id = #{schemeId}
+            </if>
+            <if test="studentId != null">
+                AND et.student_id = #{studentId}
+            </if>
+            <if test="classId != null">
+                AND et.class_id = #{classId}
+            </if>
+            <if test="exerciseStatus != null">
+                AND et.ExerciseStatus = #{exerciseStatus}
+            </if>
+        </where>
+    </select>
 
+    <select id="find" resultMap="CourseDesignExerciseResultMap">
+        SELECT * FROM t_course_design_exercise cse
+        WHERE cse.Enabled = 1
+          AND cse.id = #{id}
+    </select>
 
 </mapper>

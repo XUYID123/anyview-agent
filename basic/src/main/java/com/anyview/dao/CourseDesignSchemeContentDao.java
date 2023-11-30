@@ -19,4 +19,11 @@ public interface CourseDesignSchemeContentDao extends BaseDao<Long, CourseDesign
      * @return 更新条数
      */
     Long updateScoreByCourseDesignQuestionIdAndSchemeId(@Param("questionId") Long questionId, @Param("schemeId") Long schemeId, @Param("score") Float score);
+
+    /**
+     * 根据schemeId和课程设计题id，删除一个courseDesignSchemeContent
+     * @param schemeId ： 作业表id
+     * @param questionId ：课程设计题id
+     */
+    void deleteBySchemeIdAndQuestionId(Long schemeId, Long questionId);
 }

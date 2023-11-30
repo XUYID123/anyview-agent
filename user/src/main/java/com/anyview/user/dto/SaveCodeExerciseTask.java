@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
  * @author pyc & Makonike
  * @date 2020/11/18 22:25
  */
+@Deprecated
 public class SaveCodeExerciseTask extends SaveTaskStrategy {
 
 	public SaveCodeExerciseTask() {

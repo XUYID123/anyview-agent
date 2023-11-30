@@ -225,7 +225,7 @@
 
     <select id="findByParams" resultMap="CourseDesignQuestionResultMap">
         SELECT
-        p.id
+         p.id
         ,p.name
         ,p.chapter
         ,p.public_level
@@ -437,6 +437,64 @@
           AND p.bank_id = #{bankId}
         GROUP BY p.id
         ORDER BY p.chapter ,p.name
+    </select>
+
+    <select id="findBySchemeId" resultMap="CourseDesignQuestionResultMap">
+         SELECT
+         p.id
+        ,p.name
+        ,p.chapter
+        ,p.public_level
+        ,p.difficulty
+        ,p.type
+        ,p.remark
+        ,p.subject
+        ,p.bank_id
+        ,p.CreateTime
+        ,p.CreatePersonId
+        ,p.CreatePersonRoleId
+        ,p.UpdateTime
+        ,p.UpdatePersonId
+        ,p.UpdatePersonRoleId
+        ,p.Enabled
+        FROM t_course_design_question AS p
+        INNER JOIN t_course_design_scheme_content AS sc ON sc.question_id = p.id
+        INNER JOIN schemetable AS s ON s.VID = sc.scheme_id
+        WHERE p.Enabled = 1
+        AND sc.Enabled = 1
+        AND s.VID = #{schemeId}
+        GROUP BY p.id
+    </select>
+    
+    <select id="findBySchemeIdAndQuestionName" resultMap="CourseDesignQuestionResultMap">
+        SELECT
+        p.id
+        ,p.name
+        ,p.chapter
+        ,p.difficulty
+        ,p.remark
+        ,p.subject
+        <!-- schemeContentTable -->
+        ,sc.Score
+        <!-- knowledge_point -->
+        ,GROUP_CONCAT(kp.name) AS knowledgePointNames
+        <!-- problemlibtable -->
+        ,lib.LName AS questionBankName
+        FROM t_course_design_question AS p
+        LEFT JOIN t_course_design_scheme_content AS sc ON sc.question_id = p.id
+        LEFT JOIN schemetable AS s ON s.VID = sc.scheme_id
+        LEFT JOIN t_course_design_question_knowledge_point AS pkp ON pkp.course_design_question_id=p.id
+        LEFT JOIN knowledge_point AS kp ON kp.id=pkp.knowledge_point_id
+        LEFT JOIN problemlibtable AS lib ON lib.LID = p.bank_id
+        WHERE p.Enabled = 1
+        AND sc.Enabled = 1
+        AND s.VID = #{schemeId}
+        <if test="questionName != null and questionName != ''">
+            AND p.name LIKE CONCAT('%',#{questionName},'%')
+        </if>
+        GROUP BY p.id
+        <!-- 排序设置,即使不在map中设置sortPropertyName和sortRule,也不会报错 -->
+        ORDER BY <include refid="order_column"/> <include refid="order_rule"/>
     </select>
 
 </mapper>

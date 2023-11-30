@@ -14,6 +14,14 @@
 		<result property="path" column="path"/>
 	</resultMap>
 
+	<resultMap id="CourseDesignCodeContentEntityResultMap" type="com.anyview.entity.CourseDesignCodeContent">
+		<id property="codeContentId" column="code_content_id"/>
+		<result property="eContent" column="e_content"/>
+		<result property="courseDesignExerciseId" column="lab_exercise_id"/>
+		<result property="breakpoint" column="breakpoint"/>
+		<result property="path" column="path"/>
+	</resultMap>
+
 	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
 	<sql id="base_column">
 		code_content_id
@@ -60,5 +68,11 @@
 		SELECT *
 		FROM t_code_content
 		WHERE lab_exercise_id = #{labExerciseId}
+	</select>
+
+	<select id="queryAllCodeContentByCourseDesignExerciseId" resultMap="CourseDesignCodeContentEntityResultMap">
+		SELECT *
+		FROM t_course_design_code_content
+		WHERE course_design_exercise_id = #{courseDesignExerciseId}
 	</select>
 </mapper>

@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +21,7 @@ import java.util.Map;
 @Service
 public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> implements LabExerciseService {
 
-    @Autowired
+    @Resource
     private LabExerciseDao labExerciseDao;
 
     @Override

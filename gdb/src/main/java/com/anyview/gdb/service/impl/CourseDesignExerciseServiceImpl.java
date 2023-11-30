@@ -95,7 +95,7 @@ public class CourseDesignExerciseServiceImpl implements CourseDesignExerciseServ
                     return  result;
                 }
                 // 更新
-                if(courseDesignCodeContentDao.update(content) <= 0){
+                if(courseDesignCodeContentDao.updateCourseDesignCodeContent(content) <= 0){
                     // 更新失败
                     // 回滚
                     TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
@@ -111,7 +111,7 @@ public class CourseDesignExerciseServiceImpl implements CourseDesignExerciseServ
                 if(result.isErrorResult()){
                     return  result;
                 }
-                if(courseDesignCodeContentDao.insert(codeContent) <= 0) {
+                if(courseDesignCodeContentDao.insertCourseDesignCodeContent(codeContent) <= 0) {
                     // 回滚
                     TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
                     return ResultDto.buildSimpleErrorMessage("保存代码失败");
@@ -120,7 +120,7 @@ public class CourseDesignExerciseServiceImpl implements CourseDesignExerciseServ
         }
         // 删除逻辑
         for (CourseDesignCodeContent codeContent : codeContentList) {
-            courseDesignCodeContentDao.delete(codeContent.getCodeContentId());
+            courseDesignCodeContentDao.deleteByCourseDesignCodeContentId(codeContent.getCodeContentId());
         }
         return ResultDto.buildSuccessResult();
     }

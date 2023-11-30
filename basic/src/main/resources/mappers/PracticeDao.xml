@@ -336,5 +336,15 @@
         AND p.`Enabled` = 1
     </update>
 
+    <select id="selectPracticeByCId" resultType="com.anyview.entity.Practice">
+        SELECT
+            p.*
+        FROM
+            practice p
+                LEFT JOIN practice_classtable pc ON p.id = pc.practice_id
+        WHERE
+            pc.class_id = #{classId}
+          AND p.Enabled = 1
+    </select>
 
 </mapper>

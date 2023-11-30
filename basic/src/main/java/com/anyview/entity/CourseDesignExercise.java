@@ -99,11 +99,13 @@ public class CourseDesignExercise implements AnyviewEntity{
     private List<CourseDesignCodeContent> codeContentList;
 
 
-
-
-
-
-
-
-
+    public CourseDesignExercise(Long studentId, Long classId, Long schemeId, Long questionId, Float score, Date createTime, Integer exerciseStatus) {
+        this.studentId = studentId.intValue();
+        this.classId = classId.intValue();
+        this.schemeId = schemeId;
+        this.questionId = questionId.intValue();
+        this.score = score;
+        this.createTime = createTime;
+        this.exerciseStatus = exerciseStatus;
+    }
 }

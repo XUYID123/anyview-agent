@@ -1,5 +1,6 @@
 package com.anyview.user.provider;
 
+import com.anyview.dao.CourseDesignExerciseDao;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.user.service.*;
 import org.springframework.beans.BeansException;
@@ -44,6 +45,8 @@ public class BeanProvider implements ApplicationContextAware {
 
 	public static LabExerciseService labExerciseService;
 
+	public static CourseDesignExerciseService courseDesignExerciseService;
+
 	public static CourseArrangeService courseArrangeService;
 
 	public static CourseArrangeAndSchemeService courseArrangeAndSchemeService;
@@ -62,6 +65,8 @@ public class BeanProvider implements ApplicationContextAware {
 
 	public static ScoreTableService scoreTableService;
 
+	public static CourseDesignScoreService courseDesignScoreService;
+
 	@Override
 	public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
 		teacherService = applicationContext.getBean(TeacherService.class);
@@ -75,6 +80,7 @@ public class BeanProvider implements ApplicationContextAware {
 		exerciseService = applicationContext.getBean(ExerciseService.class);
 		practiceExerciseService = applicationContext.getBean(PracticeExerciseService.class);
 		labExerciseService = applicationContext.getBean(LabExerciseService.class);
+		courseDesignExerciseService = applicationContext.getBean(CourseDesignExerciseService.class);
 		courseArrangeService = applicationContext.getBean(CourseArrangeService.class);
 		courseArrangeAndSchemeService = applicationContext.getBean(CourseArrangeAndSchemeService.class);
 		schemeService = applicationContext.getBean(SchemeService.class);
@@ -85,5 +91,6 @@ public class BeanProvider implements ApplicationContextAware {
 		practiceQuestionService = applicationContext.getBean(PracticeQuestionService.class);
 		classAndStudentService = applicationContext.getBean(ClassAndStudentService.class);
 		scoreTableService = applicationContext.getBean(ScoreTableService.class);
+		courseDesignScoreService  = applicationContext.getBean(CourseDesignScoreService.class);
 	}
 }

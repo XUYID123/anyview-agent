@@ -1,6 +1,6 @@
 name: Build Service
-on: 
-  push: 
+on:
+  push:
     branches: [master]
 jobs:
 
@@ -17,67 +17,67 @@ jobs:
     container:
       # 使用支持docker的act镜像
       image: anyview.gdut.edu.cn/mirror-git/lib/ubuntu-java:act-latest
-      volumes: 
+      volumes:
         - /var/anyview/gitea_runner/cache:/root/.m2
     env:
       RUNNER_TOOL_CACHE: /toolcache
-      
-    
+
+
 
     steps:
 
-    - name: Checkout
-      uses: https://git.dsvision.net/actions/checkout@v3
-      with:
-        github-server-url: https://git.dsvision.net
+      - name: Checkout
+        uses: https://git.dsvision.net/actions/checkout@v3
+        with:
+          github-server-url: https://git.dsvision.net
 
-    - name: Files Changed
-      uses: https://git.dsvision.net/actions/paths-filter@v2
-      id: changes
-      with:
-        base: ${{ gitea.ref }}
-        filters: |
-          exercise:
-            - exercise/**
-            - basic/**
-            - pom.xml
-          gdb:
-            - gdb/**
-            - basic/**
-            - pom.xml
-          exam:
-            - exam/**
-            - basic/**
-            - pom.xml
-          user:
-            - user/**
-            - basic/**
-            - pom.xml
-          scheme:
-            - scheme/**
-            - basic/**
-            - pom.xml
-          gateway:
-            - gateway/**
-            - basic/**
-            - pom.xml
+      - name: Files Changed
+        uses: https://git.dsvision.net/actions/paths-filter@v2
+        id: changes
+        with:
+          base: ${{ gitea.ref }}
+          filters: |
+            exercise:
+              - exercise/**
+              - basic/**
+              - pom.xml
+            gdb:
+              - gdb/**
+              - basic/**
+              - pom.xml
+            exam:
+              - exam/**
+              - basic/**
+              - pom.xml
+            user:
+              - user/**
+              - basic/**
+              - pom.xml
+            scheme:
+              - scheme/**
+              - basic/**
+              - pom.xml
+            gateway:
+              - gateway/**
+              - basic/**
+              - pom.xml
 
-    - name: SetUp TagNmae
-      id: tag
-      run:  echo "::set-output name=date::$(date +'%Y%m%d%H%M')"
+      - name: SetUp TagNmae
+        id: tag
+        run:  echo "::set-output name=date::$(date +'%Y%m%d%H%M')"
 
-    - name: Build with Maven
-      run: |
-        mvn clean install
-        cd basic && mvn clean install            
+      - name: Build with Maven
+        run: |
+          mvn clean install
+          cd basic && mvn clean install            
 
   # files-changed:
   #   runs-on: runner1
   #   uses: ./.gitea/workflows/files-changed.yml        
 
-# TODO: 可以使用矩阵策略,使用strategy:matrix:service:${{ needs.pre-build.outputs.changes }},但是gitea action目前不支持解析表达式
-#       see https://github.com/go-gitea/gitea/issues/25179 ,如果按pr检查那样子使用build，会导致deploy作业被忽略
-# 这里之所以选择用if忽略那么多step而不忽略整个job是因为下一步的deploy依赖build的成功,被跳过就无法执行了,而 if: ${{ always() }}gitea actions目前还不支持
+  # TODO: 可以使用矩阵策略,使用strategy:matrix:service:${{ needs.pre-build.outputs.changes }},但是gitea action目前不支持解析表达式
+  #       see https://github.com/go-gitea/gitea/issues/25179 ,如果按pr检查那样子使用build，会导致deploy作业被忽略
+  # 这里之所以选择用if忽略那么多step而不忽略整个job是因为下一步的deploy依赖build的成功,被跳过就无法执行了,而 if: ${{ always() }}gitea actions目前还不支持
   build:
     env:
       RUNNER_TOOL_CACHE: /toolcache
@@ -100,194 +100,194 @@ jobs:
           - service: gateway
             isBuild: ${{ needs.pre-build.outputs.gateway }}
     needs: [pre-build]
-    runs-on: runner1 
+    runs-on: runner1
     container:
       # 使用支持docker的act镜像
       image: anyview.gdut.edu.cn/mirror-git/lib/ubuntu-java:act-latest
-      volumes: 
+      volumes:
         - /var/anyview/gitea_runner/cache:/root/.m2
 
-    steps:      
+    steps:
 
-    - name: Checkout
-      uses: https://git.dsvision.net/actions/checkout@v3
-      with:
-        github-server-url: https://git.dsvision.net
-      if: matrix.isBuild == 'true'
+      - name: Checkout
+        uses: https://git.dsvision.net/actions/checkout@v3
+        with:
+          github-server-url: https://git.dsvision.net
+        if: matrix.isBuild == 'true'
 
-    - name: Build with Maven
-      run: |
-        cd ${{ matrix.service }} && mvn package           
-      if: matrix.isBuild == 'true'             
+      - name: Build with Maven
+        run: |
+          cd ${{ matrix.service }} && mvn package
+        if: matrix.isBuild == 'true'
 
-    - name: Docker Build Pre
-      run: |
-        cd ${{ github.workspace }}/${{ matrix.service }}/
-        mv target/${{ matrix.service }}-1.0.jar ./${{ matrix.service }}.jar
-        mv start-master.sh start.sh          
-      if: matrix.isBuild == 'true'
+      - name: Docker Build Pre
+        run: |
+          cd ${{ github.workspace }}/${{ matrix.service }}/
+          mv target/${{ matrix.service }}-1.0.jar ./${{ matrix.service }}.jar
+          mv start-master.sh start.sh
+        if: matrix.isBuild == 'true'
 
-    - name: Login
-      uses: https://git.dsvision.net/actions/login-action@v2
-      with:
-        registry: ${{ env.REGISTRY }}
-        username: ${{ secrets.OWNNER }}
-        password: ${{ secrets.PASSWORD }}
-      if: matrix.isBuild == 'true'
+      - name: Login
+        uses: https://git.dsvision.net/actions/login-action@v2
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.OWNNER }}
+          password: ${{ secrets.PASSWORD }}
+        if: matrix.isBuild == 'true'
 
-    - name: Build && Push
-      uses: https://git.dsvision.net/actions/build-push-action@v2
-      with:
-        context: ${{ github.workspace }}/${{ matrix.service }} #这里似乎不能使用$GITHUB_WORKSPACE这个变量
-        # file: ./Dockerfile
-        push: true
-        tags: anyview.gdut.edu.cn/mirror-git/anyview/be_${{ matrix.service }}_stable:${{ env.TAG_NAME }}     
-      env:
-        TAG_NAME: ${{ needs.pre-build.outputs.tag }} 
-      if: matrix.isBuild == 'true'
+      - name: Build && Push
+        uses: https://git.dsvision.net/actions/build-push-action@v2
+        with:
+          context: ${{ github.workspace }}/${{ matrix.service }} #这里似乎不能使用$GITHUB_WORKSPACE这个变量
+          # file: ./Dockerfile
+          push: true
+          tags: anyview.gdut.edu.cn/mirror-git/anyview/be_${{ matrix.service }}_stable:${{ env.TAG_NAME }}
+        env:
+          TAG_NAME: ${{ needs.pre-build.outputs.tag }}
+        if: matrix.isBuild == 'true'
 
   deploy:
     if: true
     needs: [pre-build,build]
     runs-on: baolei_server
     env:
-      TAG_NAME: ${{ needs.pre-build.outputs.tag }} 
-      REGISTRY: https://anyview.gdut.edu.cn/mirror-git    
+      TAG_NAME: ${{ needs.pre-build.outputs.tag }}
+      REGISTRY: https://anyview.gdut.edu.cn/mirror-git
     container:
       # 使用支持docker的act镜像
       image: catthehacker/ubuntu:act-latest
     steps:
 
-    - name: pre-Deploy
-      uses: https://git.dsvision.net/actions/ssh-action@master
-      with:
-        host: ${{ secrets.MASTER_HOST }}
-        username: ${{ secrets.MASTER_USERNAME }}
-        key: ${{ secrets.MASTER_KEY }}
-        port: ${{ secrets.MASTER_PORT }}
-        command_timeout: 1200s
-        script: |
-          if ${{ needs.pre-build.outputs.exercise }} ; then 
-            docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_exercise_stable:${{ env.TAG_NAME }}
-          fi
-          if ${{ needs.pre-build.outputs.exam }} ; then 
-            docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_exam_stable:${{ env.TAG_NAME }} 
-          fi
-          if ${{ needs.pre-build.outputs.user }} ; then 
-            docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_user_stable:${{ env.TAG_NAME }} 
-          fi
-          if ${{ needs.pre-build.outputs.gateway }} ; then 
-            docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_gateway_stable:${{ env.TAG_NAME }} 
-          fi
-          if ${{ needs.pre-build.outputs.scheme }} ; then 
-            docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_stable:${{ env.TAG_NAME }} 
-          fi
-          if ${{ needs.pre-build.outputs.gdb }} ; then 
-            docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_stable:${{ env.TAG_NAME }} 
-          fi
-          echo ----------暂停容器----------
-          docker stop fe_all && docker start fe_maintain
+      - name: pre-Deploy
+        uses: https://git.dsvision.net/actions/ssh-action@master
+        with:
+          host: ${{ secrets.MASTER_HOST }}
+          username: ${{ secrets.MASTER_USERNAME }}
+          key: ${{ secrets.MASTER_KEY }}
+          port: ${{ secrets.MASTER_PORT }}
+          command_timeout: 1200s
+          script: |
+            if ${{ needs.pre-build.outputs.exercise }} ; then 
+              docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_exercise_stable:${{ env.TAG_NAME }}
+            fi
+            if ${{ needs.pre-build.outputs.exam }} ; then 
+              docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_exam_stable:${{ env.TAG_NAME }} 
+            fi
+            if ${{ needs.pre-build.outputs.user }} ; then 
+              docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_user_stable:${{ env.TAG_NAME }} 
+            fi
+            if ${{ needs.pre-build.outputs.gateway }} ; then 
+              docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_gateway_stable:${{ env.TAG_NAME }} 
+            fi
+            if ${{ needs.pre-build.outputs.scheme }} ; then 
+              docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_stable:${{ env.TAG_NAME }} 
+            fi
+            if ${{ needs.pre-build.outputs.gdb }} ; then 
+              docker pull anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_stable:${{ env.TAG_NAME }} 
+            fi
+            echo ----------暂停容器----------
+            docker stop fe_all && docker start fe_maintain
 
-    - name: Deploy Exercise
-      uses: https://git.dsvision.net/actions/ssh-action@master
-      if: needs.pre-build.outputs.exercise == 'true'
-      with:
-        host: ${{ secrets.MASTER_HOST }}
-        username: ${{ secrets.MASTER_USERNAME }}
-        key: ${{ secrets.MASTER_KEY }}
-        port: ${{ secrets.MASTER_PORT }}
-        command_timeout: 900s
-        script: |
-          docker rm -f be_exercise_test 
-          docker run --name=be_exercise_test --add-host=anyview.gdut.edu.cn:222.200.96.74 --restart=always -di -p 9003:9003 -v /var/anyview/be_exercise_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_exercise_stable:${{ env.TAG_NAME }}; 
-          docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_exercise_stable | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
+      - name: Deploy Exercise
+        uses: https://git.dsvision.net/actions/ssh-action@master
+        if: needs.pre-build.outputs.exercise == 'true'
+        with:
+          host: ${{ secrets.MASTER_HOST }}
+          username: ${{ secrets.MASTER_USERNAME }}
+          key: ${{ secrets.MASTER_KEY }}
+          port: ${{ secrets.MASTER_PORT }}
+          command_timeout: 900s
+          script: |
+            docker rm -f be_exercise_test 
+            docker run --name=be_exercise_test --add-host=anyview.gdut.edu.cn:222.200.96.74 --restart=always -di -p 9003:9003 -v /var/anyview/be_exercise_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_exercise_stable:${{ env.TAG_NAME }}; 
+            docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_exercise_stable | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
 
-    - name: Deploy Exam
-      uses: https://git.dsvision.net/actions/ssh-action@master
-      if: needs.pre-build.outputs.exam == 'true'
-      with:
-        host: ${{ secrets.MASTER_HOST }}
-        username: ${{ secrets.MASTER_USERNAME }}
-        key: ${{ secrets.MASTER_KEY }}
-        port: ${{ secrets.MASTER_PORT }}
-        command_timeout: 900s
-        script: |
-          docker rm -f be_exam_test 
-          docker run --name=be_exam_test --add-host=anyview.gdut.edu.cn:222.200.96.74 --restart=always -di -p 9002:9002 -p 8892:8892 -v /var/anyview/be_exam_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_exam_stable:${{ env.TAG_NAME }} 
-          docker network connect ftp_network be_exam_test
-          docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_exam_stable | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
+      - name: Deploy Exam
+        uses: https://git.dsvision.net/actions/ssh-action@master
+        if: needs.pre-build.outputs.exam == 'true'
+        with:
+          host: ${{ secrets.MASTER_HOST }}
+          username: ${{ secrets.MASTER_USERNAME }}
+          key: ${{ secrets.MASTER_KEY }}
+          port: ${{ secrets.MASTER_PORT }}
+          command_timeout: 900s
+          script: |
+            docker rm -f be_exam_test 
+            docker run --name=be_exam_test --add-host=anyview.gdut.edu.cn:222.200.96.74 --restart=always -di -p 9002:9002 -p 8892:8892 -v /var/anyview/be_exam_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_exam_stable:${{ env.TAG_NAME }} 
+            docker network connect ftp_network be_exam_test
+            docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_exam_stable | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
 
-    - name: Deploy User
-      uses: https://git.dsvision.net/actions/ssh-action@master
-      if: needs.pre-build.outputs.user == 'true'
-      with:
-        host: ${{ secrets.MASTER_HOST }}
-        username: ${{ secrets.MASTER_USERNAME }}
-        key: ${{ secrets.MASTER_KEY }}
-        port: ${{ secrets.MASTER_PORT }}
-        command_timeout: 900s
-        script: |
-          docker rm -f be_user_test 
-          docker run --name=be_user_test --add-host=anyview.gdut.edu.cn:222.200.96.74 --restart=always -di -p 9001:9001 -v /var/anyview/be_user_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_user_stable:${{ env.TAG_NAME }} 
-          docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_user_stable | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
+      - name: Deploy User
+        uses: https://git.dsvision.net/actions/ssh-action@master
+        if: needs.pre-build.outputs.user == 'true'
+        with:
+          host: ${{ secrets.MASTER_HOST }}
+          username: ${{ secrets.MASTER_USERNAME }}
+          key: ${{ secrets.MASTER_KEY }}
+          port: ${{ secrets.MASTER_PORT }}
+          command_timeout: 900s
+          script: |
+            docker rm -f be_user_test 
+            docker run --name=be_user_test --add-host=anyview.gdut.edu.cn:222.200.96.74 --restart=always -di -p 9001:9001 -v /var/anyview/be_user_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_user_stable:${{ env.TAG_NAME }} 
+            docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_user_stable | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
 
-    - name: Deploy Gateway
-      uses: https://git.dsvision.net/actions/ssh-action@master
-      if: needs.pre-build.outputs.gateway == 'true'
-      with:
-        host: ${{ secrets.MASTER_HOST }}
-        username: ${{ secrets.MASTER_USERNAME }}
-        key: ${{ secrets.MASTER_KEY }}
-        port: ${{ secrets.MASTER_PORT }}
-        command_timeout: 900s
-        script: |
-          docker rm -f be_gateway_test 
-          docker run --name=be_gateway_test --add-host=anyview.gdut.edu.cn:222.200.96.74 --restart=always -di -p 8080:9000 -v /var/anyview/be_gateway_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_gateway_stable:${{ env.TAG_NAME }} 
-          docker images | egrep anyview.gdut.edu.cn/mirror-git/anyview/be_gateway_stable | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
+      - name: Deploy Gateway
+        uses: https://git.dsvision.net/actions/ssh-action@master
+        if: needs.pre-build.outputs.gateway == 'true'
+        with:
+          host: ${{ secrets.MASTER_HOST }}
+          username: ${{ secrets.MASTER_USERNAME }}
+          key: ${{ secrets.MASTER_KEY }}
+          port: ${{ secrets.MASTER_PORT }}
+          command_timeout: 900s
+          script: |
+            docker rm -f be_gateway_test 
+            docker run --name=be_gateway_test --add-host=anyview.gdut.edu.cn:222.200.96.74 --restart=always -di -p 8080:9000 -v /var/anyview/be_gateway_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_gateway_stable:${{ env.TAG_NAME }} 
+            docker images | egrep anyview.gdut.edu.cn/mirror-git/anyview/be_gateway_stable | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
 
-    - name: Deploy Scheme
-      uses: https://git.dsvision.net/actions/ssh-action@master
-      if: needs.pre-build.outputs.scheme == 'true'
-      with:
-        host: ${{ secrets.MASTER_HOST }}
-        username: ${{ secrets.MASTER_USERNAME }}
-        key: ${{ secrets.MASTER_KEY }}
-        port: ${{ secrets.MASTER_PORT }}
-        command_timeout: 900s
-        script: |
-          docker rm -f be_scheme_test 
-          docker run --name=be_scheme_test --add-host=anyview.gdut.edu.cn:222.200.96.74 --restart=always -di -p 9004:9004 -v /var/anyview/be_scheme_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_stable:${{ env.TAG_NAME }} 
-          docker network connect ftp_network be_scheme_test
-          docker images | egrep anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_stable | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
+      - name: Deploy Scheme
+        uses: https://git.dsvision.net/actions/ssh-action@master
+        if: needs.pre-build.outputs.scheme == 'true'
+        with:
+          host: ${{ secrets.MASTER_HOST }}
+          username: ${{ secrets.MASTER_USERNAME }}
+          key: ${{ secrets.MASTER_KEY }}
+          port: ${{ secrets.MASTER_PORT }}
+          command_timeout: 900s
+          script: |
+            docker rm -f be_scheme_test 
+            docker run --name=be_scheme_test --add-host=anyview.gdut.edu.cn:222.200.96.74 --restart=always -di -p 9004:9004 -v /var/anyview/be_scheme_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_stable:${{ env.TAG_NAME }} 
+            docker network connect ftp_network be_scheme_test
+            docker images | egrep anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_stable | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi 
 
-    - name: Deploy Gdb
-      uses: https://git.dsvision.net/actions/ssh-action@master
-      if: needs.pre-build.outputs.gdb == 'true'
-      with:
-        host: ${{ secrets.MASTER_HOST }}
-        username: ${{ secrets.MASTER_USERNAME }}
-        key: ${{ secrets.MASTER_KEY }}
-        port: ${{ secrets.MASTER_PORT }}
-        command_timeout: 900s
-        script: |
-          export gdb_constant="gdb"
-          docker rm -f be_gdb_test 
-          docker run --name=be_gdb_test --add-host=anyview.gdut.edu.cn:222.200.96.74 --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_stable:${{ env.TAG_NAME }} /usr/sbin/init 
-          docker stop be_gdb_test 
-          ps -ef --sort=start_time |grep $gdb_constant.jar |awk '{print $2}'| awk 'NR==1' | xargs kill -9 
-          cd /var/anyview/be_gdb_test
-          docker cp be_gdb_test:/app/$gdb_constant.jar ./$gdb_constant.jar 
-          nohup java -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/$gdb_constant.jar --spring.profiles.active=master > /var/anyview/be_gdb_test/logs.txt 2>&1 &
-          docker images | egrep anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_stable | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi
+      - name: Deploy Gdb
+        uses: https://git.dsvision.net/actions/ssh-action@master
+        if: needs.pre-build.outputs.gdb == 'true'
+        with:
+          host: ${{ secrets.MASTER_HOST }}
+          username: ${{ secrets.MASTER_USERNAME }}
+          key: ${{ secrets.MASTER_KEY }}
+          port: ${{ secrets.MASTER_PORT }}
+          command_timeout: 900s
+          script: |
+            export gdb_constant="gdb"
+            docker rm -f be_gdb_test 
+            docker run --name=be_gdb_test --add-host=anyview.gdut.edu.cn:222.200.96.74 --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_stable:${{ env.TAG_NAME }} /usr/sbin/init 
+            docker stop be_gdb_test 
+            ps -ef --sort=start_time |grep $gdb_constant.jar |awk '{print $2}'| awk 'NR==1' | xargs kill -9 
+            cd /var/anyview/be_gdb_test
+            docker cp be_gdb_test:/app/$gdb_constant.jar ./$gdb_constant.jar 
+            nohup java -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/$gdb_constant.jar --spring.profiles.active=master > /var/anyview/be_gdb_test/logs.txt 2>&1 &
+            docker images | egrep anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_stable | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}' | xargs docker rmi
 
-    - name: post-Deploy
-      uses: https://git.dsvision.net/actions/ssh-action@master
-      with:
-        host: ${{ secrets.MASTER_HOST }}
-        username: ${{ secrets.MASTER_USERNAME }}
-        key: ${{ secrets.MASTER_KEY }}
-        port: ${{ secrets.MASTER_PORT }}
-        command_timeout: 1200s
-        script: |
-          echo ----------部署成功----------
-          docker stop fe_maintain && docker start fe_all
+      - name: post-Deploy
+        uses: https://git.dsvision.net/actions/ssh-action@master
+        with:
+          host: ${{ secrets.MASTER_HOST }}
+          username: ${{ secrets.MASTER_USERNAME }}
+          key: ${{ secrets.MASTER_KEY }}
+          port: ${{ secrets.MASTER_PORT }}
+          command_timeout: 1200s
+          script: |
+            echo ----------部署成功----------
+            docker stop fe_maintain && docker start fe_all

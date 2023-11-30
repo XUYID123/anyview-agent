@@ -53,6 +53,9 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
     @Resource
     private CourseDesignCodeContentDao courseDesignCodeContentDao;
 
+    @Resource
+    private CodeContentDao codeContentDao;
+
     private List<VisualData> visualData;
 
     @PostConstruct
@@ -196,16 +199,16 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
     }
 
     private void saveBreakPoints(BreakPointInfo breakPointInfo){
-        List<CourseDesignCodeContent> codeContentList = courseDesignCodeContentDao.queryAllCourseDesignExerciseByLabExerciseId(breakPointInfo.getLabExerciseId());
+        List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(breakPointInfo.getLabExerciseId());
         // 修改代码的逻辑
         for (PointChangeInfo info : breakPointInfo.getPointInfo()) {
-            for(CourseDesignCodeContent content : codeContentList){
+            for(CodeContent content : codeContentList){
                 if(content.getPath().equals(info.getPath())){
-                    content.setCourseDesignExerciseId(breakPointInfo.getLabExerciseId());
+                    content.setLabExerciseId(breakPointInfo.getLabExerciseId());
                     String[] addedBreakPoints = info.getAddPoints().trim().split(COMMA);
                     String[] deletedBreakPoints = info.getDelPoints().trim().split(COMMA);
                     List<String> breakpoints = new ArrayList<>();
-                    String bpStr = content.getBreakpoint();
+                    String bpStr = content.getBreakPoint();
                     if (bpStr != null) {
                         breakpoints = JSON.toJavaObject(JSON.parseArray(bpStr), List.class);
                     }
@@ -216,8 +219,8 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
                         }
                     }
                     breakpoints.removeAll(Arrays.asList(deletedBreakPoints));
-                    content.setBreakpoint(JSON.toJSONString(breakpoints));
-                    courseDesignCodeContentDao.update(content);
+                    content.setBreakPoint(JSON.toJSONString(breakpoints));
+                    codeContentDao.update(content);
                     break;
                 }
             }

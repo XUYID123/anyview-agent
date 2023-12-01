@@ -191,13 +191,6 @@
         </choose>
     </sql>
 
-<!--    <select id="findLanguageByExerciseId" resultType="java.lang.Integer">-->
-<!--        SELECT q.language-->
-<!--        FROM t_course_design_question q-->
-<!--                 INNER JOIN t_course_design_exercise e ON e.question_id = q.id-->
-<!--        WHERE e.question_id = #{eid}-->
-<!--    </select>-->
-
     <select id="findLanguageByExerciseId" resultType="java.lang.Integer">
         SELECT
             `language`

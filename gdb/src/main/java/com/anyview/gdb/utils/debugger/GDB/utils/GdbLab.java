@@ -91,6 +91,7 @@ public class GdbLab {
 
     /**
      * 配置gdb的基础信息，比如输出格式等等
+     *
      * @param dir 运行gdb的目标路径
      * @throws IOException
      */
@@ -105,14 +106,14 @@ public class GdbLab {
     /**
      * 开启gdb并运行目标程序
      *
-     * @param codeFileBreakPointInfo  断点信息
-     * @param dir    程序所在目录
-     * @param status 运行\调试
+     * @param codeFileBreakPointInfo 断点信息
+     * @param dir                    程序所在目录
+     * @param status                 运行\调试
      * @return
      * @throws IOException
      */
     public Data startLab(Map<String, List<String>> codeFileBreakPointInfo, String dir, String status,
-                      List<VisualData> visualData, List<String> watchPoints) throws IOException {
+                         List<VisualData> visualData, List<String> watchPoints) throws IOException {
         //初始化成员变量
         this.visualData = visualData;
         freedAddresses = new ArrayList<>();
@@ -178,7 +179,7 @@ public class GdbLab {
         writer.write("p anyview_main\n");
         writer.flush();
         // 改变断点信息
-        changeBreakPoints(codeFileBreakPointInfo,"add");
+        changeBreakPoints(codeFileBreakPointInfo, "add");
         // 开始运行
         writer.write("run\n");
         writer.flush();
@@ -233,9 +234,9 @@ public class GdbLab {
                 && !data.isNeedInput()
                 && !cmd.contains("continue")
                 && !data.isEnd()) {
-                writer.write(cmd);
-                writer.flush();
-                gdbReader.flush(data);
+            writer.write(cmd);
+            writer.flush();
+            gdbReader.flush(data);
         }
         setDebugDetailsLab();
         return data;
@@ -243,20 +244,20 @@ public class GdbLab {
 
     /**
      * 跳出当前函数 若在其他函数执行finish，若在主函数执行continue 因为主函数不能执行finish
+     *
      * @return Data
      * @throws IOException
      */
-    public Data skipOut() throws IOException{
+    public Data skipOut() throws IOException {
         //当前在哪个函数
-        String  function;
+        String function;
         List<String> bts = getBackTrace(false);
         if (bts.size() > 0) {
-            int start=0, end=0;
+            int start = 0, end = 0;
             String funcStr = bts.get(0);
             if ((start = funcStr.indexOf(" at ")) != -1) {
                 start += 4;
-            }
-            else if ((start = funcStr.indexOf(" from ")) != -1) {
+            } else if ((start = funcStr.indexOf(" from ")) != -1) {
                 start += 6;
             }
             end = funcStr.indexOf("(");
@@ -269,11 +270,11 @@ public class GdbLab {
         gdbReader.setInterrupted(false);
         data.clear();
         data.setStatus(status);
-        if ("main".equals(function)){
+        if ("main".equals(function)) {
             writer.write("continue\n");
             writer.flush();
             gdbReader.flush(data);
-        }else {
+        } else {
             writer.write("finish\n");
             writer.flush();
             gdbReader.flush(data);
@@ -285,7 +286,7 @@ public class GdbLab {
                 gdbReader.flush(data);
             }
         }
-        if (!data.isEnd()){
+        if (!data.isEnd()) {
             redirect();
         }
         setDebugDetailsLab();
@@ -294,26 +295,28 @@ public class GdbLab {
 
     /**
      * 根据函数名获取函数返回类型
+     *
      * @param name 函数名
      * @return
      * @throws IOException
      */
-    private String getFuncType(String name) throws IOException{
-        writer.write("ptype "+name+"\n");
+    private String getFuncType(String name) throws IOException {
+        writer.write("ptype " + name + "\n");
         writer.flush();
         String read = gdbReader.read(data);
 //        read:type = double (void)
         int start = read.indexOf("=");
         int end = read.indexOf("(");
-        return read.substring(start+2,end-1).trim();
+        return read.substring(start + 2, end - 1).trim();
     }
 
     /**
      * 重新开启调试
+     *
      * @return
      * @throws IOException
      */
-    public Data restartDebug() throws IOException{
+    public Data restartDebug() throws IOException {
         gdbReader.setInterrupted(false);
         data.clear();
         data.setStatus(status);
@@ -361,7 +364,7 @@ public class GdbLab {
                 }
             } else {
                 fileName = "unknownFile";
-                throw new NullBackTraceInfoException("获取文件名错误\n获取的栈信息为："+bts);
+                throw new NullBackTraceInfoException("获取文件名错误\n获取的栈信息为：" + bts);
             }
 
             end = funcStr.indexOf("(");
@@ -400,7 +403,7 @@ public class GdbLab {
         }
 
         //停在不属于学生的文件中
-        if (!currentUserFileNameList.contains(fileName)){
+        if (!currentUserFileNameList.contains(fileName)) {
             writer.write("finish\n");
             writer.flush();
             gdbReader.flush(data);
@@ -460,7 +463,7 @@ public class GdbLab {
                 writer.flush();
                 gdbReader.flush(data);
             }
-            if (!data.isEnd()){
+            if (!data.isEnd()) {
                 redirect();
             }
         }
@@ -469,7 +472,7 @@ public class GdbLab {
     }
 
     public void changeBreakPoints(Map<String, List<String>> codeFileBreakPointInfo, String action) throws IOException {
-        if(Objects.isNull(codeFileBreakPointInfo) ||  codeFileBreakPointInfo.isEmpty()){
+        if (Objects.isNull(codeFileBreakPointInfo) || codeFileBreakPointInfo.isEmpty()) {
             return;
         }
         for (Map.Entry<String, List<String>> entry : codeFileBreakPointInfo.entrySet()) {
@@ -544,7 +547,7 @@ public class GdbLab {
         List<String> names = new ArrayList<>();
         List<Variate> variates = null;
         for (String key : watchPoints.keySet()) {
-            writer.write("p "+ key + "\n");
+            writer.write("p " + key + "\n");
             writer.flush();
             String value = gdbReader.read(data);
 
@@ -579,10 +582,24 @@ public class GdbLab {
             start = start == -1 ? bts[i].indexOf(" ") + 1 : start + 4;
             if (trim) {
                 end = bts[i].indexOf(" at ", start);
+
+                String lineNumber = null;
+                if (bts[i].contains("at")) {
+                    int lineIndex = bts[i].lastIndexOf(":");
+                    if (lineIndex != -1) {
+                        lineNumber = bts[i].substring(lineIndex + 1).trim();
+                    }
+                }
+
                 if (end != -1) {
                     bts[i] = bts[i].substring(start, end);
                 }
+
                 bts[i] = bts[i].replace("\n", "").replace("\t", "").trim();
+                if (lineNumber != null) {
+                    bts[i] = bts[i] + " Line " + lineNumber;
+                }
+
             } else {
                 bts[i] = bts[i].substring(start).replace("\n", "")
                         .replace("\t", "").trim();
@@ -609,6 +626,7 @@ public class GdbLab {
 
     /**
      * 设置调试信息 文件路径 行数
+     *
      * @throws IOException
      */
     private void setDebugCurrentIndexInfo() throws IOException {
@@ -673,12 +691,12 @@ public class GdbLab {
             regex.add(outputText.substring(start, end + 1));
         }
 
-        if ((start = outputText.indexOf("Missing")) != -1){
-            end = outputText.indexOf("\n",start);
-            regex.add(outputText.substring(start, end+1));
-            while ((start = outputText.indexOf("Missing", end)) != -1){
+        if ((start = outputText.indexOf("Missing")) != -1) {
+            end = outputText.indexOf("\n", start);
+            regex.add(outputText.substring(start, end + 1));
+            while ((start = outputText.indexOf("Missing", end)) != -1) {
                 end = outputText.indexOf("\n", start);
-                regex.add(outputText.substring(start, end+1));
+                regex.add(outputText.substring(start, end + 1));
             }
         }
 
@@ -689,10 +707,10 @@ public class GdbLab {
 
         //用户打多个断点时，会输出信息中会出现多个 "Breakpoint...."
         if ((start = outputText.indexOf("Breakpoint")) != -1) {
-            end = outputText.indexOf("\n", outputText.indexOf("\n",start) + 2);
+            end = outputText.indexOf("\n", outputText.indexOf("\n", start) + 2);
             regex.add(outputText.substring(start, end + 1));
             while ((start = outputText.indexOf("Breakpoint", end)) != -1) {
-                end = outputText.indexOf("\n", outputText.indexOf("\n",start) + 2);
+                end = outputText.indexOf("\n", outputText.indexOf("\n", start) + 2);
                 regex.add(outputText.substring(start, end + 1));
             }
         }
@@ -760,7 +778,7 @@ public class GdbLab {
         this.path = path;
     }
 
-    public void setCurrentUserFileNameList(List<String> currentUserFileNameList){
+    public void setCurrentUserFileNameList(List<String> currentUserFileNameList) {
         this.currentUserFileNameList = currentUserFileNameList;
     }
 

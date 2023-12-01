@@ -637,10 +637,10 @@ public class Gdb {
                 end = bts[i].indexOf(" at ", start);
 
                 String lineNumber = null;
-                if(bts[i].contains("at")){
+                if (bts[i].contains("at")) {
                     int lineIndex = bts[i].lastIndexOf(":");
                     if (lineIndex != -1) {
-                        lineNumber = bts[i].substring(lineIndex + 1 ).trim();
+                        lineNumber = bts[i].substring(lineIndex + 1).trim();
                     }
                 }
 
@@ -649,7 +649,7 @@ public class Gdb {
                 }
 
                 bts[i] = bts[i].replace("\n", "").replace("\t", "").trim();
-                if(lineNumber!=null) {
+                if (lineNumber != null) {
                     bts[i] = bts[i] + " Line " + lineNumber;
                 }
 

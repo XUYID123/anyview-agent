@@ -4,9 +4,29 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.anyview.exercise.dao.ExerciseComplexityDao">
 
+    <sql id="Base_Column_List">
+        id,
+        eid,
+        sid,
+        cid,
+        vid,
+        pid,
+        cyclomatic_complexity,
+        data_structure_complexity,
+        fanin_fanout_complexity,
+        halstead_complexity,
+        nested_complexity,
+        time_complexity,
+        space_complexity
+    </sql>
+
 
     <select id="selectEscByCidAndVid" resultType="com.anyview.exercise.entity.ExerciseComplexity">
-        select * from exercise_complexity where cid = #{cid} and vid = #{vid}
+        select <include refid="Base_Column_List"/> from exercise_complexity where cid = #{cid} and vid = #{vid}
+    </select>
+
+    <select id="findByEid" resultType="com.anyview.exercise.entity.ExerciseComplexity">
+        select <include refid="Base_Column_List"/> from exercise_complexity where eid = #{eid}
     </select>
 
 </mapper>

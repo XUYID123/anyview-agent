@@ -4,6 +4,9 @@ import com.anyview.entity.CourseDesignExercise;
 import com.anyview.entity.LabExercise;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * @author 王子晴
  * @create 2023-10-16-19:20
@@ -29,4 +32,12 @@ public interface CourseDesignExerciseDao extends BaseDao<Long, CourseDesignExerc
      * @return 影响行数
      */
     Integer insertIgnore(CourseDesignExercise courseDesignExercise);
+
+    /**
+     * 只获取CourseDesignExercise相关字段
+     *
+     * @param params 相关参数
+     * @return CourseDesignExercise列表
+     */
+    List<CourseDesignExercise> simpleFindList(Map<String, ?> params);
 }

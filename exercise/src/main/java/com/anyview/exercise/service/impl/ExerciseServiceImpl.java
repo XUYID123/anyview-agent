@@ -229,8 +229,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 .collect(Collectors.toList());
         List<ClassEntity> classEntityList = classDao.findListByHomeworkArrange(term, teacherId, courseId, schemeId);
         List<Exercise> exercises = new LinkedList<>();
-        for (ClassEntity classEntity:
-        classEntityList) {
+        for (ClassEntity classEntity: classEntityList) {
             exercises.addAll(exerciseDao.findSimpleListBySCVP(null,classEntity.getId(),schemeId,null));
         }
         if (exercises.size() <= 0) {

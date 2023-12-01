@@ -10,7 +10,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @EnableTransactionManagement
-@EnableDiscoveryClient
+@EnableDiscoveryClient//nacos
 @SpringBootApplication(exclude = {MultipartAutoConfiguration.class})
 @MapperScan(basePackages = {"com.anyview.dao", "com.anyview.exercise.dao"})
 @EnableAsync

@@ -12,6 +12,7 @@ import org.dom4j.DocumentException;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Objects;
 
 @Service
 @Slf4j
@@ -25,6 +26,12 @@ public class ExerciseComplexityServiceImpl implements ExerciseComplexityService 
 
     @Override
     public void calculateComplexity(Long eid) {
+
+        //避免重复消费
+        if (Objects.nonNull(exerciseComplexityDao.findByEid(eid))){
+            return;
+        }
+
         Exercise exercise = exerciseDao.getExerciseContent(eid);
         String code = null;
         try {

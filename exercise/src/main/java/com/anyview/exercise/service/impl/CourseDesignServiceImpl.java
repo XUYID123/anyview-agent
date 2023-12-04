@@ -15,7 +15,6 @@ import com.anyview.service.impl.BaseServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.IterableUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -30,7 +29,6 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-@Transactional(rollbackFor = {Exception.class, Error.class})
 public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignExercise> implements CourseDesignService {
 
     @Resource
@@ -207,7 +205,8 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
                 }
                 //所有课程设计题的总分
                 Float totalScore = 0F;
-                List<Integer> status = new ArrayList<>();
+                List<Integer> isSubmit = new ArrayList<>();
+                List<Integer> isCorrect = new ArrayList<>();
                 //分数
                 List<CourseDesignScore> courseDesignScores = new ArrayList<>();
                 for (Integer chapter:chapterList){
@@ -219,7 +218,17 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
                             continue;
                         }
                         //获取课程设计题状态
-                        status.add(courseDesignExercise.getExerciseStatus());
+
+                        if (courseDesignExercise.getExerciseStatus() == 1){
+                            isSubmit.add(1);
+                            isCorrect.add(0);
+                        }else if (courseDesignExercise.getExerciseStatus() == 2){
+                            isSubmit.add(0);
+                            isCorrect.add(1);
+                        }else {
+                            isSubmit.add(0);
+                            isCorrect.add(0);
+                        }
                         //初始化CourseDesignScore
                         CourseDesignScore courseDesignScore = null;
                         if (proScoreMap != null){
@@ -245,7 +254,8 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
                 score.setSex(student.getSex());
                 score.setCourseDesignScore(courseDesignScores);
                 score.setTotalScore(totalScore);
-                score.setStatus(status);
+                score.setIsSubmit(isSubmit);
+                score.setIsCorrect(isCorrect);
                 studentDataList.add(score);
 
             }

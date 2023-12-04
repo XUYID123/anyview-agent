@@ -26,7 +26,9 @@ public class stuExamVisualFromStuController {
     @PostMapping("/student")
     public ResultDto fromStudent( @RequestParam Integer[] cids ,
                                  @RequestParam Integer courseId){
-        if (cids==null || cids.length==0) cids=null;
+        if (cids==null || cids.length==0){
+            return  ResultDto.buildSimpleErrorMessage("没有班级的输入");
+        }
         List<StuExamVisualFromStuDto> listStuExamVisualFromStu =
                 stuExamVisualFromStuService.getListStuExamVisualFromStu(cids, courseId);
         return  ResultDto.buildSuccessData(listStuExamVisualFromStu);

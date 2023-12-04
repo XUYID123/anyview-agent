@@ -23,4 +23,6 @@ public interface ExerciseComplexityDao extends BaseMapper<ExerciseComplexity> {
      */
     List<ExerciseComplexity> selectEscByCidAndVid(@Param("cid") Long cid ,@Param("vid") Long vid);
 
+    ExerciseComplexity findByEid(@Param("eid") Long eid);
+
 }

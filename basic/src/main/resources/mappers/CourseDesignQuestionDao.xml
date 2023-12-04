@@ -192,10 +192,13 @@
     </sql>
 
     <select id="findLanguageByExerciseId" resultType="java.lang.Integer">
-        SELECT q.language
-        FROM t_course_design_question q
-                 INNER JOIN t_course_design_exercise e ON e.question_id = q.id
-        WHERE e.question_id = #{eid}
+        SELECT
+            `language`
+        FROM t_course_design_question AS p
+                 INNER JOIN t_course_design_exercise AS le ON le.question_id = p.id
+        WHERE le.Enabled = 1
+          AND p.Enabled = 1
+          AND le.id = #{eid}
     </select>
 
 

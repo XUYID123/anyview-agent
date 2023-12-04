@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.CourseDesignScoreDao">
+    <resultMap id="courseDesignScoreResultMap" type="com.anyview.entity.CourseDesignScore">
+        <id property="id" column="id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="courseDesignExerciseId" column="course_design_exercise_id"/>
+        <result property="score" column="score"/>
+        <result property="submitTime" column="submit_time"/>
+        <result property="enabled" column="enabled"/>
+    </resultMap>
+    <insert id="insert" parameterType="com.anyview.entity.CourseDesignScore">
+        INSERT INTO t_course_design_score
+        (id, student_id, course_design_exercise_id, score,
+         submit_time, update_person_id, update_person_role_id,
+         update_time, create_person_id, create_person_role_id, create_time)
+        VALUES (#{id}, #{studentId}, #{courseDesignExerciseId}, #{score},
+                #{submitTime}, #{updatePersonId}, #{updatePersonRoleId},
+                #{updateTime}, #{createPersonId}, #{createPersonRoleId}, #{createTime})
+    </insert>
+
+    <select id="findByStudentId" resultMap="courseDesignScoreResultMap">
+        SELECT * FROM t_course_design_score where student_id = #{studentId}
+    </select>
+
+    <select id="findByClassIdAndLabQuestionId" resultMap="courseDesignScoreResultMap">
+        SELECT score, submit_time,
+               update_person_role_id, update_person_id,
+               update_time, create_person_role_id, create_person_id,
+               create_time, id, student_id, course_design_exercise_id
+        FROM t_course_design_score cds
+        WHERE cds.enabled = 1
+          AND cds.student_id IN (
+            SELECT SID
+            FROM class_studenttable cs
+            WHERE CID = #{classId})
+          AND cds.course_design_exercise_id IN (
+            SELECT tce.id
+            FROM t_course_design_exercise tce
+            WHERE tce.question_id = #{courseDesignQuestionId}
+              AND tce.Enabled = 1);
+    </select>
+
+</mapper>

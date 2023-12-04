@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
  * @author Makonike
  * @date 2022-06-02 11:09
  **/
+@Deprecated
 public abstract class SaveTaskStrategy implements Runnable {
 
     /** 课程编排 - 作业表关系 **/

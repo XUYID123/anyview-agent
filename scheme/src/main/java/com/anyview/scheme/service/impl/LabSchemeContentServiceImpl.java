@@ -111,7 +111,7 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     }
 
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
-    void addQuestionToScheme(List<LabSchemeContent> labSchemeContents, Long schemeId) {
+    public void addQuestionToScheme(List<LabSchemeContent> labSchemeContents, Long schemeId) {
         for (LabSchemeContent labSchemeContent : labSchemeContents) {
             insert(labSchemeContent);
         }

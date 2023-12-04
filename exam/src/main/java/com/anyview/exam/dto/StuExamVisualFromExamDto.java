@@ -43,11 +43,6 @@ public class StuExamVisualFromExamDto {
      */
     private Integer totalPeople;
 
-    /**
-     * 课程名字
-     *
-     */
-    private String courseName;
 
     /**
      *

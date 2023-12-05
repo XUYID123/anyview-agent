@@ -31,6 +31,12 @@ public class StuExamVisualFromStuDto implements AnyviewEntity {
     private  String username;
 
     /**
+     *
+     * 班级名字
+     */
+    private String className;
+
+    /**
      * 学生名字
      *
      */

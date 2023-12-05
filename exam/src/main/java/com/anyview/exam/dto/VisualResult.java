@@ -32,6 +32,12 @@ public class  VisualResult<T> {
      *
      */
     private List<Long> classIds;
+
+    /**
+     * 班级名字
+     */
+    private List<String> classNames;
+
     private List<T> listDto;
 
 }

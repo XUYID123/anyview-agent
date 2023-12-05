@@ -45,6 +45,9 @@ public class StuExamVisualFromStuServiceImpl implements StuExamVisualFromStuServ
 
             return visualResult;
         }
+
+        List<String> classNames = new ArrayList<>();
+
         for (int i = 0; i < stuExamVisualFromStuDtos.size(); i++) {
             StuExamVisualFromStuDto stuExamVisualFromStuDto = stuExamVisualFromStuDtos.get(i);
             Integer passNum = stuExamVisualFromStuDto.getPassNum();
@@ -57,6 +60,9 @@ public class StuExamVisualFromStuServiceImpl implements StuExamVisualFromStuServ
             if (passNum * 100 /totalNum >60){
                 passPeople+=1;
             }else noPassPeople+=1;
+
+
+            if (!classNames.contains(stuExamVisualFromStuDto.getClassName()))classNames.add(stuExamVisualFromStuDto.getClassName());
         }
         visualResult.setListDto(stuExamVisualFromStuDtos);
         StuExamVisualFromStuDto stuExamVisualFromStuDto = stuExamVisualFromStuDtos.get(0);
@@ -66,6 +72,7 @@ public class StuExamVisualFromStuServiceImpl implements StuExamVisualFromStuServ
         visualResult.setTotalNoPassProblem(noPassProblem);
         visualResult.setTotalPassPeople(passPeople);
         visualResult.setTotalPassProblem(passProblem);
+        visualResult.setClassNames(classNames);
         return  visualResult;
 
     }

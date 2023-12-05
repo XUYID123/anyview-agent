@@ -37,10 +37,6 @@ public class StuCourseDesignScore {
     private Integer compRightCount = 0;
     /** 编译错误次数 */
     private Integer compErrorCount = 0;
-    /** 运行正确次数 */
-    private Integer runRightCount = 0;
-    /** 运行错误次数 */
-    private Integer runErrorCount = 0;
     /** 分数 */
     private Float score = 0F;
     /** 质量分 */
@@ -48,8 +44,11 @@ public class StuCourseDesignScore {
     /** 过程分 */
     private Float processScore = 0F;
     /** 课程设计题状态 */
-    private List<Integer> status;
-
+    //private List<Integer> status;
+    /** 是否提交 */
+    private List<Integer> isSubmit;
+    /** 是否批改 */
+    private List<Integer> isCorrect;
 
 
     /** 开始时间 */

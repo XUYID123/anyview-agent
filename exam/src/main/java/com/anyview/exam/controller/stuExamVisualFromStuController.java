@@ -1,6 +1,7 @@
 package com.anyview.exam.controller;
 
 import com.anyview.dto.ResultDto;
+import com.anyview.exam.dto.StuExamVisual;
 import com.anyview.exam.dto.StuExamVisualFromStuDto;
 import com.anyview.exam.dto.VisualResult;
 import com.anyview.exam.service.StuExamVisualFromStuService;
@@ -25,25 +26,17 @@ public class stuExamVisualFromStuController {
     private StuExamVisualFromStuService stuExamVisualFromStuService;
 
     @PostMapping("/student")
-    public ResultDto fromStudent( @RequestParam Integer[] cids ,
-                                 @RequestParam Integer examId){
-        if (cids==null || cids.length==0){
-            return  ResultDto.buildSimpleErrorMessage("没有班级的输入");
+    public ResultDto fromStudent(@Param("VisualList")List<StuExamVisual> stuExamVisualList){
+        List<VisualResult> visualResultList = new ArrayList<>();
+        for (int i = 0; i < stuExamVisualList.size(); i++) {
+            StuExamVisual stuExamVisual = stuExamVisualList.get(i);
+            VisualResult visualData = stuExamVisualFromStuService.getVisualData(stuExamVisual);
+            visualData.setClassIds(stuExamVisual.getClasses());
+            visualData.setExamId(stuExamVisual.getExamId());
+            visualResultList.add(visualData);
         }
-        List<StuExamVisualFromStuDto> listStuExamVisualFromStu =
-                stuExamVisualFromStuService.getListStuExamVisualFromStu(cids, examId);
-        VisualResult visualResult = new VisualResult<StuExamVisualFromStuDto>();
-        int totalPass = 0;
-        int totalNoPass = 0;
-        for (int i = 0; i < listStuExamVisualFromStu.size(); i++) {
-            StuExamVisualFromStuDto stuExamVisualFromStuDto = listStuExamVisualFromStu.get(i);
-            totalNoPass += stuExamVisualFromStuDto.getNoPassNum();
-            totalPass += stuExamVisualFromStuDto.getPassNum();;
-        }
-        visualResult.setTotalNoPass(totalNoPass);
-        visualResult.setTotalPass(totalPass);
-        visualResult.setListDto(listStuExamVisualFromStu);
-        return  ResultDto.buildSuccessData(visualResult);
+        return ResultDto.buildSuccessData(visualResultList);
+
     }
 
 

@@ -7,7 +7,7 @@
    <resultMap id="StuExamVisualFromStuDtoResultMap"
               type="com.anyview.exam.dto.StuExamVisualFromStuDto">
 
-       <result property="studentName" column="SName"></result>
+        <result property="studentName" column="SName"></result>
         <result property="studentId" column="sid"></result>
         <result property="classId" column="CID"></result>
         <result property="username" column="Sno"></result>
@@ -30,26 +30,31 @@
                 studenttable.SName,
                 studenttable.Sno,
                 examplantable.VID,
-                exercisetable.CID,
-                examplantable.CourseID
+                exercisetable.CID
         from examplantable
                  left join schemecontenttable on examplantable.vid = schemecontenttable.VID
                  left join exercisetable  on schemecontenttable.pid = exercisetable.PID
                  left join studenttable on studenttable.sid = exercisetable.sID
-        where examplantable.EPID = #{examId}
-
+        where examplantable.EPID = #{StuExamVisual.examId}
           and examplantable.Enabled = 1
           and exercisetable.Enabled = 1
           and studenttable.Enabled  = 1
-          <if test="cids!=null ">
-              and exercisetable.CID in
-              <foreach collection="cids" item="cid" separator="," open="(" close=")">
-                 #{cid}
-               </foreach>
+          <if test="StuExamVisual.classIds is not null">
+          and exercisetable.CID in
+        <foreach collection="StuExamVisual.classIds" item="classId" separator="," open="(" close=")">
+            #{classId}
+        </foreach>
           </if>
-        group by  studenttable.SID
+
+
+        group by  studenttable.SID,cid
         order by exercisetable.CID
     </select>
+
+
+
+
+
 
 
     <select id="test" resultMap="StuExamVisualFromStuDtoResultMap">

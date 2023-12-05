@@ -17,9 +17,21 @@ import java.util.List;
 @Data
 public class  VisualResult<T> {
 
-    private Integer totalPass;
-    private Integer totalNoPass;
-
+    private Long examId;
+    private String examName;
+    private Long totalPassProblem;
+    private Long totalNoPassProblem;
+    private Long totalPassPeople;
+    private Long totalNoPassPeople;
+    /**
+     * 作业表id
+     */
+    private Long vId;
+    /**
+     * 班级id
+     *
+     */
+    private List<Long> classIds;
     private List<T> listDto;
 
 }

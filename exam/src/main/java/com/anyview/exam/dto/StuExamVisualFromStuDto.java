@@ -20,24 +20,11 @@ public class StuExamVisualFromStuDto implements AnyviewEntity {
      * 作业表id
      */
     private Long vId;
-
-    /**
-     * 测验id
-     */
-    private Long ExamId;
-
-    /**
-     * 课程id
-     */
-    private Long courseId;
-
     /**
      * 班级id
      *
      */
     private Long classId;
-
-
     /**
      * 学号
      */
@@ -69,11 +56,16 @@ public class StuExamVisualFromStuDto implements AnyviewEntity {
      */
     private Integer noPassNum;
 
-/**
- *
- *
- */
+    /**
+     * 测验id
+     */
+    private Long examId;
 
+    /**
+     *
+     * 测验名字
+     */
+    private String examName;
 
 
 }

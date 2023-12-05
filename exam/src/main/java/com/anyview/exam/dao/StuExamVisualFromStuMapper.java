@@ -1,7 +1,9 @@
 package com.anyview.exam.dao;
 
+import com.anyview.exam.dto.StuExamVisual;
 import com.anyview.exam.dto.StuExamVisualFromStuDto;
 import com.anyview.exam.dto.StuPracticeVisualDto;
+import com.anyview.exam.dto.VisualResult;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -18,8 +20,8 @@ import java.util.List;
 public interface StuExamVisualFromStuMapper extends BaseMapper<StuExamVisualFromStuDto> {
 
 
-     List<StuExamVisualFromStuDto> selectDataFromExamAndStudent(@Param("cids") Integer[] cids,@Param("courseId") Integer courseId);
+     List<StuExamVisualFromStuDto> selectDataFromExamAndStudent(@Param("StuExamVisual")StuExamVisual stuExamVisual);
 
-     StuExamVisualFromStuDto test(@Param("cids")List<Integer> cids);
+
 
 }

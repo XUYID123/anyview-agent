@@ -1,6 +1,8 @@
 package com.anyview.exam.service;
 
+import com.anyview.exam.dto.StuExamVisual;
 import com.anyview.exam.dto.StuExamVisualFromStuDto;
+import com.anyview.exam.dto.VisualResult;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Service;
 
@@ -14,7 +16,7 @@ import java.util.List;
 
 public interface StuExamVisualFromStuService {
 
-    public List<StuExamVisualFromStuDto> getListStuExamVisualFromStu(@Param("cids")Integer[] cids,
-                                                                     @Param("examId") Integer examId);
+
+    public VisualResult getVisualData(@Param("stuExamVisual")StuExamVisual stuExamVisual);
 
 }

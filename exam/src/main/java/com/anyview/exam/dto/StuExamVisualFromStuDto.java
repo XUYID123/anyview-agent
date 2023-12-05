@@ -63,8 +63,16 @@ public class StuExamVisualFromStuDto implements AnyviewEntity {
      * 测验题目总数
      */
     private Integer totalNum;
+    /**
+    *
+    * 没有通过测验数
+     */
+    private Integer noPassNum;
 
-
+/**
+ *
+ *
+ */
 
 
 

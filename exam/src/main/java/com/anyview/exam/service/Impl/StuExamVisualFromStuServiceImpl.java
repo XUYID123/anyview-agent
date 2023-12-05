@@ -21,6 +21,10 @@ public class StuExamVisualFromStuServiceImpl implements StuExamVisualFromStuServ
     @Override
     public List<StuExamVisualFromStuDto> getListStuExamVisualFromStu(Integer[] cids, Integer courseID) {
         List<StuExamVisualFromStuDto> stuExamVisualFromStuDtos = stuExamVisualFromStuMapper.selectDataFromExamAndStudent(cids, courseID);
+        for (int i = 0; i < stuExamVisualFromStuDtos.size(); i++) {
+            StuExamVisualFromStuDto stuExamVisualFromStuDto = stuExamVisualFromStuDtos.get(i);
+            stuExamVisualFromStuDto.setNoPassNum(stuExamVisualFromStuDto.getTotalNum() - stuExamVisualFromStuDto.getPassNum());
+        }
         return  stuExamVisualFromStuDtos;
     }
 }

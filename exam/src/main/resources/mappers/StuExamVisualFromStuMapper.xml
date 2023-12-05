@@ -31,7 +31,7 @@
                 studenttable.Sno,
                 examplantable.VID,
                 exercisetable.CID,
-        EPName
+                examplantable.EPName
         from examplantable
                  left join schemecontenttable on examplantable.vid = schemecontenttable.VID
                  left join exercisetable  on schemecontenttable.pid = exercisetable.PID
@@ -40,12 +40,12 @@
           and examplantable.Enabled = 1
           and exercisetable.Enabled = 1
           and studenttable.Enabled  = 1
-          <if test="StuExamVisual.classIds is not null">
+
           and exercisetable.CID in
         <foreach collection="StuExamVisual.classIds" item="classId" separator="," open="(" close=")">
             #{classId}
         </foreach>
-          </if>
+
 
 
         group by  studenttable.SID,cid

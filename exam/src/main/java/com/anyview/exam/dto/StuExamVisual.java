@@ -16,6 +16,6 @@ import java.util.List;
 @Data
 public class StuExamVisual {
     private Long examId;
-    private List<Long> classes;
+    private List<Long> classIds;
 
 }

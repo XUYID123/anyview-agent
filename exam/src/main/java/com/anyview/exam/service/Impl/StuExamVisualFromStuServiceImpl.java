@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 /**
  * @author: lintao
@@ -24,6 +25,7 @@ public class StuExamVisualFromStuServiceImpl implements StuExamVisualFromStuServ
 
     @Override
     public VisualResult getVisualData(StuExamVisual stuExamVisual) {
+
         List<StuExamVisualFromStuDto> stuExamVisualFromStuDtos = stuExamVisualFromStuMapper.selectDataFromExamAndStudent(stuExamVisual);
 
         VisualResult visualResult = new VisualResult();
@@ -31,6 +33,18 @@ public class StuExamVisualFromStuServiceImpl implements StuExamVisualFromStuServ
         Long noPassPeople = 0L;
         Long passProblem = 0L;
         Long noPassProblem = 0L;
+
+
+        if (stuExamVisualFromStuDtos.isEmpty()){
+            visualResult.setVId(null);
+            visualResult.setExamName(null);
+            visualResult.setTotalNoPassProblem(null);
+            visualResult.setTotalPassPeople(null);
+            visualResult.setTotalPassProblem(null);
+            visualResult.setTotalNoPassPeople(null);
+
+            return visualResult;
+        }
         for (int i = 0; i < stuExamVisualFromStuDtos.size(); i++) {
             StuExamVisualFromStuDto stuExamVisualFromStuDto = stuExamVisualFromStuDtos.get(i);
             Integer passNum = stuExamVisualFromStuDto.getPassNum();

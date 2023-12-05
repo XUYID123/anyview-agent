@@ -21,6 +21,8 @@
     </sql>
 
 
+
+
     <select id="selectEscByCidAndVid" resultType="com.anyview.exercise.entity.ExerciseComplexity">
         select <include refid="Base_Column_List"/> from exercise_complexity where cid = #{cid} and vid = #{vid}
     </select>

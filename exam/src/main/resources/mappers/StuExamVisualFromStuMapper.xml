@@ -30,7 +30,8 @@
                 studenttable.SName,
                 studenttable.Sno,
                 examplantable.VID,
-                exercisetable.CID
+                exercisetable.CID,
+        EPName
         from examplantable
                  left join schemecontenttable on examplantable.vid = schemecontenttable.VID
                  left join exercisetable  on schemecontenttable.pid = exercisetable.PID

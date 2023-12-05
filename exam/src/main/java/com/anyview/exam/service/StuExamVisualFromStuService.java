@@ -15,6 +15,6 @@ import java.util.List;
 public interface StuExamVisualFromStuService {
 
     public List<StuExamVisualFromStuDto> getListStuExamVisualFromStu(@Param("cids")Integer[] cids,
-                                                                     @Param("courseID") Integer courseID);
+                                                                     @Param("examId") Integer examId);
 
 }

@@ -52,9 +52,6 @@ public class CourseDesignExerciseCorrectController {
     ) {
         UserInfo currentUser = CurrentUserInfo.get();
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
-        if (!role.isTeacher() && !role.isManager()) {
-            throw new RuntimeException("权限不足");
-        }
         // 参数处理
         if ("".equals(search)) {
             search = null;
@@ -90,9 +87,6 @@ public class CourseDesignExerciseCorrectController {
     ) {
         UserInfo currentUser = CurrentUserInfo.get();
         AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
-        if (!role.isTeacher() && !role.isManager()) {
-            throw new RuntimeException("权限不足");
-        }
         Collections.addAll(classIds);
         // 参数处理
         if ("".equals(search)) {

@@ -25,7 +25,7 @@
         SELECT * FROM t_course_design_score where student_id = #{studentId}
     </select>
 
-    <select id="findByClassIdAndLabQuestionId" resultMap="courseDesignScoreResultMap">
+    <select id="findByClassIdAndCourseDesignQuestionId" resultMap="courseDesignScoreResultMap">
         SELECT score, submit_time,
                update_person_role_id, update_person_id,
                update_time, create_person_role_id, create_person_id,
@@ -41,6 +41,17 @@
             FROM t_course_design_exercise tce
             WHERE tce.question_id = #{courseDesignQuestionId}
               AND tce.Enabled = 1);
+    </select>
+    <select id="findByCourseDesignExerciseIdAndStudentId" resultType="com.anyview.entity.CourseDesignScore">
+        SELECT score, submit_time,
+               update_person_role_id, update_person_id,
+               update_time, create_person_role_id, create_person_id,
+               create_time, id, student_id, course_design_exercise_id
+        FROM t_course_design_score cds
+        WHERE cds.enabled = 1
+        AND cds.student_id = #{studentId}
+        AND cds.course_design_exercise_id = #{CourseDesignExerciseId}
+        LIMIT 1
     </select>
 
 </mapper>

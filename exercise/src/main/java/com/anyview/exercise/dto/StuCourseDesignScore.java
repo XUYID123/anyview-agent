@@ -33,18 +33,14 @@ public class StuCourseDesignScore {
     /** 性别 */
     private String sex;
 
-    /** 编译正确次数 */
-    private Integer compRightCount = 0;
-    /** 编译错误次数 */
-    private Integer compErrorCount = 0;
+
     /** 分数 */
     private Float score = 0F;
     /** 质量分 */
     private Float qualityScore = 0F;
     /** 过程分 */
     private Float processScore = 0F;
-    /** 课程设计题状态 */
-    //private List<Integer> status;
+    /** 课程设计题状态 status 1为已提交，2为已批改*/
     /** 是否提交 */
     private List<Integer> isSubmit;
     /** 是否批改 */

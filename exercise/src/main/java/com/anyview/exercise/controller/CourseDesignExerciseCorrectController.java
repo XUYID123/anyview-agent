@@ -98,4 +98,12 @@ public class CourseDesignExerciseCorrectController {
         teacherId = role.isTeacher() ? currentUser.getId() : teacherId;
         return ResultDto.buildSuccessData(courseDesignService.getStudentDataList(teacherId, term, courseId, schemeId, classIds, search, sortPropertyName, sortRule, pageNumber, pageSize));
     }
+
+    @GetMapping("/student-data")
+    public ResultDto<?> studentCourseDesignData(@RequestParam(value = "studentId") Long studentId,
+                                                @RequestParam(value = "schemeId") Long schemeId,
+                                                @RequestParam(value = "CourseDesignQuestionId") Long courseDesignQuestionId)
+    {
+        return ResultDto.buildSuccessData(courseDesignService.getCourseDesignCorrect(schemeId,studentId,courseDesignQuestionId));
+    }
 }

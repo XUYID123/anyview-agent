@@ -4,6 +4,7 @@ import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.SchemeClassDto;
 import com.anyview.entity.CourseDesignExercise;
 import com.anyview.entity.CourseDesignQuestion;
+import com.anyview.exercise.dto.CorrectStuCourseDesignDto;
 import com.anyview.exercise.dto.CourseDesignListDisplayDto;
 import com.anyview.exercise.dto.LabExerciseListDisplayDto;
 import com.anyview.service.BaseService;
@@ -50,4 +51,12 @@ public interface CourseDesignService extends BaseService<Long, CourseDesignExerc
      */
     CourseDesignListDisplayDto getStudentDataList(Long teacherId, String term, Long courseId, Long schemeId, List<Long> classIds, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
 
+    /**
+     * 获取指定学生课程设计题批改数据
+     * @param schemeId 作业表id
+     * @param studentId 学生id
+     * @param courseDesignQuestionId 课程设计题id
+     * @return 学生课程设计题批改数据
+     */
+    CorrectStuCourseDesignDto getCourseDesignCorrect(Long schemeId, Long studentId, Long courseDesignQuestionId);
 }

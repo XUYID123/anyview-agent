@@ -177,4 +177,22 @@
         </if>
         GROUP BY et.id
     </select>
+
+    <select id="findByCourseDesignQuestionIdAndStudentId" resultMap="CourseDesignExerciseResultMap">
+        SELECT tce.* FROM course_arrange ca
+        INNER JOIN scheme_course_arrange sca on ca.ID = sca.CTCID
+        INNER JOIN t_course_design_exercise tce on tce.class_id = ca.CID AND sca.VID = tce.scheme_id
+        WHERE ca.Enabled = 1 AND tce.Enabled = 1
+        <if test="studentId != null">
+            and tce.student_id = #{studentId}
+        </if>
+        <if test="schemeId != null">
+            and sca.VID = #{schemeId}
+        </if>
+        <if test="courseDesignQuestionId != null">
+            and tce.question_id = #{courseDesignQuestionId}
+        </if>
+        GROUP BY tce.id
+        limit 1
+    </select>
 </mapper>

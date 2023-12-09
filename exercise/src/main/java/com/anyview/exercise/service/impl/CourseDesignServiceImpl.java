@@ -5,6 +5,7 @@ import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.SchemeClassDto;
 import com.anyview.entity.*;
+import com.anyview.exercise.dto.CorrectStuCourseDesignDto;
 import com.anyview.exercise.dto.CourseDesignListDisplayDto;
 import com.anyview.exercise.dto.StuCourseDesignScore;
 import com.anyview.exercise.exception.DataSimpleException;
@@ -15,6 +16,7 @@ import com.anyview.service.impl.BaseServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.IterableUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -29,6 +31,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@Transactional(rollbackFor = Exception.class)
 public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignExercise> implements CourseDesignService {
 
     @Resource
@@ -48,6 +51,9 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
 
     @Resource
     private CourseDesignScoreDao courseDesignScoreDao;
+
+    @Resource
+    private CourseDesignCodeContentDao courseDesignCodeContentDao;
 
     @Override
     @PostConstruct
@@ -178,7 +184,7 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
             List<CourseDesignScore> stuCourseDesignScore = new ArrayList<>();
             //一次性获取指定班级，指定作业表的所有课程设计题分数数据
             for (Long quesId : quesIds){
-                stuCourseDesignScore.addAll(courseDesignScoreDao.findByClassIdAndLabQuestionId(classId, quesId));
+                stuCourseDesignScore.addAll(courseDesignScoreDao.findByClassIdAndCourseDesignQuestionId(classId, quesId));
             }
             //每个同学的课程设计题成绩数据
             Map<Long, List<CourseDesignScore>> stuScoreMap = stuCourseDesignScore.stream()
@@ -264,6 +270,19 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
         studentDataList.sort(new SortComparator(StuCourseDesignScore.class,sortPropertyName,sortRule,"className"));
         result.setStudentData(PageUtil.toPage(studentDataList,pageNumber,pageSize));
         result.setCourseDesignQuestions(resCourseDesignQuestionList);
+        return result;
+    }
+
+    @Override
+    public CorrectStuCourseDesignDto getCourseDesignCorrect(Long schemeId, Long studentId, Long courseDesignQuestionId) {
+        CorrectStuCourseDesignDto result = new CorrectStuCourseDesignDto();
+        CourseDesignExercise courseDesignExercise = courseDesignExerciseDao.findByCourseDesignQuestionIdAndStudentId(schemeId,courseDesignQuestionId,studentId);
+        //获取学生代码
+        List<CourseDesignCodeContent> stuCode =courseDesignCodeContentDao.queryAllCourseDesignExerciseByLabExerciseId(courseDesignExercise.getId());
+        result.setEContent(stuCode);
+        //获取成绩信息
+        CourseDesignScore score = courseDesignScoreDao.findByCourseDesignExerciseIdAndStudentId(courseDesignExercise.getId(),studentId);
+        result.setScore(score);
         return result;
     }
 }

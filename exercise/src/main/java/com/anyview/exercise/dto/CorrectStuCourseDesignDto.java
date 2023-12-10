@@ -21,5 +21,12 @@ public class CorrectStuCourseDesignDto {
     private List<CourseDesignCodeContent> eContent;
 
     /** 课程设计题成绩相关信息 */
-    CourseDesignScore score;
+    private CourseDesignScore score;
+    /** 是否提交 */
+    private Integer isSubmit = 0;
+    /** 是否批改 */
+    private Integer isCorrect = 0;
+    /** 学生数据 */
+    private float stuScore;
+
 }

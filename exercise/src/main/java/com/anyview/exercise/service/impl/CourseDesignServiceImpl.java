@@ -282,7 +282,17 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
         result.setEContent(stuCode);
         //获取成绩信息
         CourseDesignScore score = courseDesignScoreDao.findByCourseDesignExerciseIdAndStudentId(courseDesignExercise.getId(),studentId);
+
+        if (courseDesignExercise.getExerciseStatus()==1){
+            result.setIsSubmit(1);
+        }else if(courseDesignExercise.getExerciseStatus()==2){
+            result.setIsCorrect(1);
+        }
+        //设置学生成绩
+        result.setStuScore(courseDesignExercise.getScore());
         result.setScore(score);
+
+        System.out.println(courseDesignExercise);
         return result;
     }
 }

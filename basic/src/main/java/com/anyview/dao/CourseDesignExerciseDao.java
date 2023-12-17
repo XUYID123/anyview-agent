@@ -48,4 +48,11 @@ public interface CourseDesignExerciseDao extends BaseDao<Long, CourseDesignExerc
      * @return Exercise数据
      */
     CourseDesignExercise findByCourseDesignQuestionIdAndStudentId(@Param("schemeId") Long schemeId, @Param("courseDesignQuestionId") Long courseDesignQuestionId, @Param("studentId") Long studentId);
+
+    /**
+     * 批改课程设计题分数
+     * @param courseDesignExercise 课程设计题exercise
+     * @return 修改的结果
+     */
+    boolean updateCourseDesignScore(CourseDesignExercise courseDesignExercise);
 }

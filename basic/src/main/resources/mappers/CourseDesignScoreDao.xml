@@ -54,4 +54,22 @@
         LIMIT 1
     </select>
 
+    <update id="update">
+        UPDATE t_course_design_score
+        SET
+        <if test="studentId != null" >
+            `student_id` = #{studentId},
+        </if>
+        <if test="courseDesignExerciseId != null">
+            course_design_exercise_id = #{courseDesignExerciseId},
+        </if>
+        <if test="submitTime != null">
+            submit_time = #{submitTime},
+        </if>
+        update_time = #{updateTime},
+        update_person_id = #{updatePersonId},
+        update_person_role_id = #{updatePersonRoleId}
+        WHERE id = #{id}
+        AND enabled = 1
+    </update>
 </mapper>

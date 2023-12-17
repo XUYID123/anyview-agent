@@ -3,10 +3,13 @@ package com.anyview.exercise.service.impl;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.SchemeClassDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.CorrectStuCourseDesignDto;
 import com.anyview.exercise.dto.CourseDesignListDisplayDto;
+import com.anyview.exercise.dto.CourseDesignScoreDto;
 import com.anyview.exercise.dto.StuCourseDesignScore;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.CourseDesignService;
@@ -292,7 +295,30 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
         result.setStuScore(courseDesignExercise.getScore());
         result.setScore(score);
 
-        System.out.println(courseDesignExercise);
         return result;
+    }
+
+    @Override
+    public ResultDto<?> updateCourseDesignScore(UserInfo user, CourseDesignScoreDto cds) {
+        CourseDesignExercise  courseDesignExercise = courseDesignExerciseDao.findByCourseDesignQuestionIdAndStudentId(cds.getSchemeId(), cds.getCourseDesignQuestionId(), cds.getStudentId());
+        if (Objects.isNull(courseDesignExercise)||courseDesignExercise.getExerciseStatus()==0){
+            return ResultDto.buildSimpleErrorMessage("该学生未提交课程设计题，无法赋分!");
+        }
+        CourseDesignScore score = courseDesignScoreDao.findByCourseDesignExerciseIdAndStudentId(courseDesignExercise.getId(), cds.getStudentId());
+        if (cds.getScore() < 0||cds.getScore() > score.getScore()){
+            return ResultDto.buildSimpleErrorMessage("评分失败，所赋分值不合理!");
+        }
+        score.setUpdateTime(new Date());
+        score.setUpdatePersonId(user.getId());
+        score.setUpdatePersonRoleId(user.getRoleId().intValue());
+        courseDesignScoreDao.update(score);
+        courseDesignExercise.setScore(cds.getScore());
+        courseDesignExercise.setUpdateTime(new Date());
+        courseDesignExercise.setExerciseStatus(2);
+        if (courseDesignExerciseDao.updateCourseDesignScore(courseDesignExercise)){
+            log.info("修改学生'{}':题目'{}'为'{}'分成功！",cds.getStudentId(),cds.getCourseDesignQuestionId(),cds.getScore());
+            return ResultDto.buildSuccessMessage("修改成功！");
+        }
+        return ResultDto.buildSimpleErrorMessage("修改失败，请联系管理员！");
     }
 }

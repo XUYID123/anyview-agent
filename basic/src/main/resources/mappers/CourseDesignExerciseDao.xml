@@ -195,4 +195,14 @@
         GROUP BY tce.id
         limit 1
     </select>
+
+    <update id="updateCourseDesignScore">
+        update t_course_design_exercise tcde
+        SET
+            `update_time` = #{updateTime},
+            `ExerciseStatus` = #{exerciseStatus},
+            `score` = #{score}
+        where tcde.`Enabled` = 1
+        and tcde.`id` = #{id}
+    </update>
 </mapper>

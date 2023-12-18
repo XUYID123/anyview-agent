@@ -232,7 +232,7 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
                             isSubmit.add(1);
                             isCorrect.add(0);
                         }else if (courseDesignExercise.getExerciseStatus() == 2){
-                            isSubmit.add(0);
+                            isSubmit.add(1);
                             isCorrect.add(1);
                         }else {
                             isSubmit.add(0);

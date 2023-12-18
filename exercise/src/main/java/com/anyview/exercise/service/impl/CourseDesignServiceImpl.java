@@ -289,6 +289,7 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
         if (courseDesignExercise.getExerciseStatus()==1){
             result.setIsSubmit(1);
         }else if(courseDesignExercise.getExerciseStatus()==2){
+            result.setIsSubmit(1);
             result.setIsCorrect(1);
         }
         //设置学生成绩

@@ -101,7 +101,7 @@ public class CourseDesignExerciseCorrectController {
     @GetMapping("/student-data")
     public ResultDto<?> studentCourseDesignData(@RequestParam(value = "studentId") Long studentId,
                                                 @RequestParam(value = "schemeId") Long schemeId,
-                                                @RequestParam(value = "CourseDesignQuestionId") Long courseDesignQuestionId)
+                                                @RequestParam(value = "courseDesignQuestionId") Long courseDesignQuestionId)
     {
         return ResultDto.buildSuccessData(courseDesignService.getCourseDesignCorrect(schemeId,studentId,courseDesignQuestionId));
     }

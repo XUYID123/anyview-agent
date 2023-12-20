@@ -20,5 +20,7 @@ public interface CourseDesignScoreDao extends BaseDao<Long, CourseDesignScore>{
      * @param courseDesignQuestionId 课程设计题题目id
      * @return 统计数据
      */
-    List<CourseDesignScore> findByClassIdAndLabQuestionId(@Param("classId") Long classId, @Param("courseDesignQuestionId") Long courseDesignQuestionId);
+    List<CourseDesignScore> findByClassIdAndCourseDesignQuestionId(@Param("classId") Long classId, @Param("courseDesignQuestionId") Long courseDesignQuestionId);
+
+    CourseDesignScore findByCourseDesignExerciseIdAndStudentId(@Param("CourseDesignExerciseId")Long eid, @Param("studentId") Long studentId);
 }

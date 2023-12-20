@@ -47,4 +47,5 @@ public interface CourseDesignCodeContentDao  extends BaseDao<Long, CourseDesignC
      * @return 课设题内容
      */
     List<CourseDesignCodeContent> queryAllCourseDesignExerciseByLabExerciseId(@Param("eid")Long eid);
+
 }

@@ -1,7 +1,6 @@
 package com.anyview.dao;
 
 import com.anyview.entity.CourseDesignExercise;
-import com.anyview.entity.LabExercise;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -40,4 +39,20 @@ public interface CourseDesignExerciseDao extends BaseDao<Long, CourseDesignExerc
      * @return CourseDesignExercise列表
      */
     List<CourseDesignExercise> simpleFindList(Map<String, ?> params);
+
+    /**
+     * 根据作业表id，课程设计题id，学生id查询Exercise数据
+     * @param schemeId 作业表id
+     * @param courseDesignQuestionId 课程设计题id
+     * @param studentId 学生id
+     * @return Exercise数据
+     */
+    CourseDesignExercise findByCourseDesignQuestionIdAndStudentId(@Param("schemeId") Long schemeId, @Param("courseDesignQuestionId") Long courseDesignQuestionId, @Param("studentId") Long studentId);
+
+    /**
+     * 批改课程设计题分数
+     * @param courseDesignExercise 课程设计题exercise
+     * @return 修改的结果
+     */
+    boolean updateCourseDesignScore(CourseDesignExercise courseDesignExercise);
 }

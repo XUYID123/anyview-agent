@@ -14,32 +14,11 @@ import java.util.List;
 class ExamApplicationTests {
 
 
-	@Autowired
-	private  StuExamVisualFromExamMapper stuExamVisualFromExamMapper;
+
 
 	@Test
 	void contextLoads() {
-		System.out.println(stuExamVisualFromExamMapper);
-		/*
-		List<Integer> cids = new ArrayList<>();
 
-
-		Integer id1 = 32;
-		Integer id2 = 64;
-		cids.add(id1);
-		cids.add(id2);
-		*/
-		Integer[] cids = new Integer[3];
-		cids[0] = 32;
-		cids[1] = 64;
-		Integer courseId = 51;
-		/*List<StuExamVisualFromStuDto> stuExamVisualFromStuDtos =
-				stuExamVisualFromStuMapper.selectDataFromExamAndStudent(cids);
-
-		System.out.println(stuExamVisualFromStuDtos);*/
-
-		List<StuExamVisualFromExamDto> test = stuExamVisualFromExamMapper.test();
-		System.out.println(test);
 	}
 
 }

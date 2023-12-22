@@ -4,10 +4,12 @@ import com.anyview.constants.ExamplanEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
 import com.anyview.dto.SchemeClassDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
 import com.anyview.exercise.dto.LabExerciseListDisplayDto;
 import com.anyview.exercise.dto.StuLabScore;
 import com.anyview.exercise.service.impl.LabExerciseServiceImpl;
+import com.anyview.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Before;
 import org.junit.Test;
@@ -17,7 +19,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.test.context.SpringBootTest;
 
+import javax.annotation.Resource;
 import java.util.*;
 
 /**
@@ -25,6 +31,7 @@ import java.util.*;
  * @date 2022-08-09 17:43
  **/
 @Slf4j
+@SpringBootTest()
 public class LabExerciseServiceTest {
 
     @InjectMocks
@@ -73,6 +80,19 @@ public class LabExerciseServiceTest {
     public void initMocks() {
         MockitoAnnotations.initMocks(this);
     }
+
+    @Resource
+    private CourseArrangeDao courseArrangeDao;
+
+    @org.junit.jupiter.api.Test
+    public void test(){
+        Long studentId = 6909L;
+        System.out.println(courseArrangeDao);
+        List<CourseArrange> courseArranges = courseArrangeDao.listCourseArrangeByStudentId(studentId);
+        System.out.println(courseArranges);
+    }
+
+
 
     @Test
     public void getClassDataListTest() {

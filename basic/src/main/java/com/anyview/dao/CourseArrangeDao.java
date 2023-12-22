@@ -2,7 +2,9 @@ package com.anyview.dao;
 
 
 import com.anyview.entity.CourseArrange;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +13,7 @@ import java.util.Map;
 /**
  * DAO - 课程编排表dao层
  */
+
 public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
 
 	String PARAM_COURSE_ID = "courseId";

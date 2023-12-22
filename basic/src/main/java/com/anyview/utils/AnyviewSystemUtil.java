@@ -108,4 +108,5 @@ public abstract class AnyviewSystemUtil {
 	public static String encodePassword(String password) {
 		return DigestUtils.md5Hex(password);
 	}
+
 }

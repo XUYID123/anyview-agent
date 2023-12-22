@@ -113,11 +113,13 @@
                 <version>${json-lib.version}</version>
                 <classifier>jdk15</classifier>
             </dependency>
+
             <dependency>
                 <groupId>net.sf.flexjson</groupId>
                 <artifactId>flexjson</artifactId>
                 <version>${flexjson.version}</version>
             </dependency>
+
             <dependency>
                 <groupId>com.alibaba.cloud</groupId>
                 <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>

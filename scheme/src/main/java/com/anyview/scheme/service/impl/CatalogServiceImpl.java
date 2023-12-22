@@ -75,6 +75,7 @@ public class CatalogServiceImpl extends BaseServiceImpl<Long,CatalogInfo> implem
         List<Map<String, Object>> smallerCatalogInfoList = new LinkedList<>();
 
         for (CatalogInfo catalogInfo : catalogInfoList) {
+            //这里初始化七是有什么特殊含义吗？https://blog.csdn.net/csdn_ty/article/details/109742352
             Map<String, Object> smallerCatalogInfo = new HashMap<>(7);
             smallerCatalogInfo.put("eid", catalogInfo.getEid());
             smallerCatalogInfo.put("chapName", catalogInfo.getChapName());

@@ -12,6 +12,7 @@ import java.util.*;
  * @date 2022-11-20
  * @description 基于DFA算法对用户代码进行敏感词检索
  */
+//https://blog.csdn.net/imVainiycos/article/details/123234477
 @Component
 @ConfigurationProperties(prefix = "sensitivewords")
 public class SensitiveWordsUtil {
@@ -27,6 +28,7 @@ public class SensitiveWordsUtil {
     public void setFuncname(String[] funcName){
         this.funcname = funcName;
     }
+
     @PostConstruct
     public void init(){
         if (funcname == null || funcname.length == 0) {

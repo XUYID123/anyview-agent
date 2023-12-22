@@ -81,6 +81,8 @@ public class GdbCodeHandler extends CodeHandler {
     }
 
     public String runCompile(CompileFormat compileFormat, String econtent) {
+        //这是编译的文件创建方法  也就是做准备工作 真正编译的下面那个函数
+
         log.info("eID为{}用户开始调用预编译方法", compileFormat.getEID());
         String fullName = compileFormat.getQuestionFullName();
         String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
@@ -90,6 +92,7 @@ public class GdbCodeHandler extends CodeHandler {
             filePath.mkdirs();
         }
 
+        //这是怎么实现的？
         //下面这个循环相当于复制这道题目的所有文件到用户对应eid的文件夹里面去。
         try {
             //把econtent转化成一个个文件，包括tool.o，std.o等文件
@@ -135,21 +138,25 @@ public class GdbCodeHandler extends CodeHandler {
         String answerCode = compileFormat.getStuCode();
         studentCode = answerCode;
         eid = compileFormat.getEID();
-        questionName = compileFormat.getQuestionFullName();
+        questionName = compileFormat.getQuestionFullName(); // fullName 改了省去一个函数
         if (answerCode == null || "".equals(answerCode.trim())) {
             cmpResult.set("编译失败：编译内容为空!<br>");
         } else {
             //学生答案要加回车符
             if (!answerCode.endsWith("\n")) {
                 answerCode += "\n";
-            }
+            } //为什么呢？
             String finalAnswerCode = answerCode;
+
+            //多线程类  https://blog.csdn.net/nanhuaibeian/article/details/117307063 核心思想是异步调用。
             Future<?> future = executorService.submit(() -> {
                 try {
                     //往当前用户对应这道题的文件夹中的Stu.cpp写入用户自己的答案
                     Files.write(Paths.get(path + "Stu.cpp"), finalAnswerCode.getBytes());
                     File dir = new File(path);
                     List<String> cmdList = new ArrayList<>();
+                    //需要先配置环境变量  https://juejin.cn/post/7174681037505560636
+                    //命令行含义 https://blog.csdn.net/weixin_45676049/article/details/108018850
                     //cmdList是用于gdb命令拼接
                     cmdList.add("g++");
                     for (File file : dir.listFiles()) {
@@ -161,8 +168,8 @@ public class GdbCodeHandler extends CodeHandler {
                     }
                     // 执行seccomp配置代码
                     cmdList.add("/init_seccomp.so");
-                    cmdList.add("-std=c++11");
-                    cmdList.add("-O0");
+                    cmdList.add("-std=c++11"); // 代表支持c++11的标准
+                    cmdList.add("-O0");//O几代表优化等级  0是不做优化
                     cmdList.add("-w");
                     cmdList.add("-g");
                     cmdList.add("-o");
@@ -211,6 +218,7 @@ public class GdbCodeHandler extends CodeHandler {
                     } else {
                         result = "编译成功\n" + result;
                     }
+
                     //这是返回前端格式转换的过程
                     result = result.replace(" ", "&nbsp;")
                             .replace("\t", "&nbsp;&nbsp;")
@@ -232,7 +240,7 @@ public class GdbCodeHandler extends CodeHandler {
                 }
             });
 
-            try {
+            try { //这里的程序睡眠的意义在哪？ 为什么异步运行 的时候主函数睡觉 那和不异步有什么区别
                 future.get(sleepTime, TimeUnit.MILLISECONDS);
             } catch (TimeoutException e) {
                 StringWriter errors = new StringWriter();
@@ -267,6 +275,7 @@ public class GdbCodeHandler extends CodeHandler {
         File exeFile = new File(path + "/Dx");
 
         //如果上一个调试进程或者运行进程还没结束，这边要强制结束，以防对本次运行造成影响。
+        //这里为什么是 && 而不是 || 呢？
         if (p_debug != null && p_debug.isAlive()) {
             p_debug.destroy();
         }
@@ -356,6 +365,7 @@ public class GdbCodeHandler extends CodeHandler {
         }
 
         data.get().replaceOutput(formatOutput(data.get()));
+
         p_run = data.get().getP();
         log.info("eID为{}用户结束调用运行方法", runFormat.getEID());
         return data.get();
@@ -363,7 +373,7 @@ public class GdbCodeHandler extends CodeHandler {
 
     @Override
     public String compile(CompileFormat compileFormat) {
-        String fullName = compileFormat.getQuestionFullName();
+        String fullName = compileFormat.getQuestionFullName();                             //fullName模式是  第八章-DC123
         String path = CodeHandler.FILES_PATH + this.id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         String cmpResult;
         boolean isTeacher = compileFormat.getIsTeacher();
@@ -418,6 +428,7 @@ public class GdbCodeHandler extends CodeHandler {
         if (p_debug != null && p_debug.isAlive()) {
             p_debug.destroy();
         }
+
         if (p_run != null && p_run.isAlive()) {
             p_run.destroy();
         }

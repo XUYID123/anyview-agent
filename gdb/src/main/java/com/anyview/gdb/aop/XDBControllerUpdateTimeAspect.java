@@ -17,6 +17,7 @@ import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 @Component
 @Slf4j
 public class XDBControllerUpdateTimeAspect {
+
     @Pointcut("@annotation(com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime)")
     public void updateXdbLastOperateTime(){}
 

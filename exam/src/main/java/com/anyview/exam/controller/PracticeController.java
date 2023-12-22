@@ -9,6 +9,7 @@ import com.anyview.exam.service.PracticeService;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.ExcelUtils;
 import com.anyview.utils.AnyviewSystemUtil;
+import com.github.pagehelper.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -50,7 +51,7 @@ public class PracticeController {
                                                      @RequestParam(value = "showCourse", required = false) Long courseId,
                                                      @RequestParam(value = "showClass", required = false) List<Long> classId,
                                                      @RequestParam(value = "showStatus", required = false) Integer status) {
-        // 参数map
+        // 参数map 这里的map参数为什么是6啊  明明也是要扩容
         Map<String, Object> map = new HashMap<>(6);
         map.put("sortPropertyName", sortPropertyName);
         map.put("sortRule", sortRule);
@@ -77,6 +78,7 @@ public class PracticeController {
         }
         map.put("schoolId", user.getSchoolId());
         pageable.setParams(map);
+        PageInfo<Practice> byPage = practiceService.findByPage(pageable);
         return ResultDto.buildSuccessData(new AnyviewPageInfo<>(practiceService.findByPage(pageable).getList()));
     }
 

@@ -132,6 +132,7 @@ public class UserServiceImpl implements UserService {
         data.put("name", user.getName());
 
         // 学生登录成功之后(即学生端)需要的数据
+        // 这是什么意思? 教师不用放 放了学生  两个user？ 这样子干嘛不搞一个isteacher
         if (user.isStudent()) {
             data.put("student", user);
         }

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.exam.dao.StuExamVisualFromStuMapper">
+
+   <resultMap id="StuExamVisualFromStuDtoResultMap"
+              type="com.anyview.exam.dto.StuExamVisualFromStuDto">
+
+        <result property="studentName" column="SName"></result>
+        <result property="studentId" column="sid"></result>
+        <result property="classId" column="CID"></result>
+        <result property="username" column="Sno"></result>
+        <result property="passNum" column="passNum"></result>
+        <result property="totalNum" column="totalNum"></result>
+        <result property="vId" column="VID"></result>
+        <result property="className" column="CName"></result>
+
+    </resultMap>
+
+
+
+
+
+    <select id="selectDataFromExamAndStudent"  resultMap="StuExamVisualFromStuDtoResultMap">
+        select  count(case when exercisetable.firstPastCode is not null then 1 else null end) passNum,
+                count(*) totalNum,
+                examplantable.EPID,
+                studenttable.SID,
+                studenttable.SName,
+                studenttable.Sno,
+                examplantable.VID,
+                exercisetable.CID,
+                examplantable.EPName,
+                classtable.cname
+        from examplantable
+                 left join schemecontenttable on examplantable.vid = schemecontenttable.VID
+                 left join exercisetable  on schemecontenttable.pid = exercisetable.PID
+                 left join studenttable on studenttable.sid = exercisetable.sID
+                 left join classtable  on exercisetable.cid = classtable.cid
+        where examplantable.EPID = #{StuExamVisual.examId}
+          and examplantable.Enabled = 1
+          and exercisetable.Enabled = 1
+          and studenttable.Enabled  = 1
+
+          and exercisetable.CID in
+        <foreach collection="StuExamVisual.classIds" item="classId" separator="," open="(" close=")">
+            #{classId}
+        </foreach>
+
+
+
+        group by  studenttable.SID,cid
+        order by exercisetable.CID
+    </select>
+
+
+
+
+
+
+
+    <select id="test" resultMap="StuExamVisualFromStuDtoResultMap">
+        select  SName from studenttable where unid = 63
+
+                                            and sid in
+        <foreach collection="cids" item="cid" open="(" separator="," close=")">
+            #{cid}
+        </foreach>
+    </select>
+
+
+
+</mapper>

@@ -61,7 +61,11 @@ public class ConfirmCallBackConfig implements RabbitTemplate.ConfirmCallback, Ra
      * @param routingKey    路由键
      */
     @Override
-    public void returnedMessage(@NonNull Message message, int replyCode, @NonNull String replyText, @NonNull String exchange, @NonNull String routingKey) {
+    public void returnedMessage(@NonNull Message message,
+                                int replyCode,
+                                @NonNull String replyText,
+                                @NonNull String exchange,
+                                @NonNull String routingKey) {
         log.info("交换机消息'{}'回退生产者, 原因是:'{}'", new String(message.getBody()), replyText);
     }
 }

@@ -1,5 +1,6 @@
 package com.anyview.gdb.utils.debugger.GDB.utils;
 
+import com.anyview.gdb.utils.debugger.GDB.constant.GdbErrorCode;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import lombok.extern.slf4j.Slf4j;
 
@@ -92,9 +93,9 @@ public class GdbReader {
             if ((index = result.indexOf("Program terminated with signal")) != -1) {
                 exception = result.substring(index)
                         .replace("\n", "<br>")
-                        .replace("SIGSYS, Bad system call.", "SIGSYS(非法系统调用), Bad system call.");
+                        .replace("SIGSYS, Bad system call.", GdbErrorCode.Bad_System_Call+"  程序中可能含有内存异常错误");
                 // 临时日志，如果有大量的日志出现，说明我们的seccomp规则有问题，需要修改
-                if (exception.contains("Bad system call.")) {
+                if (exception.contains(GdbErrorCode.Bad_System_Call)) {
                     log.warn("涉及非法调用，程序已终止");
                 }
                 //data.setOutput(result);

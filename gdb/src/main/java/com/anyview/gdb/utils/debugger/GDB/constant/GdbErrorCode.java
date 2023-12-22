@@ -6,5 +6,5 @@ package com.anyview.gdb.utils.debugger.GDB.constant;
  * @description:
  */
 public class GdbErrorCode {
-    public static final String Bad_System_Call = "3x10124av0"; //非法函数调用错误码
+    public static final String Bad_System_Call = "0x10124va3"; //非法函数调用错误码
 }

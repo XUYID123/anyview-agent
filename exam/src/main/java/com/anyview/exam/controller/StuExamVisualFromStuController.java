@@ -21,7 +21,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/stuExamVisual")
-public class stuExamVisualFromStuController {
+public class StuExamVisualFromStuController {
 
     @Resource
     private StuExamVisualFromStuService stuExamVisualFromStuService;

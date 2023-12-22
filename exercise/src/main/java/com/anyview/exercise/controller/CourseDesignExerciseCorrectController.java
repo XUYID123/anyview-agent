@@ -4,11 +4,10 @@ import com.anyview.dto.AnyviewRole;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.entity.CourseDesignScore;
+import com.anyview.exercise.dto.CourseDesignScoreDto;
 import com.anyview.exercise.service.CourseDesignService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.Collections;
@@ -97,5 +96,18 @@ public class CourseDesignExerciseCorrectController {
         }
         teacherId = role.isTeacher() ? currentUser.getId() : teacherId;
         return ResultDto.buildSuccessData(courseDesignService.getStudentDataList(teacherId, term, courseId, schemeId, classIds, search, sortPropertyName, sortRule, pageNumber, pageSize));
+    }
+
+    @GetMapping("/student-data")
+    public ResultDto<?> studentCourseDesignData(@RequestParam(value = "studentId") Long studentId,
+                                                @RequestParam(value = "schemeId") Long schemeId,
+                                                @RequestParam(value = "courseDesignQuestionId") Long courseDesignQuestionId)
+    {
+        return ResultDto.buildSuccessData(courseDesignService.getCourseDesignCorrect(schemeId,studentId,courseDesignQuestionId));
+    }
+
+    @PostMapping("/practice/score")
+    public ResultDto<?> updateScore(@RequestBody CourseDesignScoreDto courseDesignScore){
+        return courseDesignService.updateCourseDesignScore(CurrentUserInfo.get(),courseDesignScore);
     }
 }

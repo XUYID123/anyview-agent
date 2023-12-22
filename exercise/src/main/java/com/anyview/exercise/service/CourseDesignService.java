@@ -1,10 +1,15 @@
 package com.anyview.exercise.service;
 
 import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.SchemeClassDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.entity.CourseDesignExercise;
 import com.anyview.entity.CourseDesignQuestion;
+import com.anyview.entity.CourseDesignScore;
+import com.anyview.exercise.dto.CorrectStuCourseDesignDto;
 import com.anyview.exercise.dto.CourseDesignListDisplayDto;
+import com.anyview.exercise.dto.CourseDesignScoreDto;
 import com.anyview.exercise.dto.LabExerciseListDisplayDto;
 import com.anyview.service.BaseService;
 
@@ -50,4 +55,21 @@ public interface CourseDesignService extends BaseService<Long, CourseDesignExerc
      */
     CourseDesignListDisplayDto getStudentDataList(Long teacherId, String term, Long courseId, Long schemeId, List<Long> classIds, String search, String sortPropertyName, String sortRule, Integer pageNumber, Integer pageSize);
 
+    /**
+     * 获取指定学生课程设计题批改数据
+     * @param schemeId 作业表id
+     * @param studentId 学生id
+     * @param courseDesignQuestionId 课程设计题id
+     * @return 学生课程设计题批改数据
+     */
+    CorrectStuCourseDesignDto getCourseDesignCorrect(Long schemeId, Long studentId, Long courseDesignQuestionId);
+
+
+    /**
+     * 为课程设计题赋分
+     * @param user 操作者
+     * @param courseDesignScore 课程设计题数据
+     * @return 响应信息
+     */
+    ResultDto<?> updateCourseDesignScore(UserInfo user, CourseDesignScoreDto courseDesignScore);
 }

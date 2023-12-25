@@ -34,8 +34,8 @@ public class StuCourseDesignScore {
     private String sex;
 
 
-    /** 分数 */
-    private Float score = 0F;
+    /** 总分数 */
+    private Float totalScore = 0F;
     /** 质量分 */
     private Float qualityScore = 0F;
     /** 过程分 */
@@ -62,8 +62,10 @@ public class StuCourseDesignScore {
     private int qualityReadOnly = 1;
     /** 是否可修改 0-否 1-是  */
     private int processReadOnly = 1;
-    /** 实时计算的总分：所有实验题分数综合/完成题数 **/
-    private Float totalScore = 0F;
+    /** 实时计算的平均分：所有课程设计题分数综合/完成题数 **/
+    private Float averageScore = 0F;
     /** 课程设计题分数 **/
-    private List<CourseDesignScore> CourseDesignScore;
+    private List<Integer> questionTotalScore;
+    /** 学生得分 **/
+    private List<Float> stuScore;
 }

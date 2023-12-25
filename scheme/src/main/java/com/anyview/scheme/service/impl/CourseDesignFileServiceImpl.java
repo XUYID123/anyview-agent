@@ -67,7 +67,7 @@ public class CourseDesignFileServiceImpl implements CourseDesignFileService {
         Student student = studentDao.find(id);
         String username = student.getUsername();
         String studentName = student.getName();
-        format = new SimpleDateFormat("yyyyMMdd");
+        format = new SimpleDateFormat("yyyyMMddHHmm");
         String time = format.format(new Date());
         // 如果是docx，下载回来的不是正确的文件
         if (extension.equalsIgnoreCase("docx")) extension = "doc";

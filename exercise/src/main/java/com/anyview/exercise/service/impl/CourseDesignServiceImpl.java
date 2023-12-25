@@ -217,7 +217,8 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
                 List<Integer> isSubmit = new ArrayList<>();
                 List<Integer> isCorrect = new ArrayList<>();
                 //分数
-                List<CourseDesignScore> courseDesignScores = new ArrayList<>();
+                List<Float> stuScore = new ArrayList<>();
+                List<Integer> questionTotalScore = new ArrayList<>();
                 for (Integer chapter:chapterList){
                     List<CourseDesignQuestion> quesList = chapterQuesMap.get(chapter);
                     for (CourseDesignQuestion courseDesignQuestion:quesList){
@@ -227,7 +228,6 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
                             continue;
                         }
                         //获取课程设计题状态
-
                         if (courseDesignExercise.getExerciseStatus() == 1){
                             isSubmit.add(1);
                             isCorrect.add(0);
@@ -248,12 +248,13 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
                             courseDesignScore.init(courseDesignExercise.getId(),student.getId());
                             courseDesignScoreDao.insert(courseDesignScore);
                         }
-                        totalScore += courseDesignScore.getScore();
-                        courseDesignScores.add(courseDesignScore);
+                        totalScore += courseDesignExercise.getScore();
+                        stuScore.add(courseDesignExercise.getScore());
+                        questionTotalScore.add(courseDesignScore.getScore());
                     }
                 }
                 StuCourseDesignScore score = new StuCourseDesignScore();
-                score.setScore(totalScore);
+                score.setTotalScore(totalScore);
                 totalScore /= list.size();
                 score.setSid(student.getId());
                 score.setCid(classId);
@@ -261,8 +262,9 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
                 score.setUsername(student.getUsername());
                 score.setName(student.getName());
                 score.setSex(student.getSex());
-                score.setCourseDesignScore(courseDesignScores);
-                score.setTotalScore(totalScore);
+                score.setStuScore(stuScore);
+                score.setQuestionTotalScore(questionTotalScore);
+                score.setAverageScore(totalScore);
                 score.setIsSubmit(isSubmit);
                 score.setIsCorrect(isCorrect);
                 studentDataList.add(score);

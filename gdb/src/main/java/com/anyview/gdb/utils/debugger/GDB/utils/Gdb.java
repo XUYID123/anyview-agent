@@ -605,7 +605,10 @@ public class Gdb {
             writer.flush();
             String value = gdbReader.read(data);
 
-            if (value.contains("No symbol") || value.contains("There is no member named ")) {
+            if (value.contains("No symbol")
+                    || value.contains("There is no member named ")
+                    || value.contains("Cannot access memory")
+                    || value.contains("cannot subscript")) {
                 watchPoints.put(key, "未找到");
             } else {
                 names.add(key);

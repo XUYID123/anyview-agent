@@ -89,7 +89,7 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
         if (!debugInfo.getIsTeacher()) {
             setCourseDesignExerciseBreakPoint(courseDesignExercise, debugInfo.getBreakPointInfo());
             // 保存代码信息
-            if(courseDesignExerciseService.saveCode(courseDesignExercise.getId(), debugInfo.getBreakPointInfo()).isErrorResult()){
+            if(courseDesignExerciseService.saveCode(courseDesignExercise.getId(), debugInfo.getBreakPointInfo(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()){
                 log.error("运行时代码保存失败!: " + "\n"
                         + "lebExerciseId: " + courseDesignExercise.getId() + "\n"
                         + "codeInfos:" + debugInfo.getBreakPointInfo()

@@ -66,7 +66,12 @@ public class CourseDesignExerciseServiceImpl implements CourseDesignExerciseServ
 
     @Override
     @Transactional(rollbackFor = Throwable.class)
-    public ResultDto<?> saveCode(Long courseDesignExerciseId, List<CodingFileInfo> codeInfo) {
+    public ResultDto<?> saveCode(Long courseDesignExerciseId, List<CodingFileInfo> codeInfo,Boolean isTeacher) {
+
+        if (isTeacher) {
+            return ResultDto.buildSimpleErrorMessage("保存失败，您没有权限修改并保存代码");
+        }
+
         List<CourseDesignCodeContent> codeContentList = courseDesignCodeContentDao.queryAllCourseDesignExerciseByLabExerciseId(courseDesignExerciseId);
 
         for (CodingFileInfo info : codeInfo) {

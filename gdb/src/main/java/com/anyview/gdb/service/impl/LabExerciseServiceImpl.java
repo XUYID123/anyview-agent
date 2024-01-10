@@ -59,7 +59,9 @@ public class LabExerciseServiceImpl implements LabExerciseService {
 
     @Override
     @Transactional(rollbackFor = Throwable.class)
-    public ResultDto<?> saveCode(Long labExerciseId, List<CodingFileInfo> codeInfo) {
+    public ResultDto<?> saveCode(Long labExerciseId, List<CodingFileInfo> codeInfo, Boolean isTeacher) {
+        if(isTeacher) return  ResultDto.buildSimpleErrorMessage("教师不能保存学生代码");
+
         List<CodeContent> codeContentList = codeContentDao.queryAllCodeContentByLabExerciseId(labExerciseId);
 
         for (CodingFileInfo info : codeInfo) {

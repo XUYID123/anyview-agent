@@ -79,7 +79,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
         String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 0).compileLab(compileInfo);
 
         // 保存代码
-        if(courseDesignExerciseService.saveCode(courseDesignExercise.getId(), compileInfo.getCodeInfos()).isErrorResult()){
+        if(courseDesignExerciseService.saveCode(courseDesignExercise.getId(), compileInfo.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()){
             log.error("运行时代码保存失败!: " + "\n"
                     + "lebExerciseId: " + courseDesignExercise.getId() + "\n"
                     + "codeInfos:" + compileInfo.getCodeInfos()
@@ -87,7 +87,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
             // 代码保存不成功，service内已经回滚
             dtoMap.put(ADDITIONAL_INFO, createAdditionError("代码保存失败！"));
         }
-        courseDesignExerciseService.saveCode(eId, compileInfo.getCodeInfos());
+        courseDesignExerciseService.saveCode(eId, compileInfo.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         // TODO 解决暴力反射
         // 编译中断
         if (cmpResult.contains(COMPILE_INTERRUPT)) {
@@ -139,7 +139,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
                 // todo update
             }
             // 保存代码信息
-            if(courseDesignExerciseService.saveCode(courseDesignExercise.getId(), runInfo.getCodeInfos()).isErrorResult()){
+            if(courseDesignExerciseService.saveCode(courseDesignExercise.getId(), runInfo.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()){
                 log.error("运行时代码保存失败!: " + "\n"
                         + "lebExerciseId: " + courseDesignExercise.getId() + "\n"
                         + "codeInfos:" + runInfo.getCodeInfos()

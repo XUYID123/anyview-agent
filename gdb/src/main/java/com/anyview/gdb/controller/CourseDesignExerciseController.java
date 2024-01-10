@@ -4,6 +4,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.gdb.dto.CourseDesignCodeInfo;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.CourseDesignExerciseService;
+import com.anyview.gdb.utils.GdbApplicationHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,7 +30,10 @@ public class CourseDesignExerciseController {
     @PostMapping("/saveCode")
     @XdbControllerLog(description = "用户请求保存代码操作")
     public ResultDto<?> saveCode(@RequestBody CourseDesignCodeInfo courseDesignExerciseCodeInfo) {
-        return courseDesignExerciseService.saveCode(courseDesignExerciseCodeInfo.getCourseDesignExerciseId(), courseDesignExerciseCodeInfo.getCodeInfo());
+        return courseDesignExerciseService.saveCode(courseDesignExerciseCodeInfo.getCourseDesignExerciseId(),
+                courseDesignExerciseCodeInfo.getCodeInfo(),
+                GdbApplicationHelper.getCurrentUserInfo().isTeacher()
+        );
     }
 
     /**

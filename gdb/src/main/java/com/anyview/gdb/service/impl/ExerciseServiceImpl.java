@@ -133,14 +133,21 @@ public class ExerciseServiceImpl implements ExerciseService {
     }
 
     @Override
-    public ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode) throws TransformerConfigurationException {
-        Exercise exercise = exerciseDao.getExerciseByEid(exerciseId);
-        exercise.setContent(new XMLUtil().stringToXML_String(studentCode));
-        if (exerciseDao.saveExercise1(exercise) == 1) {
-            return ResultDto.buildSuccessMessage("保存成功");
-        } else {
-            return ResultDto.buildSimpleErrorMessage("保存失败，请尝试重新保存");
+    public ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode, Boolean isTeacher) throws TransformerConfigurationException {
+        if(isTeacher){
+            return ResultDto.buildSimpleErrorMessage("保存失败，您没有权限修改并保存代码");
+        }else{
+            Exercise exercise = exerciseDao.getExerciseByEid(exerciseId);
+            /*这个是代码格式转化*/
+            exercise.setContent(new XMLUtil().stringToXML_String(studentCode));
+            //new XMLUtil().parseDocument(); 这个是代码转化回来的代码
+            if (exerciseDao.saveExercise1(exercise) == 1) {
+                return ResultDto.buildSuccessMessage("保存成功");
+            } else {
+                return ResultDto.buildSimpleErrorMessage("保存失败，请尝试重新保存");
+            }
         }
+
     }
 
     @Override

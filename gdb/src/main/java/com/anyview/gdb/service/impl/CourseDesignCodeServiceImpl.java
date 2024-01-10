@@ -36,9 +36,9 @@ import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.ge
 import static com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data.createAdditionError;
 
 /**
-@author 王子晴
-@create 2023-10-23-13:10
-*/
+ * @author 王子晴
+ * @create 2023-10-23-13:10
+ */
 @Service
 @Slf4j
 public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
@@ -55,7 +55,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
     }
 
     @Override
-    public ResultDto<?> executeCompile(CompileInfo compileInfo){
+    public ResultDto<?> executeCompile(CompileInfo compileInfo) {
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
         Long eId = compileInfo.getLabExerciseId();
         CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(eId);
@@ -66,8 +66,8 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
         //检测用户代码中是否含有禁用函数
         for (CodingFileInfo codingFileInfo : compileInfo.getCodeInfos()) {
             Set<String> sensitiveFunc = SensitiveWordsUtil.getSensitiveWords(codingFileInfo.getCodeContent(), MatchType.MAX_MATCH);
-            if (sensitiveFunc.size() > 0){
-                dtoMap.put(RESULT, "编译失败<br>不支持"+sensitiveFunc+"函数，请对"+codingFileInfo.getPath()+"中的程序进行修改！");
+            if (sensitiveFunc.size() > 0) {
+                dtoMap.put(RESULT, "编译失败<br>不支持" + sensitiveFunc + "函数，请对" + codingFileInfo.getPath() + "中的程序进行修改！");
                 return ResultDto.buildSuccessData(dtoMap);
             }
         }
@@ -79,7 +79,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
         String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 0).compileLab(compileInfo);
 
         // 保存代码
-        if(courseDesignExerciseService.saveCode(courseDesignExercise.getId(), compileInfo.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()){
+        if (courseDesignExerciseService.saveCode(courseDesignExercise.getId(), compileInfo.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()) {
             log.error("运行时代码保存失败!: " + "\n"
                     + "lebExerciseId: " + courseDesignExercise.getId() + "\n"
                     + "codeInfos:" + compileInfo.getCodeInfos()
@@ -108,7 +108,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
 
         CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(runInfo.getLabExerciseId());
         Date exerciseUpdateTime = courseDesignExercise.getUpdateTime();
-        CourseDesignQuestion  courseDesignQuestion = courseDesignQuestIonService.getById(courseDesignExercise.getQuestionId());
+        CourseDesignQuestion courseDesignQuestion = courseDesignQuestIonService.getById(courseDesignExercise.getQuestionId());
         Date questionUpdateTime = courseDesignQuestion.getUpdatedDate();
         CodeHandler codeHandler = getHandlerOfCurUserIfNullWillReCreate(courseDesignQuestion.getLanguage(), 0);
         // 做题数据的时间早于题目更新时间，该做题数据进行重置
@@ -121,7 +121,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
         Map<String, Object> dtoMap = MapUtil.obj2Map(courseDesignExercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0;
 //        需要代码检测
-        if(!data.isNeedInput()) {
+        if (!data.isNeedInput()) {
             // exam 与 代码检测
 //                // publish msg of question pass
 //                if(!ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(exercise.getExerciseStatus())){
@@ -134,12 +134,12 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
 //                }
             // 更新做题数据中的代码
             // 条件为参数中的代码不为空(否则直接使用该数据作为update中的content参数以防止更新空数据)
-            if(Objects.nonNull(runInfo.getCodeInfos()) && !runInfo.getCodeInfos().isEmpty()){
+            if (Objects.nonNull(runInfo.getCodeInfos()) && !runInfo.getCodeInfos().isEmpty()) {
                 courseDesignExercise.setCodeContentList(formatCodeInfo(runInfo.getCodeInfos()));
                 // todo update
             }
             // 保存代码信息
-            if(courseDesignExerciseService.saveCode(courseDesignExercise.getId(), runInfo.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()){
+            if (courseDesignExerciseService.saveCode(courseDesignExercise.getId(), runInfo.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()) {
                 log.error("运行时代码保存失败!: " + "\n"
                         + "lebExerciseId: " + courseDesignExercise.getId() + "\n"
                         + "codeInfos:" + runInfo.getCodeInfos()
@@ -156,6 +156,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
 
     /**
      * 将代码转换为xml格式 并转换为CodeContent类
+     *
      * @param codingFileInfos 代码信息
      */
     private List<CourseDesignCodeContent> formatCodeInfo(List<CodingFileInfo> codingFileInfos) throws TransformerConfigurationException {
@@ -189,10 +190,11 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
 
     /**
      * 设置compileFormat
-     * @param compileInfo 编译信息
+     *
+     * @param compileInfo          编译信息
      * @param courseDesignQuestion 课设题信息
      */
-    private void setCompileInfo(CompileInfo compileInfo,CourseDesignQuestion courseDesignQuestion){
+    private void setCompileInfo(CompileInfo compileInfo, CourseDesignQuestion courseDesignQuestion) {
         compileInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         compileInfo.setQuestionLastUpdated(courseDesignQuestion.getUpdatedDate());
         compileInfo.setContent(courseDesignQuestion.getQuestionContent());
@@ -200,8 +202,9 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
 
     /**
      * 打包运行数据
+     *
      * @param dtoMap 数据Map
-     * @param data 运行数据
+     * @param data   运行数据
      * @return 数据Map
      */
     public Map<String, Object> wrapData(Map<String, Object> dtoMap, Data data) {

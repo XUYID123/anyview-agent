@@ -79,9 +79,8 @@ public class LabCodeServiceImpl implements LabCodeService {
         // 编译
         String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 0).compileLab(compileInfo);
 
-        Boolean isTeacher = GdbApplicationHelper.getCurrentUserInfo().isTeacher();
         // 保存代码
-        if(labExerciseService.saveCode(labExercise.getId(), compileInfo.getCodeInfos(), isTeacher).isErrorResult()){
+        if(labExerciseService.saveCode(labExercise.getId(), compileInfo.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()){
             log.error("运行时代码保存失败!: " + "\n"
                     + "lebExerciseId: " + labExercise.getId() + "\n"
                     + "codeInfos:" + compileInfo.getCodeInfos()
@@ -89,7 +88,7 @@ public class LabCodeServiceImpl implements LabCodeService {
             // 代码保存不成功，service内已经回滚
             dtoMap.put(ADDITIONAL_INFO, createAdditionError("代码保存失败！"));
         }
-        labExerciseService.saveCode(eId, compileInfo.getCodeInfos(), isTeacher);
+        labExerciseService.saveCode(eId, compileInfo.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         // TODO 解决暴力反射
         // 编译中断
         if (cmpResult.contains(COMPILE_INTERRUPT)) {

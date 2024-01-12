@@ -97,7 +97,7 @@ public class AutoClassHandlerImpl implements AutoClassHandler {
 
     public void addCourseArrange(Long classId,Long courseId,Long schemeId) {
         CourseArrange courseArrange = new CourseArrange(null,classId,courseId,teacherId, AnyviewSystemUtil.getThisTerm(),schemeId,
-                null,null,null ,null,null,null,null);
+                null,null,null ,null,null,null,null,null);
         courseArrange.setIdOfCreatedBy(superManager.getId());
         courseArrange.setIdOfUpdatedBy(superManager.getId());
         courseArrange.setRoleIdOfCreatedBy(superManager.getRoleId());

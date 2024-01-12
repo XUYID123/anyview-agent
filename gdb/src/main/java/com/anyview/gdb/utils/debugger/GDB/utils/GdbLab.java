@@ -140,6 +140,7 @@ public class GdbLab {
         //启动gdb
         ProcessBuilder processBuilder = new ProcessBuilder("gdb", "-x", "init.gdb", dir + "Dx");
         processBuilder.directory(new File(dir));
+        processBuilder.redirectErrorStream(true);
         p = processBuilder.start();
         //输出流，往GDB里面写命令，字符流
         writer = new BufferedWriter(new OutputStreamWriter(p.getOutputStream()));
@@ -551,7 +552,10 @@ public class GdbLab {
             writer.flush();
             String value = gdbReader.read(data);
 
-            if (value.contains("No symbol") || value.contains("There is no member named ")) {
+            if (value.contains("No symbol")
+                    || value.contains("There is no member named ")
+                    || value.contains("Cannot access memory")
+                    || value.contains("cannot subscript"))  {
                 watchPoints.put(key, "未找到");
             } else {
                 names.add(key);

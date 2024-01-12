@@ -63,14 +63,14 @@ public class ExerciseServiceImpl implements ExerciseService {
     }
 
     @Override
-    public int getExerciseLanguageType(Integer exerciseId){
+    public int getExerciseLanguageType(Integer exerciseId) {
         return questionDao.getQuestionLanguageByExerciseId(exerciseId);
     }
 
 
     @Override
     public ResultDto<?> getErrorOrder(Integer exerciseId) {
-        Exercise exercise =  exerciseDao.getExerciseByEid(exerciseId);
+        Exercise exercise = exerciseDao.getExerciseByEid(exerciseId);
 
         Map<String, String> errorOrder = new LinkedHashMap<>();
         if (exercise.getErrorOrder() != null) {
@@ -81,7 +81,7 @@ public class ExerciseServiceImpl implements ExerciseService {
 
     @Override
     public ResultDto<?> handleErrorOrder(String order, String action, Integer exerciseId) {
-        Exercise exercise =  exerciseDao.getExerciseByEid(exerciseId);
+        Exercise exercise = exerciseDao.getExerciseByEid(exerciseId);
         Map<String, String> errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
 
         int count = 0;
@@ -133,14 +133,22 @@ public class ExerciseServiceImpl implements ExerciseService {
     }
 
     @Override
-    public ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode) throws TransformerConfigurationException {
+    public ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode, Boolean isTeacher) throws TransformerConfigurationException {
+        if (isTeacher) {
+            return ResultDto.buildSimpleErrorMessage("保存失败，您没有权限修改并保存代码");
+        }
+
         Exercise exercise = exerciseDao.getExerciseByEid(exerciseId);
+        /*这个是代码格式转化*/
         exercise.setContent(new XMLUtil().stringToXML_String(studentCode));
+        //new XMLUtil().parseDocument(); 这个是代码转化回来的代码
         if (exerciseDao.saveExercise1(exercise) == 1) {
             return ResultDto.buildSuccessMessage("保存成功");
         } else {
             return ResultDto.buildSimpleErrorMessage("保存失败，请尝试重新保存");
         }
+
+
     }
 
     @Override
@@ -196,7 +204,7 @@ public class ExerciseServiceImpl implements ExerciseService {
     }
 
     @Override
-    public void resetRunExercise(Exercise exercise){
+    public void resetRunExercise(Exercise exercise) {
         exercise.setRandom(0);
         exercise.setErrorOrder(CURLY_BRACKET);
         exercise.setRandomUpdateTime(Calendar.getInstance().getTime());
@@ -219,7 +227,7 @@ public class ExerciseServiceImpl implements ExerciseService {
 
     @Override
     @Transactional
-    public void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam,Integer kind) {
+    public void saveRunResult(Data data, boolean isTeacher, Exercise exercise, Map errorOrder, boolean endedExam, Integer kind) {
         if (data.isEnd() && !isTeacher) {
             setRandom(data, exercise);
             if ((errorOrder == null || errorOrder.isEmpty()) && data.getRight_num() > 0 && data.getError_num() == 0 &&
@@ -233,17 +241,17 @@ public class ExerciseServiceImpl implements ExerciseService {
                     exercise.setLastPastCode(studentAnswer);
                     savePastCode(exercise);
                     //保存第一次通过热点数据
-                    saveResultToRedis(data,exercise,"complete");
+                    saveResultToRedis(data, exercise, "complete");
                     //代码检测，只检测第一次通过的,事务提交后检测
                     TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
                         @Override
                         public void afterCommit() {
-                            if(kind<ProblemTypeConstants.EXAMPLES_PROBLEM){
+                            if (kind < ProblemTypeConstants.EXAMPLES_PROBLEM) {
                                 detectCode(exercise);
                             }
                         }
                     });
-                }else {
+                } else {
                     exercise.setLastPastCode(studentAnswer);
                     savePastCode(exercise);
                 }
@@ -256,7 +264,7 @@ public class ExerciseServiceImpl implements ExerciseService {
 
             } else if (data.getError_num() > 0 && !endedExam) {
                 exercise.setRunErrCount(exercise.getRunErrCount() + 1);
-                if(!ExerciseStatusEnum.COMPLETED.getStatus().equals(exercise.getExerciseStatus())){
+                if (!ExerciseStatusEnum.COMPLETED.getStatus().equals(exercise.getExerciseStatus())) {
                     exercise.setExerciseStatus(1);
                 }
             }
@@ -276,7 +284,7 @@ public class ExerciseServiceImpl implements ExerciseService {
     public void saveResultToRedis(Data data, Exercise exercise, String operation) {
 
         // Key: operation:complete/compile/run/debug:cid:vid
-        String key = "operation:" + operation + ":" + exercise.getCid()+":"+exercise.getVid();
+        String key = "operation:" + operation + ":" + exercise.getCid() + ":" + exercise.getVid();
         // Score:currentTimeMillis
         long score = System.currentTimeMillis();
         // Value: sid-pid(-errorDataCount)-时间戳后8位
@@ -288,7 +296,7 @@ public class ExerciseServiceImpl implements ExerciseService {
             if (exercise.getExerciseStatus().equals(ExerciseStatusEnum.COMPLETED.getStatus())) {
                 value += "-0";
             } else {
-                value += "-"+data.getError_num();
+                value += "-" + data.getError_num();
             }
         }
 
@@ -300,21 +308,21 @@ public class ExerciseServiceImpl implements ExerciseService {
     }
 
     @Override
-    public void detectCode(Exercise exercise){
-        HashMap<String,Integer> map = new HashMap<>(4);
-        map.put("eid",exercise.getEid().intValue());
-        rabbitTemplate.convertAndSend(MqConstants.DIRECT_EXCHANGE,MqConstants.CODEBASE_ROUTING,map);
+    public void detectCode(Exercise exercise) {
+        HashMap<String, Integer> map = new HashMap<>(4);
+        map.put("eid", exercise.getEid().intValue());
+        rabbitTemplate.convertAndSend(MqConstants.DIRECT_EXCHANGE, MqConstants.CODEBASE_ROUTING, map);
         log.info("发送的消息为：{}", map);
     }
 
     @Override
     public void setRandom(Data data, Exercise exercise) {
 
-        Map<String,String> errorOrderMap=data.getErrorOrder();
-        if(!(!data.getException().isEmpty() || data.getError_num() != 0 || errorOrderMap.size() <= 0 || "quitDebug".equals(data.getStatus()))){
-            List<String> keySet=new ArrayList<>(errorOrderMap.keySet());
-            for(String o:keySet){
-                if(errorOrderMap.get(o).charAt(0)!='1'&&errorOrderMap.get(o).charAt(1)!='1'){
+        Map<String, String> errorOrderMap = data.getErrorOrder();
+        if (!(!data.getException().isEmpty() || data.getError_num() != 0 || errorOrderMap.size() <= 0 || "quitDebug".equals(data.getStatus()))) {
+            List<String> keySet = new ArrayList<>(errorOrderMap.keySet());
+            for (String o : keySet) {
+                if (errorOrderMap.get(o).charAt(0) != '1' && errorOrderMap.get(o).charAt(1) != '1') {
                     errorOrderMap.remove(o);
                 }
             }

@@ -42,7 +42,7 @@ public interface CourseDesignExerciseService {
      * @param codeInfo          代码信息集合
      * @return 保存结果
      */
-    ResultDto<?> saveCode(Long courseDesignExerciseId, List<CodingFileInfo> codeInfo);
+    ResultDto<?> saveCode(Long courseDesignExerciseId, List<CodingFileInfo> codeInfo,Boolean isTeacher);
 
     /**
      * 获取做题数据

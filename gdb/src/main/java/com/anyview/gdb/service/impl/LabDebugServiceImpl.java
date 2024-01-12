@@ -79,7 +79,7 @@ public class LabDebugServiceImpl implements LabDebugService {
         if (!debugInfo.getIsTeacher()) {
             setLabExerciseBreakPoint(labExercise, debugInfo.getBreakPointInfo());
             // 保存代码信息
-            if(labExerciseService.saveCode(labExercise.getId(), debugInfo.getBreakPointInfo()).isErrorResult()){
+            if(labExerciseService.saveCode(labExercise.getId(), debugInfo.getBreakPointInfo(),GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()){
                 log.error("运行时代码保存失败!: " + "\n"
                         + "lebExerciseId: " + labExercise.getId() + "\n"
                         + "codeInfos:" + debugInfo.getBreakPointInfo()

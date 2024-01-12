@@ -350,6 +350,9 @@
         where eId= #{eid}
     </update>
 
+
+
+
     <update id="update">
         UPDATE exercisetable
         <set>

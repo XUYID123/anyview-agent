@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.ExerciseVersionDao">
+
+    <!-- 批改作业学生做题列表使用 -->
+    <resultMap id="exerciseVersionResultMap" type="com.anyview.entity.ExerciseVersion">
+        <id property="eid" column="EID"/>
+        <result property="sid" column="SID"/>
+        <result property="vid" column="VID"/>
+        <result property="score" column="Score"/>
+        <result property="qualityScore" column="qualityScore"/>
+        <result property="processScore" column="processScore"/>
+        <result property="pid" column="PID"/>
+        <result property="cid" column="CID"/>
+        <result property="cmpCount" column="CmpCount"/>
+        <result property="firstPastCode" column="firstPastCode" />
+        <result property="lastPastCode" column="lastPastCode" />
+        <result property="accumTime" column="AccumTime"/>
+        <result property="kind" column="Kind"/>
+        <result property="content" column="EContent"/>
+        <result property="random" column="random"/>
+        <result property="errorDataCount" column="ErrorDataCount"/>
+        <result property="rightDataCount" column="RightDataCount"/>
+        <result property="randomUpdateTime" column="randomUpdateTime"/>
+        <result property="comment" column="EComment"/>
+        <result property="cmpErrorCount" column="CmpErrorCount"/>
+        <result property="cmpRightCount" column="CmpRightCount"/>
+        <result property="firstPastTime" column="FirstPastTime"/>
+        <result property="enabled" column="Enabled"/>
+        <result property="examCode" column="examCode"/>
+        <result property="errorOrder" column="errorOrder"/>
+        <result property="runErrCount" column="RunErrCount"/>
+        <result property="runRightCount" column="RunRightCount"/>
+        <result property="manualQualityScore" column="ManualQualityScore"/>
+        <result property="breakpoints" column="breakpoints"/>
+        <result property="watchpoints" column="watchpoints"/>
+        <result property="exceptionCount" column="ExceptionCount"/>
+        <result property="manualProcessScore" column="ManualProcessScore"/>
+        <result property="exerciseStatus" column="ExerciseStatus"/>
+        <result property="name" column="SName"/>
+        <result property="username" column="Sno"/>
+        <result property="className" column="Cname"/>
+        <result property="sex" column="Ssex"/>
+        <result property="maximumSimilarity" column="maximum_similarity"/>
+        <result property="mostSimilarVersion" column="most_similar_version"/>
+        <result property="autoSave" column="autso_save"/>
+        <result property="isCompileSuccess" column="is_compile_success"/>
+        <result property="isRightSuccess" column="is_right_success"/>
+        <result property="version" column="version"/>
+
+    </resultMap>
+
+    <!-- 带有题目的做题数据映射 -->
+    <resultMap id="proExerciseVersionMap" type="com.anyview.dto.StuExerciseDetail">
+        <id property="eid" column="EID"/>
+        <result property="chapter" column="chapter"/>
+        <result property="questionId" column="PID"/>
+        <result property="questionName" column="PName"/>
+        <result property="memo" column="PMemo"/>
+        <result property="difficulty" column="Degree"/>
+        <result property="cmpRightCount" column="CmpRightCount"/>
+        <result property="cmpErrorCount" column="CmpErrorCount"/>
+        <result property="runRightCount" column="RunRightCount"/>
+        <result property="runErrCount" column="RunErrCount"/>
+        <result property="accumTime" column="AccumTime"/>
+        <result property="firstPastTime" column="FirstPastTime"/>
+        <result property="qualityScore" column="qualityScore"/>
+        <result property="processScore" column="processScore"/>
+        <!-- xxxReadOnly 和 ManualXxxScore 意义不同，只是赋值，需在服务层转化 -->
+        <result property="qualityReadOnly" column="ManualQualityScore"/>
+        <result property="processReadOnly" column="ManualProcessScore"/>
+        <result property="pSubject" column="subject"/>
+        <result property="stdAnswer" column="std_answer"/>
+        <result property="eContent" column="EContent"/>
+        <result property="eComment" column="EComment"/>
+        <result property="errorOrder" column="errorOrder"/>
+    </resultMap>
+
+    <sql id="codeBase_basic_column">
+        EID,firstPastCode,FirstPastTime
+    </sql>
+
+    <!-- 定义可重用的WHERE SQL公共代码段，可以包含在其他语句中 -->
+    <sql id="where_column">
+        <if test="eid != null and eid!=''">
+            AND EXERCISETABLE.EID = #{eid}
+        </if>
+        <if test="sid != null and sid!=''">
+            AND EXERCISETABLE.SID = #{sid}
+        </if>
+        <if test="vid != null and vid != ''">
+            AND EXERCISETABLE.VID = #{vid}
+        </if>
+        <if test="pid != null and pid!=''">
+            AND EXERCISETABLE.PID = #{pid}
+        </if>
+        <if test="cid != null and cid != ''">
+            AND EXERCISETABLE.CID = #{cid}
+        </if>
+        <if test="kind != null and kind!=''">
+            AND EXERCISETABLE.Kind = #{kind}
+        </if>
+        <if test="errorOrder != null and errorOrder!=''">
+            AND EXERCISETABLE.errorOrder = #{errorOrder}
+        </if>
+        <if test="content != null and content != ''">
+            AND EXERCISETABLE.EContent = #{content}
+        </if>
+        <if test="comment != null and comment != ''">
+            AND EXERCISETABLE.EComment = #{comment}
+        </if>
+        <if test="commentStatus != null">
+            AND EXERCISETABLE.commentStatus = #{commentStatus}
+        </if>
+        <if test="examCode != null and examCode != ''">
+            AND EXERCISETABLE.examCode = #{examCode}
+        </if>
+        <if test="manualQualityScore != null and manualQualityScore != ''">
+            AND EXERCISETABLE.ManualQualityScore = #{manualQualityScore}
+        </if>
+        <if test="manualProcessScore != null and manualProcessScore != ''">
+            AND EXERCISETABLE.ManualProcessScore = #{manualProcessScore}
+        </if>
+    </sql>
+
+    <sql id="set_column">
+        <if test="sid != null">
+            SID = #{sid},
+        </if>
+        <if test="vid != null">
+            VID = #{vid},
+        </if>
+        <if test="pid != null">
+            PID = #{pid},
+        </if>
+        <if test="cid != null">
+            CID = #{cid},
+        </if>
+        <if test="kind != null">
+            Kind = #{kind},
+        </if>
+        <if test="content != null and content != ''">
+            EContent = #{content},
+        </if>
+        <if test="comment != null and comment != ''">
+            EComment = #{comment},
+        </if>
+        <if test="accumTime != null and accumTime != ''">
+            AccumTime = #{accumTime},
+        </if>
+        <if test="score != null">
+            Score = #{score},
+        </if>
+        <if test="qualityScore != null">
+            qualityScore = #{qualityScore},
+        </if>
+        <if test="processScore != null">
+            processScore = #{processScore},
+        </if>
+        <if test="examCode != null">
+            examCode = #{examCode},
+        </if>
+        <if test="errorOrder != null">
+            errorOrder = #{errorOrder},
+        </if>
+        <if test="manualQualityScore != null">
+            ManualQualityScore = #{manualQualityScore},
+        </if>
+        <if test="manualProcessScore != null">
+            ManualProcessScore = #{manualProcessScore},
+        </if>
+        <if test="commentStatus != null">
+            commentStatus=#{commentStatus},
+        </if>
+        <if test="exerciseStatus != null">
+            ExerciseStatus=#{exerciseStatus},
+        </if>
+        <if test="maximumSimilarity != null">
+            maximum_similarity =#{maximumSimilarity}
+        </if>
+    </sql>
+
+    <sql id="order_column">
+        <choose>
+            <when test="sortPropertyName == 'eid'">exercise.EID</when>
+            <when test="sortPropertyName == 'sid'">exercise.SID</when>
+            <when test="sortPropertyName == 'vid'">exercise.VID</when>
+            <when test="sortPropertyName == 'pid'">exercise.PID</when>
+            <when test="sortPropertyName == 'cid'">exercise.CID</when>
+            <when test="sortPropertyName == 'accumTime'">exercise.AccumTime</when>
+            <when test="sortPropertyName == 'score'">exercise.Score</when>
+            <when test="sortPropertyName == 'qualityScore'">exercise.qualityScore</when>
+            <when test="sortPropertyName == 'processScore'">exercise.processScore</when>
+            <when test="sortPropertyName == 'runErrCount'">exercise.RunErrCount</when>
+            <when test="sortPropertyName == 'cmpRightCount'">exercise.CmpRightCount</when>
+            <when test="sortPropertyName == 'cmpErrorCount'">exercise.CmpErrorCount</when>
+            <when test="sortPropertyName == 'runRightCount'">exercise.RunRightCount</when>
+            <!-- 学生信息 -->
+            <when test="sortPropertyName == 'className'">Cname</when>
+            <when test="sortPropertyName == 'username'">Sno</when>
+            <when test="sortPropertyName == 'name'">Sname</when>
+            <when test="sortPropertyName == 'sex'">Ssex</when>
+            <!-- 题目信息 -->
+            <when test="sortPropertyName == 'VPName'">VPName</when>
+            <when test="sortPropertyName == 'subject'">problem.PMemo</when>
+            <when test="sortPropertyName == 'difficulty'">problem.Degree</when>
+            <!-- 平均值 -->
+            <when test="sortPropertyName == 'passNum'">passNum</when>
+            <when test="sortPropertyName == 'compRightAvg'">compRightAvg</when>
+            <when test="sortPropertyName == 'compErrorAvg'">compErrorAvg</when>
+            <when test="sortPropertyName == 'runRightAvg'">runRightAvg</when>
+            <when test="sortPropertyName == 'runErrorAvg'">runErrorAvg</when>
+            <when test="sortPropertyName == 'accumTimeAvg'">accumTimeAvg</when>
+            <when test="sortPropertyName == 'allCompRightAvg'">allCompRightAvg</when>
+            <when test="sortPropertyName == 'allCompErrorAvg'">allCompErrorAvg</when>
+            <when test="sortPropertyName == 'allRunRightAvg'">allRunRightAvg</when>
+            <when test="sortPropertyName == 'allRunErrorAvg'">allRunErrorAvg</when>
+            <when test="sortPropertyName == 'allAccumTimeAvg'">allAccumTimeAvg</when>
+            <otherwise>exercise.EID</otherwise>
+        </choose>
+    </sql>
+
+    <sql id="order_rule">
+        <choose>
+            <when test="sortRule == 'asc' or sortRule == 'ASC'">ASC</when>
+            <when test="sortRule == 'desc' or sortRule == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+    </sql>
+
+
+
+
+    <insert id="insert" parameterType="com.anyview.entity.ExerciseVersion">
+        INSERT INTO exercise_version_table
+        (SID, CID, VID, PID, EContent, Enabled, ManualQualityScore,
+         ManualProcessScore, ExerciseStatus,
+         CreateTime, maximum_similarity,
+         version,
+         is_compile_success,
+         is_right_success,
+         auto_save,
+         exceptionCount,
+         errorDataCount,
+         rightDataCount,
+         runRightCount,
+         accumTime,
+         kind,
+         cmpErrorCount,
+         cmpRightCount,
+         runErrCount,
+         cmpCount)
+        SELECT
+        #{sid} ,
+        #{cid} ,
+        #{vid} ,
+        #{pid} ,
+        #{content} ,
+        1,
+        0,
+        0,
+        0,
+        now(),
+        -1,
+        #{version},
+        #{isComplieSuccess},
+        #{isRightSuccess},
+        #{autoSave},
+        #{ExceptionCount},
+        #{errorDataCount},
+        #{rightDataCount},
+        #{runRightCount},
+        #{accumTime},
+        #{kind},
+        #{cmpErrorCount},
+        #{cmpRightCount},
+        #{runErrCount},
+        #{cmpCount}
+        FROM exercise_version_table
+        where SID = #{SID};
+    </insert>
+
+</mapper>

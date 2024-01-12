@@ -5,12 +5,14 @@ import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dto.*;
 import com.anyview.entity.Exercise;
+import com.anyview.entity.ExerciseVersion;
 import com.anyview.entity.Question;
 import com.anyview.gdb.enums.ExerciseStatusEnum;
 import com.anyview.gdb.enums.MatchType;
 import com.anyview.gdb.enums.constants.ProblemTypeConstants;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.ExerciseService;
+import com.anyview.gdb.service.ExerciseVersionService;
 import com.anyview.gdb.service.QuestionService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
@@ -52,6 +54,9 @@ public class CodeServiceImpl implements CodeService {
 
     @Resource
     private ExerciseService exerciseService;
+
+    @Resource
+    private ExerciseVersionService exerciseVersionService;
 
     @Resource
     private QuestionService questionService;
@@ -126,8 +131,21 @@ public class CodeServiceImpl implements CodeService {
             String xml = new XMLUtil().stringToXML_String(compileFormat.getStuCode());
             exercise.setContent(xml);
             exercise.setCmpCount(exercise.getCmpRightCount() + exercise.getCmpErrorCount());
+            //TODO
             exerciseService.updateExercise(exercise);
             exerciseService.saveResultToRedis(null, exercise, "compile");
+
+            try {
+                if (compileFormat.getCodeVersionId()!=null&&compileFormat.getCodeVersionId()==1) {
+                    ExerciseVersion exerciseVersion = new ExerciseVersion(exercise);
+                    exerciseVersionService.insertExerciseVersion(exerciseVersion);
+                }
+            }catch (Exception e){
+                return ResultDto.buildSimpleErrorMessage("多版本代码保存错误");
+            }
+            //多版本代码保存
+
+
         }
         dtoMap.put(RESULT, cmpResult);
         return ResultDto.buildSuccessData(dtoMap);

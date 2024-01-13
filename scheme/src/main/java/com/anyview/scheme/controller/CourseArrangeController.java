@@ -99,7 +99,8 @@ public class CourseArrangeController {
 			@RequestParam Long courseId,
 			@RequestParam Long teacherId,
 			@RequestParam List<Long> schemeIds,
-			@RequestParam String term
+			@RequestParam String term,
+			@RequestParam Integer isSaveMultipleVersionCode
 	) {
 		// 构造课程编排实体的List(每一个代表数据库中一行)
 		List<CourseArrange> courseArrangeList = classIds.stream().map(classId -> {
@@ -109,6 +110,7 @@ public class CourseArrangeController {
 			courseArrange.setTeacherId(teacherId);
 			courseArrange.setCourseId(courseId);
 			courseArrange.setTerm(term);
+			courseArrange.setIsSaveMultipleVersionCode(isSaveMultipleVersionCode);
 
 			// 设置创建/更新相关的基本属性
 			courseArrange.setNewestInfo();
@@ -141,4 +143,8 @@ public class CourseArrangeController {
 		return ResultDto.buildSuccessData(courseArrangeService.getDataById(id));
 	}
 
+	/**
+	 * 导出学生各版本代码
+	 */
+	//@PostMapping("/")
 }

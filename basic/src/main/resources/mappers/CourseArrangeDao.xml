@@ -45,7 +45,8 @@
 		,UpdatePersonId,UpdatePersonRoleId
 		,UpdateTime
 		,Enabled
-		,Term)
+		,Term
+		,isSaveMultipleVersionCode)
 		VALUES
 		(#{classId}
 		,#{courseId}
@@ -55,7 +56,8 @@
 		,#{idOfUpdatedBy},#{roleIdOfUpdatedBy}
 		,#{updatedDate}
 		,#{enabled}
-		,#{term})
+		,#{term}
+		,#{isSaveMultipleVersionCode})
 	</insert>
 
 	<update id="update" parameterType="com.anyview.entity.CourseArrange">

@@ -3,6 +3,7 @@ package com.anyview.gdb.service.impl;
 import com.alibaba.fastjson.JSON;
 import com.anyview.constants.EnumConstants;
 import com.anyview.constants.ExamplanEnum;
+import com.anyview.dao.CourseArrangeDao;
 import com.anyview.dto.*;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.ExerciseVersion;
@@ -51,6 +52,9 @@ import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 @Service
 @Slf4j
 public class CodeServiceImpl implements CodeService {
+
+    @Resource
+    private CourseArrangeDao courseArrangeDao;
 
     @Resource
     private ExerciseService exerciseService;
@@ -135,16 +139,24 @@ public class CodeServiceImpl implements CodeService {
             exerciseService.updateExercise(exercise);
             exerciseService.saveResultToRedis(null, exercise, "compile");
 
-            boolean flag = true;
-            try {
-                if (flag) {
-                    ExerciseVersion exerciseVersion = new ExerciseVersion(exercise);
-                    exerciseVersionService.insertExerciseVersion(exerciseVersion);
-                }
-            }catch (Exception e){
-                return ResultDto.buildSimpleErrorMessage("多版本代码保存错误");
-            }
+
             //多版本代码保存
+            try {
+                if ( currentUser.isStudent() ){
+                    Long studentId = currentUser.getId();
+                    Long exerciseId = Long.valueOf(compileFormat.getEID());
+                    Integer saveMultipleVersionCode = courseArrangeDao.isSaveMultipleVersionCode(studentId, exerciseId);
+                    if (saveMultipleVersionCode!=null && saveMultipleVersionCode == 1){
+                        Exercise exerciseData = exerciseService.getExercise(Math.toIntExact(exerciseId));
+                        ExerciseVersion exerciseVersion = new ExerciseVersion(exerciseData);
+                        exerciseVersion.setSid(studentId);
+                        exerciseVersion.setAutoSave(1);
+                        exerciseVersionService.insertExerciseVersion(exerciseVersion);
+                    }
+                }
+            } catch (Exception e) {
+                return ResultDto.buildSimpleErrorMessage("多版本代码保存失败");
+            }
 
 
         }

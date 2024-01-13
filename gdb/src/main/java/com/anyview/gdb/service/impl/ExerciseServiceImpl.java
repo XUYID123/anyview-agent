@@ -1,10 +1,13 @@
 package com.anyview.gdb.service.impl;
 
 import com.alibaba.fastjson.JSON;
+import com.anyview.dao.CourseArrangeDao;
 import com.anyview.dao.ExerciseDao;
+import com.anyview.dao.ExerciseVersionDao;
 import com.anyview.dao.QuestionDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
+import com.anyview.entity.ExerciseVersion;
 import com.anyview.entity.Question;
 import com.anyview.gdb.enums.ExerciseStatusEnum;
 import com.anyview.gdb.enums.constants.MqConstants;
@@ -48,6 +51,9 @@ public class ExerciseServiceImpl implements ExerciseService {
     private final ExerciseDao exerciseDao;
 
     @Resource
+    private CourseArrangeDao courseArrangeDao;
+
+    @Resource
     private QuestionDao questionDao;
 
     @Resource
@@ -56,6 +62,8 @@ public class ExerciseServiceImpl implements ExerciseService {
     @Resource
     private RabbitTemplate rabbitTemplate;
 
+    @Resource
+    private ExerciseVersionDao exerciseVersionDao;
 
     @Autowired
     public ExerciseServiceImpl(ExerciseDao exerciseDao) {
@@ -132,6 +140,7 @@ public class ExerciseServiceImpl implements ExerciseService {
         return ResultDto.buildSuccessData(code);
     }
 
+    /*   新加一个  autoSave  字段  用来判断用户是主动点击保存代码还是点击关闭 进行保存 */
     @Override
     public ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode, Boolean isTeacher) throws TransformerConfigurationException {
         if (isTeacher) {
@@ -142,14 +151,31 @@ public class ExerciseServiceImpl implements ExerciseService {
         /*这个是代码格式转化*/
         exercise.setContent(new XMLUtil().stringToXML_String(studentCode));
         //new XMLUtil().parseDocument(); 这个是代码转化回来的代码
+
+
+        // 新加的自动保存
+
         if (exerciseDao.saveExercise1(exercise) == 1) {
+            Long studentId = GdbApplicationHelper.getCurrentUserInfo().getId();
+            Integer saveMultipleVersionCode = courseArrangeDao.isSaveMultipleVersionCode(studentId, Long.valueOf(exerciseId));
+            if (saveMultipleVersionCode != null && saveMultipleVersionCode == 1) {
+                try {
+                    Exercise exerciseByEid = exerciseDao.getExerciseByEid(exerciseId);
+                    ExerciseVersion exerciseVersion = new ExerciseVersion(exerciseByEid);
+                    exerciseVersion.setSid(studentId);
+                    exerciseVersion.setAutoSave(1);
+                    exerciseVersionDao.insert(exerciseVersion);
+                } catch (Exception e) {
+                    return ResultDto.buildSimpleErrorMessage("当前代码保存成功，但是多版本代码保存失败 请尝试重新保存");
+                }
+            }
+
             return ResultDto.buildSuccessMessage("保存成功");
         } else {
             return ResultDto.buildSimpleErrorMessage("保存失败，请尝试重新保存");
         }
-
-
     }
+
 
     @Override
     public int updateExercise(Exercise exercise1) {

@@ -22,7 +22,7 @@ import java.util.Date;
 })
 public class ExerciseVersion implements AnyviewEntity {
     /**
-     * 作业答案ID
+     * 多版本保存的主键id
      *
      */
     private Long exerciseVersionId;

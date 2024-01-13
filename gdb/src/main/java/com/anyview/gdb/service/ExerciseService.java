@@ -66,7 +66,7 @@ public interface ExerciseService {
      * @return 执行结果
      * @throws TransformerConfigurationException TransformerConfigurationException
      */
-    ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode, Boolean isTeacher) throws TransformerConfigurationException;
+    ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode, Boolean isTeacher,Integer autoSave) throws TransformerConfigurationException;
 
     /**
      * 获取做题数据

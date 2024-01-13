@@ -552,7 +552,7 @@ public class AnalLocal {
             if (isAnalyzeMemberSize == true && nameMap != null) {
                 // 获取nameMap中type与sizeName的映射关系
                 for(Map<String, String> map: nameMap) {
-                    if(map.get(elem) != null) {
+                    if(map.get(elem) != null && isElemExist(elems, map.get(elem))) {
                         isNeedToDealMemberSize = true;
                         String sizeName = map.get(elem);
                         Variate variate = anaStructMemberSize(par, elem, sizeName);
@@ -575,6 +575,15 @@ public class AnalLocal {
         innerObj.addAll(divideType(names));
 
         return innerObj;
+    }
+
+    private boolean isElemExist(List<String> elems, String sizeName) {
+        for (String elem : elems) {
+            if (elem.contains(sizeName)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

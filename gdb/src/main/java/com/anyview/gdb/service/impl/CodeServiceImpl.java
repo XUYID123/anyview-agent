@@ -218,6 +218,7 @@ public class CodeServiceImpl implements CodeService {
             exerciseService.saveRunResult(data, runFormat.getIsTeacher(),
                     exercise, errorOrder, exerciseService.isEndedExam(exercise),
                     runFormat.getKind());
+
             if (!runFormat.getIsTeacher() && data.isEnd()) {
                 exerciseService.saveResultToRedis(data, exercise, "run");
             }

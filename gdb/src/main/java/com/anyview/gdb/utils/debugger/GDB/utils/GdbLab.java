@@ -503,27 +503,29 @@ public class GdbLab {
      * @throws IOException
      */
     public Map<String, Object> setWatchPoint(String addWP, String delWP) throws IOException {
-        int i;
-        if (delWP != null) {
-            String[] del = delWP.split(",");
-            for (i = 0; i < del.length; i++) {
-                if (!"".equals(del[i].trim())) {
-                    watchPoints.remove(del[i]);
+        synchronized (watchPoints) {
+            int i;
+            if (delWP != null) {
+                String[] del = delWP.split(",");
+                for (i = 0; i < del.length; i++) {
+                    if (!"".equals(del[i].trim())) {
+                        watchPoints.remove(del[i]);
+                    }
                 }
             }
-        }
 
-        if (addWP != null) {
-            String[] add = addWP.split(",");
-            for (i = 0; i < add.length; i++) {
-                if (!"".equals(add[i].trim())) {
-                    watchPoints.put(add[i], "");
+            if (addWP != null) {
+                String[] add = addWP.split(",");
+                for (i = 0; i < add.length; i++) {
+                    if (!"".equals(add[i].trim())) {
+                        watchPoints.put(add[i], "");
+                    }
                 }
             }
-        }
 
-        setWPValue();
-        return watchPoints;
+            setWPValue();
+            return watchPoints;
+        }
     }
 
     private void initWatchPoints(List<String> watchPoints) {

@@ -503,34 +503,38 @@ public class GdbLab {
      * @throws IOException
      */
     public Map<String, Object> setWatchPoint(String addWP, String delWP) throws IOException {
-        int i;
-        if (delWP != null) {
-            String[] del = delWP.split(",");
-            for (i = 0; i < del.length; i++) {
-                if (!"".equals(del[i].trim())) {
-                    watchPoints.remove(del[i]);
+        synchronized (watchPoints) {
+            int i;
+            if (delWP != null) {
+                String[] del = delWP.split(",");
+                for (i = 0; i < del.length; i++) {
+                    if (!"".equals(del[i].trim())) {
+                        watchPoints.remove(del[i]);
+                    }
                 }
             }
-        }
 
-        if (addWP != null) {
-            String[] add = addWP.split(",");
-            for (i = 0; i < add.length; i++) {
-                if (!"".equals(add[i].trim())) {
-                    watchPoints.put(add[i], "");
+            if (addWP != null) {
+                String[] add = addWP.split(",");
+                for (i = 0; i < add.length; i++) {
+                    if (!"".equals(add[i].trim())) {
+                        watchPoints.put(add[i], "");
+                    }
                 }
             }
-        }
 
-        setWPValue();
-        return watchPoints;
+            setWPValue();
+            return watchPoints;
+        }
     }
 
     private void initWatchPoints(List<String> watchPoints) {
         this.watchPoints = new LinkedHashMap<>();
-        for (String wp : watchPoints) {
-            if (!"".equals(wp.trim()) && !this.watchPoints.containsKey(wp)) {
-                this.watchPoints.put(wp, "");
+        synchronized (watchPoints) {
+            for (String wp : watchPoints) {
+                if (!"".equals(wp.trim()) && !this.watchPoints.containsKey(wp)) {
+                    this.watchPoints.put(wp, "");
+                }
             }
         }
     }
@@ -542,34 +546,36 @@ public class GdbLab {
      * @throws IOException
      */
     private void setWPValue() throws IOException {
-        AnalLocal analLocal = new AnalLocal(p, data);
-        analLocal.setFreedAddresses(freedAddresses);
-        //System.out.println("set wp: "+watchPoints);
-        List<String> names = new ArrayList<>();
-        List<Variate> variates = null;
-        for (String key : watchPoints.keySet()) {
-            writer.write("p " + key + "\n");
-            writer.flush();
-            String value = gdbReader.read(data);
+        synchronized (watchPoints) {
+            AnalLocal analLocal = new AnalLocal(p, data);
+            analLocal.setFreedAddresses(freedAddresses);
+            //System.out.println("set wp: "+watchPoints);
+            List<String> names = new ArrayList<>();
+            List<Variate> variates = null;
+            for (String key : watchPoints.keySet()) {
+                writer.write("p " + key + "\n");
+                writer.flush();
+                String value = gdbReader.read(data);
 
-            if (value.contains("No symbol")
-                    || value.contains("There is no member named ")
-                    || value.contains("Cannot access memory")
-                    || value.contains("cannot subscript"))  {
-                watchPoints.put(key, "未找到");
-            } else {
-                names.add(key);
+                if (value.contains("No symbol")
+                        || value.contains("There is no member named ")
+                        || value.contains("Cannot access memory")
+                        || value.contains("cannot subscript")) {
+                    watchPoints.put(key, "未找到");
+                } else {
+                    names.add(key);
+                }
             }
-        }
 
-        if (names.size() > 0) {
-            variates = analLocal.divideType(names);
-            for (Variate var : variates) {
-                watchPoints.put(var.getName(), var);
+            if (names.size() > 0) {
+                variates = analLocal.divideType(names);
+                for (Variate var : variates) {
+                    watchPoints.put(var.getName(), var);
+                }
             }
-        }
 
-        data.setWatchPoint(watchPoints);
+            data.setWatchPoint(watchPoints);
+        }
     }
 
 

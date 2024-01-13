@@ -513,4 +513,15 @@
 		AND cs.SID = #{studentId}
 		GROUP BY ca.ID;
 	</select>
+
+    <select id="isSaveMultipleVersionCode" resultType="java.lang.Integer">
+		select isSaveMultipleVersionCode from course_arrange
+		         where CourseID=
+		        (select  s.CourseID from  schemetable s left join  exercisetable  on exercisetable.VID = s.VID where eid = #{eid})
+				  and CID in
+				(select classtable.cid from classtable left join class_studenttable c on classtable.CID = c.CID where SID = #{sid});
+
+
+
+	</select>
 </mapper>

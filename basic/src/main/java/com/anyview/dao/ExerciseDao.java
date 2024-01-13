@@ -98,6 +98,8 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
 
     Exercise getExerciseByEidMaster(Integer Eid);
 
+
+
     int saveExercise1(Exercise exercise);
 
     void saveRandom(Exercise exercise);

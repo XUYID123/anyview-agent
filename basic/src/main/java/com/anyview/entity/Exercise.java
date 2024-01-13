@@ -22,6 +22,7 @@ import java.util.Date;
 public class Exercise implements AnyviewEntity {
     /**
      * 作业答案ID
+     *
      */
     private Long eid;
 

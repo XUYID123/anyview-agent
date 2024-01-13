@@ -32,6 +32,10 @@ public interface CourseArrangeDao extends BaseDao<Long, CourseArrange> {
 	 */
     List<String> termList(@Param("teacherId") Long teacherId, @Param("schoolId") Long schoolId, @Param("studentId") Long studentId);
 
+
+	Integer isSaveMultipleVersionCode(@Param("sid")Long studentId,@Param("eid")Long exerciseId );
+
+
 	/**
 	 * 所有学期列表
 	 * @return

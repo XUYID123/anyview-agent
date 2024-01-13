@@ -36,7 +36,7 @@ public class ExerciseController {
     public ResultDto<?> saveStudentCode(@RequestBody ExerciseCodeFormat exerciseCodeFormat) throws Exception {
         return exerciseService.saveStudentCode(exerciseCodeFormat.getEID(),
                 exerciseCodeFormat.getStudentCode(),
-                GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+                GdbApplicationHelper.getCurrentUserInfo().isTeacher(), exerciseCodeFormat.getAutoSave());
     }
 
     /**

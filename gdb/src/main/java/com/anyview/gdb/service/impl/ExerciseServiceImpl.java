@@ -142,7 +142,7 @@ public class ExerciseServiceImpl implements ExerciseService {
 
     /*   新加一个  autoSave  字段  用来判断用户是主动点击保存代码还是点击关闭 进行保存 */
     @Override
-    public ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode, Boolean isTeacher) throws TransformerConfigurationException {
+    public ResultDto<?> saveStudentCode(Integer exerciseId, String studentCode, Boolean isTeacher, Integer autoSave) throws TransformerConfigurationException {
         if (isTeacher) {
             return ResultDto.buildSimpleErrorMessage("保存失败，您没有权限修改并保存代码");
         }
@@ -158,12 +158,13 @@ public class ExerciseServiceImpl implements ExerciseService {
         if (exerciseDao.saveExercise1(exercise) == 1) {
             Long studentId = GdbApplicationHelper.getCurrentUserInfo().getId();
             Integer saveMultipleVersionCode = courseArrangeDao.isSaveMultipleVersionCode(studentId, Long.valueOf(exerciseId));
-            if (saveMultipleVersionCode != null && saveMultipleVersionCode == 1) {
+
+            if (saveMultipleVersionCode != null && saveMultipleVersionCode == 1 && autoSave != null) {
                 try {
                     Exercise exerciseByEid = exerciseDao.getExerciseByEid(exerciseId);
                     ExerciseVersion exerciseVersion = new ExerciseVersion(exerciseByEid);
                     exerciseVersion.setSid(studentId);
-                    exerciseVersion.setAutoSave(1);
+                    exerciseVersion.setAutoSave(autoSave);
                     exerciseVersionDao.insert(exerciseVersion);
                 } catch (Exception e) {
                     return ResultDto.buildSimpleErrorMessage("当前代码保存成功，但是多版本代码保存失败 请尝试重新保存");
@@ -302,9 +303,26 @@ public class ExerciseServiceImpl implements ExerciseService {
 
             exercise.setLastPastTime(getDate());
             updateExercise(exercise);
+
+
+
+            // 新加的自动保存  我觉得应该只要 run 和 关闭 以及自主代码保存
+            Long exerciseId = exercise.getEid();
+            Long studentId = GdbApplicationHelper.getCurrentUserInfo().getId();
+            Integer saveMultipleVersionCode = courseArrangeDao.isSaveMultipleVersionCode(studentId, Long.valueOf(exerciseId));
+
+            if (saveMultipleVersionCode != null && saveMultipleVersionCode == 1 ) {
+                    Exercise exerciseByEid = exerciseDao.getExerciseByEid(Math.toIntExact(exerciseId));
+                    ExerciseVersion exerciseVersion = new ExerciseVersion(exerciseByEid);
+                    exerciseVersion.setSid(studentId);
+                    exerciseVersion.setAutoSave(1);
+                    exerciseVersionDao.insert(exerciseVersion);
+            }
         }
 
+
     }
+
 
     @Override
     public void saveResultToRedis(Data data, Exercise exercise, String operation) {

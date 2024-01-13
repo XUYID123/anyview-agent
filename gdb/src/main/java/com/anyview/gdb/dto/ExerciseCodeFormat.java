@@ -15,6 +15,7 @@ import lombok.NoArgsConstructor;
 public class ExerciseCodeFormat {
     private Integer eID;
     private String studentCode;
+    private Integer autoSave;
 
     public void seteID(Integer eID) {
         this.eID = eID;

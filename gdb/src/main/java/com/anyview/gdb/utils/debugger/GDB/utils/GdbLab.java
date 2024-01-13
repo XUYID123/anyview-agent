@@ -530,9 +530,11 @@ public class GdbLab {
 
     private void initWatchPoints(List<String> watchPoints) {
         this.watchPoints = new LinkedHashMap<>();
-        for (String wp : watchPoints) {
-            if (!"".equals(wp.trim()) && !this.watchPoints.containsKey(wp)) {
-                this.watchPoints.put(wp, "");
+        synchronized (watchPoints) {
+            for (String wp : watchPoints) {
+                if (!"".equals(wp.trim()) && !this.watchPoints.containsKey(wp)) {
+                    this.watchPoints.put(wp, "");
+                }
             }
         }
     }
@@ -544,34 +546,36 @@ public class GdbLab {
      * @throws IOException
      */
     private void setWPValue() throws IOException {
-        AnalLocal analLocal = new AnalLocal(p, data);
-        analLocal.setFreedAddresses(freedAddresses);
-        //System.out.println("set wp: "+watchPoints);
-        List<String> names = new ArrayList<>();
-        List<Variate> variates = null;
-        for (String key : watchPoints.keySet()) {
-            writer.write("p " + key + "\n");
-            writer.flush();
-            String value = gdbReader.read(data);
+        synchronized (watchPoints) {
+            AnalLocal analLocal = new AnalLocal(p, data);
+            analLocal.setFreedAddresses(freedAddresses);
+            //System.out.println("set wp: "+watchPoints);
+            List<String> names = new ArrayList<>();
+            List<Variate> variates = null;
+            for (String key : watchPoints.keySet()) {
+                writer.write("p " + key + "\n");
+                writer.flush();
+                String value = gdbReader.read(data);
 
-            if (value.contains("No symbol")
-                    || value.contains("There is no member named ")
-                    || value.contains("Cannot access memory")
-                    || value.contains("cannot subscript"))  {
-                watchPoints.put(key, "未找到");
-            } else {
-                names.add(key);
+                if (value.contains("No symbol")
+                        || value.contains("There is no member named ")
+                        || value.contains("Cannot access memory")
+                        || value.contains("cannot subscript")) {
+                    watchPoints.put(key, "未找到");
+                } else {
+                    names.add(key);
+                }
             }
-        }
 
-        if (names.size() > 0) {
-            variates = analLocal.divideType(names);
-            for (Variate var : variates) {
-                watchPoints.put(var.getName(), var);
+            if (names.size() > 0) {
+                variates = analLocal.divideType(names);
+                for (Variate var : variates) {
+                    watchPoints.put(var.getName(), var);
+                }
             }
-        }
 
-        data.setWatchPoint(watchPoints);
+            data.setWatchPoint(watchPoints);
+        }
     }
 
 

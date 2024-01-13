@@ -16,7 +16,6 @@
         <result property="pid" column="PID"/>
         <result property="cid" column="CID"/>
         <result property="cmpCount" column="CmpCount"/>
-        <result property="firstPastCode" column="firstPastCode" />
         <result property="lastPastCode" column="lastPastCode" />
         <result property="accumTime" column="AccumTime"/>
         <result property="kind" column="Kind"/>
@@ -234,7 +233,7 @@
 
 
 
-    <insert id="insert" parameterType="com.anyview.entity.ExerciseVersion">
+    <insert id="insert">
         INSERT INTO exercise_version_table
         (SID, CID, VID, PID, EContent, Enabled, ManualQualityScore,
          ManualProcessScore, ExerciseStatus,
@@ -266,10 +265,10 @@
         now(),
         -1,
         count(*) + 1,
-        #{isComplieSuccess},
+        #{isCompileSuccess},
         #{isRightSuccess},
         #{autoSave},
-        #{ExceptionCount},
+        #{exceptionCount},
         #{errorDataCount},
         #{rightDataCount},
         #{runRightCount},
@@ -280,7 +279,7 @@
         #{runErrCount},
         #{cmpCount}
         FROM exercise_version_table
-        where SID = #{sid} and pid = #{pid} and vid = {vid};
+        where SID = #{sid} and pid = #{pid} and vid = #{vid};
     </insert>
 
 </mapper>

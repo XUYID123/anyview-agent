@@ -351,8 +351,6 @@
     </update>
 
 
-
-
     <update id="update">
         UPDATE exercisetable
         <set>

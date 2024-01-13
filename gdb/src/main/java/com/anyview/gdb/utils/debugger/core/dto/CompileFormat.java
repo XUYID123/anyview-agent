@@ -11,10 +11,7 @@ import java.util.Date;
 @AllArgsConstructor
 public class CompileFormat {
 
-    /**
-     * 是否实行多版本代码
-     */
-    private Integer codeVersionId;
+
 
     // 后面需删除该属性
     private QuestionRes questionRes;

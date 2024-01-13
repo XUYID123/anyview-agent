@@ -8,4 +8,6 @@ import com.anyview.entity.ExerciseVersion;
  * @description:
  */
 public interface ExerciseVersionDao extends BaseDao<Long, ExerciseVersion>{
+
+
 }

@@ -7,7 +7,7 @@
 
     <!-- 批改作业学生做题列表使用 -->
     <resultMap id="exerciseVersionResultMap" type="com.anyview.entity.ExerciseVersion">
-        <id property="eid" column="EID"/>
+        <id property="exerciseVersionId" column="exercise_version_ID"/>
         <result property="sid" column="SID"/>
         <result property="vid" column="VID"/>
         <result property="score" column="Score"/>
@@ -265,7 +265,7 @@
         0,
         now(),
         -1,
-        #{version},
+        count(*) + 1,
         #{isComplieSuccess},
         #{isRightSuccess},
         #{autoSave},
@@ -280,7 +280,7 @@
         #{runErrCount},
         #{cmpCount}
         FROM exercise_version_table
-        where SID = #{SID};
+        where SID = #{sid} and pid = #{pid} and vid = {vid};
     </insert>
 
 </mapper>

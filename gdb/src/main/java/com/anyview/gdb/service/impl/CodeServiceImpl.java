@@ -135,8 +135,9 @@ public class CodeServiceImpl implements CodeService {
             exerciseService.updateExercise(exercise);
             exerciseService.saveResultToRedis(null, exercise, "compile");
 
+            boolean flag = true;
             try {
-                if (compileFormat.getCodeVersionId()!=null&&compileFormat.getCodeVersionId()==1) {
+                if (flag) {
                     ExerciseVersion exerciseVersion = new ExerciseVersion(exercise);
                     exerciseVersionService.insertExerciseVersion(exerciseVersion);
                 }

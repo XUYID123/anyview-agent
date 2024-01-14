@@ -27,21 +27,9 @@ class GdbApplicationTests {
 
 	@Test
 	void contextLoads() {
-		Map<String, String> watchpoints = new HashMap<>();
-		String preWatchPoints = "{\"1\": \"a\", \"2\": \"L->rcd[ i - 1].key\"}";
-		watchpoints = JSON.toJavaObject(JSON.parseObject(preWatchPoints), Map.class);
-		System.out.println(watchpoints);
-		preWatchPoints = "{\"1\": \"a\", \"2\": \"L->rcd[i-1].key\", \"3\": \"L->rcd[ i - 1].key\"}";
-		watchpoints = JSON.toJavaObject(JSON.parseObject(preWatchPoints), Map.class);
-		System.out.println(watchpoints);
-
-		preWatchPoints = "{\"1\": \"a\", \"2\": \"L->rcd[i-1].key\", \"3\": \"L->rcd[ i - 1].key\"}";
-		watchpoints = JSON.toJavaObject(JSON.parseObject(preWatchPoints.replaceAll(" ","")), Map.class);
-		System.out.println(watchpoints);
-		for (int i = 0; i < watchpoints.size(); i++) {
-			String nowAnswer = watchpoints.get(i + 1 + "");
-
-		}
+		String str = "DC06PE40";
+		int num = Integer.parseInt(str.substring(6,9));
+		System.out.println(num);
 
 
 	}

@@ -37,6 +37,7 @@ public class Gdb {
 
     private List<String> breakPoints;
 
+    //第一个是名字  第二个才是所对应的东西 比如类
     private Map<String, Object> watchPoints;
 
     private int right_num;//正确结果次数
@@ -560,23 +561,44 @@ public class Gdb {
      * @throws IOException
      */
     public Map<String, Object> setWatchPoint(String addWP, String delWP) throws IOException {
+
         synchronized (watchPoints) {
             int i;
             if (delWP != null) {
                 String[] del = delWP.split(",");
+
                 for (i = 0; i < del.length; i++) {
-                    if (!del[i].trim().equals("")) watchPoints.remove(del[i]);
+                    if (!del[i].trim().equals("")){
+                        for (String key : watchPoints.keySet()) {
+                            String keyNew = key.replaceAll(" ", "");
+                            String delNew = del[i].replaceAll(" ", "");
+                            if (keyNew.equals(delNew)){
+                                watchPoints.remove(key);
+                            }
+                        }
+
+                    }
+
+                        watchPoints.remove(del[i]);
                 }
             }
 
             if (addWP != null) {
                 String[] add = addWP.split(",");
                 for (i = 0; i < add.length; i++) {
-                    if (!add[i].trim().equals("")) watchPoints.put(add[i], "");
+                    Boolean flag = true;
+                    if (!add[i].trim().equals("")){
+                        for (String key : watchPoints.keySet()) {
+                            String keyNew = key.replaceAll(" ","");
+                            if (keyNew.equals(add[i].replaceAll(" ","")))
+                                flag = false;
+                        }
+                    }
+                    if (flag) watchPoints.put(add[i], "");
                 }
             }
 
-            setWPValue();
+            this.setWPValue();
             return watchPoints;
         }
     }
@@ -598,6 +620,7 @@ public class Gdb {
      * @throws IOException
      */
     private void setWPValue() throws IOException {
+        //来到这里是 watchPoint整合了add 和 del
         synchronized (watchPoints) {
             AnalLocal analLocal = new AnalLocal(p, data);
             analLocal.setFreedAddresses(freedAddresses);
@@ -606,7 +629,7 @@ public class Gdb {
             List<String> names = new ArrayList<>();
             List<Variate> variates = null;
             for (String key : watchPoints.keySet()) {
-                writer.write("p " + key + "\n");
+                writer.write("p " + key.replaceAll(" ","") + "\n");
                 writer.flush();
                 String value = gdbReader.read(data);
 

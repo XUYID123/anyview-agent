@@ -820,7 +820,10 @@ public class GdbCodeHandler extends CodeHandler {
 
         if (p_debug != null && p_debug.isAlive()) {
             try {
-                Map<String, Object> wpMap = gdb.setWatchPoint(breakPointOrWatchpointFormat.getAddPoints(), breakPointOrWatchpointFormat.getDelPoints());
+                Map<String, Object> wpMap = gdb.setWatchPoint(
+                        breakPointOrWatchpointFormat.getAddPoints(),
+                        breakPointOrWatchpointFormat.getDelPoints());
+
                 socketMsg.setContent(wpMap);
             } catch (IOException e) {
                 log.warn("[{}]Set WatchPoint Exception: IO流已关闭", id);

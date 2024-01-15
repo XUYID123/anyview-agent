@@ -712,5 +712,9 @@
                 ON p.PID = e.PID 
         WHERE e.EID = #{exerciseId};
     </select>
+    <select id="getQuestionName" resultType="java.lang.String">
+     select PName from problemtable where lid=#{Lid} and chapter = #{chapter}
+
+    </select>
 
 </mapper>

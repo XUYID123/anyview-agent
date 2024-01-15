@@ -7,6 +7,7 @@ import com.anyview.dto.AnyviewPageable;
 import com.anyview.dto.FileDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
+import com.anyview.scheme.constant.QuestionConstant;
 import com.anyview.scheme.model.dto.QuestionDto;
 import com.anyview.scheme.model.dto.QuestionListDto;
 import com.anyview.scheme.service.KnowledgePointService;
@@ -410,6 +411,47 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
     @Override
     public void clearCodeBase(Long pid) {
         codeBaseDao.clearCodeBase(pid);
+    }
+
+    @Override
+    public List<String> getQuestionName(Integer bankId, Integer chapter) {
+
+        List<String> questionNameList = questionDao.getQuestionName(bankId, chapter);
+        List<Integer> list = new ArrayList<>(QuestionConstant.QuestionNameMaxNumber);
+        List<Integer> numList = new ArrayList<>();
+
+        //名字前缀
+        String preStr = questionNameList.get(0).substring(0, QuestionConstant.QuestionNamePreStrIndex);
+        //获取名字数字
+        for (int i = 0; i < questionNameList.size(); i++) {
+            String questionName = questionNameList.get(i);
+            questionName.replaceAll("e", "");
+            String numStr = questionName.substring(QuestionConstant.QuestionNamePreStrIndex);
+            int nameNum = Integer.parseInt(numStr);
+            numList.add(nameNum);
+        }
+        Collections.sort(numList);
+
+        int num = 1; //获取从小数起来的数字
+        while (list.size() != 5) {
+            if (!numList.contains(num)) list.add(num);
+            num++;
+        }
+
+        //清空原本的
+        questionNameList.clear();
+        for (int i = 0; i < list.size(); i++) {
+            //名字补0  全部为三位数  工整
+            num = list.get(i);
+            if (num < 10) questionNameList.add(preStr + "00" + num);
+            else if (num < 100) questionNameList.add(preStr + "0" + num);
+            else if (num < 1000) questionNameList.add(preStr + num);
+            else break;
+
+        }
+
+        return questionNameList;
+
     }
 
 

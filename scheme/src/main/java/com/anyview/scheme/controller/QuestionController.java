@@ -78,6 +78,25 @@ public class QuestionController {
         return ResultDto.buildSuccessData("操作完毕");
     }
 
+
+    /***
+     * 通过题库名字和章节获取可以使用的题目名字
+     * @param bankId
+     * @param chapter
+     * @return
+     */
+    @RequestMapping(method = RequestMethod.GET,value = "/getQuestionName")
+    public ResultDto getQuestionName(@RequestParam("bankId") Integer bankId,@RequestParam("chapter") Integer chapter ){
+        List<String> questionNameList = questionService.getQuestionName(bankId, chapter);
+
+        return ResultDto.buildSuccessData(questionNameList);
+    }
+
+
+
+
+
+
     /**
      * 删除题目
      *

@@ -166,18 +166,99 @@ public class DebugServiceImpl implements DebugService {
     @Transactional(rollbackFor = Exception.class)
     public ResultDto<?> executeSetWatchPoint(BreakPointOrWatchpointFormat breakPointOrWatchpointFormat) {
         boolean isTeacher = breakPointOrWatchpointFormat.getIsTeacher();
+
         if (!isTeacher) {
             Integer exerciseId = breakPointOrWatchpointFormat.getEID();
             Exercise exercise = exerciseService.getExercise(exerciseId);
-            String watchPoints = exercise.getWatchpoints();
-            String addedWatchPoints = breakPointOrWatchpointFormat.getAddPoints().trim();
-            String deletedWatchPoints = breakPointOrWatchpointFormat.getDelPoints().trim();
 
-            exercise.setWatchpoints(JSON.toJSONString(changeWatchPoint(watchPoints,addedWatchPoints,deletedWatchPoints)));
+            String preWatchPoints = exercise.getWatchpoints().trim();
+            String preWatchPointsNew = preWatchPoints.replaceAll(" ", "");
+
+            String addedWatchPoints = breakPointOrWatchpointFormat.getAddPoints().trim();
+            String addedWatchPointsNew = addedWatchPoints.replaceAll(" ", "");
+
+            String deletedWatchPoints = breakPointOrWatchpointFormat.getDelPoints().trim();
+            String deletedWatchPointsNew = deletedWatchPoints.replaceAll(" ","");
+
+            // 这是一个方法 在下面 获取新的所有观测点
+            Map<String, String> stringStringMap =
+                    changeWatchPoint(preWatchPoints, addedWatchPoints, deletedWatchPoints);
+
+            exercise.setWatchpoints(JSON.toJSONString(stringStringMap));
             exerciseService.savePoints(exercise);
+
         }
-        return ResultDto.buildSuccessData(getHandlerOfCurUserIfNullWillReCreate(exerciseService.getExerciseLanguageType(breakPointOrWatchpointFormat.getEID()), 1).setWatchPoint(breakPointOrWatchpointFormat).getContent());
+        //获取语言
+        int exerciseLanguageType = exerciseService.getExerciseLanguageType(breakPointOrWatchpointFormat.getEID());
+        CodeHandler handlerOfCurUserIfNullWillReCreate =
+                getHandlerOfCurUserIfNullWillReCreate(
+                        exerciseLanguageType, 1);
+
+        //设置的是观看的情况了
+        SocketMsg<Map<String, Object>> mapSocketMsg =
+                handlerOfCurUserIfNullWillReCreate.
+                        setWatchPoint(breakPointOrWatchpointFormat);
+
+        Map<String, Object> content = mapSocketMsg.getContent();
+
+        return ResultDto.buildSuccessData(content);
     }
+
+    /**
+     * 改变观察点
+     * @param preWatchPoints 之前的观察点集合
+     * @param addedWatchPoints 被增加的观察点集合
+     * @param deletedWatchPoints 被删除的观察点集合
+     * @return 改变后的观察点集合
+     */
+    private Map<String, String> changeWatchPoint(String preWatchPoints, String addedWatchPoints, String deletedWatchPoints){
+        Map<String, String> watchpoints = new HashMap<>();
+        Map<String, String> watchpointsNew = new HashMap<>();
+        String addedWatchPointsNew   =  addedWatchPoints.replaceAll(" ","");
+        String deletedWatchPointsNew =  deletedWatchPoints.replaceAll(" ","");
+
+        if (preWatchPoints != null) {
+            watchpoints = JSON.toJavaObject(JSON.parseObject(preWatchPoints), Map.class);
+            watchpointsNew = JSON.toJavaObject(JSON.parseObject(preWatchPoints.replaceAll(" ","")), Map.class);
+        }
+
+        if (watchpointsNew.containsValue(addedWatchPointsNew)) {
+            addedWatchPoints = "";
+        }
+
+        if (!"".equals(deletedWatchPointsNew) && !watchpointsNew.containsValue(deletedWatchPointsNew)) {
+            deletedWatchPoints = "";
+        }
+
+
+        if (!"".equals(addedWatchPoints) && !"".equals(deletedWatchPoints)) {
+            for (int i = 1; i < watchpoints.size() + 1; i++) {
+                if (watchpoints.get(String.valueOf(i)).equals(deletedWatchPoints)) {
+                    watchpoints.replace(String.valueOf(i), addedWatchPoints);
+                    break;
+                }
+            }
+        } else if (!"".equals(deletedWatchPoints)) {
+            int count = 0;
+            for (int i = 1; i < watchpoints.size() + 1; i++) {
+                if (watchpoints.get(String.valueOf(i)).equals(deletedWatchPoints)) {
+                    for (int j = i; j < watchpoints.size(); j++) {
+                        watchpoints.replace(String.valueOf(j), watchpoints.get(String.valueOf(j + 1)));
+                    }
+                    count++;
+                }
+            }
+            for (int i = 0; i < count; i++) {
+                watchpoints.remove(String.valueOf(watchpoints.size()));
+            }
+        } else if (!"".equals(addedWatchPoints)) {
+            watchpoints.put(String.valueOf(watchpoints.size() + 1), addedWatchPoints);
+        }
+        return watchpoints;
+    }
+
+
+
 
     /**
      * 将basic的Visualization转换为debugger的VisualData类型
@@ -251,48 +332,5 @@ public class DebugServiceImpl implements DebugService {
         exerciseService.savePoints(exercise);
     }
 
-    /**
-     * 改变观察点
-     * @param preWatchPoints 之前的观察点集合
-     * @param addedWatchPoints 被增加的观察点集合
-     * @param deletedWatchPoints 被删除的观察点集合
-     * @return 改变后的观察点集合
-     */
-    private Map<String, String> changeWatchPoint(String preWatchPoints, String addedWatchPoints, String deletedWatchPoints){
-        Map<String, String> watchpoints = new HashMap<>();
-        if (preWatchPoints != null) {
-            watchpoints = JSON.toJavaObject(JSON.parseObject(preWatchPoints), Map.class);
-        }
-        if (watchpoints.containsValue(addedWatchPoints)) {
-            addedWatchPoints = "";
-        }
-        if (!"".equals(deletedWatchPoints) && !watchpoints.containsValue(deletedWatchPoints)) {
-            deletedWatchPoints = "";
-        }
-        if (!"".equals(addedWatchPoints) && !"".equals(deletedWatchPoints)) {
-            for (int i = 1; i < watchpoints.size() + 1; i++) {
-                if (watchpoints.get(String.valueOf(i)).equals(deletedWatchPoints)) {
-                    watchpoints.replace(String.valueOf(i), addedWatchPoints);
-                    break;
-                }
-            }
-        } else if (!"".equals(deletedWatchPoints)) {
-            int count = 0;
-            for (int i = 1; i < watchpoints.size() + 1; i++) {
-                if (watchpoints.get(String.valueOf(i)).equals(deletedWatchPoints)) {
-                    for (int j = i; j < watchpoints.size(); j++) {
-                        watchpoints.replace(String.valueOf(j), watchpoints.get(String.valueOf(j + 1)));
-                    }
-                    count++;
-                }
-            }
-            for (int i = 0; i < count; i++) {
-                watchpoints.remove(String.valueOf(watchpoints.size()));
-            }
-        } else if (!"".equals(addedWatchPoints)) {
-            watchpoints.put(String.valueOf(watchpoints.size() + 1), addedWatchPoints);
-        }
-        return watchpoints;
-    }
 
 }

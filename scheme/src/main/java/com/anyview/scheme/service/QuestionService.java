@@ -121,4 +121,7 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 * @param pid
 	 */
 	void clearCodeBase(Long pid);
+
+    List<String> getQuestionName(Integer bankId, Integer chapter);
+
 }

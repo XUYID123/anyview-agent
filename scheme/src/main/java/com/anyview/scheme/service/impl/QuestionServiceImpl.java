@@ -447,7 +447,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
             else if (num < 100) questionNameList.add(preStr + "0" + num);
             else if (num < 1000) questionNameList.add(preStr + num);
             else break;
-            ;
+
         }
 
         return questionNameList;

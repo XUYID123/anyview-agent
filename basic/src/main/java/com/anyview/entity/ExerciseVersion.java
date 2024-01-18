@@ -16,7 +16,6 @@ import java.util.Date;
 @AllArgsConstructor
 @JsonIgnoreProperties(value = {
         "enalbed",
-        "content",
         "firstPastCode",
         "lastPastCode"
 })
@@ -57,7 +56,7 @@ public class ExerciseVersion implements AnyviewEntity {
     private Long version;
 
     /**
-     * 是否自动保存 是的话 1 不是 0
+     * 是否自动保存 是的话 1 不是 0  关闭页面的自动保存的是2
      */
     private Integer autoSave;
 

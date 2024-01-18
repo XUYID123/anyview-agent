@@ -282,4 +282,35 @@
         where SID = #{sid} and pid = #{pid} and vid = #{vid};
     </insert>
 
+    <select id="findByParams" resultMap="exerciseVersionResultMap">
+        SELECT et.*
+        FROM exercise_version_table AS et
+        INNER JOIN studenttable AS st ON st.SID = et.SID
+        <where>
+            st.Enabled = 1
+            <if test="useEnabled == true">
+                AND et.Enabled = 1
+            </if>
+            <if test="eid != null and eid !=''">
+                AND et.EID = #{eid}
+            </if>
+            <if test="pid != null and pid !=''">
+                AND et.PID = #{pid}
+            </if>
+            <if test="vid != null">
+                AND et.VID = #{vid}
+            </if>
+            <if test="sid != null">
+                AND et.SID = #{sid}
+            </if>
+            <if test="cid != null">
+                AND et.CID = #{cid}
+            </if>
+            <if test="exerciseStatus != null">
+                AND et.ExerciseStatus = #{exerciseStatus}
+            </if>
+        </where>
+    </select>
+
+
 </mapper>

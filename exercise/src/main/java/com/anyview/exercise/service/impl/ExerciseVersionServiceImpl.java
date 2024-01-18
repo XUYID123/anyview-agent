@@ -40,7 +40,11 @@ public class ExerciseVersionServiceImpl implements ExerciseVersionService {
         for (int i = 0; i < list.size(); i++) {
             ExerciseVersion exerciseVersion = list.get(i);
             String content = exerciseVersion.getContent();
-            if (content==null) exerciseVersion.setContent(null);
+            if (content==null) try {
+                exerciseVersion.setContent(null);
+            }catch (Exception e){
+                exerciseVersion.setContent(XmlUtil.getText(content));
+            }
             else exerciseVersion.setContent(XmlUtil.getText(content));
         }
 

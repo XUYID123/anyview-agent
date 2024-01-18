@@ -4,7 +4,9 @@ import com.anyview.dao.ExerciseVersionDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.ExerciseVersion;
 import com.anyview.exercise.service.ExerciseVersionService;
+import com.anyview.utils.XmlUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.dom4j.DocumentException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +37,13 @@ public class ExerciseVersionServiceImpl implements ExerciseVersionService {
         map.put("cid",cid);
         map.put("sid",sid);
         List<ExerciseVersion> list = exerciseVersionDao.findByParams(map);
+        for (int i = 0; i < list.size(); i++) {
+            ExerciseVersion exerciseVersion = list.get(i);
+            String content = exerciseVersion.getContent();
+            if (content==null) exerciseVersion.setContent(null);
+            else exerciseVersion.setContent(XmlUtil.getText(content));
+        }
+
         return ResultDto.buildSuccessData(list);
     }
 }

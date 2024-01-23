@@ -1,6 +1,7 @@
 package com.anyview.gateway.filter;
 
 import com.anyview.constants.ResultCodeEnum;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.gateway.config.ReleasePathConfig;
 import com.anyview.gateway.constant.NumberConstant;
@@ -11,6 +12,7 @@ import com.anyview.gateway.service.AccessControlService;
 import com.anyview.gateway.util.RedisUtil;
 import com.anyview.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -81,7 +83,7 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
             List<String> tokens = request.getHeaders().get(StringConstant.STRING_TOKEN);
             if (tokens == null || tokens.size() == 0) {
                 //请求头没有token
-                throw new InvalidException(ResultCodeEnum.NOT_TOKEN_REQUEST.getMessage());
+                throw new ValidatorException(ResultCodeEnum.NOT_TOKEN_REQUEST.getMessage());
             }
             Claims body = JwtUtil.getBody(tokens.get(0));
             user = JwtUtil.getCurrentUser(body);
@@ -104,12 +106,12 @@ public class MyGlobalFilter implements GlobalFilter, Ordered {
                 return chain.filter(exchange);
             } else {
                 log.warn("用户:'{}',角色:'{}',访问接口权限不足'{}'", user.getId(), user.getRoleId(), request.getPath());
-                throw new ValidatorException("用户：" + user.getName() + "的权限不足！无法访问：" + path);
+                throw new JwtException("用户：" + user.getName() + "的权限不足！无法访问：" + path);
             }
         }
 
-        //这不是一个正确的路径（只包括了服务名）
-        throw new ValidatorException("错误的路径");
+        //这不是一个正确的路径（只包括了服务名），其实报400更好
+        throw new org.springframework.cloud.gateway.support.NotFoundException("错误的路径");
     }
 
     /**

@@ -627,8 +627,8 @@ public class Gdb {
             List<String> names = new ArrayList<>();
             List<Variate> variates = null;
             for (String key : watchPoints.keySet()) {
-                key = key.replaceAll("\\s*|\r|\n|\t", "");
-                writer.write("p " + key + "\n");
+                String processedKey = key.replaceAll("\\s*|\r|\n|\t", "");
+                writer.write("p " + processedKey + "\n");
                 writer.flush();
                 String value = gdbReader.read(data);
 
@@ -638,7 +638,7 @@ public class Gdb {
                         || value.contains("cannot subscript")) {
                     watchPoints.put(key, "未找到");
                 } else {
-                    names.add(key);
+                    names.add(processedKey);
                 }
             }
 

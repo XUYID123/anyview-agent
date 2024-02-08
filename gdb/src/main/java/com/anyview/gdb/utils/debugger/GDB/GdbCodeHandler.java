@@ -28,23 +28,41 @@ import java.util.concurrent.atomic.AtomicReference;
 @Slf4j
 public class GdbCodeHandler extends CodeHandler {
 
-    /** gdb操作类 */
+    /**
+     * gdb操作类
+     */
     private Gdb gdb;
-    /** 未通过测试数据集 */
+    /**
+     * 未通过测试数据集
+     */
     private Map<String, String> errorOrder = new HashMap<>();
-    /** 调试进程 */
+    /**
+     * 调试进程
+     */
     private Process p_debug;
-    /** 运行进程 */
+    /**
+     * 运行进程
+     */
     private Process p_run;
-    /** 编译线程 */
+    /**
+     * 编译线程
+     */
     private Thread cmpThread;
-    /** 运行线程 */
+    /**
+     * 运行线程
+     */
     private Thread runThread;
-    /** 调试线程 */
+    /**
+     * 调试线程
+     */
     private Thread debugThread;
-    /** 输入线程 */
+    /**
+     * 输入线程
+     */
     private Thread inputThread;
-    /** 前后端交互数据集 */
+    /**
+     * 前后端交互数据集
+     */
     private AtomicReference<Data> data = new AtomicReference<>(new Data());
 
 
@@ -119,7 +137,7 @@ public class GdbCodeHandler extends CodeHandler {
             e.printStackTrace(new PrintWriter(errors));
             log.error("Compile Exception: {}", errors);
             return "编译失败：创建文件失败!<br>";
-        } catch (Exception e){
+        } catch (Exception e) {
             StringWriter errors = new StringWriter();
             e.printStackTrace(new PrintWriter(errors));
             log.error("Compile unCatchException: {}", errors);
@@ -247,7 +265,7 @@ public class GdbCodeHandler extends CodeHandler {
                 e.printStackTrace(new PrintWriter(errors));
                 log.warn("CompileThread Exception: {}", errors);
                 cmpResult.set("编译失败：超时!<br>");
-            } catch (Exception e){
+            } catch (Exception e) {
                 StringWriter errors = new StringWriter();
                 e.printStackTrace(new PrintWriter(errors));
                 log.error("Compile unCatchException: {}", errors);
@@ -386,10 +404,10 @@ public class GdbCodeHandler extends CodeHandler {
             Date questionLastUpdated = compileFormat.getQuestionLastUpdated();
             log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
             // 存在且晚于题目更新时间
-            if(questionLastUpdated.before(folderLastModified)){
+            if (questionLastUpdated.before(folderLastModified)) {
                 //用户之前已经编译过，执行此函数
                 cmpResult = runCompile(compileFormat);
-            }else{
+            } else {
                 //题库最新版本比学生编译历史要新，重新生成学生编译的文件
                 cmpResult = runCompile(compileFormat, compileFormat.getContent());
             }
@@ -469,7 +487,7 @@ public class GdbCodeHandler extends CodeHandler {
                     ex.printStackTrace(new PrintWriter(errors));
                     log.info("Timeout Exception: {}", errors);
                 }
-            }catch (Exception e){
+            } catch (Exception e) {
                 p_debug.destroy();
                 data.set(gdb.getData());
                 data.get().setException("调试失败!未知的问题,请联系管理员<br>");
@@ -493,7 +511,7 @@ public class GdbCodeHandler extends CodeHandler {
     }
 
     @Override
-    public Data restartDebugOj(){
+    public Data restartDebugOj() {
         AtomicReference<Data> data = new AtomicReference<>(new Data());
 
         if (p_debug != null && p_debug.isAlive()) {
@@ -524,7 +542,7 @@ public class GdbCodeHandler extends CodeHandler {
                     ex.printStackTrace(new PrintWriter(errors));
                     log.info("Timeout Exception: {}", errors);
                 }
-            } catch (Exception e){
+            } catch (Exception e) {
                 p_debug.destroy();
                 data.set(gdb.getData());
                 data.get().setException("调试失败!未知的问题,请联系管理员<br>");
@@ -552,16 +570,16 @@ public class GdbCodeHandler extends CodeHandler {
         if (p_debug != null && p_debug.isAlive()) {
 
             Future<Boolean> future = executorService.submit(() -> {
-                    try {
-                        data.set(gdb.nextStep(cmd));
-                    } catch (IOException e) {
-                        log.warn("[{}]Debug Thread Exception: IO流已关闭", id);
-                    } catch (Exception e) {
-                        StringWriter errors = new StringWriter();
-                        e.printStackTrace(new PrintWriter(errors));
-                        log.error("DebugThread unCatch Exception: {}", errors);
-                    }
-                    return true;
+                try {
+                    data.set(gdb.nextStep(cmd));
+                } catch (IOException e) {
+                    log.warn("[{}]Debug Thread Exception: IO流已关闭", id);
+                } catch (Exception e) {
+                    StringWriter errors = new StringWriter();
+                    e.printStackTrace(new PrintWriter(errors));
+                    log.error("DebugThread unCatch Exception: {}", errors);
+                }
+                return true;
             });
             try {
                 future.get(sleepTime, TimeUnit.MILLISECONDS);
@@ -578,7 +596,7 @@ public class GdbCodeHandler extends CodeHandler {
                     e.printStackTrace(new PrintWriter(errors));
                     log.info("Timeout Exception: {}", errors);
                 }
-            } catch (Exception e){
+            } catch (Exception e) {
                 p_debug.destroy();
                 data.set(gdb.getData());
                 data.get().setException("调试失败!未知的问题,请联系管理员<br>");
@@ -625,7 +643,7 @@ public class GdbCodeHandler extends CodeHandler {
     }
 
     @Override
-    public Data skipOutOj(){
+    public Data skipOutOj() {
         AtomicReference<Data> data = new AtomicReference<>(new Data());
 
         if (p_debug != null && p_debug.isAlive()) {
@@ -656,7 +674,7 @@ public class GdbCodeHandler extends CodeHandler {
                     e.printStackTrace(new PrintWriter(errors));
                     log.info("Timeout Exception: {}", errors);
                 }
-            }catch (Exception e){
+            } catch (Exception e) {
                 p_debug.destroy();
                 data.set(gdb.getData());
                 data.get().setException("调试失败!未知的问题,请联系管理员<br>");
@@ -667,7 +685,7 @@ public class GdbCodeHandler extends CodeHandler {
                 checkData(data);
             }
 
-        }else {
+        } else {
             data.get().setException("调试进程异常中断！<br>");
         }
 
@@ -784,10 +802,10 @@ public class GdbCodeHandler extends CodeHandler {
     @Override
     public boolean judgeDebugOutDatedAndReleaseDebug() {
         // lastDebugDate为long初始值(0)时 说明未开启过调试
-        if(lastDebugDate == 0) {
+        if (lastDebugDate == 0) {
             return false;
         }
-        if(System.currentTimeMillis() - lastDebugDate >= DEBUG_OUTDATED_TIMESTAMP) {
+        if (System.currentTimeMillis() - lastDebugDate >= DEBUG_OUTDATED_TIMESTAMP) {
             quitDebugOj();
             return true;
         }
@@ -820,8 +838,7 @@ public class GdbCodeHandler extends CodeHandler {
 
         if (p_debug != null && p_debug.isAlive()) {
             try {
-                Map<String, Object> wpMap = gdb.setWatchPoint(
-                        breakPointOrWatchpointFormat.getAddPoints(),
+                Map<String, Object> wpMap = gdb.setWatchPoint(breakPointOrWatchpointFormat.getAddPoints(),
                         breakPointOrWatchpointFormat.getDelPoints());
 
                 socketMsg.setContent(wpMap);
@@ -913,37 +930,37 @@ public class GdbCodeHandler extends CodeHandler {
 
     @Override
     public void cleanAllResource() throws IOException {
-        if(Objects.nonNull(p_debug) && p_debug.isAlive()){
+        if (Objects.nonNull(p_debug) && p_debug.isAlive()) {
             p_debug.destroy();
         }
-        if(Objects.nonNull(p_run) && p_run.isAlive()){
+        if (Objects.nonNull(p_run) && p_run.isAlive()) {
             p_run.destroy();
         }
-        if(Objects.nonNull(cmpThread) && cmpThread.isAlive()){
+        if (Objects.nonNull(cmpThread) && cmpThread.isAlive()) {
             cmpThread.interrupt();
         }
-        if(Objects.nonNull(runThread) && runThread.isAlive()){
+        if (Objects.nonNull(runThread) && runThread.isAlive()) {
             runThread.interrupt();
         }
-        if(Objects.nonNull(debugThread) && debugThread.isAlive()){
+        if (Objects.nonNull(debugThread) && debugThread.isAlive()) {
             debugThread.interrupt();
         }
-        if(Objects.nonNull(inputThread) && inputThread.isAlive()){
+        if (Objects.nonNull(inputThread) && inputThread.isAlive()) {
             inputThread.interrupt();
         }
-        if(Objects.nonNull(gdb.getReader())){
+        if (Objects.nonNull(gdb.getReader())) {
             gdb.getReader().close();
         }
-        if(Objects.nonNull(gdb.getReader())){
+        if (Objects.nonNull(gdb.getReader())) {
             gdb.getWriter().close();
         }
     }
 
-    public void handleOutTimeOrder(){
-        Map<String,String> errorOrder = this.gdb.getErrorOrder();
+    public void handleOutTimeOrder() {
+        Map<String, String> errorOrder = this.gdb.getErrorOrder();
         //获取当前超时的错误数据下标
-        int order=this.gdb.getOrder()+1;
-        if(!errorOrder.containsKey(String.valueOf(order))) {
+        int order = this.gdb.getOrder() + 1;
+        if (!errorOrder.containsKey(String.valueOf(order))) {
             errorOrder.put(String.valueOf(order), "00<br>程序执行超时<br>--------ERROR--------<br>");
             Map<String, String> errorOrderByKey = new TreeMap<>((o1, o2) -> o2.compareTo(o1));
             errorOrderByKey.putAll(errorOrder);

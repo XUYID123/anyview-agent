@@ -568,18 +568,17 @@ public class Gdb {
                 String[] del = delWP.split(",");
 
                 for (i = 0; i < del.length; i++) {
-                    if (!del[i].trim().equals("")){
-                        for (String key : watchPoints.keySet()) {
-                            String keyNew = key.replaceAll(" ", "");
-                            String delNew = del[i].replaceAll(" ", "");
-                            if (keyNew.equals(delNew)){
+                    if (!del[i].trim().equals("")) {
+                       /* for (String key : watchPoints.keySet()) {
+                            String currentKey = key.replaceAll("\\s*|\r|\n|\t", "");
+                            String delKey = del[i].replaceAll("\\s*|\r|\n|\t", "");
+                            if (currentKey.equals(delKey)) {
                                 watchPoints.remove(key);
+                                break;
                             }
-                        }
-
-                    }
-
+                        }*/
                         watchPoints.remove(del[i]);
+                    }
                 }
             }
 
@@ -587,10 +586,10 @@ public class Gdb {
                 String[] add = addWP.split(",");
                 for (i = 0; i < add.length; i++) {
                     Boolean flag = true;
-                    if (!add[i].trim().equals("")){
+                    if (!add[i].trim().equals("")) {
                         for (String key : watchPoints.keySet()) {
-                            String keyNew = key.replaceAll(" ","");
-                            if (keyNew.equals(add[i].replaceAll(" ","")))
+                            String keyNew = key.replaceAll("\\s*|\r|\n|\t", "");
+                            if (keyNew.equals(add[i].replaceAll("\\s*|\r|\n|\t", "")))
                                 flag = false;
                         }
                     }
@@ -624,12 +623,12 @@ public class Gdb {
         synchronized (watchPoints) {
             AnalLocal analLocal = new AnalLocal(p, data);
             analLocal.setFreedAddresses(freedAddresses);
-            //System.out.println("set wp: "+watchPoints);
 
             List<String> names = new ArrayList<>();
             List<Variate> variates = null;
             for (String key : watchPoints.keySet()) {
-                writer.write("p " + key.replaceAll(" ","") + "\n");
+                String processedKey = key.replaceAll("\\s*|\r|\n|\t", "");
+                writer.write("p " + processedKey + "\n");
                 writer.flush();
                 String value = gdbReader.read(data);
 
@@ -639,14 +638,21 @@ public class Gdb {
                         || value.contains("cannot subscript")) {
                     watchPoints.put(key, "未找到");
                 } else {
-                    names.add(key);
+                    names.add(processedKey);
                 }
             }
 
             if (names.size() > 0) {
                 variates = analLocal.divideType(names);
                 for (Variate var : variates) {
-                    watchPoints.put(var.getName(), var);
+                    for (String key : watchPoints.keySet()) {
+                        String currentKey = key.replaceAll("\\s*|\r|\n|\t", "");
+                        if (currentKey.equals(var.getName().replaceAll("\\s*|\r|\n|\t", ""))) {
+                            var.setName(key);
+                            watchPoints.put(var.getName(), var);
+                            break;
+                        }
+                    }
                 }
             }
 

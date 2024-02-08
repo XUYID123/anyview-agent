@@ -39,7 +39,7 @@ public class DebugServiceImpl implements DebugService {
     private List<VisualData> visualData;
 
     @PostConstruct
-    public void init(){
+    public void init() {
         visualData = transformVisualization(visualService.getAll());
     }
 
@@ -61,16 +61,16 @@ public class DebugServiceImpl implements DebugService {
         if (randomUpdateTime == null || randomUpdateTime.before(questionUpdateTime)) {
             exerciseService.resetRunExercise(exercise);
             exerciseService.saveRandom(exercise);
-        }else if (exercise.getErrorOrder() != null) {
+        } else if (exercise.getErrorOrder() != null) {
             // 获取错误测试集合
             //errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
             //把当前题目的随机值种子和随机值给到codeHandler
-            codeHandler.setRandom(exercise.getRandom(),JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
-            codeHandler.setRandomSeedAndErrorOrder(exercise.getRandom(),JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
+            codeHandler.setRandom(exercise.getRandom(), JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
+            codeHandler.setRandomSeedAndErrorOrder(exercise.getRandom(), JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
         }
 
         Data data = codeHandler.startDebug(debugFormat, visualData, watchPointList);
-        if (!debugFormat.getIsTeacher()&&data.getException().isEmpty()) {
+        if (!debugFormat.getIsTeacher() && data.getException().isEmpty()) {
             if (data.isEnd()) {
                 exerciseService.setRandom(data, exercise);
                 exerciseService.saveRecord(data, exercise);
@@ -91,8 +91,8 @@ public class DebugServiceImpl implements DebugService {
             return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
-        Data data =codeHandler.nextStepOj(cmd);
-        if(!data.isNeedInput()) {
+        Data data = codeHandler.nextStepOj(cmd);
+        if (!data.isNeedInput()) {
             if (data.isEnd() && !isTeacher) {
                 Exercise exercise = exerciseService.getExercise(nextStepFormat.getEID());
                 exerciseService.setRandom(data, exercise);
@@ -104,19 +104,19 @@ public class DebugServiceImpl implements DebugService {
     }
 
     @Override
-    public ResultDto<?> executeSkipOut(SkipOutFormat skipOutFormat){
+    public ResultDto<?> executeSkipOut(SkipOutFormat skipOutFormat) {
         CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
         if (codeHandler == null) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
-        Data data =codeHandler.skipOutOj();
+        Data data = codeHandler.skipOutOj();
         HashMap<String, Object> dtoMap = new HashMap<>(16);
-        return ResultDto.buildSuccessData(wrapData(true,dtoMap,data));
+        return ResultDto.buildSuccessData(wrapData(true, dtoMap, data));
     }
 
     @Override
-    public ResultDto<?> executeRestartDebug(RestartFormat restartFormat){
+    public ResultDto<?> executeRestartDebug(RestartFormat restartFormat) {
         CodeHandler codeHandler = getHandlerById(createCodeHandlerIdOfCurrentUser());
         if (codeHandler == null) {
             return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
@@ -171,18 +171,12 @@ public class DebugServiceImpl implements DebugService {
             Integer exerciseId = breakPointOrWatchpointFormat.getEID();
             Exercise exercise = exerciseService.getExercise(exerciseId);
 
-            String preWatchPoints = exercise.getWatchpoints().trim();
-            String preWatchPointsNew = preWatchPoints.replaceAll(" ", "");
-
+            String preWatchPoints = exercise.getWatchpoints();
             String addedWatchPoints = breakPointOrWatchpointFormat.getAddPoints().trim();
-            String addedWatchPointsNew = addedWatchPoints.replaceAll(" ", "");
-
             String deletedWatchPoints = breakPointOrWatchpointFormat.getDelPoints().trim();
-            String deletedWatchPointsNew = deletedWatchPoints.replaceAll(" ","");
 
             // 这是一个方法 在下面 获取新的所有观测点
-            Map<String, String> stringStringMap =
-                    changeWatchPoint(preWatchPoints, addedWatchPoints, deletedWatchPoints);
+            Map<String, String> stringStringMap = changeWatchPoint(preWatchPoints, addedWatchPoints, deletedWatchPoints);
 
             exercise.setWatchpoints(JSON.toJSONString(stringStringMap));
             exerciseService.savePoints(exercise);
@@ -190,14 +184,13 @@ public class DebugServiceImpl implements DebugService {
         }
         //获取语言
         int exerciseLanguageType = exerciseService.getExerciseLanguageType(breakPointOrWatchpointFormat.getEID());
-        CodeHandler handlerOfCurUserIfNullWillReCreate =
-                getHandlerOfCurUserIfNullWillReCreate(
-                        exerciseLanguageType, 1);
+
+        CodeHandler handlerOfCurUserIfNullWillReCreate = getHandlerOfCurUserIfNullWillReCreate(
+                exerciseLanguageType, 1);
 
         //设置的是观看的情况了
-        SocketMsg<Map<String, Object>> mapSocketMsg =
-                handlerOfCurUserIfNullWillReCreate.
-                        setWatchPoint(breakPointOrWatchpointFormat);
+        SocketMsg<Map<String, Object>> mapSocketMsg = handlerOfCurUserIfNullWillReCreate.setWatchPoint(
+                breakPointOrWatchpointFormat);
 
         Map<String, Object> content = mapSocketMsg.getContent();
 
@@ -206,20 +199,21 @@ public class DebugServiceImpl implements DebugService {
 
     /**
      * 改变观察点
-     * @param preWatchPoints 之前的观察点集合
-     * @param addedWatchPoints 被增加的观察点集合
+     *
+     * @param preWatchPoints     之前的观察点集合
+     * @param addedWatchPoints   被增加的观察点集合
      * @param deletedWatchPoints 被删除的观察点集合
      * @return 改变后的观察点集合
      */
-    private Map<String, String> changeWatchPoint(String preWatchPoints, String addedWatchPoints, String deletedWatchPoints){
+    private Map<String, String> changeWatchPoint(String preWatchPoints, String addedWatchPoints, String deletedWatchPoints) {
         Map<String, String> watchpoints = new HashMap<>();
         Map<String, String> watchpointsNew = new HashMap<>();
-        String addedWatchPointsNew   =  addedWatchPoints.replaceAll(" ","");
-        String deletedWatchPointsNew =  deletedWatchPoints.replaceAll(" ","");
+        String addedWatchPointsNew = addedWatchPoints.replaceAll(" ", "");
+        String deletedWatchPointsNew = deletedWatchPoints.replaceAll(" ", "");
 
         if (preWatchPoints != null) {
             watchpoints = JSON.toJavaObject(JSON.parseObject(preWatchPoints), Map.class);
-            watchpointsNew = JSON.toJavaObject(JSON.parseObject(preWatchPoints.replaceAll(" ","")), Map.class);
+            watchpointsNew = JSON.toJavaObject(JSON.parseObject(preWatchPoints.replaceAll(" ", "")), Map.class);
         }
 
         if (watchpointsNew.containsValue(addedWatchPointsNew)) {
@@ -258,16 +252,15 @@ public class DebugServiceImpl implements DebugService {
     }
 
 
-
-
     /**
      * 将basic的Visualization转换为debugger的VisualData类型
+     *
      * @param visualizations 从VisualService里读到的Visualization列表
      * @return debugger对应的VisualData列表
      */
     private List<VisualData> transformVisualization(List<Visualization> visualizations) {
         List<VisualData> visualData = new ArrayList<>();
-        for(Visualization v: visualizations) {
+        for (Visualization v : visualizations) {
             VisualData data = new VisualData();
             data.setData(v.getData());
             data.setPointer(v.getPointer());
@@ -281,9 +274,10 @@ public class DebugServiceImpl implements DebugService {
 
     /**
      * 打包运行数据
-     * @param debug debug标志位
+     *
+     * @param debug  debug标志位
      * @param dtoMap 数据Map
-     * @param data 运行数据
+     * @param data   运行数据
      * @return 数据Map
      */
     public Map<String, Object> wrapData(boolean debug, Map<String, Object> dtoMap, Data data) {
@@ -304,6 +298,7 @@ public class DebugServiceImpl implements DebugService {
 
     /**
      * 保存断点
+     *
      * @param changeBpOrWpFormat 断点信息
      */
     public void saveBp(BreakPointOrWatchpointFormat changeBpOrWpFormat) {

@@ -145,7 +145,6 @@ public class CodeServiceImpl implements CodeService {
 
             //多版本代码保存
             try {
-                if ( currentUser.isStudent() ){
                     Long studentId = currentUser.getId();
                     Long exerciseId = Long.valueOf(compileFormat.getEID());
                     Integer saveMultipleVersionCode = null;
@@ -157,18 +156,18 @@ public class CodeServiceImpl implements CodeService {
                         flag = true;
                     }
 
-                    if (saveMultipleVersionCode!=null && saveMultipleVersionCode == 1){
+                    if (saveMultipleVersionCode != null && saveMultipleVersionCode == 1){
                         Exercise exerciseData = exerciseService.getExercise(Math.toIntExact(exerciseId));
                         ExerciseVersion exerciseVersion = new ExerciseVersion(exerciseData);
                         exerciseVersion.setSid(studentId);
                         exerciseVersion.setAutoSave(1);
                         exerciseVersionService.insertExerciseVersion(exerciseVersion);
                     }
-                }
+
             } catch (Exception e) {
+                log.error(e.toString());
                 return ResultDto.buildSimpleErrorMessage("多版本代码保存失败");
             }
-
 
         }
         if (flag) cmpResult = cmpResult + "           本次多版本代码存在有班级选择保存与不保存的情况  默认选择保存";

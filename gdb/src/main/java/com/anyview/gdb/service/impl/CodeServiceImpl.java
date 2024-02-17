@@ -142,7 +142,7 @@ public class CodeServiceImpl implements CodeService {
             exerciseService.updateExercise(exercise);
             exerciseService.saveResultToRedis(null, exercise, "compile");
 
-
+/*
             //多版本代码保存
             try {
                 
@@ -169,7 +169,7 @@ public class CodeServiceImpl implements CodeService {
                 log.error(e.toString());
                 return ResultDto.buildSimpleErrorMessage("多版本代码保存失败  " + e.toString());
             }
-
+*/
 
         }
         if (flag) cmpResult = cmpResult + "           本次多版本代码存在有班级选择保存与不保存的情况  默认选择保存";

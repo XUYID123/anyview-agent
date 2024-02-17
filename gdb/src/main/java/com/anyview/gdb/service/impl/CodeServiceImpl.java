@@ -145,7 +145,7 @@ public class CodeServiceImpl implements CodeService {
 
             //多版本代码保存
             try {
-                if ( currentUser.isStudent() ){
+                
                     Long studentId = currentUser.getId();
                     Long exerciseId = Long.valueOf(compileFormat.getEID());
                     Integer saveMultipleVersionCode = null;
@@ -164,8 +164,9 @@ public class CodeServiceImpl implements CodeService {
                         exerciseVersion.setAutoSave(1);
                         exerciseVersionService.insertExerciseVersion(exerciseVersion);
                     }
-                }
+                
             } catch (Exception e) {
+                log.error(e.toString());
                 return ResultDto.buildSimpleErrorMessage("多版本代码保存失败");
             }
 

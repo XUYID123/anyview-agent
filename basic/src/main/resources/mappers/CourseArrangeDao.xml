@@ -515,7 +515,7 @@
 	</select>
 
     <select id="isSaveMultipleVersionCode" resultType="java.lang.Integer">
-		select isSaveMultipleVersionCode from course_arrange
+		select distinct isSaveMultipleVersionCode from course_arrange
 		         where CourseID=
 		        (select  s.CourseID from  schemetable s left join  exercisetable  on exercisetable.VID = s.VID where eid = #{eid})
 				  and CID in

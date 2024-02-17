@@ -167,7 +167,7 @@ public class CodeServiceImpl implements CodeService {
                 
             } catch (Exception e) {
                 log.error(e.toString());
-                return ResultDto.buildSimpleErrorMessage("多版本代码保存失败");
+                return ResultDto.buildSimpleErrorMessage("多版本代码保存失败  " + e.toString());
             }
 
 

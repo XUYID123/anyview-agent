@@ -96,8 +96,10 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     public ResultDto<?> executeCompile(CompileFormat compileFormat) throws TransformerConfigurationException {
-        compileFormat.setQuestionFullName(compileFormat.getQuestionRes().getQuestionFullName());
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
+
+        compileFormat.setQuestionFullName(compileFormat.getQuestionRes().getQuestionFullName());
+
         Integer eId = compileFormat.getEID();
         Exercise exercise = exerciseService.getExercise(eId);
         if (exercise == null) {
@@ -122,6 +124,7 @@ public class CodeServiceImpl implements CodeService {
             dtoMap.put(RESULT, COMPILE_INTERRUPT_BR);
             return ResultDto.buildSuccessData(dtoMap);
         }
+        boolean flag=false;
         // 非教师执行则进行数据更新
         if (!currentUser.isTeacher()) {
             // todo MQ异步处理更新
@@ -145,7 +148,15 @@ public class CodeServiceImpl implements CodeService {
                 if ( currentUser.isStudent() ){
                     Long studentId = currentUser.getId();
                     Long exerciseId = Long.valueOf(compileFormat.getEID());
-                    Integer saveMultipleVersionCode = courseArrangeDao.isSaveMultipleVersionCode(studentId, exerciseId);
+                    Integer saveMultipleVersionCode = null;
+
+                    try {
+                        saveMultipleVersionCode = courseArrangeDao.isSaveMultipleVersionCode(studentId, exerciseId);
+                    } catch (Exception e) {
+                        saveMultipleVersionCode = 1;
+                        flag = true;
+                    }
+
                     if (saveMultipleVersionCode!=null && saveMultipleVersionCode == 1){
                         Exercise exerciseData = exerciseService.getExercise(Math.toIntExact(exerciseId));
                         ExerciseVersion exerciseVersion = new ExerciseVersion(exerciseData);
@@ -160,6 +171,7 @@ public class CodeServiceImpl implements CodeService {
 
 
         }
+        if (flag) cmpResult = cmpResult + "           本次多版本代码存在有班级选择保存与不保存的情况  默认选择保存";
         dtoMap.put(RESULT, cmpResult);
         return ResultDto.buildSuccessData(dtoMap);
     }

@@ -96,7 +96,7 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     public ResultDto<?> executeCompile(CompileFormat compileFormat) throws TransformerConfigurationException {
-        /*
+
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
 
         compileFormat.setQuestionFullName(compileFormat.getQuestionRes().getQuestionFullName());
@@ -125,7 +125,7 @@ public class CodeServiceImpl implements CodeService {
             dtoMap.put(RESULT, COMPILE_INTERRUPT_BR);
             return ResultDto.buildSuccessData(dtoMap);
         }
-        boolean flag=false;
+
         // 非教师执行则进行数据更新
         if (!currentUser.isTeacher()) {
             // todo MQ异步处理更新
@@ -143,7 +143,7 @@ public class CodeServiceImpl implements CodeService {
             exerciseService.updateExercise(exercise);
             exerciseService.saveResultToRedis(null, exercise, "compile");
 
-/*
+
             //多版本代码保存
             try {
                 
@@ -155,7 +155,7 @@ public class CodeServiceImpl implements CodeService {
                         saveMultipleVersionCode = courseArrangeDao.isSaveMultipleVersionCode(studentId, exerciseId);
                     } catch (Exception e) {
                         saveMultipleVersionCode = 1;
-                        flag = true;
+                        cmpResult = cmpResult + "           本次多版本代码存在有班级选择保存与不保存的情况  默认选择保存";
                     }
 
                     if (saveMultipleVersionCode!=null && saveMultipleVersionCode == 1){
@@ -173,10 +173,8 @@ public class CodeServiceImpl implements CodeService {
 
 
         }
-        if (flag) cmpResult = cmpResult + "           本次多版本代码存在有班级选择保存与不保存的情况  默认选择保存";
         dtoMap.put(RESULT, cmpResult);
-        return ResultDto.buildSuccessData(dtoMap);*/
-        return ResultDto.buildSuccessResult("测试中",null);
+        return ResultDto.buildSuccessData(dtoMap);
     }
 
     @Override

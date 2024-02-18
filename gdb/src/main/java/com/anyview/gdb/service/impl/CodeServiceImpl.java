@@ -96,6 +96,7 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     public ResultDto<?> executeCompile(CompileFormat compileFormat) throws TransformerConfigurationException {
+        /*
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
 
         compileFormat.setQuestionFullName(compileFormat.getQuestionRes().getQuestionFullName());
@@ -169,12 +170,13 @@ public class CodeServiceImpl implements CodeService {
                 log.error(e.toString());
                 return ResultDto.buildSimpleErrorMessage("多版本代码保存失败  " + e.toString());
             }
-*/
+
 
         }
         if (flag) cmpResult = cmpResult + "           本次多版本代码存在有班级选择保存与不保存的情况  默认选择保存";
         dtoMap.put(RESULT, cmpResult);
-        return ResultDto.buildSuccessData(dtoMap);
+        return ResultDto.buildSuccessData(dtoMap);*/
+        return ResultDto.buildSuccessResult("测试中",null);
     }
 
     @Override

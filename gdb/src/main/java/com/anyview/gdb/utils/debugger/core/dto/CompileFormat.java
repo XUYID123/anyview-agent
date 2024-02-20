@@ -40,4 +40,13 @@ public class CompileFormat {
      * 题目内容
      */
     private String content;
+
+
+    /**
+     * 是否是调试的compile操作
+     */
+
+    private Boolean isDebug;
+
+
 }

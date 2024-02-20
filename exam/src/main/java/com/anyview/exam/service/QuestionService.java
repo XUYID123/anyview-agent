@@ -17,4 +17,9 @@ public interface QuestionService extends BaseService<Long, Question> {
     List<WorktableQuestion> findByWorkingTableVid(Long vId);
 
     List<Question> findBySchemeId(Long schemeId);
+
+    Long update(Question question);
+
+
+
 }

@@ -43,4 +43,15 @@ public class QuestionController {
         return ResultDto.buildSuccessData(new AnyviewPageInfo<>(questionService.findByPage(anyviewPageable).getList()));
     }
 
+
+    @PostMapping("/updateQuestion")
+    @ExamControllerLog(description = "根据题库id获取题目列表")
+    public ResultDto updateQuestion(Question question){
+
+        questionService.update(question);
+        return null;
+    }
+
+
+
 }

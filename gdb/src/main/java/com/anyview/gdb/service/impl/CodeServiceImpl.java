@@ -146,7 +146,7 @@ public class CodeServiceImpl implements CodeService {
 
             //多版本代码保存
 
-            if (!compileFormat.getIsDebug()) {
+            if (compileFormat.getIsDebug()!=null&&!compileFormat.getIsDebug()) {
                 try {
 
                         Long studentId = currentUser.getId();

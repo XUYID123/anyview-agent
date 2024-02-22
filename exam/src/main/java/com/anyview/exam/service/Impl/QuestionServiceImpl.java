@@ -5,6 +5,8 @@ import com.anyview.dao.QuestionDao;
 import com.anyview.dto.*;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
+import com.anyview.exam.constants.ChangeQuestionConstants;
+import com.anyview.exam.dto.ChangeQuestionForStudent;
 import com.anyview.exam.service.QuestionService;
 import com.anyview.exam.util.XMLUtil;
 import com.anyview.exam.websocket.WebsocketServer;
@@ -117,15 +119,13 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
                     // 异步重新获取题目和内容
                     // 广播出去 让他进行刷新
                     new File(FILES_PATH + file.getName() +"/" + fileName ).delete();
-                    WebsocketServer.sendObjectMessage("题目被修改  请刷新题目",3L,Long.parseLong(file.getName().substring(2)));
+                    WebsocketServer.sendObjectMessage(new ChangeQuestionForStudent(ChangeQuestionConstants.changeQuestionCode,"题目被更改 请刷新题目"),3L,Long.parseLong(file.getName().substring(2)));
                 }
             }
         }
-
-
-
-
         return ResultDto.buildSuccessMessage("题目更新成功");
-
     };
+
+
+
 }

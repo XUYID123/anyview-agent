@@ -87,9 +87,7 @@ public class QuestionController {
      */
     @RequestMapping(method = RequestMethod.GET,value = "/getQuestionName")
     public ResultDto getQuestionName(@RequestParam("bankId") Integer bankId,@RequestParam("chapter") Integer chapter ){
-        List<String> questionNameList = questionService.getQuestionName(bankId, chapter);
-
-        return ResultDto.buildSuccessData(questionNameList);
+        return questionService.getQuestionName(bankId, chapter);
     }
 
 

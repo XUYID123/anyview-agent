@@ -713,8 +713,11 @@
         WHERE e.EID = #{exerciseId};
     </select>
     <select id="getQuestionName" resultType="java.lang.String">
-     select PName from problemtable where lid=#{Lid} and chapter = #{chapter}
+     select PName from problemtable where lid=#{Lid} and chapter = #{chapter} order by PName asc
 
+    </select>
+    <select id="getOneQuestionName" resultType="java.lang.String">
+        select PName from problemtable where lid=#{Lid} limit 1,1
     </select>
 
 </mapper>

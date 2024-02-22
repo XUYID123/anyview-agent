@@ -5,6 +5,7 @@ import com.anyview.dto.StuExerciseDetail;
 import com.anyview.entity.CodeBase;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.QuestionAccumTime;
+import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.Date;
@@ -199,6 +200,7 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      * @param studentId 学生id。指定某个人。null：全部学生
      * @return 每个map都有：题目id，通过人数，章节
      */
+
     List<Map<String, Object>> passCountPerProblem(@Param("teacherId") Long teacherId,
                                                   @Param("schemeId") Long schemeId,
                                                   @Param("term") String term,
@@ -313,7 +315,7 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      * @param schemeId
      * @param classId
      * @param studentId
-     * @param manualProcessScore
+     * @param manualQualityScore
      * @return
      */
     long updateManualQualityScore(@Param("schemeId") Long schemeId, @Param("classId") Long classId, @Param("studentId") Long studentId, @Param("manualQualityScore") Integer manualQualityScore);
@@ -447,4 +449,15 @@ public interface ExerciseDao extends BaseDao<Long, Exercise> {
      * @return
      */
     List<Exercise> findSimpleListBySCVP(@Param("studentId")Long studentId , @Param("classId")Long classId , @Param("schemeId")Long schemeId, @Param("problemId")Long problemId);
+
+
+    /**
+     *
+     * 更新到原初状态
+    * @param exercise
+     *
+    * */
+    Integer updateToNew(Exercise exercise);
+
+
 }

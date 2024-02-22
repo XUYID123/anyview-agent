@@ -47,9 +47,7 @@ public class QuestionController {
     @PostMapping("/updateQuestion")
     @ExamControllerLog(description = "根据题库id获取题目列表")
     public ResultDto updateQuestion(Question question){
-
-        questionService.update(question);
-        return null;
+        return questionService.updateQuestion(question);
     }
 
 

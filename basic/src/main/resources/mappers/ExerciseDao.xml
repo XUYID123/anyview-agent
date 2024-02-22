@@ -1038,6 +1038,36 @@
         WHERE  EID = #{eid}
     </update>
 
+
+    <update id="updateToNew" >
+        update exercisetable set EContent=#{content},kind =0,firstPastCode=null,EComment=null,AccumTime=0,
+                                 Score=null,RunErrCount=null,
+                                 RunRightCount=null,CmpRightCount=null,
+                                 CmpErrorCount=null,firstPastCode=null,
+                                 FirstPastTime=null,
+                                 LastTime=null,
+                                 CreateTime=now(),
+                                 Enabled=1,
+                                 qualityScore=null,
+                                 processScore=null,
+                                 lastPastCode=null,
+                                 RightDataCount=null,ErrorDataCount=null,
+                                 errorOrder=null,
+                                 breakpoints=null,
+                                 watchpoints=null,
+                                 ExceptionCount=null,
+                                 ManualProcessScore=null,
+                                 ManualQualityScore=null,
+                                 randomUpdateTime=null,
+                                 random=null,
+                                 ExerciseStatus=0,
+                                 examCode=null,
+                                 commentStatus=null,
+                                 maximum_similarity=-1,
+                                 most_similar_version=null
+        where sid= #{sid} and  cid = #{cid} and  vid = #{vid} and PID=#{pid} ;
+    </update>
+
     <select id="getAll" resultMap="exerciseResultMap">
         SELECT  EID,maximum_similarity
         FROM exercisetable

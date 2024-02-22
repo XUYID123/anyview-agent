@@ -1,6 +1,7 @@
 package com.anyview.exam.service;
 
 import com.anyview.dto.AnyviewPageable;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.WorktableQuestion;
 import com.anyview.entity.Question;
 import com.anyview.service.BaseService;
@@ -17,4 +18,9 @@ public interface QuestionService extends BaseService<Long, Question> {
     List<WorktableQuestion> findByWorkingTableVid(Long vId);
 
     List<Question> findBySchemeId(Long schemeId);
+
+    ResultDto updateQuestion(Question question);
+
+
+
 }

@@ -2,10 +2,7 @@ package com.anyview.scheme.service.impl;
 
 import com.anyview.constants.EnumConstants;
 import com.anyview.dao.*;
-import com.anyview.dto.AnyviewPageInfo;
-import com.anyview.dto.AnyviewPageable;
-import com.anyview.dto.FileDto;
-import com.anyview.dto.UserInfo;
+import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.scheme.constant.QuestionConstant;
 import com.anyview.scheme.model.dto.QuestionDto;
@@ -414,20 +411,74 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
     }
 
     @Override
-    public List<String> getQuestionName(Integer bankId, Integer chapter) {
+    public ResultDto getQuestionName(Integer bankId, Integer chapter) {
+        if (chapter <= 0 || chapter >= 100) return ResultDto.buildErrorMessage("章节数只能为1-99 请重新输入", true);
 
+        //获取已有的章节数据
         List<String> questionNameList = questionDao.getQuestionName(bankId, chapter);
-        List<Integer> list = new ArrayList<>(QuestionConstant.QuestionNameMaxNumber);
-        List<Integer> numList = new ArrayList<>();
+        List<String> list = new ArrayList<>(QuestionConstant.QuestionNameMaxNumber);
+        //当前章节没有数据
+        if (questionNameList == null || questionNameList.size() == 0) {
+            //寻找其他章节的数据
+            String oneQuestionName = questionDao.getOneQuestionName(bankId);
+            //题库为空的情况 选择默认值
+            if (oneQuestionName==null) oneQuestionName = "DC01PE001";
+            String targetPre = null;
+            //拼接前缀
+            if (chapter < 10) targetPre = oneQuestionName.substring(0, 2) + "0" + chapter + oneQuestionName.substring(4, 6);
+            else  targetPre = oneQuestionName.substring(0, 2)+ chapter + oneQuestionName.substring(0, 2);
+
+            //拼接后缀
+            for (int i = 1; i <= QuestionConstant.QuestionNameMaxNumber; i++) {
+                if (i<10) list.add(targetPre + "00" + i);
+                else if (10<=i && i<100) list.add(targetPre + "0" +i);
+                else if (100<=i && i<1000) list.add(targetPre  +i);
+
+            }
+            return ResultDto.buildSuccessData(list);
+        }
+
 
         //名字前缀
-        String preStr = questionNameList.get(0).substring(0, QuestionConstant.QuestionNamePreStrIndex);
+        String preStr = null;
+        String name = questionNameList.get(0);
+        if (chapter<10) preStr = name.substring(0, 2) + "0" + chapter + name.substring(4,6) ;
+        else preStr = name.substring(0, 2) + chapter + name.substring(4,6) ;
+
+        //获取中间数字
+        int num=1;
+        for (int i = 0; i < questionNameList.size(); i++) {
+            String targetName =null;
+            if (num<10)targetName = preStr + "00" + num;
+            else if ( 10<= num && num<100) targetName = preStr +"0" +num;
+            else if ( 100<= num && num<1000) targetName = preStr  + num;
+            else break;
+            if (!questionNameList.get(i).contains(targetName)){
+                list.add(targetName);
+                i--;
+                if (list.size()==QuestionConstant.QuestionNameMaxNumber) return ResultDto.buildSuccessData(list);
+            }
+            num++;
+        }
+        //中间数据获取完毕 但是没有到满的情况
+        int size = list.size();
+        for (int i = 1; i <= 5 - size; i++) {
+           if (num+i<10)list.add(preStr+"00"+(num+i));
+           else if(num+i<100 && 10<= num+i)list.add(preStr+"0"+(num+i));
+           else if(num+i<1000 && 100<= num+i)list.add(preStr+(num+i));
+           else return ResultDto.buildSuccessData(list);
+        }
+
+
+        return ResultDto.buildSuccessData(list);
+
+        /*
         //获取名字数字
         for (int i = 0; i < questionNameList.size(); i++) {
             String questionName = questionNameList.get(i);
             questionName.replaceAll("e", "");
             String numStr = questionName.substring(QuestionConstant.QuestionNamePreStrIndex);
-            int nameNum = Integer.parseInt(numStr);
+            int nameNum = Integer.parseInt(questionNameList.get(i));
             numList.add(nameNum);
         }
         Collections.sort(numList);
@@ -451,7 +502,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
         }
 
         return questionNameList;
-
+*/
     }
 
 

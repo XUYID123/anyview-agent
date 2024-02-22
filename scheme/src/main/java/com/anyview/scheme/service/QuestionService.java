@@ -1,6 +1,7 @@
 package com.anyview.scheme.service;
 
 import com.anyview.dto.FileDto;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.Question;
 import com.anyview.entity.QuestionBank;
@@ -122,6 +123,6 @@ public interface QuestionService extends BaseService<Long, Question> {
 	 */
 	void clearCodeBase(Long pid);
 
-    List<String> getQuestionName(Integer bankId, Integer chapter);
+    ResultDto getQuestionName(Integer bankId, Integer chapter);
 
 }

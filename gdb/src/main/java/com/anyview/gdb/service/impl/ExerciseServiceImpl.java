@@ -157,7 +157,12 @@ public class ExerciseServiceImpl implements ExerciseService {
 
         if (exerciseDao.saveExercise1(exercise) == 1) {
             Long studentId = GdbApplicationHelper.getCurrentUserInfo().getId();
-            Integer saveMultipleVersionCode = courseArrangeDao.isSaveMultipleVersionCode(studentId, Long.valueOf(exerciseId));
+            Integer saveMultipleVersionCode = null;
+            try {
+                saveMultipleVersionCode = courseArrangeDao.isSaveMultipleVersionCode(studentId, Long.valueOf(exerciseId));
+            } catch (Exception e) {
+                saveMultipleVersionCode = 1;
+            }
 
             if (saveMultipleVersionCode != null && saveMultipleVersionCode == 1 && autoSave != null) {
                 try {
@@ -175,6 +180,8 @@ public class ExerciseServiceImpl implements ExerciseService {
         } else {
             return ResultDto.buildSimpleErrorMessage("保存失败，请尝试重新保存");
         }
+
+
     }
 
 

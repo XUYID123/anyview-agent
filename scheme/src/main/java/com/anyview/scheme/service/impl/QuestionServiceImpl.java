@@ -422,17 +422,18 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
             //寻找其他章节的数据
             String oneQuestionName = questionDao.getOneQuestionName(bankId);
             //题库为空的情况 选择默认值
-            if (oneQuestionName==null) oneQuestionName = "DC01PE001";
+            if (oneQuestionName == null) oneQuestionName = "DC01PE001";
             String targetPre = null;
             //拼接前缀
-            if (chapter < 10) targetPre = oneQuestionName.substring(0, 2) + "0" + chapter + oneQuestionName.substring(4, 6);
-            else  targetPre = oneQuestionName.substring(0, 2)+ chapter + oneQuestionName.substring(0, 2);
+            if (chapter < 10)
+                targetPre = oneQuestionName.substring(0, 2) + "0" + chapter + oneQuestionName.substring(4, 6);
+            else targetPre = oneQuestionName.substring(0, 2) + chapter + oneQuestionName.substring(0, 2);
 
             //拼接后缀
             for (int i = 1; i <= QuestionConstant.QuestionNameMaxNumber; i++) {
-                if (i<10) list.add(targetPre + "00" + i);
-                else if (10<=i && i<100) list.add(targetPre + "0" +i);
-                else if (100<=i && i<1000) list.add(targetPre  +i);
+                if (i < 10) list.add(targetPre + "00" + i);
+                else if (10 <= i && i < 100) list.add(targetPre + "0" + i);
+                else if (100 <= i && i < 1000) list.add(targetPre + i);
 
             }
             return ResultDto.buildSuccessData(list);
@@ -440,27 +441,24 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 
         //原有数据情况
         String preStr = questionNameList.get(0).substring(0, QuestionConstant.QuestionNamePreStrIndex);
-        int num=1;
-        int now=0;
-        while (num<1000){
+        int num = 1;
+        int now = 0;
+        while (num < 1000) {
             String targetNum = null;
-            if (num<10) targetNum = "00"+ num;
-            else if ( num>=10 && num < 100) targetNum = "0"+num;
-            else if ( num>=100 && num<1000) targetNum = ""+ num;
+            if (num < 10) targetNum = "00" + num;
+            else if (num >= 10 && num < 100) targetNum = "0" + num;
+            else if (num >= 100 && num < 1000) targetNum = "" + num;
 
-            System.out.println(questionNameList);
-            if ( now <questionNameList.size()){
-                if (questionNameList.get(now).contains(targetNum)) {
-                    System.out.println("false " + questionNameList.get(now) + "  " +targetNum);
+            if (now < questionNameList.size()) {
+                if (questionNameList.get(now).contains(targetNum))
                     now++;
-                }
-                else {
-                    System.out.println("true  " + questionNameList.get(now) + "  " +targetNum);
+
+                else
                     list.add(preStr + targetNum);
-                }
+
                 num++;
-                if (list.size()== QuestionConstant.QuestionNameMaxNumber) break;
-            }else break;
+                if (list.size() == QuestionConstant.QuestionNameMaxNumber) break;
+            } else break;
         }
         return ResultDto.buildSuccessData(list);
 

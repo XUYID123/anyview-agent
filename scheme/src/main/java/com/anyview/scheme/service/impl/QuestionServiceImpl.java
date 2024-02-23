@@ -438,71 +438,33 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
             return ResultDto.buildSuccessData(list);
         }
 
-
-        //名字前缀
-        String preStr = null;
-        String name = questionNameList.get(0);
-        if (chapter<10) preStr = name.substring(0, 2) + "0" + chapter + name.substring(4,6) ;
-        else preStr = name.substring(0, 2) + chapter + name.substring(4,6) ;
-
-        //获取中间数字
+        //原有数据情况
+        String preStr = questionNameList.get(0).substring(0, QuestionConstant.QuestionNamePreStrIndex);
         int num=1;
-        for (int i = 0; i < questionNameList.size(); i++) {
-            String targetName =null;
-            if (num<10)targetName = preStr + "00" + num;
-            else if ( 10<= num && num<100) targetName = preStr +"0" +num;
-            else if ( 100<= num && num<1000) targetName = preStr  + num;
-            else break;
-            if (!questionNameList.get(i).contains(targetName)){
-                list.add(targetName);
-                i--;
-                if (list.size()==QuestionConstant.QuestionNameMaxNumber) return ResultDto.buildSuccessData(list);
-            }
-            num++;
-        }
-        //中间数据获取完毕 但是没有到满的情况
-        int size = list.size();
-        for (int i = 1; i <= 5 - size; i++) {
-           if (num+i<10)list.add(preStr+"00"+(num+i));
-           else if(num+i<100 && 10<= num+i)list.add(preStr+"0"+(num+i));
-           else if(num+i<1000 && 100<= num+i)list.add(preStr+(num+i));
-           else return ResultDto.buildSuccessData(list);
-        }
+        int now=0;
+        while (num<1000){
+            String targetNum = null;
+            if (num<10) targetNum = "00"+ num;
+            else if ( num>=10 && num < 100) targetNum = "0"+num;
+            else if ( num>=100 && num<1000) targetNum = ""+ num;
 
-
+            System.out.println(questionNameList);
+            if ( now <questionNameList.size()){
+                if (questionNameList.get(now).contains(targetNum)) {
+                    System.out.println("false " + questionNameList.get(now) + "  " +targetNum);
+                    now++;
+                }
+                else {
+                    System.out.println("true  " + questionNameList.get(now) + "  " +targetNum);
+                    list.add(preStr + targetNum);
+                }
+                num++;
+                if (list.size()== QuestionConstant.QuestionNameMaxNumber) break;
+            }else break;
+        }
         return ResultDto.buildSuccessData(list);
 
-        /*
-        //获取名字数字
-        for (int i = 0; i < questionNameList.size(); i++) {
-            String questionName = questionNameList.get(i);
-            questionName.replaceAll("e", "");
-            String numStr = questionName.substring(QuestionConstant.QuestionNamePreStrIndex);
-            int nameNum = Integer.parseInt(questionNameList.get(i));
-            numList.add(nameNum);
-        }
-        Collections.sort(numList);
 
-        int num = 1; //获取从小数起来的数字
-        while (list.size() != 5) {
-            if (!numList.contains(num)) list.add(num);
-            num++;
-        }
-
-        //清空原本的
-        questionNameList.clear();
-        for (int i = 0; i < list.size(); i++) {
-            //名字补0  全部为三位数  工整
-            num = list.get(i);
-            if (num < 10) questionNameList.add(preStr + "00" + num);
-            else if (num < 100) questionNameList.add(preStr + "0" + num);
-            else if (num < 1000) questionNameList.add(preStr + num);
-            else break;
-
-        }
-
-        return questionNameList;
-*/
     }
 
 

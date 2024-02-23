@@ -4,6 +4,7 @@ import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.QuestionDao;
 import com.anyview.dao.SchemeDao;
 import com.anyview.dto.CatalogInfo;
+import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.impl.CatalogServiceImpl;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -54,43 +55,14 @@ public class TestTest {
 
     @Resource
     private QuestionDao questionDao;
+
+
+    @Resource
+    private QuestionService questionService;
+
     @Test
     public void test1(){
-        Integer bankId = 183;
-        Integer chapter = 2;
-        List<String> questionNameList = questionDao.getQuestionName(bankId, chapter);
-        List<Integer> list = new ArrayList<>(5);
-        List<Integer> numList = new ArrayList<>();
-
-        String str = questionNameList.get(0).substring(0,6);
-        System.out.println(str);
-        //获取名字数字
-        for (int i = 0; i < questionNameList.size(); i++) {
-            String questionName = questionNameList.get(i);
-            questionName.replaceAll("e","");
-            String numStr = questionName.substring(6);
-            int nameNum = Integer.parseInt(numStr);
-            numList.add(nameNum);
-        }
-        Collections.sort(numList);
-        int num = 1;
-        while ( list.size() != 5 ){
-            if (!numList.contains(num)) list.add(num);
-            num++;
-        }
-        System.out.println(numList);
-        for (int i = 0; i < list.size(); i++) {
-            Integer integer = list.get(i);
-            if (integer<10) System.out.println(str +"00" +  list.get(i));
-            else if (integer<100) {
-                System.out.println(str +"0" +  list.get(i));
-            }else if (integer<1000){
-                System.out.println(str +"0" +  list.get(i));
-            }else break;
-
-
-        }
-        System.out.println(list);
+        System.out.println(questionService.getQuestionName(495,1));
 
     }
 

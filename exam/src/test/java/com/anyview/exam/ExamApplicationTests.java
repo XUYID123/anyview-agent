@@ -74,4 +74,11 @@ class ExamApplicationTests {
 
 	}
 
+
+	@Test
+	void test(){
+
+	}
+
+
 }

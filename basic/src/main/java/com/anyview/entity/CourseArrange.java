@@ -61,6 +61,7 @@ public class CourseArrange extends MultiRoleControllable implements AnyviewEntit
 
 	private Integer isSaveMultipleVersionCode;
 
+
 	/**
 	 * 是否为当前学期的课程编排
 	 * @return

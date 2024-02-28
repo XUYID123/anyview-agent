@@ -12,7 +12,7 @@ COPY ./gdb.jar /app/gdb.jar
 COPY ./start.sh /app/start.sh
 
 #
-COPY init_secconp.cpp /
+COPY init_seccomp.cpp /
 RUN cd /
 RUN yum install libseccomp-devel
 RUN gcc -shared -fPIC -o init_seccomp.so init_seccomp.cpp

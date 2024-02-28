@@ -713,7 +713,7 @@
         WHERE e.EID = #{exerciseId};
     </select>
     <select id="getQuestionName" resultType="java.lang.String">
-     select PName from problemtable where lid=#{Lid} and chapter = #{chapter} order by PName asc
+     select distinct PName from problemtable where lid=#{Lid} and chapter = #{chapter} order by PName asc
 
     </select>
     <select id="getOneQuestionName" resultType="java.lang.String">

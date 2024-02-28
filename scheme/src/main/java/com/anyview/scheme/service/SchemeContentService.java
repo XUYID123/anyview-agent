@@ -46,7 +46,10 @@ public interface SchemeContentService extends BaseService<Long, SchemeContentTab
      */
     PageInfo<Question> findCodeSchemeContent(Integer pageNumber, Integer pageSize, Map<String, Object> params);
 
-
-
-
+    /**
+     * 根据作业表id获取所有题目id
+     * @param schemeId 作业表id
+     * @return 实验题列表
+     */
+    List<Long> findQuestionBySchemeId(Long schemeId);
 }

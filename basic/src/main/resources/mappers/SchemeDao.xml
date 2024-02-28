@@ -549,6 +549,14 @@
         </if>
         GROUP BY s.VID,e.class_id
     </select>
+    <select id="findAllQuestionBySchemeId" resultType="java.lang.Long">
+        SELECT p.PID
+        FROM problemtable AS p
+                 LEFT JOIN schemecontenttable AS sc
+                           ON p.PID = sc.PID
+        WHERE sc.VID = #{schemeId}
+          AND p.Enabled = 1;
+    </select>
 
 
 </mapper>

@@ -13,4 +13,6 @@ public interface StudentService extends BaseService<Long, Student> {
 
 	List<Student> findByClassId(Long classId);
 
+	String getStuNoByStudentId(Long studentId);
+
 }

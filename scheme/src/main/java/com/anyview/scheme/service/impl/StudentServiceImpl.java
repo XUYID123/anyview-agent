@@ -28,4 +28,9 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		return studentDao.findByClassId(classId);
 	}
 
+	@Override
+	public String getStuNoByStudentId(Long studentId) {
+		return studentDao.getStuNoByStudentId(studentId);
+	}
+
 }

@@ -13,7 +13,7 @@ COPY ./start.sh /app/start.sh
 
 #
 COPY init_seccomp.cpp /
-#RUN cd /
+RUN cd /
 RUN sudo yum install -y libseccomp-devel
 RUN gcc -shared -fPIC -o init_seccomp.so init_seccomp.cpp
 

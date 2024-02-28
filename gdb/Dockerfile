@@ -11,6 +11,13 @@ COPY ./gdb.jar /app/gdb.jar
 #COPY ./CentOS-Linux-Debuginfo.repo /etc/yum.repos.d
 COPY ./start.sh /app/start.sh
 
+#
+COPY init_secconp.cpp /
+RUN cd /
+RUN yum install libseccomp-devel
+RUN gcc -shared -fPIC -o init_seccomp.so init_seccomp.cpp
+
+
 #RUN yum debuginfo-install glibc-2.28-164.el8.x86_64 -y \
 #    && yum debuginfo-install libgcc-8.5.0-4.el8_5.x86_64 libstdc++-8.5.0-4.el8_5.x86_64 -y
 

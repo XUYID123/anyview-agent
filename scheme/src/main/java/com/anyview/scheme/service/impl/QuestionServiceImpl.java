@@ -416,6 +416,9 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 
         //获取已有的章节数据
         List<String> questionNameList = questionDao.getQuestionName(bankId, chapter);
+
+        System.out.println(questionNameList);
+
         List<String> list = new ArrayList<>(QuestionConstant.QuestionNameMaxNumber);
         //当前章节没有数据
         if (questionNameList == null || questionNameList.size() == 0) {
@@ -447,6 +450,7 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
 
         //原有数据情况
         String preStr = questionNameList.get(0).substring(0, QuestionConstant.QuestionNamePreStrIndex);
+        System.out.println(preStr);
         int num = 1;
         int now = 0;
         while (num < 1000) {
@@ -456,16 +460,20 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
             else if (num >= 100 && num < 1000) targetNum = "" + num;
 
             if (now < questionNameList.size()) {
-                if (questionNameList.get(now).contains(targetNum))
-                    now++;
 
-                else
-                    list.add(preStr + targetNum);
+                if (questionNameList.get(now).contains(targetNum)) now++;
+                else list.add(preStr + targetNum);
 
                 num++;
                 if (list.size() == QuestionConstant.QuestionNameMaxNumber) break;
-            } else break;
+            } else {
+                list.add(preStr + targetNum);
+                num++;
+                if (list.size() == QuestionConstant.QuestionNameMaxNumber) break;
+
+            }
         }
+
         return ResultDto.buildSuccessData(list);
 
 

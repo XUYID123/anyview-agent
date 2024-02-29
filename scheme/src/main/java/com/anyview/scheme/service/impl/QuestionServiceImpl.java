@@ -419,8 +419,14 @@ public class QuestionServiceImpl extends BaseServiceImpl<Long, Question> impleme
         List<String> list = new ArrayList<>(QuestionConstant.QuestionNameMaxNumber);
         //当前章节没有数据
         if (questionNameList == null || questionNameList.size() == 0) {
+
+
+
+
             //寻找其他章节的数据
             String oneQuestionName = questionDao.getOneQuestionName(bankId);
+
+
             //题库为空的情况 选择默认值
             if (oneQuestionName == null) oneQuestionName = "DC01PE001";
             String targetPre = null;

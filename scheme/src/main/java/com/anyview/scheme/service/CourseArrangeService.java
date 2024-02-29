@@ -4,6 +4,8 @@ import com.anyview.entity.CourseArrange;
 import com.anyview.service.BaseService;
 import org.apache.ibatis.annotations.Param;
 
+import javax.servlet.ServletOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -63,4 +65,17 @@ public interface CourseArrangeService extends BaseService<Long, CourseArrange> {
             Set<Long> schemeIds
     );
 
+	/**
+	 * 以个人为分组导出该课程编排下所有版本的学生代码
+	 * @param outputStream 响应的内容
+	 * @param courseArrangeId 课程编排id
+	 */
+    void getPersonCodeExcelByCourseArrangeId(ServletOutputStream outputStream, Long courseArrangeId) throws IOException;
+
+	/**
+	 * 以题目为分组导出该课程编排下所有版本的学生代码
+	 * @param outputStream 响应的内容
+	 * @param courseArrangeId 课程编排id
+	 */
+	void getQuestionCodeExcelByCourseArrangeId(ServletOutputStream outputStream, Long courseArrangeId);
 }

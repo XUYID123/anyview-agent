@@ -1,20 +1,31 @@
 package com.anyview.scheme.service.impl;
 
+import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.ExcelWriter;
 import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.CourseArrangeDao;
-import com.anyview.entity.CourseArrange;
-import com.anyview.entity.CourseArrangeAndScheme;
-import com.anyview.entity.Scheme;
+import com.anyview.dao.QuestionDao;
+import com.anyview.dao.StudentDao;
+import com.anyview.dto.ResultDto;
+import com.anyview.entity.*;
 import com.anyview.scheme.service.*;
+import com.anyview.scheme.service.excel.coursearrange.ExcelPersonCodeReceiver;
+import com.anyview.scheme.service.excel.coursearrange.ExcelQuestionCodeReceiver;
+import com.anyview.scheme.service.excel.coursearrange.GenerateExerciseVersionExcel;
 import com.anyview.service.impl.BaseServiceImpl;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
+import javax.servlet.ServletOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -48,6 +59,21 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 
 	@Resource
 	private CourseService courseService;
+
+	@Resource
+	private SchemeContentService schemeContentService;
+
+	@Resource
+	private ExerciseFeignService exerciseFeignService;
+
+	@Resource
+	private StudentDao studentDao;
+
+	@Resource
+	private QuestionDao questionDao;
+
+	@Resource
+	private StudentService studentService;
 
 	@Override
 	@PostConstruct
@@ -184,4 +210,203 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 		});
 	}
 
+    @Override
+    public void getPersonCodeExcelByCourseArrangeId(ServletOutputStream outputStream, Long courseArrangeId) throws IOException {
+		ObjectMapper objectMapper = new ObjectMapper();
+		// person的
+		CourseArrange courseArrange = courseArrangeDao.find(courseArrangeId);
+		// 获取课程编排下的所有 ExerciseVersion
+		// 1. 获取课程编排下的详细信息，作业表和班级
+		// todo 先获取班级id 一个课程编排就一个class 一次导出：一个课程编排——多个作业表——多道题目——一个班级——多个学生
+		Map<String, Object> classInfo = classService.getDataById(courseArrange.getClassId());
+		ClassEntity aClass = (ClassEntity) classInfo.get("class");
+		Long classId = aClass.getId();
+		Map<String, Object> courseArrangeData = getDataById(courseArrangeId);
+		List<Scheme> schemeList = (List<Scheme>) courseArrangeData.get("schemeList");
+		if (schemeList != null && schemeList.size() > 0) {
+			// 获取题目id
+			for (Scheme scheme : schemeList) {
+				// 1.作业表id
+				Long schemeId = scheme.getId();
+				List<Long> questionIdList = schemeContentService.findQuestionBySchemeId(schemeId);
+				// 利用班级id查询学生
+				List<Student> studentList = studentDao.findByClassId(classId);
+				ArrayList<ExerciseVersion> exerciseVersions = new ArrayList<>();
+				for (Student student : studentList) {
+					Long studentId = student.getId();
+					for (Long questionId : questionIdList) {
+						// 跨模块调用查询方法
+						Integer cid = classId.intValue();
+						Integer pid = questionId.intValue();
+						Integer vid = schemeId.intValue();
+						Integer sid = studentId.intValue();
+						// 一次就是获取一个人的这一题的所有代码版本
+						ResultDto<?> exerciseVersionList = exerciseFeignService.getExerciseVersionList(cid, pid, vid, sid);
+						Object data = exerciseVersionList.getData();
+						List<ExerciseVersion> convertValue = objectMapper.convertValue(data, new TypeReference<List<ExerciseVersion>>() {});
+						exerciseVersions.addAll(convertValue);
+					}
+				}
+				// 生成每个学生的所有题目的所有代码版本
+				generatePersonExcel(outputStream, exerciseVersions);
+
+				// question的
+				exerciseVersions = new ArrayList<>();
+				for (Long questionId : questionIdList) {
+					for (Student student : studentList) {
+						Long studentId = student.getId();
+						// 跨模块调用查询方法
+						Integer cid = classId.intValue();
+						Integer pid = questionId.intValue();
+						Integer vid = schemeId.intValue();
+						Integer sid = studentId.intValue();
+						// 一次就是获取一个人的这一题的所有代码版本
+						ResultDto<?> exerciseVersionList = exerciseFeignService.getExerciseVersionList(cid, pid, vid, sid);
+						Object data = exerciseVersionList.getData();
+						List<ExerciseVersion> convertValue = objectMapper.convertValue(data, new TypeReference<List<ExerciseVersion>>() {});
+						exerciseVersions.addAll(convertValue);
+					}
+				}
+				// 每道题目的所有学生代码版本
+				generateQuestionExcel(outputStream, exerciseVersions);
+			}
+		}
+    }
+
+	@Override
+	public void getQuestionCodeExcelByCourseArrangeId(ServletOutputStream outputStream, Long courseArrangeId) {
+		ObjectMapper objectMapper = new ObjectMapper();
+		// person的
+		CourseArrange courseArrange = courseArrangeDao.find(courseArrangeId);
+		// 获取课程编排下的所有 ExerciseVersion
+		// 1. 获取课程编排下的详细信息，作业表和班级
+		// todo 先获取班级id 一个课程编排就一个class 一次导出：一个课程编排——多个作业表——多道题目——一个班级——多个学生
+		Map<String, Object> classInfo = classService.getDataById(courseArrange.getClassId());
+		ClassEntity aClass = (ClassEntity) classInfo.get("class");
+		Long classId = aClass.getId();
+		Map<String, Object> courseArrangeData = getDataById(courseArrangeId);
+		List<Scheme> schemeList = (List<Scheme>) courseArrangeData.get("schemeList");
+		if (schemeList != null && schemeList.size() > 0) {
+			// 获取题目id
+			for (Scheme scheme : schemeList) {
+				// 1.作业表id
+				Long schemeId = scheme.getId();
+				List<Long> questionIdList = schemeContentService.findQuestionBySchemeId(schemeId);
+				// 利用班级id查询学生
+				List<Student> studentList = studentDao.findByClassId(classId);
+				ArrayList<ExerciseVersion> exerciseVersions = new ArrayList<>();
+				// question的
+				exerciseVersions = new ArrayList<>();
+				for (Long questionId : questionIdList) {
+					for (Student student : studentList) {
+						Long studentId = student.getId();
+						// 跨模块调用查询方法
+						Integer cid = classId.intValue();
+						Integer pid = questionId.intValue();
+						Integer vid = schemeId.intValue();
+						Integer sid = studentId.intValue();
+						// 一次就是获取一个人的这一题的所有代码版本
+						ResultDto<?> exerciseVersionList = exerciseFeignService.getExerciseVersionList(cid, pid, vid, sid);
+						Object data = exerciseVersionList.getData();
+						List<ExerciseVersion> convertValue = objectMapper.convertValue(data, new TypeReference<List<ExerciseVersion>>() {});
+						exerciseVersions.addAll(convertValue);
+					}
+				}
+				// 每道题目的所有学生代码版本
+				generateQuestionExcel(outputStream, exerciseVersions);
+			}
+		}
+	}
+
+	private void generatePersonExcel(OutputStream outputStream, List<ExerciseVersion> exerciseVersions) {
+		ExcelWriter excelWriter = EasyExcel.write(outputStream, ExcelPersonCodeReceiver.class).build();
+
+		try {
+			Map<String, List<ExcelPersonCodeReceiver>> codeVersionsOfPerson = exerciseVersions.stream().map(new Function<ExerciseVersion, ExcelPersonCodeReceiver>() {
+				@Override
+				public ExcelPersonCodeReceiver apply(ExerciseVersion exerciseVersion) {
+
+					ExcelPersonCodeReceiver excelPersonCodeReceiver = new ExcelPersonCodeReceiver();
+					Long questionId = exerciseVersion.getPid();
+					Question question = questionDao.find(questionId);
+					// 题目编号
+					excelPersonCodeReceiver.setQuestionNumber(question.getName());
+					// 版本号
+					excelPersonCodeReceiver.setVersionId(exerciseVersion.getVersion());
+					// 代码
+					excelPersonCodeReceiver.setCode(exerciseVersion.getContent());
+					// 保存时间
+					excelPersonCodeReceiver.setSaveTime(exerciseVersion.getCreateTime());
+					Long isPass = exerciseVersion.getExerciseStatus().longValue();
+					// 是否通过
+					excelPersonCodeReceiver.setIsPassed(isPass);
+					// 未通过的测试数据
+					excelPersonCodeReceiver.setNotPassedTestData(exerciseVersion.getErrorOrder());
+					if (exerciseVersion.getAutoSave() != null) {
+						Long isAutoSave = exerciseVersion.getAutoSave().longValue();
+						// 是否主动保存
+						excelPersonCodeReceiver.setIsActiveSave(isAutoSave);
+					}
+					Student student = studentService.find(exerciseVersion.getSid());
+					excelPersonCodeReceiver.setStuName(student.getName());
+					excelPersonCodeReceiver.setStuNo(student.getUsername());
+
+					return excelPersonCodeReceiver;
+				}
+			}).collect(Collectors.groupingBy(ExcelPersonCodeReceiver::getStuNo));// 数据按照学生学号进行排序
+			// todo 一条Map的数据：key：学号，value：此学号相关的数据，即可完成一张工作表
+
+			codeVersionsOfPerson.entrySet().stream().forEach(entry -> {
+				excelWriter.write(entry.getValue(), EasyExcel.writerSheet(entry.getKey() + entry.getValue().get(0).getStuName()).build());
+			});
+		} finally {
+			if (excelWriter != null) {
+				// 关闭流
+				excelWriter.finish();
+			}
+		}
+	}
+
+	private void generateQuestionExcel(OutputStream outputStream, List<ExerciseVersion> exerciseVersions) {
+		ExcelWriter excelWriter = EasyExcel.write(outputStream, ExcelQuestionCodeReceiver.class).build();
+
+		try {
+			Map<String, List<ExcelQuestionCodeReceiver>> codeVersionsOfQuestion = exerciseVersions.stream().map(new Function<ExerciseVersion, ExcelQuestionCodeReceiver>() {
+				@Override
+				public ExcelQuestionCodeReceiver apply(ExerciseVersion exerciseVersion) {
+					ExcelQuestionCodeReceiver excelQuestionCodeReceiver = new ExcelQuestionCodeReceiver();
+					// 获取数据到接收器，由接收器生成excel表格，填充数据
+					// 获取学生信息
+					Long studentId = exerciseVersion.getSid();
+					Student student = studentService.find(studentId);
+					String sNo = studentService.getStuNoByStudentId(studentId);
+					excelQuestionCodeReceiver.setStuNo(sNo);
+					excelQuestionCodeReceiver.setStuName(student.getName());
+					excelQuestionCodeReceiver.setVersionId(exerciseVersion.getVersion());
+					excelQuestionCodeReceiver.setCode(exerciseVersion.getContent());
+					excelQuestionCodeReceiver.setSaveTime(exerciseVersion.getRandomUpdateTime());
+					Long isPass = exerciseVersion.getExerciseStatus().longValue();
+					excelQuestionCodeReceiver.setIsPassed(isPass);
+					excelQuestionCodeReceiver.setNotPassedTestData(exerciseVersion.getErrorOrder());
+					if (exerciseVersion.getAutoSave() != null) {
+						Long isAutoSave = exerciseVersion.getAutoSave().longValue();
+						excelQuestionCodeReceiver.setIsActiveSave(isAutoSave);
+					}
+					// 获取题目名称用于填写表名
+					Question question = questionDao.find(exerciseVersion.getPid());
+					excelQuestionCodeReceiver.setQuestionName(question.getName());
+					return excelQuestionCodeReceiver;
+				}
+			}).collect(Collectors.groupingBy(ExcelQuestionCodeReceiver::getQuestionName));
+
+			codeVersionsOfQuestion.entrySet().stream().forEach(entry -> {
+				excelWriter.write(entry.getValue(), EasyExcel.writerSheet(entry.getKey()).build());
+			});
+		} finally {
+			if (excelWriter != null) {
+				// 关闭流
+				excelWriter.finish();
+			}
+		}
+	}
 }

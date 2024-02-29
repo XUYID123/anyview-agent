@@ -6,10 +6,13 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.CourseArrange;
 import com.anyview.scheme.service.CourseArrangeService;
 import com.anyview.scheme.service.UserFeignService;
+import com.anyview.scheme.util.CodeVersionsUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -29,6 +32,9 @@ public class CourseArrangeController {
 
     @Resource
 	private UserFeignService userFeignService;
+
+	@Resource
+	private CodeVersionsUtil codeVersionsUtil;
 
 	/**
 	 * 分页列表查询
@@ -144,7 +150,36 @@ public class CourseArrangeController {
 	}
 
 	/**
-	 * 导出学生各版本代码
+	 * 根据个人导出学生多版本代码
 	 */
-	//@PostMapping("/")
+	@GetMapping("/download/person/{courseArrangeId}")
+	public void getPersonMultipleVersionCode(@PathVariable Long courseArrangeId,
+											   HttpServletResponse response) throws IOException {
+		// 判断是否能导出
+		CourseArrange courseArrange = courseArrangeService.find(courseArrangeId);
+		if (courseArrange.getIsSaveMultipleVersionCode() != 1) {
+			throw new RuntimeException("该课程编排未开启保存多版本代码，无法导出");
+		}
+		// 导出前准备
+		codeVersionsUtil.downloadPersonCodePrepared(response);
+		// 导出逻辑
+		courseArrangeService.getPersonCodeExcelByCourseArrangeId(response.getOutputStream(), courseArrangeId);
+	}
+
+	/**
+	 * 根据题目导出学生多版本代码
+	 */
+	@GetMapping("/download/question/{courseArrangeId}")
+	public void getQuestionMultipleVersionCode(@PathVariable Long courseArrangeId,
+									   HttpServletResponse response) throws IOException {
+		// 判断是否能导出
+		CourseArrange courseArrange = courseArrangeService.find(courseArrangeId);
+		if (courseArrange.getIsSaveMultipleVersionCode() != 1) {
+			throw new RuntimeException("该课程编排未开启保存多版本代码，无法导出");
+		}
+		// 导出前准备
+		codeVersionsUtil.downloadQuestionCodePrepared(response);
+		// 导出逻辑
+		courseArrangeService.getQuestionCodeExcelByCourseArrangeId(response.getOutputStream(), courseArrangeId);
+	}
 }

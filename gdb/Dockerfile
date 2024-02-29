@@ -11,10 +11,10 @@ COPY ./gdb.jar /app/gdb.jar
 #COPY ./CentOS-Linux-Debuginfo.repo /etc/yum.repos.d
 COPY ./start.sh /app/start.sh
 
-#
-COPY init_seccomp.cpp /
-RUN sudo yum install -y libseccomp-devel
-RUN gcc -shared -fPIC -o init_seccomp.so init_seccomp.cpp
+#在docker中安装seccomp
+#COPY init_seccomp.cpp /
+#RUN sudo yum install -y libseccomp-devel
+#RUN gcc -shared -fPIC -o init_seccomp.so init_seccomp.cpp
 
 
 #RUN yum debuginfo-install glibc-2.28-164.el8.x86_64 -y \

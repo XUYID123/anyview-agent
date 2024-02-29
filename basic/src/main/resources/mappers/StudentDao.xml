@@ -393,4 +393,11 @@
 		SELECT LAST_LOGIN_IP from `studenttable` WHERE SID = #{id}
 	</select>
 
+    <select id="getStuNoByStudentId" resultType="java.lang.String">
+        SELECT s.Sno
+        FROM studenttable AS s
+        WHERE s.SID = #{studentId}
+          AND Enabled = 1
+    </select>
+
 </mapper>

@@ -159,5 +159,9 @@ public class SchemeContentServiceImpl extends BaseServiceImpl<Long, SchemeConten
         return new AnyviewPageInfo<>(questionDao.findBySchemeIdAndQuestionName(params));
     }
 
+    @Override
+    public List<Long> findQuestionBySchemeId(Long schemeId) {
+        return schemeDao.findAllQuestionBySchemeId(schemeId);
+    }
 
 }

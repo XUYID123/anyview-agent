@@ -185,6 +185,9 @@ public class Exercise implements AnyviewEntity {
 
     private String watchpoints;
 
+    //做题目的时候的ip地址
+    private String ip;
+
     private int exceptionCount;
 
 
@@ -204,5 +207,9 @@ public class Exercise implements AnyviewEntity {
         this.cid = cid;
         this.sid = sid;
     }
+
+
+
+
 
 }

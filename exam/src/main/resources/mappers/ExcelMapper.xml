@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.exam.dao.ExcelMapper">
+
+   <resultMap id="ExcelMapperResultMap"
+              type="com.anyview.exam.dto.ExcelData">
+
+       <result property="username" column="Sno"></result>
+        <result property="studentName" column="SName"></result>
+        <result property="studentId" column="sid"></result>
+        <result property="classId" column="CID"></result>
+        <result property="schemeName" column="VName"></result>
+        <result property="passNum" column="passNum"></result>
+        <result property="totalNum" column="totalNum"></result>
+        <result property="vid" column="VID"></result>
+        <result property="className" column="CName"></result>
+
+    </resultMap>
+
+    <select id="getSchemeDataExcel" resultMap="ExcelMapperResultMap">
+        select s.sid,c.cid,s.sno,s.SName,c.Cname,count(EContent) passNum,count(1) totalNum,exercisetable.VID,schemetable.VName from exercisetable
+                       left join studenttable s on s.SID = exercisetable.SID
+                       left join classtable c on exercisetable.CID = c.CID
+                       left join schemetable on  exercisetable.VID = schemetable.VID
+        where c.CID in(select CID from course_arrange where TID = #{Tid}  and CourseID in (
+            select schemetable.CourseID from schemetable where vid in
+        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
+            #{vid}
+        </foreach>
+        )) and exercisetable.VID in
+        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
+            #{vid}
+        </foreach>
+        group by s.sid,exercisetable.VID,c.CID order by c.cid,s.sid;
+
+    </select>
+
+
+</mapper>

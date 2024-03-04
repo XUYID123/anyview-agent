@@ -10,11 +10,21 @@ import com.anyview.dto.ExamCorrectDto;
 import com.anyview.dto.PracticeCorrectDto;
 import com.anyview.dto.WorktableQuestion;
 import com.anyview.exam.config.ExcelTitleStyleConfig;
-import org.apache.poi.ss.usermodel.Workbook;
+import com.anyview.exam.dto.ExcelData;
+import com.mysql.cj.log.Log;
+
+import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.hssf.usermodel.HSSFCellStyle;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.StringUtils;
 
-import java.io.IOException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.*;
+import java.net.URLEncoder;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -25,15 +35,24 @@ import java.util.stream.Collectors;
  * @Author CZM
  * @create 2020/11/27
  */
+
+@Slf4j
 public class ExcelUtils {
 
-    /** 标志前缀，用于excel导出时数据绑定 **/
+
+    /**
+     * 标志前缀，用于excel导出时数据绑定
+     **/
     private final static String QUESTION_PRE = "question_";
 
-    /** 导出的excel类型-practice **/
+    /**
+     * 导出的excel类型-practice
+     **/
     private final static Integer TYPE_PRACTICE = 1;
 
-    /** 导出的excel类型-examPlan **/
+    /**
+     * 导出的excel类型-examPlan
+     **/
     private final static Integer TYPE_EXAM_PLAN = 0;
     /**
      * 时间格式
@@ -69,10 +88,10 @@ public class ExcelUtils {
         return excelExportEntity;
     }
 
-    public static Map<String, Object> transformToExcelMap(Map<String, Object> params, Integer flag){
-        if (TYPE_EXAM_PLAN.equals(flag)){
+    public static Map<String, Object> transformToExcelMap(Map<String, Object> params, Integer flag) {
+        if (TYPE_EXAM_PLAN.equals(flag)) {
             return transformToExamPlanExcelMap(params);
-        } else if (TYPE_PRACTICE.equals(flag)){
+        } else if (TYPE_PRACTICE.equals(flag)) {
             return transformToPracticeExcelMap(params);
         }
         return new HashMap<>(0);
@@ -80,9 +99,10 @@ public class ExcelUtils {
 
     /**
      * 用于生成练习批改的excel文件
+     *
      * @param params 必要参数
      */
-    public static Map<String, Object> transformToPracticeExcelMap(Map<String, Object> params){
+    public static Map<String, Object> transformToPracticeExcelMap(Map<String, Object> params) {
         List<ExcelExportEntity> colList = new ArrayList<>();
         colList.add(new ExcelExportEntity("班级", "className", 22));
         colList.add(new ExcelExportEntity("学号", "studentNo", 14));
@@ -141,6 +161,7 @@ public class ExcelUtils {
 
     /**
      * 用于生成测验批改的excel文件
+     *
      * @param params 必要参数
      */
     public static Map<String, Object> transformToExamPlanExcelMap(Map<String, Object> params) {
@@ -216,7 +237,7 @@ public class ExcelUtils {
      */
     private static String statusDescribe(ExamCorrectDto.AnswerStatus answerStatus) {
         StringBuilder res = new StringBuilder();
-        if(answerStatus.getEid() != null){
+        if (answerStatus.getEid() != null) {
             if (answerStatus.getExerciseStatus().equals(ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue())) {
                 res.append("已完成");
             } else {
@@ -257,4 +278,160 @@ public class ExcelUtils {
             e.printStackTrace();
         }
     }
+
+
+    /* lt do*/
+
+    public static void excelMakeByDoAlready(List<ExcelData> excelDataList) {
+        Workbook workbook = new XSSFWorkbook();
+
+        int tempClass = -1;
+        int tempRow = 1;
+        int tempCell = 0;
+        int tempStudentId = -1;
+        Sheet sheet = null;
+        Row row = null;
+        Row saveRow = null;
+        Cell cell = null;
+        for (int i = 0; i < excelDataList.size(); i++) {
+            ExcelData excelData = excelDataList.get(i);
+            if (tempClass != excelData.getClassId()) {
+                tempClass = excelData.getClassId();
+
+                sheet = workbook.createSheet(excelData.getClassName());
+                sheet.setDefaultColumnWidth(30); //默认宽度
+
+                sheet.setHorizontallyCenter(true); //全体居中
+                row = sheet.createRow(0);
+                saveRow = row;
+                cell = row.createCell(0);
+                cell.setCellValue("班级");
+                cell = row.createCell(1);
+                cell.setCellValue("学号");
+                cell = row.createCell(2);
+                cell.setCellValue("姓名");
+
+                int num = excelData.getStudentId();
+                cell = row.createCell(3);
+
+                cell.setCellValue(excelData.getSchemeName());
+                tempCell = 4;
+                int step = i + 1;
+                while (num == excelDataList.get(step).getStudentId()) {
+                    cell = row.createCell(tempCell);
+                    tempCell++;
+                    cell.setCellValue(excelDataList.get(step).getSchemeName());
+                    step++;
+                }
+                tempCell = 0;
+                tempRow = 0;
+            }
+            if (tempStudentId != excelData.getStudentId()) {
+                tempRow++;
+                tempCell = 0;
+                tempStudentId = excelData.getStudentId();
+
+
+                row = sheet.createRow(tempRow);
+                cell = row.createCell(tempCell++);
+                cell.setCellValue(excelData.getClassName());
+
+
+                cell = row.createCell(tempCell++);
+                cell.setCellValue(excelData.getUsername());
+
+                cell = row.createCell(tempCell++);
+                cell.setCellValue(excelData.getStudentName());
+
+                cell = row.createCell(tempCell++);
+                cell.setCellValue(excelData.getPassNum() + " \\ " + excelData.getTotalNum());
+            } else {
+/*
+                Cell cell1 = sheet.getRow(0).getCell(tempCell);
+                if (cell1==null) sheet.createRow(0).createCell(tempCell).setCellValue(excelData.getSchemeName());
+*/
+
+                cell = saveRow.createCell(tempCell);
+                cell.setCellValue(excelData.getSchemeName());
+                cell = row.createCell(tempCell++);
+                ;
+                cell.setCellValue(excelData.getPassNum() + " \\ " + excelData.getTotalNum());
+
+            }
+        }
+
+        File file = new File("mytest.xlsx");
+        if (file.exists()) {
+            file.delete();
+            file = new File("mytest.xlsx");
+        }
+        FileOutputStream fileOutputStream = null;
+        try {
+            fileOutputStream = new FileOutputStream(file);
+            workbook.write(fileOutputStream);
+        } catch (FileNotFoundException e) {
+            log.error("文件不存在");
+            System.out.println("Error");
+        } catch (IOException e) {
+            log.error("输入流出错");
+            System.out.println("Error2");
+        } finally {
+            try {
+                if (fileOutputStream != null) fileOutputStream.close();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+    }
+
+
+    public static void downLoadToClient(HttpServletRequest request, HttpServletResponse response) {
+
+        String fileName = "mytest.xlsx";
+        File file = new File(fileName);
+        if (!file.exists()) {
+            log.error("目标文件不存在");
+            return;
+        }
+        BufferedInputStream bis = null;
+        BufferedOutputStream bos = null;
+        try {
+            //同一个窗口下载多次  清空空白流
+            response.reset();
+            bis = new BufferedInputStream(new FileInputStream(file));
+            bos = new BufferedOutputStream(response.getOutputStream());
+            String userAgent = request.getHeader("USER-AGENT").toLowerCase();
+            if (userAgent.contains("firefox")) fileName = new String(fileName.getBytes(), "ISO8859-1");
+            else fileName = URLEncoder.encode(fileName, "UTF-8");
+            response.setContentType("application/download");
+            response.setHeader("Content-disposition", "attachment;filename" + fileName);
+            int len;
+            byte[] bytes = new byte[1024];
+            while ((len = bis.read(bytes)) != -1) bos.write(bytes, 0, len);
+            bos.flush();
+            log.info("下载完成");
+
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        } finally {
+            try {
+                if (bis != null) bis.close();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            try {
+                if (bos != null) bos.close();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+
+        }
+
+
+    }
+
+
 }

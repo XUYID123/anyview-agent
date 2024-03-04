@@ -3,6 +3,8 @@ package com.anyview.exam.service.Impl;
 import com.anyview.dao.ExerciseDao;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
+import com.anyview.exam.dao.ExcelMapper;
+import com.anyview.exam.dto.ExcelData;
 import com.anyview.exam.service.ExcelService;
 import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.stereotype.Service;
@@ -24,10 +26,16 @@ public class ExcelServiceImpl extends BaseServiceImpl<Long, Exercise> implements
     @Resource
     private ExerciseDao exerciseDao;
 
-    @Override
-    public ResultDto getExcelByDoAlready() {
 
-        return null;
+    @Resource
+    private ExcelMapper excelMapper;
+
+
+    @Override
+    public ResultDto getExcelByDoAlready(List<Integer> vidList,Integer Tid) {
+        List<ExcelData> schemeDataExcel = excelMapper.getSchemeDataExcel(vidList,Tid);
+        System.out.println(schemeDataExcel);
+        return ResultDto.buildSuccessResult();
     }
 
 

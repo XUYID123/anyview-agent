@@ -62,7 +62,7 @@ public class TestTest {
 
     @Test
     public void test1(){
-        System.out.println(questionService.getQuestionName(495,1));
+        System.out.println(questionService.getQuestionName(332,2));
 
     }
 

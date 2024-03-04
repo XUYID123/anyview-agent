@@ -5,14 +5,19 @@ import com.anyview.dao.ExerciseDao;
 import com.anyview.dao.QuestionDao;
 import com.anyview.entity.Exercise;
 import com.anyview.entity.Question;
+import com.anyview.exam.dao.ExcelMapper;
+import com.anyview.exam.dto.ExcelData;
+import com.anyview.exam.dto.ExcelResult;
 import com.anyview.exam.dto.StuExamVisualFromExamDto;
 import com.anyview.exam.service.QuestionService;
+import com.anyview.exam.util.ExcelUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,9 +80,25 @@ class ExamApplicationTests {
 	}
 
 
+	@Resource
+	private ExcelMapper excelMapper;
+
 	@Test
 	void test(){
+		List<Integer> list = new ArrayList<>();
+		list.add(155);
+		list.add(170);
+		list.add(169);
+		list.add(200);
+		List<ExcelData> schemeDataExcel = excelMapper.getSchemeDataExcel(list, 14);
 
+		for (ExcelData excelData :schemeDataExcel) {
+			System.out.println(excelData);
+		}
+
+
+
+		System.out.println(schemeDataExcel.size());
 	}
 
 

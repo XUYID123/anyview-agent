@@ -1,5 +1,7 @@
 package com.anyview.exam.dto;
 
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,6 +15,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ExcelData {
+
+    @TableLogic(value = "1",delval = "0")
+    private Integer enable;
 
     private String username;
     // VName

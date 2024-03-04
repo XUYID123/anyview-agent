@@ -29,7 +29,7 @@
         <foreach collection="vidList" open="(" separator="," close=")" item="vid">
             #{vid}
         </foreach>
-        )) and exercisetable.VID in
+        )) and exercisetable.Enabled=1 and exercisetable.VID in
         <foreach collection="vidList" open="(" separator="," close=")" item="vid">
             #{vid}
         </foreach>
@@ -37,7 +37,21 @@
 
     </select>
 
-    <select id="getSchemeDataExcelByScore" resultType="com.anyview.exam.dto.ExcelData">
+    <select id="getSchemeDataExcelByScore" resultMap="ExcelMapperResultMap">
+        select s.SName,s.sno,s.sid,e.cid,c.cname,e.VID,schemetable.VName,FORMAT(sum(Score)/count(1),2) score from exercisetable e
+          left join studenttable s on s.SID = e.SID
+          left join classtable c on c.CID = e.CID
+          left join schemetable on  e.VID = schemetable.VID
+        where c.CID in (select CID from course_arrange where TID = 14  and CourseID in (
+            select schemetable.CourseID from schemetable where vid in
+        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
+            #{vid}
+        </foreach>
+        )) and e.Enabled=1 and e.VID in
+        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
+            #{vid}
+        </foreach>
+        group by s.sid,e.VID,c.CID order by c.cid,s.sid;
 
     </select>
 

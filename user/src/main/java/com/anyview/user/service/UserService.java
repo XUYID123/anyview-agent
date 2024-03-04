@@ -4,6 +4,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.User;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 
 /**
  * @author dada
@@ -33,4 +34,8 @@ public interface UserService {
      * @return 统一返回
      */
     ResultDto<?> login(Long roleId, Long schoolId, String username, String password, HttpServletRequest request);
+
+
+    ResultDto getTargetStudentIP(List<Integer> list);
+
 }

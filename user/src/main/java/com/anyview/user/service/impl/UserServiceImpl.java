@@ -11,10 +11,13 @@ import com.anyview.user.service.StudentService;
 import com.anyview.user.service.TeacherService;
 import com.anyview.user.service.UserService;
 import com.anyview.user.utils.ApplicationHelper;
+
+import com.anyview.user.utils.IpUtils;
 import com.anyview.user.utils.RedisUtil;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -33,6 +36,10 @@ import static com.anyview.user.utils.RedisUtil.setLoginStatus;
  */
 @Service
 public class UserServiceImpl implements UserService {
+
+    @Resource
+    private RedisTemplate redisTemplate;
+
 
     @Resource
     private SystemModuleDao systemModuleDao;
@@ -81,10 +88,18 @@ public class UserServiceImpl implements UserService {
         // 判断roleId , 确定要去哪张表查 , 获取User对象
         User user = ApplicationHelper.findByRoleIdAndParams(roleId, params);
 
+
+
+
         // 密码校验失败
         if (user == null || !user.compareInputPassword(password)) {
             return ResultDto.buildSimpleErrorMessage("用户名或密码错误");
         }
+
+        //这里加入用户的ip地址  放到redis 过期时间为一天
+        redisTemplate.opsForValue().set(user.getId().toString(), IpUtils.getIpAddress(request),1,TimeUnit.DAYS);
+
+
         // 密码校验成功
         // 如果用户为学生 判断用户状态 如果为禁用则禁止登陆
         if (user.isStudent()) {
@@ -106,6 +121,16 @@ public class UserServiceImpl implements UserService {
 
         // 构造返回数据
         return buildLoginSuccessDataByUser(user);
+    }
+
+    @Override
+    public ResultDto getTargetStudentIP(List<Integer> list) {
+        Map<Integer,String> map = new HashMap<>();
+        for (int i = 0; i < list.size(); i++) {
+            map.put(list.get(i),(String)redisTemplate.opsForValue().get(list.get(i).toString()));
+        }
+        return ResultDto.buildSuccessData(map);
+
     }
 
     /**

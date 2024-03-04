@@ -11,13 +11,13 @@ import com.anyview.user.utils.ApplicationHelper;
 import com.anyview.user.utils.RedisStrongUtil;
 import com.anyview.utils.AnyviewSystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletRequest;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.Objects;
+import java.util.*;
 
 import static com.anyview.constants.UserEnum.StateEnum.NORMAL;
 import static com.anyview.user.global.constant.UserConstants.UPDATE_PWD_CHECK_CODE;
@@ -29,6 +29,8 @@ import static com.anyview.user.global.constant.UserConstants.UPDATE_PWD_CHECK_CO
  */
 @RestController
 public class UserController {
+
+
 
     @Autowired
     private UserService userService;
@@ -188,5 +190,13 @@ public class UserController {
     public ResultDto<?> getThisTerm() {
         return ResultDto.buildSuccessData(AnyviewSystemUtil.getThisTerm());
     }
+
+
+    @GetMapping("getTargetStudentIP")
+    public ResultDto getIP(List<Integer> list){
+        return userService.getTargetStudentIP(list);
+    }
+
+
 
 }

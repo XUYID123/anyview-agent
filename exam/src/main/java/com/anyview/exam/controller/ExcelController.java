@@ -26,7 +26,7 @@ import java.util.List;
  * @description:
  */
 @RestController
-@RequestMapping("/exam")
+@RequestMapping("/excel")
 @Slf4j
 public class ExcelController {
 
@@ -36,7 +36,7 @@ public class ExcelController {
 
 
 
-    @PostMapping("/getExcel/byDoAlready")
+    @PostMapping("/byDoAlready")
     @ExamControllerLog(description = "导出学生excel成绩 通过是否做题为标准作为得分依据")
     public ResultDto getExcelByDoAlready(@Param("vidList") List<Integer> list, @RequestHeader("token") String token,
                                          HttpServletRequest request, HttpServletResponse response){
@@ -48,7 +48,7 @@ public class ExcelController {
         return ResultDto.buildSuccessResult();
     }
 
-    @PostMapping("/getExcel/byScore")
+    @PostMapping("/byScore")
     @ExamControllerLog(description = "导出学生excel成绩 通过是否做题为标准作为得分依据")
     public ResultDto getExcelByScore(@Param("vidList") List<Integer> list, @RequestHeader("token") String token,
                                          HttpServletRequest request, HttpServletResponse response){
@@ -58,6 +58,7 @@ public class ExcelController {
         ExcelUtils.excelMakeByScore(excelByScore);
         ExcelUtils.downLoadToClient(request,response);
         return ResultDto.buildSuccessResult();
+
     }
 
 

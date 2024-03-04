@@ -7,11 +7,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
+ * 使用openFeign调用exercise-service的接口
  * @author cjm
  * @date 2024-02-23 16:00
  */
 @Component
-@FeignClient(value = "exercise-service", url = "http://127.0.0.1:9003/")
+@FeignClient(value = "exercise-service")
 public interface ExerciseFeignService {
 
     @GetMapping("/exerciseVersion/getExerciseVersionList")

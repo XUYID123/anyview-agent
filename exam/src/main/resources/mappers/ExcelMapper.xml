@@ -19,7 +19,7 @@
 
     </resultMap>
 
-    <select id="getSchemeDataExcel" resultMap="ExcelMapperResultMap">
+    <select id="getSchemeDataExcelByDoAlready" resultMap="ExcelMapperResultMap">
         select s.sid,c.cid,s.sno,s.SName,c.Cname,count(EContent) passNum,count(1) totalNum,exercisetable.VID,schemetable.VName from exercisetable
                        left join studenttable s on s.SID = exercisetable.SID
                        left join classtable c on exercisetable.CID = c.CID
@@ -34,6 +34,10 @@
             #{vid}
         </foreach>
         group by s.sid,exercisetable.VID,c.CID order by c.cid,s.sid;
+
+    </select>
+
+    <select id="getSchemeDataExcelByScore" resultType="com.anyview.exam.dto.ExcelData">
 
     </select>
 

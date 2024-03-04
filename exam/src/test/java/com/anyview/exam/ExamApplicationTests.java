@@ -90,7 +90,7 @@ class ExamApplicationTests {
 		list.add(170);
 		list.add(169);
 		list.add(200);
-		List<ExcelData> schemeDataExcel = excelMapper.getSchemeDataExcel(list, 14);
+		List<ExcelData> schemeDataExcel = excelMapper.getSchemeDataExcelByDoAlready(list, 14);
 
 		for (ExcelData excelData :schemeDataExcel) {
 			System.out.println(excelData);

@@ -16,4 +16,6 @@ public interface ExcelService extends BaseService<Long, Exercise> {
 
      List<ExcelData> getExcelByDoAlready(List<Integer> vidList, Integer Tid);
 
+     List<ExcelData> getExcelByScore(List<Integer> vidList,Integer Tid);
+
 }

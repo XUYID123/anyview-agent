@@ -36,8 +36,10 @@ public class ExcelData {
     //通过的题目数量
     private Integer passNum;
 
-    //总条目数
+    //总题目数
     private Integer totalNum;
+
+    private double score;
 
 
 

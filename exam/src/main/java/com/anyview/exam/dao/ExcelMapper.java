@@ -15,6 +15,9 @@ import java.util.List;
 @Mapper
 public interface ExcelMapper {
 
-    public List<ExcelData> getSchemeDataExcel(@Param("vidList")List<Integer> vidList,@Param("Tid")Integer Tid);
+    public List<ExcelData> getSchemeDataExcelByDoAlready(@Param("vidList")List<Integer> vidList,@Param("Tid")Integer Tid);
+
+
+    List<ExcelData> getSchemeDataExcelByScore(@Param("vidList")List<Integer> vidList,@Param("Tid")Integer Tid);
 
 }

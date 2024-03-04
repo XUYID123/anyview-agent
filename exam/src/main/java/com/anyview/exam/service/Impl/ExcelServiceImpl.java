@@ -34,12 +34,16 @@ public class ExcelServiceImpl extends BaseServiceImpl<Long, Exercise> implements
 
     @Override
     public List<ExcelData> getExcelByDoAlready(List<Integer> vidList,Integer Tid) {
-        List<ExcelData> schemeDataExcel = excelMapper.getSchemeDataExcel(vidList,Tid);
+        List<ExcelData> schemeDataExcel = excelMapper.getSchemeDataExcelByDoAlready(vidList,Tid);
 
         return schemeDataExcel;
     }
 
-
+    @Override
+    public List<ExcelData> getExcelByScore(List<Integer> vidList, Integer Tid) {
+        List<ExcelData> schemeDataExcel = excelMapper.getSchemeDataExcelByScore(vidList,Tid);
+        return schemeDataExcel;
+    }
 
 
     @Override

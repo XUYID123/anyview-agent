@@ -3,6 +3,7 @@ package com.anyview.gdb;
 import com.alibaba.druid.sql.visitor.functions.Char;
 import com.alibaba.fastjson.JSON;
 import com.anyview.dao.CourseArrangeDao;
+import com.anyview.dao.ExerciseDao;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
@@ -78,32 +79,15 @@ class GdbApplicationTests {
 
 
 
+	@Resource
+	private ExerciseDao exerciseDao;
+
+	@Test
 	void te(){
-		try {
-			if ( true ){
-				Long studentId =1678L;
-				Long exerciseId = Long.valueOf(836872L);
-				Integer saveMultipleVersionCode = null;
+		Exercise exerciseByEid = exerciseDao.getExerciseByEid(10664);
 
-				try {
-					saveMultipleVersionCode = courseArrangeDao.isSaveMultipleVersionCode(studentId, exerciseId);
-				} catch (Exception e) {
-					saveMultipleVersionCode = 1;
-					System.out.println(123123);
+		exerciseDao.saveExercise1(exerciseByEid);
 
-				}
-
-				if (saveMultipleVersionCode!=null && saveMultipleVersionCode == 1){
-					Exercise exerciseData = exerciseService.getExercise(Math.toIntExact(exerciseId));
-					ExerciseVersion exerciseVersion = new ExerciseVersion(exerciseData);
-					exerciseVersion.setSid(studentId);
-					exerciseVersion.setAutoSave(1);
-					exerciseVersionService.insertExerciseVersion(exerciseVersion);
-				}
-			}
-		} catch (Exception e) {
-			System.out.println("多版本代码保存失败");
-		}
 	}
 
 	@Resource

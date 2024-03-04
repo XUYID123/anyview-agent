@@ -2,6 +2,7 @@ package com.anyview.exam.service;
 
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
+import com.anyview.exam.dto.ExcelData;
 import com.anyview.service.BaseService;
 
 import java.util.List;
@@ -13,6 +14,6 @@ import java.util.List;
  */
 public interface ExcelService extends BaseService<Long, Exercise> {
 
-     ResultDto getExcelByDoAlready(List<Integer> vidList, Integer Tid);
+     List<ExcelData> getExcelByDoAlready(List<Integer> vidList, Integer Tid);
 
 }

@@ -6,6 +6,7 @@ import com.anyview.entity.Exercise;
 import com.anyview.exam.dao.ExcelMapper;
 import com.anyview.exam.dto.ExcelData;
 import com.anyview.exam.service.ExcelService;
+import com.anyview.exam.util.ExcelUtils;
 import com.anyview.service.impl.BaseServiceImpl;
 import org.springframework.stereotype.Service;
 
@@ -32,10 +33,10 @@ public class ExcelServiceImpl extends BaseServiceImpl<Long, Exercise> implements
 
 
     @Override
-    public ResultDto getExcelByDoAlready(List<Integer> vidList,Integer Tid) {
+    public List<ExcelData> getExcelByDoAlready(List<Integer> vidList,Integer Tid) {
         List<ExcelData> schemeDataExcel = excelMapper.getSchemeDataExcel(vidList,Tid);
-        System.out.println(schemeDataExcel);
-        return ResultDto.buildSuccessResult();
+
+        return schemeDataExcel;
     }
 
 

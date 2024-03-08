@@ -44,7 +44,9 @@ public class ExcelController {
         UserInfo userInfo = JwtUtil.getCurrentUser(token);
         List<ExcelData> excelByDoAlready = excelService.getExcelByDoAlready(list, Math.toIntExact(userInfo.getId()));
         ExcelUtils.excelMakeByDoAlready(excelByDoAlready);
-        ExcelUtils.downLoadToClient(request,response);
+
+        String fileName = "mytest.xlsx";
+        ExcelUtils.downLoadToClient(fileName,request,response);
         return ResultDto.buildSuccessResult();
     }
 
@@ -56,7 +58,8 @@ public class ExcelController {
         UserInfo userInfo = JwtUtil.getCurrentUser(token);
         List<ExcelData> excelByScore = excelService.getExcelByScore(list, Math.toIntExact(userInfo.getId()));
         ExcelUtils.excelMakeByScore(excelByScore);
-        ExcelUtils.downLoadToClient(request,response);
+        String fileName = "mytest.xlsx";
+        ExcelUtils.downLoadToClient(fileName,request,response);
         return ResultDto.buildSuccessResult();
 
     }

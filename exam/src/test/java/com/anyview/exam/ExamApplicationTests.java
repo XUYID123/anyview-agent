@@ -12,6 +12,7 @@ import com.anyview.exam.dto.StuExamVisualFromExamDto;
 import com.anyview.exam.service.QuestionService;
 import com.anyview.exam.util.ExcelUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.annotations.Mapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,16 +28,10 @@ import java.util.Map;
 class ExamApplicationTests {
 
 	Integer[] arr = new Integer[2];
-	@Resource
-	private QuestionService questionService;
 
 
-	@Resource
-	private QuestionDao questionDao;
 
-	@Resource
-	private ExerciseDao exerciseDao;
-
+/*
 	@Test
 	void contextLoads() {
 		Question question = new Question();
@@ -78,10 +73,12 @@ class ExamApplicationTests {
 		questionDao.update(question);
 
 	}
+*/
+
 
 
 	@Resource
-	private ExcelMapper excelMapper;
+	private ExcelMapper excelMapper ;
 
 	@Test
 	void test(){
@@ -90,12 +87,14 @@ class ExamApplicationTests {
 		list.add(170);
 		list.add(169);
 		list.add(200);
-		List<ExcelData> schemeDataExcel = excelMapper.getSchemeDataExcelByDoAlready(list, 14);
+
+		List<ExcelData> schemeDataExcel = excelMapper.getSchemeDataExcelByScore(list, 14);
 
 		for (ExcelData excelData :schemeDataExcel) {
 			System.out.println(excelData);
 		}
 
+		ExcelUtils.excelMakeByScore(schemeDataExcel);
 
 
 		System.out.println(schemeDataExcel.size());

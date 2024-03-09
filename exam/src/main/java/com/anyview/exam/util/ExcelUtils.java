@@ -318,7 +318,7 @@ public class ExcelUtils {
                 cell.setCellValue(excelData.getSchemeName());
                 tempCell = 4;
                 int step = i + 1;
-                while (num == excelDataList.get(step).getStudentId()) {
+                while ( step < excelDataList.size() && num == excelDataList.get(step).getStudentId()) {
                     cell = row.createCell(tempCell);
                     tempCell++;
                     cell.setCellValue(excelDataList.get(step).getSchemeName());
@@ -455,7 +455,8 @@ public class ExcelUtils {
                 tempCell = 5;
 
                 int step = i + 1;
-                while (num == excelDataList.get(step).getStudentId()) {
+
+                while (  step < excelDataList.size() && num == excelDataList.get(step).getStudentId()) {
                     cell = row.createCell(tempCell);
                     tempCell++;
                     cell.setCellValue(excelDataList.get(step).getSchemeName());
@@ -550,11 +551,9 @@ public class ExcelUtils {
             response.reset();
             bis = new BufferedInputStream(new FileInputStream(file));
             bos = new BufferedOutputStream(response.getOutputStream());
-            String userAgent = request.getHeader("USER-AGENT").toLowerCase();
-            if (userAgent.contains("firefox")) fileName = new String(fileName.getBytes(), "ISO8859-1");
-            else fileName = URLEncoder.encode(fileName, "UTF-8");
-            response.setContentType("application/download");
-            response.setHeader("Content-disposition", "attachment;filename" + fileName);
+
+            fileName = URLEncoder.encode("学生成绩", "UTF-8").replaceAll("\\+", "%20");
+            response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
             int len;
             byte[] bytes = new byte[1024];
             while ((len = bis.read(bytes)) != -1) bos.write(bytes, 0, len);

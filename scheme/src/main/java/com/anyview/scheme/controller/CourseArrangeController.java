@@ -153,15 +153,9 @@ public class CourseArrangeController {
 	 * 根据个人导出学生多版本代码
 	 */
 	@GetMapping("/download/person/{courseArrangeId}")
-	public void getPersonMultipleVersionCode(@PathVariable Long courseArrangeId,
-											   HttpServletResponse response) throws IOException {
-		// 判断是否能导出
-		CourseArrange courseArrange = courseArrangeService.find(courseArrangeId);
-		if (courseArrange.getIsSaveMultipleVersionCode() != 1) {
-			throw new RuntimeException("该课程编排未开启保存多版本代码，无法导出");
-		}
+	public void getPersonMultipleVersionCode(@PathVariable Long courseArrangeId, HttpServletResponse response) throws IOException {
 		// 导出前准备
-		codeVersionsUtil.downloadPersonCodePrepared(response);
+		codeVersionsUtil.downloadPrepared(response, "CodeVersion_person");
 		// 导出逻辑
 		courseArrangeService.getPersonCodeExcelByCourseArrangeId(response.getOutputStream(), courseArrangeId);
 	}
@@ -170,15 +164,9 @@ public class CourseArrangeController {
 	 * 根据题目导出学生多版本代码
 	 */
 	@GetMapping("/download/question/{courseArrangeId}")
-	public void getQuestionMultipleVersionCode(@PathVariable Long courseArrangeId,
-									   HttpServletResponse response) throws IOException {
-		// 判断是否能导出
-		CourseArrange courseArrange = courseArrangeService.find(courseArrangeId);
-		if (courseArrange.getIsSaveMultipleVersionCode() != 1) {
-			throw new RuntimeException("该课程编排未开启保存多版本代码，无法导出");
-		}
+	public void getQuestionMultipleVersionCode(@PathVariable Long courseArrangeId, HttpServletResponse response) throws IOException {
 		// 导出前准备
-		codeVersionsUtil.downloadQuestionCodePrepared(response);
+		codeVersionsUtil.downloadPrepared(response, "CodeVersion_question");
 		// 导出逻辑
 		courseArrangeService.getQuestionCodeExcelByCourseArrangeId(response.getOutputStream(), courseArrangeId);
 	}

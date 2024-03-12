@@ -372,7 +372,7 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 					excelQuestionCodeReceiver.setStuName(student.getName());
 					excelQuestionCodeReceiver.setVersionId(exerciseVersion.getVersion());
 					excelQuestionCodeReceiver.setCode(exerciseVersion.getContent());
-					excelQuestionCodeReceiver.setSaveTime(exerciseVersion.getRandomUpdateTime());
+					excelQuestionCodeReceiver.setSaveTime(exerciseVersion.getCreateTime());
 					Long isPass = exerciseVersion.getExerciseStatus().longValue();
 					excelQuestionCodeReceiver.setIsPassed(isPass);
 					excelQuestionCodeReceiver.setNotPassedTestData(exerciseVersion.getErrorOrder());

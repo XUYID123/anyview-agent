@@ -15,24 +15,16 @@ import java.net.URLEncoder;
 public class CodeVersionsUtil {
 
     /**
-     * 下载题目前对response的封装
+     * 通用的下载前对response的封装
      * @param response
      * @throws IOException
      */
-    public void downloadPersonCodePrepared(HttpServletResponse response) throws IOException {
+    public void downloadPrepared(HttpServletResponse response, String fileName) throws IOException {
         response.setContentType("application/vnd.ms-excel");
         response.setCharacterEncoding("utf-8");
         // 防止中文乱码
-        String fileName = URLEncoder.encode("CodeVersion_person", "UTF-8");
-        response.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" + fileName + ".xlsx");
-    }
-
-    public void downloadQuestionCodePrepared(HttpServletResponse response) throws IOException {
-        response.setContentType("application/vnd.ms-excel");
-        response.setCharacterEncoding("utf-8");
-        // 防止中文乱码
-        String fileName = URLEncoder.encode("CodeVersion_question", "UTF-8");
-        response.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" + fileName + ".xlsx");
+        String finalFileName1 = URLEncoder.encode(fileName, "UTF-8").replaceAll("\\+", "%20");
+        response.setHeader("Content-Disposition", "attachment;filename*=UTF-8''" + finalFileName1 + ".xlsx");
     }
 
 }

@@ -45,7 +45,7 @@
         <result property="sex" column="Ssex"/>
         <result property="maximumSimilarity" column="maximum_similarity"/>
         <result property="mostSimilarVersion" column="most_similar_version"/>
-        <result property="autoSave" column="autso_save"/>
+        <result property="autoSave" column="auto_save"/>
         <result property="isCompileSuccess" column="is_compile_success"/>
         <result property="isRightSuccess" column="is_right_success"/>
         <result property="version" column="version"/>

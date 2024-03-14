@@ -10,4 +10,6 @@ import com.anyview.entity.ExerciseVersion;
 public interface ExerciseVersionDao extends BaseDao<Long, ExerciseVersion>{
 
    Long insert(ExerciseVersion exerciseVersion);
+
+
 }

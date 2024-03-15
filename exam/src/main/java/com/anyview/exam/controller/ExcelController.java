@@ -40,6 +40,7 @@ public class ExcelController {
                                          HttpServletRequest request, HttpServletResponse response){
 
         UserInfo userInfo = JwtUtil.getCurrentUser(token);
+        if (userInfo.isStudent()) return ResultDto.buildSimpleErrorMessage("没有权限");
         List<ExcelData> excelByDoAlready = excelService.getExcelByDoAlready(list, Math.toIntExact(userInfo.getId()));
         ExcelUtils.excelMakeByDoAlready(excelByDoAlready);
 
@@ -56,6 +57,7 @@ public class ExcelController {
 
 
         UserInfo userInfo = JwtUtil.getCurrentUser(token);
+        if (userInfo.isStudent()) return ResultDto.buildSimpleErrorMessage("没有权限");
         List<ExcelData> excelByScore = excelService.getExcelByScore(list, Math.toIntExact(userInfo.getId()));
         ExcelUtils.excelMakeByScore(excelByScore);
         String fileName = "mytest.xlsx";
@@ -64,6 +66,9 @@ public class ExcelController {
         return null;
 
     }
+
+
+
 
 
 

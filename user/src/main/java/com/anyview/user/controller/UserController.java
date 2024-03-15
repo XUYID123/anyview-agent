@@ -159,6 +159,13 @@ public class UserController {
         return userService.login(roleId,schoolId,username,password,request);
     }
 
+
+    @PostMapping("getStudentIP")
+    public ResultDto getStudentIP(@RequestParam("studentIdList") ArrayList<Integer> list){
+      return ResultDto.buildSuccessData(userService.getTargetStudentIP(list));
+    }
+
+
     /**
      * 用户退出/注销
      *

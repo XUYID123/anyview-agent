@@ -154,6 +154,17 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         return new AnyviewPageInfo<>(practiceListDtoList);
     }
 
+    private List<Practice> findPracticeListByParams(Map<String, Object> params) {
+        List<Practice> practices = practiceDao.findByParams(params);
+        if (practices.size() == 0) {
+            return practices;
+        }
+        practices.forEach(e -> {
+            e.setClassEntities(classService.getByPracticeId(e.getId()));
+        });
+        return practices;
+    }
+
     @Override
     @Transactional(rollbackFor = {RuntimeException.class, Error.class})
     public ResultDto<?> submit(Long practiceId, List<PracticeQuestionExercise> practiceQuestionExercises, Long studentId) {
@@ -176,7 +187,19 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             return ResultDto.buildSimpleErrorMessage("练习已结束！");
         }
 
+
         PracticeExerciseScore exerciseScore = practiceExerciseScoreDao.findByPracticeIdAndStudentId(practiceId, studentId);
+        if (exerciseScore==null){
+            try {
+                exerciseScore = new PracticeExerciseScore(studentId,practiceId,true);
+                practiceExerciseScoreDao.insert(exerciseScore);
+            } catch (Exception e) {
+                log.error("practice_exercise_score 表中不存在该学生数据");
+                return ResultDto.buildSimpleErrorMessage("数据缺失 请查看日志");
+            }
+
+        }
+
         // 删除上一次的学生答案, 如果是第一次提交就自增提交人数
         List<PracticeQuestionExercise> old = getList(practiceId, studentId);
         Map<Long, Long> dir = new HashMap<>(old.size());
@@ -197,6 +220,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
 
         if (old.get(0).getSubmitTime() == null) {
             practiceDao.increSubmitNumber(practiceId);
+
             practiceExerciseScoreDao.signSubmit(exerciseScore.getId());
         }
         // 自增提交次数以及修改最后提交时间
@@ -528,16 +552,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         return score;
     }
 
-    private List<Practice> findPracticeListByParams(Map<String, Object> params) {
-        List<Practice> practices = practiceDao.findByParams(params);
-        if (practices.size() == 0) {
-            return practices;
-        }
-        practices.forEach(e -> {
-            e.setClassEntities(classService.getByPracticeId(e.getId()));
-        });
-        return practices;
-    }
+
 
     @Override
     public ResultDto<PracticeExerciseScore> getScoreInfo(Long practiceId) {

@@ -42,6 +42,7 @@ public class ExamControllerLogger {
      * @return the result of proceeding
      */
     public Object doAopLog(ProceedingJoinPoint proceedingJoinPoint) throws Throwable {
+
         // 获取方法请求
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         HttpServletRequest request = Objects.requireNonNull(attributes).getRequest();

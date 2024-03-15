@@ -130,6 +130,13 @@
           AND CID = #{classId}
           AND pes.enabled = 1
     </select>
+    <insert id="insert" >
 
+INSERT IGNORE INTO `practice_exercise_score`(id, student_id, practice_id, score, submit_number, submit_time,
+                                    is_submit, enabled, update_person_role_id, update_person_id,
+                                    update_time, create_person_role_id, create_person_id, create_time)
+    values (null,#{studentId},#{practiceId},0,0,null,0,1,3,#{studentId},now(),3,#{studentId},now());
+
+    </insert>
 
 </mapper>

@@ -44,4 +44,14 @@ public class PracticeExerciseScore extends MultiRoleControllable {
         this.submitNumber = submitNumber;
         this.isSubmit = isSubmit;
     }
+
+
+    public PracticeExerciseScore(Long studentId, Long practiceId, Boolean autoInit ) {
+        this.studentId = studentId;
+        this.practiceId = practiceId;
+        this.score = 0;
+        this.submitNumber = 0;
+        this.isSubmit = 0;
+    }
+
 }

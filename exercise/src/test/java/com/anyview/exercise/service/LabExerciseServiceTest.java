@@ -3,6 +3,7 @@ package com.anyview.exercise.service;
 import com.anyview.constants.ExamplanEnum;
 import com.anyview.dao.*;
 import com.anyview.dto.AnyviewPageInfo;
+import com.anyview.dto.ResultDto;
 import com.anyview.dto.SchemeClassDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
@@ -403,6 +404,14 @@ public class LabExerciseServiceTest {
                 Assertions.assertEquals(0, stuLabScore.getCorrectNum().get(1));
             }
         }
+    }
+
+
+    @Resource
+    private ExerciseVersionService exerciseVersionService;
+    @org.junit.jupiter.api.Test
+    public void test1(){
+
     }
 
 }

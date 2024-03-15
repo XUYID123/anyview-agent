@@ -135,14 +135,32 @@ public class PracticeServiceImpl extends BaseServiceImpl<Long, Practice> impleme
         practice.setQuestionNumber(practice.getPracticeContents().size());
 
         Long insert = practiceDao.insert(practice);
+
+
         if (insert > 0) {
             // 插入班级联系
             practiceDao.insertPracticeClass(practice.getId(), practice.getClassIds());
             practice.getPracticeContents().forEach(e -> {
                 e.setPracticeId(practice.getId());
-                // 先获取所有题目详情，复制拷贝一份，再插入
-                Long destId = practiceQuestionService.copy(e.getPracticeQuestionId());
-                e.setPracticeQuestionId(destId);
+                PracticeQuestion practiceQuestion = practiceQuestionDao.find(e.getPracticeQuestionId());
+                // 获取题目所属题库id，如果题库id为空说明是立即添加的题目，不需要拷贝。
+                // 如果题库id不为空，说明是题库中选题的，需要进行拷贝。拷贝逻辑里面需要将需要拷贝的练习题的题库id设置为空以后在insert
+                if (practiceQuestion.getBankId() != null) {
+                    // 先获取所有题目详情，复制拷贝一份，再插入
+                    Long destId = practiceQuestionService.copy(e.getPracticeQuestionId());
+                    e.setPracticeQuestionId(destId);
+                } else {
+                    practiceQuestionDao.insert(practiceQuestion);
+                    // 获取答案
+                    Map<String, Object> params = Collections.singletonMap("practiceQuestionId", practiceQuestion.getId());
+                    List<PracticeQuestionSolution> list =  practiceQuestionSolutionDao.findByParams(params);
+                    if (list != null && list.size() == 1) {
+                        PracticeQuestionSolution pqs = list.get(0);
+                        pqs.setPracticeQuestionId(practiceQuestion.getId());
+                        pqs.setId(null);
+                        practiceQuestionSolutionDao.insert(pqs);
+                    }
+                }
             });
             // 插入题目联系
             practiceContentDao.insert(practice.getPracticeContents());

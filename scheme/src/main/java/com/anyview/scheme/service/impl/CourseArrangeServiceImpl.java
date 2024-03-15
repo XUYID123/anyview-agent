@@ -220,12 +220,12 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 		CourseArrange courseArrange = courseArrangeDao.find(courseArrangeId);
 		// 判断是否开启导出导出
 		if (courseArrange.getIsSaveMultipleVersionCode() != 1) {
-			throw new RuntimeException("该课程编排未开启保存多版本代码，无法导出");
+			throw new RuntimeException("该课程编排：[课程：" + courseArrange.getCourseName() + "]未开启保存多版本代码，无法导出");
 		}
 		Map<String, Object> courseArrangeData = getDataById(courseArrangeId);
 		List<Scheme> schemeList = (List<Scheme>) courseArrangeData.get("schemeList");
 		if (schemeList == null || schemeList.size() < 1) {
-			throw new RuntimeException("该课程编排没有设置作业表，无法导出");
+			throw new RuntimeException("该课程编排：[课程：" + courseArrange.getCourseName() + "]没有设置作业表，无法导出");
 		}
 		Long classId = courseArrange.getClassId();
 		for (Scheme scheme : schemeList) {
@@ -257,7 +257,7 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 				}
 			}
 			if (exerciseVersions.size() < 1) {
-				throw new RuntimeException("获取学生多版本代码失败，无法导出");
+				throw new RuntimeException("经查询，该课程编排：[课程：" + courseArrange.getCourseName() + "]无学生多版本代码，无法导出");
 			}
 			// 生成每个学生的所有题目的代码版本
 			generatePersonExcel(outputStream, exerciseVersions);
@@ -271,13 +271,13 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 		CourseArrange courseArrange = courseArrangeDao.find(courseArrangeId);
 		// 判断是否开启导出导出
 		if (courseArrange.getIsSaveMultipleVersionCode() != 1) {
-			throw new RuntimeException("该课程编排未开启保存多版本代码，无法导出");
+			throw new RuntimeException("该课程编排：[课程：" + courseArrange.getCourseName() + "]未开启保存多版本代码，无法导出");
 		}
 		Map<String, Object> courseArrangeData = getDataById(courseArrangeId);
 		List<Scheme> schemeList = (List<Scheme>) courseArrangeData.get("schemeList");
 		Long classId = courseArrange.getClassId();
 		if (schemeList == null || schemeList.size() < 1) {
-			throw new RuntimeException("该课程编排没有设置作业表，无法导出");
+			throw new RuntimeException("该课程编排：[课程：" + courseArrange.getCourseName() + "]没有设置作业表，无法导出");
 		}
 		for (Scheme scheme : schemeList) {
 			Long schemeId = scheme.getId();
@@ -307,7 +307,7 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 				}
 			}
 			if (exerciseVersions.size() < 1) {
-				throw new RuntimeException("获取学生多版本代码失败，无法导出");
+				throw new RuntimeException("经查询，该课程编排：[课程：\" + courseArrange.getCourseName() + \"]无学生多版本代码，无法导出");
 			}
 			// 生成每道题目的所有学生的代码版本
 			generateQuestionExcel(outputStream, exerciseVersions);

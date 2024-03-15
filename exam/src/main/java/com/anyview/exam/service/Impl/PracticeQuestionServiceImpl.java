@@ -190,6 +190,7 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
         PracticeQuestion pq = practiceQuestionDao.find(id);
 
         pq.setId(null);
+        pq.setBankId(null);
         practiceQuestionDao.insert(pq);
         // 获取答案
         Map<String, Object> params = Collections.singletonMap("practiceQuestionId", id);

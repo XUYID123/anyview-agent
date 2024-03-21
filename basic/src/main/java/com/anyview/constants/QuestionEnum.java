@@ -56,7 +56,8 @@ public class QuestionEnum {
         ProgrammingQuestion("编程题", 0),
         FillInTheBlankQuestion("填空题", 1),
         CorrectingMistakeQuestion("改错题", 2),
-        Example("例题", 3);
+        Example("例题", 3),
+        EasyQuestion("简单题", 4);
         private int id;
 
         private String name;

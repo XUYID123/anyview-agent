@@ -38,7 +38,15 @@
 
     </select>
     <select id="getSchemeDataExcelByScore1" resultMap="ExcelMapperResultMap">
-        select s.SName,s.sno,s.sid,e.cid,c.cname,e.VID,schemetable.VName,FORMAT(sum(Score)/count(1),2) score from exercisetable e
+        select s.SName,
+        s.sno,
+        s.sid,
+        e.cid,
+        c.cname,
+        e.VID,
+        schemetable.VName,
+        FORMAT(sum(Score)/count(1),2) score
+        from exercisetable e
         left join studenttable s on s.SID = e.SID
         left join classtable c on c.CID = e.CID
         left join schemetable on  e.VID = schemetable.VID

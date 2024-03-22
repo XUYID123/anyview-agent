@@ -45,6 +45,11 @@ public class ExcelServiceImpl extends BaseServiceImpl<Long, Exercise> implements
         return schemeDataExcel;
     }
 
+    @Override
+    public List<Integer> getVidListByCourseId(Integer courseId,String time ,Integer teacherId) {
+        return excelMapper.getVidListByCourseId(courseId,time,teacherId);
+    }
+
 
     @Override
     @PostConstruct

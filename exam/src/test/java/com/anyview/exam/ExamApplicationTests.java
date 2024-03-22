@@ -28,9 +28,15 @@ import java.util.*;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ExamApplicationTests {
 
-	Integer[] arr = new Integer[2];
+	@Resource
+	private ExcelMapper excelMapper;
 
+	@Test
+	void contextLoads() {
+		List<Integer> vidListByCourseId = excelMapper.getVidListByCourseId(20, 14);
+		System.out.println(vidListByCourseId);
 
+	}
 
 /*
 	@Test
@@ -78,8 +84,7 @@ class ExamApplicationTests {
 
 
 
-	@Resource
-	private ExcelMapper excelMapper ;
+
 
 	@Resource
 	private PracticeExerciseService practiceExerciseService;

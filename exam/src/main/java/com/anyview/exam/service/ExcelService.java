@@ -18,4 +18,6 @@ public interface ExcelService extends BaseService<Long, Exercise> {
 
      List<ExcelData> getExcelByScore(List<Integer> vidList,Integer Tid);
 
+     List<Integer> getVidListByCourseId(Integer courseId,String time,Integer teacherUd);
+
 }

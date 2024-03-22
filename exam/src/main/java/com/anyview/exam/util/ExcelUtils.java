@@ -305,6 +305,7 @@ public class ExcelUtils {
                 sheet.setHorizontallyCenter(true); //全体居中
                 row = sheet.createRow(0);
                 saveRow = row;
+                //前三个固定
                 cell = row.createCell(0);
                 cell.setCellValue("班级");
                 cell = row.createCell(1);
@@ -315,10 +316,13 @@ public class ExcelUtils {
                 int num = excelData.getStudentId();
                 cell = row.createCell(3);
 
+                //设置名字
                 cell.setCellValue(excelData.getSchemeName());
                 tempCell = 4;
                 int step = i + 1;
+                //第四步开始
                 while ( step < excelDataList.size() && num == excelDataList.get(step).getStudentId()) {
+                    //写测验名字
                     cell = row.createCell(tempCell);
                     tempCell++;
                     cell.setCellValue(excelDataList.get(step).getSchemeName());
@@ -351,6 +355,8 @@ public class ExcelUtils {
                 }
                 cell = row.createCell(tempCell++);
                 cell.setCellValue(excelData.getPassNum() + " \\ " + excelData.getTotalNum());
+                tempCell = 0;
+
             } else {
 /*
                 Cell cell1 = sheet.getRow(0).getCell(tempCell);
@@ -367,6 +373,8 @@ public class ExcelUtils {
                 cell = row.createCell(tempCell++);
 
                 cell.setCellValue(excelData.getPassNum() + " \\ " + excelData.getTotalNum());
+                tempCell = 0;
+
 
             }
         }

@@ -20,4 +20,7 @@ public interface ExcelMapper {
 
     List<ExcelData> getSchemeDataExcelByScore(@Param("vidList")List<Integer> vidList,@Param("Tid")Integer Tid);
 
+
+    List<Integer> getVidListByCourseId( @Param("courseId") Integer courseId,@Param("time")String time ,@Param("teacherId") Integer teacherId);
+
 }

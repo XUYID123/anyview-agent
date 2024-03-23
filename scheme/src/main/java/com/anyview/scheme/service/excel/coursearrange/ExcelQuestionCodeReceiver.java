@@ -24,28 +24,28 @@ public class ExcelQuestionCodeReceiver {
      * 学生姓名
      */
     @ExcelProperty(value = "姓名", index = 0)
-    @ColumnWidth(17)
+    @ColumnWidth(11)
     private String stuName;
 
     /**
      * 学号
      */
     @ExcelProperty(value = "学号", index = 1)
-    @ColumnWidth(17)
+    @ColumnWidth(11)
     private String stuNo;
 
     /**
      * 版本号
      */
     @ExcelProperty(value = "版本号", index = 2)
-    @ColumnWidth(17)
+    @ColumnWidth(9)
     private Long versionId;
 
     /**
      * 代码
      */
     @ExcelProperty(value = "代码", index = 3)
-    @ColumnWidth(17)
+    @ColumnWidth(68)
     private String code;
 
     /**
@@ -60,7 +60,7 @@ public class ExcelQuestionCodeReceiver {
      * 是否通过
      */
     @ExcelProperty(value = "是否通过", index = 5)
-    @ColumnWidth(17)
+    @ColumnWidth(11)
     private String isPassed;
 
     /**

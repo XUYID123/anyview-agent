@@ -54,7 +54,7 @@ public class ExcelPersonCodeReceiver {
      */
     @ExcelProperty(value = "是否通过", index = 4)
     @ColumnWidth(17)
-    private Long isPassed;
+    private String isPassed;
 
     /**
      * 未通过的测试数据
@@ -68,7 +68,7 @@ public class ExcelPersonCodeReceiver {
      */
     @ExcelProperty(value = "是否主动保存", index = 6)
     @ColumnWidth(17)
-    private Long isActiveSave;
+    private String isActiveSave;
 
     /**
      * 题目id

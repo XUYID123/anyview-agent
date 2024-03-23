@@ -61,7 +61,7 @@ public class ExcelQuestionCodeReceiver {
      */
     @ExcelProperty(value = "是否通过", index = 5)
     @ColumnWidth(17)
-    private Long isPassed;
+    private String isPassed;
 
     /**
      * 未通过的测试数据
@@ -75,7 +75,7 @@ public class ExcelQuestionCodeReceiver {
      */
     @ExcelProperty(value = "是否主动保存", index = 7)
     @ColumnWidth(17)
-    private Long isActiveSave;
+    private String isActiveSave;
 
     /**
      * 题目名称

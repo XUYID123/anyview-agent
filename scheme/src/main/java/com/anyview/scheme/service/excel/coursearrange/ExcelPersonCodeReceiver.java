@@ -24,21 +24,21 @@ public class ExcelPersonCodeReceiver {
      * 题目编号
      */
     @ExcelProperty(value = "题目编号", index = 0)
-    @ColumnWidth(17)
+    @ColumnWidth(11)
     private String questionNumber;
 
     /**
      * 版本号
      */
     @ExcelProperty(value = "版本号", index = 1)
-    @ColumnWidth(17)
+    @ColumnWidth(9)
     private Long versionId;
 
     /**
      * 代码
      */
     @ExcelProperty(value = "代码", index = 2)
-    @ColumnWidth(17)
+    @ColumnWidth(68)
     private String code;
 
     /**
@@ -53,8 +53,8 @@ public class ExcelPersonCodeReceiver {
      * 是否通过
      */
     @ExcelProperty(value = "是否通过", index = 4)
-    @ColumnWidth(17)
-    private Long isPassed;
+    @ColumnWidth(11)
+    private String isPassed;
 
     /**
      * 未通过的测试数据
@@ -68,7 +68,7 @@ public class ExcelPersonCodeReceiver {
      */
     @ExcelProperty(value = "是否主动保存", index = 6)
     @ColumnWidth(17)
-    private Long isActiveSave;
+    private String isActiveSave;
 
     /**
      * 题目id

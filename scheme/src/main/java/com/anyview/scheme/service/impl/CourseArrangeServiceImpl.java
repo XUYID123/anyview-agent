@@ -2,6 +2,7 @@ package com.anyview.scheme.service.impl;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.ExcelWriter;
+import com.anyview.constants.ExerciseVersionEnum;
 import com.anyview.constants.QuestionEnum;
 import com.anyview.dao.CourseArrangeDao;
 import com.anyview.dao.QuestionDao;
@@ -329,13 +330,22 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 					excelPersonCodeReceiver.setVersionId(exerciseVersion.getVersion());
 					excelPersonCodeReceiver.setCode(exerciseVersion.getContent());
 					excelPersonCodeReceiver.setSaveTime(exerciseVersion.getCreateTime());
-					Long isPass = exerciseVersion.getExerciseStatus().longValue();
-					excelPersonCodeReceiver.setIsPassed(isPass);
 					excelPersonCodeReceiver.setNotPassedTestData(exerciseVersion.getErrorOrder());
+
+					if (exerciseVersion.getExerciseStatus() != null) {
+						for (ExerciseVersionEnum.exerciseStatusEnum value : ExerciseVersionEnum.exerciseStatusEnum.values()) {
+							if (value.getId().equals(exerciseVersion.getExerciseStatus())) {
+								excelPersonCodeReceiver.setIsPassed(value.getName());
+							}
+						}
+					}
+
 					if (exerciseVersion.getAutoSave() != null) {
-						Long isAutoSave = exerciseVersion.getAutoSave().longValue();
-						// 是否主动保存
-						excelPersonCodeReceiver.setIsActiveSave(isAutoSave);
+						for (ExerciseVersionEnum.isActiveSaveEnum value : ExerciseVersionEnum.isActiveSaveEnum.values()) {
+							if (value.getId() == exerciseVersion.getAutoSave()) {
+								excelPersonCodeReceiver.setIsActiveSave(value.getName());
+							}
+						}
 					}
 					Student student = studentService.find(exerciseVersion.getSid());
 					excelPersonCodeReceiver.setStuName(student.getName());
@@ -374,11 +384,21 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
 					excelQuestionCodeReceiver.setCode(exerciseVersion.getContent());
 					excelQuestionCodeReceiver.setSaveTime(exerciseVersion.getCreateTime());
 					Long isPass = exerciseVersion.getExerciseStatus().longValue();
-					excelQuestionCodeReceiver.setIsPassed(isPass);
 					excelQuestionCodeReceiver.setNotPassedTestData(exerciseVersion.getErrorOrder());
+					if (exerciseVersion.getExerciseStatus() != null) {
+						for (ExerciseVersionEnum.exerciseStatusEnum value : ExerciseVersionEnum.exerciseStatusEnum.values()) {
+							if (value.getId().equals(exerciseVersion.getExerciseStatus())) {
+								excelQuestionCodeReceiver.setIsPassed(value.getName());
+							}
+						}
+					}
+
 					if (exerciseVersion.getAutoSave() != null) {
-						Long isAutoSave = exerciseVersion.getAutoSave().longValue();
-						excelQuestionCodeReceiver.setIsActiveSave(isAutoSave);
+						for (ExerciseVersionEnum.isActiveSaveEnum value : ExerciseVersionEnum.isActiveSaveEnum.values()) {
+							if (value.getId() == exerciseVersion.getAutoSave()) {
+								excelQuestionCodeReceiver.setIsActiveSave(value.getName());
+							}
+						}
 					}
 					// 获取题目名称用于填写表名
 					Question question = questionDao.find(exerciseVersion.getPid());

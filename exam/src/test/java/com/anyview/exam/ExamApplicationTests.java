@@ -33,8 +33,6 @@ class ExamApplicationTests {
 
 	@Test
 	void contextLoads() {
-		List<Integer> vidListByCourseId = excelMapper.getVidListByCourseId(20, 14);
-		System.out.println(vidListByCourseId);
 
 	}
 
@@ -44,6 +42,19 @@ class ExamApplicationTests {
 		Question question = new Question();
 		question.setId(2000L);
 		question.setStuAnswer("wqe{");
+
+	@Resource
+	private ExcelMapper excelMapper;
+
+	@Test
+	void contextLoads() {
+		 ///  7 7 7
+		// 一个走  那就是  一个的 +x
+		//                 三个 -x
+		//                两个  +x
+
+		//第二个走 那就是  一个的 +x
+
 
 
 		Question oldQuestion = questionDao.find(question.getId());

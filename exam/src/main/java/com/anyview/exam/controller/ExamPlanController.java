@@ -137,7 +137,8 @@ public class ExamPlanController {
         }
         map.put("schoolId", user.getSchoolId());
         pageable.setParams(map);
-        return ResultDto.buildSuccessData(new AnyviewPageInfo<>(examPlanService.findByPage(pageable).getList()));
+        AnyviewPageInfo<ExamPlan> examPlanAnyviewPageInfo = new AnyviewPageInfo<>(examPlanService.findByPage(pageable).getList());
+        return ResultDto.buildSuccessData(examPlanAnyviewPageInfo);
     }
 
 

@@ -28,9 +28,13 @@ import java.util.*;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ExamApplicationTests {
 
-	Integer[] arr = new Integer[2];
+	@Resource
+	private ExcelMapper excelMapper;
 
+	@Test
+	void contextLoads() {
 
+	}
 
 /*
 	@Test
@@ -38,6 +42,19 @@ class ExamApplicationTests {
 		Question question = new Question();
 		question.setId(2000L);
 		question.setStuAnswer("wqe{");
+
+	@Resource
+	private ExcelMapper excelMapper;
+
+	@Test
+	void contextLoads() {
+		 ///  7 7 7
+		// 一个走  那就是  一个的 +x
+		//                 三个 -x
+		//                两个  +x
+
+		//第二个走 那就是  一个的 +x
+
 
 
 		Question oldQuestion = questionDao.find(question.getId());
@@ -78,8 +95,7 @@ class ExamApplicationTests {
 
 
 
-	@Resource
-	private ExcelMapper excelMapper ;
+
 
 	@Resource
 	private PracticeExerciseService practiceExerciseService;

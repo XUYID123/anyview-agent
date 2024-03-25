@@ -10,12 +10,14 @@ import com.anyview.utils.JwtUtil;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.util.unit.DataUnit;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -36,12 +38,16 @@ public class ExcelController {
 
     @PostMapping("/byDoAlready")
     @ExamControllerLog(description = "导出学生excel成绩 通过是否做题为标准作为得分依据")
-    public ResultDto getExcelByDoAlready(@RequestParam("vidList") List<Integer> list, @RequestHeader("token") String token,
+    public ResultDto getExcelByDoAlready(@RequestParam("courseId") Integer courseId, @RequestParam("dateTime") String date, @RequestHeader("token") String token,
                                          HttpServletRequest request, HttpServletResponse response){
 
         UserInfo userInfo = JwtUtil.getCurrentUser(token);
         if (userInfo.isStudent()) return ResultDto.buildSimpleErrorMessage("没有权限");
-        List<ExcelData> excelByDoAlready = excelService.getExcelByDoAlready(list, Math.toIntExact(userInfo.getId()));
+        if (courseId==null) return ResultDto.buildSimpleErrorMessage("参数输入不合理");
+
+        List<Integer> vidListByCourseId = excelService.getVidListByCourseId(courseId, date,Math.toIntExact(userInfo.getId()));
+        List<ExcelData> excelByDoAlready = excelService.getExcelByDoAlready(vidListByCourseId, Math.toIntExact(userInfo.getId()));
+
         ExcelUtils.excelMakeByDoAlready(excelByDoAlready);
 
         String fileName = "mytest.xlsx";
@@ -52,12 +58,14 @@ public class ExcelController {
 
     @PostMapping("/byScore")
     @ExamControllerLog(description = "导出学生excel成绩 通过是否做题为标准作为得分依据")
-    public ResultDto getExcelByScore(@RequestParam("vidList") ArrayList<Integer> list, @RequestHeader("token") String token,
+    public ResultDto getExcelByScore(@RequestParam("courseId") Integer courseId, @RequestParam("dateTime") String date,  @RequestHeader("token") String token,
                                      HttpServletRequest request, HttpServletResponse response){
 
 
         UserInfo userInfo = JwtUtil.getCurrentUser(token);
         if (userInfo.isStudent()) return ResultDto.buildSimpleErrorMessage("没有权限");
+        if (courseId==null) return ResultDto.buildSimpleErrorMessage("参数输入不合理");
+        List<Integer> list = excelService.getVidListByCourseId(courseId, date,Math.toIntExact(userInfo.getId()));
         List<ExcelData> excelByScore = excelService.getExcelByScore(list, Math.toIntExact(userInfo.getId()));
         ExcelUtils.excelMakeByScore(excelByScore);
         String fileName = "mytest.xlsx";

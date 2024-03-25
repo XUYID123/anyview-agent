@@ -59,7 +59,7 @@ public class MinioUtil {
      * 获取文件
      *
      * @param realityName
-     * @param dir
+     * @param dir (time)
      * @param outputStream
      */
     public void getFile(String realityName, String dir, OutputStream outputStream) {

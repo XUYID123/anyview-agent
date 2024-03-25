@@ -53,7 +53,7 @@
     <select id="findByRealityNameLike" resultMap="fileInformationMap">
         SELECT id, name, reality_name, read_frequency, recent_read_time
         FROM file_information
-        WHERE reality_name like CONCAT(#{realityName}, '%')
+        WHERE reality_name like CONCAT('%',#{realityName}, '%')
     </select>
 
     <delete id="deleteByRealityName">

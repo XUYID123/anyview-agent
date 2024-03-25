@@ -6,11 +6,21 @@ import com.anyview.dao.SchemeDao;
 import com.anyview.dto.CatalogInfo;
 import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.impl.CatalogServiceImpl;
+import io.minio.GetObjectArgs;
+import io.minio.MinioClient;
+import io.minio.errors.*;
+import org.apache.commons.io.IOUtils;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -34,23 +44,23 @@ public class TestTest {
     @Resource
     private CatalogServiceImpl catalogServiceImpl;
 
+
+
     @Test
-    public void test() {
-        Long schemeId = 329L ;
-         Long studentId = 6909L; Long classId=194L;
-        Integer type = schemeDao.findQuestionTypeById(schemeId);
-        //根据不同类型获取不同目录
-        List<CatalogInfo> catalogInfoList ;
-        if (QuestionEnum.questionKind.CODE_QUESTION.getValue().equals(type)) {
-            catalogInfoList = catalogServiceImpl.getCodeCatalogs(schemeId,studentId, classId);
-        } else if (QuestionEnum.questionKind.LAB_QUESTION.getValue().equals(type)) {
-            catalogInfoList = catalogServiceImpl.getLabCatalogs(schemeId, studentId, classId);
-        } else if (QuestionEnum.questionKind.Course_Design_QUESTION.getValue().equals(type)) {
-            catalogInfoList = catalogServiceImpl.getLabCatalogs(schemeId, studentId, classId);
-        }  else {
-            throw new RuntimeException("系统错误");
-        }
-        System.out.println(catalogInfoList.get(0));
+    public void test() throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException {
+
+       String url= "http://anyview.gdut.edu.cn:7002";
+       String accessKey=  "minio_root";
+       String secretKey=  "minio_123456*.*";
+       String bucketName= "practicefile";
+       MinioClient minioClient = MinioClient.builder().endpoint(url).credentials(accessKey,secretKey).build();
+       String objectName = "2022-03/008e17f42432488db0f4de4f243e9d1b.jpg";
+       InputStream inputStream = minioClient.getObject(
+                GetObjectArgs.builder()
+                        .bucket(bucketName)
+                        .object(objectName)
+                        .build());
+
     }
 
     @Resource

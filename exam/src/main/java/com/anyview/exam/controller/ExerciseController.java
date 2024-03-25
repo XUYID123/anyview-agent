@@ -129,6 +129,7 @@ public class ExerciseController {
             params.put("cid", classEntity.getId());
             //一次查出一个班级的学生答案数据
             List<Exercise> serviceList = exerciseService.findList(params);
+            //System.out.println(serviceList);
             Map<Long, List<Exercise>> exerciseMap = serviceList.stream().collect(Collectors.groupingBy(Exercise::getSid));
             List<ScoreTable> scoreTableList = scoreTableService.findList(params);
             Map<Long, ScoreTable> studentScore = scoreTableList.stream().collect(Collectors.toMap(ScoreTable::getSid, ScoreTable -> ScoreTable));

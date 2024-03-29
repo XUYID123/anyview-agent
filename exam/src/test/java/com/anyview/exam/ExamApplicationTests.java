@@ -12,6 +12,7 @@ import com.anyview.exam.dao.ExcelMapper;
 import com.anyview.exam.dto.ExcelData;
 import com.anyview.exam.dto.ExcelResult;
 import com.anyview.exam.dto.StuExamVisualFromExamDto;
+import com.anyview.exam.service.ExcelService;
 import com.anyview.exam.service.PracticeExerciseService;
 import com.anyview.exam.service.QuestionService;
 import com.anyview.exam.util.ExcelUtils;
@@ -31,9 +32,18 @@ class ExamApplicationTests {
 	@Resource
 	private ExcelMapper excelMapper;
 
+
+	@Resource
+	private ExcelService excelService;
+
 	@Test
 	void contextLoads() {
-
+		Integer courseId= 20;
+		String date = "2024:01:01";
+		List<Integer> list = excelService.getVidListByCourseId(courseId, date,Math.toIntExact(14));
+		List<ExcelData> excelByScore = excelService.getExcelByScore(list, 14);
+		System.out.println(excelByScore);
+		System.out.println(list);
 	}
 
 /*

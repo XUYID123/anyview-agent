@@ -438,7 +438,7 @@ public class GdbCodeHandler extends CodeHandler {
     public Data startDebug(DebugFormat debugFormat, List<VisualData> visualData, List<String> watchPoints) {
         log.info("eID为{}用户开始调用调试方法", debugFormat.getEID());
         AtomicReference<Data> data = new AtomicReference<>(new Data());
-        String bp = debugFormat.getBp();
+        String bp = debugFormat.getBp(); // bp  BreakPoint
         String fullName = debugFormat.getQuestionFullName();
         String path = FILES_PATH + id + "/" + fullName.substring(fullName.indexOf("-") + 1) + "/";
         File exeFile = new File(path + "/Dx");
@@ -484,6 +484,10 @@ public class GdbCodeHandler extends CodeHandler {
                     gdb.quit();
                 } catch (Exception ex) {
                     StringWriter errors = new StringWriter();
+                    //https://blog.csdn.net/m0_49976286/article/details/119565008
+                    //打印在控制台没有效果 而且占用内存 ex.printStackTrace(new PrintWriter());
+                    //这个估计是将错误信息放到error当中
+                    // 和ex.toString()相比 这个会更加详细
                     ex.printStackTrace(new PrintWriter(errors));
                     log.info("Timeout Exception: {}", errors);
                 }
@@ -494,7 +498,9 @@ public class GdbCodeHandler extends CodeHandler {
                 StringWriter errors = new StringWriter();
                 e.printStackTrace(new PrintWriter(errors));
                 log.error("DebugThread unCatch Exception: {}", errors);
+
             } finally {
+                //如果为空则写入数据  不为空证明程序出问题  但是我有点好奇  程序的实现
                 checkData(data);
             }
 
@@ -508,6 +514,7 @@ public class GdbCodeHandler extends CodeHandler {
         log.info("eID为{}用户结束调用调试方法", debugFormat.getEID());
         debugging = false;
         return data.get();
+
     }
 
     @Override

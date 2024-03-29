@@ -65,12 +65,20 @@ public class ExcelController {
         UserInfo userInfo = JwtUtil.getCurrentUser(token);
         if (userInfo.isStudent()) return ResultDto.buildSimpleErrorMessage("没有权限");
         if (courseId==null) return ResultDto.buildSimpleErrorMessage("参数输入不合理");
+
+        System.out.println("123");
+
         List<Integer> list = excelService.getVidListByCourseId(courseId, date,Math.toIntExact(userInfo.getId()));
+        System.out.println("123");
+
         List<ExcelData> excelByScore = excelService.getExcelByScore(list, Math.toIntExact(userInfo.getId()));
+
+        System.out.println("123");
         ExcelUtils.excelMakeByScore(excelByScore);
+        System.out.println("123");
         String fileName = "mytest.xlsx";
         ExcelUtils.downLoadToClient(fileName,request,response);
-
+        System.out.println("123");
         return null;
 
     }

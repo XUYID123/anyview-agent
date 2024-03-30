@@ -10,7 +10,10 @@ import com.anyview.dto.ExamCorrectDto;
 import com.anyview.dto.PracticeCorrectDto;
 import com.anyview.dto.WorktableQuestion;
 import com.anyview.exam.config.ExcelTitleStyleConfig;
+import com.anyview.exam.dto.ExcelCidAndVidObject;
 import com.anyview.exam.dto.ExcelData;
+import com.anyview.exam.dto.ExcelStudent;
+import com.anyview.exam.dto.VidObject;
 import com.mysql.cj.log.Log;
 
 import lombok.extern.slf4j.Slf4j;
@@ -282,6 +285,67 @@ public class ExcelUtils {
 
     /* lt do*/
 
+
+    public static void test(List<ExcelCidAndVidObject> list,HashMap<Integer,Integer> map, HttpServletResponse response){
+
+        for (ExcelCidAndVidObject excelCidAndVidObject : list) {
+            System.out.println(excelCidAndVidObject.getCid() + "  " +  excelCidAndVidObject.getClassName());
+            for (VidObject vidObject : excelCidAndVidObject.getVidList()) {
+                System.out.println(vidObject);
+            }
+            for (ExcelStudent excelStudent : excelCidAndVidObject.getStudentList()) {
+                System.out.println(excelStudent);
+            }
+            System.out.println();System.out.println();System.out.println();System.out.println();System.out.println();System.out.println();System.out.println();
+
+        }
+
+        Workbook workbook = new XSSFWorkbook();
+        for (int i = 0; i < list.size(); i++) {
+            ExcelCidAndVidObject excelCidAndVidObject = list.get(i);
+            Sheet sheet = workbook.createSheet(excelCidAndVidObject.getClassName());
+
+            Row row = sheet.createRow(0);
+            row.createCell(0).setCellValue("班级");
+            row.createCell(1).setCellValue("学号");
+            row.createCell(2).setCellValue("姓名");
+            List<VidObject> vidList = excelCidAndVidObject.getVidList();
+            for (int j = 0; j < vidList.size(); j++) {
+                String vName = vidList.get(j).getVName();
+                row.createCell(j+3).setCellValue(vName);
+            }
+            List<ExcelStudent> studentList = excelCidAndVidObject.getStudentList();
+            for (int j = 0; j < studentList.size(); j++) {
+                ExcelStudent excelStudent = studentList.get(j);
+                Row rowStudent = sheet.createRow(1 + j);
+                rowStudent.createCell(0).setCellValue(excelCidAndVidObject.getClassName());
+                rowStudent.createCell(1).setCellValue(excelStudent.getUserName());
+                rowStudent.createCell(2).setCellValue(excelStudent.getName());
+                List<Integer> doNumList = excelStudent.getDoNumList();
+                List<Integer> vidStudentList = excelStudent.getVidList();
+                for (int k = 0; k < doNumList.size(); k++) {
+                    rowStudent.createCell(k+3).setCellValue(doNumList.get(k) + " \\ " + map.get(vidStudentList.get(k)));
+                }
+            }
+        }
+        String fileName = "test";
+        try {
+            fileName = URLEncoder.encode("学生成绩", "UTF-8").replaceAll("\\+", "%20");
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
+        }
+        response.setContentType("application/msexcel;charset=utf-8");
+        response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
+        try {
+            workbook.write(response.getOutputStream());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+
+    }
+
+
     public static String excelMakeByDoAlready(List<ExcelData> excelDataList) {
         Workbook workbook = new XSSFWorkbook();
 
@@ -405,6 +469,8 @@ public class ExcelUtils {
         return fileName;
 
     }
+
+
 
 
     public static String excelMakeByScore(List<ExcelData> excelDataList) {
@@ -705,6 +771,7 @@ public class ExcelUtils {
 
             fileName = URLEncoder.encode("学生成绩", "UTF-8").replaceAll("\\+", "%20");
             response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
+
             int len;
             byte[] bytes = new byte[1024];
             while ((len = bis.read(bytes)) != -1) bos.write(bytes, 0, len);

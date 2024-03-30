@@ -2,9 +2,11 @@ package com.anyview.exam.service;
 
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.Exercise;
+import com.anyview.exam.dto.ExcelCidAndVidObject;
 import com.anyview.exam.dto.ExcelData;
 import com.anyview.service.BaseService;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -14,10 +16,10 @@ import java.util.List;
  */
 public interface ExcelService extends BaseService<Long, Exercise> {
 
-     List<ExcelData> getExcelByDoAlready(List<Integer> vidList, Integer Tid);
+     void getExcelByDoAlready(Integer courseId,Integer tid,String time, HttpServletResponse response );
 
      List<ExcelData> getExcelByScore(List<Integer> vidList,Integer Tid);
 
-     List<Integer> getVidListByCourseId(Integer courseId,String time,Integer teacherUd);
+     List<Integer> getVidListByCourseId(Integer courseId,String time,Integer teacherid);
 
 }

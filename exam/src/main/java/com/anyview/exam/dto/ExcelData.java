@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /**
  * @author: lintao
  * @date: 2024/3/2 15:40
@@ -19,12 +21,13 @@ public class ExcelData {
     @TableLogic(value = "1",delval = "0")
     private Integer enable;
 
+    //学号
     private String username;
     // VName
     private String schemeName;
 
-    // Vid
-    private Integer vid;
+    // Vid and doNum
+    private List<ExcelStudentDo> ExcelStudentDo;
 
     // sid
     private Integer studentId;
@@ -38,15 +41,20 @@ public class ExcelData {
     // cid
     private  Integer classId;
 
-    //通过的题目数量
-    private Integer passNum;
-
-    //总题目数
-    private Integer totalNum;
+    private  Integer passNum;
+    private  Integer totalNum;
+    private  Integer vid;
 
     private double score;
 
 
+    public  ExcelData(ExcelStudent excelStudent, List<ExcelStudentDo> excelStudentDo){
+        this.ExcelStudentDo = excelStudentDo;
+        this.studentId = excelStudent.getStudentId();
+        this.studentName = excelStudent.getName();
+        this.username = excelStudent.getUserName();
+
+    }
 
 
 }

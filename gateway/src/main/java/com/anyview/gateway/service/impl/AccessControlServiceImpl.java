@@ -14,6 +14,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 /**
@@ -40,8 +41,9 @@ public class AccessControlServiceImpl extends BaseServiceImpl<Long, AccessContro
         Set<String> accessSet;
         Object object = redisTemplate.opsForValue().get("access_" + roleId);
         if (object == null) {
+        // 直接修改权限在这 if (true){
             accessSet = accessControlDao.findUrlByRoleId(roleId);
-            redisTemplate.opsForValue().set("access_" + roleId, accessSet);
+            redisTemplate.opsForValue().set("access_" + roleId, accessSet,5L, TimeUnit.MINUTES); //设置过期时间为五分钟
         } else {
             accessSet = (Set<String>) object;
         }

@@ -453,7 +453,7 @@ public class Gdb {
         this.errorOrderMap = new HashMap<>(errorOrderMap);
 
         this.errorOrderList = new ArrayList<>();
-        //errorOrederMap是包含错误数据具体内容的，errorOrderList是记录错误记录下标的
+        //errorOrderMap是包含错误数据具体内容的，errorOrderList是记录错误记录下标的
         for (String key : errorOrderMap.keySet()) {
             errorOrderList.add(Integer.parseInt(key));
         }

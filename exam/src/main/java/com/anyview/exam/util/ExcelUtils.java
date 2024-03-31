@@ -10,15 +10,16 @@ import com.anyview.dto.ExamCorrectDto;
 import com.anyview.dto.PracticeCorrectDto;
 import com.anyview.dto.WorktableQuestion;
 import com.anyview.exam.config.ExcelTitleStyleConfig;
-import com.anyview.exam.dto.ExcelData;
-import com.mysql.cj.log.Log;
+import com.anyview.exam.dto.*;
+
 
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.hssf.usermodel.HSSFCellStyle;
+
+import org.apache.commons.lang.ArrayUtils;
 import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.xssf.usermodel.XSSFCellStyle;
+
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.util.StringUtils;
 
 import javax.servlet.http.HttpServletRequest;
@@ -282,451 +283,111 @@ public class ExcelUtils {
 
     /* lt do*/
 
-    public static String excelMakeByDoAlready(List<ExcelData> excelDataList) {
+
+    public static void ExamExcelByIsDo(List<ExcelCidAndVidObject> list, List<ExcelVidTotalNum> vidTotalNums, HttpServletResponse response) {
+
+
         Workbook workbook = new XSSFWorkbook();
+        for (int i = 0; i < list.size(); i++) {
+            ExcelCidAndVidObject excelCidAndVidObject = list.get(i);
+            Sheet sheet = workbook.createSheet(excelCidAndVidObject.getClassName());
 
-        int tempClass = -1;
-        int tempRow = 1;
-        int tempCell = 0;
-        int tempStudentId = -1;
-        Sheet sheet = null;
-        Row row = null;
-        Row saveRow = null;
-        Cell cell = null;
-        for (int i = 0; i < excelDataList.size(); i++) {
+            Row row = sheet.createRow(0);
+            row.createCell(0).setCellValue("班级");
+            row.createCell(1).setCellValue("学号");
+            row.createCell(2).setCellValue("姓名");
 
-            ExcelData excelData = excelDataList.get(i);
-            if (tempClass != excelData.getClassId()) {
-                tempClass = excelData.getClassId();
-
-                sheet = workbook.createSheet(excelData.getClassName());
-                sheet.setDefaultColumnWidth(30); //默认宽度
-
-                sheet.setHorizontallyCenter(true); //全体居中
-                row = sheet.createRow(0);
-                saveRow = row;
-                //前三个固定
-                cell = row.createCell(0);
-                cell.setCellValue("班级");
-                cell = row.createCell(1);
-                cell.setCellValue("学号");
-                cell = row.createCell(2);
-                cell.setCellValue("姓名");
-
-                int num = excelData.getStudentId();
-                cell = row.createCell(3);
-
-                //设置名字
-                cell.setCellValue(excelData.getSchemeName());
-                tempCell = 4;
-                int step = i + 1;
-                //第四步开始
-                while ( step < excelDataList.size() && num == excelDataList.get(step).getStudentId()) {
-                    //写测验名字
-                    cell = row.createCell(tempCell);
-                    tempCell++;
-                    cell.setCellValue(excelDataList.get(step).getSchemeName());
-                    step++;
-                }
-                tempCell = 0;
-                tempRow = 0;
-            }
-            if (tempStudentId != excelData.getStudentId()) {
-                tempRow++;
-                tempCell = 0;
-                tempStudentId = excelData.getStudentId();
-
-
-                row = sheet.createRow(tempRow);
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getClassName());
-
-
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getUsername());
-
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getStudentName());
-
-                if (saveRow.getCell(tempCell) != null && !String.valueOf(saveRow.getCell(tempCell)).equals(excelData.getSchemeName())) {
-                    i--;
-                    tempCell++;
-                    continue;
-                }
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getPassNum() + " \\ " + excelData.getTotalNum());
-                tempCell = 0;
-
-            } else {
-/*
-                Cell cell1 = sheet.getRow(0).getCell(tempCell);
-                if (cell1==null) sheet.createRow(0).createCell(tempCell).setCellValue(excelData.getSchemeName());
-*/
-
-                if (saveRow.getCell(tempCell) != null && !String.valueOf(saveRow.getCell(tempCell)).equals(excelData.getSchemeName())) {
-                    i--;
-                    tempCell++;
-                    continue;
-                }
-                cell = saveRow.createCell(tempCell);
-                cell.setCellValue(excelData.getSchemeName());
-                cell = row.createCell(tempCell++);
-
-                cell.setCellValue(excelData.getPassNum() + " \\ " + excelData.getTotalNum());
-                tempCell = 0;
-
-
-            }
-        }
-
-        String fileName = "mytest.xlsx";
-        File file = new File(fileName);
-        if (file.exists()) {
-            file.delete();
-            file = new File(fileName);
-        }
-        FileOutputStream fileOutputStream = null;
-        try {
-            fileOutputStream = new FileOutputStream(file);
-            workbook.write(fileOutputStream);
-        } catch (FileNotFoundException e) {
-            log.error("文件不存在");
-            System.out.println("Error");
-        } catch (IOException e) {
-            log.error("输入流出错");
-            System.out.println("Error2");
-        } finally {
-            try {
-                if (fileOutputStream != null) fileOutputStream.close();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
-        return fileName;
-
-    }
-
-
-    public static String excelMakeByScore(List<ExcelData> excelDataList) {
-        Workbook workbook = new XSSFWorkbook();
-
-        int tempClass = -1;
-        int tempRow = 1;
-        int tempCell = 0;
-        int tempStudentId = -1;
-        Sheet sheet = null;
-        Row row = null;
-        Row saveRow = null;
-        Cell cell = null;
-        for (int i = 0; i < excelDataList.size(); i++) {
-            ExcelData excelData = excelDataList.get(i);
-            if (i!=0 &&tempClass!=excelData.getClassId() ||  i== excelDataList.size()-1 ){
-                int num=0;
-                while (row.getCell(num+3)!=null) num++;
-                sheet.getRow(0).createCell(num+3).setCellValue("总成绩");
-                for (int j = 1; j <= tempRow; j++) {
-                    double sum =0;
-                    for (int k = 0; k < num; k++) {
-                        sum += sheet.getRow(j).getCell(k+3).getNumericCellValue();
-                    }
-                    sheet.getRow(j).createCell(num+3).setCellValue(sum/num);
-                }
+            List<VidObject> vidList = excelCidAndVidObject.getVidList();
+            for (int j = 0; j < vidList.size(); j++) {
+                String vName = vidList.get(j).getVName();
+                row.createCell(j + 3).setCellValue(vName);
             }
 
-            if (tempClass != excelData.getClassId()) {
-                tempClass = excelData.getClassId();
 
-                sheet = workbook.createSheet(excelData.getClassName());
-                sheet.setDefaultColumnWidth(30); //默认宽度
-
-                sheet.setHorizontallyCenter(true); //全体居中
-                row = sheet.createRow(0);
-                saveRow = row;
-                //前三个固定
-                cell = row.createCell(0);
-                cell.setCellValue("班级");
-                cell = row.createCell(1);
-                cell.setCellValue("学号");
-                cell = row.createCell(2);
-                cell.setCellValue("姓名");
-
-                int num = excelData.getStudentId();
-                cell = row.createCell(3);
-
-                //设置名字
-                cell.setCellValue(excelData.getSchemeName());
-                tempCell = 4;
-                int step = i + 1;
-                //第四步开始
-                while ( step < excelDataList.size() && num == excelDataList.get(step).getStudentId()) {
-                    //写测验名字
-                    cell = row.createCell(tempCell);
-                    tempCell++;
-                    cell.setCellValue(excelDataList.get(step).getSchemeName());
-                    step++;
-                }
-                tempCell = 0;
-                tempRow = 0;
-            }
-            if (tempStudentId != excelData.getStudentId()) {
-                tempRow++;
-                tempCell = 0;
-                tempStudentId = excelData.getStudentId();
-
-
-                row = sheet.createRow(tempRow);
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getClassName());
-
-
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getUsername());
-
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getStudentName());
-
-                if (saveRow.getCell(tempCell) != null && !String.valueOf(saveRow.getCell(tempCell)).equals(excelData.getSchemeName())) {
-                    i--;
-                    tempCell++;
-                    continue;
-                }
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getScore());
-                tempCell = 0;
-
-            } else {
-/*
-                Cell cell1 = sheet.getRow(0).getCell(tempCell);
-                if (cell1==null) sheet.createRow(0).createCell(tempCell).setCellValue(excelData.getSchemeName());
-*/
-
-                if (saveRow.getCell(tempCell) != null && !String.valueOf(saveRow.getCell(tempCell)).equals(excelData.getSchemeName())) {
-                    i--;
-                    tempCell++;
-                    continue;
-                }
-                cell = saveRow.createCell(tempCell);
-                cell.setCellValue(excelData.getSchemeName());
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getScore());
-                tempCell = 0;
-            }
-        }
-
-
-
-
-
-        String fileName = "mytest.xlsx";
-        File file = new File(fileName);
-        if (file.exists()) {
-            file.delete();
-            file = new File(fileName);
-        }
-        FileOutputStream fileOutputStream = null;
-        try {
-            fileOutputStream = new FileOutputStream(file);
-            workbook.write(fileOutputStream);
-        } catch (FileNotFoundException e) {
-            log.error("文件不存在");
-            System.out.println("Error");
-        } catch (IOException e) {
-            log.error("输入流出错");
-            System.out.println("Error2");
-        } finally {
-            try {
-                if (fileOutputStream != null) fileOutputStream.close();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
-        return fileName;
-
-    }
-
-
-
-
-    public static String excelMakeByScore1(List<ExcelData> excelDataList) {
-        Workbook workbook = new XSSFWorkbook();
-        int tempClass = -1;
-        int tempRow = 1;
-        int tempCell = 0;
-        int tempStudentId = -1;
-
-        Sheet sheet = null;
-        Row row = null;
-        Row saveRow = null;
-        Cell cell = null;
-        for (int i = 0; i < excelDataList.size(); i++) {
-
-            ExcelData excelData = excelDataList.get(i);
-            if (tempClass != excelData.getClassId()) {
-
-                //换新页之前
-                int columnNum = 0;
-                if (i != 0) {
-                    while (sheet.getRow(0).getCell(columnNum)!=null  )  columnNum++;
-                    for (int j = 1; j <= tempRow; j++) {
-                        double sum=0;
-                        double score=0;
-                        for (int k = 3; k < columnNum; k++) {
-                            if (sheet.getRow(j).getCell(k)!=null){
-
-                                score +=  Double.valueOf( sheet.getRow(j).getCell(k).getNumericCellValue());
-                                sum += 100;
-                            }
-                            sheet.getRow(j).createCell(columnNum).setCellValue(score/sum);
-                        }
+            List<ExcelStudent> studentList = excelCidAndVidObject.getStudentList();
+            for (int j = 0; j < studentList.size(); j++) {
+                ExcelStudent excelStudent = studentList.get(j);
+                Row rowStudent = sheet.createRow(1 + j);
+                rowStudent.createCell(0).setCellValue(excelCidAndVidObject.getClassName());
+                rowStudent.createCell(1).setCellValue(excelStudent.getUserName());
+                rowStudent.createCell(2).setCellValue(excelStudent.getName());
+                List<Integer> doNumList = excelStudent.getDoNumList();
+                List<Integer> vidStudentList = excelStudent.getVidList();
+                for (int k = 0, num = 0; k < vidTotalNums.size() && num < vidStudentList.size(); k++) {
+                    if (vidStudentList.get(num).equals(vidTotalNums.get(k).getVid())) {
+                        rowStudent.createCell(num + 3).setCellValue(doNumList.get(num++) + "\\" + vidTotalNums.get(k).getTotalNum());
                     }
                 }
-
-                tempClass = excelData.getClassId();
-                sheet = workbook.createSheet(excelData.getClassName());
-                sheet.setDefaultColumnWidth(30); //默认宽度
-
-                sheet.setHorizontallyCenter(true); //全体居中
-                row = sheet.createRow(0);
-                saveRow = row;
-                cell = row.createCell(0);
-                cell.setCellValue("班级");
-                cell = row.createCell(1);
-                cell.setCellValue("学号");
-                cell = row.createCell(2);
-                cell.setCellValue("姓名");
-                cell = row.createCell(3);
-                cell.setCellValue("总成绩");
-
-
-                int num = excelData.getStudentId();
-                cell = row.createCell(4);
-
-                cell.setCellValue(excelData.getSchemeName());
-                tempCell = 5;
-
-                int step = i + 1;
-
-                while (  step < excelDataList.size() && num == excelDataList.get(step).getStudentId()) {
-                    cell = row.createCell(tempCell);
-                    tempCell++;
-                    cell.setCellValue(excelDataList.get(step).getSchemeName());
-                    step++;
-                }
-                tempCell = 0;
-                tempRow = 0;
             }
-            if (tempStudentId != excelData.getStudentId()) {
-                tempRow++;
-                tempCell = 0;
-                tempStudentId = excelData.getStudentId();
-
-
-                row = sheet.createRow(tempRow);
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getClassName());
-
-
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getUsername());
-
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getStudentName());
-
-                if (saveRow.getCell(tempCell) != null && !String.valueOf(saveRow.getCell(tempCell)).equals(excelData.getSchemeName())) {
-                    i--;
-                    tempCell++;
-                    continue;
-                }
-                cell = row.createCell(tempCell++);
-                cell.setCellValue(excelData.getScore());
-            } else {
-/*
-                Cell cell1 = sheet.getRow(0).getCell(tempCell);
-                if (cell1==null) sheet.createRow(0).createCell(tempCell).setCellValue(excelData.getSchemeName());
-*/
-
-                if (saveRow.getCell(tempCell) != null && !String.valueOf(saveRow.getCell(tempCell)).equals(excelData.getSchemeName())) {
-                    i--;
-                    tempCell++;
-                    continue;
-                }
-                cell = saveRow.createCell(tempCell);
-                cell.setCellValue(excelData.getSchemeName());
-                cell = row.createCell(tempCell++);
-
-                cell.setCellValue(excelData.getScore());
-
-            }
-
         }
-
-
-        String fileName = "mytest.xlsx";
-        File file = new File(fileName);
-        if (file.exists()) {
-            file.delete();
-            file = new File(fileName);
-        }
-        FileOutputStream fileOutputStream = null;
+        String fileName = "test";
         try {
-            fileOutputStream = new FileOutputStream(file);
-            workbook.write(fileOutputStream);
-        } catch (FileNotFoundException e) {
-            log.error("文件不存在");
-            System.out.println("Error");
-        } catch (IOException e) {
-            log.error("输入流出错");
-            System.out.println("Error2");
-        } finally {
-            try {
-                if (fileOutputStream != null) fileOutputStream.close();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
-
-        return fileName;
-    }
-
-    public static void downLoadToClient(String fileName, HttpServletRequest request, HttpServletResponse response) {
-
-        File file = new File(fileName);
-        if (!file.exists()) {
-            log.error("目标文件不存在");
-            return;
-        }
-        BufferedInputStream bis = null;
-        BufferedOutputStream bos = null;
-        try {
-            //同一个窗口下载多次  清空空白流
-            response.reset();
-            bis = new BufferedInputStream(new FileInputStream(file));
-            bos = new BufferedOutputStream(response.getOutputStream());
-
             fileName = URLEncoder.encode("学生成绩", "UTF-8").replaceAll("\\+", "%20");
-            response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
-            int len;
-            byte[] bytes = new byte[1024];
-            while ((len = bis.read(bytes)) != -1) bos.write(bytes, 0, len);
-            bos.flush();
-            log.info("下载完成");
-
-        } catch (FileNotFoundException e) {
+        } catch (UnsupportedEncodingException e) {
             throw new RuntimeException(e);
+        }
+        response.setContentType("application/msexcel;charset=utf-8");
+        response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
+        try {
+            workbook.write(response.getOutputStream());
         } catch (IOException e) {
             throw new RuntimeException(e);
-        } finally {
-            try {
-                if (bis != null) bis.close();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-            try {
-                if (bos != null) bos.close();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
+        }
 
+
+    }
+
+    public static void ExamExcelByScore(List<ExcelCidAndVidObject> list, List<ExcelVidTotalNum> vidTotalNums, HttpServletResponse response) {
+
+
+        Workbook workbook = new XSSFWorkbook();
+        for (int i = 0; i < list.size(); i++) {
+            ExcelCidAndVidObject excelCidAndVidObject = list.get(i);
+            Sheet sheet = workbook.createSheet(excelCidAndVidObject.getClassName());
+
+            Row row = sheet.createRow(0);
+            row.createCell(0).setCellValue("班级");
+            row.createCell(1).setCellValue("学号");
+            row.createCell(2).setCellValue("姓名");
+            List<VidObject> vidList = excelCidAndVidObject.getVidList();
+            for (int j = 0; j < vidList.size(); j++) {
+                String vName = vidList.get(j).getVName();
+                row.createCell(j + 3).setCellValue(vName);
+            }
+            row.createCell(vidList.size() + 3).setCellValue("总成绩");
+
+            List<ExcelStudent> studentList = excelCidAndVidObject.getStudentList();
+            for (int j = 0; j < studentList.size(); j++) {
+                ExcelStudent excelStudent = studentList.get(j);
+                Row rowStudent = sheet.createRow(1 + j);
+                rowStudent.createCell(0).setCellValue(excelCidAndVidObject.getClassName());
+                rowStudent.createCell(1).setCellValue(excelStudent.getUserName());
+                rowStudent.createCell(2).setCellValue(excelStudent.getName());
+                List<Double> scoreList = excelStudent.getScoreList();
+                List<Integer> vidStudentList = excelStudent.getVidList();
+
+                for (int k = 0, num = 0; k < vidTotalNums.size() && num < vidStudentList.size(); k++) {
+                    if (vidStudentList.get(num).equals(vidTotalNums.get(k).getVid())) {
+                        rowStudent.createCell(num + 3).
+                                setCellValue(
+                                        (Double) scoreList.get(num++) / vidTotalNums.get(k).getTotalNum());
+                    }
+                }
+                rowStudent.createCell(vidList.size() + 3).setCellValue(scoreList.stream().mapToDouble(x -> x).sum() / vidTotalNums.stream().mapToDouble(x -> x.getTotalNum()).sum());
+            }
+        }
+        String fileName = "test";
+        try {
+            fileName = URLEncoder.encode("学生成绩", "UTF-8").replaceAll("\\+", "%20");
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
+        }
+        response.setContentType("application/msexcel;charset=utf-8");
+        response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
+        try {
+            workbook.write(response.getOutputStream());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
 

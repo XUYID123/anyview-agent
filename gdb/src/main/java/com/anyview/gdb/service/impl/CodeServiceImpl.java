@@ -90,7 +90,6 @@ public class CodeServiceImpl implements CodeService {
             log.error("参数：{},{},{},{}",initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
         }
 
-
         return ResultDto.buildSuccessResult();
     }
 
@@ -259,6 +258,7 @@ public class CodeServiceImpl implements CodeService {
         Map<String, Object> dtoMap;
         if (data.getStatus().contains(RUN)||data.getStatus().contains("run")||data.getStatus().contains("RepeatStart")) {
             boolean endedExam = exerciseService.isEndedExam(exercise);
+            //这种数据库io都可以转化为消息队列
             exerciseService.saveRunResult(data, isTeacher, exercise, JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class), endedExam,exeInputFormat.getKind());
             if (data.isEnd()) {
                 exerciseService.saveResultToRedis(data, exercise, "run");

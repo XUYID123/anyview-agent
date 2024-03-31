@@ -4,127 +4,118 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.anyview.exam.dao.ExcelMapper">
 
-   <resultMap id="ExcelMapperResultMap"
-              type="com.anyview.exam.dto.ExcelData">
 
-       <result property="username" column="Sno"></result>
-        <result property="studentName" column="SName"></result>
-        <result property="studentId" column="sid"></result>
-        <result property="classId" column="CID"></result>
+
+
+    <resultMap id="ExcelVidTotalNum" type="com.anyview.exam.dto.ExcelVidTotalNum">
+        <result property="vid" column="vid"></result>
+        <result property="totalNum" column="total"></result>
         <result property="schemeName" column="VName"></result>
-        <result property="passNum" column="passNum"></result>
-        <result property="totalNum" column="totalNum"></result>
-        <result property="vid" column="VID"></result>
-        <result property="className" column="CName"></result>
-
     </resultMap>
 
-  <!--  废弃-->
-   <!-- <select id="getSchemeDataExcelByDoAlready1" resultMap="ExcelMapperResultMap">
-        select s.sid,c.cid,s.sno,s.SName,c.Cname,count(EContent) passNum,count(1) totalNum,exercisetable.VID,schemetable.VName from exercisetable
-                       left join studenttable s on s.SID = exercisetable.SID
-                       left join classtable c on exercisetable.CID = c.CID
-                       left join schemetable on  exercisetable.VID = schemetable.VID
-        where c.CID in(select CID from course_arrange where TID = #{Tid}  and CourseID in (
-            select schemetable.CourseID from schemetable where vid in
-        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
-            #{vid}
-        </foreach>
-        )) and exercisetable.Enabled=1 and exercisetable.VID in
-        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
-            #{vid}
-        </foreach>
-        group by s.sid,exercisetable.VID,c.CID order by c.cid,s.sid;
 
-    </select>
-    <select id="getSchemeDataExcelByScore1" resultMap="ExcelMapperResultMap">
-        select s.SName,
-        s.sno,
-        s.sid,
-        e.cid,
-        c.cname,
-        e.VID,
-        schemetable.VName,
-        FORMAT(sum(Score)/count(1),2) score
-        from exercisetable e
-        left join studenttable s on s.SID = e.SID
-        left join classtable c on c.CID = e.CID
-        left join schemetable on  e.VID = schemetable.VID
-        where c.CID in (select CID from course_arrange where TID = 14  and CourseID in (
-        select schemetable.CourseID from schemetable where vid in
-        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
-            #{vid}
-        </foreach>
-        )) and e.Enabled=1 and e.VID in
-        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
-            #{vid}
-        </foreach>
-        group by s.sid,e.VID,c.CID order by c.cid,s.sid;
+    <resultMap id="ExcelStudent" type="com.anyview.exam.dto.ExcelStudent">
+        <result property="name" column="sname"></result>
+        <result property="studentId" column="sid"></result>
+        <result property="userName" column="sno"></result>
+        <result property="vid" column="vid"></result>
+        <result property="doNum" column="doNum"></result>
+        <result property="sumScore" column="score"></result>
+    </resultMap>
 
-    </select>
-    -->
+    <resultMap id="ExcelStudentDo" type="com.anyview.exam.dto.ExcelStudentDo">
+        <result property="studentId" column="sid"></result>
+        <result property="doNum" column="doNum"></result>
+        <result property="vid" column="vid"></result>
+    </resultMap>
+
+
+
+    <resultMap id="ExcelCidAndVidObject" type="com.anyview.exam.dto.ExcelCidAndVidObject">
+        <result property="cid" column="cid"></result>
+        <result property="className" column="Cname"></result>
+    </resultMap>
+
+
+    <resultMap id="VidObject" type="com.anyview.exam.dto.VidObject">
+        <result property="vid" column="vid"></result>
+        <result property="VName" column="EPName"></result>
+    </resultMap>
 
 
 
 
-    <select id="getSchemeDataExcelByDoAlready" resultMap="ExcelMapperResultMap">
-        select studenttable.sid,
-               classtable.CID,
-               studenttable.sno,
-               studenttable.SName,
-               classtable.Cname,
-               exercisetable.vid,
-               count(exercisetable.EContent) passNum,
-               count(1) totalNum,
-               schemetable.VName
-        from studenttable
-        left join exercisetable on VID in
-        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
-            #{vid}
-        </foreach>
-
-        left join schemetable on schemetable.VID in
-        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
-            #{vid}
-        </foreach>
-        left join class_studenttable on class_studenttable.SID = studenttable.SID
-        left join classtable on classtable.CID = class_studenttable.CID
-        group by classtable.cid,studenttable.sid
-        order by classtable.cid,studenttable.sid;
-    </select>
 
 
-    <select id="getSchemeDataExcelByScore" resultMap="ExcelMapperResultMap">
-        select studenttable.sid,
-        classtable.CID,
-        studenttable.sno,
-        studenttable.SName,
-        classtable.Cname,
-        exercisetable.vid,
-        ifnull(FORMAT(sum(exercisetable.Score)/count(1),2) ,0) score,
-        schemetable.VName
-        from studenttable
-        left join exercisetable on VID in
-        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
-            #{vid}
-        </foreach>
 
-        left join schemetable on schemetable.VID in
-        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
-            #{vid}
-        </foreach>
-        left join class_studenttable on class_studenttable.SID = studenttable.SID
-        left join classtable on classtable.CID = class_studenttable.CID
-        group by classtable.cid,studenttable.sid
-        order by classtable.cid,studenttable.sid;
+    <select id="getVidTotalNum" resultMap="ExcelVidTotalNum">
+        select schemecontenttable.vid,count(*) total,VName from schemecontenttable
+        left join schemetable s on s.VID = schemecontenttable.VID
+                                  where schemecontenttable.VID in
+         <foreach collection="vidList" item="vid" close=")" separator="," open="(">
+             #{vid}
+         </foreach>
+     group by schemecontenttable.vid;
     </select>
 
 
 
 
-    <select id="getVidListByCourseId" resultType="java.lang.Integer">
-        select examplantable.vid from examplantable where CourseID = #{courseId} and CreatePersonId = #{teacherId} and examplantable.CreateTime > #{time};;
 
+    <select id="getExcelStudent" resultMap="ExcelStudent">
+        select s.sname,s.sid,c.cid,c.Cname,s.sno userName from class_studenttable
+         left join studenttable s on s.SID = class_studenttable.SID
+         left join classtable c on class_studenttable.CID = c.CID
+        where c.CID in
+         <foreach collection="cidList" open="(" separator="," close=")" item="cid">
+             #{cid}
+         </foreach>
+        order by sid,CID;
+
+
+    </select>
+
+
+
+    <select id="getCidAndCname" resultMap="ExcelCidAndVidObject">
+        select  c.cid,c.Cname from course_arrange
+        left join classtable c on c.CID = course_arrange.CID
+        where course_arrange.TID = #{Tid}
+          and course_arrange.CreateTime> #{time}
+          and course_arrange.CourseID= #{courseId}
+        order by cid
+    </select>
+    <select id="getVidObject" resultMap="VidObject">
+        select class_CID,s.vid,EPName from examplan_classtable
+        left join examplantable e on e.EPID = examplan_classtable.examplan_EPID
+        left join schemetable s on e.VID = s.VID
+        where class_CID = #{cid}
+          and e.CreateTime>#{time}
+          and ExamStatus >= 3
+          and e.CourseID = #{courseId}
+          and e.CreatePersonId=#{Tid};
+    </select>
+    <select id="getStudentListDoNum" resultMap="ExcelStudent">
+        select t.SID,t.SName,t.Sno,t.vid,count(EContent) doNum from
+        (select distinct  s.SID,s.SName,s.Sno ,VID,exercisetable.eid,exercisetable.EContent from class_studenttable
+        left join  exercisetable on exercisetable.SID = class_studenttable.SID
+        left join studenttable s on s.SID = class_studenttable.SID
+        where exercisetable.CID =#{cid} and VID in
+        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
+            #{vid}
+        </foreach>
+        order by s.SID ) t group by VID,SID order by SID,VID;
+    </select>
+    <select id="getStudentListScore" resultMap="ExcelStudent">
+        select t.SID,t.SName,t.Sno,t.vid,sum(Score) score from
+        (select distinct  s.SID,s.SName,s.Sno ,VID,exercisetable.eid,exercisetable.Score from class_studenttable
+        left join  exercisetable on exercisetable.SID = class_studenttable.SID
+        left join studenttable s on s.SID = class_studenttable.SID
+        where exercisetable.CID =#{cid} and VID in
+        <foreach collection="vidList" open="(" separator="," close=")" item="vid">
+            #{vid}
+        </foreach>
+        order by s.SID ) t group by VID,SID order by SID,VID;
     </select>
 
 

@@ -1,10 +1,11 @@
 package com.anyview.exam.dao;
 
-import com.anyview.exam.dto.ExcelData;
+import com.anyview.exam.dto.*;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+
 
 
 /**
@@ -15,12 +16,32 @@ import java.util.List;
 @Mapper
 public interface ExcelMapper {
 
-    public List<ExcelData> getSchemeDataExcelByDoAlready(@Param("vidList")List<Integer> vidList,@Param("Tid")Integer Tid);
+
+    //每一个vid的题目数量
+    List<ExcelVidTotalNum> getVidTotalNum(@Param("vidList")List<Integer> vidList );
 
 
-    List<ExcelData> getSchemeDataExcelByScore(@Param("vidList")List<Integer> vidList,@Param("Tid")Integer Tid);
+    //
+    List<ExcelStudent> getExcelStudent(@Param("cidList")List<Integer> cidList);
 
 
-    List<Integer> getVidListByCourseId( @Param("courseId") Integer courseId,@Param("time")String time ,@Param("teacherId") Integer teacherId);
+
+
+    List<ExcelCidAndVidObject> getCidAndCname(@Param("Tid") Integer tid,@Param("time") String time,
+                                              @Param("courseId") Integer courseId );
+
+
+    List<VidObject> getVidObject(@Param("cid")Integer cid,
+                                 @Param("time")String time,
+                                 @Param("courseId") Integer courseId,
+                                 @Param("Tid")Integer teacherId);
+
+
+    List<ExcelStudent> getStudentListDoNum(@Param("cid")Integer cid,@Param("vidList")List<Integer> list );
+
+
+    List<ExcelStudent> getStudentListScore(@Param("cid")Integer cid,@Param("vidList")List<Integer> list );
+
+
 
 }

@@ -75,7 +75,10 @@ public class ExamPlanExcelServiceImpl extends BaseServiceImpl<Long, Exercise> im
 
         List<ExcelVidTotalNum> VidTotalNum = excelMapper.getVidTotalNum(vidAllList);
         Collections.sort(VidTotalNum,((o1, o2) ->o1.getVid() -o2.getVid() ));
-        ExcelUtils.ExamExcelByIsDo(vidObjectList,VidTotalNum,response);
+        for (ExcelVidTotalNum excelVidTotalNum : VidTotalNum) {
+            map.put(excelVidTotalNum.getVid(),excelVidTotalNum.getTotalNum());
+        }
+        ExcelUtils.ExamExcelByIsDo(vidObjectList,map,response);
 
     }
 
@@ -124,7 +127,10 @@ public class ExamPlanExcelServiceImpl extends BaseServiceImpl<Long, Exercise> im
 
         Collections.sort(VidTotalNum,((o1, o2) ->o1.getVid() -o2.getVid() ));
 
-        ExcelUtils.ExamExcelByScore(vidObjectList,VidTotalNum,response);
+        for (ExcelVidTotalNum excelVidTotalNum : VidTotalNum) {
+            map.put(excelVidTotalNum.getVid(),excelVidTotalNum.getTotalNum());
+        }
+        ExcelUtils.ExamExcelByScore(vidObjectList,map,response);
 
     }
 

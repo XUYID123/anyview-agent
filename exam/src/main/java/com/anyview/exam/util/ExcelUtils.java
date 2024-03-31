@@ -284,7 +284,7 @@ public class ExcelUtils {
     /* lt do*/
 
 
-    public static void ExamExcelByIsDo(List<ExcelCidAndVidObject> list, List<ExcelVidTotalNum> vidTotalNums, HttpServletResponse response) {
+    public static void ExamExcelByIsDo(List<ExcelCidAndVidObject> list, Map<Integer,Integer> map, HttpServletResponse response) {
 
 
         Workbook workbook = new XSSFWorkbook();
@@ -313,9 +313,13 @@ public class ExcelUtils {
                 rowStudent.createCell(2).setCellValue(excelStudent.getName());
                 List<Integer> doNumList = excelStudent.getDoNumList();
                 List<Integer> vidStudentList = excelStudent.getVidList();
-                for (int k = 0, num = 0; k < vidTotalNums.size() && num < vidStudentList.size(); k++) {
-                    if (vidStudentList.get(num).equals(vidTotalNums.get(k).getVid())) {
-                        rowStudent.createCell(num + 3).setCellValue(doNumList.get(num++) + "\\" + vidTotalNums.get(k).getTotalNum());
+                int num=0;
+                for (int k = 0; k < vidList.size() && num<vidStudentList.size(); k++) {
+                    if (vidStudentList.get(num).equals(vidList.get(k).getVid())) {
+                      rowStudent.createCell(k + 3).setCellValue(doNumList.get(num++) + "\\" + map.get(vidList.get(k).getVid()));
+                      // rowStudent.createCell(k + 3).setCellValue(vidList.get(k).getVid()+"  " + vidStudentList.get(num) +"  " + vidList.get(k).getVName() + "  " + map.get(vidStudentList.get(num)));
+                    }else {
+                        rowStudent.createCell(k + 3).setCellValue( "0\\" + map.get(vidList.get(k).getVid()));
                     }
                 }
             }
@@ -337,7 +341,7 @@ public class ExcelUtils {
 
     }
 
-    public static void ExamExcelByScore(List<ExcelCidAndVidObject> list, List<ExcelVidTotalNum> vidTotalNums, HttpServletResponse response) {
+    public static void ExamExcelByScore(List<ExcelCidAndVidObject> list, Map<Integer,Integer> map, HttpServletResponse response) {
 
 
         Workbook workbook = new XSSFWorkbook();
@@ -365,15 +369,16 @@ public class ExcelUtils {
                 rowStudent.createCell(2).setCellValue(excelStudent.getName());
                 List<Double> scoreList = excelStudent.getScoreList();
                 List<Integer> vidStudentList = excelStudent.getVidList();
-
-                for (int k = 0, num = 0; k < vidTotalNums.size() && num < vidStudentList.size(); k++) {
-                    if (vidStudentList.get(num).equals(vidTotalNums.get(k).getVid())) {
-                        rowStudent.createCell(num + 3).
+                int num=0;
+                for (int k = 0; k < vidList.size() && num<vidStudentList.size(); k++) {
+                    if (vidStudentList.get(num).equals(vidList.get(k).getVid())) {
+                        rowStudent.createCell(k + 3).
                                 setCellValue(
-                                        (Double) scoreList.get(num++) / vidTotalNums.get(k).getTotalNum());
+                                        (Double) scoreList.get(num++) / map.get(vidList.get(k).getVid()));
                     }
                 }
-                rowStudent.createCell(vidList.size() + 3).setCellValue(scoreList.stream().mapToDouble(x -> x).sum() / vidTotalNums.stream().mapToDouble(x -> x.getTotalNum()).sum());
+                rowStudent.createCell(vidList.size() + 3).setCellValue(
+                        scoreList.stream().mapToDouble(x -> x).sum() / vidList.stream().mapToDouble(x -> map.get(x.getVid())).sum());
             }
         }
         String fileName = "test";

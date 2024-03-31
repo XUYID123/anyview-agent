@@ -349,7 +349,7 @@
             rightDataCount=#{rightDataCount},
             errorDataCount=#{errorDataCount},
             exceptionCount=#{exceptionCount},
-            exerciseStatus=#{exerciseStatus},
+            exerciseStatus=#{exerciseStatus}
         where eId= #{eid}
     </update>
 

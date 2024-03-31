@@ -28,8 +28,10 @@ import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
 import javax.xml.transform.TransformerConfigurationException;
@@ -52,6 +54,9 @@ import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 @Service
 @Slf4j
 public class CodeServiceImpl implements CodeService {
+
+    @Resource
+    private RedisTemplate redisTemplate;
 
     @Resource
     private CourseArrangeDao courseArrangeDao;
@@ -101,7 +106,10 @@ public class CodeServiceImpl implements CodeService {
         compileFormat.setQuestionFullName(compileFormat.getQuestionRes().getQuestionFullName());
 
         Integer eId = compileFormat.getEID();
+
         Exercise exercise = exerciseService.getExercise(eId);
+
+
         if (exercise == null) {
             return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eId);
         }
@@ -125,6 +133,7 @@ public class CodeServiceImpl implements CodeService {
             return ResultDto.buildSuccessData(dtoMap);
         }
 
+        exercise.setIp(String.valueOf(redisTemplate.opsForValue().get(currentUser.getId())));
         // 非教师执行则进行数据更新
         if (!currentUser.isTeacher()) {
             // todo MQ异步处理更新

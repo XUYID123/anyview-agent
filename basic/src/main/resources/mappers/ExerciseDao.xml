@@ -350,7 +350,6 @@
             errorDataCount=#{errorDataCount},
             exceptionCount=#{exceptionCount},
             exerciseStatus=#{exerciseStatus},
-            ip = #{ip}
         where eId= #{eid}
     </update>
 

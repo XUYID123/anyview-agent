@@ -43,14 +43,7 @@ import static com.anyview.gdb.factory.XdbCodeHandlerFactory.getHandlerOfCurUserI
 class GdbApplicationTests {
 
 
-	@Resource
-	private CourseArrangeDao courseArrangeDao;
 
-	@Autowired
-	private AccessControlService accessControlService;
-
-	@Resource
-	private CodeService codeService;
 
 
 	@Resource
@@ -66,14 +59,7 @@ class GdbApplicationTests {
 		QuestionRes questionRes = new QuestionRes();
 		questionRes.setQuestionFullName("第1章-DC01PE19e");
 		compileFormat.setQuestionRes(questionRes);
-		//GdbApplicationHelper.setCurrentUserInfo();
-		//多版本代码保存
-		UserInfo currentUser = new UserInfo();
-		currentUser.setId(1678L);
-		currentUser.setRoleId(3L);
-		boolean flag = false;
-		te();
-		System.out.println("123");
+		System.out.println(exerciseService.getExercise(2485571));
 
 	}
 

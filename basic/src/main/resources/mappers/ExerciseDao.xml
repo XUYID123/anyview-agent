@@ -349,8 +349,7 @@
             rightDataCount=#{rightDataCount},
             errorDataCount=#{errorDataCount},
             exceptionCount=#{exceptionCount},
-            exerciseStatus=#{exerciseStatus},
-            ip = #{ip}
+            exerciseStatus=#{exerciseStatus}
         where eId= #{eid}
     </update>
 

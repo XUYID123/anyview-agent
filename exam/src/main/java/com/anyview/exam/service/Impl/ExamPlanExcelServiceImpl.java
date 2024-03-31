@@ -13,10 +13,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -55,12 +52,12 @@ public class ExamPlanExcelServiceImpl extends BaseServiceImpl<Long, Exercise> im
             vidObject.setVidList(vidList);
             List<Integer> collect = vidObject.getVidList().stream().map(VidObject::getVid).collect(Collectors.toList());
             if (collect!=null && collect.size()!=0 ) {
-                List<ExcelStudent> studentList = excelMapper.getStudentList(vidObject.getCid(), collect);
+                List<ExcelStudent> studentList = excelMapper.getStudentListDoNum(vidObject.getCid(), collect);
                 int left = 0, right = 0;
 
                 List<ExcelStudent> studentListRes = new ArrayList<>();
                 for (int i = 0; i < studentList.size() && right < studentList.size(); i++) {
-                    if (this.getStudentRes(studentList.get(left), studentList.get(right))) {
+                    if (this.getStudentDoRes(studentList.get(left), studentList.get(right))) {
                         right++;
                     } else {
                         studentListRes.add(studentList.get(left));
@@ -77,28 +74,62 @@ public class ExamPlanExcelServiceImpl extends BaseServiceImpl<Long, Exercise> im
         }
 
         List<ExcelVidTotalNum> VidTotalNum = excelMapper.getVidTotalNum(vidAllList);
-        for (ExcelVidTotalNum vidTotalNum : VidTotalNum) {
-            map.put(vidTotalNum.getVid(),vidTotalNum.getTotalNum());
+        Collections.sort(VidTotalNum,((o1, o2) ->o1.getVid() -o2.getVid() ));
+        ExcelUtils.ExamExcelByIsDo(vidObjectList,VidTotalNum,response);
+
+    }
+
+    @Override
+    public void getExcelByScore(Integer courseId, Integer tid, String time, HttpServletResponse response) {
+        List<ExcelCidAndVidObject> vidObjectList = excelMapper.getCidAndCname(tid, time, courseId);
+        HashMap<Integer,Integer> map = new HashMap<>();
+        Iterator<ExcelCidAndVidObject> iterator = vidObjectList.iterator();
+        while (iterator.hasNext()){
+            ExcelCidAndVidObject vidObject = iterator.next();
+            List<VidObject> vidList = excelMapper.getVidObject(vidObject.getCid(), time, courseId, tid);
+            if (vidList.size()==0) {
+                iterator.remove();
+                continue;
+            }
+            for (VidObject object : vidList) {
+                map.put(object.getVid(),0);
+            }
+            vidObject.setVidList(vidList);
+            List<Integer> collect = vidObject.getVidList().stream().map(VidObject::getVid).collect(Collectors.toList());
+            if (collect!=null && collect.size()!=0 ) {
+                List<ExcelStudent> studentList = excelMapper.getStudentListScore(vidObject.getCid(), collect);
+                int left = 0, right = 0;
+
+
+                List<ExcelStudent> studentListRes = new ArrayList<>();
+                for (int i = 0; i < studentList.size() && right < studentList.size(); i++) {
+                    if (this.getStudentScoreRes(studentList.get(left), studentList.get(right))) {
+                        right++;
+                    } else {
+                        studentListRes.add(studentList.get(left));
+                        left = right;
+                    }
+                }
+                vidObject.setStudentList(studentListRes);
+            }
         }
 
+        List<Integer> vidAllList = new ArrayList<>();
+        for (Integer vid : map.keySet()) {
+            vidAllList.add(vid);
+        }
 
-        ExcelUtils.test(vidObjectList,map,response);
+        List<ExcelVidTotalNum> VidTotalNum = excelMapper.getVidTotalNum(vidAllList);
+        //在这里是 vid 对应的数字
 
-        //return vidObjectList;
+        Collections.sort(VidTotalNum,((o1, o2) ->o1.getVid() -o2.getVid() ));
+
+        ExcelUtils.ExamExcelByScore(vidObjectList,VidTotalNum,response);
+
     }
 
-    @Override
-    public List<ExcelData> getExcelByScore(List<Integer> vidList, Integer Tid) {
-        List<ExcelData> schemeDataExcel = excelMapper.getSchemeDataExcelByScore(vidList,Tid);
-        return schemeDataExcel;
-    }
 
-    @Override
-    public List<Integer> getVidListByCourseId(Integer courseId,String time ,Integer teacherId) {
-        return excelMapper.getVidListByCourseId(courseId,time,teacherId);
-    }
-
-    private  boolean getStudentRes(ExcelStudent student1,ExcelStudent student2){
+    private  boolean getStudentDoRes(ExcelStudent student1,ExcelStudent student2){
         if (student1.getStudentId().equals(student2.getStudentId())){
             if (student1.getVidList()==null) student1.setVidList(new ArrayList<>());
             if (student1.getDoNumList()==null) student1.setDoNumList(new ArrayList<>());
@@ -109,6 +140,16 @@ public class ExamPlanExcelServiceImpl extends BaseServiceImpl<Long, Exercise> im
         return false;
     };
 
+    private  boolean getStudentScoreRes(ExcelStudent student1,ExcelStudent student2){
+        if (student1.getStudentId().equals(student2.getStudentId())){
+            if (student1.getVidList()==null) student1.setVidList(new ArrayList<>());
+            if (student1.getScoreList()==null) student1.setScoreList(new ArrayList<>());
+            student1.getScoreList().add(student2.getSumScore());
+            student1.getVidList().add(student2.getVid());
+            return true;
+        }
+        return false;
+    };
 
 
     @Override

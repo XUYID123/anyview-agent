@@ -90,7 +90,6 @@ public class CodeServiceImpl implements CodeService {
             log.error("参数：{},{},{},{}",initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
         }
 
-
         return ResultDto.buildSuccessResult();
     }
 

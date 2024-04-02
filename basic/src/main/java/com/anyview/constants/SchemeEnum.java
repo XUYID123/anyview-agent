@@ -132,4 +132,23 @@ public class SchemeEnum {
         }
     }
 
+	public enum questionKind {
+		CODE_QUESTION("编程题", 1),
+		PRACTICE_QUESTION("练习题", 2),
+		LAB_QUESTION("实验题", 3);
+
+		private String text;
+		private int value;
+		questionKind(String text, int value) {
+			this.text = text;
+			this.value = value;
+		}
+		public int getValue() {
+			return value;
+		}
+		public String getText() {
+			return text;
+		}
+	}
+
 }

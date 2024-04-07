@@ -650,7 +650,9 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 List<Exercise> exercises = exerciseDao.findSimpleListBySCVP(null, classId, schemeId, null);
                 if (exercises == null || exercises.size() <= 0) {
                     log.info("班级{}作业表{}没有做题数据", classId, schemeId);
-                    exercises = Collections.emptyList();
+                    throw new RuntimeException("该作业表没有做题数据");
+                    // todo 实验题类型的作业表的数据获取和设置
+                    //exercises = Collections.emptyList();
                 }
                 HashMap<String, Long> param = new HashMap<>();
                 param.put(ScoreTableDao.PARAM_VID, schemeId);

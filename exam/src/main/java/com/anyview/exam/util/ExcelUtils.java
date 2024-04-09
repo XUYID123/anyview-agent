@@ -22,6 +22,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import org.springframework.util.StringUtils;
 
+import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
@@ -284,7 +285,7 @@ public class ExcelUtils {
     /* lt do*/
 
 
-    public static byte[] ExamExcelByIsDo(List<ExcelCidAndVidObject> list, Map<Integer,Integer> map, HttpServletResponse response) {
+    public static void ExamExcelByIsDo(List<ExcelCidAndVidObject> list, Map<Integer,Integer> map, HttpServletResponse response) {
 
 
         Workbook workbook = new XSSFWorkbook();
@@ -330,22 +331,35 @@ public class ExcelUtils {
         } catch (UnsupportedEncodingException e) {
             throw new RuntimeException(e);
         }
-        response.setContentType("application/msexcel;charset=utf-8");
-        response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
+        response.setContentType("application/octet-stream");
+        response.setHeader("Content-disposition", "attachment;filename=practiceSituation.xlsx");
         try {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            workbook.write(baos);
-            byte[] bytes = baos.toByteArray();
-            //workbook.write(response.getOutputStream());
-            return  bytes;
+            response.flushBuffer();
         } catch (IOException e) {
             throw new RuntimeException(e);
+        }
+        try {
+            /*ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            workbook.write(baos);
+            byte[] bytes = baos.toByteArray();*/
+            ServletOutputStream outputStream = response.getOutputStream();
+            workbook.write(outputStream);
+            outputStream.flush();
+            outputStream.close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }finally {
+            try {
+                workbook.close();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         }
 
 
     }
 
-    public static  byte[] ExamExcelByScore(List<ExcelCidAndVidObject> list, Map<Integer,Integer> map, HttpServletResponse response) {
+    public static  void ExamExcelByScore(List<ExcelCidAndVidObject> list, Map<Integer,Integer> map, HttpServletResponse response) {
 
 
         Workbook workbook = new XSSFWorkbook();
@@ -391,16 +405,28 @@ public class ExcelUtils {
         } catch (UnsupportedEncodingException e) {
             throw new RuntimeException(e);
         }
-        response.setContentType("application/msexcel;charset=utf-8");
-        response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
+        response.setContentType("application/octet-stream");
+        response.setHeader("Content-disposition", "attachment;filename=practiceSituation.xlsx");
         try {
-            //workbook.write(response.getOutputStream());
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            workbook.write(baos);
-            byte[] bytes = baos.toByteArray();
-            return bytes;
+            response.flushBuffer();
         } catch (IOException e) {
             throw new RuntimeException(e);
+        }
+        try {
+            //workbook.write(response.getOutputStream());
+            ServletOutputStream outputStream = response.getOutputStream();
+            workbook.write(outputStream);
+
+            outputStream.flush();
+            outputStream.close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }finally {
+            try {
+                workbook.close();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         }
 
 

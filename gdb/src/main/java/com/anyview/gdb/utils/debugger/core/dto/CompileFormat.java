@@ -1,5 +1,6 @@
 package com.anyview.gdb.utils.debugger.core.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -35,6 +36,7 @@ public class CompileFormat {
     /**
      * 题目最后更新时间
      */
+
     private Date questionLastUpdated;
     /**
      * 题目内容

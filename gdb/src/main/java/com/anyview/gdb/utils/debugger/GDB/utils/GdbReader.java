@@ -53,6 +53,7 @@ public class GdbReader {
 
             while (reader.read(charBuffer) != -1) {//通过read函数把输出赋值给charBuffer
                 String temp = new String(charBuffer.array());
+                System.out.println(temp);
                 temp = temp.replaceAll("[\u0000]", "");
 //              System.out.print(temp);
                 s.append(temp);

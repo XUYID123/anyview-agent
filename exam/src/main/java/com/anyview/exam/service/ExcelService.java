@@ -12,9 +12,9 @@ import javax.servlet.http.HttpServletResponse;
  */
 public interface ExcelService extends BaseService<Long, Exercise> {
 
-     void getExcelByDoAlready(Integer courseId,Integer tid,String time, HttpServletResponse response );
+     byte[] getExcelByDoAlready(Integer courseId,Integer tid,String time, HttpServletResponse response );
 
-     void getExcelByScore(Integer courseId, Integer tid, String time, HttpServletResponse response);
+     byte[] getExcelByScore(Integer courseId, Integer tid, String time, HttpServletResponse response);
 
 
 }

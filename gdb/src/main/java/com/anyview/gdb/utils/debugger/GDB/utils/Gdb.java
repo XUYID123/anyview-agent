@@ -159,6 +159,7 @@ public class Gdb {
             if (!b.equals("")) breakPoints.add(b);
         }
 
+
         //状态可以用重复运行，运行，debug，重复debug
         this.status = status;
         cmd = "start\n";
@@ -211,31 +212,39 @@ public class Gdb {
         //这里读的就是"gdb", "-x", "init.gdb", dir + "Dx"这句话gdb的输出，判断有没有错误提示(如果有的话就结束)。把结果赋值给data
         gdbReader.read(data);
 
+        System.out.println("data1 =  "+data);
+
 
         //让gdb执行tb random(int)命令
         writer.write("tb random(int)\n");
         writer.flush();
         gdbReader.read(data);
+        System.out.println("data2 =   "+data);
         //每运行一次都要停在check函数中，以判断结果是否正确，以及根据不同状态做不同处理
         writer.write("b check_exec_printf\n");
         writer.flush();
         gdbReader.read(data);
+        System.out.println("data3 =   "+data);
         //阻塞在scanf，通知前端输入数据
         writer.write("b scanf\n");
         writer.flush();
         gdbReader.read(data);
+        System.out.println("data4 =   "+data);
         //阻塞在getchar，通知前端输入数据
         writer.write("b getchar\n");
         writer.flush();
         gdbReader.read(data);
+        System.out.println("data5 =   "+data);
         //阻塞在av_scan，通知前端输入数据
         writer.write("b av_scan\n");
         writer.flush();
         gdbReader.read(data);
+        System.out.println("data6 =   "+data);
         //阻塞在av-getchar，通知前端输入数据
         writer.write("b av_getchar\n");
         writer.flush();
         gdbReader.read(data);
+        System.out.println("data7 =   "+data);
         if (status.contains("Debug")) {
             writer.write("b av_free\n");
             writer.flush();
@@ -247,6 +256,7 @@ public class Gdb {
 //            writer.flush();
 //            gdbReader.read(data);
         }
+        System.out.println("data8 =   "+data);
 
         writer.write("p anyview_main\n");
         writer.flush();
@@ -263,7 +273,7 @@ public class Gdb {
         writer.flush();
         //读取题目代码的输出
         gdbReader.flush(data);
-
+        System.out.println("data9 =   "+data);
         //判断是否已经结束，重定向(主要是对有断点，有可能停在其他文件中)
         if (!data.isEnd())
             redirect();
@@ -271,6 +281,7 @@ public class Gdb {
         //回到学生文件后，设置调试细节信息
         setDebugDetails();
 
+        System.out.println("data10 =   "+data);
         return data;
     }
 

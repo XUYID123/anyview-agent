@@ -34,7 +34,7 @@ public class ExamPlanExcelServiceImpl extends BaseServiceImpl<Long, Exercise> im
 
 
     @Override
-    public void getExcelByDoAlready(Integer courseId, Integer tid, String time, HttpServletResponse response) {
+    public  byte[] getExcelByDoAlready(Integer courseId, Integer tid, String time, HttpServletResponse response) {
         List<ExcelCidAndVidObject> vidObjectList = excelMapper.getCidAndCname(tid, time, courseId);
 
         HashMap<Integer,Integer> map = new HashMap<>();
@@ -78,12 +78,13 @@ public class ExamPlanExcelServiceImpl extends BaseServiceImpl<Long, Exercise> im
         for (ExcelVidTotalNum excelVidTotalNum : VidTotalNum) {
             map.put(excelVidTotalNum.getVid(),excelVidTotalNum.getTotalNum());
         }
-        ExcelUtils.ExamExcelByIsDo(vidObjectList,map,response);
+        return ExcelUtils.ExamExcelByIsDo(vidObjectList, map, response);
+
 
     }
 
     @Override
-    public void getExcelByScore(Integer courseId, Integer tid, String time, HttpServletResponse response) {
+    public  byte[] getExcelByScore(Integer courseId, Integer tid, String time, HttpServletResponse response) {
         List<ExcelCidAndVidObject> vidObjectList = excelMapper.getCidAndCname(tid, time, courseId);
         HashMap<Integer,Integer> map = new HashMap<>();
         Iterator<ExcelCidAndVidObject> iterator = vidObjectList.iterator();
@@ -130,7 +131,7 @@ public class ExamPlanExcelServiceImpl extends BaseServiceImpl<Long, Exercise> im
         for (ExcelVidTotalNum excelVidTotalNum : VidTotalNum) {
             map.put(excelVidTotalNum.getVid(),excelVidTotalNum.getTotalNum());
         }
-        ExcelUtils.ExamExcelByScore(vidObjectList,map,response);
+       return  ExcelUtils.ExamExcelByScore(vidObjectList,map,response);
 
     }
 

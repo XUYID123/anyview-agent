@@ -284,7 +284,7 @@ public class ExcelUtils {
     /* lt do*/
 
 
-    public static void ExamExcelByIsDo(List<ExcelCidAndVidObject> list, Map<Integer,Integer> map, HttpServletResponse response) {
+    public static byte[] ExamExcelByIsDo(List<ExcelCidAndVidObject> list, Map<Integer,Integer> map, HttpServletResponse response) {
 
 
         Workbook workbook = new XSSFWorkbook();
@@ -333,7 +333,11 @@ public class ExcelUtils {
         response.setContentType("application/msexcel;charset=utf-8");
         response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
         try {
-            workbook.write(response.getOutputStream());
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            workbook.write(baos);
+            byte[] bytes = baos.toByteArray();
+            //workbook.write(response.getOutputStream());
+            return  bytes;
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -341,7 +345,7 @@ public class ExcelUtils {
 
     }
 
-    public static void ExamExcelByScore(List<ExcelCidAndVidObject> list, Map<Integer,Integer> map, HttpServletResponse response) {
+    public static  byte[] ExamExcelByScore(List<ExcelCidAndVidObject> list, Map<Integer,Integer> map, HttpServletResponse response) {
 
 
         Workbook workbook = new XSSFWorkbook();
@@ -390,7 +394,11 @@ public class ExcelUtils {
         response.setContentType("application/msexcel;charset=utf-8");
         response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
         try {
-            workbook.write(response.getOutputStream());
+            //workbook.write(response.getOutputStream());
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            workbook.write(baos);
+            byte[] bytes = baos.toByteArray();
+            return bytes;
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

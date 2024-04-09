@@ -38,8 +38,8 @@ public class ExcelController {
         UserInfo userInfo = JwtUtil.getCurrentUser(token);
         if (userInfo.isStudent()) return ResultDto.buildSimpleErrorMessage("没有权限");
         if (courseId==null) return ResultDto.buildSimpleErrorMessage("参数输入不合理");
-        excelService.getExcelByDoAlready(courseId, Math.toIntExact(userInfo.getId()),time,response);
-        return null;
+        byte[] excelByDoAlready = excelService.getExcelByDoAlready(courseId, Math.toIntExact(userInfo.getId()), time, response);
+        return ResultDto.buildSuccessData(excelByDoAlready);
     }
 
     @PostMapping("/byScore")
@@ -52,9 +52,8 @@ public class ExcelController {
         if (userInfo.isStudent()) return ResultDto.buildSimpleErrorMessage("没有权限");
         if (courseId==null) return ResultDto.buildSimpleErrorMessage("参数输入不合理");
 
-        excelService.getExcelByScore(courseId, Math.toIntExact(userInfo.getId()),time,response);
-
-        return null;
+        byte[] excelByScore = excelService.getExcelByScore(courseId, Math.toIntExact(userInfo.getId()), time, response);
+        return ResultDto.buildSuccessData(excelByScore);
 
     }
 

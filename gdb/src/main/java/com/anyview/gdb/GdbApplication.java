@@ -19,9 +19,11 @@ import org.springframework.context.annotation.Configuration;
 public class GdbApplication {
 
     public static void main(String[] args) {
+
         SpringApplication.run(GdbApplication.class, args);
         // ReleaseSource.releaseDx();
         ReleaseSource.releaseDebugService();
+
     }
 }
 

@@ -302,7 +302,7 @@ public class GdbCodeHandler extends CodeHandler {
         }
 
         if (exeFile.exists()) {
-            Future<?> future = executorService.submit(() -> {
+            Future<?> future = executorService1.submit(() -> {
                 try {
                     List<String> breakPoints = new ArrayList<>();
                     //如果错误数据不为空，这里的errorOrder就是在CodeController中给codeservice赋值的
@@ -347,6 +347,7 @@ public class GdbCodeHandler extends CodeHandler {
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("RunThread unCatch Exception: {}", errors);
                 }
+                System.out.println(312);
             });
 
             try {

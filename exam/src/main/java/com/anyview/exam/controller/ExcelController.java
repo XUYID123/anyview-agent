@@ -31,29 +31,24 @@ public class ExcelController {
 
     @PostMapping("/byDoAlready")
     @ExamControllerLog(description = "导出学生excel成绩 通过是否做题为标准作为得分依据")
-    public ResultDto getExcelByDoAlready(@RequestParam("courseId") Integer courseId, @RequestParam("time") String time, @RequestHeader("token") String token,
+    public void getExcelByDoAlready(@RequestParam("courseId") Integer courseId, @RequestParam("time") String time, @RequestHeader("token") String token,
                                          HttpServletRequest request, HttpServletResponse response){
 
 
         UserInfo userInfo = JwtUtil.getCurrentUser(token);
-        if (userInfo.isStudent()) return ResultDto.buildSimpleErrorMessage("没有权限");
-        if (courseId==null) return ResultDto.buildSimpleErrorMessage("参数输入不合理");
-        byte[] excelByDoAlready = excelService.getExcelByDoAlready(courseId, Math.toIntExact(userInfo.getId()), time, response);
-        return ResultDto.buildSuccessData(excelByDoAlready);
+        excelService.getExcelByDoAlready(courseId, Math.toIntExact(userInfo.getId()), time, response);
+
     }
 
     @PostMapping("/byScore")
     @ExamControllerLog(description = "导出学生excel成绩 通过是否做题为标准作为得分依据")
-    public ResultDto getExcelByScore(@RequestParam("courseId") Integer courseId, @RequestParam("time") String time, @RequestHeader("token") String token,
+    public void getExcelByScore(@RequestParam("courseId") Integer courseId, @RequestParam("time") String time, @RequestHeader("token") String token,
                                      HttpServletRequest request, HttpServletResponse response){
 
 
         UserInfo userInfo = JwtUtil.getCurrentUser(token);
-        if (userInfo.isStudent()) return ResultDto.buildSimpleErrorMessage("没有权限");
-        if (courseId==null) return ResultDto.buildSimpleErrorMessage("参数输入不合理");
+        excelService.getExcelByScore(courseId, Math.toIntExact(userInfo.getId()), time, response);
 
-        byte[] excelByScore = excelService.getExcelByScore(courseId, Math.toIntExact(userInfo.getId()), time, response);
-        return ResultDto.buildSuccessData(excelByScore);
 
     }
 

@@ -158,8 +158,19 @@ public interface QuestionDao extends BaseDao<Long, Question>{
 	int getQuestionLanguageByExerciseId(@Param("exerciseId") int exerciseId);
 
 
+	/**
+	 *
+	 * @param Lid
+	 * @param chapter
+	 * @return
+	 */
     List<String> getQuestionName(@Param("Lid")Integer Lid, @Param("chapter") Integer chapter );
 
+	/**
+	 *
+	 * @param Lid
+	 * @return
+	 */
 	String getOneQuestionName(@Param("Lid")Integer Lid);
 
 }

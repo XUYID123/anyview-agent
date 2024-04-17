@@ -405,6 +405,12 @@ public class AnalLocal {
             if(freedAddresses.contains(address)) {
                 address+="(freed)";
             }
+
+            if(address.contains("'\\")){
+                index = address.indexOf("'\\");
+                address = address.substring(0,index-1);
+            }
+
             var.setValue(address);
         }
         return members;
@@ -732,7 +738,8 @@ public class AnalLocal {
         //Visualization visualization = new Visualization();
         VisualVariate visualVariate = new VisualVariate();
         for (VisualData v : visualData) {
-            if (type.equals(v.getType())) {
+            List<String> typeNameList = JSON.toJavaObject(JSON.parseArray(v.getTypeName()), List.class);
+            if (type.equals(v.getType()) || typeNameList.contains(type)) {
                 //变量类型
                 visualVariate.setType(type);
 

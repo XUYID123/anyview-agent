@@ -30,13 +30,13 @@ public class ExamStudentIPServiceImpl implements ExamStudentIPService {
     @Override
     public boolean exists(ExamStudentIp examStudentIP){
         QueryWrapper<ExamStudentIp> wrapper = new QueryWrapper<>();
-        wrapper.eq("epId",examStudentIP.getExamId()).eq("userId",examStudentIP.getStudentId());
+        wrapper.eq("epid",examStudentIP.getEpid()).eq("userid",examStudentIP.getUserid());
         return examStudentIPMapper.exists(wrapper);
     }
     @Override
     public int update(ExamStudentIp examStudentIP){
         QueryWrapper<ExamStudentIp> wrapper = new QueryWrapper<>();
-        wrapper.eq("epId",examStudentIP.getExamId()).eq("userId",examStudentIP.getStudentId());
+        wrapper.eq("epid",examStudentIP.getEpid()).eq("userid",examStudentIP.getUserid());
         return examStudentIPMapper.update(examStudentIP,wrapper);
     }
 

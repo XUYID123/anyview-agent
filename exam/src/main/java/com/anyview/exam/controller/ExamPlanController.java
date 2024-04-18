@@ -7,6 +7,8 @@ import com.anyview.constants.ExamplanEnum;
 import com.anyview.constants.OperateMessage;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exam.dao.ExamStudentIPMapper;
+import com.anyview.exam.dto.ExamStudentIP;
 import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
@@ -14,12 +16,14 @@ import com.anyview.exam.util.IpUtil;
 import com.anyview.exam.websocket.WebsocketServer;
 import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -510,5 +514,42 @@ public class ExamPlanController {
     public ResultDto<?> count() {
         return ResultDto.buildSuccessData(WebsocketServer.count());
     }
+
+
+    @Resource
+    private ExamStudentIPService examStudentIPService;
+
+    @PostMapping("/saveExamStudentIP")
+    @ExamControllerLog(description = "保存学生测验时期的ip地址")
+    public ResultDto saveExamStudentIP(@RequestParam("examId")long epId,HttpServletRequest request ){
+        UserInfo userInfo = CurrentUserInfo.get();
+        if (userInfo.isStudent()) {
+            String ipAddress = IpUtil.getIpAddress(request);
+            Long id = userInfo.getId();
+            ExamStudentIP examStudentIP = new ExamStudentIP(null,id,epId,ipAddress);
+
+            if (redisService.get(epId+"_"+id)!=null){
+                return ResultDto.buildSuccessData("ip地址已保存");
+            }
+            boolean exists = examStudentIPService.exists(examStudentIP);
+            if (exists) examStudentIPService.update(examStudentIP);
+            else {
+                redisService.setIfAbsent(epId+"_"+id,examStudentIP,60*20); //20分钟
+                examStudentIPService.insert(examStudentIP);
+            }
+            return ResultDto.buildSuccessData("保存成功");
+        }else {
+            return ResultDto.buildSimpleErrorMessage("该用户不是学生");
+        }
+    }
+
+
+    @GetMapping("/getExamStudentIP")
+    @ExamControllerLog(description = "获取对应测验的学生ip")
+    public ResultDto getExamStudentIP(@RequestParam("examId") Long epId){
+        return ResultDto.buildSuccessData(examStudentIPService.getExamStudentIPByEpId(epId));
+    }
+
+
 
 }

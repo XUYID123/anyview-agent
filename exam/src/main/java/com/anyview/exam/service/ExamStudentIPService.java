@@ -1,6 +1,6 @@
 package com.anyview.exam.service;
 
-import com.anyview.exam.dto.ExamStudentIP;
+import com.anyview.exam.dto.ExamStudentIp;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,12 +13,12 @@ import java.util.List;
 @Service
 public interface ExamStudentIPService {
 
-    int insert(ExamStudentIP examStudentIP);
+    int insert(ExamStudentIp examStudentIP);
 
-    boolean exists(ExamStudentIP examStudentIP);
+    boolean exists(ExamStudentIp examStudentIP);
 
-    int update(ExamStudentIP examStudentIP);
+    int update(ExamStudentIp examStudentIP);
 
-    List<ExamStudentIP> getExamStudentIPByEpId(Long epId);
+    List<ExamStudentIp> getExamStudentIPByEpId(Long epId);
 
 }

@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ExamStudentIP {
+public class ExamStudentIp {
     private Long id;
     private Long studentId;
     private Long examId;

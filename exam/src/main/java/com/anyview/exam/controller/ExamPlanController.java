@@ -534,8 +534,8 @@ public class ExamPlanController {
             boolean exists = examStudentIPService.exists(examStudentIp);
             if (exists) examStudentIPService.update(examStudentIp);
             else {
-                redisService.setIfAbsent(epId+"_"+id,examStudentIp,60*20); //20分钟
-                examStudentIPService.insert(examStudentIp);
+                 examStudentIPService.insert(examStudentIp);
+                 redisService.setIfAbsent(epId+"_"+id,examStudentIp,60*20); //20分钟
             }
             return ResultDto.buildSuccessData("保存成功");
         }else {

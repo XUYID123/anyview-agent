@@ -1,7 +1,8 @@
 package com.anyview.exam.service.Impl;
 
 import com.anyview.exam.dao.ExamStudentIPMapper;
-import com.anyview.exam.dto.ExamStudentIP;
+
+import com.anyview.exam.dto.ExamStudentIp;
 import com.anyview.exam.service.ExamStudentIPService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.stereotype.Service;
@@ -21,27 +22,27 @@ public class ExamStudentIPServiceImpl implements ExamStudentIPService {
     private ExamStudentIPMapper examStudentIPMapper;
 
     @Override
-    public int insert(ExamStudentIP examStudentIP){
+    public int insert(ExamStudentIp examStudentIP){
         return examStudentIPMapper.insert(examStudentIP);
     }
 
 
     @Override
-    public boolean exists(ExamStudentIP examStudentIP){
-        QueryWrapper<ExamStudentIP> wrapper = new QueryWrapper<>();
-        wrapper.eq("epId",examStudentIP.getExamId()).eq("userId",examStudentIP.getStudentId());
+    public boolean exists(ExamStudentIp examStudentIP){
+        QueryWrapper<ExamStudentIp> wrapper = new QueryWrapper<>();
+        wrapper.eq("epid",examStudentIP.getEpid()).eq("userid",examStudentIP.getUserid());
         return examStudentIPMapper.exists(wrapper);
     }
     @Override
-    public int update(ExamStudentIP examStudentIP){
-        QueryWrapper<ExamStudentIP> wrapper = new QueryWrapper<>();
-        wrapper.eq("epId",examStudentIP.getExamId()).eq("userId",examStudentIP.getStudentId());
+    public int update(ExamStudentIp examStudentIP){
+        QueryWrapper<ExamStudentIp> wrapper = new QueryWrapper<>();
+        wrapper.eq("epid",examStudentIP.getEpid()).eq("userid",examStudentIP.getUserid());
         return examStudentIPMapper.update(examStudentIP,wrapper);
     }
 
     @Override
-    public List<ExamStudentIP> getExamStudentIPByEpId(Long epId) {
-        QueryWrapper<ExamStudentIP> wrapper = new QueryWrapper<>();
+    public List<ExamStudentIp> getExamStudentIPByEpId(Long epId) {
+        QueryWrapper<ExamStudentIp> wrapper = new QueryWrapper<>();
         wrapper.eq("epId",epId);
         return examStudentIPMapper.selectList(wrapper);
     }

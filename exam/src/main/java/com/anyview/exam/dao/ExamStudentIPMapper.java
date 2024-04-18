@@ -1,6 +1,6 @@
 package com.anyview.exam.dao;
 
-import com.anyview.exam.dto.ExamStudentIP;
+import com.anyview.exam.dto.ExamStudentIp;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Mapper;
  * @description:
  */
 @Mapper
-public interface ExamStudentIPMapper extends BaseMapper<ExamStudentIP> {
+public interface ExamStudentIPMapper extends BaseMapper<ExamStudentIp> {
 
 
 

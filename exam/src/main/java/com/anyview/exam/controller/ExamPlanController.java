@@ -8,7 +8,7 @@ import com.anyview.constants.OperateMessage;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exam.dao.ExamStudentIPMapper;
-import com.anyview.exam.dto.ExamStudentIP;
+import com.anyview.exam.dto.ExamStudentIp;
 import com.anyview.exam.exception.ExamControllerLog;
 import com.anyview.exam.service.*;
 import com.anyview.exam.util.ExamApplicationHelper;
@@ -526,16 +526,16 @@ public class ExamPlanController {
         if (userInfo.isStudent()) {
             String ipAddress = IpUtil.getIpAddress(request);
             Long id = userInfo.getId();
-            ExamStudentIP examStudentIP = new ExamStudentIP(null,id,epId,ipAddress);
+            ExamStudentIp examStudentIp = new ExamStudentIp(null,id,epId,ipAddress);
 
             if (redisService.get(epId+"_"+id)!=null){
                 return ResultDto.buildSuccessData("ip地址已保存");
             }
-            boolean exists = examStudentIPService.exists(examStudentIP);
-            if (exists) examStudentIPService.update(examStudentIP);
+            boolean exists = examStudentIPService.exists(examStudentIp);
+            if (exists) examStudentIPService.update(examStudentIp);
             else {
-                redisService.setIfAbsent(epId+"_"+id,examStudentIP,60*20); //20分钟
-                examStudentIPService.insert(examStudentIP);
+                 examStudentIPService.insert(examStudentIp);
+                 redisService.setIfAbsent(epId+"_"+id,examStudentIp,60*20); //20分钟
             }
             return ResultDto.buildSuccessData("保存成功");
         }else {

@@ -57,6 +57,9 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     @Resource
     private ExerciseDao exerciseDao;
 
+    @Resource
+    private LabExerciseDao labExerciseDao;
+
     @Override
     @PostConstruct
     public void setBaseDao() {
@@ -965,6 +968,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
 
     @Override
     public List<VisualDto<Integer, Integer>> visualScheme(Long schemeId, List<Long> classIds, int proportion) {
+        List<VisualDto<Integer, Integer>> dtos = new LinkedList<>();
         // 题目
         List<Question> questions = questionDao.findBySchemeId(schemeId);
         if (questions == null || questions.size() <= 0) {
@@ -991,7 +995,6 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         // 做题数据按题目分类
         Map<Long, List<Exercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(Exercise::getPid));
         // 遍历章节
-        List<VisualDto<Integer, Integer>> dtos = new LinkedList<>();
         for (Integer chapter : chaQueMap.keySet()) {
             List<Question> questionList = chaQueMap.get(chapter);
             int chaPast = 0;

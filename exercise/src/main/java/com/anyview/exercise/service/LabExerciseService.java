@@ -146,4 +146,12 @@ public interface LabExerciseService extends BaseService<Long, LabExercise> {
      */
     ResultDto<?> updatePracticeScore(UserInfo user, PracticeScoreDto psd);
 
+    /**
+     * 作业表图形概况
+     *
+     * @param schemeId   作业表id
+     * @param proportion 百分之几的学生完成
+     * @return 有序的图形数组
+     */
+    List<VisualDto<Integer, Integer>> visualScheme(Long schemeId, List<Long> classIds, int proportion);
 }

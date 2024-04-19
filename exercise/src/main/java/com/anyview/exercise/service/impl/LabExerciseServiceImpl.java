@@ -269,6 +269,7 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
                             log.info("班级'{}'作业表'{}'学生'{}'题目'{}'没有做题数据", classId, schemeId, student.getId(), labQuestion.getId());
                             continue;
                         }
+                        //通过实验题id获取练习题id
                         List<Long> pqIds = praQuesMap.get(labQuestion.getId());
                         if (!IterableUtils.isEmpty(stuPraExeMap.get(student.getId()))) {
                             Map<Long, PracticeQuestionExercise> stuPra = stuPraExeMap
@@ -705,4 +706,52 @@ public class LabExerciseServiceImpl extends BaseServiceImpl<Long, LabExercise> i
         return ResultDto.buildSimpleErrorMessage("修改失败，请联系管理员！");
     }
 
+    @Override
+    public List<VisualDto<Integer, Integer>> visualScheme(Long schemeId, List<Long> classIds, int proportion) {
+        List<VisualDto<Integer, Integer>> dtos = new LinkedList<>();
+        //题目
+        List<LabQuestion> questions = labQuestionDao.findBySchemeId(schemeId);
+        if (questions == null || questions.size() <= 0) {
+            log.info("作业表{}没有题目", schemeId);
+            throw new DataSimpleException("该作业表没有题目");
+        }
+        //按章节划分
+        Map<Integer,List<LabQuestion>> chaQueMap = questions.stream().collect(Collectors.groupingBy(LabQuestion::getChapter));
+        //做题数据
+        List<LabExercise> exercises = new LinkedList<>();
+        //总人数
+        int num = 0;
+        for(Long classId : classIds){
+            //查找的参数
+            Map<String, Object> simpleFindParams = new HashMap<>(5);
+            simpleFindParams.put("classId", classId);
+            simpleFindParams.put("schemeId", schemeId);
+            List<LabExercise> exerciseList = labExerciseDao.simpleFindList(simpleFindParams);
+            if (exerciseList == null || exerciseList.size() <= 0){
+                log.info("作业表{}班级{}没有做题数据", schemeId, classId);
+                continue;
+            }
+            exercises.addAll(exerciseList);
+            num += classAndStudentDao.howManyStudents(classId);
+        }
+        //目标人数
+        int target = num * proportion/100;
+        //做题数据按题目分类
+        Map<Long, List<LabExercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(LabExercise::getQuestionId));
+        for (Integer chapter : chaQueMap.keySet()){
+            List<LabQuestion> questionList = chaQueMap.get(chapter);
+            int chaPast = 0;
+            for (LabQuestion question : questionList){
+                List<LabExercise> exerciseList = proExeMap.get(question.getId());
+                if (exerciseList == null || exerciseList.size() <= 0){
+                    log.info("作业表{}题目{}没有做题数据",schemeId,question.getId());
+                    continue;
+                }
+                chaPast += (int)exerciseList.stream().filter(e->ExamplanEnum.StudentExamExerciseStatusEnum.pass.getValue().equals(e.getExerciseStatus())).count() >= target ? 1 : 0;
+            }
+            dtos.add(new VisualDto<>(chapter,"第" + chapter + "章",chaPast,questionList.size()));
+        }
+        dtos.sort(new SortComparator(VisualDto.class,"id"));
+        return dtos;
+    }
 }

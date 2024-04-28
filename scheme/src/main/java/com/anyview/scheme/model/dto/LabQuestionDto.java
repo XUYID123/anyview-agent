@@ -5,6 +5,7 @@ import com.anyview.entity.KnowledgePoint;
 import com.anyview.entity.base.MultiRoleControllable;
 import lombok.Data;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -81,5 +82,8 @@ public class LabQuestionDto extends MultiRoleControllable {
 
     /** 所属题库名称 */
     private String questionBankName;
+
+    /** 实验题截至时间 */
+    private Date finishTime;
 
 }

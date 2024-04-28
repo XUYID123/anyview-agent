@@ -62,6 +62,9 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
     @Resource
     private UserFeignService userFeignService;
 
+    @Resource
+    private LabSchemeContentFinishTimeDao labSchemeContentFinishTimeDao;
+
     @Override
     @PostConstruct
     protected void setBaseDao() {
@@ -166,10 +169,14 @@ public class LabSchemeContentServiceImpl extends BaseServiceImpl<Long, LabScheme
             PageHelper.startPage(pageNumber, pageSize);
         }
         List<LabQuestion> labQuestions = labQuestionDao.findBySchemeIdAndQuestionName(params);
+        // 获取截止时间
+        Long schemeId = (Long) params.get("schemeId");
         List<LabQuestionDto> labQuestionDtos =  labQuestions.stream().map(p->{
+            LabSchemeContentFinishTime time = labSchemeContentFinishTimeDao.findBySchemeIdAndLabQuestionId(schemeId, p.getId());
             DozerBeanMapper dozerBeanMapper = new DozerBeanMapper();
             LabQuestionDto labQuestionDto = dozerBeanMapper.map(p,LabQuestionDto.class);
-            labQuestionDto.setSchemeId((Long)params.get("schemeId"));
+            labQuestionDto.setSchemeId(schemeId);
+            labQuestionDto.setFinishTime(time.getFinishTime());
             return labQuestionDto;
         }).collect(Collectors.toList());
         PageInfo<LabQuestion> pageInfo = new PageInfo<>(labQuestions);

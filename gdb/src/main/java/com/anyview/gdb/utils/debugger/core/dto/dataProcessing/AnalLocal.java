@@ -28,7 +28,9 @@ public class AnalLocal {
 
     private BufferedWriter writer;
 
-    /** 用于变量或参数解析过程中保存变量及其地址对应关系的映射表 */
+    /**
+     * 用于变量或参数解析过程中保存变量及其地址对应关系的映射表
+     */
     private AddressMap addressMap = new AddressMap();
 
     private Map<String, Variate> addressMapNew = new HashMap<>();
@@ -38,22 +40,32 @@ public class AnalLocal {
     private int structNum = 0;
 
     private GdbReader gdbReader;
-    /** 可视化数据表中的所有数据域长度变量名，作为缓存进行快速查询 */
+    /**
+     * 可视化数据表中的所有数据域长度变量名，作为缓存进行快速查询
+     */
     private Map<String, Set<Map<String, String>>> sizeNameMap = new HashMap<>();
-    /** 用于保存被释放的内存地址 */
+    /**
+     * 用于保存被释放的内存地址
+     */
     private List<String> freedAddresses = new ArrayList<>();
-    /** 部分数据结构的长度上限 */
+    /**
+     * 部分数据结构的长度上限
+     */
     private final static Integer sizeUpperLimit = 100;
-    /** 部分数据结构的长度下限 */
+    /**
+     * 部分数据结构的长度下限
+     */
     private final static Integer sizeLowerLimit = 0;
-    /** 多sizeName的固定分隔符 */
+    /**
+     * 多sizeName的固定分隔符
+     */
     private final static String multiSizeNameSplitter = "/";
 
 
     /**
      * 构造方法，初始化成员变量
      *
-     * @param p gdb进程
+     * @param p    gdb进程
      * @param data 存储变量的对象
      */
     public AnalLocal(Process p, Data data) {
@@ -70,6 +82,7 @@ public class AnalLocal {
     public void setFreedAddresses(List<String> freedAddresses) {
         this.freedAddresses = freedAddresses;
     }
+
     /**
      * 按括号匹配规则，将所有局部变量分割
      *
@@ -135,15 +148,16 @@ public class AnalLocal {
     /**
      * 规范化gdb返回的变量与地址数据
      * 部分题目的变量解析会返回如：p = @0x1407ec0: 0x1407ef0 这样的错误地址，需要将冒号前的错误内容删除
-     * @param addrList  gdb提供的变量与地址数据
-     * @return  完成规范化的变量与地址数据
+     *
+     * @param addrList gdb提供的变量与地址数据
+     * @return 完成规范化的变量与地址数据
      */
     public List<String> normalizeAddress(List<String> addrList) {
         for (int i = 0; i < addrList.size(); i++) {
             String addr = addrList.get(i);
             if (addr.contains(":")) {
                 int index = addr.indexOf("=");
-                if(index != -1) {
+                if (index != -1) {
                     //这里需要将“p = ”以及后面的内容切分出来，防止调用split导致变量信息被删除
                     String prefix = addr.substring(0, index + 2);
                     String suffix = addr.substring(index + 2);
@@ -157,7 +171,6 @@ public class AnalLocal {
         }
         return addrList;
     }
-
 
 
     public void getLocalNew(List<VisualData> visualData) throws IOException {
@@ -192,7 +205,7 @@ public class AnalLocal {
         data.setVariables(variables);
     }
 
-    private List<String > getName(String [] variates) {
+    private List<String> getName(String[] variates) {
         List<String> names = new ArrayList<>();
         //获取变量名称
         for (String variate :
@@ -213,17 +226,19 @@ public class AnalLocal {
         name.add(varName);
         return divideType(name).get(0);
     }
+
     /**
      * 分类处理
+     *
      * @param varNames
      * @return
      */
-    public List<Variate> divideType(List<String> varNames) throws IOException{
+    public List<Variate> divideType(List<String> varNames) throws IOException {
         // 给被free掉的变量的value加个free
         List<Variate> vars = new ArrayList<>();
         //获取变量的类型,并且给变量的value、type等赋值
-        for (String name:
-             varNames) {
+        for (String name :
+                varNames) {
             Variate var = new Variate<>();
 
             List<String> members = anaVariateSimpleFiled(var, name);
@@ -249,7 +264,7 @@ public class AnalLocal {
                         }
                         // 多重指针要在type后面加“*”，例如int类型的二重指针，它指向的应该是一个int类型的一重指针，type应该是int*
                         int multi = countString(lastMember, "*");
-                        while (multi >1) {
+                        while (multi > 1) {
                             type += "*";
                             multi--;
                         }
@@ -313,6 +328,7 @@ public class AnalLocal {
             // 处理普通类型指针
             else if (var.getType().contains("*") || lastMember.contains("*")) {
                 var.setInnerObj(anaPointer(var));
+
             }
 
             vars.add(var);
@@ -323,19 +339,20 @@ public class AnalLocal {
 
     /**
      * 解析变量的type、capacity、value属性
-     * @param var 空的variate对象，直接给这个对象设置type、capacity、value
+     *
+     * @param var  空的variate对象，直接给这个对象设置type、capacity、value
      * @param name 变量名称
      * @return 返回变量的ptype信息，方便后面根据变量的类型解析其innerObj
      * @throws IOException
      */
-    private List<String> anaVariateSimpleFiled(Variate var, String name) throws IOException{
-        writer.write("anaType "+name+"\n");
+    private List<String> anaVariateSimpleFiled(Variate var, String name) throws IOException {
+        writer.write("anaType " + name + "\n");
         writer.flush();
 
         String[] split = gdbReader.read(data).split("@\n");
 
         if (split.length < 3) {
-            log.warn("变量{}解析失败，错误信息：{}\n",name,split);
+            log.warn("变量{}解析失败，错误信息：{}\n", name, split);
             return null;
         }
         // 变量的whatis信息
@@ -354,10 +371,10 @@ public class AnalLocal {
                 .trim());
 
         //设置变量的capacity属性
-        if (size.contains("Cannot")){
+        if (size.contains("Cannot")) {
             var.setCapacity(0);
         } else {
-            var.setCapacity(Integer.parseInt(size.substring(size.indexOf("=") + 2 ).trim()));
+            var.setCapacity(Integer.parseInt(size.substring(size.indexOf("=") + 2).trim()));
         }
 
         // 将变量的ptype信息分割，此处是针对结构体变量，结构体变量的ptype包括其所有属性
@@ -376,7 +393,7 @@ public class AnalLocal {
                 firstMember.contains("union") ||
                 firstMember.contains("["))
                 && !lastMember.contains("*")) {
-            writer.write("p &("+name+")\n");
+            writer.write("p &(" + name + ")\n");
         }
         // 指针，p 获取的是指针所指向的地址；普通变量，p 获取的是变量的值
         else {
@@ -402,13 +419,13 @@ public class AnalLocal {
                 address = address.substring(index + 2).trim();
             }
 
-            if(freedAddresses.contains(address)) {
-                address+="(freed)";
+            if (freedAddresses.contains(address)) {
+                address += "(freed)";
             }
 
-            if(address.contains("'\\")){
+            if (address.contains("'\\")) {
                 index = address.indexOf("'\\");
-                address = address.substring(0,index-1);
+                address = address.substring(0, index - 1);
             }
 
             var.setValue(address);
@@ -418,6 +435,7 @@ public class AnalLocal {
 
     /**
      * 解析指针
+     *
      * @param par 指针变量
      * @return 返回解析完成的指针所指向的变量
      * @throws IOException
@@ -429,22 +447,55 @@ public class AnalLocal {
             return null;
         }
 
+        //处理双指针
+        if (par.getType().contains("**")) {
+            List<List> list = new ArrayList<>();
+            writer.write("p n\n");
+            writer.flush();
+            String size = gdbReader.flush(data);
+            size = size.substring(size.indexOf("=") + 2).trim();
+
+            if (size != null || size != "0") {
+
+                writer.write("p " + par.getName() + "\n");
+                writer.flush();
+
+                String address = gdbReader.flush(data);
+                address = address.substring(address.indexOf(")") + 2).trim();
+
+                if (!"0x0".equals(address)) {
+
+                    List<String> tempList = new ArrayList<>();
+
+                    for (int i = 0; i < Integer.parseInt(size); i++) {
+                        tempList.add("*" + par.getName() + "[" + i + "]");
+                    }
+
+                    List<Variate> variates = divideType(tempList);
+                    return variates;
+                }
+            }
+        }
+
+        //普通指针
         List<String> pointerName = new ArrayList<>();
-        pointerName.add("*"+par.getName());
+        pointerName.add("*" + par.getName());
         List<Variate> variates = divideType(pointerName);
 
         return variates;
+
     }
 
     /**
      * 解析数组
      * 先解析出数组中每一个元素的名称，再调用divideType
-     * @param par 数组变量
+     *
+     * @param par        数组变量
      * @param lastMember whatis中最后一行
      * @return 返回解析完成的元素集合
      * @throws IOException
      */
-    private List<Variate> anaArray(Variate par, String lastMember) throws IOException{
+    private List<Variate> anaArray(Variate par, String lastMember) throws IOException {
         List<String> arraysName = new ArrayList<>();
 
         String name = par.getName();
@@ -485,15 +536,14 @@ public class AnalLocal {
     /**
      * 解析结构体，本质是解析出结构体的成员的变量名
      * 例如一个结构体a，有一个成员data，将解析出a->data，再去调用divideType(a->data)
+     *
      * @param elems 结构体的成员列表
-     * @param par 结构体变量
+     * @param par   结构体变量
      * @return 返回解析完成的成员变量集合
      * @throws IOException
      */
-    private List<Variate> anaStruct(List<String> elems, Variate par) throws IOException{
-
+    private List<Variate> anaStruct(List<String> elems, Variate par) throws IOException {
         List<Variate> innerObj = new ArrayList<>();
-
 
         // 判断是否为可视化相关，并且数据域长度需要额外解析的类型
         boolean isAnalyzeMemberSize = false;
@@ -557,8 +607,8 @@ public class AnalLocal {
 
             if (isAnalyzeMemberSize == true && nameMap != null) {
                 // 获取nameMap中type与sizeName的映射关系
-                for(Map<String, String> map: nameMap) {
-                    if(map.get(elem) != null && isElemExist(elems, map.get(elem))) {
+                for (Map<String, String> map : nameMap) {
+                    if (map.get(elem) != null && isElemExist(elems, map.get(elem))) {
                         isNeedToDealMemberSize = true;
                         String sizeName = map.get(elem);
                         Variate variate = anaStructMemberSize(par, elem, sizeName);
@@ -594,8 +644,9 @@ public class AnalLocal {
 
     /**
      * 解析需要可视化的结构体变量数据域的长度
-     * @param par 结构体变量
-     * @param elem 结构体的数据域名称
+     *
+     * @param par      结构体变量
+     * @param elem     结构体的数据域名称
      * @param sizeName 结构体中代表数据域长度的成员名称
      * @return 返回解析完成的数据域的变量，将添加到par的innerObj中
      * @throws IOException
@@ -615,14 +666,14 @@ public class AnalLocal {
             // 上述情况下，bias 即为 +1，添加到下面的size中
             int bias = 0;
             int index = sizeName.indexOf("#");
-            if(index != -1) {
+            if (index != -1) {
                 bias = evalBias(sizeName.substring(index + 1));
                 sizeName = sizeName.substring(0, index);
             }
             // 当sizeName是类似m*n的情况时，将m与n分别保存到sizeNameList中
             // 若并非此情况，则sizeNameList长度为1，唯一元素为sizeName，方便统一处理
             String[] sizeNameList;
-            if(sizeName.contains("*")) {
+            if (sizeName.contains("*")) {
                 sizeNameList = sizeName.split("\\*");
             } else {
                 sizeNameList = new String[1];
@@ -630,13 +681,13 @@ public class AnalLocal {
             }
             // 将字符串的size转换成数字，并进行合法性判断与偏移处理
             List<Integer> shape = new ArrayList<>();
-            for(String s: sizeNameList) {
+            for (String s : sizeNameList) {
                 elemName = (par.getName() + memStr + s).replace("*", "");
                 //把G.vexs换成G.n 这样就可以打印出这个G有多少个顶点，然后遍历查询
                 writer.write("p " + elemName + "\n");
                 writer.flush();
                 String value = gdbReader.read(data);
-                if(value.indexOf("=") != -1) {
+                if (value.indexOf("=") != -1) {
                     int size = Integer.parseInt(value.substring(value.indexOf("=") + 2).trim());
                     size += bias;
                     // 添加限制，防止size因为未初始化而产生的随机数导致gdb卡在下面的for循环中
@@ -646,14 +697,14 @@ public class AnalLocal {
                     shape.add(size);
                 }
             }
-            if(!shape.isEmpty()) {
-               // 解析结构体par的内部成员elem的name、type、value等属性
+            if (!shape.isEmpty()) {
+                // 解析结构体par的内部成员elem的name、type、value等属性
                 elemName = (par.getName() + memStr + elem).replace("*", "");
                 anaVariateSimpleFiled(var, elemName);
 
                 List<Variate> arrs = new ArrayList<>(shape.get(0));
                 String arrType = null;
-                for (int i = 0; i <shape.get(0); i++) {
+                for (int i = 0; i < shape.get(0); i++) {
                     String arrName = elemName + "[" + i + "]";
                     Variate arr = divideType(arrName);
 
@@ -669,7 +720,7 @@ public class AnalLocal {
 
                     // 目前的数据结构当中最多是二重指针
                     if (shape.size() >= 2) {
-                        String type = arrType +  "[" +shape.get(1) + "]";
+                        String type = arrType + "[" + shape.get(1) + "]";
                         arr.setType(type);
                         arr.setInnerObj(anaArray(arr, null));
                     }
@@ -684,6 +735,7 @@ public class AnalLocal {
 
     /**
      * 获取局部变量和参数并设置于data的variables字段
+     *
      * @param visualData 可视化数据表，用于在变量解析过程中赋值对应的可视化数据
      * @throws IOException
      */
@@ -729,7 +781,8 @@ public class AnalLocal {
 
     /**
      * 根据提供的type获取其可视化数据结构变量
-     * @param type 提供的type
+     *
+     * @param type       提供的type
      * @param visualData 可视化数据表
      * @return type对应的可视化数据结构变量
      */
@@ -745,7 +798,7 @@ public class AnalLocal {
 
                 //可视化变量名
                 List<String> typeName = null;
-                if(v.getTypeName()!=null) {
+                if (v.getTypeName() != null) {
                     typeName = JSON.toJavaObject(JSON.parseArray(v.getTypeName()), List.class);
                 }
                 visualVariate.setTypeName(typeName);
@@ -773,19 +826,20 @@ public class AnalLocal {
     /**
      * 用于分析sizeName字符串并转化其JSON格式为sizeNameMap可以接受的Set格式
      * 主要作用是处理多sizeName情况，返回的set格式数据可以包含多sizeName
+     *
      * @param sizeName 要分析sizeName字符串
      * @return Set格式数据结构，内部为sizeName字符串的JSON格式转化为Map格式得到的数据
      */
     private Set<Map<String, String>> analyzeSizeName(String sizeName) {
         Set<Map<String, String>> resultSet = new HashSet<>();
-        if(sizeName.contains(multiSizeNameSplitter)) {
+        if (sizeName.contains(multiSizeNameSplitter)) {
             String[] splittedSizeNames = sizeName.replace("\"", "")
                     .replace("{", "")
                     .replace("}", "")
                     .split(multiSizeNameSplitter);
-            for(String s: splittedSizeNames) {
+            for (String s : splittedSizeNames) {
                 String[] kv = s.split(":");
-                if(kv.length != 2) {
+                if (kv.length != 2) {
                     log.error("处理特殊sizeName发生错误，错误的sizeName为 %s", sizeName);
                     continue;
                 }
@@ -797,8 +851,10 @@ public class AnalLocal {
         }
         return resultSet;
     }
+
     /**
      * 保存可视化数据表中的所有数据域长度变量名到成员变量sizeNameMap中
+     *
      * @param visualData 可视化数据表
      */
     private void storeSizeName(List<VisualData> visualData) {
@@ -812,6 +868,7 @@ public class AnalLocal {
 
     /**
      * 获取下面层数的变量信息
+     *
      * @param name 要查询的变量名
      * @return 查询的变量
      * @throws IOException
@@ -861,7 +918,7 @@ public class AnalLocal {
                     writer.write("whatis " + name + "\n");
                     writer.flush();
                     var.setType(gdbReader.read(data).replace("type = ", "").trim());
-                    if(var.getType().contains("&")) {
+                    if (var.getType().contains("&")) {
                         var.setIsCite(1);//说明此变量是引用变量
                     }
                     //你只是获取了这个变量的名字和类型和值(有可能是具体的值，也有可能是地址)，classify是为了解析这个value为地址，解析出来之后赋值给var的innerObj
@@ -887,7 +944,7 @@ public class AnalLocal {
                  value = {data = 76 'L', lchild = 0x623230, rchild = 0x623200, mark = 0}
      */
     private Variate classify(Variate var) throws IOException {
-        if(var.getIsCite()==2) {
+        if (var.getIsCite() == 2) {
             //说明在第二次解析引用变量，此时要加多*。这里是为了补救引用变量解析的bug
             writer.write("ptype *" + var.getName() + "\n");
             //第3次及以上解析引用变量就正常解析便可
@@ -895,13 +952,13 @@ public class AnalLocal {
         } else {
             writer.write("ptype " + var.getName() + "\n");
         }
-        if(var.getIsCite()==1) {
-            var.setIsCite(var.getIsCite()+1);
+        if (var.getIsCite() == 1) {
+            var.setIsCite(var.getIsCite() + 1);
         }
         writer.flush();
         String type = gdbReader.read(data).replace("type = ", "").trim();
         // ptype得到的type类型可能与var.getType中的不同，这种情况存在于动态多维数组指针中，需要将维度信息复制过去
-        if(!type.contains("[") && var.getType().contains("[")) {
+        if (!type.contains("[") && var.getType().contains("[")) {
             String rawType = var.getType();
             type += rawType.substring(rawType.indexOf("["), rawType.lastIndexOf("]") + 1);
         }
@@ -1008,7 +1065,7 @@ public class AnalLocal {
         writer.flush();
         String capacity = gdbReader.read(data).trim();
         int index = capacity.indexOf("=");
-        if(index != -1) {
+        if (index != -1) {
             capacity = capacity.substring(index + 2);
         }
         try {
@@ -1055,6 +1112,7 @@ public class AnalLocal {
 
     /**
      * 处理可视化数据结构中指针类型数据域
+     *
      * @param pointer
      * @return 该指针是否具有可视化数据域
      * @throws IOException
@@ -1065,8 +1123,8 @@ public class AnalLocal {
 
         int arrowIndex = parentVar.lastIndexOf("->");
         int dotIndex = parentVar.lastIndexOf(".");
-        if(dotIndex != -1 || arrowIndex != -1) {
-            if(dotIndex > arrowIndex) {
+        if (dotIndex != -1 || arrowIndex != -1) {
+            if (dotIndex > arrowIndex) {
                 parentVar = parentVar.substring(0, dotIndex);
             } else {
                 parentVar = parentVar.substring(0, arrowIndex);
@@ -1100,12 +1158,12 @@ public class AnalLocal {
             if (index != -1) {
                 memberName = memberName.substring(index + 1);
             }
-            memberName = memberName.replaceAll( "\\d+" , "" );
+            memberName = memberName.replaceAll("\\d+", "");
 
             // 获取nameMap中type与sizeName的映射关系
             String sizeName = null;
-            for(Map<String, String> map: nameMap) {
-                if(map.get(memberName) != null) {
+            for (Map<String, String> map : nameMap) {
+                if (map.get(memberName) != null) {
                     sizeName = map.get(memberName);
                     break;
                 }
@@ -1117,14 +1175,14 @@ public class AnalLocal {
                 // 上述情况下，bias 即为 +1，添加到下面的size中
                 int bias = 0;
                 index = sizeName.indexOf("#");
-                if(index != -1) {
+                if (index != -1) {
                     bias = evalBias(sizeName.substring(index + 1));
                     sizeName = sizeName.substring(0, index);
                 }
                 // 当sizeName是类似m*n的情况时，将m与n分别保存到sizeNameList中
                 // 若并非此情况，则sizeNameList长度为1，唯一元素为sizeName，方便统一处理
                 String[] sizeNameList;
-                if(sizeName.contains("*")) {
+                if (sizeName.contains("*")) {
                     sizeNameList = sizeName.split("\\*");
                 } else {
                     sizeNameList = new String[1];
@@ -1132,12 +1190,12 @@ public class AnalLocal {
                 }
                 // 将字符串的size转换成数字，并进行合法性判断与偏移处理
                 List<Integer> shape = new ArrayList<>();
-                for(String s: sizeNameList) {
+                for (String s : sizeNameList) {
                     //把G.vexs换成G.n 这样就可以打印出这个G有多少个顶点，然后遍历查询
                     writer.write("p " + pointer.getName().replace(memberName, s) + "\n");
                     writer.flush();
                     String value = gdbReader.read(data);
-                    if(value.indexOf("=") != -1) {
+                    if (value.indexOf("=") != -1) {
                         int size = Integer.parseInt(value.substring(value.indexOf("=") + 2).trim());
                         size += bias;
                         // 添加限制，防止size因为未初始化而产生的随机数导致gdb卡在下面的for循环中
@@ -1147,7 +1205,7 @@ public class AnalLocal {
                         shape.add(size);
                     }
                 }
-                if(!shape.isEmpty()) {
+                if (!shape.isEmpty()) {
                     List<Variate<?>> arr = new ArrayList<>(shape.get(0));
                     for (int i = 0; i < shape.get(0); i++) {
                         Variate<?> elem = new Variate<>();
@@ -1163,7 +1221,7 @@ public class AnalLocal {
                         writer.write("whatis " + name + "\n");
                         writer.flush();
                         value = gdbReader.read(data).replace("type = ", "").trim();
-                        for(int j = 1; j < shape.size(); j++){
+                        for (int j = 1; j < shape.size(); j++) {
                             value += "[" + shape.get(j) + "]";
                         }
                         elem.setType(value);
@@ -1179,6 +1237,7 @@ public class AnalLocal {
 
     /**
      * 分析处理指针的innerObj
+     *
      * @param pointer
      * @throws IOException
      */
@@ -1238,6 +1297,7 @@ public class AnalLocal {
     /**
      * 数组类型处理
      * 这个函数就是获取数组的维度，数组名
+     *
      * @param var 数组变量
      * @return
      * @throws IOException IOException
@@ -1251,7 +1311,7 @@ public class AnalLocal {
         writer.flush();
         String type = gdbReader.read(data).replace("type = ", "").trim();
         // ptype得到的type类型可能与var.getType中的不同，这种情况存在于动态多维数组指针中，需要将维度信息复制过去
-        if(!type.contains("[") && var.getType().contains("[")) {
+        if (!type.contains("[") && var.getType().contains("[")) {
             String rawType = var.getType();
             type += rawType.substring(rawType.indexOf("["), rawType.lastIndexOf("]") + 1);
         }
@@ -1309,7 +1369,7 @@ public class AnalLocal {
         }
 
         if (!shape.isEmpty()) {//高维度元素
-            if(type.contains("*")) {
+            if (type.contains("*")) {
                 // 若var是指针，原先else块中的指令会获得指向这个指针的指针地址，而不是这个指针本身的地址
                 writer.write("p " + varName + "\n");
             } else {
@@ -1320,7 +1380,7 @@ public class AnalLocal {
             start = value.lastIndexOf(")");
             ////设置数组对象的value(本身的地址)，如果是最后一维a[0][5]的话，它的value就是它实际的值
             int subLength = start + 2;
-            if(value.length() - 1 >= subLength){
+            if (value.length() - 1 >= subLength) {
                 value = value.substring(subLength);
             }
             array.setValue(value);
@@ -1345,7 +1405,7 @@ public class AnalLocal {
 
             start = value.indexOf("=");
             int subLength = start + 2;
-            if(value.length() - 1 >= subLength){
+            if (value.length() - 1 >= subLength) {
                 value = value.substring(subLength);
             }
 
@@ -1473,7 +1533,7 @@ public class AnalLocal {
     }
 
     @SuppressWarnings("unchecked")
-    private  <T extends Serializable> T clone(T obj){
+    private <T extends Serializable> T clone(T obj) {
         T cloneObj = null;
         try {
             //写入字节流
@@ -1498,23 +1558,24 @@ public class AnalLocal {
 
     /**
      * 用于计算处理数据域长度变量名中的#号后的表达式为数字形式
+     *
      * @param str 数据域长度变量名中的#号后的表达式
      * @return 表达式的数字形式
      */
     private Integer evalBias(String str) {
-        if(str.length() < 1) {
+        if (str.length() < 1) {
             return 0;
         }
         String strNum;
         try {
-            if(str.contains("+")) {
+            if (str.contains("+")) {
                 strNum = str.substring(1);
                 return Integer.parseInt(strNum);
-            } else if(str.contains("-")) {
+            } else if (str.contains("-")) {
                 strNum = str.substring(1);
                 return -Integer.parseInt(strNum);
             }
-        } catch(NumberFormatException e) {
+        } catch (NumberFormatException e) {
             StringWriter errors = new StringWriter();
             e.printStackTrace(new PrintWriter(errors));
             log.warn("evalBias Exception: {}", errors);
@@ -1525,13 +1586,14 @@ public class AnalLocal {
 
     /**
      * 获取字符串str中ch的数量
+     *
      * @param str
      * @param ch
      * @return 返回ch的个数
      */
     private int countString(String str, String ch) {
-        String s = str.replace(ch,"");
-        return (str.length() - s.length())   / ch.length();
+        String s = str.replace(ch, "");
+        return (str.length() - s.length()) / ch.length();
     }
 
 }

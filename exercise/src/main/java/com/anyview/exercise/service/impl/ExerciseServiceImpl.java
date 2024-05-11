@@ -57,9 +57,6 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     @Resource
     private ExerciseDao exerciseDao;
 
-    @Resource
-    private LabExerciseDao labExerciseDao;
-
     @Override
     @PostConstruct
     public void setBaseDao() {

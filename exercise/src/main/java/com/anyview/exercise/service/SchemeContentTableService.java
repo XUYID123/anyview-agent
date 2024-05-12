@@ -16,6 +16,8 @@ public interface SchemeContentTableService extends BaseService<Long, SchemeConte
 
     int getLabCountByVid(Long vid);
 
+    int getCourseDesignCountBySchemeId(Long vid);
+
     /**
      * 根据作业表id获取所有SchemeContentTable
      * @param vId 作业表id

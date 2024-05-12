@@ -447,7 +447,7 @@ public class AnalLocal {
             return null;
         }
 
-        //处理双指针
+        //处理双指针(目前仅支持DS08ES10这题)
         if (par.getType().contains("**")) {
             List<List> list = new ArrayList<>();
             writer.write("p n\n");
@@ -455,7 +455,7 @@ public class AnalLocal {
             String size = gdbReader.flush(data);
             size = size.substring(size.indexOf("=") + 2).trim();
 
-            if (size != null || size != "0") {
+            if ((size != null) && (size != "0") && !size.contains("symbol")) {
 
                 writer.write("p " + par.getName() + "\n");
                 writer.flush();
@@ -466,16 +466,38 @@ public class AnalLocal {
                 if (!"0x0".equals(address)) {
 
                     List<String> tempList = new ArrayList<>();
+                    List<String> tempList2 = new ArrayList<>();
 
                     for (int i = 0; i < Integer.parseInt(size); i++) {
-                        tempList.add("*" + par.getName() + "[" + i + "]");
+                        tempList.add(par.getName() + "[" + i + "]");
                     }
 
                     List<Variate> variates = divideType(tempList);
+
                     return variates;
                 }
             }
         }
+
+        //目前仅支持DS08ES10这题
+        if (par.getName().contains("G.arcs") && "int *".equals(par.getType())) {
+            List<String> tempList = new ArrayList<>();
+
+            writer.write("p n\n");
+            writer.flush();
+            String size = gdbReader.flush(data);
+            size = size.substring(size.indexOf("=") + 2).trim();
+
+            if (size != null || size != "0") {
+                for (int i = 0; i < Integer.parseInt(size); i++) {
+                    tempList.add(par.getName() + "[" + i + "]");
+                }
+                List<Variate> variates = divideType(tempList);
+                return variates;
+            }
+
+        }
+
 
         //普通指针
         List<String> pointerName = new ArrayList<>();
@@ -496,6 +518,7 @@ public class AnalLocal {
      * @throws IOException
      */
     private List<Variate> anaArray(Variate par, String lastMember) throws IOException {
+
         List<String> arraysName = new ArrayList<>();
 
         String name = par.getName();
@@ -518,6 +541,7 @@ public class AnalLocal {
         }
 
         for (int i = 0; i < length; i++) {
+
             String elemName;
             // 数组指针：name = a    type = int (*)[3]，数组内元素的变量名应该为 (*a)[0]
             if (type.contains("(*)")) {

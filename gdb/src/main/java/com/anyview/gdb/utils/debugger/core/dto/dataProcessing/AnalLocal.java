@@ -480,7 +480,7 @@ public class AnalLocal {
         }
 
         //目前仅支持DS08ES10这题
-        if (par.getName().contains("G.arcs") && "int *".equals(par.getType())) {
+        if (par.getName().contains("G") && "int *".equals(par.getType())) {
             List<String> tempList = new ArrayList<>();
 
             writer.write("p n\n");

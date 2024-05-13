@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.LabSchemeContentFinishTimeDao">
+    <resultMap id="LabSchemeContentFinishTimeMap" type="com.anyview.entity.LabSchemeContentFinishTime">
+        <result property="schemeId" column="scheme_id"/>
+        <result property="labQuestionId" column="question_id"/>
+        <result property="finishTime" column="FinishTime"/>
+    </resultMap>
+
+    <select id="findBySchemeIdAndLabQuestionId" resultType="com.anyview.entity.LabSchemeContentFinishTime">
+        SELECT *
+        FROM t_lab_question AS tlq
+        LEFT JOIN t_lab_scheme_content AS tlsc ON tlq.id = tlsc.question_id
+        WHERE tlq.id = #{labQuestionId} AND tlsc.scheme_id = #{schemeId}
+    </select>
+</mapper>

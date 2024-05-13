@@ -87,7 +87,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             } else if (QuestionEnum.questionKind.LAB_QUESTION.getValue().equals(scheme.getQuestionType())) {
                 count = schemeContentTableService.getLabCountByVid(scheme.getId());
             } else if (QuestionEnum.questionKind.Course_Design_QUESTION.getValue().equals(scheme.getQuestionType())) {
-                count = schemeContentTableService.getLabCountByVid(scheme.getId());
+                count = schemeContentTableService.getCourseDesignCountBySchemeId(scheme.getId());
             }
             scheme.setQuestionCount(count);
         }

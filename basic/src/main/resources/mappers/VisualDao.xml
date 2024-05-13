@@ -54,7 +54,7 @@
             AND language_id=#{languageId}
         </if>
         <if test="type!=null">
-            AND type LIKE "%"#{type}"%"
+            AND type LIKE CONCAT("%", #{type}, "%")
         </if>
         ORDER BY type
         <if test="method!=null">

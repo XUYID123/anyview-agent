@@ -430,7 +430,7 @@
         LEFT JOIN managertable 			AS m2 		ON p.UpdatePersonRoleId IN (-1, 1) AND m2.MID = p.UpdatePersonId
         LEFT JOIN teachertable 			AS t2 		ON p.UpdatePersonRoleId = 0 AND t2.TID = p.UpdatePersonId
         WHERE p.Enabled = 1
-        AND p.question_lib_id = 332
+        AND p.question_lib_id = #{bankId}
         GROUP BY p.id
         ORDER BY p.chapter ,p.name
     </select>

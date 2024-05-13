@@ -102,6 +102,9 @@ public class GdbLabCodeHandler extends CodeHandler {
             }
         }
 
+        //这里的questionContent其实已经将所有的文件都换成了一个字符串  转换在之前的代码
+
+        log.info("题目的内容是{}",questionContent);
         //下面这个循环相当于复制这道题目的所有文件到用户对应eid的文件夹里面去。
         try {
             //把econtent转化成一个个文件，包括tool.o，std.o等文件
@@ -142,6 +145,8 @@ public class GdbLabCodeHandler extends CodeHandler {
         setCurrentFileNamesOfGdb(answerCodeInfos);
         this.codingFileInfos = answerCodeInfos;
         questionName = compileInfo.getQuestionFullName();
+
+        //这里执行学生cpp写入
         Future<?> future = executorService.submit(() -> {
             try {
                 // 遍历代码 往当前用户对应这道题的文件夹中的Stu.cpp写入用户自己的答案
@@ -351,11 +356,15 @@ public class GdbLabCodeHandler extends CodeHandler {
         File filePath = new File(path);
         //比较题库文件更新时间与用户的编译文件时间，以确定是否需要更新用户的编译文件
         Date folderLastModified = new Date(filePath.lastModified());
-        log.info("labExerciseId{}的用户关于实验题{}的编译文件最新时间为: {}", compileInfo.getLabExerciseId(), fullName, folderLastModified);
+
+        log.info("labExerciseId{}的用户关于课程设计题目{}的编译文件最新时间为: {}",
+                compileInfo.getLabExerciseId(), fullName, folderLastModified);
+
         Date questionLastUpdated = compileInfo.getQuestionLastUpdated();
-        log.info("题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
+        log.info("课程设计题目{}的文件最新时间为: {}", fullName, questionLastUpdated);
         // 删除文件，避免之前的编译文件残留
         cleanFiles();
+
         cmpResult = runCompileLab(compileInfo, compileInfo.getContent());
         return cmpResult;
     }

@@ -422,6 +422,7 @@
             ,p.type
             ,p.remark
             ,p.UpdateTime
+            ,p.question_lib_id
             ,IFNULL(m2.NAME, t2.TName) AS UpdatePerson
             ,GROUP_CONCAT(kp.number,' ',kp.name SEPARATOR ';') AS number_and_name_of_knowledgePoints
         FROM practice_question AS p

@@ -461,7 +461,7 @@ public class AnalLocal {
                 String size = gdbReader.flush(data);
                 size = size.substring(size.indexOf("=") + 2).trim();
 
-                if ((size != null) && (size != "0") && !size.contains("symbol")) {
+                if ((size != null) && (size != "0") && !size.contains("symbol") && !size.contains("address")) {
 
                     writer.write("p " + par.getName() + "\n");
                     writer.flush();

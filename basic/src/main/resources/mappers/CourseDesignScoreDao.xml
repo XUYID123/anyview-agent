@@ -13,7 +13,7 @@
     </resultMap>
     <insert id="insert" parameterType="com.anyview.entity.CourseDesignScore">
         INSERT INTO t_course_design_score
-        (id, student_id, course_design_exercise_id, score,
+        (id, student_id, course_desgin_exercise_id, score,
          submit_time, update_person_id, update_person_role_id,
          update_time, create_person_id, create_person_role_id, create_time)
         VALUES (#{id}, #{studentId}, #{courseDesignExerciseId}, #{score},
@@ -29,14 +29,14 @@
         SELECT score, submit_time,
                update_person_role_id, update_person_id,
                update_time, create_person_role_id, create_person_id,
-               create_time, id, student_id, course_design_exercise_id
+               create_time, id, student_id, course_desgin_exercise_id
         FROM t_course_design_score cds
         WHERE cds.enabled = 1
           AND cds.student_id IN (
             SELECT SID
             FROM class_studenttable cs
             WHERE CID = #{classId})
-          AND cds.course_design_exercise_id IN (
+          AND cds.course_desgin_exercise_id IN (
             SELECT tce.id
             FROM t_course_design_exercise tce
             WHERE tce.question_id = #{courseDesignQuestionId}
@@ -46,11 +46,11 @@
         SELECT score, submit_time,
                update_person_role_id, update_person_id,
                update_time, create_person_role_id, create_person_id,
-               create_time, id, student_id, course_design_exercise_id
+               create_time, id, student_id, course_desgin_exercise_id
         FROM t_course_design_score cds
         WHERE cds.enabled = 1
         AND cds.student_id = #{studentId}
-        AND cds.course_design_exercise_id = #{CourseDesignExerciseId}
+        AND cds.course_desgin_exercise_id = #{CourseDesignExerciseId}
         LIMIT 1
     </select>
 
@@ -61,7 +61,7 @@
             `student_id` = #{studentId},
         </if>
         <if test="courseDesignExerciseId != null">
-            course_design_exercise_id = #{courseDesignExerciseId},
+            course_desgin_exercise_id = #{courseDesignExerciseId},
         </if>
         <if test="submitTime != null">
             submit_time = #{submitTime},

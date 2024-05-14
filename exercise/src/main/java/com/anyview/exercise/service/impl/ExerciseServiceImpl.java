@@ -1254,8 +1254,7 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
             sList.forEach(s->s.setClassName(classEntity.getName()));
             studentList.addAll(sList);
         });
-
-        Map<Long, Student> studentMap = studentList.stream().collect(Collectors.toMap(Student::getId, s -> s));
+        Map<Long, Student> studentMap = studentList.stream().collect(Collectors.toMap(Student::getId, s -> s, (existing, replacement) -> existing));
         List<StuRecentHotDetailDto.StudentHotInfo> mostCompleteStu = new LinkedList<>();
         List<StuRecentHotDetailDto.StudentHotInfo> mostCompileStu = new LinkedList<>();
         List<StuRecentHotDetailDto.StudentHotInfo> mostRunStu = new LinkedList<>();
@@ -1284,7 +1283,6 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
                 mostErrorDataStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),student.getClassName(), errorDataMap.get(sid)));
             }
         });
-
         StuRecentHotDetailDto stuRecentHotDetailDto = new StuRecentHotDetailDto();
 
         stuRecentHotDetailDto.setMostErrorDataStu(StuRecentHotDetailDto.getMostList(mostErrorDataStu));

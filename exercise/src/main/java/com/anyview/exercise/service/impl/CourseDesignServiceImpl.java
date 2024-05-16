@@ -227,7 +227,7 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
                             log.info("班级'{}'作业表'{}'学生'{}'题目'{}'没有做题数据", classId, schemeId, student.getId(), courseDesignQuestion.getId());
                             continue;
                         }
-                        //获取课程设计题状态
+                        //获取课程设计题状态 1表示已提交 2表示已批改
                         if (courseDesignExercise.getExerciseStatus() == 1){
                             isSubmit.add(1);
                             isCorrect.add(0);

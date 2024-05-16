@@ -27,6 +27,11 @@ public class StuRecentHotDetailDto {
         private String name;
 
         /**
+         * 班级id
+         */
+        private Long classId;
+
+        /**
          * 班级名字
          */
         private String className;

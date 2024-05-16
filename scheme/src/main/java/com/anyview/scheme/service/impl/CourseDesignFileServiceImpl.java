@@ -116,7 +116,10 @@ public class CourseDesignFileServiceImpl implements CourseDesignFileService {
         fileInformation.setReadFrequency(0);
         fileInformation.setRecentReadTime(new Date());
         // 去除日期和后缀模糊查询，保证只有一个文件
-        if (fileInformationDao.findByRealityNameLike(realityName.substring(0, realityName.length() - 12)) != null) {
+        FileInformation byRealityNameLike = fileInformationDao.findByRealityNameLike(realityName.substring(0, realityName.length() - 16));
+        if (byRealityNameLike != null) {
+            // 获取原数据的id定位到这条数据进行更新
+            fileInformation.setId(byRealityNameLike.getId());
             fileInformationDao.update(fileInformation);
         }else {
             fileInformationDao.insert(fileInformation);

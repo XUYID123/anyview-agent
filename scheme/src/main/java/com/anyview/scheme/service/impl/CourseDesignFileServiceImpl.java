@@ -75,10 +75,7 @@ public class CourseDesignFileServiceImpl implements CourseDesignFileService {
         realityName = username + studentName + time + "." + extension;
         // 设置保存目录
 //        timeDir += "/" + "courseDesign";
-        insertOrUpdateFileInformation(realityName, filename);
-        Long fileId = fileInformationDao.findByRealityNameLike(realityName).getId();
-        // 关联练习和文件
-        fileCourseDesignExerciseDao.insertWithCourseDesignExerciseId(fileId, exerciseId, student.getId(), timeDir);
+        insertOrUpdateFileInformation(realityName, filename, exerciseId, student, timeDir);
         isSuccess = minioUtil.uploadFile(realityName, timeDir, multipartFile);
         //根据不同类型返回不同result
         JSONObject object = new JSONObject();
@@ -107,7 +104,7 @@ public class CourseDesignFileServiceImpl implements CourseDesignFileService {
      * 存储文件信息到数据库
      */
     // TODO: 覆盖文件这里还是有点问题，这样不能关联到练习，现在这种名字用户名的判断，可能导致题目冲突，互相覆盖
-    private void insertOrUpdateFileInformation(String realityName, String filename) {
+    private void insertOrUpdateFileInformation(String realityName, String filename, Long exerciseId, Student student, String timeDir) {
         UserInfo userInfo = SchemeApplicationHelper.getCurrentUserInfo();
         FileInformation fileInformation = new FileInformation();
         fileInformation.setCreatedUserData(userInfo);
@@ -123,6 +120,9 @@ public class CourseDesignFileServiceImpl implements CourseDesignFileService {
             fileInformationDao.update(fileInformation);
         }else {
             fileInformationDao.insert(fileInformation);
+            Long fileId = fileInformationDao.findByRealityNameLike(realityName).getId();
+            // 首次上传文件需要关联练习和文件
+            fileCourseDesignExerciseDao.insertWithCourseDesignExerciseId(fileId, exerciseId, student.getId(), timeDir);
         }
     }
 

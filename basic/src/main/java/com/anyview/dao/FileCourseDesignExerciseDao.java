@@ -1,6 +1,7 @@
 package com.anyview.dao;
 
 import com.anyview.entity.FileCourseDesignExercise;
+import com.anyview.entity.FileStoreInformation;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -28,4 +29,12 @@ public interface FileCourseDesignExerciseDao {
      * @param exerciseId 练习id
      */
     void deleteByExerciseId(@Param("exerciseId") Long exerciseId);
+
+    /**
+     * 根据学生id和课设练习id获取学生的提交报告的名称和目录
+     * @param studentId 学生id
+     * @param exerciseId 练习id
+     * @return 文件信息对象
+     */
+    FileStoreInformation getFileInformationByStudentIdAndExerciseId(Long studentId, Long exerciseId);
 }

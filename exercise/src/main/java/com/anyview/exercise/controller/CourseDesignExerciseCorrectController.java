@@ -6,6 +6,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.CourseDesignScore;
 import com.anyview.exercise.dto.CourseDesignScoreDto;
+import com.anyview.exercise.service.CourseDesignFileService;
 import com.anyview.exercise.service.CourseDesignService;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,6 +24,9 @@ import java.util.List;
 public class CourseDesignExerciseCorrectController {
     @Resource
     private CourseDesignService courseDesignService;
+
+    @Resource
+    private CourseDesignFileService courseDesignFileService;
     /**
      * 指定教师、作业表下，相关班级的每个章节数据总结列表
      *
@@ -109,5 +113,11 @@ public class CourseDesignExerciseCorrectController {
     @PostMapping("/practice/score")
     public ResultDto<?> updateScore(@RequestBody CourseDesignScoreDto courseDesignScore){
         return courseDesignService.updateCourseDesignScore(CurrentUserInfo.get(),courseDesignScore);
+    }
+
+    @GetMapping("/getFileInformation")
+    public ResultDto<?> getFile(@RequestParam(value = "studentId") Long studentId,
+                                @RequestParam(value = "exerciseId") Long exerciseId) {
+        return ResultDto.buildSuccessData(courseDesignFileService.getFileInformation(studentId, exerciseId));
     }
 }

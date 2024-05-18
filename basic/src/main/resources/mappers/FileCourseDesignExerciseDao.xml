@@ -19,4 +19,13 @@
         SELECT id, courseDesign_exercise_id, file_info_id, student_id, dir FROM file_coursedesign_exercise
         WHERE courseDesign_exercise_id = #{exerciseId}
     </select>
+
+    <select id="getFileInformationByStudentIdAndExerciseId"
+            resultType="com.anyview.entity.FileStoreInformation">
+        SELECT fi.reality_name, fce.dir
+        FROM file_coursedesign_exercise AS fce
+                 INNER JOIN file_information AS fi ON fce.file_info_id = fi.id
+        WHERE fce.student_id = #{studentId}
+          AND fce.courseDesign_exercise_id = #{exerciseId}
+    </select>
 </mapper>

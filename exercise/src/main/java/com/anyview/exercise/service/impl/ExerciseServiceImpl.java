@@ -57,9 +57,6 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
     @Resource
     private ExerciseDao exerciseDao;
 
-    @Resource
-    private LabExerciseDao labExerciseDao;
-
     @Override
     @PostConstruct
     public void setBaseDao() {
@@ -1255,39 +1252,38 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         classDao.findListByIds(classIds).forEach(classEntity -> {
             List<Student> sList = studentDao.findByClassId(classEntity.getId());
             sList.forEach(s->s.setClassName(classEntity.getName()));
+            sList.forEach(s->s.setClassId(classEntity.getId()));
             studentList.addAll(sList);
         });
-
-        Map<Long, Student> studentMap = studentList.stream().collect(Collectors.toMap(Student::getId, s -> s));
+        Map<Long, Student> studentMap = studentList.stream().collect(Collectors.toMap(Student::getId, s -> s, (existing, replacement) -> existing));
         List<StuRecentHotDetailDto.StudentHotInfo> mostCompleteStu = new LinkedList<>();
         List<StuRecentHotDetailDto.StudentHotInfo> mostCompileStu = new LinkedList<>();
         List<StuRecentHotDetailDto.StudentHotInfo> mostRunStu = new LinkedList<>();
         List<StuRecentHotDetailDto.StudentHotInfo> mostDebugStu = new LinkedList<>();
         List<StuRecentHotDetailDto.StudentHotInfo> mostErrorDataStu = new LinkedList<>();
         studentMap.forEach((sid,student)->{
-            mostCompleteStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),student.getClassName(),completeOperationMap.getOrDefault(sid,0L).intValue()));
+            mostCompleteStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),student.getClassId(),student.getClassName(),completeOperationMap.getOrDefault(sid,0L).intValue()));
 
             if (!Objects.isNull(runOperationMap.get(sid))){
-                mostRunStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),student.getClassName(),runOperationMap.get(sid).intValue()));
+                mostRunStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),student.getClassId(),student.getClassName(),runOperationMap.get(sid).intValue()));
             }
 
             if (!Objects.isNull(debugOperationMap.get(sid))){
-                mostDebugStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),student.getClassName(),debugOperationMap.get(sid).intValue()));
+                mostDebugStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),student.getClassId(),student.getClassName(),debugOperationMap.get(sid).intValue()));
             }
 
             if (!Objects.isNull(compileOperationMap.get(sid))){
                 int count = compileOperationMap.get(sid).intValue() - runOperationMap.getOrDefault(sid,0L).intValue()
                         - debugOperationMap.getOrDefault(sid,0L).intValue();
                 if (count!=0) {
-                    mostCompileStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),student.getClassName(),count));
+                    mostCompileStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),student.getClassId(),student.getClassName(),count));
                 }
             }
 
             if (!Objects.isNull(errorDataMap.get(sid))){
-                mostErrorDataStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),student.getClassName(), errorDataMap.get(sid)));
+                mostErrorDataStu.add(new StuRecentHotDetailDto.StudentHotInfo(student.getId(),student.getUsername(),student.getName(),student.getClassId(),student.getClassName(), errorDataMap.get(sid)));
             }
         });
-
         StuRecentHotDetailDto stuRecentHotDetailDto = new StuRecentHotDetailDto();
 
         stuRecentHotDetailDto.setMostErrorDataStu(StuRecentHotDetailDto.getMostList(mostErrorDataStu));

@@ -31,13 +31,14 @@
         )
     </insert>
 
-    <update id="update">
+    <update id="update" parameterType="com.anyview.entity.FileInformation">
         UPDATE file_information
         SET
-        name = #{name},
-        read_frequency = #{readFrequency},
-        recent_read_time = #{recentReadTime}
-        WHERE reality_name = #{realityName}
+            name = #{name},
+            reality_name = #{realityName},
+            read_frequency = #{readFrequency},
+            recent_read_time = #{recentReadTime}
+        WHERE id = #{id}
     </update>
 
     <select id="findByRealityName" resultMap="fileInformationMap">

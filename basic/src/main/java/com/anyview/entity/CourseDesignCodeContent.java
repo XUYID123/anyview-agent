@@ -28,5 +28,10 @@ public class CourseDesignCodeContent implements AnyviewEntity  {
      */
     private String path;
     private Long codeContentId;
+    /**
+     * 是否可以被删除
+     * 1可删，0不可删
+     */
+    private Integer canDel;
 
 }

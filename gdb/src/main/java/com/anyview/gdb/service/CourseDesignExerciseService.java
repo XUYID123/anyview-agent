@@ -3,7 +3,9 @@ package com.anyview.gdb.service;
 import com.anyview.dto.ResultDto;
 import com.anyview.entity.CourseDesignCodeContent;
 import com.anyview.entity.CourseDesignExercise;
+import com.anyview.gdb.dto.CourseDesignCodeInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfoNew;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import org.apache.ibatis.annotations.Param;
 
@@ -42,7 +44,7 @@ public interface CourseDesignExerciseService {
      * @param codeInfo          代码信息集合
      * @return 保存结果
      */
-    ResultDto<?> saveCode(Long courseDesignExerciseId, List<CodingFileInfo> codeInfo,Boolean isTeacher);
+    ResultDto<?> saveCode(Long courseDesignExerciseId, List<CodingFileInfoNew> codeInfo, Boolean isTeacher);
 
     /**
      * 获取做题数据
@@ -79,5 +81,10 @@ public interface CourseDesignExerciseService {
      */
     int getQuestionLanguageByExerciseId(@Param("exerciseId") long courseDesignExerciseId);
 
-
+    /**
+     * 删除学生自己创建的文件
+     * @param courseDesignExerciseCodeInfo 做题数据，文件
+     * @return 统一返回
+     */
+    ResultDto<?> delFileCreatedByStu(CourseDesignCodeInfo courseDesignExerciseCodeInfo);
 }

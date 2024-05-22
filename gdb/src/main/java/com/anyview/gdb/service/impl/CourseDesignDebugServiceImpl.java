@@ -11,12 +11,16 @@ import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.VisualData;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfoNew;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.PointChangeInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
+import com.anyview.gdb.utils.debugger.core.dto.courseDesign.DebugInfoCourseDesign;
+import com.anyview.gdb.utils.debugger.core.dto.courseDesign.RunInfoCourseDesign;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.*;
 import com.anyview.gdb.vo.BreakPointVo;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
@@ -64,35 +68,53 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
     }
 
     @Override
-    public ResultDto<?> executeStartDebug(DebugInfo debugInfo) {
+    public ResultDto<?> executeStartDebug(DebugInfoCourseDesign debugInfoCourseDesign) {
 //        ResultDto<?> resultDto = labCodeService.executeCompile(debugInfo);
 //        if (!resultDto.toString().contains("编译成功<br>")) {
 //            return resultDto;
 //        }
 
-        CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(debugInfo.getLabExerciseId());
+        CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(debugInfoCourseDesign.getLabExerciseId());
         // 获取作业答案中的观测点
         List<String> watchPointList = formatWatchPointList(courseDesignExercise.getWatchPoints());
         // 根据问题更新时间决定是否重置做题数据
         Date updateTime = courseDesignExercise.getUpdateTime();
         CourseDesignQuestion courseDesignQuestion = courseDesignQuestionService.getById(courseDesignExercise.getQuestionId());
-        debugInfo.setContent(courseDesignQuestion.getQuestionContent());
+        debugInfoCourseDesign.setContent(courseDesignQuestion.getQuestionContent());
         Date questionUpdateTime = courseDesignQuestion.getUpdatedDate();
 
         if (updateTime == null || updateTime.before(questionUpdateTime)) {
             courseDesignExercise.setUpdateTime(Calendar.getInstance().getTime());
         }
+
+        //把DebugInfoCourseDesign转换为DebugInfo(因为这里是用lab的来运行的，所以要转换一下类)
+        DebugInfo debugInfo = debugInfoCourseDesignToDebugInfo(debugInfoCourseDesign);
+
+
+
+
+        System.out.println("士大夫   debugInfoCourseDesign = " +debugInfoCourseDesign);
+        System.out.println("士大夫   debugInfo = " +debugInfo);
+
+
+
+
+
+
+
+
+
         Data data = getHandlerOfCurUserIfNullWillReCreate(courseDesignQuestion.getLanguage(), 0).startDebugLab(debugInfo, visualData, watchPointList);
         // 结果集
         Map<String, Object> dtoMap = new HashMap<>();
         // data.Exception ?
-        if (!debugInfo.getIsTeacher()) {
-            setCourseDesignExerciseBreakPoint(courseDesignExercise, debugInfo.getBreakPointInfo());
+        if (!debugInfoCourseDesign.getIsTeacher()) {
+            setCourseDesignExerciseBreakPoint(courseDesignExercise, debugInfoCourseDesign.getBreakPointInfo());
             // 保存代码信息
-            if(courseDesignExerciseService.saveCode(courseDesignExercise.getId(), debugInfo.getBreakPointInfo(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()){
+            if(courseDesignExerciseService.saveCode(courseDesignExercise.getId(), debugInfoCourseDesign.getBreakPointInfo(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()){
                 log.error("运行时代码保存失败!: " + "\n"
                         + "lebExerciseId: " + courseDesignExercise.getId() + "\n"
-                        + "codeInfos:" + debugInfo.getBreakPointInfo()
+                        + "codeInfos:" + debugInfoCourseDesign.getBreakPointInfo()
                 );
                 // 代码保存不成功，service内已经回滚
                 dtoMap.put(ADDITIONAL_INFO, createAdditionError("代码保存失败！"));
@@ -163,7 +185,7 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
     @Override
     public ResultDto<?> getBreakpoints(Long courseDesignExerciseId) {
 
-        List<CourseDesignCodeContent> codeContentList = courseDesignCodeContentDao.queryAllCourseDesignExerciseByLabExerciseId(courseDesignExerciseId);
+        List<CourseDesignCodeContent> codeContentList = courseDesignCodeContentDao.queryAllCourseDesignExerciseByCourseDesignExerciseId(courseDesignExerciseId);
         List<BreakPointVo> breakPointVos = codeContentList
                 .stream()
                 .map(codeContent ->
@@ -332,15 +354,36 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
      * @param courseDesignExercise courseDesignExercise
      * @param updateBreakPointInfo 更新后的断点信息
      */
-    private void setCourseDesignExerciseBreakPoint(CourseDesignExercise courseDesignExercise, List<CodingFileInfo> updateBreakPointInfo){
+    private void setCourseDesignExerciseBreakPoint(CourseDesignExercise courseDesignExercise, List<CodingFileInfoNew> updateBreakPointInfo){
         List<CourseDesignCodeContent> codeContentList = courseDesignExercise.getCodeContentList();
         for (CourseDesignCodeContent codeContent : codeContentList) {
-            for (CodingFileInfo codingFileInfo : updateBreakPointInfo) {
+            for (CodingFileInfoNew codingFileInfo : updateBreakPointInfo) {
                 if(codeContent.getPath().equals(codingFileInfo.getPath())){
                     codeContent.setBreakpoint(JSON.toJSONString(codingFileInfo.getBreakPoints().split(COMMA)));
                 }
             }
         }
+    }
+
+    /**
+     * 把DebugInfoCourseDesign转换为DebugInfo
+     * @param debugInfoCourseDesign  调试运行消息格式
+     * @return 实验题调试消息格式
+     */
+    public DebugInfo debugInfoCourseDesignToDebugInfo(DebugInfoCourseDesign debugInfoCourseDesign){
+        DebugInfo debugInfo = new DebugInfo();
+
+        List<CodingFileInfo> codingFileInfoList = new ArrayList<>();
+        for (CodingFileInfoNew codeInfoNew : debugInfoCourseDesign.getBreakPointInfo()) {
+            CodingFileInfo codingFileInfo = new CodingFileInfo();
+            BeanUtils.copyProperties(codingFileInfo,codeInfoNew);
+            codingFileInfoList.add(codingFileInfo);
+        }
+
+        BeanUtils.copyProperties(debugInfo,debugInfoCourseDesign);
+        debugInfo.setBreakPointInfo(codingFileInfoList);
+
+        return debugInfo;
     }
 
 }

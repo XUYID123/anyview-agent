@@ -5,6 +5,8 @@ import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.CourseDesignCodeService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
+import com.anyview.gdb.utils.debugger.core.dto.courseDesign.CompileInfoCourseDesign;
+import com.anyview.gdb.utils.debugger.core.dto.courseDesign.RunInfoCourseDesign;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.ExeInputInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
@@ -33,14 +35,14 @@ public class CourseDesignCodeController {
     @PostMapping("/compile")
     @XdbControllerLog(description = "用户请求执行编译操作")
     @UpdateXdbLastOperateTime
-    public ResultDto<?> compile(@RequestBody CompileInfo compileInfo) throws TransformerConfigurationException {
+    public ResultDto<?> compile(@RequestBody CompileInfoCourseDesign compileInfo) throws TransformerConfigurationException {
         return courseDesignCodeService.executeCompile(compileInfo);
     }
 
     @PostMapping("/run")
     @XdbControllerLog(description = "用户请求执行编译操作")
     @UpdateXdbLastOperateTime
-    public ResultDto<?> run(@RequestBody RunInfo runInfo) throws TransformerConfigurationException {
+    public ResultDto<?> run(@RequestBody RunInfoCourseDesign runInfo) throws TransformerConfigurationException {
         return courseDesignCodeService.executeRun(runInfo);
     }
     /**

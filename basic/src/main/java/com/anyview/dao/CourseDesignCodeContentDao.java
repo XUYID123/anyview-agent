@@ -1,6 +1,5 @@
 package com.anyview.dao;
 
-import com.anyview.entity.CodeContent;
 import com.anyview.entity.CourseDesignCodeContent;
 import org.apache.ibatis.annotations.Param;
 
@@ -46,6 +45,13 @@ public interface CourseDesignCodeContentDao  extends BaseDao<Long, CourseDesignC
      * @param eid courseDesignExerciseId 课设练习题id
      * @return 课设题内容
      */
-    List<CourseDesignCodeContent> queryAllCourseDesignExerciseByLabExerciseId(@Param("eid")Long eid);
+    List<CourseDesignCodeContent> queryAllCourseDesignExerciseByCourseDesignExerciseId(@Param("eid")Long eid);
+
+    /**
+     * 根据eid和文件名查询所有数据
+     * @param eid courseDesignExerciseId 课设练习题id
+     * @return 课设题内容
+     */
+    CourseDesignCodeContent queryCourseDesignExerciseByCourseDesignExerciseIdAndPath(@Param("eid")Long eid,@Param("path")String path);
 
 }

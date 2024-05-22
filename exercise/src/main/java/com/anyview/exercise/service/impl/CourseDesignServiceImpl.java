@@ -283,7 +283,7 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
         CorrectStuCourseDesignDto result = new CorrectStuCourseDesignDto();
         CourseDesignExercise courseDesignExercise = courseDesignExerciseDao.findByCourseDesignQuestionIdAndStudentId(schemeId,courseDesignQuestionId,studentId);
         //获取学生代码
-        List<CourseDesignCodeContent> stuCode =courseDesignCodeContentDao.queryAllCourseDesignExerciseByLabExerciseId(courseDesignExercise.getId());
+        List<CourseDesignCodeContent> stuCode =courseDesignCodeContentDao.queryAllCourseDesignExerciseByCourseDesignExerciseId(courseDesignExercise.getId());
         result.setEContent(stuCode);
         //获取成绩信息
         CourseDesignScore score = courseDesignScoreDao.findByCourseDesignExerciseIdAndStudentId(courseDesignExercise.getId(),studentId);

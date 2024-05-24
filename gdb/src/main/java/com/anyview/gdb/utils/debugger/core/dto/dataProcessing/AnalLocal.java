@@ -300,6 +300,7 @@ public class AnalLocal {
                     writer.write("getType " + var.getType().replaceAll(" ", "") + " " + cvar.getType().replaceAll(" ", "") + "\n");
                     writer.flush();
                     String[] types = gdbReader.read(data).split("\n");
+
                     if (types[0].contains("*") && types[0].contains(types[1])) {
                         if (cvar.getInnerObj() != null) {
                             var.setInnerObj(cvar.getInnerObj());
@@ -346,6 +347,7 @@ public class AnalLocal {
      * @throws IOException
      */
     private List<String> anaVariateSimpleFiled(Variate var, String name) throws IOException {
+
         writer.write("anaType " + name + "\n");
         writer.flush();
 
@@ -441,7 +443,6 @@ public class AnalLocal {
      * @throws IOException
      */
     private List<Variate> anaPointer(Variate par) throws IOException {
-
         // void指针是无类型指针，不能对其进行解析
         if ("void *".equals(par.getType())) {
             return null;
@@ -451,12 +452,12 @@ public class AnalLocal {
         if (par.getType().contains("**")) {
 
             String name = par.getName();
-            if(name.contains("G")){
+            if (name.contains("G")) {
                 name = name.substring(0, name.indexOf("."));
 
                 String sizeName = name + ".n";
 
-                writer.write("p "+ sizeName+ "\n");
+                writer.write("p " + sizeName + "\n");
                 writer.flush();
                 String size = gdbReader.flush(data);
                 size = size.substring(size.indexOf("=") + 2).trim();
@@ -494,7 +495,7 @@ public class AnalLocal {
 
             String sizeName = name + ".n";
 
-            writer.write("p "+ sizeName+ "\n");
+            writer.write("p " + sizeName + "\n");
             writer.flush();
             String size = gdbReader.flush(data);
             size = size.substring(size.indexOf("=") + 2).trim();
@@ -575,6 +576,7 @@ public class AnalLocal {
      * @throws IOException
      */
     private List<Variate> anaStruct(List<String> elems, Variate par) throws IOException {
+
         List<Variate> innerObj = new ArrayList<>();
 
         // 判断是否为可视化相关，并且数据域长度需要额外解析的类型
@@ -658,7 +660,6 @@ public class AnalLocal {
                 names.add(name);
             }
 
-
         }
         innerObj.addAll(divideType(names));
 
@@ -666,6 +667,11 @@ public class AnalLocal {
     }
 
     private boolean isElemExist(List<String> elems, String sizeName) {
+
+        if (sizeName.contains("#")) {
+            sizeName = sizeName.substring(0, sizeName.indexOf("#"));
+        }
+
         for (String elem : elems) {
             if (elem.contains(sizeName)) {
                 return true;

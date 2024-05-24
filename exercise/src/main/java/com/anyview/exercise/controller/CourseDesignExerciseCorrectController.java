@@ -8,9 +8,11 @@ import com.anyview.entity.CourseDesignScore;
 import com.anyview.exercise.dto.CourseDesignScoreDto;
 import com.anyview.exercise.service.CourseDesignFileService;
 import com.anyview.exercise.service.CourseDesignService;
+import com.anyview.utils.JwtUtil;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -119,5 +121,34 @@ public class CourseDesignExerciseCorrectController {
     public ResultDto<?> getFile(@RequestParam(value = "studentId") Long studentId,
                                 @RequestParam(value = "exerciseId") Long exerciseId) {
         return ResultDto.buildSuccessData(courseDesignFileService.getFileInformation(studentId, exerciseId));
+    }
+
+    /**
+     * 作业表图形概况
+     *
+     * @param token      请求头
+     * @param term       学期
+     * @param courseId   课程id
+     * @param schemeId   作业表id
+     * @param classId    班级id数组
+     * @param proportion 百分之几的学生完成
+     * @return ResultDto<?>
+     */
+    @GetMapping("/visualChart/scheme")
+    public ResultDto<?> visualSchemeTable(@RequestHeader("token") String token,
+                                          Long teacherId,
+                                          Long courseId,
+                                          @RequestParam String term,
+                                          @RequestParam Long schemeId,
+                                          @RequestParam Long[] classId,
+                                          @RequestParam Integer proportion
+    ) {
+        UserInfo currentUser = JwtUtil.getCurrentUser(token);
+        AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
+        if (!role.isTeacher() && !role.isManager()) {
+            throw new RuntimeException("权限不足");
+        }
+        List<Long> classIds = Arrays.asList(classId);
+        return ResultDto.buildSuccessData(courseDesignService.visualScheme(schemeId, classIds, proportion));
     }
 }

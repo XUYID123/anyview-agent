@@ -7,10 +7,7 @@ import com.anyview.dto.UserInfo;
 import com.anyview.entity.CourseDesignExercise;
 import com.anyview.entity.CourseDesignQuestion;
 import com.anyview.entity.CourseDesignScore;
-import com.anyview.exercise.dto.CorrectStuCourseDesignDto;
-import com.anyview.exercise.dto.CourseDesignListDisplayDto;
-import com.anyview.exercise.dto.CourseDesignScoreDto;
-import com.anyview.exercise.dto.LabExerciseListDisplayDto;
+import com.anyview.exercise.dto.*;
 import com.anyview.service.BaseService;
 
 import java.util.List;
@@ -72,4 +69,6 @@ public interface CourseDesignService extends BaseService<Long, CourseDesignExerc
      * @return 响应信息
      */
     ResultDto<?> updateCourseDesignScore(UserInfo user, CourseDesignScoreDto courseDesignScore);
+
+    List<VisualDto<Integer, Integer>> visualScheme(Long schemeId, List<Long> classIds, int proportion);
 }

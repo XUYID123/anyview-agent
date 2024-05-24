@@ -7,10 +7,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.SchemeClassDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.entity.*;
-import com.anyview.exercise.dto.CorrectStuCourseDesignDto;
-import com.anyview.exercise.dto.CourseDesignListDisplayDto;
-import com.anyview.exercise.dto.CourseDesignScoreDto;
-import com.anyview.exercise.dto.StuCourseDesignScore;
+import com.anyview.exercise.dto.*;
 import com.anyview.exercise.exception.DataSimpleException;
 import com.anyview.exercise.service.CourseDesignService;
 import com.anyview.exercise.util.PageUtil;
@@ -323,5 +320,56 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
             return ResultDto.buildSuccessMessage("修改成功！");
         }
         return ResultDto.buildSimpleErrorMessage("修改失败，请联系管理员！");
+    }
+
+    @Override
+    public List<VisualDto<Integer, Integer>> visualScheme(Long schemeId, List<Long> classIds, int proportion) {
+        List<VisualDto<Integer, Integer>> dtos = new LinkedList<>();
+        //题目
+        List<CourseDesignQuestion> questions = courseDesignQuestionDao.findBySchemeId(schemeId);
+        if (questions == null || questions.size() <= 0){
+            log.info("作业表{}没有题目", schemeId);
+            throw new DataSimpleException("该作业表没有题目");
+        }
+        //按章节分类
+        Map<Integer, List<CourseDesignQuestion>> chaQueMap = questions.stream().collect(Collectors.groupingBy(CourseDesignQuestion::getChapter));
+        //做题数据
+        List<CourseDesignExercise> exercises = new LinkedList<>();
+        //总人数
+        int num = 0;
+        for (Long classId : classIds){
+            Map<String, Object> simpleFindParams = new HashMap<>(5);
+            simpleFindParams.put("classId", classId);
+            simpleFindParams.put("schemeId", schemeId);
+            List<CourseDesignExercise> exerciseList = courseDesignExerciseDao.simpleFindList(simpleFindParams);
+            if (exerciseList == null || exerciseList.size() <= 0){
+                log.info("作业表{}班级{}没有做题数据", schemeId, classId);
+                continue;
+            }
+            exercises.addAll(exerciseList);
+            num += classAndStudentDao.howManyStudents(classId);
+        }
+        //目标人数
+        int target = num * proportion / 100;
+        //做题数据按题目分类
+        Map<Integer, List<CourseDesignExercise>> proExeMap = exercises.stream().collect(Collectors.groupingBy(CourseDesignExercise::getQuestionId));
+        //遍历章节
+        for (Integer chapter : chaQueMap.keySet()){
+            List<CourseDesignQuestion> questionList = chaQueMap.get(chapter);
+            int chaPast = 0;
+            for (CourseDesignQuestion question : questionList){
+                List<CourseDesignExercise> exerciseList = proExeMap.get(question.getId());
+                if (exerciseList == null || exerciseList.size() <= 0){
+                    log.info("作业表{}题目{}没有做题数据", schemeId, question.getId());
+                    continue;
+                }
+                long count = exerciseList.stream().filter(e -> e.getExerciseStatus() == 2).count();
+                //大于目标人数就+1
+                chaPast += count >= target ? 1 : 0;
+            }
+            dtos.add(new VisualDto<>(chapter, "第" + chapter + "章", chaPast, questionList.size()));
+        }
+        dtos.sort(new SortComparator(VisualDto.class, "id"));
+        return dtos;
     }
 }

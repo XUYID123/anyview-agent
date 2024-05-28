@@ -448,67 +448,6 @@ public class AnalLocal {
             return null;
         }
 
-        //处理双指针(目前仅支持DS08ES10这题)
-        if (par.getType().contains("**")) {
-
-            String name = par.getName();
-            if (name.contains("G")) {
-                name = name.substring(0, name.indexOf("."));
-
-                String sizeName = name + ".n";
-
-                writer.write("p " + sizeName + "\n");
-                writer.flush();
-                String size = gdbReader.flush(data);
-                size = size.substring(size.indexOf("=") + 2).trim();
-
-                if ((size != null) && (size != "0") && !size.contains("symbol") && !size.contains("address")) {
-
-                    writer.write("p " + par.getName() + "\n");
-                    writer.flush();
-
-                    String address = gdbReader.flush(data);
-                    address = address.substring(address.indexOf(")") + 2).trim();
-
-                    if (!"0x0".equals(address)) {
-
-                        List<String> tempList = new ArrayList<>();
-
-                        for (int i = 0; i < Integer.parseInt(size); i++) {
-                            tempList.add(par.getName() + "[" + i + "]");
-                        }
-
-                        List<Variate> variates = divideType(tempList);
-
-                        return variates;
-                    }
-                }
-            }
-        }
-
-        //目前仅支持DS08ES10这题
-        if (par.getName().contains("G") && "int *".equals(par.getType())) {
-            List<String> tempList = new ArrayList<>();
-
-            String name = par.getName();
-            name = name.substring(0, name.indexOf("."));
-
-            String sizeName = name + ".n";
-
-            writer.write("p " + sizeName + "\n");
-            writer.flush();
-            String size = gdbReader.flush(data);
-            size = size.substring(size.indexOf("=") + 2).trim();
-
-            if (size != null && size != "0" && !size.contains("symbol") && !size.contains("address")) {
-                for (int i = 0; i < Integer.parseInt(size); i++) {
-                    tempList.add(par.getName() + "[" + i + "]");
-                }
-                List<Variate> variates = divideType(tempList);
-                return variates;
-            }
-        }
-
         //普通指针
         List<String> pointerName = new ArrayList<>();
         pointerName.add("*" + par.getName());
@@ -667,9 +606,13 @@ public class AnalLocal {
     }
 
     private boolean isElemExist(List<String> elems, String sizeName) {
-
+        //处理如"size#+1"的
         if (sizeName.contains("#")) {
             sizeName = sizeName.substring(0, sizeName.indexOf("#"));
+        }
+        //目前数据库里只有"n*n"的，对于"m*n"的是否适用还不确定，以后可能要修改
+        if (sizeName.contains("*")) {
+            sizeName = sizeName.substring(0, sizeName.indexOf("*"));
         }
 
         for (String elem : elems) {

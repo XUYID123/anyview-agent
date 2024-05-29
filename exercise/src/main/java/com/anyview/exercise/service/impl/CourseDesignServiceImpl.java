@@ -216,6 +216,8 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
                 //分数
                 List<Float> stuScore = new ArrayList<>();
                 List<Integer> questionTotalScore = new ArrayList<>();
+                // 已做题数
+                int passNum = 0;
                 for (Integer chapter:chapterList){
                     List<CourseDesignQuestion> quesList = chapterQuesMap.get(chapter);
                     for (CourseDesignQuestion courseDesignQuestion:quesList){
@@ -227,9 +229,11 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
                         //获取课程设计题状态 1表示已提交 2表示已批改
                         if (courseDesignExercise.getExerciseStatus() == 1){
                             isSubmit.add(1);
+                            passNum++;
                             isCorrect.add(0);
                         }else if (courseDesignExercise.getExerciseStatus() == 2){
                             isSubmit.add(1);
+                            passNum++;
                             isCorrect.add(1);
                         }else {
                             isSubmit.add(0);
@@ -260,6 +264,7 @@ public class CourseDesignServiceImpl extends BaseServiceImpl<Long, CourseDesignE
                 score.setName(student.getName());
                 score.setSex(student.getSex());
                 score.setStuScore(stuScore);
+                score.setPassNumInt(passNum);
                 score.setQuestionTotalScore(questionTotalScore);
                 score.setAverageScore(totalScore);
                 score.setIsSubmit(isSubmit);

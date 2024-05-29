@@ -25,7 +25,7 @@ public class RunInfoCourseDesign {
     /**
      * 做题数据id
      */
-    private Long labExerciseId;
+    private Long courseDesignExerciseId;
     /**
      * 教师身份标志位
      */
@@ -39,8 +39,8 @@ public class RunInfoCourseDesign {
      */
     private String content;
 
-    public RunInfoCourseDesign(String questionFullName, Long labExerciseId) {
+    public RunInfoCourseDesign(String questionFullName, Long courseDesignExerciseId) {
         this.questionFullName=questionFullName;
-        this.labExerciseId=labExerciseId;
+        this.courseDesignExerciseId=courseDesignExerciseId;
     }
 }

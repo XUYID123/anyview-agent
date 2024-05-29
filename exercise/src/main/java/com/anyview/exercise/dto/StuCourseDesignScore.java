@@ -45,7 +45,8 @@ public class StuCourseDesignScore {
     private List<Integer> isSubmit;
     /** 是否批改 */
     private List<Integer> isCorrect;
-
+    /** 通过的题数 **/
+    private Integer passNumInt;
 
     /** 开始时间 */
     private Date startTime;

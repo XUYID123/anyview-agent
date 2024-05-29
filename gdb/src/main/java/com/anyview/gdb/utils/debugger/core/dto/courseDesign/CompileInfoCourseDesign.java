@@ -24,7 +24,7 @@ public class CompileInfoCourseDesign {
     /**
      * 题目id
      */
-    private Long labExerciseId;
+    private Long courseDesignExerciseId;
     /**
      * 学生代码
      */

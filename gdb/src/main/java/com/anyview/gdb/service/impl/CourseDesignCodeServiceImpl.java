@@ -61,14 +61,17 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
     @Override
     public ResultDto<?> executeCompile(CompileInfoCourseDesign compileInfoCourseDesign) {
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
-        Long eId = compileInfoCourseDesign.getLabExerciseId();
+        Long eId = compileInfoCourseDesign.getCourseDesignExerciseId();
         CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(eId);
         if (courseDesignExercise == null) {
             return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eId);
         }
         Map<String, Object> dtoMap = MapUtil.obj2Map(courseDesignExercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
-        //检测用户代码中是否含有禁用函数
+        //检测用户代码中是否含有禁用函数，&& 判断文件内容是否为空
         for (CodingFileInfoNew codingFileInfo : compileInfoCourseDesign.getCodeInfos()) {
+            if(codingFileInfo.getCodeContent()==null||codingFileInfo.getCodeContent().equals("")){
+                return ResultDto.buildImportantErrorMessage("ERROR: 文件"+codingFileInfo.getPath()+"的内容不能为空");
+            }
             Set<String> sensitiveFunc = SensitiveWordsUtil.getSensitiveWords(codingFileInfo.getCodeContent(), MatchType.MAX_MATCH);
             if (sensitiveFunc.size() > 0) {
                 dtoMap.put(RESULT, "编译失败<br>不支持" + sensitiveFunc + "函数，请对" + codingFileInfo.getPath() + "中的程序进行修改！");
@@ -114,7 +117,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
 //            return resultDto;
 //        }
 
-        CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(runInfoCourseDesign.getLabExerciseId());
+        CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(runInfoCourseDesign.getCourseDesignExerciseId());
         Date exerciseUpdateTime = courseDesignExercise.getUpdateTime();
         CourseDesignQuestion courseDesignQuestion = courseDesignQuestIonService.getById(courseDesignExercise.getQuestionId());
         Date questionUpdateTime = courseDesignQuestion.getUpdatedDate();

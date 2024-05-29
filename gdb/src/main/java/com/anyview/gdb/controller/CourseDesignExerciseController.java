@@ -55,7 +55,7 @@ public class CourseDesignExerciseController {
      * @param
      * @return
      */
-    @GetMapping("/delFile")
+    @PostMapping("/delFile")
     @XdbControllerLog(description = "用户请求删除已创建的文件操作")
     public ResultDto<?> deleteFile(@RequestBody CourseDesignCodeInfo courseDesignExerciseCodeInfo) {
         return courseDesignExerciseService.delFileCreatedByStu(courseDesignExerciseCodeInfo);

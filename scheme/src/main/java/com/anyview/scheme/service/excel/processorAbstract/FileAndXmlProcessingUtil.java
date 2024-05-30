@@ -147,7 +147,7 @@ public class FileAndXmlProcessingUtil {
         } catch (Exception e) {
             throw new RuntimeException("[" + filename + "]解析出错：" + e.toString());
         }
-        FileDto fileDto = new FileDto(filename, lastUpdateDate, fileValue, judgeIfIsRequiredFile(filename));
+        FileDto fileDto = new FileDto(filename, lastUpdateDate, fileValue, judgeIfIsRequiredFile(filename), 0);
 
         return fileDto;
     }

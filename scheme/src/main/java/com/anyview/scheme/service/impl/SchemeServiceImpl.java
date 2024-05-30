@@ -179,6 +179,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
                     String path = c.getPath();
                     String fileName = SchemeFileUtil.getNameByPath(path);
                     FileDto fileDto = new FileDto(fileName, new Date(), SchemeXMLUtil.exerciseContent(c.getEContent()));
+                    fileDto.setCanDel(c.getCanDel());
                     if (fileDto.getFilename().endsWith(".o")) {
                         fileDto.setFileValue("");
                     }

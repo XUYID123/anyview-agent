@@ -30,6 +30,12 @@ public class FileDto implements Comparable<FileDto>{
     /** 是否为必要文件 */
     private Boolean requiredFile;
 
+    /**
+     * 是否可以被删除
+     * 1可删，0不可删
+     */
+    private Integer canDel;
+
     public FileDto(String filename, Date lastUpdateDate, String fileValue) {
         this.filename = filename;
         this.lastUpdateDate = lastUpdateDate;

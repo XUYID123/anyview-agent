@@ -37,4 +37,11 @@ public interface FileCourseDesignExerciseDao {
      * @return 文件信息对象
      */
     FileStoreInformation getFileInformationByStudentIdAndExerciseId(Long studentId, Long exerciseId);
+
+    /**
+     * 更新文件练习的关系的目录
+     * @param fileInfoId
+     * @param timeDir
+     */
+    void updateFileTimeDir(@Param("fileInfoId")Long fileInfoId, @Param("timeDir")String timeDir);
 }

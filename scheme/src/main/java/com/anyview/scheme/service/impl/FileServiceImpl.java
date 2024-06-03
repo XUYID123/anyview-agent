@@ -15,6 +15,8 @@ import com.anyview.utils.ftp.FtpUtil;
 import com.anyview.utils.minio.MinioUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
+import org.apache.poi.xwpf.extractor.XWPFWordExtractor;
+import org.apache.poi.xwpf.usermodel.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
@@ -170,6 +172,44 @@ public class FileServiceImpl implements FileService {
         fileInformationDao.update(fileInformation);
 //        ftpUtil.downLoad(fileName, "/" + time ,outputStream);
         minioUtil.getFile(fileName, time, outputStream);
+    }
+
+    @Override
+    public InputStream getFileInputStream(String time, String fileName) {
+        //获取文件信息
+        FileInformation fileInformation = fileInformationDao.findByRealityName(fileName);
+        fileInformation.setReadFrequency(fileInformation.getReadFrequency() + 1);
+        fileInformation.setRecentReadTime(new Date());
+        fileInformationDao.update(fileInformation);
+        return minioUtil.getFileInputStream(fileName, time);
+    }
+
+    @Override
+    public StringBuilder convertWordToHtml(InputStream fileInputStream) {
+        // 解析 Word 文档，提取其中的文字
+        XWPFDocument document = null;
+        try {
+            document = new XWPFDocument(fileInputStream);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        XWPFWordExtractor extractor = new XWPFWordExtractor(document);
+        String text = extractor.getText();
+        // 构建 HTML 字符串
+        StringBuilder htmlBuilder = new StringBuilder();
+        htmlBuilder.append("<html><body>");
+        // 将提取的文字段落添加到 HTML 中
+        htmlBuilder.append("<p>").append(text).append("</p>");
+        htmlBuilder.append("</body></html>");
+        // 关闭资源
+        try {
+            extractor.close();
+            document.close();
+            fileInputStream.close();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return htmlBuilder;
     }
 
     @Override

@@ -11,12 +11,19 @@
         (#{exerciseId},#{fileId},#{studentId},#{timeDir})
     </insert>
 
+    <update id="updateFileTimeDir">
+        UPDATE file_coursedesign_exercise
+        SET dir = #{timeDir}
+        WHERE file_info_id = #{fileInfoId};
+    </update>
+
     <delete id="deleteByExerciseId">
         DELETE FROM file_coursedesign_exercise WHERE `courseDesign_exercise_id` = #{exerciseId}
     </delete>
 
     <select id="findByExerciseId" resultType="com.anyview.entity.FileCourseDesignExercise">
-        SELECT id, courseDesign_exercise_id, file_info_id, student_id, dir FROM file_coursedesign_exercise
+        SELECT id, courseDesign_exercise_id, file_info_id, student_id, dir
+        FROM file_coursedesign_exercise
         WHERE courseDesign_exercise_id = #{exerciseId}
     </select>
 

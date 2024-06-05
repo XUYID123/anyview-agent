@@ -95,6 +95,15 @@
 		(<include refid="base_value_column"/>)
 	</insert>
 
+	<insert id="insertAll" useGeneratedKeys="true" keyColumn="CID" keyProperty="id">
+		INSERT INTO classtable
+		(Cname, MID, StartYear, Enabled, CreateTime, UpdateTime, CreatePersonId, UpdatePersonId)
+		VALUES
+		<foreach collection="classEntities" separator="," item="item">
+			(#{item.name}, #{item.majorId}, #{item.year}, #{item.enabled}, #{item.createdDate}, #{item.updatedDate}, #{item.idOfCreatedBy}, #{item.idOfUpdatedBy})
+		</foreach>
+	</insert>
+
 	<update id="update" parameterType="com.anyview.entity.ClassEntity">
 		UPDATE classtable
 		<set>

@@ -20,6 +20,7 @@
 		,breakpoint
 		,path
         ,code_content_id
+		,can_del
 	</sql>
 
 	<sql id="base_value_column">
@@ -28,6 +29,7 @@
 		,#{breakpoint}
 		,#{path}
         ,#{codeContentId}
+		,#{canDel}
 	</sql>
 
 	<sql id="set_column">
@@ -42,6 +44,9 @@
 		</if>
 		<if test="codeContentId != null and codeContentId > 0">
 			code_content_id = #{codeContentId},
+		</if>
+		<if test="canDel != null ">
+			can_del = #{canDel},
 		</if>
 	</sql>
 

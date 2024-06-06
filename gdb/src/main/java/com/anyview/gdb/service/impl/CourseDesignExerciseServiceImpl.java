@@ -126,6 +126,9 @@ public class CourseDesignExerciseServiceImpl implements CourseDesignExerciseServ
         }
         // 删除逻辑
         for (CourseDesignCodeContent codeContent : codeContentList) {
+            if(codeContent.getCanDel().equals(0)){
+                return ResultDto.buildSimpleErrorMessage("不能删除文件"+codeContent.getPath());
+            }
             courseDesignCodeContentDao.deleteByCourseDesignCodeContentId(codeContent.getCodeContentId());
         }
         return ResultDto.buildSuccessResult();

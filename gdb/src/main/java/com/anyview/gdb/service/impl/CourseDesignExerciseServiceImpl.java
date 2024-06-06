@@ -122,6 +122,7 @@ public class CourseDesignExerciseServiceImpl implements CourseDesignExerciseServ
                     TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
                     return ResultDto.buildSimpleErrorMessage("保存代码失败");
                 }
+                System.out.println("  codeContent1 = " + codeContent.getPath() + "   " + codeContent.getCanDel());
             }
         }
         // 删除逻辑

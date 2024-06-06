@@ -23,7 +23,7 @@ public class DebugInfoCourseDesign {
     /**
      * 做题数据id
      */
-    private Long labExerciseId;
+    private Long courseDesignExerciseId;
     /**
      * 教师身份标志位
      */

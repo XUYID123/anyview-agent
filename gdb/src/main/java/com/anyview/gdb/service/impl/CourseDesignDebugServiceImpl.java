@@ -74,7 +74,7 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
 //            return resultDto;
 //        }
 
-        CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(debugInfoCourseDesign.getLabExerciseId());
+        CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(debugInfoCourseDesign.getCourseDesignExerciseId());
         // 获取作业答案中的观测点
         List<String> watchPointList = formatWatchPointList(courseDesignExercise.getWatchPoints());
         // 根据问题更新时间决定是否重置做题数据

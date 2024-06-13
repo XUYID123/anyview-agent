@@ -245,7 +245,7 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
         // 获取要操作的课程设计题id
         Long courseDesignId = courseDesignQuestionDto.getId();
         // 判断是否重名,在同一个题库里找到了相同的名称的题目且它们的id不同，即为重名
-        if (findCourseDesign != null && findCourseDesign.getId().equals(courseDesignId)) {
+        if (findCourseDesign != null && !findCourseDesign.getId().equals(courseDesignId)) {
             throw new RuntimeException("该题库已存在名为[" + courseDesignQuestion.getName() + "]的题目");
         }
 

@@ -48,4 +48,18 @@ public interface FileService {
      */
     String getNameByUrl(String url);
 
+    /**
+     * 读取一个文件的输出流
+     * @param time 文件存储时间
+     * @param fileName 文件名称
+     * @return ：
+     */
+    InputStream getFileInputStream(String time, String fileName);
+
+    /**
+     * 将一个文件输出流转为html字符串
+     * @param fileInputStream 读取到的文件输出流
+     * @return html字符串
+     */
+    StringBuilder convertWordToHtml(InputStream fileInputStream);
 }

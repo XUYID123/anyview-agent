@@ -1,6 +1,8 @@
 package com.anyview.gdb.service;
 
 import com.anyview.dto.ResultDto;
+import com.anyview.gdb.utils.debugger.core.dto.courseDesign.CompileInfoCourseDesign;
+import com.anyview.gdb.utils.debugger.core.dto.courseDesign.RunInfoCourseDesign;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.ExeInputInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
@@ -25,14 +27,14 @@ public interface CourseDesignCodeService {
      * @param compileFormat 编译信息
      * @return 统一返回
      */
-    ResultDto<?> executeCompile(CompileInfo compileFormat) throws TransformerConfigurationException;
+    ResultDto<?> executeCompile(CompileInfoCourseDesign compileFormat) throws TransformerConfigurationException;
 
     /**
      * 执行运行
      * @param runFormat 运行信息
      * @return 统一返回
      */
-    ResultDto<?> executeRun(RunInfo runFormat) throws TransformerConfigurationException;
+    ResultDto<?> executeRun(RunInfoCourseDesign runFormat) throws TransformerConfigurationException;
 
     /**
      * 程序输入

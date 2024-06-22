@@ -1,6 +1,7 @@
 package com.anyview.gdb.dto;
 
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfoNew;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,6 +25,6 @@ public class CourseDesignCodeInfo {
     /**
      * 代码信息
      */
-    List<CodingFileInfo> codeInfo;
+    List<CodingFileInfoNew> codeInfo;
 
 }

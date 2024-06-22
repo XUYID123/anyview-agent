@@ -156,4 +156,12 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 	 */
 	String getClassNameByCid(@Param("cid") Integer cid);
 
+	/**
+	 * 插入多条班级数据
+	 * @param classEntities 班级数据集合
+	 * @return 成功插入数据的数量
+	 */
+	@Override
+	Long insertAll(@Param("classEntities") List<ClassEntity> classEntities);
+
 }

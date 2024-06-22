@@ -1,6 +1,5 @@
 package com.anyview.scheme.controller;
 
-import com.alibaba.fastjson.JSONObject;
 import com.anyview.constants.CommonOperation;
 import com.anyview.dto.ResultDto;
 import com.anyview.scheme.service.FileService;
@@ -10,11 +9,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
-import javax.servlet.ServletContext;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
 
 /**
  * 存储文件，获取文件相关的controller
@@ -77,5 +76,13 @@ public class FileController {
     @DeleteMapping(CommonOperation.OPERATE + "/{time}/{fileName}")
     public ResultDto<String> deleteFile(@PathVariable("time") String time, @PathVariable("fileName") String fileName) {
         return ResultDto.buildSuccessData(fileService.deleteFile(time, fileName));
+    }
+
+    @RequestMapping("/readOnline/{time}/{fileName}")
+    public ResultDto<StringBuilder> readFileOnline(@PathVariable("fileName") String fileName,
+                                            @PathVariable("time") String time) {
+        InputStream fileInputStream = fileService.getFileInputStream(time, fileName);
+        StringBuilder htmlBuilder = fileService.convertWordToHtml(fileInputStream);
+        return ResultDto.buildSuccessData(htmlBuilder);
     }
 }

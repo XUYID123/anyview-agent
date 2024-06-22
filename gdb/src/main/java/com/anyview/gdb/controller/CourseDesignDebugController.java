@@ -7,6 +7,7 @@ import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.CourseDesignDebugService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
+import com.anyview.gdb.utils.debugger.core.dto.courseDesign.DebugInfoCourseDesign;
 import com.anyview.gdb.utils.debugger.core.dto.lab.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -34,7 +35,7 @@ public class CourseDesignDebugController {
     @XdbControllerLog(description = "用户请求开始调试操作")
     @UpdateXdbLastOperateTime
     @UpdateLastDebugTime
-    public ResultDto<?> startDebugger(@RequestBody DebugInfo debugInfo){
+    public ResultDto<?> startDebugger(@RequestBody DebugInfoCourseDesign debugInfo){
         debugInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return courseDesignDebugService.executeStartDebug(debugInfo);
     }

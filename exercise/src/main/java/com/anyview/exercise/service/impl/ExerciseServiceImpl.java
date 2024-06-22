@@ -1228,7 +1228,6 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         Set<Object> compileOperation = getStuOperation(classIds,schemeId,startTime,endTime,RedisConstants.COMPILE_STRING);
         Set<Object> runOperation = getStuOperation(classIds,schemeId,startTime,endTime,RedisConstants.RUN_STRING);
         Set<Object> debugOperation = getStuOperation(classIds,schemeId,startTime,endTime,RedisConstants.DEBUG_STRING);
-
         //聚合成Map<StudentId,count>
         Map<Long, Long> compileOperationMap = compileOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
@@ -1244,12 +1243,12 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         Map<Long, Long> completeOperationMap = runOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
                 filter(o -> o.getErrorDataCount()==0).
+                distinct().
                 collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));
         Map<Long, Integer> errorDataMap = runOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
                 filter(o -> o.getErrorDataCount()!=0).
                 collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.summingInt(StuOperationInfo::getErrorDataCount)));
-
         List<Student> studentList = new LinkedList<>();
         classDao.findListByIds(classIds).forEach(classEntity -> {
             List<Student> sList = studentDao.findByClassId(classEntity.getId());

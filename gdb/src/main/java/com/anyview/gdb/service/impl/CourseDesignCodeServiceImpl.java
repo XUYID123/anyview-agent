@@ -12,11 +12,15 @@ import com.anyview.gdb.utils.SensitiveWordsUtil;
 import com.anyview.gdb.utils.XMLUtil;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfoNew;
+import com.anyview.gdb.utils.debugger.core.dto.courseDesign.CompileInfoCourseDesign;
+import com.anyview.gdb.utils.debugger.core.dto.courseDesign.RunInfoCourseDesign;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.ExeInputInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.RunInfo;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -55,16 +59,19 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
     }
 
     @Override
-    public ResultDto<?> executeCompile(CompileInfo compileInfo) {
+    public ResultDto<?> executeCompile(CompileInfoCourseDesign compileInfoCourseDesign) {
         UserInfo currentUser = GdbApplicationHelper.getCurrentUserInfo();
-        Long eId = compileInfo.getLabExerciseId();
+        Long eId = compileInfoCourseDesign.getCourseDesignExerciseId();
         CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(eId);
         if (courseDesignExercise == null) {
             return ResultDto.buildSimpleErrorMessage("ERROR: can not fetch exercise where eID=" + eId);
         }
         Map<String, Object> dtoMap = MapUtil.obj2Map(courseDesignExercise, COMPILE_RIGHT_COUNT, COMPILE_ERROR_COUNT);
-        //检测用户代码中是否含有禁用函数
-        for (CodingFileInfo codingFileInfo : compileInfo.getCodeInfos()) {
+        //检测用户代码中是否含有禁用函数，&& 判断文件内容是否为空
+        for (CodingFileInfoNew codingFileInfo : compileInfoCourseDesign.getCodeInfos()) {
+            if(codingFileInfo.getCodeContent()==null||codingFileInfo.getCodeContent().equals("")){
+                return ResultDto.buildImportantErrorMessage("ERROR: 文件"+codingFileInfo.getPath()+"的内容不能为空");
+            }
             Set<String> sensitiveFunc = SensitiveWordsUtil.getSensitiveWords(codingFileInfo.getCodeContent(), MatchType.MAX_MATCH);
             if (sensitiveFunc.size() > 0) {
                 dtoMap.put(RESULT, "编译失败<br>不支持" + sensitiveFunc + "函数，请对" + codingFileInfo.getPath() + "中的程序进行修改！");
@@ -74,20 +81,24 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
 
         // 设置额外的编译信息
         CourseDesignQuestion question = courseDesignQuestIonService.getById(courseDesignExercise.getQuestionId());
-        setCompileInfo(compileInfo, question);
+        setCompileInfo(compileInfoCourseDesign, question);
+
+        //把CompileInfoCourseDesign转换成CompileInfo(因为这里是用lab的来编译的，所以要转换一下类)
+        CompileInfo compileInfo = compileInfoCourseDesignToCompileInfo(compileInfoCourseDesign);
+
         // 编译
         String cmpResult = getHandlerOfCurUserIfNullWillReCreate(question.getLanguage(), 0).compileLab(compileInfo);
 
         // 保存代码
-        if (courseDesignExerciseService.saveCode(courseDesignExercise.getId(), compileInfo.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()) {
+        if (courseDesignExerciseService.saveCode(courseDesignExercise.getId(), compileInfoCourseDesign.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()) {
             log.error("运行时代码保存失败!: " + "\n"
                     + "lebExerciseId: " + courseDesignExercise.getId() + "\n"
-                    + "codeInfos:" + compileInfo.getCodeInfos()
+                    + "codeInfos:" + compileInfoCourseDesign.getCodeInfos()
             );
             // 代码保存不成功，service内已经回滚
             dtoMap.put(ADDITIONAL_INFO, createAdditionError("代码保存失败！"));
         }
-        courseDesignExerciseService.saveCode(eId, compileInfo.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        courseDesignExerciseService.saveCode(eId, compileInfoCourseDesign.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         // TODO 解决暴力反射
         // 编译中断
         if (cmpResult.contains(COMPILE_INTERRUPT)) {
@@ -100,13 +111,13 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
     }
 
     @Override
-    public ResultDto<?> executeRun(RunInfo runInfo) throws TransformerConfigurationException {
+    public ResultDto<?> executeRun(RunInfoCourseDesign runInfoCourseDesign) throws TransformerConfigurationException {
 //        ResultDto<?> resultDto = executeCompile(runInfo);
 //        if (!resultDto.toString().contains("编译成功<br>")) {
 //            return resultDto;
 //        }
 
-        CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(runInfo.getLabExerciseId());
+        CourseDesignExercise courseDesignExercise = courseDesignExerciseService.getExercise(runInfoCourseDesign.getCourseDesignExerciseId());
         Date exerciseUpdateTime = courseDesignExercise.getUpdateTime();
         CourseDesignQuestion courseDesignQuestion = courseDesignQuestIonService.getById(courseDesignExercise.getQuestionId());
         Date questionUpdateTime = courseDesignQuestion.getUpdatedDate();
@@ -115,7 +126,11 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
         if (exerciseUpdateTime == null || exerciseUpdateTime.before(questionUpdateTime)) {
             courseDesignExercise.setUpdateTime(Calendar.getInstance().getTime());
         }
-        runInfo.setContent(courseDesignQuestion.getQuestionContent());
+        runInfoCourseDesign.setContent(courseDesignQuestion.getQuestionContent());
+
+        //把RunInfoCourseDesign转换为RunInfo(因为这里是用lab的来运行的，所以要转换一下类)
+        RunInfo runInfo = runInfoCourseDesignToRunInfo(runInfoCourseDesign);
+
         // gdb运行
         Data data = codeHandler.runLab(runInfo);
         Map<String, Object> dtoMap = MapUtil.obj2Map(courseDesignExercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
@@ -134,15 +149,15 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
 //                }
             // 更新做题数据中的代码
             // 条件为参数中的代码不为空(否则直接使用该数据作为update中的content参数以防止更新空数据)
-            if (Objects.nonNull(runInfo.getCodeInfos()) && !runInfo.getCodeInfos().isEmpty()) {
-                courseDesignExercise.setCodeContentList(formatCodeInfo(runInfo.getCodeInfos()));
+            if (Objects.nonNull(runInfoCourseDesign.getCodeInfos()) && !runInfoCourseDesign.getCodeInfos().isEmpty()) {
+                courseDesignExercise.setCodeContentList(formatCodeInfo(runInfoCourseDesign.getCodeInfos()));
                 // todo update
             }
             // 保存代码信息
-            if (courseDesignExerciseService.saveCode(courseDesignExercise.getId(), runInfo.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()) {
+            if (courseDesignExerciseService.saveCode(courseDesignExercise.getId(), runInfoCourseDesign.getCodeInfos(), GdbApplicationHelper.getCurrentUserInfo().isTeacher()).isErrorResult()) {
                 log.error("运行时代码保存失败!: " + "\n"
                         + "lebExerciseId: " + courseDesignExercise.getId() + "\n"
-                        + "codeInfos:" + runInfo.getCodeInfos()
+                        + "codeInfos:" + runInfoCourseDesign.getCodeInfos()
                 );
                 // 代码保存不成功，service内已经回滚
                 dtoMap.put(ADDITIONAL_INFO, createAdditionError("代码保存失败！"));
@@ -159,9 +174,9 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
      *
      * @param codingFileInfos 代码信息
      */
-    private List<CourseDesignCodeContent> formatCodeInfo(List<CodingFileInfo> codingFileInfos) throws TransformerConfigurationException {
+    private List<CourseDesignCodeContent> formatCodeInfo(List<CodingFileInfoNew> codingFileInfos) throws TransformerConfigurationException {
         List<CourseDesignCodeContent> codeContentList = new ArrayList<>();
-        for (CodingFileInfo codingFileInfo : codingFileInfos) {
+        for (CodingFileInfoNew codingFileInfo : codingFileInfos) {
             CourseDesignCodeContent codeContent = new CourseDesignCodeContent();
             codeContent.setPath(codingFileInfo.getPath());
             codeContent.setEContent(new XMLUtil().stringToXML_String(codingFileInfo.getCodeContent()));
@@ -194,7 +209,7 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
      * @param compileInfo          编译信息
      * @param courseDesignQuestion 课设题信息
      */
-    private void setCompileInfo(CompileInfo compileInfo, CourseDesignQuestion courseDesignQuestion) {
+    private void setCompileInfo(CompileInfoCourseDesign compileInfo, CourseDesignQuestion courseDesignQuestion) {
         compileInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         compileInfo.setQuestionLastUpdated(courseDesignQuestion.getUpdatedDate());
         compileInfo.setContent(courseDesignQuestion.getQuestionContent());
@@ -220,5 +235,47 @@ public class CourseDesignCodeServiceImpl implements CourseDesignCodeService {
         dtoMap.put(WATCH_POINT, data.getWatchPoint());
 
         return dtoMap;
+    }
+
+    /**
+     * 把CompileInfoCourseDesign转换成CompileInfo(因为这里是用lab的来编译的，所以要转换一下类)
+     * @param compileInfoCourseDesign 课设编译信息
+     * @return 实验题编译信息
+     */
+    public CompileInfo compileInfoCourseDesignToCompileInfo(CompileInfoCourseDesign compileInfoCourseDesign){
+        CompileInfo compileInfo = new CompileInfo();
+
+        List<CodingFileInfo> codingFileInfoList = new ArrayList<>();
+        for (CodingFileInfoNew codeInfoNew : compileInfoCourseDesign.getCodeInfos()) {
+            CodingFileInfo codingFileInfo = new CodingFileInfo();
+            BeanUtils.copyProperties(codeInfoNew,codingFileInfo);
+            codingFileInfoList.add(codingFileInfo);
+        }
+
+        BeanUtils.copyProperties(compileInfoCourseDesign,compileInfo);
+        compileInfo.setCodeInfos(codingFileInfoList);
+
+        return compileInfo;
+    }
+
+    /**
+     * 把RunInfoCourseDesign转换为RunInfo
+     * @param runInfoCourseDesign  课设运行消息格式
+     * @return 实验题运行消息格式
+     */
+    public RunInfo runInfoCourseDesignToRunInfo(RunInfoCourseDesign runInfoCourseDesign){
+        RunInfo runInfo = new RunInfo();
+
+        List<CodingFileInfo> codingFileInfoList = new ArrayList<>();
+        for (CodingFileInfoNew codingFileInfoNew : runInfoCourseDesign.getCodeInfos()) {
+            CodingFileInfo codingFileInfo = new CodingFileInfo();
+            BeanUtils.copyProperties(codingFileInfoNew,codingFileInfo);
+            codingFileInfoList.add(codingFileInfo);
+        }
+
+        BeanUtils.copyProperties(runInfoCourseDesign,runInfo);
+        runInfo.setCodeInfos(codingFileInfoList);
+
+        return runInfo;
     }
 }

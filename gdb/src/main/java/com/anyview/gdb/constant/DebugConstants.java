@@ -50,4 +50,9 @@ public abstract class DebugConstants {
         public static final String WATCH_POINT = "watchPoint";
         public static final String ADDITIONAL_INFO = "additionalInfo";
     }
+
+    public static class DelConstants {
+        public static final int CAN_DEL = 1;
+        public static final int CANNOT_DEL = 0;
+    }
 }

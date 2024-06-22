@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anyview.dao.TouristCodeDao">
+    <resultMap id="touristCodeResultMapper" type="com.anyview.entity.TouristCode">
+        <result property="codeId" column="CodeId"></result>
+        <result property="pressId" column="PressId"></result>
+        <result property="expireTime" column="ExpireTime"></result>
+        <result property="activateTime" column="ActivateTime"></result>
+        <result property="createTime" column="CreateTime"></result>
+        <result property="enabled" column="Enabled"></result>
+        <result property="status" column="Status"></result>
+        <result property="code" column="Code"></result>
+        <result property="sid" column="SID"></result>
+        <result property="cid" column="CID"></result>
+        <result property="bid" column="BID"></result>
+    </resultMap>
+    <insert id="insertAll" useGeneratedKeys="true" keyProperty="codeId" keyColumn="CodeId">
+        INSERT INTO tourist_code
+        (PressId, ExpireTime, ActivateTime, CreateTime, Enabled, Status, Code, SID, CID, BID)
+        VALUES
+        <foreach collection="touristCodes" item="item" separator=",">
+            (#{item.pressId}, #{item.expireTime}, #{item.activateTime}, #{item.createTime}, #{item.enabled}, #{item.status}, #{item.code}, #{item.sid}, #{item.cid}, #{item.bid})
+        </foreach>
+    </insert>
+</mapper>

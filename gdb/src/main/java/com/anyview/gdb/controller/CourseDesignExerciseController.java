@@ -5,6 +5,8 @@ import com.anyview.gdb.dto.CourseDesignCodeInfo;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.CourseDesignExerciseService;
 import com.anyview.gdb.utils.GdbApplicationHelper;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
+import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfoNew;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -47,5 +49,18 @@ public class CourseDesignExerciseController {
     public ResultDto<?> getCode(Long courseDesignExerciseId) {
         return courseDesignExerciseService.getCode(courseDesignExerciseId);
     }
+
+    /**
+     * 删除用户自己创建的文件
+     * @param
+     * @return
+     */
+    @PostMapping("/delFile")
+    @XdbControllerLog(description = "用户请求删除已创建的文件操作")
+    public ResultDto<?> deleteFile(@RequestBody CourseDesignCodeInfo courseDesignExerciseCodeInfo) {
+        return courseDesignExerciseService.delFileCreatedByStu(courseDesignExerciseCodeInfo);
+    }
+
+
 
 }

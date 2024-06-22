@@ -2,6 +2,7 @@ package com.anyview.gdb.service;
 
 import com.anyview.dto.ResultDto;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
+import com.anyview.gdb.utils.debugger.core.dto.courseDesign.DebugInfoCourseDesign;
 import com.anyview.gdb.utils.debugger.core.dto.lab.*;
 
 /**
@@ -15,7 +16,7 @@ public interface CourseDesignDebugService {
      * @param debugInfo 调试信息
      * @return 统一返回
      */
-    ResultDto<?> executeStartDebug(DebugInfo debugInfo);
+    ResultDto<?> executeStartDebug(DebugInfoCourseDesign debugInfo);
 
     /**
      * 执行调试下一步

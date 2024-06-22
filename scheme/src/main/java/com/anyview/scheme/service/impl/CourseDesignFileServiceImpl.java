@@ -118,7 +118,9 @@ public class CourseDesignFileServiceImpl implements CourseDesignFileService {
             // 获取原数据的id定位到这条数据进行更新
             fileInformation.setId(byRealityNameLike.getId());
             fileInformationDao.update(fileInformation);
-        }else {
+            // 更新练习文件关系表，如果是刚好跨月份上传文件，文件的目录需要更新
+            fileCourseDesignExerciseDao.updateFileTimeDir(byRealityNameLike.getId(), timeDir);
+        } else {
             fileInformationDao.insert(fileInformation);
             Long fileId = fileInformationDao.findByRealityNameLike(realityName).getId();
             // 首次上传文件需要关联练习和文件

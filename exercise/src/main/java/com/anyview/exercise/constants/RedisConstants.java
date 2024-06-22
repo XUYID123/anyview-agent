@@ -12,7 +12,7 @@ import java.util.List;
  **/
 public class RedisConstants {
 
-    /** 通用缓存：5mins */
+    /** 通用缓存：5mins **/
     public static final long COMMON_CACHE_TIME = 300;
 
     /** 实验练习题缓存 **/

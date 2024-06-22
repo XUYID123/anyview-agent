@@ -107,4 +107,21 @@ public class MinioUtil {
             log.warn("文件删除失败：{}", e.getMessage());
         }
     }
+
+    public InputStream getFileInputStream(String realityName, String dir) {
+        InputStream inputStream = null;
+        String objectName = dir + "/" + realityName;
+        try {
+            inputStream = minioClient.getObject(
+                    GetObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(objectName)
+                            .build());
+            return inputStream;
+        } catch (Exception e) {
+            // 处理异常
+            log.warn("获取文件失败：{}", e.getMessage());
+            return null;
+        }
+    }
 }

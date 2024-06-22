@@ -11,6 +11,7 @@
 		<result property="courseDesignExerciseId" column="course_design_exercise_id" />
 		<result property="breakpoint" column="breakpoint"/>
 		<result property="path" column="path" />
+		<result property="canDel" column="can_del" />
 	</resultMap>
 
 	<sql id="base_column">
@@ -19,6 +20,7 @@
 		,breakpoint
 		,path
         ,code_content_id
+		,can_del
 	</sql>
 
 	<sql id="base_value_column">
@@ -27,6 +29,7 @@
 		,#{breakpoint}
 		,#{path}
         ,#{codeContentId}
+		,#{canDel}
 	</sql>
 
 	<sql id="set_column">
@@ -41,6 +44,9 @@
 		</if>
 		<if test="codeContentId != null and codeContentId > 0">
 			code_content_id = #{codeContentId},
+		</if>
+		<if test="canDel != null ">
+			can_del = #{canDel},
 		</if>
 	</sql>
 
@@ -72,10 +78,16 @@
 		WHERE code_content_id = #{codeContentId}
 	</update>
 
-    <select id="queryAllCourseDesignExerciseByLabExerciseId" resultMap="CourseDesignCodeContentResultMap">
+    <select id="queryAllCourseDesignExerciseByCourseDesignExerciseId" resultMap="CourseDesignCodeContentResultMap">
 		SELECT *
 		FROM t_course_design_code_content
 		WHERE course_design_exercise_id = #{eid}
+	</select>
+
+	<select id="queryCourseDesignExerciseByCourseDesignExerciseIdAndPath" resultMap="CourseDesignCodeContentResultMap">
+		SELECT *
+		FROM t_course_design_code_content
+		WHERE course_design_exercise_id = #{eid} and path = #{path}
 	</select>
 
 </mapper>

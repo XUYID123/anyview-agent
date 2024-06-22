@@ -90,6 +90,8 @@ public class CourseDesignExercise implements AnyviewEntity{
     private Date updateTime;
 
 
+    /*状态*/
+    private Integer exerciseStatus;
 
     /**
      * 单级文件目录下 代码信息列表

@@ -533,6 +533,11 @@
         </foreach>
     </update>
 
+    <update id="updateSameQuestionStem" >
+        update practice_question set question_stem = #{newQuestionStem}
+where question_stem = #{oldQuestionStem}
+    </update>
+
 
     <select id="findByPracticeId" resultMap="practiceQuestionMap">
         SELECT

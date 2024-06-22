@@ -92,11 +92,25 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
         //更新题库信息
         updateBank(practiceQuestionDto, userInfo);
         //进行转换
+
+
         practiceQuestionCheckAndConversion(practiceQuestionDto);
+
         if (practiceQuestionDto.getId() != null) {
             //更新练习
+            PracticeQuestion practiceQuestion = practiceQuestionDao.find(practiceQuestionDto.getId());
+
             practiceQuestionDto.setUpdatedUserData(userInfo);
             practiceQuestionDao.update(practiceQuestionDto);
+            //TODO
+            //如果是书面作业的题目更改 然后学生不变 可能是这里的问题
+            //这里可能会出问题
+            practiceQuestionDao.updateSameQuestionStem(practiceQuestion.getQuestionStem(), practiceQuestionDto.getQuestionStem());//这里找的是数据库中和目标一样的题目内容的所有 我不明白为什么两者会被分开
+
+            //一份在学生端 一份在教师端 考虑到可能考核简介会一样 我选择将
+            //原本的题目数据作为基准点
+
+
             //删除知识点关系并添加新关系
             practiceQuestionAndKnowledgePointDao.deleteByPracticeQuestionId(practiceQuestionDto.getId());
             //删除公开学校关系
@@ -231,6 +245,7 @@ public class PracticeQuestionServiceImpl extends BaseServiceImpl<Long, PracticeQ
     @Override
     public PracticeQuestionDto findPracticeQuestionDto(Long id) throws JsonProcessingException {
         PracticeQuestion question = practiceQuestionDao.find(id);
+        System.out.println(question);
         if (question == null) {
             throw new RuntimeException("无该练习题");
         }

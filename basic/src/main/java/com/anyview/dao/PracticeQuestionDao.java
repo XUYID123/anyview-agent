@@ -1,6 +1,6 @@
 package com.anyview.dao;
 
-import com.anyview.entity.LabQuestion;
+
 import com.anyview.entity.PracticeQuestion;
 import org.apache.ibatis.annotations.Param;
 import java.util.List;
@@ -149,5 +149,8 @@ public interface PracticeQuestionDao extends BaseDao<Long, PracticeQuestion> {
      * @return 删除个数
      */
     List<PracticeQuestion> findByPracticeId(@Param("practiceId") Long practiceId);
+
+    void updateSameQuestionStem(@Param("oldQuestionStem")String oldQuestionStem ,  @Param("newQuestionStem")String newQuestionStem );
+
 
 }

@@ -237,8 +237,7 @@ public class AnalLocal {
         // 给被free掉的变量的value加个free
         List<Variate> vars = new ArrayList<>();
         //获取变量的类型,并且给变量的value、type等赋值
-        for (String name :
-                varNames) {
+        for (String name: varNames) {
             Variate var = new Variate<>();
 
             List<String> members = anaVariateSimpleFiled(var, name);
@@ -1577,4 +1576,19 @@ public class AnalLocal {
         return (str.length() - s.length()) / ch.length();
     }
 
+    @Override
+    public String toString() {
+        return "AnalLocal{" +
+                "data=" + data +
+                ", reader=" + reader +
+                ", writer=" + writer +
+                ", addressMap=" + addressMap +
+                ", addressMapNew=" + addressMapNew +
+                ", allocAddressMap=" + allocAddressMap +
+                ", structNum=" + structNum +
+                ", gdbReader=" + gdbReader +
+                ", sizeNameMap=" + sizeNameMap +
+                ", freedAddresses=" + freedAddresses +
+                '}';
+    }
 }

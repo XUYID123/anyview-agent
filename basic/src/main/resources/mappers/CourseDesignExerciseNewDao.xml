@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace必须指向Dao接口 -->
+<mapper namespace="com.anyview.dao.CourseDesignExerciseNewDao">
+
+    <resultMap id="CourseDesignExerciseExciseNewResultMap" type="com.anyview.entity.CourseDesignExercise">
+        <id property="id" column="eid" />
+        <result property="code" column="EContent"></result>
+        <result property="fileName" column="fileName"></result>
+        <result property="studentId" column="sid" />
+        <result property="classId" column="cid" />
+        <result property="questionId" column="pid"/>
+        <result property="score" column="score" />
+        <result property="runRightCount" column="RunRightCount" />
+        <result property="accumTime" column="accum_time"/>
+        <result property="runCount" column="RunCount" />
+        <result property="runErrCount" column="RunErrCount" />
+        <result property="exerciseComment" column="exercise_comment" />
+        <result property="lastTime" column="LastTime"/>
+        <result property="createTime" column="CreateTime" />
+        <result property="enabled" column="Enabled" />
+        <result property="pageScore" column="pageScore" />
+        <result property="cmpCount" column="CmpCount"/>
+        <result property="cmpErrorCount" column="CmpErrorCount" />
+        <result property="cmpRightCount" column="CmpRightCount" />
+        <result property="manualPaperScore" column="ManualPaperScore" />
+        <result property="manualAttitudeScore" column="ManualAttitudeScore" />
+        <result property="debugCount" column="DebugCount"/>
+        <result property="watchPoints" column="watchpoints" />
+        <result property="commentStatus" column="commentStatus" />
+        <result property="attitudeScore" column="attitudeScore" />
+        <result property="errorOrder" column="errorOrder"/>
+        <result property="exceptionCount" column="ExceptionCount" />
+        <result property="updateTime" column="update_time" />
+
+    </resultMap>
+
+    <update id="saveCode">
+        replace into course_design_exercise(
+                                    eid,
+                                    sid,
+                                    cid,
+                                    pid,
+                                    econtent,
+                                    filename,
+                                    runrightcount,
+                                    cmpcount,
+                                    lasttime,
+                                    accumTime
+
+            )
+            values
+            <foreach collection="list" item="courseDesign" close="" open="" separator="," >
+            (
+            #{courseDesign.id},
+            #{courseDesign.studentId},
+            #{courseDesign.classId},
+            #{courseDesign.questionId},
+            #{courseDesign.code},
+            #{courseDesign.fileName},
+            #{courseDesign.runRightCount},
+            #{courseDesign.cmpCount},
+            now(),
+            #{courseDesign.accumTime}
+            )
+            </foreach>
+
+    </update>
+
+
+</mapper>

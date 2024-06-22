@@ -1232,9 +1232,11 @@ public class ExerciseServiceImpl extends BaseServiceImpl<Long, Exercise> impleme
         Map<Long, Long> compileOperationMap = compileOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
                 collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));
+
         Map<Long, Long> runOperationMap = runOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
                 collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));
+
         Map<Long, Long> debugOperationMap = debugOperation.stream().
                 map(o -> new StuOperationInfo((String) o)).
                 collect(Collectors.groupingBy(StuOperationInfo::getSid,Collectors.counting()));

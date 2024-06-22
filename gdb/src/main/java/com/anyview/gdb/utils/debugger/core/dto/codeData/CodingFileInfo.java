@@ -16,6 +16,8 @@ import javax.validation.constraints.NotNull;
 @AllArgsConstructor
 public class CodingFileInfo {
 
+    private Integer id;
+
     /**
      * 文件名
      */

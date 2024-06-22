@@ -55,7 +55,13 @@ public class XMLUtil {
     public String stringToXML_String(String code) throws TransformerConfigurationException {
         /**
          *  @Author: permission
-         *  @Description: 将code代码转为xml格式，再转为string类型存放。说明: doc.createElement("元素名")、element.setAttribute("属性名","属性值")、element.setTextContent("标签间内容")；
+         *
+         *  @Description: 将code代码转为xml格式，
+         *  再转为string类型存放。
+         *  说明: doc.createElement("元素名")、
+         *  element.setAttribute("属性名","属性值")、
+         *  element.setTextContent("标签间内容")；
+         *
          *  @Date: 2019/9/6 23:32
          *  @Param [code]
          *  @Return: java.lang.String

@@ -223,6 +223,9 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
 
     @Override
     public void saveQuestion(CourseDesignQuestionDto courseDesignQuestionDto) {
+        if (courseDesignQuestionDto.getType() != 1) {
+            throw new RuntimeException("题型有误，应为课程设计题");
+        }
         // 检查知识点权重和是否为1
         int weight = 0;
         for (KnowledgePoint knowledgePoint : courseDesignQuestionDto.getKnowledgePointList()) {

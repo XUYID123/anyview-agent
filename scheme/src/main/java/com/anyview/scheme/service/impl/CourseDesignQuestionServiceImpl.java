@@ -223,6 +223,14 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
 
     @Override
     public void saveQuestion(CourseDesignQuestionDto courseDesignQuestionDto) {
+        // 检查知识点权重和是否为1
+        int weight = 0;
+        for (KnowledgePoint knowledgePoint : courseDesignQuestionDto.getKnowledgePointList()) {
+            weight += knowledgePoint.getWeight();
+        }
+        if (weight != 1) {
+            throw new RuntimeException("知识点权重和不为1");
+        }
         // 将课程设计Dto对象映射为课程设计题对象
         DozerBeanMapper mapper = new DozerBeanMapper();
         CourseDesignQuestion courseDesignQuestion = mapper.map(courseDesignQuestionDto, CourseDesignQuestion.class);

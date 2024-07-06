@@ -25,4 +25,8 @@
             (#{item.pressId}, #{item.expireTime}, #{item.activateTime}, #{item.createTime}, #{item.enabled}, #{item.status}, #{item.code}, #{item.sid}, #{item.cid}, #{item.bid}, #{item.lifespan})
         </foreach>
     </insert>
+
+    <select id="findByCode" resultMap="touristCodeResultMapper">
+        SELECT * FROM tourist_code WHERE tourist_code.`Code` = #{str}
+    </select>
 </mapper>

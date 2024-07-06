@@ -20,4 +20,12 @@ public interface TouristCodeDao extends BaseDao<Integer , TouristCode> {
      */
     @Override
     Long insertAll(@Param("touristCodes")List<TouristCode> touristCodes);
+
+    /**
+     * 通过算法序列查询
+     * @param str 算法序列
+     * @return 算法序列实体类
+     */
+    TouristCode findByCode(@Param("str")String str);
+
 }

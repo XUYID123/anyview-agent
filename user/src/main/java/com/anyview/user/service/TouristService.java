@@ -24,5 +24,10 @@ public interface TouristService extends BaseService<Integer, TouristCode> {
      */
     long addTouristCode(int num, int numOfaClass, int pressId, long bid, Date expireTime, long userId, int lifespan);
 
-
+    /**
+     * 查询算法序号
+     * @param str 算法序列
+     * @return
+     */
+    boolean checkTouristCode(String str);
 }

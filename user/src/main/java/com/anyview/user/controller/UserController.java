@@ -219,7 +219,7 @@ public class UserController {
      * @return
      */
     @PostMapping("addUserCode")
-    public ResultDto AddUserCode(@RequestParam int num,
+    public ResultDto addUserCode(@RequestParam int num,
                                  @RequestParam int numOfaClass,
                                  @RequestParam int pressId,
                                  @RequestParam long bid,
@@ -239,6 +239,14 @@ public class UserController {
         }
 
         return ResultDto.buildSuccessData("添加完毕");
+    }
+
+    @PostMapping("checkUserCode")
+    public ResultDto checkUserCode(@RequestParam String str){
+        if (touristService.checkTouristCode(str)){
+            return ResultDto.buildSuccessMessage("二维码有效");
+        }
+        return ResultDto.buildSimpleErrorMessage("二维码无效");
     }
 
 }

@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.IterableUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -104,5 +105,17 @@ public class TouristServiceImpl extends BaseServiceImpl<Integer , TouristCode> i
         }
 
         return touristCodeDao.insertAll(list);
+    }
+
+    @Override
+    public boolean checkTouristCode(String str) {
+        TouristCode touristCode = touristCodeDao.findByCode(str);
+        if (ObjectUtils.isEmpty(touristCode)){
+            return false;
+        }
+        if (touristCode.getExpireTime().before(new Date(System.currentTimeMillis())) || touristCode.getEnabled() != 1 || touristCode.getStatus() != 0){
+            return false;
+        }
+        return true;
     }
 }

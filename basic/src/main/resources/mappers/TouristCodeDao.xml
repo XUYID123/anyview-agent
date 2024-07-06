@@ -15,13 +15,14 @@
         <result property="sid" column="SID"></result>
         <result property="cid" column="CID"></result>
         <result property="bid" column="BID"></result>
+        <result property="lifespan" column="lifespan"></result>
     </resultMap>
     <insert id="insertAll" useGeneratedKeys="true" keyProperty="codeId" keyColumn="CodeId">
         INSERT INTO tourist_code
-        (PressId, ExpireTime, ActivateTime, CreateTime, Enabled, Status, Code, SID, CID, BID)
+        (PressId, ExpireTime, ActivateTime, CreateTime, Enabled, Status, Code, SID, CID, BID, lifespan)
         VALUES
         <foreach collection="touristCodes" item="item" separator=",">
-            (#{item.pressId}, #{item.expireTime}, #{item.activateTime}, #{item.createTime}, #{item.enabled}, #{item.status}, #{item.code}, #{item.sid}, #{item.cid}, #{item.bid})
+            (#{item.pressId}, #{item.expireTime}, #{item.activateTime}, #{item.createTime}, #{item.enabled}, #{item.status}, #{item.code}, #{item.sid}, #{item.cid}, #{item.bid}, #{item.lifespan})
         </foreach>
     </insert>
 </mapper>

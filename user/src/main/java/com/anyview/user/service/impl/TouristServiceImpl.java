@@ -8,6 +8,7 @@ import com.anyview.entity.Major;
 import com.anyview.entity.TouristCode;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.anyview.user.service.TouristService;
+import com.anyview.user.utils.MD5Util;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.IterableUtils;
 import org.springframework.stereotype.Service;
@@ -43,7 +44,7 @@ public class TouristServiceImpl extends BaseServiceImpl<Integer , TouristCode> i
     }
 
     @Override
-    public long addTouristCode(int num, int numOfaClass, int pressId, long bid, Date expireTime, Long userId) {
+    public long addTouristCode(int num, int numOfaClass, int pressId, long bid, Date expireTime, long userId, int lifespan) {
         List<TouristCode> list = new ArrayList<>();
         List<ClassEntity> allClass = new ArrayList<>();
         Major book = majorDao.find(bid);
@@ -90,13 +91,14 @@ public class TouristServiceImpl extends BaseServiceImpl<Integer , TouristCode> i
                     int randomPosition = random.nextInt(str.length() + 1);
                     str = str.substring(0, randomPosition) + randomChar + str.substring(randomPosition);
                 }
-                System.out.println(str);
+                str = MD5Util.md5(str);
                 touristCode.setCode(str);
                 touristCode.setCreateTime(new Date(System.currentTimeMillis()));
                 touristCode.setExpireTime(expireTime);
                 touristCode.setPressId(pressId);
                 touristCode.setCid(classEntity.getId().intValue());
                 touristCode.setEnabled(1);
+                touristCode.setLifespan(lifespan);
                 list.add(touristCode);
             }
         }

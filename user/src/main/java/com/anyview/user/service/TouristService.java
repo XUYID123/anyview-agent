@@ -22,5 +22,6 @@ public interface TouristService extends BaseService<Integer, TouristCode> {
      * @param userId 用户id
      * @return 成功插入数据的数量
      */
-    long addTouristCode(int num, int numOfaClass, int pressId, long bid, Date expireTime, Long userId);
+    long addTouristCode(int num, int numOfaClass, int pressId, long bid, Date expireTime, long userId, int lifespan);
+
 }

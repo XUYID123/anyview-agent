@@ -1,7 +1,7 @@
 package com.anyview.user.controller;
 
-import com.anyview.dto.ResultDto;
-import com.anyview.dto.User;
+import com.anyview.constants.QuestionRedisConstants;
+import com.anyview.dto.*;
 import com.anyview.entity.Manager;
 import com.anyview.entity.Student;
 import com.anyview.user.global.constant.UserConstants;
@@ -49,6 +49,9 @@ public class UserController {
 
     @Autowired
     private SchoolService schoolService;
+
+    @Autowired
+    private TouristService touristService;
 
 
     /**
@@ -204,6 +207,38 @@ public class UserController {
         return userService.getTargetStudentIP(list);
     }
 
+    /**
+     * 添加散客算法序号
+     * @param num 添加的数量
+     * @param numOfaClass 一个班级的数量
+     * @param pressId 专业id
+     * @param bid 书本id
+     * @param expireTime 过期时间
+     * @param userId 用户id
+     * @param lifespan 有效天数
+     * @return
+     */
+    @PostMapping("addUserCode")
+    public ResultDto AddUserCode(@RequestParam int num,
+                                 @RequestParam int numOfaClass,
+                                 @RequestParam int pressId,
+                                 @RequestParam long bid,
+                                 @RequestParam Date expireTime,
+                                 @RequestParam long userId,
+                                 @RequestParam int lifespan)
+    {
+        UserInfo currentUser = CurrentUserInfo.get();
+        AnyviewRole role = AnyviewRole.as(currentUser.getRoleId());
+        if (!role.isTeacher() && !role.isManager()) {
+            throw new RuntimeException("权限不足");
+        }
+        try {
+            touristService.addTouristCode(num, numOfaClass, pressId, bid, expireTime, userId, lifespan);
+        } catch (RuntimeException e) {
+            return ResultDto.buildImportantErrorMessage(e.getMessage());
+        }
 
+        return ResultDto.buildSuccessData("添加完毕");
+    }
 
 }

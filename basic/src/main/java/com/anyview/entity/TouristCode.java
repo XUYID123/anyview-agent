@@ -47,4 +47,7 @@ public class TouristCode implements AnyviewEntity{
 
     /** 该码绑定的书本id */
     private int bid;
+
+    /** 有效天数 */
+    private int lifespan;
 }

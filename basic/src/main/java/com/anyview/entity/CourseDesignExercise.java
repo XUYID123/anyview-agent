@@ -92,8 +92,6 @@ public class CourseDesignExercise implements AnyviewEntity{
     //*****************************非数据库字段*****************************
 
 
-    /*状态*/
-    private Integer exerciseStatus;
 
     /**
      * 单级文件目录下 代码信息列表

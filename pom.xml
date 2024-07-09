@@ -300,4 +300,14 @@
             <url>https://anyview-team-maven.pkg.coding.net/repository/anyview/maven/</url>
         </repository>
     </distributionManagement>
+
+    <modules>
+        <module>basic</module>
+        <module>exam</module>
+        <module>exercise</module>
+        <module>gateway</module>
+        <module>gdb</module>
+        <module>scheme</module>
+        <module>user</module>
+    </modules>
 </project>

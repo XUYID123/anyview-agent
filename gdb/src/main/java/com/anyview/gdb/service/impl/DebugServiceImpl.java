@@ -91,7 +91,6 @@ public class DebugServiceImpl implements DebugService {
             return ResultDto.buildErrorMessage(ResultCodeEnum.SUCCESS.getCode(),
                     ResultCodeEnum.XDB_DEBUG_DATA_OUTDATED.getMessage());
         }
-        //这里
         Data data = codeHandler.nextStepOj(cmd);
         if (!data.isNeedInput()) {
             if (data.isEnd() && !isTeacher) {

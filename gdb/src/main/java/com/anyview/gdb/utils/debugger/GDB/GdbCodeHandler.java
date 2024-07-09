@@ -114,7 +114,6 @@ public class GdbCodeHandler extends CodeHandler {
         //下面这个循环相当于复制这道题目的所有文件到用户对应eid的文件夹里面去。
         try {
             //把econtent转化成一个个文件，包括tool.o，std.o等文件
-            //在数据库中的problem中 那里的pcontent数据是这些文件的字符数据或者二进制数据
             files = XMLUtil.getFiles(econtent);
             log.info("从数据库中获取题目文件: {}", files.keySet());
             for (String fileName : files.keySet()) {
@@ -348,7 +347,7 @@ public class GdbCodeHandler extends CodeHandler {
                     e.printStackTrace(new PrintWriter(errors));
                     log.error("RunThread unCatch Exception: {}", errors);
                 }
-
+                System.out.println(312);
             });
 
             try {
@@ -411,7 +410,6 @@ public class GdbCodeHandler extends CodeHandler {
                 cmpResult = runCompile(compileFormat);
             } else {
                 //题库最新版本比学生编译历史要新，重新生成学生编译的文件
-
                 cmpResult = runCompile(compileFormat, compileFormat.getContent());
             }
         } else {
@@ -581,7 +579,6 @@ public class GdbCodeHandler extends CodeHandler {
 
             Future<Boolean> future = executorService.submit(() -> {
                 try {
-                    //这里
                     data.set(gdb.nextStep(cmd));
                 } catch (IOException e) {
                     log.warn("[{}]Debug Thread Exception: IO流已关闭", id);

@@ -72,7 +72,7 @@ public class PracticeQuestionServiceImpl implements PracticeQuestionService {
                 PracticeQuestionListDto practiceQuestionListDto = new PracticeQuestionListDto();
                 practiceQuestionListDto.setPracticeContent(e);
                 PracticeQuestion practiceQuestion = practiceQuestionDao.find(e.getPracticeQuestionId());
-                System.out.println(practiceQuestion);
+
                 Practice practice = practiceDao.findWithCourseName(practiceId);
                 if (practice != null){
                     practiceQuestionInfo.setPracticeName(practice.getName());

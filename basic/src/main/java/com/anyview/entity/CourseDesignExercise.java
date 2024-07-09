@@ -20,10 +20,6 @@ public class CourseDesignExercise implements AnyviewEntity{
     private Integer studentId;
     private Integer classId;
     private Integer questionId;
-
-    private String code;
-    private String fileName;
-
     /** 作业表id **/
     private Long schemeId;
     /** 得分 **/
@@ -89,6 +85,12 @@ public class CourseDesignExercise implements AnyviewEntity{
     /** 更新时间 **/
     private Date updateTime;
 
+    /** 该实验状态 0-未开始 1-进行中 2-已通过 **/
+    private Integer exerciseStatus;
+
+
+    //*****************************非数据库字段*****************************
+
 
     /*状态*/
     private Integer exerciseStatus;
@@ -106,6 +108,6 @@ public class CourseDesignExercise implements AnyviewEntity{
         this.questionId = questionId.intValue();
         this.score = score;
         this.createTime = createTime;
-
+        this.exerciseStatus = exerciseStatus;
     }
 }

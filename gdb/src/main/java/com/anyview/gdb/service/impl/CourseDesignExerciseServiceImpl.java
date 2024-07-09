@@ -111,8 +111,18 @@ public class CourseDesignExerciseServiceImpl implements CourseDesignExerciseServ
             // 插入逻辑
             else {
                 CourseDesignCodeContent codeContent = new CourseDesignCodeContent();
+                //查找是否有同名文件
+                CourseDesignCodeContent selectedCodeContent =  courseDesignCodeContentDao.queryCourseDesignExerciseByCourseDesignExerciseIdAndPath(courseDesignExerciseId, info.getPath());
+                if(selectedCodeContent != null){
+                    return ResultDto.buildSimpleErrorMessage("已存在同名文件");
+                }
                 // 格式转换 info 2 content
                 ResultDto<?> result = codingFileInfo2CodeContent(courseDesignExerciseId, info, codeContent);
+                //文件名格式校验
+                String newPath = validateStringFormat(codeContent.getPath());
+                if(!newPath.equals(codeContent.getPath())){
+                    codeContent.setPath(newPath);
+                }
                 // 判断转换结果
                 if (result.isErrorResult()) {
                     return result;
@@ -133,6 +143,17 @@ public class CourseDesignExerciseServiceImpl implements CourseDesignExerciseServ
             courseDesignCodeContentDao.deleteByCourseDesignCodeContentId(codeContent.getCodeContentId());
         }
         return ResultDto.buildSuccessResult();
+    }
+
+    public static String validateStringFormat(String str) {
+        int firstIndex = str.indexOf(".");
+        int secondIndex = str.indexOf(".", firstIndex + 1);
+
+        if (secondIndex != -1) {
+            return str.substring(0, firstIndex) + str.substring(secondIndex);
+        } else {
+            return str;
+        }
     }
 
     @Override

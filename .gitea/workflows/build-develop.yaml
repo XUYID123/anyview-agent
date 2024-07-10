@@ -109,18 +109,6 @@ jobs:
           github-server-url: https://git.dsvision.net
         # if: matrix.isBuild == 'true'
 
-      - name: Build with Maven
-        run: |
-          cd ${{ matrix.service }} && mvn package
-        # if: matrix.isBuild == 'true'
-
-      - name: Docker Build Pre
-        run: |
-          cd ${{ github.workspace }}/${{ matrix.service }}/
-          mv target/${{ matrix.service }}-1.0.jar ./${{ matrix.service }}.jar
-          mv start-develop.sh start.sh
-        # if: matrix.isBuild == 'true'
-
       - name: Login
         uses: https://git.dsvision.net/actions/login-action@v2
         with:

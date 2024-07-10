@@ -1,10 +1,47 @@
-# 该镜像需要依赖的基础镜像
-FROM anyview.gdut.edu.cn/mirror-git/lib/openjdk8:latest AS be_gateway
-# 指定维护者名称
-MAINTAINER LvChengFeng 1694585033@qq.com
+FROM maven:3.9-eclipse-temurin-8 as build
 
-COPY ./gateway.jar /app/gateway.jar
-COPY ./start.sh /app/start.sh
+WORKDIR /app
+
+# 给 maven 配置阿里云镜像
+RUN --mount=type=cache,target=/root/.m2 \
+    mkdir -p /root/.m2 \
+    && echo "<settings>\
+    <mirrors>\
+    <mirror>\
+#    <id>gdutnic</id>\
+#    <name>gdutnic maven</name>\
+#    <url>http://mirrors.gdut.edu.cn/nexus/repository/maven-public/</url>\
+#    <mirrorOf>central</mirrorOf>\
+#    </mirror>\
+#   <mirror>\
+    <id>alimaven</id>\
+    <mirrorOf>central</mirrorOf>\
+    <name>aliyun maven</name>\
+    <url>https://maven.aliyun.com/repository/public</url>\
+    </mirror>\
+    </mirrors>\
+    </settings>" > /root/.m2/settings.xml
+
+COPY /basic /app/basic
+COPY /gateway /app/gateway
+
+RUN --mount=type=bind,source=pom.xml,target=pom.xml \
+    --mount=type=bind,source=./basic/pom.xml,target=./basic/pom.xml \
+    --mount=type=bind,source=./exam/pom.xml,target=./exam/pom.xml \
+    --mount=type=bind,source=./exercise/pom.xml,target=./exercise/pom.xml \
+    --mount=type=bind,source=./gateway/pom.xml,target=./gateway/pom.xml \
+    --mount=type=bind,source=./gdb/pom.xml,target=./gdb/pom.xml \
+    --mount=type=bind,source=./scheme/pom.xml,target=./scheme/pom.xml \
+    --mount=type=bind,source=./user/pom.xml,target=./user/pom.xml \
+    --mount=type=cache,target=/root/.m2 \
+    mvn package -pl gateway -am -DskipTests
+
+FROM eclipse-temurin:8-jre as runtime
+
+COPY --from=build /app/gateway/target/gateway-1.0.jar /app/gateway.jar
+
+COPY ./gateway/start-develop.sh /app/start.sh
+
 # 声明服务运行在9000端口
 VOLUME ["/app"]
 EXPOSE 5000

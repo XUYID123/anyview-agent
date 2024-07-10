@@ -15,6 +15,7 @@ import java.util.*;
 
 /**
  * ServiceImpl基类
+ * 
  * @param <PK> 主键
  * @param <T>  实体类型
  * @author pyc
@@ -29,12 +30,14 @@ public abstract class BaseServiceImpl<PK, T extends AnyviewEntity> implements Ba
 
 	/**
 	 * 设置baseDao , 务必加上@PostConstruct
+	 * 
 	 * @see {@link javax.annotation.PostConstruct}
 	 */
 	protected abstract void setBaseDao();
 
 	/**
 	 * 检查当前用户是否具有对该主键的修改权限
+	 * 
 	 * @param pk
 	 */
 	protected void checkBeforeUpdate(PK pk) {
@@ -46,6 +49,7 @@ public abstract class BaseServiceImpl<PK, T extends AnyviewEntity> implements Ba
 
 	/**
 	 * 检查当前用户是否具有对该实体的修改权限
+	 * 
 	 * @param entity
 	 */
 	protected void checkBeforeUpdate(T entity) {
@@ -57,6 +61,7 @@ public abstract class BaseServiceImpl<PK, T extends AnyviewEntity> implements Ba
 
 	/**
 	 * 检查当前主键对应的实体是否具备删除条件
+	 * 
 	 * @param pk
 	 */
 	protected void checkBeforeDelete(PK pk) {
@@ -105,8 +110,7 @@ public abstract class BaseServiceImpl<PK, T extends AnyviewEntity> implements Ba
 	@Override
 	public T find(
 			String key,
-			Object value
-	) {
+			Object value) {
 		return find(Collections.singletonMap(Objects.requireNonNull(key), value));
 	}
 
@@ -118,8 +122,7 @@ public abstract class BaseServiceImpl<PK, T extends AnyviewEntity> implements Ba
 	@Override
 	public T find(
 			Map<String, Object> params,
-			Boolean userEnabled
-	) {
+			Boolean userEnabled) {
 		List<T> list = findList(Objects.requireNonNull(params), userEnabled);
 		return list.size() > 0 ? list.get(0) : null;
 	}
@@ -127,8 +130,7 @@ public abstract class BaseServiceImpl<PK, T extends AnyviewEntity> implements Ba
 	@Override
 	public List<T> findList(
 			String key,
-			Object value
-	) {
+			Object value) {
 		return findList(Collections.singletonMap(Objects.requireNonNull(key), value));
 	}
 
@@ -145,8 +147,7 @@ public abstract class BaseServiceImpl<PK, T extends AnyviewEntity> implements Ba
 	@Override
 	public List<T> findList(
 			Map<String, Object> params,
-			Boolean useEnabled
-	) {
+			Boolean useEnabled) {
 		if (useEnabled != null) {
 			params.put(USE_ENABLED, useEnabled);
 		}
@@ -168,8 +169,7 @@ public abstract class BaseServiceImpl<PK, T extends AnyviewEntity> implements Ba
 	public PageInfo<T> findByPage(
 			Integer pageNumber,
 			Integer pageSize,
-			Map<String, Object> params
-	) {
+			Map<String, Object> params) {
 		return findByPage(new AnyviewPageable(pageNumber, pageSize, params));
 	}
 
@@ -178,7 +178,9 @@ public abstract class BaseServiceImpl<PK, T extends AnyviewEntity> implements Ba
 		if (pageable.isPageable()) {
 			/*
 			 * 什么时候会导致不安全的分页？
-			 * 官方文档: https://github.com/pagehelper/Mybatis-PageHelper/blob/master/wikis/en/HowToUse.md#4-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E4%BC%9A%E5%AF%BC%E8%87%B4%E4%B8%8D%E5%AE%89%E5%85%A8%E7%9A%84%E5%88%86%E9%A1%B5
+			 * 官方文档: https://github.com/pagehelper/Mybatis-PageHelper/blob/master/wikis/en/
+			 * HowToUse.md#4-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E4%BC%9A%E5%AF%BC%E8%87%B4
+			 * %E4%B8%8D%E5%AE%89%E5%85%A8%E7%9A%84%E5%88%86%E9%A1%B5
 			 */
 			PageHelper.startPage(pageable.getPageNumber(), pageable.getPageSize());
 		}

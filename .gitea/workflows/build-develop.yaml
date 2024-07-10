@@ -26,10 +26,11 @@ jobs:
     steps:
 
     - uses: actions/setup-java@v4
+      name: Set up JDK 8
       with:
         distribution: 'temurin'
-        java-version: |
-          8
+        java-version: "8"
+        cache: 'maven'
     - name: Checkout
       uses: https://git.dsvision.net/actions/checkout@v3
       with:
@@ -113,10 +114,11 @@ jobs:
 
     steps:
     - uses: actions/setup-java@v4
+      name: Set up JDK 8
       with:
         distribution: 'temurin'
-        java-version: |
-          8
+        java-version: "8"
+        cache: 'maven'
 
     - name: Checkout
       uses: https://git.dsvision.net/actions/checkout@v3

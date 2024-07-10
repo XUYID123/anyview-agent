@@ -15,7 +15,7 @@ jobs:
       tag: ${{ steps.tag.outputs.date }}
     container:
       # 使用支持docker的act镜像
-      image: catthehacker/ubuntu:act-latest
+      image: git.dsvision.net/anyview/ubuntu-java-act
       volumes:
         - /var/anyview/gitea_runner/cache:/root/.m2
     env:
@@ -26,15 +26,6 @@ jobs:
         uses: https://git.dsvision.net/actions/checkout@v3
         with:
           github-server-url: https://git.dsvision.net
-      - uses: https://git.dsvision.net/actions/setup-java@v4
-        name: Set up JDK 8
-        with:
-          distribution: "temurin"
-          java-version: "8"
-      - name: Install Maven
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y maven
       - name: Files Changed
         uses: https://git.dsvision.net/actions/paths-filter@v2
         id: changes
@@ -107,7 +98,7 @@ jobs:
     runs-on: runner1
     container:
       # 使用支持docker的act镜像
-      image: catthehacker/ubuntu:act-latest
+      image: git.dsvision.net/anyview/ubuntu-java-act
       volumes:
         - /var/anyview/gitea_runner/cache:/root/.m2
 
@@ -117,16 +108,6 @@ jobs:
         with:
           github-server-url: https://git.dsvision.net
         if: matrix.isBuild == 'true'
-
-      - uses: https://git.dsvision.net/actions/setup-java@v4
-        name: Set up JDK 8
-        with:
-          distribution: "temurin"
-          java-version: "8"
-      - name: Install Maven
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y maven
 
       - name: Build with Maven
         run: |
@@ -168,7 +149,7 @@ jobs:
       REGISTRY: https://git.dsvision.net
     container:
       # 使用支持docker的act镜像
-      image: catthehacker/ubuntu:act-latest
+      image: git.dsvision.net/anyview/ubuntu-java-act
     steps:
       - name: Deploy Exercise
         uses: https://git.dsvision.net/actions/ssh-action@master

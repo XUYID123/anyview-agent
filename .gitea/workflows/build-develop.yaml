@@ -143,9 +143,9 @@ jobs:
       - name: Login
         uses: https://git.dsvision.net/actions/login-action@v2
         with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.OWNNER }}
-          password: ${{ secrets.PASSWORD }}
+          registry: ${{ env.REGISTRY_HOST }}
+          username: ${{ secrets.REGISTRY_USER }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
         if: matrix.isBuild == 'true'
 
       - name: Build && Push

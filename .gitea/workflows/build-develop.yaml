@@ -4,7 +4,7 @@ on:
     branches: [develop]
 jobs:
   pre-build:
-    runs-on: runner1
+    runs-on: baolei_new_runner
     outputs:
       gateway: ${{ steps.changes.outputs.gateway }}
       exam: ${{ steps.changes.outputs.exam }}

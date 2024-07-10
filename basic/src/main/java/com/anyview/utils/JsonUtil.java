@@ -27,6 +27,7 @@ public abstract class JsonUtil {
 	 * <p>
 	 * example: {@link com.anyview.dto.UserInfo} <-> {@link com.anyview.dto.User}
 	 * </p>
+	 * 
 	 * @param obj 对象
 	 * @param <T> 希望返回的对象的类型
 	 * @return
@@ -37,6 +38,7 @@ public abstract class JsonUtil {
 
 	/**
 	 * 解析json字符串
+	 * 
 	 * @param text json字符串
 	 * @param <T>  希望返回的对象的类型
 	 * @return
@@ -44,7 +46,8 @@ public abstract class JsonUtil {
 	 */
 	public static <T> T parseJson(String text) {
 		try {
-			return OBJECT_MAPPER.readValue(text, new TypeReference<T>() {});
+			return OBJECT_MAPPER.readValue(text, new TypeReference<T>() {
+			});
 		} catch (JsonProcessingException e) {
 			e.printStackTrace();
 			throw new RuntimeException(e);
@@ -53,6 +56,7 @@ public abstract class JsonUtil {
 
 	/**
 	 * 转成json字符串
+	 * 
 	 * @param obj
 	 * @return
 	 * @throws JsonProcessingException

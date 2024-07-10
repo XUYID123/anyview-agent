@@ -1,6 +1,5 @@
 package com.anyview.utils;
 
-
 import com.anyview.entity.Question;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.Document;
@@ -12,6 +11,7 @@ import org.dom4j.Element;
 public abstract class XmlUtil {
 	/**
 	 * 创建Exercise的econtent(注意使用{@link Question#getStuAnswer()})
+	 * 
 	 * @param stuAnswer
 	 * @return
 	 */
@@ -23,8 +23,9 @@ public abstract class XmlUtil {
 
 	/**
 	 * 创建只有根节点的xml，返回字符串
+	 * 
 	 * @param text 文本
-	 * @param tag 标签
+	 * @param tag  标签
 	 * @return xml字符串
 	 */
 	public static String asXml(String text, String tag) {
@@ -35,6 +36,7 @@ public abstract class XmlUtil {
 
 	/**
 	 * 解析只有根节点xml字符串，返回内容
+	 * 
 	 * @param xml xml字符串
 	 * @return 内容
 	 */
@@ -52,7 +54,8 @@ public abstract class XmlUtil {
 
 	/**
 	 * 创建Xml字符串
-	 * @param xmlTag 标签名
+	 * 
+	 * @param xmlTag  标签名
 	 * @param content 内容
 	 * @return xml字符串
 	 */
@@ -64,8 +67,9 @@ public abstract class XmlUtil {
 
 	/**
 	 * 只解析一层xml
+	 * 
 	 * @param xmlString xml字符串
-	 * @param xmlTag 标签
+	 * @param xmlTag    标签
 	 * @return xml内容
 	 */
 	public static String getContent(String xmlString, String xmlTag) {

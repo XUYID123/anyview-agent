@@ -94,8 +94,8 @@ jobs:
             isBuild: ${{ needs.pre-build.outputs.scheme }}
           - service: gateway
             isBuild: ${{ needs.pre-build.outputs.gateway }}
-    needs: [pre-build]
-    runs-on: runner1
+    # needs: [pre-build]
+    runs-on: ubuntu-22.04
     container:
       # 使用支持docker的act镜像
       image: git.dsvision.net/anyview/ubuntu-java-act:1
@@ -143,7 +143,7 @@ jobs:
   deploy:
     if: true
     needs: [pre-build, build]
-    runs-on: runner1
+    runs-on: ubuntu-22.04
     env:
       TAG_NAME: dev-${{ needs.pre-build.outputs.tag }}
       REGISTRY: https://git.dsvision.net

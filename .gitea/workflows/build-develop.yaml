@@ -16,7 +16,7 @@ jobs:
       tag: ${{ steps.tag.outputs.date }}
     container:
       # 使用支持docker的act镜像
-      image: anyview.gdut.edu.cn/mirror-git/lib/ubuntu-java:act-latest
+      image: git.dsvision.net/lib/ubuntu-java:act-latest
       volumes: 
         - /var/anyview/gitea_runner/cache:/root/.m2
     env:
@@ -81,7 +81,7 @@ jobs:
     env:
       RUNNER_TOOL_CACHE: /toolcache
       TZ: Asia/Shanghai
-      REGISTRY: https://anyview.gdut.edu.cn/mirror-git/
+      REGISTRY: https://git.dsvision.net/
     strategy:
       matrix:
         service: [exercise, exam, user, gdb, scheme, gateway]
@@ -102,7 +102,7 @@ jobs:
     runs-on: runner1 
     container:
       # 使用支持docker的act镜像
-      image: anyview.gdut.edu.cn/mirror-git/lib/ubuntu-java:act-latest
+      image: git.dsvision.net/lib/ubuntu-java:act-latest
       volumes: 
         - /var/anyview/gitea_runner/cache:/root/.m2
 
@@ -140,7 +140,7 @@ jobs:
         context: ${{ github.workspace }}/${{ matrix.service }} #这里似乎不能使用$GITHUB_WORKSPACE这个变量
         # file: ./Dockerfile
         push: true
-        tags: anyview.gdut.edu.cn/mirror-git/anyview/be_${{ matrix.service }}_alpha:${{ env.TAG_NAME }}     
+        tags: git.dsvision.net/anyview/be_${{ matrix.service }}_alpha:${{ env.TAG_NAME }}     
       env:
         TAG_NAME: dev-${{ needs.pre-build.outputs.tag }} 
       if: matrix.isBuild == 'true'
@@ -151,7 +151,7 @@ jobs:
     runs-on: runner1
     env:
       TAG_NAME: dev-${{ needs.pre-build.outputs.tag }} 
-      REGISTRY: https://anyview.gdut.edu.cn/mirror-git     
+      REGISTRY: https://git.dsvision.net     
     container:
       # 使用支持docker的act镜像
       image: catthehacker/ubuntu:act-latest
@@ -168,8 +168,8 @@ jobs:
         command_timeout: 900s
         script: |
           docker rm -f be2_exercise_test 
-          docker run --name=be2_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_exercise_alpha:${{ env.TAG_NAME }} 
-          IMAGE=$(docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_exercise_alpha | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
+          docker run --name=be2_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data git.dsvision.net/anyview/be_exercise_alpha:${{ env.TAG_NAME }} 
+          IMAGE=$(docker images | grep git.dsvision.net/anyview/be_exercise_alpha | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
           if [ -n "$IMAGE" ]
           then
             echo "Found old image: $IMAGE"
@@ -190,8 +190,8 @@ jobs:
         command_timeout: 900s
         script: |
           docker rm -f be2_exam_test 
-          docker run --name=be2_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_exam_alpha:${{ env.TAG_NAME }} 
-          IMAGE=$(docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_exam_alpha | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
+          docker run --name=be2_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/data git.dsvision.net/anyview/be_exam_alpha:${{ env.TAG_NAME }} 
+          IMAGE=$(docker images | grep git.dsvision.net/anyview/be_exam_alpha | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
           if [ -n "$IMAGE" ]
           then
             echo "Found old image: $IMAGE"
@@ -211,8 +211,8 @@ jobs:
         command_timeout: 900s
         script: |
           docker rm -f be2_user_test 
-          docker run --name=be2_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_user_alpha:${{ env.TAG_NAME }} 
-          IMAGE=$(docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_user_alpha | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
+          docker run --name=be2_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/data git.dsvision.net/anyview/be_user_alpha:${{ env.TAG_NAME }} 
+          IMAGE=$(docker images | grep git.dsvision.net/anyview/be_user_alpha | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
           if [ -n "$IMAGE" ]
           then
             echo "Found old image: $IMAGE"
@@ -232,8 +232,8 @@ jobs:
         command_timeout: 900s
         script: |
             docker rm -f be2_gateway_test 
-            docker run --name=be2_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_gateway_alpha:${{ env.TAG_NAME }} 
-            IMAGE=$(docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_gateway_alpha | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
+            docker run --name=be2_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data git.dsvision.net/anyview/be_gateway_alpha:${{ env.TAG_NAME }} 
+            IMAGE=$(docker images | grep git.dsvision.net/anyview/be_gateway_alpha | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
             if [ -n "$IMAGE" ]
             then
               echo "Found old image: $IMAGE"
@@ -253,8 +253,8 @@ jobs:
         command_timeout: 900s
         script: |
           docker rm -f be2_scheme_test 
-          docker run --name=be2_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_alpha:${{ env.TAG_NAME }} 
-          IMAGE=$(docker images | grep anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_alpha | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
+          docker run --name=be2_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data git.dsvision.net/anyview/be_scheme_alpha:${{ env.TAG_NAME }} 
+          IMAGE=$(docker images | grep git.dsvision.net/anyview/be_scheme_alpha | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
           if [ -n "$IMAGE" ]
           then
             echo "Found old image: $IMAGE"
@@ -276,13 +276,13 @@ jobs:
         script: |
           export gdb_constant="gdb" 
           docker rm -f be2_gdb_test 
-          docker run --name=be2_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_alpha:${{ env.TAG_NAME }}  /usr/sbin/init
+          docker run --name=be2_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data git.dsvision.net/anyview/be_gdb_alpha:${{ env.TAG_NAME }}  /usr/sbin/init
           docker stop be2_gdb_test 
           ps -ef --sort=start_time |grep $gdb_constant.jar |awk '{print $2}'| awk 'NR==1' | xargs kill -9 
           cd /var/anyview/be_gdb_test
           docker cp be2_gdb_test:/app/$gdb_constant.jar ./$gdb_constant.jar 
           nohup java -Xdebug -Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=5005 -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/$gdb_constant.jar --spring.profiles.active=develop > /var/anyview/be_gdb_test/logs.txt 2>&1 &
-          IMAGE=$(docker images | egrep anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_alpha | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}')
+          IMAGE=$(docker images | egrep git.dsvision.net/anyview/be_gdb_alpha | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}')
           if [ -n "$IMAGE" ]
           then
             echo "Found old image: $IMAGE"

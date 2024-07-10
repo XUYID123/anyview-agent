@@ -2,13 +2,14 @@ package com.anyview.constants;
 
 /**
  * 代码检测常量定义
+ * 
  * @Author hwy
  * @Date 2021/4/10
  */
 
 public class DetectionEnum {
 
-    //上传文件的格式
+    // 上传文件的格式
     public enum LanguageEnum {
 
         ALL("ALL"),
@@ -28,8 +29,8 @@ public class DetectionEnum {
         }
     }
 
-    //批量检测的方式
-    public enum BatchTypeEnum{
+    // 批量检测的方式
+    public enum BatchTypeEnum {
 
         batchOnline("在线检测", 0),
         batchImport("上传检测", 1);
@@ -37,7 +38,7 @@ public class DetectionEnum {
         private String text;
         private Integer value;
 
-        BatchTypeEnum(String status, int desc){
+        BatchTypeEnum(String status, int desc) {
             text = status;
             value = desc;
         }

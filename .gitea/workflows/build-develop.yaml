@@ -140,7 +140,7 @@ jobs:
       image: git.dsvision.net/anyview/ubuntu-java-act:1
     steps:
       - name: Deploy Exercise
-        uses: https://git.dsvision.net/actions/ssh-action@master
+        uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.exercise == 'true'
         with:
           host: ${{ secrets.DEV_HOST }}
@@ -161,7 +161,7 @@ jobs:
             fi
 
       - name: Deploy Exam
-        uses: https://git.dsvision.net/actions/ssh-action@master
+        uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.exam == 'true'
         with:
           host: ${{ secrets.DEV_HOST }}
@@ -182,7 +182,7 @@ jobs:
             fi
 
       - name: Deploy User
-        uses: https://git.dsvision.net/actions/ssh-action@master
+        uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.user == 'true'
         with:
           host: ${{ secrets.DEV_HOST }}
@@ -203,7 +203,7 @@ jobs:
             fi
 
       - name: Deploy Gateway
-        uses: https://git.dsvision.net/actions/ssh-action@master
+        uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.gateway == 'true'
         with:
           host: ${{ secrets.DEV_HOST }}
@@ -224,7 +224,7 @@ jobs:
             fi
 
       - name: Deploy Scheme
-        uses: https://git.dsvision.net/actions/ssh-action@master
+        uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.scheme == 'true'
         with:
           host: ${{ secrets.DEV_HOST }}
@@ -246,7 +246,7 @@ jobs:
 
       # 设置gdb_constant避免后续kill gdb.jar时将执行脚本kill掉
       - name: Deploy Gdb
-        uses: https://git.dsvision.net/actions/ssh-action@master
+        uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.gdb == 'true'
         with:
           host: ${{ secrets.DEV_HOST }}

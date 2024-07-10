@@ -16,7 +16,7 @@ jobs:
       tag: ${{ steps.tag.outputs.date }}
     container:
       # 使用支持docker的act镜像
-      image: git.dsvision.net/lib/ubuntu-java:act-latest
+      image: catthehacker/ubuntu:act-latest 
       volumes: 
         - /var/anyview/gitea_runner/cache:/root/.m2
     env:
@@ -25,6 +25,11 @@ jobs:
 
     steps:
 
+    - uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: |
+          8
     - name: Checkout
       uses: https://git.dsvision.net/actions/checkout@v3
       with:
@@ -106,7 +111,12 @@ jobs:
       volumes: 
         - /var/anyview/gitea_runner/cache:/root/.m2
 
-    steps:      
+    steps:
+    - uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: |
+          8
 
     - name: Checkout
       uses: https://git.dsvision.net/actions/checkout@v3

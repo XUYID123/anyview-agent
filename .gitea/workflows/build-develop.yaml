@@ -133,7 +133,7 @@ jobs:
         uses: https://git.dsvision.net/actions/build-push-action@v2
         with:
           context: ${{ github.workspace }} #这里似乎不能使用$GITHUB_WORKSPACE这个变量
-          # file: ./Dockerfile
+          file: ./{{ matrix.service }}/Dockerfile
           push: true
           tags: git.dsvision.net/anyview/be_${{ matrix.service }}_alpha:${{ env.TAG_NAME }}
         env:

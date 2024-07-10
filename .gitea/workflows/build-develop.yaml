@@ -107,19 +107,19 @@ jobs:
         uses: https://git.dsvision.net/actions/checkout@v3
         with:
           github-server-url: https://git.dsvision.net
-        if: matrix.isBuild == 'true'
+        # if: matrix.isBuild == 'true'
 
       - name: Build with Maven
         run: |
           cd ${{ matrix.service }} && mvn package
-        if: matrix.isBuild == 'true'
+        # if: matrix.isBuild == 'true'
 
       - name: Docker Build Pre
         run: |
           cd ${{ github.workspace }}/${{ matrix.service }}/
           mv target/${{ matrix.service }}-1.0.jar ./${{ matrix.service }}.jar
           mv start-develop.sh start.sh
-        if: matrix.isBuild == 'true'
+        # if: matrix.isBuild == 'true'
 
       - name: Login
         uses: https://git.dsvision.net/actions/login-action@v2
@@ -127,7 +127,7 @@ jobs:
           registry: ${{ env.registry }}
           username: ${{ secrets.REGISTRY_USER_15 }}
           password: ${{ secrets.REGISTRY_PASSWORD_15 }}
-        if: matrix.isBuild == 'true'
+        # if: matrix.isBuild == 'true'
 
       - name: Build && Push
         uses: https://git.dsvision.net/actions/build-push-action@v2
@@ -138,7 +138,7 @@ jobs:
           tags: git.dsvision.net/anyview/be_${{ matrix.service }}_alpha:${{ env.TAG_NAME }}
         env:
           TAG_NAME: dev-${{ needs.pre-build.outputs.tag }}
-        if: matrix.isBuild == 'true'
+        # if: matrix.isBuild == 'true'
 
   deploy:
     if: true

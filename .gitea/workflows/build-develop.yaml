@@ -3,68 +3,68 @@ on:
   push:
     branches: [develop]
 jobs:
-  pre-build:
-    runs-on: ubuntu-22.04
-    outputs:
-      gateway: ${{ steps.changes.outputs.gateway }}
-      exam: ${{ steps.changes.outputs.exam }}
-      exercise: ${{ steps.changes.outputs.exercise }}
-      user: ${{ steps.changes.outputs.user }}
-      gdb: ${{ steps.changes.outputs.gdb }}
-      scheme: ${{ steps.changes.outputs.scheme }}
-      tag: ${{ steps.tag.outputs.date }}
-    container:
-      # 使用支持docker的act镜像
-      image: git.dsvision.net/anyview/ubuntu-java-act:1
-      volumes:
-        - /var/anyview/gitea_runner/cache:/root/.m2
-    env:
-      RUNNER_TOOL_CACHE: /toolcache
+  # pre-build:
+  #   runs-on: ubuntu-22.04
+  #   outputs:
+  #     gateway: ${{ steps.changes.outputs.gateway }}
+  #     exam: ${{ steps.changes.outputs.exam }}
+  #     exercise: ${{ steps.changes.outputs.exercise }}
+  #     user: ${{ steps.changes.outputs.user }}
+  #     gdb: ${{ steps.changes.outputs.gdb }}
+  #     scheme: ${{ steps.changes.outputs.scheme }}
+  #     tag: ${{ steps.tag.outputs.date }}
+  #   container:
+  #     # 使用支持docker的act镜像
+  #     image: git.dsvision.net/anyview/ubuntu-java-act:1
+  #     volumes:
+  #       - /var/anyview/gitea_runner/cache:/root/.m2
+  #   env:
+  #     RUNNER_TOOL_CACHE: /toolcache
 
-    steps:
-      - name: Checkout
-        uses: https://git.dsvision.net/actions/checkout@v3
-        with:
-          github-server-url: https://git.dsvision.net
-      - name: Files Changed
-        uses: https://git.dsvision.net/actions/paths-filter@v2
-        id: changes
-        with:
-          base: ${{ gitea.ref }}
-          filters: |
-            exercise:
-              - exercise/**
-              - basic/**
-              - pom.xml
-            gdb:
-              - gdb/**
-              - basic/**
-              - pom.xml
-            exam:
-              - exam/**
-              - basic/**
-              - pom.xml
-            user:
-              - user/**
-              - basic/**
-              - pom.xml
-            scheme:
-              - scheme/**
-              - basic/**
-              - pom.xml
-            gateway:
-              - gateway/**
-              - basic/**
-              - pom.xml
+  #   steps:
+  #     - name: Checkout
+  #       uses: https://git.dsvision.net/actions/checkout@v3
+  #       with:
+  #         github-server-url: https://git.dsvision.net
+  #     - name: Files Changed
+  #       uses: https://git.dsvision.net/actions/paths-filter@v2
+  #       id: changes
+  #       with:
+  #         base: ${{ gitea.ref }}
+  #         filters: |
+  #           exercise:
+  #             - exercise/**
+  #             - basic/**
+  #             - pom.xml
+  #           gdb:
+  #             - gdb/**
+  #             - basic/**
+  #             - pom.xml
+  #           exam:
+  #             - exam/**
+  #             - basic/**
+  #             - pom.xml
+  #           user:
+  #             - user/**
+  #             - basic/**
+  #             - pom.xml
+  #           scheme:
+  #             - scheme/**
+  #             - basic/**
+  #             - pom.xml
+  #           gateway:
+  #             - gateway/**
+  #             - basic/**
+  #             - pom.xml
 
-      - name: SetUp TagNmae
-        id: tag
-        run: echo "::set-output name=date::$(date +'%Y%m%d%H%M')"
+  #     - name: SetUp TagNmae
+  #       id: tag
+  #       run: echo "::set-output name=date::$(date +'%Y%m%d%H%M')"
 
-      - name: Build with Maven
-        run: |
-          mvn clean install
-          cd basic && mvn clean install
+  #     - name: Build with Maven
+  #       run: |
+  #         mvn clean install
+  #         cd basic && mvn clean install
 
   # files-changed:
   #   runs-on: runner1

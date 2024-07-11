@@ -59,6 +59,11 @@ public class LabDebugServiceImpl implements LabDebugService {
     LabQuestionService labQuestionService;
 
     @Override
+    public void updateVisualData() {
+        visualData = transformVisualization(visualService.getAll());
+    }
+
+    @Override
     public ResultDto<?> executeStartDebug(DebugInfo debugInfo) {
         LabExercise labExercise = labExerciseService.getExercise(debugInfo.getLabExerciseId());
         // 获取作业答案中的观测点

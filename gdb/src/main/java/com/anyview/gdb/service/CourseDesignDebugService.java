@@ -12,6 +12,11 @@ import com.anyview.gdb.utils.debugger.core.dto.lab.*;
 public interface CourseDesignDebugService {
 
     /**
+     * 更新可视化数据列表
+     */
+    void updateVisualData();
+
+    /**
      * 执行开始调试
      * @param debugInfo 调试信息
      * @return 统一返回

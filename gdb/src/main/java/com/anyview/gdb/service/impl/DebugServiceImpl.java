@@ -46,6 +46,12 @@ public class DebugServiceImpl implements DebugService {
     @Resource
     QuestionService questionService;
 
+
+    @Override
+    public void updateVisualData() {
+        visualData = transformVisualization(visualService.getAll());
+    }
+
     @Override
     public ResultDto<?> executeStartDebug(DebugFormat debugFormat) {
         Exercise exercise = exerciseService.getExercise(debugFormat.getEID());

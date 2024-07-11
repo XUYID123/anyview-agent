@@ -34,10 +34,10 @@ public class UpdateController {
 
 
     /**
-     * 更新可视化数据表
+     * 更新可视化数据列表
      * @return 更新结果
      */
-    @GetMapping("/visualData")
+    @PostMapping("/visualData")
     @XdbControllerLog(description = "用户更新可视化列表")
     @UpdateXdbLastOperateTime
     public ResultDto<?> updateVisualData() {

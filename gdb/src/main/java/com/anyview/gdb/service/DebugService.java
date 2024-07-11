@@ -9,6 +9,11 @@ import javax.xml.transform.TransformerConfigurationException;
 public interface DebugService {
 
     /**
+     * 更新可视化数据列表
+     */
+    void updateVisualData();
+
+    /**
      * 执行开始调试
      * @param debugFormat 调试信息
      * @return 统一返回

@@ -1,102 +1,93 @@
 version: '3.7'
 
 services:
-  be2_exercise_test:
+  be2_exercise:
     # image: anyview.gdut.edu.cn/mirror-git/anyview/be_exercise_alpha:${TAG_NAME}
     build:
       context: .
       dockerfile: ./exercise/Dockerfile
-    container_name: be2_exercise_test
+    container_name: be2_exercise
+    command: &command >
+      --spring.profiles.active=develop
     restart: always
     ports:
       - "9003:9003"
       - "5003:5003"
     volumes:
-      - /var/anyview/be_exercise_test:/data
-    networks:
-      - anyview_network
+      - /var/anyview/be_exercise:/data
 
-  be2_exam_test:
+  be2_exam:
     # image: anyview.gdut.edu.cn/mirror-git/anyview/be_exam_alpha:${TAG_NAME}
     build:
       context: .
       dockerfile: ./exam/Dockerfile
-    container_name: be2_exam_test
+    container_name: be2_exam
+    command: *command
     restart: always
     ports:
       - "9002:9002"
       - "5002:5002"
       - "19001:19001"
     volumes:
-      - /var/anyview/be_exam_test:/data
-    networks:
-      - anyview_network
+      - /var/anyview/be_exam:/data
 
-  be2_user_test:
+  be2_user:
     # image: anyview.gdut.edu.cn/mirror-git/anyview/be_user_alpha:${TAG_NAME}
     build:
       context: .
       dockerfile: ./user/Dockerfile
-    container_name: be2_user_test
+    container_name: be2_user
+    command: *command
     restart: always
     ports:
       - "9001:9001"
       - "5001:5001"
     volumes:
-      - /var/anyview/be_user_test:/data
-    networks:
-      - anyview_network
+      - /var/anyview/be_user:/data
 
-  be2_gateway_test:
+  be2_gateway:
     # image: anyview.gdut.edu.cn/mirror-git/anyview/be_gateway_alpha:${TAG_NAME}
     build:
       context: .
       dockerfile: ./gateway/Dockerfile
-    container_name: be2_gateway_test
+    container_name: be2_gateway
+    command: *command
     restart: always
     ports:
       - "9000:9000"
       - "5000:5000"
     volumes:
-      - /var/anyview/be_gateway_test:/data
-    networks:
-      - anyview_network
+      - /var/anyview/be_gateway:/data
 
-  be2_scheme_test:
+  be2_scheme:
     # image: anyview.gdut.edu.cn/mirror-git/anyview/be_scheme_alpha:${TAG_NAME}
     build:
       context: .
       dockerfile: ./scheme/Dockerfile
-    container_name: be2_scheme_test
+    container_name: be2_scheme
+    command: *command
     restart: always
     ports:
       - "9004:9004"
       - "5004:5004"
     volumes:
-      - /var/anyview/be_scheme_test:/data
-    networks:
-      - anyview_network
+      - /var/anyview/be_scheme:/data
 
-  be2_gdb_test:
+  be2_gdb:
     # image: anyview.gdut.edu.cn/mirror-git/anyview/be_gdb_alpha:${TAG_NAME}
     build:
       context: .
       dockerfile: ./gdb/Dockerfile
-    container_name: be2_gdb_test
+    container_name: be2_gdb
+    command: *command
     restart: always
     cap_add:
       - SYS_PTRACE
+    privileged: true
     ports:
       - "9005:9005"
       - "8891:8889"
       - "5005:5005"
     volumes:
-      - /var/anyview/be_gdb_test:/var/my_anyview1
-      - /var/anyview/be_gdb_test/log:/data
-    command: /usr/sbin/init
-    networks:
-      - anyview_network
-
-networks:
-  anyview_network:
-    driver: bridge
+      - /var/anyview/be_gdb:/var/my_anyview1
+      - /var/anyview/be_gdb/log:/data

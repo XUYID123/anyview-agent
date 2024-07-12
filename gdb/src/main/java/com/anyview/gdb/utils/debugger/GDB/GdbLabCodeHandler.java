@@ -181,6 +181,8 @@ public class GdbLabCodeHandler extends CodeHandler {
                 cmdList.add("Dx");
                 // 链接seccomp
                 cmdList.add("-lseccomp");
+                // 由于gcc 7.5.0版本默认开启了PIE，所以需要加上-no-pie参数
+                cmdList.add("-no-pie");
 
                 ProcessBuilder processBuilder = new ProcessBuilder(cmdList);
                 //设置这个process的工作环境

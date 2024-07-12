@@ -36,18 +36,23 @@ RUN --mount=type=bind,source=pom.xml,target=pom.xml \
     --mount=type=cache,target=/root/.m2 \
     mvn package -pl gateway -am -DskipTests
 
+RUN mkdir -p /layers && \
+    cp /app/gateway/target/gateway-1.0.jar /layers/user.jar && \
+    cd /layers && \
+    java -Djarmode=layertools -jar /layers/user.jar extract
+
 FROM eclipse-temurin:8-jre as runtime
 
-COPY --from=build /app/gateway/target/gateway-1.0.jar /app/gateway.jar
 
-COPY ./gateway/start-develop.sh /app/start.sh
 
+COPY --from=build /layers/dependencies/ .
+COPY --from=build /layers/snapshot-dependencies/ .
+COPY --from=build /layers/spring-boot-loader/ .
+COPY --from=build /layers/application/ .
 # 声明服务运行在9000端口
 VOLUME ["/app"]
 EXPOSE 5000
 EXPOSE 9000
 
-RUN chmod +x /app/start.sh \
-    && chmod +x /app/gateway.jar
 # 执行命令
-ENTRYPOINT ["sh", "/app/start.sh"]
+ENTRYPOINT ["java", "-Xdebug", "-Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=5000", "-Duser.timezone=Asia/Shanghai", "org.springframework.boot.loader.JarLauncher"]

@@ -36,18 +36,22 @@ RUN --mount=type=bind,source=pom.xml,target=pom.xml \
     --mount=type=cache,target=/root/.m2 \
     mvn package -pl scheme -am -DskipTests
 
+RUN mkdir -p /layers && \
+    cp /app/scheme/target/scheme-1.0.jar /layers/app.jar && \
+    cd /layers && \
+    java -Djarmode=layertools -jar /layers/app.jar extract
+
 FROM eclipse-temurin:8-jre as runtime
 
-COPY --from=build /app/scheme/target/scheme-1.0.jar /app/scheme.jar
-
-COPY ./scheme/start-develop.sh /app/start.sh
+COPY --from=build /layers/dependencies/ .
+COPY --from=build /layers/snapshot-dependencies/ .
+COPY --from=build /layers/spring-boot-loader/ .
+COPY --from=build /layers/application/ .
 
 # 声明服务运行在9002端口
 VOLUME ["/app"]
 EXPOSE 5004
 EXPOSE 9004
 
-RUN chmod +x /app/start.sh \
-    && chmod +x /app/scheme.jar
 # 执行命令
-ENTRYPOINT ["sh", "/app/start.sh"]
+ENTRYPOINT ["java", "-Xdebug", "-Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=5004", "-Duser.timezone=Asia/Shanghai", "org.springframework.boot.loader.JarLauncher"]

@@ -11,7 +11,6 @@ import com.anyview.scheme.service.FileService;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 
 import com.anyview.scheme.util.SchemeFileUtil;
-import com.anyview.utils.ftp.FtpUtil;
 import com.anyview.utils.minio.MinioUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
@@ -48,9 +47,6 @@ public class FileServiceImpl implements FileService {
     private String readUrl;
 
     @Resource
-    private FtpUtil ftpUtil;
-
-    @Resource
     private MinioUtil minioUtil;
 
     @Override
@@ -71,7 +67,6 @@ public class FileServiceImpl implements FileService {
         if (isPicture(realityName) || isVideo(realityName) || isVoice(realityName)) {
             try (InputStream inputStream = multipartFile.getInputStream()) {
                 minioUtil.uploadFile(realityName, timeDir, multipartFile);
-                //ftpUtil.uploadFile(realityName,"/" +time,inputStream);
                 insertFileInformation(realityName, filename);
             } catch (IOException e) {
                 isSuccess = false;
@@ -108,7 +103,6 @@ public class FileServiceImpl implements FileService {
         }
         String dir = timeDir + "/" + "pvFile";
         minioUtil.uploadFile(realityName, dir, multipartFile);
-//        ftpUtil.uploadFile(realityName, "/" + timeDir, inputStream);
         return readUrl + dir + "/" + realityName;
     }
 
@@ -170,7 +164,6 @@ public class FileServiceImpl implements FileService {
         fileInformation.setReadFrequency(fileInformation.getReadFrequency() + 1);
         fileInformation.setRecentReadTime(new Date());
         fileInformationDao.update(fileInformation);
-//        ftpUtil.downLoad(fileName, "/" + time ,outputStream);
         minioUtil.getFile(fileName, time, outputStream);
     }
 
@@ -214,7 +207,6 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public String deleteFile(String time, String fileName) {
-//        ftpUtil.delete(fileName, "/" + time);
         minioUtil.deleteFile(fileName, time);
         return "删除成功";
     }

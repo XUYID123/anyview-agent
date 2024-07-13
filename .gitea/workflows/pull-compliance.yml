@@ -12,23 +12,8 @@ jobs:
     strategy:
       matrix:
         service: [exercise, exam, user, gdb, scheme, gateway]
-        include:
-          - service: exercise
-            isBuild: ${{ needs.pre-build.outputs.exercise }}
-          - service: exam
-            isBuild: ${{ needs.pre-build.outputs.exam }}
-          - service: user
-            isBuild: ${{ needs.pre-build.outputs.user }}
-          - service: gdb
-            isBuild: ${{ needs.pre-build.outputs.gdb }}
-          - service: scheme
-            isBuild: ${{ needs.pre-build.outputs.scheme }}
-          - service: gateway
-            isBuild: ${{ needs.pre-build.outputs.gateway }}
     runs-on: runner1
-    if: matrix.isBuild == 'true'
     container:
-      # 使用支持docker的act镜像
       image: git.dsvision.net/anyview/ubuntu-java-act:1
       volumes:
         - /var/anyview/gitea_runner/cache:/root/.m2
@@ -42,12 +27,12 @@ jobs:
       - name: Login registry
         uses: https://git.dsvision.net/actions/login-action@v2
         with:
-          registry: ${{ env.registry }}
+          registry: https://git.dsvision.net/
           username: ${{ secrets.REGISTRY_USER_15 }}
           password: ${{ secrets.REGISTRY_PASSWORD_15 }}
 
       - name: Test Build
         uses: https://git.dsvision.net/actions/build-push-action@v2
         with:
-          context: ${{ github.workspace }}
-          file: ./{{ matrix.service }}/Dockerfile
+          context: ${{ github.workspace }} 
+          file: ./${{ matrix.service }}/Dockerfile

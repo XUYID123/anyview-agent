@@ -25,7 +25,6 @@ jobs:
             isBuild: ${{ needs.pre-build.outputs.scheme }}
           - service: gateway
             isBuild: ${{ needs.pre-build.outputs.gateway }}
-    needs: [pre-build]
     runs-on: runner1
     if: matrix.isBuild == 'true'
     container:

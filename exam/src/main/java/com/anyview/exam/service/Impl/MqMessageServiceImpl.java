@@ -10,6 +10,7 @@ import com.anyview.exam.websocket.WebsocketServer;
 import com.rabbitmq.client.Channel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
@@ -78,7 +79,7 @@ public class MqMessageServiceImpl implements MqMessageService {
      * @param channel 信道
      */
     @Override
-    @RabbitListener(queues = {"#{queueConfig.FANOUT_QUEUE_NAME}"})
+    @RabbitListener(queuesToDeclare = @Queue("#{queueConfig.FANOUT_QUEUE_NAME}"))
     public void fanoutMsgReceiver(Message message, Channel channel) {
         final long deliveryTag = message.getMessageProperties().getDeliveryTag();
         log.info("'收到广播信息' now:'{}',receive msg:'{}',conn:'{}'", new Date(), new String(message.getBody()), channel.getConnection());
@@ -109,7 +110,7 @@ public class MqMessageServiceImpl implements MqMessageService {
      * @param channel 信道
      */
     @Override
-    @RabbitListener(queues = {RabbitMqConstants.DIRECT_QUESTION_QUEUE})
+    @RabbitListener(queuesToDeclare = @Queue(RabbitMqConstants.DIRECT_QUESTION_QUEUE))
     public void questionPassReceiver(Message message, Channel channel) {
         final long deliveryTag = message.getMessageProperties().getDeliveryTag();
         log.info("'收到广播信息' now:'{}',receive msg:'{}',conn:'{}'", new Date(), new String(message.getBody()), channel.getConnection());

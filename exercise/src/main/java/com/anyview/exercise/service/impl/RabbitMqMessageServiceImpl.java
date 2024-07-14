@@ -7,6 +7,7 @@ import com.anyview.exercise.service.constant.MqConstant;
 import com.rabbitmq.client.Channel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitHandler;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +41,7 @@ public class RabbitMqMessageServiceImpl implements RabbitMqMessageService {
     private Lock lock= new ReentrantLock();
 
     @Override
-    @RabbitListener(queues = MqConstant.SIMPLE_QUEUE_NAME)
+    @RabbitListener(queuesToDeclare = @Queue(MqConstant.SIMPLE_QUEUE_NAME))
     @RabbitHandler
     public void incrementalDetectionConsumer(Map map, Channel channel, Message message) {
         codeBaseExecutor.execute(new Runnable() {
@@ -67,7 +68,7 @@ public class RabbitMqMessageServiceImpl implements RabbitMqMessageService {
     }
 
     @Override
-    @RabbitListener(queues = MqConstant.COMPLEX_QUEUE_NAME)
+    @RabbitListener(queuesToDeclare = @Queue(MqConstant.COMPLEX_QUEUE_NAME))
     @RabbitHandler
     public void codeComplexityCalculationConsumer(Map map, Channel channel, Message message) {
         Object eid = map.get("eid");

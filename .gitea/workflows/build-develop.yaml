@@ -170,7 +170,7 @@ jobs:
             if [ -n "$IMAGE" ]
             then
               echo "Found old image: $IMAGE"
-              echo $IMAGE | xargs docker rmi -f
+              # echo $IMAGE | xargs docker rmi -f
             else
               echo "No old image found. Skipping deletion."
             fi
@@ -191,7 +191,7 @@ jobs:
             if [ -n "$IMAGE" ]
             then
               echo "Found old image: $IMAGE"
-              echo $IMAGE | xargs docker rmi -f
+              # echo $IMAGE | xargs docker rmi -f
             else
               echo "No old image found. Skipping deletion."
             fi
@@ -212,7 +212,7 @@ jobs:
             if [ -n "$IMAGE" ]
             then
               echo "Found old image: $IMAGE"
-              echo $IMAGE | xargs docker rmi -f
+              # echo $IMAGE | xargs docker rmi -f
             else
               echo "No old image found. Skipping deletion."
             fi
@@ -233,7 +233,7 @@ jobs:
             if [ -n "$IMAGE" ]
             then
               echo "Found old image: $IMAGE"
-              echo $IMAGE | xargs docker rmi -f
+              # echo $IMAGE | xargs docker rmi -f
             else
               echo "No old image found. Skipping deletion."
             fi
@@ -254,7 +254,7 @@ jobs:
             if [ -n "$IMAGE" ]
             then
               echo "Found old image: $IMAGE"
-              echo $IMAGE | xargs docker rmi -f
+              # echo $IMAGE | xargs docker rmi -f
             else
               echo "No old image found. Skipping deletion."
             fi
@@ -282,7 +282,7 @@ jobs:
             if [ -n "$IMAGE" ]
             then
               echo "Found old image: $IMAGE"
-              echo $IMAGE | xargs docker rmi -f
+              # echo $IMAGE | xargs docker rmi -f
             else
               echo "No old image found. Skipping deletion."
             fi

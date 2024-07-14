@@ -14,7 +14,7 @@ jobs:
   #     scheme: ${{ steps.changes.outputs.scheme }}
   #     tag: ${{ steps.tag.outputs.date }}
   #   container:
-  #     # 使用支持docker的act镜像
+  #     # 使用支持 docker 的 act 镜像
   #     image: git.dsvision.net/anyview/ubuntu-java-act:1
   #     volumes:
   #       - /var/anyview/gitea_runner/cache:/root/.m2
@@ -70,8 +70,22 @@ jobs:
   #   runs-on: runner1
   #   uses: ./.gitea/workflows/files-changed.yml
 
-  # TODO: 可以使用矩阵策略,使用strategy:matrix:service:${{ needs.pre-build.outputs.changes }},但是gitea action目前不支持解析表达式
-  #       see https://github.com/go-gitea/gitea/issues/25179 ,如果按pr检查那样子使用build，会导致deploy作业被忽略
+  # TODO: 可以使用矩阵策略，使用 strategy:matrix:service:${{ needs.pre-build.outputs.changes }},但是 gitea action 目前不支持解析表达式
+  #       see https://github.com/go-gitea/gitea/issues/25179 ,如果按 pr 检查那样子使用 build，会导致 deploy 作业被忽略
+
+  # 用来生成镜像标签
+  pre-build:
+    runs-on: runner1
+    container:
+      image: git.dsvision.net/anyview/ubuntu-java-act:1
+    outputs:
+      tag: ${{ steps.tag.outputs.date }}
+    steps:
+      - name: SetUp TagNmae
+        id: tag
+        run: echo "::set-output name=tag::$(date +'%Y%m%d%H%M')-$GITHUB_SHA"
+  
+
 
   build:
     env:
@@ -97,7 +111,7 @@ jobs:
     # needs: [pre-build]
     runs-on: runner1
     container:
-      # 使用支持docker的act镜像
+      # 使用支持 docker 的 act 镜像
       image: git.dsvision.net/anyview/ubuntu-java-act:1
       volumes:
         - /var/anyview/gitea_runner/cache:/root/.m2
@@ -120,7 +134,7 @@ jobs:
       - name: Build && Push
         uses: https://git.dsvision.net/actions/build-push-action@v2
         with:
-          context: ${{ github.workspace }} #这里似乎不能使用$GITHUB_WORKSPACE这个变量
+          context: ${{ github.workspace }} #这里似乎不能使用$GITHUB_WORKSPACE 这个变量
           file: ./${{ matrix.service }}/Dockerfile
           push: true
           tags: git.dsvision.net/anyview/be_${{ matrix.service }}_alpha:${{ env.TAG_NAME }}
@@ -136,7 +150,7 @@ jobs:
       TAG_NAME: dev-${{ needs.pre-build.outputs.tag }}
       REGISTRY: https://git.dsvision.net
     container:
-      # 使用支持docker的act镜像
+      # 使用支持 docker 的 act 镜像
       image: git.dsvision.net/anyview/ubuntu-java-act:1
     steps:
       - name: Deploy Exercise
@@ -244,7 +258,7 @@ jobs:
               echo "No old image found. Skipping deletion."
             fi
 
-      # 设置gdb_constant避免后续kill gdb.jar时将执行脚本kill掉
+      # 设置 gdb_constant 避免后续 kill gdb.jar 时将执行脚本 kill 掉
       - name: Deploy Gdb
         uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.gdb == 'true'

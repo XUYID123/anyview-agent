@@ -45,12 +45,13 @@ public class ConsistentHashRouter<T extends Node> {
 
     /**
      * 路由节点：根据业务key找到对应的真实节点
+     * 
      * @param businessKey 业务key，可以是userID，redis中的key等等
      * @return 真实节点
      */
     public T routeNode(String businessKey) {
         // 哈希环是空的
-        if (ring.isEmpty()){
+        if (ring.isEmpty()) {
             logger.debug("哈希环为空");
             return null;
         }

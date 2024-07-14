@@ -70,11 +70,6 @@ public class FileServiceImpl implements FileService {
         }
         //保存文件
         if (isPicture(realityName) || isVideo(realityName) || isVoice(realityName) || isArchive(realityName)) {
-//            try {
-//                ftpUtil.uploadFile(realityName,"/" + dir,multipartFile.getInputStream());
-//            } catch (IOException e) {
-//                log.warn("文件上传异常", e);
-//            }
             minioUtil.uploadFile(realityName, dir, multipartFile);
         } else {
             throw new Exception("文件格式错误");
@@ -151,13 +146,11 @@ public class FileServiceImpl implements FileService {
         fileInformation.setReadFrequency(fileInformation.getReadFrequency() + 1);
         fileInformation.setRecentReadTime(new Date());
         fileInformationDao.update(fileInformation);
-//        ftpUtil.downLoad(fileName, "/" + time ,outputStream);
         minioUtil.getFile(fileName, time, outputStream);
     }
 
     @Override
     public boolean deleteFile(String time, String fileName) {
-//        ftpUtil.delete(fileName, "/" + time);
         minioUtil.deleteFile(fileName, time);
         fileInformationDao.deleteByRealityName(fileName);
         return true;

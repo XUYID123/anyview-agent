@@ -285,6 +285,10 @@
                     <configuration>
                         <source>1.8</source>
                         <target>1.8</target>
+                        <!--开启分层编译支持-->
+                        <layers>
+                            <enabled>true</enabled>
+                        </layers>
                     </configuration>
                 </plugin>
             </plugins>
@@ -300,4 +304,14 @@
             <url>https://anyview-team-maven.pkg.coding.net/repository/anyview/maven/</url>
         </repository>
     </distributionManagement>
+
+    <modules>
+        <module>basic</module>
+        <module>exam</module>
+        <module>exercise</module>
+        <module>gateway</module>
+        <module>gdb</module>
+        <module>scheme</module>
+        <module>user</module>
+    </modules>
 </project>

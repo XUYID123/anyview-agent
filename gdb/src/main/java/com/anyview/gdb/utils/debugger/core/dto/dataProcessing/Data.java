@@ -328,26 +328,4 @@ public class Data {
     }
 
 
-    @Override
-    public String toString() {
-        return "Data{" +
-                "p=" + p +
-                ", lineNum='" + lineNum + '\'' +
-                ", path='" + path + '\'' +
-                ", variables=" + variables +
-                ", output=" + output +
-                ", exception='" + exception + '\'' +
-                ", right_num=" + right_num +
-                ", error_num=" + error_num +
-                ", backTrace=" + backTrace +
-                ", watchPoint=" + watchPoint +
-                ", errorOrder=" + errorOrder +
-                ", randomSeed=" + randomSeed +
-                ", order=" + order +
-                ", end=" + end +
-                ", needInput=" + needInput +
-                ", status='" + status + '\'' +
-                ", isPdb=" + isPdb +
-                '}';
-    }
 }

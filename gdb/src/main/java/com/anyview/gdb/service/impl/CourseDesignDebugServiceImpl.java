@@ -68,6 +68,11 @@ public class CourseDesignDebugServiceImpl implements CourseDesignDebugService {
     }
 
     @Override
+    public void updateVisualData() {
+        visualData = transformVisualization(visualService.getAll());
+    }
+
+    @Override
     public ResultDto<?> executeStartDebug(DebugInfoCourseDesign debugInfoCourseDesign) {
 //        ResultDto<?> resultDto = labCodeService.executeCompile(debugInfo);
 //        if (!resultDto.toString().contains("编译成功<br>")) {

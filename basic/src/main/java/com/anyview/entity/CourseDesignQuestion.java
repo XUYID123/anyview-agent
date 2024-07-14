@@ -36,11 +36,10 @@ public class CourseDesignQuestion extends MultiRoleControllable {
     private Integer difficulty;
     private Integer createPersonId;
     private Integer createPersonRoleId;
-
+    private Date createTime;
     private Integer updatePersonId;
     private Integer updatePersonRoleId;
     private Date updateTime;
-    private Date createTime;
     /** 题目类型 **/
     private Integer type;
     /** 备注 **/

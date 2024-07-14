@@ -212,40 +212,39 @@ public class Gdb {
         //这里读的就是"gdb", "-x", "init.gdb", dir + "Dx"这句话gdb的输出，判断有没有错误提示(如果有的话就结束)。把结果赋值给data
         gdbReader.read(data);
 
-        log.info("data1:{} ",data.toString());
+        System.out.println("data1 =  "+data);
 
 
         //让gdb执行tb random(int)命令
         writer.write("tb random(int)\n");
         writer.flush();
         gdbReader.read(data);
-        log.info("data2:{} ",data.toString());
-
+        System.out.println("data2 =   "+data);
         //每运行一次都要停在check函数中，以判断结果是否正确，以及根据不同状态做不同处理
         writer.write("b check_exec_printf\n");
         writer.flush();
         gdbReader.read(data);
-        log.info("data3:{} ",data.toString());
+        System.out.println("data3 =   "+data);
         //阻塞在scanf，通知前端输入数据
         writer.write("b scanf\n");
         writer.flush();
         gdbReader.read(data);
-        log.info("data4:{} ",data.toString());
+        System.out.println("data4 =   "+data);
         //阻塞在getchar，通知前端输入数据
         writer.write("b getchar\n");
         writer.flush();
         gdbReader.read(data);
-        log.info("data5:{} ",data.toString());
+        System.out.println("data5 =   "+data);
         //阻塞在av_scan，通知前端输入数据
         writer.write("b av_scan\n");
         writer.flush();
         gdbReader.read(data);
-        log.info("data6:{} ",data.toString());
+        System.out.println("data6 =   "+data);
         //阻塞在av-getchar，通知前端输入数据
         writer.write("b av_getchar\n");
         writer.flush();
         gdbReader.read(data);
-        log.info("data7:{} ",data.toString());
+        System.out.println("data7 =   "+data);
         if (status.contains("Debug")) {
             writer.write("b av_free\n");
             writer.flush();
@@ -257,7 +256,7 @@ public class Gdb {
 //            writer.flush();
 //            gdbReader.read(data);
         }
-        log.info("data8:{} ",data.toString());
+        System.out.println("data8 =   "+data);
 
         writer.write("p anyview_main\n");
         writer.flush();
@@ -274,20 +273,15 @@ public class Gdb {
         writer.flush();
         //读取题目代码的输出
         gdbReader.flush(data);
-        log.info("data9:{} ",data.toString());
+        System.out.println("data9 =   "+data);
         //判断是否已经结束，重定向(主要是对有断点，有可能停在其他文件中)
         if (!data.isEnd())
             redirect();
 
-        //这里是回调
-
         //回到学生文件后，设置调试细节信息
-        //这里获取所有信息
-
-        log.info("data      9.9         :{} ",data.toString());
         setDebugDetails();
 
-        log.info("data10:{} ",data.toString());
+        System.out.println("data10 =   "+data);
         return data;
     }
 
@@ -324,15 +318,11 @@ public class Gdb {
             writer.flush();
             gdbReader.flush(data);
         }
-        //
 
         data.setLineNum(lastLineNum);
 
-        //回调函数到学生文件
         if (!data.isEnd())
             redirect();
-
-
         setDebugDetails();
 
         return data;
@@ -689,7 +679,7 @@ public class Gdb {
         writer.write("bt\n");
         writer.flush();
         String[] bts = gdbReader.read(data).replaceFirst("#", "").split("\n");
-        log.info("data9.5:{}",data.toString());
+
         for (int i = 0; i < bts.length; i++) {
             int start = bts[i].indexOf(" in "), end;
             start = start == -1 ? bts[i].indexOf(" ") + 1 : start + 4;
@@ -776,7 +766,6 @@ public class Gdb {
         String fileName, function;
         //获取gdb当前的调用栈信息，用于判断当前gdb停留在哪个文件。下面都是对GDB的输出做处理，以便以提取出目前停留再哪个文件和哪个函数
         List<String> bts = getBackTrace(false);
-        log.info("bts:{}",bts.toString());
         if (bts.size() > 0) {
             int start, end;
             String funcStr = bts.get(0);
@@ -939,7 +928,7 @@ public class Gdb {
             }
             //停在非主文件，也就是Tool.cpp文件中，直接退出
             else {
-
+                System.out.print("674此时长度为" + this.errorOrderMap.size() + "\n");
                 //进入check函数次数，用于统计测试数据组数(没有exception的情况下)
                 checkNumber++;
                 writer.write("finish\n");
@@ -1255,13 +1244,9 @@ public class Gdb {
             analLocal.setFreedAddresses(freedAddresses);
             analLocal.setAllocAddressMap(allocAddressAndSize);
 
-            log.info("analLocal            :{} ",analLocal.toString());
-            log.info("freedAddresses            :{} ",freedAddresses);
-            log.info("allocAddressAndSize            :{} ",allocAddressAndSize);
-            log.info("visualData            :{} ",visualData);
             //解析局部遍历
             analLocal.getLocalNew(visualData);
-            log.info("analLocal            :{} ",analLocal.toString());
+
             List<String> bts = getBackTrace(true);
             if (bts.get(bts.size() - 1).contains("execute"))
                 bts = bts.subList(0, bts.size() - 1);

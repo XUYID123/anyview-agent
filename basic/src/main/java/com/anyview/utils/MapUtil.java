@@ -15,6 +15,7 @@ public class MapUtil {
 
 	/**
 	 * 将对象装换为map
+	 * 
 	 * @param obj
 	 * @return
 	 */

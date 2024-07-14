@@ -5,7 +5,6 @@ import com.anyview.gdb.utils.debugger.core.constants.XDBProperties;
 import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.CodingFileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
-import com.anyview.gdb.utils.debugger.core.dto.courseDesign.CourseDesignCompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import com.anyview.gdb.utils.debugger.core.dto.lab.BreakPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
@@ -34,12 +33,6 @@ public abstract class CodeHandler {
 
     /** 题目文件路径 */
     public static final String FILES_PATH = "/var/my_anyview1/linux_any/";
-
-
-    /** 课程设计题目的文件路径 系统自己的  学生的不放 **/
-    public static final String COURSE_DESIGN_FILES_PATH = "/var/ltgdbtest/";
-
-
     /** CodeHandler唯一标识 */
     protected String id;
 
@@ -139,15 +132,6 @@ public abstract class CodeHandler {
      * @return 编译结果
      */
     public String compileCourseDesign(CompileInfo compileInfo){
-        throw new UnsupportedOperationException("compileCourseDesign");
-    }
-    /**
-     * 开始编译
-     *
-     * @param compileInfo 编译数据结构
-     * @return 编译结果
-     */
-    public String compileCourseDesignNew(CourseDesignCompileInfo compileInfo){
         throw new UnsupportedOperationException("compileCourseDesign");
     }
 

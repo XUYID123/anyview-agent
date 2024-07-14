@@ -148,7 +148,7 @@ jobs:
     needs: [pre-build, build]
     runs-on: runner1
     env:
-      TAG_NAME: dev-${{ needs.pre-build.outputs.tag }}
+      TAG_NAME: ${{ needs.pre-build.outputs.tag }}
       REGISTRY: https://git.dsvision.net
     container:
       # 使用支持 docker 的 act 镜像

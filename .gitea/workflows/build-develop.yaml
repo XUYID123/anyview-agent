@@ -83,7 +83,7 @@ jobs:
     steps:
       - name: SetUp TagNmae
         id: tag
-        run: echo "::set-output name=tag::$(date +'%Y%m%d%H%M')-$GITHUB_SHA"
+        run: echo "::set-output name=tag::$(date +'%Y%m%d%H%M')-$(echo $GITHUB_SHA | cut -c 1-6)"
   
 
 

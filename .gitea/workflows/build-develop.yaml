@@ -140,7 +140,7 @@ jobs:
           push: true
           tags: git.dsvision.net/anyview/be_${{ matrix.service }}:${{ env.TAG_NAME }}
         env:
-          TAG_NAME: dev-${{ needs.pre-build.outputs.tag }}
+          TAG_NAME: ${{ needs.pre-build.outputs.tag }}
         # if: matrix.isBuild == 'true'
 
   deploy:

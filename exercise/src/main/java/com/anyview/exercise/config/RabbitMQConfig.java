@@ -35,8 +35,14 @@ public class RabbitMQConfig implements ApplicationListener<ApplicationReadyEvent
 
     private void checkAndCreateQueueIfNotExistes(String queueName) {
         Queue queue = new Queue(queueName, true, false, false); // durable, not exclusive, not auto-delete
-        if (!rabbitAdmin.getQueueProperties(queueName).containsKey("QUEUE_NAME")) {
+        // Check if the result of getQueueProperties is null before accessing it
+        if (rabbitAdmin.getQueueProperties(queueName) == null) {
             rabbitAdmin.declareQueue(queue);
+        } else {
+            // If not null, check if it contains the key "QUEUE_NAME"
+            if (!rabbitAdmin.getQueueProperties(queueName).containsKey("QUEUE_NAME")) {
+                rabbitAdmin.declareQueue(queue);
+            }
         }
     }
 }

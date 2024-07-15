@@ -3,8 +3,9 @@ package com.anyview.exercise.config;
 import com.anyview.exercise.service.constant.MqConstant;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
-import org.springframework.context.SmartLifecycle;
+import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Configuration;
 
 /**
@@ -12,47 +13,30 @@ import org.springframework.context.annotation.Configuration;
  * @date 2024年07月14日21时
  *       discription
  */
+
 @Configuration
-public class RabbitMQConfig implements SmartLifecycle {
+public class RabbitMQConfig implements ApplicationListener<ApplicationReadyEvent> {
 
     private final ConnectionFactory connectionFactory;
     private RabbitAdmin rabbitAdmin;
-    private boolean isRunning = false;
 
     public RabbitMQConfig(ConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
     }
 
     @Override
-    public void start() {
+    public void onApplicationEvent(ApplicationReadyEvent event) {
         rabbitAdmin = new RabbitAdmin(connectionFactory);
         checkAndCreateQueueIfNotExistes(MqConstant.COMPLEX_QUEUE_NAME);
         checkAndCreateQueueIfNotExistes(MqConstant.SIMPLE_QUEUE_NAME);
         checkAndCreateQueueIfNotExistes(MqConstant.SIMPLE_EXCHANGE_NAME);
         checkAndCreateQueueIfNotExistes(MqConstant.SIMPLE_ROUTINGKET_NAME);
-        isRunning = true;
-    }
-
-    @Override
-    public void stop() {
-        isRunning = false;
-    }
-
-    @Override
-    public boolean isRunning() {
-        return isRunning;
     }
 
     private void checkAndCreateQueueIfNotExistes(String queueName) {
-        Queue queue = new Queue(queueName, true, false, false);
+        Queue queue = new Queue(queueName, true, false, false); // durable, not exclusive, not auto-delete
         if (!rabbitAdmin.getQueueProperties(queueName).containsKey("QUEUE_NAME")) {
             rabbitAdmin.declareQueue(queue);
         }
-    }
-
-    @Override
-    public int getPhase() {
-        // 控制启动顺序，数值越小越早启动
-        return Integer.MIN_VALUE;
     }
 }

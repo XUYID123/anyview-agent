@@ -213,7 +213,6 @@ public class UserController {
      * @param numOfaClass 一个班级的数量
      * @param pressId 专业id
      * @param bid 书本id
-     * @param expireTime 过期时间
      * @param userId 用户id
      * @param lifespan 有效天数
      * @return
@@ -223,7 +222,6 @@ public class UserController {
                                  @RequestParam int numOfaClass,
                                  @RequestParam int pressId,
                                  @RequestParam long bid,
-                                 @RequestParam Date expireTime,
                                  @RequestParam long userId,
                                  @RequestParam int lifespan)
     {
@@ -233,7 +231,7 @@ public class UserController {
             throw new RuntimeException("权限不足");
         }
         try {
-            touristService.addTouristCode(num, numOfaClass, pressId, bid, expireTime, userId, lifespan);
+            touristService.addTouristCode(num, numOfaClass, pressId, bid, userId, lifespan);
         } catch (RuntimeException e) {
             return ResultDto.buildImportantErrorMessage(e.getMessage());
         }

@@ -45,7 +45,7 @@ public class TouristServiceImpl extends BaseServiceImpl<Integer , TouristCode> i
     }
 
     @Override
-    public long addTouristCode(int num, int numOfaClass, int pressId, long bid, Date expireTime, long userId, int lifespan) {
+    public long addTouristCode(int num, int numOfaClass, int pressId, long bid, long userId, int lifespan) {
         List<TouristCode> list = new ArrayList<>();
         List<ClassEntity> allClass = new ArrayList<>();
         Major book = majorDao.find(bid);
@@ -95,7 +95,6 @@ public class TouristServiceImpl extends BaseServiceImpl<Integer , TouristCode> i
                 str = MD5Util.md5(str);
                 touristCode.setCode(str);
                 touristCode.setCreateTime(new Date(System.currentTimeMillis()));
-                touristCode.setExpireTime(expireTime);
                 touristCode.setPressId(pressId);
                 touristCode.setCid(classEntity.getId().intValue());
                 touristCode.setEnabled(1);

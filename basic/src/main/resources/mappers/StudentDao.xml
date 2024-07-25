@@ -399,5 +399,11 @@
         WHERE s.SID = #{studentId}
           AND Enabled = 1
     </select>
+	<select id="findByUsername" resultType="java.lang.Long">
+		SELECT s.SID
+		FROM studenttable AS s
+		WHERE s.Sno = #{username}
+		  AND Enabled = 1
+	</select>
 
 </mapper>

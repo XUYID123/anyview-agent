@@ -29,4 +29,35 @@
     <select id="findByCode" resultMap="touristCodeResultMapper">
         SELECT * FROM tourist_code WHERE tourist_code.`Code` = #{str}
     </select>
+
+    <update id="update" parameterType="com.anyview.entity.TouristCode">
+        UPDATE tourist_code
+        <set>
+            <if test="codeId != null">
+                CodeId = #{codeId},
+            </if>
+            <if test="pressId != null">
+                PressId = #{pressId},
+            </if>
+            <if test="expireTime != null">
+                ExpireTime = #{expireTime},
+            </if>
+            <if test="activateTime != null">
+                ActivateTime = #{activateTime},
+            </if>
+            <if test="status != null">
+                Status = #{status},
+            </if>
+            <if test="sid != null">
+                SID = #{sid},
+            </if>
+            <if test="cid != null">
+                CID = #{cid},
+            </if>
+            <if test="bid != null">
+                BID = #{bid},
+            </if>
+        </set>
+        WHERE CodeId = #{codeId}
+    </update>
 </mapper>

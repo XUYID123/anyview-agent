@@ -2,10 +2,11 @@ package com.anyview.utils;
 
 import org.apache.commons.codec.digest.DigestUtils;
 
-import java.text.SimpleDateFormat;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -112,4 +113,19 @@ public abstract class AnyviewSystemUtil {
 		return DigestUtils.md5Hex(password);
 	}
 
+	/**
+	 * 	使用SHA-256哈希算法对密码进行加密
+	 */
+	public static String hashPassword(String password) {
+		try {
+			MessageDigest digest = MessageDigest.getInstance("SHA-256");
+			byte[] hash = digest.digest(password.getBytes());
+
+			// 将byte数组转换为Base64编码的字符串
+			return Base64.getEncoder().encodeToString(hash);
+		} catch (NoSuchAlgorithmException e) {
+			e.printStackTrace();
+			return null;
+		}
+	}
 }

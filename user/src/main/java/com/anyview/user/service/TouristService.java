@@ -3,7 +3,6 @@ package com.anyview.user.service;
 import com.anyview.entity.TouristCode;
 import com.anyview.service.BaseService;
 
-import javax.xml.crypto.Data;
 import java.util.Date;
 
 /**
@@ -29,4 +28,19 @@ public interface TouristService extends BaseService<Integer, TouristCode> {
      * @return
      */
     boolean checkTouristCode(String str);
+
+    /**
+     * 散客注册
+     * @param username 用户名（用于登录）
+     * @param name 昵称
+     * @param password 密码
+     * @param checkPassword 二次密码
+     * @param email 邮箱
+     * @param sex 性别
+     * @param authCode 验证码
+     * @param touristCode 散客码
+     * @return 是否注册成功（1-成功，0-失败）
+     */
+    int touristRegister(String username, String name, String password, String checkPassword, String email, String sex, String authCode, String touristCode);
+
 }

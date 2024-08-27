@@ -10,6 +10,7 @@ import com.anyview.user.utils.AnyviewSecurityUtil;
 import com.anyview.user.utils.ApplicationHelper;
 import com.anyview.user.utils.RedisStrongUtil;
 import com.anyview.utils.AnyviewSystemUtil;
+import com.mysql.cj.util.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
@@ -72,8 +73,12 @@ public class UserController {
      */
     @GetMapping("sendAuthCode")
     public ResultDto<?> send(String email) throws MessagingException {
+        if(StringUtils.isNullOrEmpty(email)){
+            return ResultDto.buildSimpleErrorMessage("请输入邮箱");
+        }
         ApplicationHelper.sendAuthCode(email);
         return ResultDto.buildSuccessMessage("验证码将在一分钟内发送到你的邮箱，请到邮箱查收验证码！");
+
     }
 
 

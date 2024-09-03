@@ -24,12 +24,11 @@ public class EnumConstants {
 	}
 
 	public enum publiclevelEnum {
-		/** 公开级别 */
-		secrecy("完全保密", 0),
+        /**公开级别*/
+        secrecy("完全保密", 0),
 		schoolOpen("公开给特定学校", 1),
 		openAll("完全公开", 2),
 		ownSchoolOpen("本校公开", 3);
-
 		private int value;
 
 		private String text;
@@ -53,5 +52,6 @@ public class EnumConstants {
 			return text;
 		}
 	}
+
 
 }

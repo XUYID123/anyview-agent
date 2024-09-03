@@ -64,7 +64,7 @@ public abstract class AnyviewEntitySetter {
 
 		Map<String, Field> fieldMap;
 
-		if ((fieldMap = classFieldMap.get(clazz)) == null) {
+		if((fieldMap = classFieldMap.get(clazz)) == null){
 			fieldMap = initClassFields(clazz);
 		}
 

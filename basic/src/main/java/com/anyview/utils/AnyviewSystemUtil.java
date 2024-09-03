@@ -14,7 +14,6 @@ import java.util.concurrent.TimeUnit;
 /**
  * 与系统相关的工具类
  * 需要注意的是, 每个微服务都会有一个{{@link #SCHEDULED_EXECUTOR}}对象, 会各自更新自己微服务上面对应的学期
- * 
  * @author pyc
  * @date 2020/11/19 11:28
  */
@@ -33,15 +32,14 @@ public abstract class AnyviewSystemUtil {
 	private static Date endTime = getEndCurrentTermTime();
 
 	static {
-		SCHEDULED_EXECUTOR.scheduleAtFixedRate(() -> {
+		SCHEDULED_EXECUTOR.scheduleAtFixedRate(() ->
+		{
 			term = getNewTerm();
 			endTime = getEndCurrentTermTime();
 		}, 1, 1, TimeUnit.DAYS);
 	}
-
 	/**
 	 * 获取当前学期 , 基于系统时间
-	 * 
 	 * @return
 	 */
 	public static String getThisTerm() {
@@ -70,17 +68,17 @@ public abstract class AnyviewSystemUtil {
 		return thisYear + (thisMonth == 1 ? -1 : 0) + (2 <= thisMonth && thisMonth <= 7 ? "春" : "秋");
 	}
 
-	public static String getStartCurrentTermTime() {
+	public static String getStartCurrentTermTime(){
 		String startTime;
 		Calendar calendar = Calendar.getInstance();
 
 		int curYear = calendar.get(Calendar.YEAR);
 		int curMonth = calendar.get(Calendar.MONTH) + 1;
-		if (2 <= curMonth && curMonth <= 7) {
-			startTime = curYear + "-02-01 00:00:00";
+		if(2 <= curMonth && curMonth <= 7) {
+			startTime=curYear+"-02-01 00:00:00";
 
-		} else {
-			startTime = (curMonth == 1 ? (curYear - 1) : curYear) + "-08-01 00:00:00";
+		}else {
+			startTime=(curMonth==1?(curYear-1):curYear)+"-08-01 00:00:00";
 		}
 
 		return startTime;
@@ -103,9 +101,8 @@ public abstract class AnyviewSystemUtil {
 		return calendar.getTime();
 	}
 
-	/**
+ 	/**
 	 * 简单调用了DigestUtils的md5Hex方法
-	 * 
 	 * @param password
 	 * @return
 	 */

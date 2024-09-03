@@ -7,6 +7,7 @@ import java.util.List;
 
 /**
  * 只留个total和list属性即可
+ * 
  * @author pyc
  * @date 2020/11/24 22:22
  */

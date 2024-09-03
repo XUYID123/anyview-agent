@@ -35,7 +35,6 @@ public class RedisKeys {
 
 	/**
 	 * 获取这个用户在Hash里面的位置
-	 * 
 	 * @param user
 	 * @return
 	 */
@@ -45,7 +44,6 @@ public class RedisKeys {
 
 	/**
 	 * 获取这个用户所属的bitmap的key
-	 * 
 	 * @param user 最好是从数据库中获取的
 	 * @return
 	 */
@@ -55,7 +53,6 @@ public class RedisKeys {
 
 	/**
 	 * 根据用户角色id获取bitmap的key
-	 * 
 	 * @param roleId
 	 * @return
 	 */
@@ -65,31 +62,28 @@ public class RedisKeys {
 
 	/**
 	 * 获取学生运行操作键
-	 * 
 	 * @param classId 班级id
 	 * @return
 	 */
-	public static String getStudentOperationRunKey(Long classId, Long schemeId) {
+	public static String getStudentOperationRunKey(Long classId , Long schemeId){
 		return STUDENT_OPERATION_KEY_PERFIX + STUDENT_OPERATION_RUN_KEY_PERFIX + classId + ":" + schemeId;
 	}
 
 	/**
 	 * 获取学生调试操作键
-	 * 
 	 * @param classId 班级id
 	 * @return
 	 */
-	public static String getStudentOperationDebugKey(Long classId, Long schemeId) {
+	public static String getStudentOperationDebugKey(Long classId, Long schemeId){
 		return STUDENT_OPERATION_KEY_PERFIX + STUDENT_OPERATION_DEBUG_KEY_PERFIX + classId + ":" + schemeId;
 	}
 
 	/**
 	 * 获取学生编译操作键
-	 * 
 	 * @param classId 班级id
 	 * @return
 	 */
-	public static String getStudentOperationCompileKey(Long classId, Long schemeId) {
+	public static String getStudentOperationCompileKey(Long classId, Long schemeId){
 		return STUDENT_OPERATION_KEY_PERFIX + STUDENT_OPERATION_COMPILE_KEY_PERFIX + classId + ":" + schemeId;
 	}
 }

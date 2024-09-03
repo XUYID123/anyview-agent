@@ -10,9 +10,10 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import java.util.Date;
 import java.util.Objects;
 
+
 /**
  * @author CZM
- * @date 2020/10/20 22:06
+ * @date   2020/10/20 22:06
  */
 public abstract class JwtUtil {
 	/**
@@ -27,24 +28,22 @@ public abstract class JwtUtil {
 
 	/**
 	 * 生产token
-	 * 
 	 * @param user
 	 * @return
 	 */
 	public static String buildTokenByUser(User user) {
 		return Jwts.builder()
-				.setSubject(String.valueOf(user.getRoleId()))
-				.claim("user", new UserInfo(user))
-				.setIssuedAt(Objects.requireNonNull(user.getLastLoginDate()))
-				.setExpiration(new Date(user.getLastLoginDate().getTime() + EXPIRED_TIME))
-				// 设置签名使用的签名算法和签名使用的秘钥
-				.signWith(SignatureAlgorithm.HS256, KEY)
-				.compact();
+				   .setSubject(String.valueOf(user.getRoleId()))
+				   .claim("user", new UserInfo(user))
+				   .setIssuedAt(Objects.requireNonNull(user.getLastLoginDate()))
+				   .setExpiration(new Date(user.getLastLoginDate().getTime() + EXPIRED_TIME))
+				   //设置签名使用的签名算法和签名使用的秘钥
+				   .signWith(SignatureAlgorithm.HS256, KEY)
+				   .compact();
 	}
 
 	/**
 	 * 获取用户信息
-	 * 
 	 * @param token
 	 * @return
 	 * @throws Exception
@@ -59,9 +58,9 @@ public abstract class JwtUtil {
 	 */
 	public static Claims getBody(String token) {
 		return Jwts.parser()
-				.setSigningKey(KEY)
-				.parseClaimsJws(token)
-				.getBody();
+				   .setSigningKey(KEY)
+				   .parseClaimsJws(token)
+				   .getBody();
 	}
 
 	/**
@@ -74,22 +73,20 @@ public abstract class JwtUtil {
 
 	/**
 	 * 是否过期
-	 * 
 	 * @param token
 	 * @return
 	 */
 	public static boolean isExpiration(String token) {
 		return Jwts.parser()
-				.setSigningKey(KEY)
-				.parseClaimsJws(token)
-				.getBody()
-				.getExpiration()
-				.before(new Date());
+				   .setSigningKey(KEY)
+				   .parseClaimsJws(token)
+				   .getBody()
+				   .getExpiration()
+				   .before(new Date());
 	}
 
 	/**
 	 * 获取签名时的日期
-	 * 
 	 * @param claims
 	 * @return
 	 */

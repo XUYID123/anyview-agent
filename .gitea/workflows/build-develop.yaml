@@ -20,6 +20,7 @@ jobs:
       RUNNER_TOOL_CACHE: /toolcache
       TZ: Asia/Shanghai
       REGISTRY: https://git.dsvision.net/
+    needs: [pre-build]
     strategy:
       matrix:
         service: [ exercise, exam, user, gdb, scheme, gateway ]

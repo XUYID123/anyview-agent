@@ -1,3 +1,3 @@
 # 后端仓库
 
-[![Build Status](http://anyview.gdut.edu.cn/drone/api/badges/Anyview/backend/status.svg?ref=refs/heads/develop)](http://anyview.gdut.edu.cn/drone/Anyview/backend)
+推送到 develop 分支后自动构建，并更新 deploy 仓库镜像版本，实现自动部署。

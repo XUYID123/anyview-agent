@@ -79,6 +79,7 @@ jobs:
           repository: anyview/deploy
           ref: master
           github-server-url: https://git.dsvision.net
+          token: ${{ secrets.REPO_TOKEN }}
       - name: Update manifest
         uses: https://git.dsvision.net/suyiiyii/yq@master
         with:
@@ -91,3 +92,4 @@ jobs:
           commit_user_name: "github-actions[bot]"
           commit_user_email: "github-actions[bot]@users.noreply.github.com"
           commit_author: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
+          token: ${{ secrets.REPO_TOKEN }}

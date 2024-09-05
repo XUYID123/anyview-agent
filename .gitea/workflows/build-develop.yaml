@@ -81,9 +81,9 @@ jobs:
           github-server-url: https://git.dsvision.net
           token: ${{ secrets.REPO_TOKEN }}
       - name: Update manifest
-        uses: https://git.dsvision.net/suyiiyii/yq@master
-        with:
-          cmd: yq eval '.BE_TAG = "${{ env.TAG_NAME }}"' -i settings/25.yaml
+        run: |
+          sed -i 's/^BE_TAG: .*/BE_TAG: ${{ env.TAG_NAME }}/' ./settings/25.yaml
+
       - name: Git Auto Commit
         uses: https://git.dsvision.net/suyiiyii/git-auto-commit-action@v5.0.1
         with:

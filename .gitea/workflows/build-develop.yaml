@@ -68,10 +68,10 @@ jobs:
           TAG_NAME: ${{ needs.pre-build.outputs.tag }}
   update-manifest:
     - needs: [ pre-build,build ]
-    - runs-on: runner1
-    - env:
+      runs-on: runner1
+      env:
         TAG_NAME: ${{ needs.pre-build.outputs.tag }}
-    - steps:
+      steps:
         - name: Checkout manifest
           uses: actions/checkout@v4
           with:

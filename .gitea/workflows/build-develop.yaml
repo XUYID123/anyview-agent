@@ -1,7 +1,7 @@
 name: Build Service
 on:
   push:
-    branches: [develop]
+    branches: [ develop ]
 jobs:
   # 用来生成镜像标签
   pre-build:
@@ -14,18 +14,15 @@ jobs:
       - name: SetUp TagNmae
         id: tag
         run: echo "::set-output name=tag::$(date +'%Y%m%d%H%M')-$(echo $GITHUB_SHA | cut -c 1-6)"
-  
-
 
   build:
     env:
       RUNNER_TOOL_CACHE: /toolcache
       TZ: Asia/Shanghai
       REGISTRY: https://git.dsvision.net/
-    needs: [pre-build]
     strategy:
       matrix:
-        service: [exercise, exam, user, gdb, scheme, gateway]
+        service: [ exercise, exam, user, gdb, scheme, gateway ]
         include:
           - service: exercise
             isBuild: ${{ needs.pre-build.outputs.exercise }}
@@ -52,7 +49,6 @@ jobs:
         uses: https://git.dsvision.net/actions/checkout@v3
         with:
           github-server-url: https://git.dsvision.net
-        # if: matrix.isBuild == 'true'
 
       - name: Login
         uses: https://git.dsvision.net/actions/login-action@v2
@@ -60,7 +56,6 @@ jobs:
           registry: ${{ env.registry }}
           username: ${{ secrets.REGISTRY_USER_15 }}
           password: ${{ secrets.REGISTRY_PASSWORD_15 }}
-        # if: matrix.isBuild == 'true'
 
       - name: Build && Push
         uses: https://git.dsvision.net/actions/build-push-action@v2
@@ -71,148 +66,3 @@ jobs:
           tags: git.dsvision.net/anyview/be_${{ matrix.service }}:${{ env.TAG_NAME }}
         env:
           TAG_NAME: ${{ needs.pre-build.outputs.tag }}
-        # if: matrix.isBuild == 'true'
-
-  deploy:
-    if: true
-    needs: [pre-build, build]
-    runs-on: runner1
-    env:
-      TAG_NAME: ${{ needs.pre-build.outputs.tag }}
-      REGISTRY: https://git.dsvision.net
-    container:
-      # 使用支持 docker 的 act 镜像
-      image: git.dsvision.net/anyview/ubuntu-java-act:1
-    steps:
-      - name: Deploy Exercise
-        uses: https://git.dsvision.net/suyiiyii/ssh-action@master
-        # if: needs.pre-build.outputs.exercise == 'true'
-        with:
-          host: ${{ secrets.DEV_HOST }}
-          username: ${{ secrets.DEV_USERNAME }}
-          key: ${{ secrets.DEV_KEY }}
-          port: ${{ secrets.DEV_PORT }}
-          command_timeout: 900s
-          script: |
-            docker rm -f be2_exercise_test 
-            docker run --name=be2_exercise_test --restart=always -di -p 9003:9003 -p 5003:5003 -v /var/anyview/be_exercise_test:/data git.dsvision.net/anyview/be_exercise:${{ env.TAG_NAME }} 
-            IMAGE=$(docker images | grep git.dsvision.net/anyview/be_exercise | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
-            if [ -n "$IMAGE" ]
-            then
-              echo "Found old image: $IMAGE"
-              # echo $IMAGE | xargs docker rmi -f
-            else
-              echo "No old image found. Skipping deletion."
-            fi
-
-      - name: Deploy Exam
-        uses: https://git.dsvision.net/suyiiyii/ssh-action@master
-        # if: needs.pre-build.outputs.exam == 'true'
-        with:
-          host: ${{ secrets.DEV_HOST }}
-          username: ${{ secrets.DEV_USERNAME }}
-          key: ${{ secrets.DEV_KEY }}
-          port: ${{ secrets.DEV_PORT }}
-          command_timeout: 900s
-          script: |
-            docker rm -f be2_exam_test 
-            docker run --name=be2_exam_test --restart=always -di -p 9002:9002 -p 5002:5002 -p 19001:19001 -v /var/anyview/be_exam_test:/data git.dsvision.net/anyview/be_exam:${{ env.TAG_NAME }} 
-            IMAGE=$(docker images | grep git.dsvision.net/anyview/be_exam | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
-            if [ -n "$IMAGE" ]
-            then
-              echo "Found old image: $IMAGE"
-              # echo $IMAGE | xargs docker rmi -f
-            else
-              echo "No old image found. Skipping deletion."
-            fi
-
-      - name: Deploy User
-        uses: https://git.dsvision.net/suyiiyii/ssh-action@master
-        # if: needs.pre-build.outputs.user == 'true'
-        with:
-          host: ${{ secrets.DEV_HOST }}
-          username: ${{ secrets.DEV_USERNAME }}
-          key: ${{ secrets.DEV_KEY }}
-          port: ${{ secrets.DEV_PORT }}
-          command_timeout: 900s
-          script: |
-            docker rm -f be2_user_test 
-            docker run --name=be2_user_test --restart=always -di -p 9001:9001 -p 5001:5001 -v /var/anyview/be_user_test:/data git.dsvision.net/anyview/be_user:${{ env.TAG_NAME }} 
-            IMAGE=$(docker images | grep git.dsvision.net/anyview/be_user | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
-            if [ -n "$IMAGE" ]
-            then
-              echo "Found old image: $IMAGE"
-              # echo $IMAGE | xargs docker rmi -f
-            else
-              echo "No old image found. Skipping deletion."
-            fi
-
-      - name: Deploy Gateway
-        uses: https://git.dsvision.net/suyiiyii/ssh-action@master
-        # if: needs.pre-build.outputs.gateway == 'true'
-        with:
-          host: ${{ secrets.DEV_HOST }}
-          username: ${{ secrets.DEV_USERNAME }}
-          key: ${{ secrets.DEV_KEY }}
-          port: ${{ secrets.DEV_PORT }}
-          command_timeout: 900s
-          script: |
-            docker rm -f be2_gateway_test 
-            docker run --name=be2_gateway_test --restart=always -di -p 9000:9000 -p 5000:5000 -v /var/anyview/be_gateway_test:/data git.dsvision.net/anyview/be_gateway:${{ env.TAG_NAME }} 
-            IMAGE=$(docker images | grep git.dsvision.net/anyview/be_gateway | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
-            if [ -n "$IMAGE" ]
-            then
-              echo "Found old image: $IMAGE"
-              # echo $IMAGE | xargs docker rmi -f
-            else
-              echo "No old image found. Skipping deletion."
-            fi
-
-      - name: Deploy Scheme
-        uses: https://git.dsvision.net/suyiiyii/ssh-action@master
-        # if: needs.pre-build.outputs.scheme == 'true'
-        with:
-          host: ${{ secrets.DEV_HOST }}
-          username: ${{ secrets.DEV_USERNAME }}
-          key: ${{ secrets.DEV_KEY }}
-          port: ${{ secrets.DEV_PORT }}
-          command_timeout: 900s
-          script: |
-            docker rm -f be2_scheme_test 
-            docker run --name=be2_scheme_test --restart=always -di -p 9004:9004 -p 5004:5004 -v /var/anyview/be_scheme_test:/data git.dsvision.net/anyview/be_scheme:${{ env.TAG_NAME }} 
-            IMAGE=$(docker images | grep git.dsvision.net/anyview/be_scheme | grep -v ${{ env.TAG_NAME }} | awk '{print $3}')
-            if [ -n "$IMAGE" ]
-            then
-              echo "Found old image: $IMAGE"
-              # echo $IMAGE | xargs docker rmi -f
-            else
-              echo "No old image found. Skipping deletion."
-            fi
-
-      # 设置 gdb_constant 避免后续 kill gdb.jar 时将执行脚本 kill 掉
-      - name: Deploy Gdb
-        uses: https://git.dsvision.net/suyiiyii/ssh-action@master
-        # if: needs.pre-build.outputs.gdb == 'true'
-        with:
-          host: ${{ secrets.DEV_HOST }}
-          username: ${{ secrets.DEV_USERNAME }}
-          key: ${{ secrets.DEV_KEY }}
-          port: ${{ secrets.DEV_PORT }}
-          command_timeout: 900s
-          script: |
-            export gdb_constant="gdb" 
-            docker rm -f be2_gdb_test 
-            docker run --name=be2_gdb_test --restart=always --cap-add sys_ptrace -di -p 9005:9005 -p 8891:8889 -p 5005:5005 -v /var/anyview/be_gdb_test:/var/my_anyview1 -v /var/anyview/be_gdb_test/log:/data git.dsvision.net/anyview/be_gdb:${{ env.TAG_NAME }}  /usr/sbin/init
-            docker stop be2_gdb_test 
-            ps -ef --sort=start_time |grep $gdb_constant.jar |awk '{print $2}'| awk 'NR==1' | xargs kill -9 
-            cd /var/anyview/be_gdb_test
-            docker cp be2_gdb_test:/app/$gdb_constant.jar ./$gdb_constant.jar 
-            nohup java -Xdebug -Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=5005 -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -jar /var/anyview/be_gdb_test/$gdb_constant.jar --spring.profiles.active=develop > /var/anyview/be_gdb_test/logs.txt 2>&1 &
-            IMAGE=$(docker images | egrep git.dsvision.net/anyview/be_gdb | grep -v ${{ env.TAG_NAME }}  | awk '{print $3}')
-            if [ -n "$IMAGE" ]
-            then
-              echo "Found old image: $IMAGE"
-              # echo $IMAGE | xargs docker rmi -f
-            else
-              echo "No old image found. Skipping deletion."
-            fi

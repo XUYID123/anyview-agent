@@ -37,7 +37,6 @@ jobs:
             isBuild: ${{ needs.pre-build.outputs.scheme }}
           - service: gateway
             isBuild: ${{ needs.pre-build.outputs.gateway }}
-    # needs: [pre-build]
     runs-on: runner1
     container:
       # 使用支持 docker 的 act 镜像
@@ -68,7 +67,7 @@ jobs:
         env:
           TAG_NAME: ${{ needs.pre-build.outputs.tag }}
   update-manifest:
-    - needs: [ build ]
+    - needs: [ pre-build,build ]
     - runs-on: runner1
     - env:
         TAG_NAME: ${{ needs.pre-build.outputs.tag }}

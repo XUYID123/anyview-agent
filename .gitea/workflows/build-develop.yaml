@@ -74,17 +74,17 @@ jobs:
       TAG_NAME: ${{ needs.pre-build.outputs.tag }}
     steps:
       - name: Checkout manifest
-        uses: https://git.dsvision.net/suyiiyii/actions/checkout@v4
+        uses: https://git.dsvision.net/suyiiyii/checkout@v4
         with:
           repository: anyview/deploy
           ref: master
           github-server-url: https://git.dsvision.net
       - name: Update manifest
-        uses: https://git.dsvision.net/suyiiyii/mikefarah/yq@master
+        uses: https://git.dsvision.net/suyiiyii/yq@master
         with:
           cmd: yq eval '.BE_TAG = "${{ env.TAG_NAME }}"' -i settings/25.yaml
       - name: Git Auto Commit
-        uses: https://git.dsvision.net/suyiiyii/stefanzweifel/git-auto-commit-action@v5.0.1
+        uses: https://git.dsvision.net/suyiiyii/git-auto-commit-action@v5.0.1
         with:
           commit_message: "Update deployment image to ${{ env.TAG_NAME }}"
           branch: master

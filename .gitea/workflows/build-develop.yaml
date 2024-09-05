@@ -11,7 +11,7 @@ jobs:
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
-      - name: SetUp TagNmae
+      - name: SetUp Tag Name
         id: tag
         run: echo "::set-output name=tag::$(date +'%Y%m%d%H%M')-$(echo $GITHUB_SHA | cut -c 1-6)"
 
@@ -20,7 +20,7 @@ jobs:
       RUNNER_TOOL_CACHE: /toolcache
       TZ: Asia/Shanghai
       REGISTRY: https://git.dsvision.net/
-    needs: [pre-build]
+    needs: [ pre-build ]
     strategy:
       matrix:
         service: [ exercise, exam, user, gdb, scheme, gateway ]
@@ -67,3 +67,27 @@ jobs:
           tags: git.dsvision.net/anyview/be_${{ matrix.service }}:${{ env.TAG_NAME }}
         env:
           TAG_NAME: ${{ needs.pre-build.outputs.tag }}
+  update-manifest:
+    - needs: [ build ]
+    - runs-on: runner1
+    - env:
+        TAG_NAME: ${{ needs.pre-build.outputs.tag }}
+    - steps:
+        - name: Checkout manifest
+          uses: actions/checkout@v4
+          with:
+            repository: anyview/deploy
+            ref: master
+            github-server-url: https://git.dsvision.net
+        - name: Update manifest
+          uses: mikefarah/yq@master
+          with:
+            cmd: yq eval '.BE_TAG = "${{ env.TAG_NAME }}"' -i settings/25.yaml
+        - name: Git Auto Commit
+          uses: stefanzweifel/git-auto-commit-action@v5.0.1
+          with:
+            commit_message: "Update deployment image to ${{ env.TAG_NAME }}"
+            branch: master
+            commit_user_name: "github-actions[bot]"
+            commit_user_email: "github-actions[bot]@users.noreply.github.com"
+            commit_author: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"

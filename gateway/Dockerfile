@@ -37,9 +37,9 @@ RUN --mount=type=bind,source=pom.xml,target=pom.xml \
     mvn package -pl gateway -am -DskipTests
 
 RUN mkdir -p /layers && \
-    cp /app/gateway/target/gateway-1.0.jar /layers/user.jar && \
+    cp /app/gateway/target/gateway-1.0-SNAPSHOT.jar /layers/app.jar && \
     cd /layers && \
-    java -Djarmode=layertools -jar /layers/user.jar extract
+    java -Djarmode=layertools -jar /layers/app.jar extract
 
 FROM eclipse-temurin:8-jre as runtime
 

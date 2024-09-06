@@ -37,7 +37,7 @@ RUN --mount=type=bind,source=pom.xml,target=pom.xml \
     mvn package -pl exam -am -DskipTests
 
 RUN mkdir -p /layers && \
-    cp /app/exam/target/exam-1.0.jar /layers/app.jar && \
+    cp /app/exam/target/exam-1.0-SNAPSHOT.jar /layers/app.jar && \
     cd /layers && \
     java -Djarmode=layertools -jar /layers/app.jar extract
 

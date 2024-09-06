@@ -5,7 +5,7 @@ WORKDIR /app
 # 给 maven 配置阿里云镜像
 RUN --mount=type=cache,target=/root/.m2 \
     mkdir -p /root/.m2 \
-    && echo "<settings>\    
+    && echo "<settings>\
     <mirrors>\
     <mirror>\
 #    <id>gdutnic</id>\
@@ -37,7 +37,7 @@ RUN --mount=type=bind,source=pom.xml,target=pom.xml \
     mvn package -pl scheme -am -DskipTests
 
 RUN mkdir -p /layers && \
-    cp /app/scheme/target/scheme-1.0.jar /layers/app.jar && \
+    cp /app/scheme/target/scheme-1.0-SNAPSHOT.jar /layers/app.jar && \
     cd /layers && \
     java -Djarmode=layertools -jar /layers/app.jar extract
 

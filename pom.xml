@@ -13,7 +13,7 @@
     <!-- todo: 暂时不整多模块合并打包，不利于流水线生产 -->
     <groupId>com.anyview</groupId>
     <artifactId>backend</artifactId>
-    <version>1.0</version>
+    <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <properties>

@@ -4,4 +4,4 @@ spring:
   application:
     name: gdb-service
   profiles:
-    active: develop
+    active: cloud

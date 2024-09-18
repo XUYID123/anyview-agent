@@ -32,6 +32,12 @@ public interface StudentService extends BaseService<Long, Student> {
 	 * @return
 	 */
 	Student findByExerciseId(Long exerciseId);
+	/**
+	 * 根据做题id寻找学生信息
+	 * @param exerciseId 做题id
+	 * @return
+	 */
+	Student findByLabExerciseId(Long exerciseId);
 
 	/**
 	 * 批量初始化密码

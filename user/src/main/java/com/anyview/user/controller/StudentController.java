@@ -106,6 +106,11 @@ public class StudentController {
 		return ResultDto.buildSuccessData(studentService.findByExerciseId(eId));
 	}
 
+	@GetMapping("/getLabExerciseStudentInfo")
+	public ResultDto<?> getLabExerciseStudentInfo(@RequestParam Long eId){
+		return ResultDto.buildSuccessData(studentService.findByLabExerciseId(eId));
+	}
+
 	/**
 	 * 检查这个学校是否已存在相同用户名的学生
 	 * @param id

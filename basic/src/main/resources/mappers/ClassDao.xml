@@ -277,6 +277,12 @@
 		WHERE exercisetable.`EID` = #{eId}
 	</select>
 
+	<select id="findByLabExerciseId" resultMap="ClassEntityResultMap" parameterType="java.lang.Long">
+		SELECT * FROM classtable
+						  LEFT JOIN t_lab_exercise ON t_lab_exercise.class_id = classtable.`CID`
+		WHERE t_lab_exercise.id = #{eId}
+	</select>
+
 	<select id="findByExamPlanId" resultMap="ClassEntityResultMap" parameterType="java.lang.Long">
 		SELECT * FROM classtable INNER JOIN examplan_classtable
 		ON examplan_classtable.class_CID = classtable.CID

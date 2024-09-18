@@ -62,6 +62,13 @@ public interface ClassDao extends BaseDao<Long, ClassEntity> {
 	ClassEntity findByExerciseId(Long eId);
 
 	/**
+	 * 根据练习id查出相关班级
+	 * @param eId 练习id
+	 * @return
+	 */
+	ClassEntity findByLabExerciseId(Long eId);
+
+	/**
 	 * 根据作业表id从scheme_course_arrange表中查询班级id
 	 * @param schemeId
 	 * @return

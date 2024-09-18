@@ -210,6 +210,18 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 	}
 
 	@Override
+	public Student findByLabExerciseId(Long exerciseId) {
+		Student student = studentDao.findByLabExerciseId(exerciseId);
+		Student student1 = new Student();
+		student1.setClassName(classDao.findByLabExerciseId(exerciseId).getName());
+		student1.setMajorName(student.getMajorName());
+		student1.setSchoolName(student.getSchoolName());
+		student1.setName(student.getName());
+		student1.setUsername(student.getUsername());
+		return student1;
+	}
+
+	@Override
 	public ResultDto<?> resetPassword(Long[] ids) throws Exception {
 		return ApplicationHelper.resetPassword(ids, EnumConstants.authorityEnum.student.getValue());
 	}

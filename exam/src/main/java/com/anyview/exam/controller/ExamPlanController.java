@@ -7,6 +7,7 @@ import com.anyview.constants.ExamplanEnum;
 import com.anyview.constants.OperateMessage;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
+import com.anyview.exam.dao.ExamIPMapper;
 import com.anyview.exam.dao.ExamStudentIPMapper;
 import com.anyview.exam.dto.ExamStudentIp;
 import com.anyview.exam.exception.ExamControllerLog;
@@ -18,6 +19,7 @@ import com.anyview.utils.AnyviewSystemUtil;
 import com.anyview.utils.JwtUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.http.HttpRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -35,6 +37,10 @@ import java.util.stream.Collectors;
 @RequestMapping("/exam")
 @Slf4j
 public class ExamPlanController {
+
+
+    @Resource
+    private ExamIPService examIPService;
 
     @Autowired
     private ExamPlanService examPlanService;
@@ -336,12 +342,28 @@ public class ExamPlanController {
         //存储测验相关所有学生
         List<StudentExercise> studentExerciseList = new ArrayList<>();
         //按班级为单位遍历
+
+
+
+
+
         classIdsByEpId.forEach(classId->{
             List<StudentExercise> studentExercisesByClassId = studentService.findStudentExercisesByClassId(classId, examPlan.getVId());
+            List<Long> sidList = studentExercisesByClassId.stream().map(StudentExercise::getId).collect(Collectors.toList());
+
+            List<ExamIP> examIPS = examIPService.selectInSids(sidList);
+
             for(int index = 0; index < questionNum; index++) {
                 for (StudentExercise student: studentExercisesByClassId) {
-                    String ipAddress = studentService.getIpAddressById(student.getId());
-                    student.setIpAddress(ipAddress);
+
+
+                    //String ipAddress = studentService.getIpAddressById(student.getId());
+                    //student.setIpAddress(ipAddress);
+                    Optional<ExamIP> first = examIPS.stream().filter(exam -> exam.getSid().equals(student.getId()) &&
+                            exam.getExamId().equals(epId)).findFirst();
+
+                    student.setIpAddress( first.isPresent()?first.get().getExamIP():null);
+
                     if (student.getExerciseStatus() == null) {
                         student.setExerciseStatus(new Integer[questionNum]);
                         student.setExerciseId(new Long[questionNum]);
@@ -549,6 +571,15 @@ public class ExamPlanController {
     public ResultDto getExamStudentIP(@RequestParam("examId") Long epId){
         return ResultDto.buildSuccessData(examStudentIPService.getExamStudentIPByEpId(epId));
     }
+
+
+
+    @PostMapping("/saveExamIP")
+    public ResultDto saveExamIP(@RequestBody ExamIP examIP, HttpServletRequest request ){
+        examIP.setExamIP(IpUtil.getIpAddress(request));
+        return ResultDto.buildSuccessData(examIPService.saveOrUpdate(examIP)) ;
+    }
+
 
 
 

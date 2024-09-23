@@ -1,10 +1,14 @@
 package com.anyview.exam;
 
+import com.anyview.dto.ExamIP;
+import com.anyview.exam.dao.ExamIPMapper;
 import com.anyview.exam.dao.ExcelMapper;
 import com.anyview.exam.dto.*;
+import com.anyview.exam.service.ExamIPService;
 import com.anyview.exam.service.ExcelService;
 
 import com.anyview.exam.service.Impl.ExamPlanExcelServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import groovy.util.logging.Slf4j;
 
 import org.apache.poi.ss.usermodel.Row;
@@ -31,11 +35,23 @@ class ExamApplicationTests {
 	@Resource
 	private ExamPlanExcelServiceImpl examPlanExcelService;
 
+	@Resource
+	private ExamIPMapper examIPMapper;
+
+	@Resource
+	private ExamIPService examIPService;
+
 	@Test
 	void contextLoads() {
-		String time = "2019-10-03";
-		Integer tid=14;
-		Integer courseId=20;
+		List<ExamIP> examIPS = examIPService.selectAll();
+		for (int i = 99; i > 0; i--) {
+			int finalI = i;
+			Optional<ExamIP> first = examIPS.stream().filter(examIP -> examIP.getExamId().equals(finalI) &&
+					examIP.getSid().equals(Integer.valueOf(finalI))).findFirst();
+			System.out.println(first);
+			System.out.println(first.isPresent());
+			System.out.println(first.isPresent()?first.get():null);
+		}
 
 	}
 

@@ -11,3 +11,10 @@ spring:
         server-addr: 61.174.243.25:8848
         group: CLOUD_GROUP
         register-enabled: false
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.alibaba.druid.pool.DruidDataSource
+    url: jdbc:mysql://61.174.243.25:10011/anyview_system?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: mp123456*.*

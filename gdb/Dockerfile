@@ -41,28 +41,10 @@ RUN mkdir -p /layers && \
     cd /layers && \
     java -Djarmode=layertools -jar /layers/app.jar extract
 
-FROM eclipse-temurin:8-jre as runtime
-
-# 换源
-RUN cat > /etc/apt/sources.list <<EOF
-# 默认注释了源码镜像以提高 apt update 速度，如有需要可自行取消注释
-deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy main restricted universe multiverse
-# deb-src https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy main restricted universe multiverse
-deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy-updates main restricted universe multiverse
-# deb-src https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy-updates main restricted universe multiverse
-deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy-backports main restricted universe multiverse
-# deb-src https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy-backports main restricted universe multiverse
-
-# 以下安全更新软件源包含了官方源与镜像站配置，如有需要可自行修改注释切换
-deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy-security main restricted universe multiverse
-# deb-src https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy-security main restricted universe multiverse
-EOF
+FROM rockylinux:8 as runtime
 
 # 安装 gdb 需要的依赖
-RUN apt-get update \
-    && apt-get install -y \
-    libseccomp-dev seccomp gdb gcc g++ \
-    && apt-get clean
+RUN dnf install java-1.8.0-openjdk gcc gcc-c++  libseccomp-devel  -y
 
 RUN mkdir -p /app \
     && mv -f /etc/localtime /etc/localtime_bak \

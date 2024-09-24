@@ -49,12 +49,12 @@ RUN sed -i "s/http:\/\/.*\.ubuntu\.com/http:\/\/mirrors.tuna.tsinghua.edu.cn\/ub
 RUN apt-get update \
     && apt-get install -y \
     libseccomp-dev seccomp gdb gcc-7 g++-7 openjdk-8-jdk\
-    && apt-get clean
+    && apt-get clean \
+    && ln /usr/bin/gcc-7 /usr/bin/gcc \
+    && ln /usr/bin/g++-7 /usr/bin/g++
 
-RUN mkdir -p /app \
-    && mv -f /etc/localtime /etc/localtime_bak \
-    && cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
-    && echo "Asia/Shanghai" > /etc/timezone
+
+RUN mkdir -p /app 
 
 RUN --mount=type=bind,source=./gdb/init_seccomp.cpp,target=/init_seccomp.cpp \
     gcc -shared -fPIC -o /init_seccomp.so /init_seccomp.cpp

@@ -41,27 +41,14 @@ RUN mkdir -p /layers && \
     cd /layers && \
     java -Djarmode=layertools -jar /layers/app.jar extract
 
-FROM eclipse-temurin:8-jre as runtime
+FROM ubuntu:18.04 as runtime
 
 # 换源
-RUN cat > /etc/apt/sources.list <<EOF
-# 默认注释了源码镜像以提高 apt update 速度，如有需要可自行取消注释
-deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy main restricted universe multiverse
-# deb-src https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy main restricted universe multiverse
-deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy-updates main restricted universe multiverse
-# deb-src https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy-updates main restricted universe multiverse
-deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy-backports main restricted universe multiverse
-# deb-src https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy-backports main restricted universe multiverse
-
-# 以下安全更新软件源包含了官方源与镜像站配置，如有需要可自行修改注释切换
-deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy-security main restricted universe multiverse
-# deb-src https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ jammy-security main restricted universe multiverse
-EOF
-
+RUN sed -i "s/http:\/\/.*\.ubuntu\.com/http:\/\/mirrors.tuna.tsinghua.edu.cn\/ubuntu/g" /etc/apt/sources.list.d/ubuntu.sources
 # 安装 gdb 需要的依赖
 RUN apt-get update \
     && apt-get install -y \
-    libseccomp-dev seccomp gdb gcc g++ \
+    libseccomp-dev seccomp gdb gcc-7 g++-7 openjdk-8-jdk\
     && apt-get clean
 
 RUN mkdir -p /app \

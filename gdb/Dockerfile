@@ -44,7 +44,7 @@ RUN mkdir -p /layers && \
 FROM ubuntu:18.04 as runtime
 
 # 换源
-RUN sed -i "s/http:\/\/.*\.ubuntu\.com/http:\/\/mirrors.tuna.tsinghua.edu.cn\/ubuntu/g" /etc/apt/sources.list.d/ubuntu.sources
+RUN sed -i "s/http:\/\/.*\.ubuntu\.com/http:\/\/mirrors.tuna.tsinghua.edu.cn\/ubuntu/g" /etc/apt/sources.list
 # 安装 gdb 需要的依赖
 RUN apt-get update \
     && apt-get install -y \

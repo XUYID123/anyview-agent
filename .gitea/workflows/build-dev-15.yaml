@@ -90,7 +90,7 @@ jobs:
         with:
           host: ${{ secrets.DEV_HOST }}
           username: ${{ secrets.DEV_USERNAME }}
-          key: ${{ secrets.DEV_KEY }}
+          password: ${{ secrets.DEV_PASSWORD }}
           port: ${{ secrets.DEV_PORT }}
           command_timeout: 900s
           script: |
@@ -111,7 +111,7 @@ jobs:
         with:
           host: ${{ secrets.DEV_HOST }}
           username: ${{ secrets.DEV_USERNAME }}
-          key: ${{ secrets.DEV_KEY }}
+          password: ${{ secrets.DEV_PASSWORD }}
           port: ${{ secrets.DEV_PORT }}
           command_timeout: 900s
           script: |
@@ -132,7 +132,7 @@ jobs:
         with:
           host: ${{ secrets.DEV_HOST }}
           username: ${{ secrets.DEV_USERNAME }}
-          key: ${{ secrets.DEV_KEY }}
+          password: ${{ secrets.DEV_PASSWORD }}
           port: ${{ secrets.DEV_PORT }}
           command_timeout: 900s
           script: |
@@ -153,7 +153,7 @@ jobs:
         with:
           host: ${{ secrets.DEV_HOST }}
           username: ${{ secrets.DEV_USERNAME }}
-          key: ${{ secrets.DEV_KEY }}
+          password: ${{ secrets.DEV_PASSWORD }}
           port: ${{ secrets.DEV_PORT }}
           command_timeout: 900s
           script: |
@@ -174,7 +174,7 @@ jobs:
         with:
           host: ${{ secrets.DEV_HOST }}
           username: ${{ secrets.DEV_USERNAME }}
-          key: ${{ secrets.DEV_KEY }}
+          password: ${{ secrets.DEV_PASSWORD }}
           port: ${{ secrets.DEV_PORT }}
           command_timeout: 900s
           script: |
@@ -196,7 +196,7 @@ jobs:
         with:
           host: ${{ secrets.DEV_HOST }}
           username: ${{ secrets.DEV_USERNAME }}
-          key: ${{ secrets.DEV_KEY }}
+          password: ${{ secrets.DEV_PASSWORD }}
           port: ${{ secrets.DEV_PORT }}
           command_timeout: 900s
           script: |

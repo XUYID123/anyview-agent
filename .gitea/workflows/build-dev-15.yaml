@@ -14,8 +14,6 @@ jobs:
       - name: SetUp TagNmae
         id: tag
         run: echo "::set-output name=tag::$(date +'%Y%m%d%H%M')-$(echo $GITHUB_SHA | cut -c 1-6)"
-  
-
 
   build:
     env:
@@ -80,9 +78,9 @@ jobs:
     env:
       TAG_NAME: ${{ needs.pre-build.outputs.tag }}
       REGISTRY: https://git.dsvision.net
-      HOST: 61.174.243.15
-      PORT: 10011
-      USER: root
+      HOST: ${{ secrets.DEV_HOST }}
+      PORT: ${{ secrets.DEV_PORT }}
+      USER: ${{ secrets.DEV_USERNAME }}
       PASSWORD: ${{ secrets.DEV_PASSWORD }}
     container:
       # 使用支持 docker 的 act 镜像

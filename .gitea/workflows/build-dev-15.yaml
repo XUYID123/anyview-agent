@@ -80,6 +80,10 @@ jobs:
     env:
       TAG_NAME: ${{ needs.pre-build.outputs.tag }}
       REGISTRY: https://git.dsvision.net
+      HOST: 61.174.243.15
+      PORT: 10011
+      USER: root
+      PASSWORD: ${{ secrets.DEV_PASSWORD }}
     container:
       # 使用支持 docker 的 act 镜像
       image: git.dsvision.net/anyview/ubuntu-java-act:1
@@ -88,10 +92,10 @@ jobs:
         uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.exercise == 'true'
         with:
-          host: ${{ secrets.DEV_HOST }}
-          username: ${{ secrets.DEV_USERNAME }}
-          password: ${{ secrets.DEV_PASSWORD }}
-          port: ${{ secrets.DEV_PORT }}
+          host: ${{ env.HOST }}
+          username: ${{ env.USER }}
+          password: ${{ env.PASSWORD }}
+          port: ${{ env.PORT }}
           command_timeout: 900s
           script: |
             docker rm -f be2_exercise_test 
@@ -109,10 +113,10 @@ jobs:
         uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.exam == 'true'
         with:
-          host: ${{ secrets.DEV_HOST }}
-          username: ${{ secrets.DEV_USERNAME }}
-          password: ${{ secrets.DEV_PASSWORD }}
-          port: ${{ secrets.DEV_PORT }}
+          host: ${{ env.HOST }}
+          username: ${{ env.USER }}
+          password: ${{ env.PASSWORD }}
+          port: ${{ env.PORT }}
           command_timeout: 900s
           script: |
             docker rm -f be2_exam_test 
@@ -130,10 +134,10 @@ jobs:
         uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.user == 'true'
         with:
-          host: ${{ secrets.DEV_HOST }}
-          username: ${{ secrets.DEV_USERNAME }}
-          password: ${{ secrets.DEV_PASSWORD }}
-          port: ${{ secrets.DEV_PORT }}
+          host: ${{ env.HOST }}
+          username: ${{ env.USER }}
+          password: ${{ env.PASSWORD }}
+          port: ${{ env.PORT }}
           command_timeout: 900s
           script: |
             docker rm -f be2_user_test 
@@ -151,10 +155,10 @@ jobs:
         uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.gateway == 'true'
         with:
-          host: ${{ secrets.DEV_HOST }}
-          username: ${{ secrets.DEV_USERNAME }}
-          password: ${{ secrets.DEV_PASSWORD }}
-          port: ${{ secrets.DEV_PORT }}
+          host: ${{ env.HOST }}
+          username: ${{ env.USER }}
+          password: ${{ env.PASSWORD }}
+          port: ${{ env.PORT }}
           command_timeout: 900s
           script: |
             docker rm -f be2_gateway_test 
@@ -172,10 +176,10 @@ jobs:
         uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.scheme == 'true'
         with:
-          host: ${{ secrets.DEV_HOST }}
-          username: ${{ secrets.DEV_USERNAME }}
-          password: ${{ secrets.DEV_PASSWORD }}
-          port: ${{ secrets.DEV_PORT }}
+          host: ${{ env.HOST }}
+          username: ${{ env.USER }}
+          password: ${{ env.PASSWORD }}
+          port: ${{ env.PORT }}
           command_timeout: 900s
           script: |
             docker rm -f be2_scheme_test 
@@ -194,10 +198,10 @@ jobs:
         uses: https://git.dsvision.net/suyiiyii/ssh-action@master
         # if: needs.pre-build.outputs.gdb == 'true'
         with:
-          host: ${{ secrets.DEV_HOST }}
-          username: ${{ secrets.DEV_USERNAME }}
-          password: ${{ secrets.DEV_PASSWORD }}
-          port: ${{ secrets.DEV_PORT }}
+          host: ${{ env.HOST }}
+          username: ${{ env.USER }}
+          password: ${{ env.PASSWORD }}
+          port: ${{ env.PORT }}
           command_timeout: 900s
           script: |
             export gdb_constant="gdb" 

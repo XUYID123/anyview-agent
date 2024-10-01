@@ -1,0 +1,84 @@
+name: Build & Push image on develop branch
+
+on:
+  push:
+    branches:
+      - master
+      - develop
+  pull_request:
+
+jobs:
+  # 生成镜像标签
+  pre-build:
+    runs-on: ubuntu-latest
+    container:
+      image: git.dsvision.net/anyview/ubuntu:act-latest
+    steps:
+      - name: SetUp Tag Name
+        id: image_tag
+        run: echo "::set-output name=image_tag::$(date +'%Y%m%d%H%M')-$(echo $GITHUB_SHA | cut -c 1-6)"
+    outputs:
+      image_tag: ${{ steps.image_tag.outputs.image_tag }}
+  # 这里复用 workflow 的话，gitea 显示不了矩阵策略。所以没有采用，留在这里做存档
+  # build:
+  #   needs: [pre-build]
+  #   uses: ./.github/workflows/build-image.yml
+  #   with:
+  #     push: false
+  #     image_tag: ${{ needs.pre-build.outputs.image_tag }}
+  #   secrets: inherit
+  build:
+    needs: [pre-build]
+    env:
+      RUNNER_TOOL_CACHE: /toolcache # 启用 gitea 的 runner 缓存
+      TZ: Asia/Shanghai
+      REGISTRY: https://git.dsvision.net/
+    strategy:
+      matrix: # 使用矩阵策略构建各个模块的镜像
+        service: [exercise, exam, user, gdb, scheme, gateway]
+    runs-on: ubuntu-latest
+    container:
+      image: git.dsvision.net/anyview/ubuntu:act-latest
+
+    steps:
+      - name: Checkout
+        uses: https://git.dsvision.net/suyiiyii/checkout@v4
+        with:
+          github-server-url: https://git.dsvision.net
+
+      - name: Login
+        uses: https://git.dsvision.net/actions/login-action@v2
+        with:
+          registry: ${{ env.registry }}
+          username: ${{ secrets.REGISTRY_USER_15 }}
+          password: ${{ secrets.REGISTRY_PASSWORD_15 }}
+
+      - name: Build && Push
+        uses: https://git.dsvision.net/actions/build-push-action@v2
+        with:
+          context: ${{ github.workspace }}
+          file: ./${{ matrix.service }}/Dockerfile
+          push: ${{ github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop' }}
+          tags: git.dsvision.net/anyview/be_${{ matrix.service }}:${{ env.TAG_NAME }}
+        env:
+          TAG_NAME: ${{ needs.pre-build.outputs.image_tag }}
+
+  update-manifest-develop:
+    needs: [pre-build, build]
+    if: ${{ github.ref == 'refs/heads/master' }}
+    uses: ./.github/workflows/update-manifest.yml
+    with:
+      update_command: |
+        sed -i 's/^BE_TAG: .*/BE_TAG: ${{ needs.pre-build.outputs.image_tag }}/' ./settings/25.yaml
+      commit_message: "Update backend to ${{ needs.pre-build.outputs.image_tag }} on ${{ github.ref }}"
+    secrets: inherit
+
+  update-manifest-master:
+    needs: [pre-build, build]
+    if: ${{ github.ref == 'refs/heads/develop' }}
+    uses: ./.github/workflows/update-manifest.yml
+    with:
+      update_command: |
+        sed -i 's/^BE_TAG: .*/BE_TAG: ${{ needs.pre-build.outputs.image_tag }}/' ./settings/city.yaml
+      commit_message: "Update backend to ${{ needs.pre-build.outputs.image_tag }} on ${{ github.ref }}"
+    secrets: inherit

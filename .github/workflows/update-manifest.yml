@@ -1,0 +1,42 @@
+name: update-manifest.yml
+on:
+  workflow_call:
+    inputs:
+      update_command:
+        required: true
+        type: string
+        default: "exit 1"
+      commit_message:
+        required: true
+        type: string
+        default: "Update manifest using ${{ inputs.update_command }}"
+
+jobs:
+  update-manifest:
+    runs-on: ubuntu-latest
+    env:
+      RUNNER_TOOL_CACHE: /toolcache
+    steps:
+      - name: Echo Inputs
+        run: |
+          echo "update_command: ${{ inputs.update_command }}"
+          echo "commit_message: ${{ inputs.commit_message }}"
+      - name: Checkout manifest
+        uses: https://git.dsvision.net/suyiiyii/checkout@v4
+        with:
+          repository: anyview/deploy
+          ref: master
+          github-server-url: https://git.dsvision.net
+          token: ${{ secrets.REPO_TOKEN }}
+      - name: Update manifest
+        run: ${{ inputs.update_command }}
+
+      - name: Git Auto Commit
+        uses: https://git.dsvision.net/suyiiyii/git-auto-commit-action@v5.0.1
+        with:
+          commit_message: ${{ inputs.commit_message }}
+          branch: master
+          commit_user_name: "github-actions[bot]"
+          commit_user_email: "github-actions[bot]@users.noreply.github.com"
+          commit_author: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
+          token: ${{ secrets.REPO_TOKEN }}

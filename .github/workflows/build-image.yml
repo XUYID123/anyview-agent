@@ -1,0 +1,52 @@
+name: build-image.yml
+on:
+  workflow_call:
+    inputs:
+      push:
+        required: true
+        type: boolean
+        default: true
+      image_tag:
+        required: true
+        type: string
+    secrets:
+      REGISTRY_USER_15:
+        required: true
+      REGISTRY_PASSWORD_15:
+        required: true
+
+jobs:
+  build:
+    env:
+      RUNNER_TOOL_CACHE: /toolcache # 启用 gitea 的 runner 缓存
+      TZ: Asia/Shanghai
+      REGISTRY: https://git.dsvision.net/
+    strategy:
+      matrix: # 使用矩阵策略构建各个模块的镜像
+        service: [exercise, exam, user, gdb, scheme, gateway]
+    runs-on: ubuntu-latest
+    container:
+      image: git.dsvision.net/anyview/ubuntu:act-latest
+
+    steps:
+      - name: Checkout
+        uses: https://git.dsvision.net/suyiiyii/checkout@v4
+        with:
+          github-server-url: https://git.dsvision.net
+
+      - name: Login
+        uses: https://git.dsvision.net/actions/login-action@v2
+        with:
+          registry: ${{ env.registry }}
+          username: ${{ secrets.REGISTRY_USER_15 }}
+          password: ${{ secrets.REGISTRY_PASSWORD_15 }}
+
+      - name: Build && Push
+        uses: https://git.dsvision.net/actions/build-push-action@v2
+        with:
+          context: ${{ github.workspace }}
+          file: ./${{ matrix.service }}/Dockerfile
+          push: ${{ inputs.push }}
+          tags: git.dsvision.net/anyview/be_${{ matrix.service }}:${{ env.TAG_NAME }}
+        env:
+          TAG_NAME: ${{ inputs.image_tag }}

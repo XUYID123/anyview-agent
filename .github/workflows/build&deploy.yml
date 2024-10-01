@@ -63,7 +63,7 @@ jobs:
         env:
           TAG_NAME: ${{ needs.pre-build.outputs.image_tag }}
 
-  update-manifest-develop:
+  update-manifest-master:
     needs: [pre-build, build]
     if: ${{ github.ref == 'refs/heads/master' }}
     uses: ./.github/workflows/update-manifest.yml
@@ -73,7 +73,7 @@ jobs:
       commit_message: "Update backend to ${{ needs.pre-build.outputs.image_tag }} on ${{ github.ref }}"
     secrets: inherit
 
-  update-manifest-master:
+  update-manifest-develop:
     needs: [pre-build, build]
     if: ${{ github.ref == 'refs/heads/develop' }}
     uses: ./.github/workflows/update-manifest.yml

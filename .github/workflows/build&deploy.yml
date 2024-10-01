@@ -64,6 +64,7 @@ jobs:
           TAG_NAME: ${{ needs.pre-build.outputs.image_tag }}
 
   update-manifest-master:
+    runs-on: ubuntu-latest
     needs: [pre-build, build]
     if: ${{ github.ref == 'refs/heads/master' }}
     uses: ./.github/workflows/update-manifest.yml
@@ -74,6 +75,7 @@ jobs:
     secrets: inherit
 
   update-manifest-develop:
+    runs-on: ubuntu-latest
     needs: [pre-build, build]
     if: ${{ github.ref == 'refs/heads/develop' }}
     uses: ./.github/workflows/update-manifest.yml

@@ -69,7 +69,7 @@ jobs:
     uses: ./.github/workflows/update-manifest.yml
     with:
       update_command: |
-        sed -i 's/^BE_TAG: .*/BE_TAG: ${{ needs.pre-build.outputs.image_tag }}/' ./settings/25.yaml
+        sed -i 's/^BE_TAG: .*/BE_TAG: ${{ needs.pre-build.outputs.image_tag }}/' ./settings/city.yaml
       commit_message: "Update backend to ${{ needs.pre-build.outputs.image_tag }} on ${{ github.ref }}"
     secrets: inherit
 
@@ -79,6 +79,6 @@ jobs:
     uses: ./.github/workflows/update-manifest.yml
     with:
       update_command: |
-        sed -i 's/^BE_TAG: .*/BE_TAG: ${{ needs.pre-build.outputs.image_tag }}/' ./settings/city.yaml
+        sed -i 's/^BE_TAG: .*/BE_TAG: ${{ needs.pre-build.outputs.image_tag }}/' ./settings/25.yaml
       commit_message: "Update backend to ${{ needs.pre-build.outputs.image_tag }} on ${{ github.ref }}"
     secrets: inherit

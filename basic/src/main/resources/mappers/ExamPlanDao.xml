@@ -57,7 +57,8 @@
 		#{updatePersonId},
 		#{updatePersonRoleId},
 		#{enabled},
-		#{preparedStartTime}
+		#{preparedStartTime},
+		#{StrictExam}
 	</sql>
 
 	<!-- 定义可重用的WHERE SQL公共代码段，可以包含在其他语句中 -->

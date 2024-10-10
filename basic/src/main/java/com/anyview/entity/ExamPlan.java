@@ -84,6 +84,9 @@ public class ExamPlan implements AnyviewEntity {
 	/** 更新者角色id */
 	private Long updatePersonRoleId;
 
+	/** 是否开启考试模式 */
+	private Long StrictExam;
+
 /***********以下非表字段************/
 
 	/**测验题目表名*/

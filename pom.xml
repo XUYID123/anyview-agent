@@ -313,5 +313,6 @@
         <module>gdb</module>
         <module>scheme</module>
         <module>user</module>
+        <module>test</module>
     </modules>
 </project>

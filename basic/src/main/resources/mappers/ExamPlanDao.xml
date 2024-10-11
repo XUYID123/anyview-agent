@@ -30,7 +30,7 @@
 		<result property="questionNum" column="questionNum"/>
 		<result property="classesName" column="classesName" />
 		<result property="classIds" column="classIds" />
-		<result property="StrictExam" column="StrictExam" />
+		<result property="strictExam" column="StrictExam" />
 	</resultMap>
 
 	<!-- 定义可重用的SQL代码段，可以包含在其他语句中 -->
@@ -58,7 +58,7 @@
 		#{updatePersonRoleId},
 		#{enabled},
 		#{preparedStartTime},
-		#{StrictExam}
+		#{strictExam}
 	</sql>
 
 	<!-- 定义可重用的WHERE SQL公共代码段，可以包含在其他语句中 -->

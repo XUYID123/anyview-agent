@@ -33,6 +33,7 @@ RUN --mount=type=bind,source=pom.xml,target=pom.xml \
     --mount=type=bind,source=./gdb/pom.xml,target=./gdb/pom.xml \
     --mount=type=bind,source=./scheme/pom.xml,target=./scheme/pom.xml \
     --mount=type=bind,source=./user/pom.xml,target=./user/pom.xml \
+    --mount=type=bind,source=./test/pom.xml,target=./test/pom.xml \
     --mount=type=cache,target=/root/.m2 \
     mvn package -pl gdb -am -DskipTests
 

@@ -164,6 +164,8 @@ public class GdbLabCodeHandler extends CodeHandler {
                 List<String> cmdList = new ArrayList<>();
                 //cmdList是用于gdb命令拼接
                 cmdList.add("g++");
+                // 执行seccomp配置代码
+                cmdList.add("/init_seccomp.cpp");
                 for (File file : dir.listFiles()) {
                     String fileName = file.getName();
                     //编译所有.o文件和.cpp文件
@@ -171,8 +173,6 @@ public class GdbLabCodeHandler extends CodeHandler {
                         cmdList.add(fileName);
                     }
                 }
-                // 执行seccomp配置代码
-                cmdList.add("/init_seccomp.cpp");
                 cmdList.add("-std=c++11");
                 cmdList.add("-O0");
                 cmdList.add("-w");

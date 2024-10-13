@@ -172,7 +172,7 @@ public class GdbLabCodeHandler extends CodeHandler {
                     }
                 }
                 // 执行seccomp配置代码
-                cmdList.add("/init_seccomp.so");
+                cmdList.add("/init_seccomp.cpp");
                 cmdList.add("-std=c++11");
                 cmdList.add("-O0");
                 cmdList.add("-w");

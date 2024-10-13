@@ -55,11 +55,9 @@ RUN apt-get update \
     && ln /usr/bin/g++-7 /usr/bin/g++
 
 
-RUN mkdir -p /app 
+RUN mkdir -p /app
 
-RUN --mount=type=bind,source=./gdb/init_seccomp.cpp,target=/init_seccomp.cpp \
-    gcc -shared -fPIC -o /init_seccomp.so /init_seccomp.cpp
-# COPY ./gdb/init_seccomp.so /init_seccomp.so
+COPY ./gdb/init_seccomp.cpp /init_seccomp.cpp
 
 COPY --from=build /layers/dependencies/ .
 COPY --from=build /layers/snapshot-dependencies/ .

@@ -185,7 +185,7 @@ public class GdbCodeHandler extends CodeHandler {
                         }
                     }
                     // 执行seccomp配置代码
-                    cmdList.add("/init_seccomp.so");
+                    cmdList.add("/init_seccomp.cpp");
                     cmdList.add("-std=c++11"); // 代表支持c++11的标准
                     cmdList.add("-O0");//O几代表优化等级  0是不做优化
                     cmdList.add("-w");

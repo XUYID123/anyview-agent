@@ -11,6 +11,7 @@ import com.anyview.entity.Question;
 import com.anyview.gdb.enums.ExerciseStatusEnum;
 import com.anyview.gdb.enums.MatchType;
 import com.anyview.gdb.enums.constants.ProblemTypeConstants;
+import com.anyview.gdb.factory.XdbCodeHandlerFactory;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.ExerciseService;
 import com.anyview.gdb.service.ExerciseVersionService;
@@ -26,6 +27,7 @@ import com.anyview.gdb.utils.debugger.core.dto.lab.InitInfo;
 import com.anyview.gdb.utils.debugger.core.dto.RunFormat;
 import com.anyview.gdb.utils.debugger.core.dto.dataProcessing.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
@@ -77,13 +79,7 @@ public class CodeServiceImpl implements CodeService {
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();
 
         try {
-            CodeHandler oldHandler = getHandlerById(codeHandlerId);
-            CodeHandler newHandler = createCodeHandler(initInfo.getLanguageId(), initInfo.getWorkType(), codeHandlerId, CurrentUserInfo.get().getName());
-
-            if (Objects.isNull(oldHandler) || (oldHandler.getClass() != newHandler.getClass())) {
-                log.info("更换新的Handler");
-                putCodeHandler(codeHandlerId, newHandler);
-            }
+            getHandlerOfCurUserIfNullWillReCreate(initInfo.getLanguageId(), initInfo.getWorkType());
         } catch (Exception e) {
             StringWriter errors = new StringWriter();
             e.printStackTrace(new PrintWriter(errors));

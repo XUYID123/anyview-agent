@@ -6,14 +6,19 @@ import com.anyview.gdb.utils.debugger.GDB.GdbLabCodeHandler;
 import com.anyview.gdb.utils.debugger.PDB.PdbCodeHandler;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.enums.LanguageEnum;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 
-import java.util.Objects;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 
 import static com.anyview.gdb.utils.GdbApplicationHelper.CodeHandlerContainer.*;
 
 /**
  * @author ojj
  */
+@Slf4j
 public class XdbCodeHandlerFactory {
 
     /**
@@ -72,8 +77,18 @@ public class XdbCodeHandlerFactory {
     public static CodeHandler getHandlerOfCurUserIfNullWillReCreate(int languageId, int workType){
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();
         CodeHandler codeHandler = getHandlerById(codeHandlerId);
-        // 没有Handler或者Handler的类型不一样则重新生成
-        if(Objects.isNull(codeHandler) || codeHandler.getLanguageId() != languageId || codeHandler.getWorkType() != workType){
+        if (ObjectUtils.isEmpty(codeHandler)) {
+            return createCodeHandler(languageId, workType, codeHandlerId, CurrentUserInfo.get().getName());
+        }
+        // Handler的类型不一样则重新生成
+        if(codeHandler.getLanguageId() != languageId || codeHandler.getWorkType() != workType){
+            try {
+                codeHandler.cleanAllResource();
+            } catch (IOException e) {
+                StringWriter errors = new StringWriter();
+                e.printStackTrace(new PrintWriter(errors));
+                log.error("清除CodeHandler资源失败，CodeHandlerId：{}, error: {}", codeHandlerId, errors);
+            }
             codeHandler =  createCodeHandler(languageId, workType, codeHandlerId, CurrentUserInfo.get().getName());
             putCodeHandler(codeHandlerId, codeHandler);
         }

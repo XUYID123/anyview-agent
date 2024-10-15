@@ -78,7 +78,9 @@ public class XdbCodeHandlerFactory {
         String codeHandlerId = createCodeHandlerIdOfCurrentUser();
         CodeHandler codeHandler = getHandlerById(codeHandlerId);
         if (ObjectUtils.isEmpty(codeHandler)) {
-            return createCodeHandler(languageId, workType, codeHandlerId, CurrentUserInfo.get().getName());
+            codeHandler =  createCodeHandler(languageId, workType, codeHandlerId, CurrentUserInfo.get().getName());
+            putCodeHandler(codeHandlerId, codeHandler);
+            return codeHandler;
         }
         // Handler的类型不一样则重新生成
         if(codeHandler.getLanguageId() != languageId || codeHandler.getWorkType() != workType){

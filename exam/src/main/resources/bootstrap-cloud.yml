@@ -5,10 +5,10 @@ spring:
       password: np123456*.*
       config:
         file-extension: yaml
-        server-addr: 61.174.243.25:8848
+        server-addr: 61.174.243.15:8848
         group: CLOUD_GROUP
       discovery:
-        server-addr: 61.174.243.25:8848
+        server-addr: 61.174.243.15:8848
         group: CLOUD_GROUP
         register-enabled: false
 

@@ -6,7 +6,7 @@ spring:
       config:
         file-extension: yaml
         server-addr: 61.174.243.25:8848
-        group: CLOUD_GROUP
+        group: CLOUD_GROUPH
       discovery:
         server-addr: 61.174.243.25:8848
         group: CLOUD_GROUP

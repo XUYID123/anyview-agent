@@ -52,7 +52,6 @@ COPY --from=build /layers/spring-boot-loader/ .
 COPY --from=build /layers/application/ .
 
 # 声明服务运行在9002端口
-VOLUME ["/app"]
 EXPOSE 5001
 EXPOSE 9001
 

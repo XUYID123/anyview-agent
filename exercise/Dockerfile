@@ -44,13 +44,14 @@ RUN mkdir -p /layers && \
 
 FROM eclipse-temurin:8-jre as runtime
 
+WORKDIR /app
+
 COPY --from=build /layers/dependencies/ .
 COPY --from=build /layers/snapshot-dependencies/ .
 COPY --from=build /layers/spring-boot-loader/ .
 COPY --from=build /layers/application/ .
 
 # 声明服务运行在9002端口
-VOLUME ["/app"]
 EXPOSE 5003
 EXPOSE 9003
 

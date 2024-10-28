@@ -55,7 +55,7 @@ RUN apt-get update \
     && ln /usr/bin/g++-7 /usr/bin/g++
 
 
-RUN mkdir -p /app
+WORKDIR /app
 
 COPY ./gdb/init_seccomp.cpp /init_seccomp.cpp
 
@@ -65,7 +65,6 @@ COPY --from=build /layers/spring-boot-loader/ .
 COPY --from=build /layers/application/ .
 
 # 声明服务运行在9005端口
-VOLUME ["/app"]
 EXPOSE 9005
 EXPOSE 5005
 

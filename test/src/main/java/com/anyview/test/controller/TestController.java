@@ -22,9 +22,8 @@ public class TestController {
     private TestService testService;
 
     @GetMapping("")
-    public List<Test> test() {
+    public List<TestDto> test() {
         List<Test> tests = testService.list();
-        return  tests;
-//        return BeanUtil.copyToList(tests, TestDto.class);
+        return BeanUtil.copyToList(tests, TestDto.class);
     }
 }

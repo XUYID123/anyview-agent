@@ -7,6 +7,8 @@ import com.anyview.test.dto.TestDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.service.TestService;
 import com.anyview.test.utils.TestApplicationHelper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -26,11 +28,14 @@ public class TestController {
     private TestService testService;
 
     @GetMapping("/test")
-    public ResultDto<List<TestDto>> test() {
-        List<Test> tests = testService.list();
-        List<TestDto> testDtos = BeanUtil.copyToList(tests, TestDto.class);
+    public ResultDto<?> test(@RequestParam(value = "size", defaultValue = "10") int size,
+                             @RequestParam(value = "page", defaultValue = "1") int page) {
+        Page page1 = new Page<>(page, size);
+        Page tests = testService.page(page1);
+        List<TestDto> testDtos = BeanUtil.copyToList(tests.getRecords(), TestDto.class);
         testDtos.forEach(test -> test.setClassesId(testService.getClassesId(test.getId())));
-        return ResultDto.buildSuccessData(testDtos);
+        tests.setRecords(testDtos);
+        return ResultDto.buildSuccessData(page1);
     }
 
     @GetMapping("/test/{id}")

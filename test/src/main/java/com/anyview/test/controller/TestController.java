@@ -28,7 +28,17 @@ public class TestController {
     @GetMapping("/test")
     public ResultDto<List<TestDto>> test() {
         List<Test> tests = testService.list();
-        return ResultDto.buildSuccessData(BeanUtil.copyToList(tests, TestDto.class));
+        List<TestDto> testDtos = BeanUtil.copyToList(tests, TestDto.class);
+        testDtos.forEach(test -> test.setClassesId(testService.getClassesId(test.getId())));
+        return ResultDto.buildSuccessData(testDtos);
+    }
+
+    @GetMapping("/test/{id}")
+    public ResultDto<TestDto> getTest(@PathVariable("id") Long id) {
+        Test test = testService.getById(id);
+        TestDto testDto = BeanUtil.copyProperties(test, TestDto.class);
+        testDto.setClassesId(testService.getClassesId(id));
+        return ResultDto.buildSuccessData(testDto);
     }
 
     @PostMapping("/test")
@@ -42,6 +52,30 @@ public class TestController {
         test.setUpdateTime(System.currentTimeMillis());
         testService.createTest(test, testDto.getClassesId());
         return ResultDto.buildSuccessMessage("添加成功");
+    }
+
+    @PutMapping("/test/{id}")
+    public ResultDto<?> updateTest(@PathVariable("id") Long id, @RequestBody TestCreateForm testDto) {
+        Test test = new Test();
+        BeanUtil.copyProperties(testDto, test);
+        test.setId(id);
+        UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
+        if (!userInfo.getId().equals(test.getCreatePersonId())) {
+            return ResultDto.buildImportantErrorMessage("只有考试的创建者才可以更新考试");
+        }
+        testService.updateTest(test, testDto.getClassesId());
+        return ResultDto.buildSuccessMessage("更新成功");
+    }
+
+    @DeleteMapping("/test/{id}")
+    public ResultDto<?> deleteTest(@PathVariable("id") Long id) {
+        UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
+        Test test = testService.getById(id);
+        if (!userInfo.getId().equals(test.getCreatePersonId())) {
+            return ResultDto.buildImportantErrorMessage("只有考试的创建者才可以删除考试");
+        }
+        testService.removeById(id);
+        return ResultDto.buildSuccessMessage("删除成功");
     }
 
 

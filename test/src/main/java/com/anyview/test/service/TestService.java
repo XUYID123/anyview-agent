@@ -12,4 +12,8 @@ import java.util.List;
 public interface TestService extends IService<Test> {
 
     public void createTest(Test test, List<Long> classes);
+
+    public void updateTest(Test test, List<Long> classes);
+
+    public List<Long> getClassesId(Long testId);
 }

@@ -129,6 +129,19 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		// 遍历从excel里面获取的学生List
 		studentList.forEach(student -> {
 
+			// 对插入的学生数据进行预检查
+			Student selectStudent = studentDao.findStudentByUsername(student.getUsername());
+			if (selectStudent != null) {
+				// 判断二者名字是否一致，不一致则不合法
+				if (!student.getName().equals(selectStudent.getName())) {
+					throw new RuntimeException("学号" + student.getUsername() + "的姓名与已有信息不符，请检查。所有数据均未写入数据库。");
+				}
+				// 判断要上传的学生的年级是否大于已存在数据的年级
+				if (getStudentGrade(student.getUsername()) < getStudentGrade(selectStudent.getUsername())) { //年级越小越大
+					throw new RuntimeException("不允许将学生加入至往届班级，出错学号：" + student.getUsername() + "。所有数据均未写入数据库。");
+				}
+			}
+
 			// 在教师使用该功能时, 需要进行判断
 			if (teachClassIdSet != null && !teachClassIdSet.contains(student.getClassId())) {
 				throw new RuntimeException("当前学期所教班级不包括[" + classService.find(student.getClassId()).getName() + "]");
@@ -189,6 +202,24 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		studentMap.forEach((id, student) -> update(student));
 
 		return studentList.size();
+	}
+
+	public int getStudentGrade(String username) {
+		// 通过获取学号的第三和第四个字符组成为数字作为年级
+		if (username.length() >= 4) {
+			// 获取第三和第四个字符
+			char thirdChar = username.charAt(2);
+			char fourthChar = username.charAt(3);
+
+			// 将字符组合成新的字符串
+			String combinedString = String.valueOf(thirdChar) + fourthChar;
+
+			// 将新的字符串转换为int型
+			int result = Integer.parseInt(combinedString);
+			return result;
+		} else {
+			throw new RuntimeException("该学生学号过短，无法提取年级");
+		}
 	}
 
 	@Override

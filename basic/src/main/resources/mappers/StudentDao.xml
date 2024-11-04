@@ -429,4 +429,8 @@
 		  AND Enabled = 1
 	</select>
 
+	<select id="findStudentByUsername" resultMap="StudentResultMap">
+		SELECT * FROM `studenttable` s WHERE Sno = #{username}
+	</select>
+
 </mapper>

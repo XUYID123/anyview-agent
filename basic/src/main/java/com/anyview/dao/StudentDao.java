@@ -90,4 +90,6 @@ public interface StudentDao extends BaseDao<Long, Student>{
     String getStuNoByStudentId(Long studentId);
 
 	Long findByUsername(String username);
+
+	Student findStudentByUsername(String username);
 }

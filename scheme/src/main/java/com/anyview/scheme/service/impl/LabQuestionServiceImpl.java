@@ -606,6 +606,9 @@ public class LabQuestionServiceImpl  extends BaseServiceImpl<Long, LabQuestion> 
             PageHelper.startPage(anyviewPageable.getPageNumber(), anyviewPageable.getPageSize());
         }
         List<LabQuestion> labQuestions = labQuestionDao.findSimpleLabQuestionByPage(params);
+        if (labQuestions.isEmpty()) {
+            throw new RuntimeException("该题库无题目或非本人创建的非公开题库，无法查看");
+        }
         PageInfo<LabQuestion> pageInfo = new PageInfo<>(labQuestions);
         List<LabQuestionDto> labQuestionDtos = new LinkedList<>();
         for (LabQuestion labQuestion : labQuestions) {

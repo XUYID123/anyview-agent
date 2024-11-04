@@ -14,7 +14,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class TestDto {
-    @TableId(type = IdType.AUTO)
     private Long id;
 
     // 考试名称

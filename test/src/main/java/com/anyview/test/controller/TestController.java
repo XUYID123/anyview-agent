@@ -7,6 +7,8 @@ import com.anyview.test.dto.TestDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.service.TestService;
 import com.anyview.test.utils.TestApplicationHelper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -26,9 +28,22 @@ public class TestController {
     private TestService testService;
 
     @GetMapping("/test")
-    public ResultDto<List<TestDto>> test() {
-        List<Test> tests = testService.list();
-        return ResultDto.buildSuccessData(BeanUtil.copyToList(tests, TestDto.class));
+    public ResultDto<?> test(@RequestParam(value = "size", defaultValue = "10") int size,
+                             @RequestParam(value = "page", defaultValue = "1") int page) {
+        Page page1 = new Page<>(page, size);
+        Page tests = testService.page(page1);
+        List<TestDto> testDtos = BeanUtil.copyToList(tests.getRecords(), TestDto.class);
+        testDtos.forEach(test -> test.setClassesId(testService.getClassesId(test.getId())));
+        tests.setRecords(testDtos);
+        return ResultDto.buildSuccessData(page1);
+    }
+
+    @GetMapping("/test/{id}")
+    public ResultDto<TestDto> getTest(@PathVariable("id") Long id) {
+        Test test = testService.getById(id);
+        TestDto testDto = BeanUtil.copyProperties(test, TestDto.class);
+        testDto.setClassesId(testService.getClassesId(id));
+        return ResultDto.buildSuccessData(testDto);
     }
 
     @PostMapping("/test")
@@ -42,6 +57,30 @@ public class TestController {
         test.setUpdateTime(System.currentTimeMillis());
         testService.createTest(test, testDto.getClassesId());
         return ResultDto.buildSuccessMessage("添加成功");
+    }
+
+    @PutMapping("/test/{id}")
+    public ResultDto<?> updateTest(@PathVariable("id") Long id, @RequestBody TestCreateForm testDto) {
+        Test test = new Test();
+        BeanUtil.copyProperties(testDto, test);
+        test.setId(id);
+        UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
+        if (!userInfo.getId().equals(test.getCreatePersonId())) {
+            return ResultDto.buildImportantErrorMessage("只有考试的创建者才可以更新考试");
+        }
+        testService.updateTest(test, testDto.getClassesId());
+        return ResultDto.buildSuccessMessage("更新成功");
+    }
+
+    @DeleteMapping("/test/{id}")
+    public ResultDto<?> deleteTest(@PathVariable("id") Long id) {
+        UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
+        Test test = testService.getById(id);
+        if (!userInfo.getId().equals(test.getCreatePersonId())) {
+            return ResultDto.buildImportantErrorMessage("只有考试的创建者才可以删除考试");
+        }
+        testService.removeById(id);
+        return ResultDto.buildSuccessMessage("删除成功");
     }
 
 

@@ -7,6 +7,8 @@ import com.anyview.test.dto.TestDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.service.TestService;
 import com.anyview.test.utils.TestApplicationHelper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.AllArgsConstructor;
@@ -29,9 +31,17 @@ public class TestController {
 
     @GetMapping("/test")
     public ResultDto<?> test(@RequestParam(value = "size", defaultValue = "10") int size,
-                             @RequestParam(value = "page", defaultValue = "1") int page) {
+                             @RequestParam(value = "page", defaultValue = "1") int page,
+                             @RequestParam(value = "keyword", required = false) String keyword) {
         Page page1 = new Page<>(page, size);
-        Page tests = testService.page(page1);
+        Page tests;
+        if (keyword != null) {
+            LambdaQueryWrapper<Test> queryWrapper = new LambdaQueryWrapper<>();
+            queryWrapper.like(Test::getName, keyword);
+            tests = testService.page(page1, queryWrapper);
+        } else {
+            tests = testService.page(page1);
+        }
         List<TestDto> testDtos = BeanUtil.copyToList(tests.getRecords(), TestDto.class);
         testDtos.forEach(test -> test.setClassesId(testService.getClassesId(test.getId())));
         tests.setRecords(testDtos);

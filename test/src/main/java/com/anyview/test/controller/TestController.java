@@ -11,6 +11,7 @@ import com.anyview.test.mapper.ExerciseMapper;
 import com.anyview.test.mapper.TestMapper;
 import com.anyview.test.service.TestService;
 import com.anyview.test.utils.TestApplicationHelper;
+import com.anyview.test.vo.StuTestResultVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.AllArgsConstructor;
@@ -33,8 +34,6 @@ public class TestController {
     private TestService testService;
     @Autowired
     private TestMapper testMapper;
-    @Autowired
-    private ExerciseMapper exerciseMapper;
 
     @GetMapping("/test")
     public ResultDto<?> test(@RequestParam(value = "size", defaultValue = "10") int size,
@@ -108,10 +107,10 @@ public class TestController {
     }
 
     @GetMapping("/classTest")
-    public ResultDto<List<StuTestResultDto>> getStuTestResult(@PathParam("vId") Integer vId, @PathParam("classId") Integer classId) {
+    public ResultDto<List<StuTestResultVo>> getStuTestResult(@PathParam("vId") Integer vId, @PathParam("classId") Integer classId) {
         UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
-        List<StuTestResultDto> stuTestResultDtoList = exerciseMapper.getStuTestResultDtoList(vId, classId);
-        return ResultDto.buildSuccessData(stuTestResultDtoList);
+        List<StuTestResultVo> stuTestResultVos = testService.getStuTestResult(vId, classId);
+        return ResultDto.buildSuccessData(stuTestResultVos);
     }
 
 

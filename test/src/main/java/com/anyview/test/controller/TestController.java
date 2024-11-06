@@ -3,9 +3,11 @@ package com.anyview.test.controller;
 import cn.hutool.core.bean.BeanUtil;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.test.dto.StuTestResultDto;
 import com.anyview.test.dto.TestCourseDto;
 import com.anyview.test.dto.TestDto;
 import com.anyview.test.entity.Test;
+import com.anyview.test.mapper.ExerciseMapper;
 import com.anyview.test.mapper.TestMapper;
 import com.anyview.test.service.TestService;
 import com.anyview.test.utils.TestApplicationHelper;
@@ -17,6 +19,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.websocket.server.PathParam;
 import java.util.List;
 
 /**
@@ -30,6 +33,8 @@ public class TestController {
     private TestService testService;
     @Autowired
     private TestMapper testMapper;
+    @Autowired
+    private ExerciseMapper exerciseMapper;
 
     @GetMapping("/test")
     public ResultDto<?> test(@RequestParam(value = "size", defaultValue = "10") int size,
@@ -100,6 +105,13 @@ public class TestController {
         UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
         List<TestCourseDto> testByStudentId = testMapper.getTestByStudentId(userInfo.getId());
         return ResultDto.buildSuccessData(testByStudentId);
+    }
+
+    @GetMapping("/classTest")
+    public ResultDto<List<StuTestResultDto>> getStuTestResult(@PathParam("vId") Integer vId, @PathParam("classId") Integer classId) {
+        UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
+        List<StuTestResultDto> stuTestResultDtoList = exerciseMapper.getStuTestResultDtoList(vId, classId);
+        return ResultDto.buildSuccessData(stuTestResultDtoList);
     }
 
 

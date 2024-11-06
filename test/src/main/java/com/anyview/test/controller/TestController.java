@@ -3,13 +3,13 @@ package com.anyview.test.controller;
 import cn.hutool.core.bean.BeanUtil;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.test.dto.TestCourseDto;
 import com.anyview.test.dto.TestDto;
 import com.anyview.test.entity.Test;
+import com.anyview.test.mapper.TestMapper;
 import com.anyview.test.service.TestService;
 import com.anyview.test.utils.TestApplicationHelper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -28,6 +28,8 @@ public class TestController {
 
     @Autowired
     private TestService testService;
+    @Autowired
+    private TestMapper testMapper;
 
     @GetMapping("/test")
     public ResultDto<?> test(@RequestParam(value = "size", defaultValue = "10") int size,
@@ -91,6 +93,13 @@ public class TestController {
         }
         testService.removeById(id);
         return ResultDto.buildSuccessMessage("删除成功");
+    }
+
+    @GetMapping("/myTest")
+    public ResultDto<List<TestCourseDto>> getMyTest() {
+        UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
+        List<TestCourseDto> testByStudentId = testMapper.getTestByStudentId(userInfo.getId());
+        return ResultDto.buildSuccessData(testByStudentId);
     }
 
 

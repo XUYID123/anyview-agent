@@ -65,17 +65,10 @@ public class TestServiceImpl extends ServiceImpl<TestMapper, Test> implements Te
         for (StuTestResultDto stuTestResultDto : stuTestResultDtoList) {
             StuTestResultVo stuTestResultVo = new StuTestResultVo();
             BeanUtils.copyProperties(stuTestResultDto, stuTestResultVo);
-            if (stuTestResultDto.getKind() == 1) {
-                stuTestResultVo.setKind("通过");
+            if (stuTestResultDto.getFirstPastTime() != null) {
+                stuTestResultVo.setStatus("通过");
             } else {
-                stuTestResultVo.setKind("否");
-            }
-            if (stuTestResultDto.getExerciseStatus() == 0) {
-                stuTestResultVo.setExerciseStatus("未开始");
-            } else if (stuTestResultDto.getExerciseStatus() == 1) {
-                stuTestResultVo.setExerciseStatus("进行中");
-            } else {
-                stuTestResultVo.setExerciseStatus("已完成");
+                stuTestResultVo.setStatus("未通过");
             }
             stuTestResultVoList.add(stuTestResultVo);
         }

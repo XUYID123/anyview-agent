@@ -13,7 +13,7 @@ import java.util.List;
  * @author 郭程朗
  */
 public interface ExerciseMapper extends BaseMapper<Exercise> {
-    @Select("SELECT class.Cname,stu.SName,pro.PName,exp.EPName ,ex.Kind,ex.ExerciseStatus FROM exercisetable as ex\n" +
+    @Select("SELECT class.Cname,stu.SName,pro.PName,exp.EPName ,ex.FirstPastTime FROM exercisetable as ex\n" +
             "INNER JOIN classtable as class ON class.CID = ex.CID\n" +
             "INNER JOIN schemetable as sc ON sc.VID = ex.VID\n" +
             "INNER JOIN problemtable as pro ON pro.PID =ex.PID\n" +
@@ -27,8 +27,7 @@ public interface ExerciseMapper extends BaseMapper<Exercise> {
             @Result(property = "studentName", column = "SName"),
             @Result(property = "testName", column = "EPName"),
             @Result(property = "problemName", column = "PName"),
-            @Result(property = "kind", column = "Kind"),
-            @Result(property = "exerciseStatus", column = "ExerciseStatus")
+            @Result(property = "firstPastTime", column = "FirstPastTime"),
     })
     List<StuTestResultDto> getStuTestResultDtoList(Integer vId, Integer classId);
 }

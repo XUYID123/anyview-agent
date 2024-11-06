@@ -29,11 +29,7 @@ public class StuTestResultVo {
      */
     private String problemName;
     /**
-     * 是否通过（1：是，2：否）
+     * 是否通过
      */
-    private String kind;
-    /**
-     * 习题的状态：0:表示未完成（未开始做题）；1：表示进行中2：表示已完成
-     */
-    private String exerciseStatus;
+    private String status;
 }

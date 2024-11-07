@@ -18,9 +18,9 @@ public interface ExerciseMapper extends BaseMapper<Exercise> {
             "INNER JOIN schemetable as sc ON sc.VID = ex.VID\n" +
             "INNER JOIN problemtable as pro ON pro.PID =ex.PID\n" +
             "INNER JOIN studenttable as stu ON stu.SID =ex.SID\n" +
-            "INNER JOIN examplan_classtable as ec ON ec.class_CID = class.CID\n" +
-            "INNER JOIN examplantable as exp ON exp.EPID = ec.examplan_EPID\n" +
-            "WHERE exp.VID = #{vId} AND exp.VID = ex.VID AND ec.class_CID = #{classId} AND ec.class_CID = ex.CID\n" +
+            "INNER JOIN test_testclass as tc ON tc.class_id = class.CID\n" +
+            "INNER JOIN test_test as test ON test.id = tc.test_id\n" +
+            "WHERE test.v_id = #{vId} AND test.v_id = ex.VID AND tc.class_id = #{classId} AND tc.class_id = ex.CID\n" +
             "ORDER BY ex.SID")
     @Results({
             @Result(property = "className", column = "Cname"),

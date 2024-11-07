@@ -220,7 +220,6 @@ bigint
     private Date lastTime;
     @TableField("CreatTime")
     private Date createTime;
-    @TableLogic
     @TableField("Enabled")
     private Integer enabled;
     @TableField("qualityScore")

@@ -13,21 +13,14 @@ import java.util.List;
  * @author 郭程朗
  */
 public interface ExerciseMapper extends BaseMapper<Exercise> {
-    @Select("SELECT class.Cname,stu.SName,pro.PName,test.name ,ex.FirstPastTime FROM exercisetable as ex\n" +
+    @Select("SELECT class.Cname AS className,stu.SName AS studentName,pro.PName AS problemName,test.name AS testName,ex.FirstPastTime AS firstPastTime FROM exercisetable as ex\n" +
             "INNER JOIN classtable as class ON class.CID = ex.CID\n" +
             "INNER JOIN schemetable as sc ON sc.VID = ex.VID\n" +
             "INNER JOIN problemtable as pro ON pro.PID =ex.PID\n" +
             "INNER JOIN studenttable as stu ON stu.SID =ex.SID\n" +
             "INNER JOIN test_testclass as tc ON tc.class_id = class.CID\n" +
             "INNER JOIN test_test as test ON test.id = tc.test_id\n" +
-            "WHERE test.v_id = #{vId} AND test.v_id = ex.VID AND tc.class_id = #{classId} AND tc.class_id = ex.CID\n" +
-            "ORDER BY ex.SID")
-    @Results({
-            @Result(property = "className", column = "Cname"),
-            @Result(property = "studentName", column = "SName"),
-            @Result(property = "testName", column = "name"),
-            @Result(property = "problemName", column = "PName"),
-            @Result(property = "firstPastTime", column = "FirstPastTime"),
-    })
-    List<StuTestResultDto> getStuTestResultDtoList(Integer vId, Integer classId);
+            "WHERE test.v_id = #{vId} AND test.v_id = ex.VID\n" +
+            "ORDER BY ex.SID, ex.CID")
+    List<StuTestResultDto> getStuTestResultDtoList(Long vId);
 }

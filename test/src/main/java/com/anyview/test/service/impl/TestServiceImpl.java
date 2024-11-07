@@ -59,8 +59,8 @@ public class TestServiceImpl extends ServiceImpl<TestMapper, Test> implements Te
     }
 
     @Override
-    public List<StuTestResultVo> getStuTestResult(Integer vId, Integer classId) {
-        List<StuTestResultDto> stuTestResultDtoList = exerciseMapper.getStuTestResultDtoList(vId, classId);
+    public List<StuTestResultVo> getStuTestResult(Long vId) {
+        List<StuTestResultDto> stuTestResultDtoList = exerciseMapper.getStuTestResultDtoList(vId);
         List<StuTestResultVo> stuTestResultVoList = new ArrayList<>();
         for (StuTestResultDto stuTestResultDto : stuTestResultDtoList) {
             StuTestResultVo stuTestResultVo = new StuTestResultVo();

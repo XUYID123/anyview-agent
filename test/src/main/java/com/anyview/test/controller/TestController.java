@@ -106,10 +106,14 @@ public class TestController {
         return ResultDto.buildSuccessData(testByStudentId);
     }
 
-    @GetMapping("/classTest")
-    public ResultDto<List<StuTestResultVo>> getStuTestResult(@PathParam("vId") Integer vId, @PathParam("classId") Integer classId) {
+    @GetMapping("/classTest/{id}")
+    public ResultDto<List<StuTestResultVo>> getStuTestResult(@PathVariable("id") Long id) {
         UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
-        List<StuTestResultVo> stuTestResultVos = testService.getStuTestResult(vId, classId);
+        Test test = testService.getById(id);
+        if (!userInfo.getId().equals(test.getCreatePersonId())) {
+            return ResultDto.buildImportantErrorMessage("只有考试的创建者才可监考");
+        }
+        List<StuTestResultVo> stuTestResultVos = testService.getStuTestResult(test.getVId());
         return ResultDto.buildSuccessData(stuTestResultVos);
     }
 

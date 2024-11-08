@@ -7,7 +7,6 @@
         <result property="studentName" column="studentName"/>
         <result property="problemName" column="problemName"/>
         <result property="testName" column="testName"/>
-        <result property="firstPastTime" column="firstPastTime" />
         <result property="studentNum" column="studentNum"/>
     </resultMap>
 

@@ -22,6 +22,11 @@ public class StuTestResultDto {
      * 学生名称
      */
     private String studentName;
+
+    /**
+     * 学号
+     */
+    private String studentNum;
     /**
      * 考试名称
      */

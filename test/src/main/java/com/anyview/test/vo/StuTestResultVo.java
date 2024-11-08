@@ -21,6 +21,10 @@ public class StuTestResultVo {
      */
     private String studentName;
     /**
+     * 学号
+     */
+    private String studentNum;
+    /**
      * 考试名称
      */
     private String testName;

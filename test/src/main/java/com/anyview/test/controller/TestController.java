@@ -113,7 +113,7 @@ public class TestController {
         if (!userInfo.getId().equals(test.getCreatePersonId())) {
             return ResultDto.buildImportantErrorMessage("只有考试的创建者才可监考");
         }
-        List<StuTestResultVo> stuTestResultVos = testService.getStuTestResult(test.getVId());
+        List<StuTestResultVo> stuTestResultVos = testService.getStuTestResult(test);
         return ResultDto.buildSuccessData(stuTestResultVos);
     }
 

@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.websocket.server.PathParam;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @author suyiiyii
@@ -104,6 +105,16 @@ public class TestController {
         UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
         List<TestCourseDto> testByStudentId = testMapper.getTestByStudentId(userInfo.getId());
         return ResultDto.buildSuccessData(testByStudentId);
+    }
+
+    @GetMapping("/myTest/{id}")
+    public ResultDto<TestCourseDto> getMyTestDetail(@PathVariable("id") Long testId) {
+        UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
+        List<TestCourseDto> testByStudentId = testMapper.getTestByStudentId(userInfo.getId());
+        testByStudentId = testByStudentId.stream().filter(testCourseDto -> testCourseDto.getId().equals(testId)).collect(Collectors.toList());
+        TestCourseDto testCourseDto = testByStudentId.get(0);
+        testCourseDto.setTestProblemList(testMapper.getTestProblemByTestId(testId));
+        return ResultDto.buildSuccessData(testCourseDto);
     }
 
     @GetMapping("/classTest/{id}")

@@ -1,6 +1,7 @@
 package com.anyview.test.mapper;
 
 import com.anyview.test.dto.TestCourseDto;
+import com.anyview.test.dto.TestProblemDto;
 import com.anyview.test.entity.Test;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Select;
@@ -46,4 +47,22 @@ public interface TestMapper extends BaseMapper<Test> {
             "GROUP BY\n" +
             "\tschemecontenttable.VID")
     List<TestCourseDto> getTestByStudentId(Long studentId);
+
+
+    @Select("SELECT\n" +
+            "\tschemecontenttable.PID\n" +
+            "FROM\n" +
+            "\ttest_test\n" +
+            "\tINNER JOIN\n" +
+            "\tschemetable\n" +
+            "\tON \n" +
+            "\t\ttest_test.v_id = schemetable.VID\n" +
+            "\tINNER JOIN\n" +
+            "\tschemecontenttable\n" +
+            "\tON \n" +
+            "\t\tschemetable.VID = schemecontenttable.VID\n" +
+            "WHERE\n" +
+            "\ttest_test.id = #{testId}")
+    List<TestProblemDto> getTestProblemByTestId(Long testId);
+
 }

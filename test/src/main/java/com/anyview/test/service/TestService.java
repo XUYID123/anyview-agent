@@ -18,5 +18,5 @@ public interface TestService extends IService<Test> {
 
     public List<Long> getClassesId(Long testId);
 
-    public List<StuTestResultVo> getStuTestResult(Test test);
+    public List<StuTestResultVo> getStuTestResult(Long testId);
 }

@@ -35,5 +35,5 @@ public class StuTestResultVo {
     /**
      * 是否通过
      */
-    private String status;
+    private String passed;
 }

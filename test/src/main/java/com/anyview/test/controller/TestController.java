@@ -3,11 +3,9 @@ package com.anyview.test.controller;
 import cn.hutool.core.bean.BeanUtil;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
-import com.anyview.test.dto.StuTestResultDto;
 import com.anyview.test.dto.TestCourseDto;
 import com.anyview.test.dto.TestDto;
 import com.anyview.test.entity.Test;
-import com.anyview.test.mapper.ExerciseMapper;
 import com.anyview.test.mapper.TestMapper;
 import com.anyview.test.service.TestService;
 import com.anyview.test.utils.TestApplicationHelper;
@@ -20,7 +18,6 @@ import lombok.NoArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import javax.websocket.server.PathParam;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -117,14 +114,14 @@ public class TestController {
         return ResultDto.buildSuccessData(testCourseDto);
     }
 
-    @GetMapping("/classTest/{id}")
+    @GetMapping("/TestStatus/{id}")
     public ResultDto<List<StuTestResultVo>> getStuTestResult(@PathVariable("id") Long id) {
         UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
         Test test = testService.getById(id);
         if (!userInfo.getId().equals(test.getCreatePersonId())) {
             return ResultDto.buildImportantErrorMessage("只有考试的创建者才可监考");
         }
-        List<StuTestResultVo> stuTestResultVos = testService.getStuTestResult(test);
+        List<StuTestResultVo> stuTestResultVos = testService.getStuTestResult(id);
         return ResultDto.buildSuccessData(stuTestResultVos);
     }
 

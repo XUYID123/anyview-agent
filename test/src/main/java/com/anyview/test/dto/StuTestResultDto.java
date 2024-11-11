@@ -37,7 +37,7 @@ public class StuTestResultDto {
     private String problemName;
 
     /**
-     * 第一次通过时间
+     * 是否通过
      */
-    private Date firstPastTime;
+    private Byte passed;
 }

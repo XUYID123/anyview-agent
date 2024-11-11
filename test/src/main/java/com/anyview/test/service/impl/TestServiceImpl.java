@@ -3,19 +3,19 @@ package com.anyview.test.service.impl;
 import com.anyview.test.dto.StuTestResultDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.entity.TestClass;
-import com.anyview.test.mapper.ExerciseMapper;
 import com.anyview.test.mapper.TestClassMapper;
 import com.anyview.test.mapper.TestMapper;
+import com.anyview.test.mapper.TestScoreMapper;
 import com.anyview.test.service.TestService;
 import com.anyview.test.vo.StuTestResultVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,7 +28,7 @@ public class TestServiceImpl extends ServiceImpl<TestMapper, Test> implements Te
     private TestClassMapper testClassMapper;
 
     @Autowired
-    private ExerciseMapper exerciseMapper;
+    private TestScoreMapper testScoreMapper;
 
     @Override
     public void createTest(Test test, List<Long> classes) {
@@ -59,17 +59,16 @@ public class TestServiceImpl extends ServiceImpl<TestMapper, Test> implements Te
     }
 
     @Override
-    public List<StuTestResultVo> getStuTestResult(Test test) {
-        List<Long> classIds = exerciseMapper.getTestClassIdList(test.getId());
-        List<StuTestResultDto> stuTestResultDtoList = exerciseMapper.getStuTestResultDtoList(test.getVId(),classIds);
+    public List<StuTestResultVo> getStuTestResult(Long testId) {
+        List<StuTestResultDto> stuTestResultDtoList = testScoreMapper.getStuTestResultDtoList(testId);
         List<StuTestResultVo> stuTestResultVoList = new ArrayList<>();
         for (StuTestResultDto stuTestResultDto : stuTestResultDtoList) {
             StuTestResultVo stuTestResultVo = new StuTestResultVo();
             BeanUtils.copyProperties(stuTestResultDto, stuTestResultVo);
-            if (stuTestResultDto.getFirstPastTime() != null) {
-                stuTestResultVo.setStatus("通过");
+            if (stuTestResultDto.getPassed() == 1) {
+                stuTestResultVo.setPassed("通过");
             } else {
-                stuTestResultVo.setStatus("未通过");
+                stuTestResultVo.setPassed("未通过");
             }
             stuTestResultVoList.add(stuTestResultVo);
         }

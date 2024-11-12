@@ -152,6 +152,11 @@
             <version>5.8.26</version>
         </dependency>
 
+        <!--  open feign      -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
     </dependencies>
 
 

@@ -12,10 +12,7 @@ import com.anyview.gdb.enums.ExerciseStatusEnum;
 import com.anyview.gdb.enums.MatchType;
 import com.anyview.gdb.enums.constants.ProblemTypeConstants;
 import com.anyview.gdb.factory.XdbCodeHandlerFactory;
-import com.anyview.gdb.service.CodeService;
-import com.anyview.gdb.service.ExerciseService;
-import com.anyview.gdb.service.ExerciseVersionService;
-import com.anyview.gdb.service.QuestionService;
+import com.anyview.gdb.service.*;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.MapUtil;
 import com.anyview.gdb.utils.SensitiveWordsUtil;
@@ -30,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,6 +69,8 @@ public class CodeServiceImpl implements CodeService {
     @Resource
     private RabbitTemplate rabbitTemplate;
 
+    @Autowired
+    private TestClient testClient;
     /**
      * todo 取消初始化，容器内元素主键改为 身份组_用户id_题目编号/题目id，改为在每一步xdb操作时，查找题目编号/题目id，若未找到再创建handler
      */
@@ -234,8 +234,14 @@ public class CodeServiceImpl implements CodeService {
                 exerciseService.saveResultToRedis(data, exercise, "run");
             }
         }
-        // return
         dtoMap.put(PASS, passed);
+        // 如果是在考试中，则更新考试的分数表
+        if (runFormat.getTestId() != null){
+            Long userId = GdbApplicationHelper.getCurrentUserInfo().getId();
+            if (passed){
+                testClient.updateScore(runFormat.getTestId(), Math.toIntExact(userId), Math.toIntExact(exercise.getCid()),runFormat.getEID(), Math.toIntExact(exercise.getPid()),1);
+            }
+        }
         return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));
     }
 

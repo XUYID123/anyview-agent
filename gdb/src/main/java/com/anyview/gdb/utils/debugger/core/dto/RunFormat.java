@@ -33,6 +33,9 @@ public class RunFormat{
      */
     private Integer kind;
 
+    // 考试id
+    private Integer testId;
+
     public RunFormat(String questionFullName, Integer eID) {
         this.questionFullName=questionFullName;
         this.eID=eID;

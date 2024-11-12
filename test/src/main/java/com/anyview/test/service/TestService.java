@@ -1,6 +1,7 @@
 package com.anyview.test.service;
 
 import com.anyview.test.entity.Test;
+import com.anyview.test.vo.StuTestResultVo;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.List;
@@ -16,4 +17,6 @@ public interface TestService extends IService<Test> {
     public void updateTest(Test test, List<Long> classes);
 
     public List<Long> getClassesId(Long testId);
+
+    public List<StuTestResultVo> getStuTestResult(Long testId);
 }

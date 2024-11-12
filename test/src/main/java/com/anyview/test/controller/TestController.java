@@ -9,6 +9,7 @@ import com.anyview.test.entity.Test;
 import com.anyview.test.mapper.TestMapper;
 import com.anyview.test.service.TestService;
 import com.anyview.test.utils.TestApplicationHelper;
+import com.anyview.test.vo.StuTestResultVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.AllArgsConstructor;
@@ -111,6 +112,17 @@ public class TestController {
         TestCourseDto testCourseDto = testByStudentId.get(0);
         testCourseDto.setTestProblemList(testMapper.getTestProblemByTestId(testId));
         return ResultDto.buildSuccessData(testCourseDto);
+    }
+
+    @GetMapping("/TestStatus/{id}")
+    public ResultDto<List<StuTestResultVo>> getStuTestResult(@PathVariable("id") Long id) {
+        UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
+        Test test = testService.getById(id);
+        if (!userInfo.getId().equals(test.getCreatePersonId())) {
+            return ResultDto.buildImportantErrorMessage("只有考试的创建者才可监考");
+        }
+        List<StuTestResultVo> stuTestResultVos = testService.getStuTestResult(id);
+        return ResultDto.buildSuccessData(stuTestResultVos);
     }
 
 

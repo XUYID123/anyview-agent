@@ -26,6 +26,6 @@ public class TestScore {
     private Integer eId;
     @TableField("pid")
     private Integer pId;
-    private Integer passed;
+    private Boolean passed;
     private Date updateTime;
 }

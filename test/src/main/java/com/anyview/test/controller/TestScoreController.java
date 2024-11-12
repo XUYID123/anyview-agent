@@ -7,6 +7,8 @@ import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapp
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Date;
+
 /**
  * @author suyiiyii
  */
@@ -29,7 +31,7 @@ public class TestScoreController {
         testScore.setCId(cid);
         testScore.setEId(eid);
         testScore.setPId(pid);
-        testScore.setPassed(passed == 1);
+        testScore.setPassed(passed);
         testScore.setTestId(testId);
 
         TestScore score1 = testScoreService.lambdaQuery()
@@ -41,6 +43,7 @@ public class TestScoreController {
         if (score1 != null) {
             testScore.setId(score1.getId());
         }
+        testScore.setUpdateTime(new Date());
         testScoreService.saveOrUpdate(testScore);
         return ResultDto.buildSuccessResult();
     }

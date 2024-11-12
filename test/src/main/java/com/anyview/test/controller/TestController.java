@@ -11,6 +11,7 @@ import com.anyview.test.service.TestService;
 import com.anyview.test.utils.TestApplicationHelper;
 import com.anyview.test.vo.StuTestResultVo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -37,16 +38,23 @@ public class TestController {
     public ResultDto<?> test(@RequestParam(value = "size", defaultValue = "10") int size,
                              @RequestParam(value = "page", defaultValue = "1") int page,
                              @RequestParam(value = "keyword", required = false) String keyword) {
-        Page page1 = new Page<>(page, size);
-        Page tests;
+        IPage<TestDto> page1 = new Page<>(page, size);
+        IPage<TestDto> tests;
+        Long roleId = TestApplicationHelper.getCurrentUserInfo().getRoleId();
+        if (roleId == 3) {
+            return ResultDto.buildImportantErrorMessage("学生无法查看考试列表");
+        }
+        Long userId = TestApplicationHelper.getCurrentUserInfo().getId();
         if (keyword != null) {
             LambdaQueryWrapper<Test> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.like(Test::getName, keyword);
-            tests = testService.page(page1, queryWrapper);
+//            tests = testService.page(page1, queryWrapper);
+            tests = testMapper.getTestByTeacherId(page1, userId.intValue());
         } else {
-            tests = testService.page(page1);
+//            tests = testService.page(page1);
+            tests = testMapper.getTestByTeacherId(page1, userId.intValue());
         }
-        List<TestDto> testDtos = BeanUtil.copyToList(tests.getRecords(), TestDto.class);
+        List<TestDto> testDtos = tests.getRecords();
         testDtos.forEach(test -> test.setClasses(testMapper.getClasses(test.getId())));
         tests.setRecords(testDtos);
         return ResultDto.buildSuccessData(page1);

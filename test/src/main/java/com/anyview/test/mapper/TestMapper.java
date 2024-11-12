@@ -2,9 +2,11 @@ package com.anyview.test.mapper;
 
 import com.anyview.test.dto.ClassDto;
 import com.anyview.test.dto.TestCourseDto;
+import com.anyview.test.dto.TestDto;
 import com.anyview.test.dto.TestProblemDto;
 import com.anyview.test.entity.Test;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
@@ -75,5 +77,25 @@ public interface TestMapper extends BaseMapper<Test> {
             "\tJOIN test_test ON test_test.id = test_testclass.test_id \n" +
             "WHERE\n" +
             "\ttest_test.id = #{testId}")
-    public List<ClassDto> getClasses(Long testId);
+    List<ClassDto> getClasses(Long testId);
+
+    @Select("SELECT\n" +
+            "\ttest_test.*, \n" +
+            "\tcoursetable.CourseName AS courseName, \n" +
+            "\tteachertable.TName AS createPersonName\n" +
+            "FROM\n" +
+            "\ttest_test\n" +
+            "\tINNER JOIN\n" +
+            "\tcoursetable\n" +
+            "\tON \n" +
+            "\t\ttest_test.course_id = coursetable.CourseID\n" +
+            "\tINNER JOIN\n" +
+            "\tteachertable\n" +
+            "\tON \n" +
+            "\t\ttest_test.create_person_id = teachertable.TID\n" +
+            "WHERE\n" +
+            "\tteachertable.TID = #{teacherId} AND\n" +
+            "\ttest_test.deleted = 0")
+//    List<TestDto>  getTestByTeacherId(int teacherId);
+    IPage<TestDto> getTestByTeacherId(IPage<?> page, int teacherId);
 }

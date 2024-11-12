@@ -45,15 +45,7 @@ public class TestController {
             return ResultDto.buildImportantErrorMessage("学生无法查看考试列表");
         }
         Long userId = TestApplicationHelper.getCurrentUserInfo().getId();
-        if (keyword != null) {
-            LambdaQueryWrapper<Test> queryWrapper = new LambdaQueryWrapper<>();
-            queryWrapper.like(Test::getName, keyword);
-//            tests = testService.page(page1, queryWrapper);
-            tests = testMapper.getTestByTeacherId(page1, userId.intValue());
-        } else {
-//            tests = testService.page(page1);
-            tests = testMapper.getTestByTeacherId(page1, userId.intValue());
-        }
+        tests = testMapper.getTestByTeacherId(page1, userId.intValue(),keyword);
         List<TestDto> testDtos = tests.getRecords();
         testDtos.forEach(test -> test.setClasses(testMapper.getClasses(test.getId())));
         tests.setRecords(testDtos);

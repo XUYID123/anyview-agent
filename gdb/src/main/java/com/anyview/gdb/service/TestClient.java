@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 public interface TestClient {
 
 
-    @PutMapping("/score")
+    @PutMapping("/test/score")
     public ResultDto<?> updateScore(@RequestParam("testId") Integer testId,
                                     @RequestParam("sid") Integer sid,
                                     @RequestParam("cid") Integer cid,
@@ -20,7 +20,7 @@ public interface TestClient {
                                     @RequestParam("pid") Integer pid,
                                     @RequestParam("passed") Integer passed);
 
-    @GetMapping("/score")
+    @GetMapping("/test/score")
     public ResultDto<?> getScore(@RequestParam("testId") Integer testId,
                                  @RequestParam("sid") Integer sid,
                                  @RequestParam("cid") Integer cid,

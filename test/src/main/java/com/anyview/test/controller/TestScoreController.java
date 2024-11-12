@@ -33,6 +33,7 @@ public class TestScoreController {
         testScore.setPId(pid);
         testScore.setPassed(passed);
         testScore.setTestId(testId);
+        testScore.setUpdateTime(new Date());
 
         TestScore score1 = testScoreService.lambdaQuery()
                 .eq(TestScore::getTestId, testId)
@@ -41,10 +42,14 @@ public class TestScoreController {
                 .eq(TestScore::getEId, eid)
                 .eq(TestScore::getPId, pid).one();
         if (score1 != null) {
+            if (score1.getPassed() == 1) {
+                return ResultDto.buildImportantErrorMessage("已经通过，无法修改");
+            }
             testScore.setId(score1.getId());
+            testScoreService.updateById(testScore);
+        } else {
+            testScoreService.save(testScore);
         }
-        testScore.setUpdateTime(new Date());
-        testScoreService.saveOrUpdate(testScore);
         return ResultDto.buildSuccessResult();
     }
 

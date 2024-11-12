@@ -239,7 +239,9 @@ public class CodeServiceImpl implements CodeService {
         if (runFormat.getTestId() != null){
             Long userId = GdbApplicationHelper.getCurrentUserInfo().getId();
             if (passed){
-                testClient.updateScore(runFormat.getTestId(), Math.toIntExact(userId), Math.toIntExact(exercise.getCid()),runFormat.getEID(), Math.toIntExact(exercise.getPid()),1);
+                log.info("提交属于考试，尝试更新考试成绩");
+                ResultDto<?> resultDto = testClient.updateScore(runFormat.getTestId(), Math.toIntExact(userId), Math.toIntExact(exercise.getCid()), runFormat.getEID(), Math.toIntExact(exercise.getPid()), 1);
+                log.info("更新考试成绩结果：{}", resultDto);
             }
         }
         return ResultDto.buildSuccessData(wrapData(false, dtoMap, data));

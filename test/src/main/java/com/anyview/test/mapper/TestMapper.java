@@ -79,7 +79,8 @@ public interface TestMapper extends BaseMapper<Test> {
             "\ttest_test.id = #{testId}")
     List<ClassDto> getClasses(Long testId);
 
-    @Select("SELECT\n" +
+    @Select("<script>" +
+            "SELECT\n" +
             "\ttest_test.*, \n" +
             "\tcoursetable.CourseName AS courseName, \n" +
             "\tteachertable.TName AS createPersonName\n" +
@@ -95,7 +96,11 @@ public interface TestMapper extends BaseMapper<Test> {
             "\t\ttest_test.create_person_id = teachertable.TID\n" +
             "WHERE\n" +
             "\tteachertable.TID = #{teacherId} AND\n" +
-            "\ttest_test.deleted = 0")
+            "\ttest_test.deleted = 0\n"+
+            "<if test='keyWord !=null and keyWord != \"\"'>"+
+            "AND test_test.name LIKE CONCAT('%',#{keyWord},'%')"+
+            "</if>"+
+            "</script>")
 //    List<TestDto>  getTestByTeacherId(int teacherId);
-    IPage<TestDto> getTestByTeacherId(IPage<?> page, int teacherId);
+    IPage<TestDto> getTestByTeacherId(IPage<?> page, int teacherId,String keyWord);
 }

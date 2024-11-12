@@ -1,8 +1,5 @@
 package com.anyview.test.dto;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableLogic;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -49,5 +46,5 @@ public class TestDto {
     private Long updateTime;
 
     // 班级id
-    private List<Long> classesId;
+    private List<ClassDto> classes;
 }

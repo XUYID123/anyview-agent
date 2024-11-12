@@ -47,7 +47,7 @@ public class TestController {
             tests = testService.page(page1);
         }
         List<TestDto> testDtos = BeanUtil.copyToList(tests.getRecords(), TestDto.class);
-        testDtos.forEach(test -> test.setClassesId(testService.getClassesId(test.getId())));
+        testDtos.forEach(test -> test.setClasses(testMapper.getClasses(test.getId())));
         tests.setRecords(testDtos);
         return ResultDto.buildSuccessData(page1);
     }
@@ -56,7 +56,7 @@ public class TestController {
     public ResultDto<TestDto> getTest(@PathVariable("id") Long id) {
         Test test = testService.getById(id);
         TestDto testDto = BeanUtil.copyProperties(test, TestDto.class);
-        testDto.setClassesId(testService.getClassesId(id));
+        testDto.setClasses(testMapper.getClasses(id));
         return ResultDto.buildSuccessData(testDto);
     }
 

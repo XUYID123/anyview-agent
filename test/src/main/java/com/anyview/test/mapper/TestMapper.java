@@ -1,5 +1,6 @@
 package com.anyview.test.mapper;
 
+import com.anyview.test.dto.ClassDto;
 import com.anyview.test.dto.TestCourseDto;
 import com.anyview.test.dto.TestProblemDto;
 import com.anyview.test.entity.Test;
@@ -65,4 +66,14 @@ public interface TestMapper extends BaseMapper<Test> {
             "\ttest_test.id = #{testId}")
     List<TestProblemDto> getTestProblemByTestId(Long testId);
 
+    @Select("SELECT\n" +
+            "\tclasstable.CID AS classId,\n" +
+            "\tclasstable.Cname AS className\n" +
+            "FROM\n" +
+            "\tclasstable\n" +
+            "\tJOIN test_testclass ON test_testclass.class_id = classtable.CID\n" +
+            "\tJOIN test_test ON test_test.id = test_testclass.test_id \n" +
+            "WHERE\n" +
+            "\ttest_test.id = #{testId}")
+    public List<ClassDto> getClasses(Long testId);
 }

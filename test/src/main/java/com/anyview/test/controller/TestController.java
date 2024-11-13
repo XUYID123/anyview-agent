@@ -10,7 +10,6 @@ import com.anyview.test.mapper.TestMapper;
 import com.anyview.test.service.TestService;
 import com.anyview.test.utils.TestApplicationHelper;
 import com.anyview.test.vo.StuTestResultVo;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.AllArgsConstructor;
@@ -78,8 +77,9 @@ public class TestController {
         Test test = new Test();
         BeanUtil.copyProperties(testDto, test);
         test.setId(id);
+        Test testInDb = testService.getById(id);
         UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
-        if (!userInfo.getId().equals(test.getCreatePersonId())) {
+        if (!userInfo.getId().equals(testInDb.getCreatePersonId())) {
             return ResultDto.buildImportantErrorMessage("只有考试的创建者才可以更新考试");
         }
         testService.updateTest(test, testDto.getClassesId());

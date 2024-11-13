@@ -1,5 +1,6 @@
 package com.anyview.test.service;
 
+import com.anyview.test.dto.TestDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.vo.StuTestResultVo;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -19,4 +20,6 @@ public interface TestService extends IService<Test> {
     public List<Long> getClassesId(Long testId);
 
     public List<StuTestResultVo> getStuTestResult(Long testId);
+
+    public TestDto getTestById(Long testId);
 }

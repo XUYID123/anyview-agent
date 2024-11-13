@@ -44,7 +44,7 @@ public class TestController {
             return ResultDto.buildImportantErrorMessage("学生无法查看考试列表");
         }
         Long userId = TestApplicationHelper.getCurrentUserInfo().getId();
-        tests = testMapper.getTestByTeacherId(page1, userId.intValue(),keyword);
+        tests = testMapper.getTestByTeacherId(page1, userId.intValue(), keyword);
         List<TestDto> testDtos = tests.getRecords();
         testDtos.forEach(test -> test.setClasses(testMapper.getClasses(test.getId())));
         tests.setRecords(testDtos);
@@ -53,9 +53,7 @@ public class TestController {
 
     @GetMapping("/test/{id}")
     public ResultDto<TestDto> getTest(@PathVariable("id") Long id) {
-        Test test = testService.getById(id);
-        TestDto testDto = BeanUtil.copyProperties(test, TestDto.class);
-        testDto.setClasses(testMapper.getClasses(id));
+        TestDto testDto = testService.getTestById(id);
         return ResultDto.buildSuccessData(testDto);
     }
 

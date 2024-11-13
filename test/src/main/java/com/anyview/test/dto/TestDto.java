@@ -23,4 +23,6 @@ public class TestDto extends Test {
     private String courseName;
     // 班级id
     private List<ClassDto> classes;
+    //作业表名称
+    private String schemeName;
 }

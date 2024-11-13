@@ -1,6 +1,8 @@
 package com.anyview.test.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.anyview.test.dto.StuTestResultDto;
+import com.anyview.test.dto.TestDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.entity.TestClass;
 import com.anyview.test.mapper.TestClassMapper;
@@ -29,6 +31,9 @@ public class TestServiceImpl extends ServiceImpl<TestMapper, Test> implements Te
 
     @Autowired
     private TestScoreMapper testScoreMapper;
+
+    @Autowired
+    private TestMapper testMapper;
 
     @Override
     public void createTest(Test test, List<Long> classes) {
@@ -73,5 +78,12 @@ public class TestServiceImpl extends ServiceImpl<TestMapper, Test> implements Te
             stuTestResultVoList.add(stuTestResultVo);
         }
         return stuTestResultVoList;
+    }
+
+    @Override
+    public TestDto getTestById(Long testId) {
+        TestDto testDto = testMapper.getTestById(testId);
+        testDto.setClasses(testMapper.getClasses(testId));
+        return testDto;
     }
 }

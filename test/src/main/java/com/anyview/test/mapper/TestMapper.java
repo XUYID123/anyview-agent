@@ -83,7 +83,8 @@ public interface TestMapper extends BaseMapper<Test> {
             "SELECT\n" +
             "\ttest_test.*, \n" +
             "\tcoursetable.CourseName AS courseName, \n" +
-            "\tteachertable.TName AS createPersonName\n" +
+            "\tteachertable.TName AS createPersonName, \n" +
+            "\tschemetable.VName AS schemeName\n" +
             "FROM\n" +
             "\ttest_test\n" +
             "\tINNER JOIN\n" +
@@ -94,13 +95,40 @@ public interface TestMapper extends BaseMapper<Test> {
             "\tteachertable\n" +
             "\tON \n" +
             "\t\ttest_test.create_person_id = teachertable.TID\n" +
+            "\tINNER JOIN\n" +
+            "\tschemetable\n" +
+            "\tON \n" +
+            "\t\ttest_test.v_id = schemetable.VID\n" +
             "WHERE\n" +
             "\tteachertable.TID = #{teacherId} AND\n" +
-            "\ttest_test.deleted = 0\n"+
-            "<if test='keyWord !=null and keyWord != \"\"'>"+
-            "AND test_test.name LIKE CONCAT('%',#{keyWord},'%')"+
-            "</if>"+
+            "\ttest_test.deleted = 0\n" +
+            "<if test='keyWord !=null and keyWord != \"\"'>" +
+            "AND test_test.name LIKE CONCAT('%',#{keyWord},'%')" +
+            "</if>" +
             "</script>")
-//    List<TestDto>  getTestByTeacherId(int teacherId);
-    IPage<TestDto> getTestByTeacherId(IPage<?> page, int teacherId,String keyWord);
+    IPage<TestDto> getTestByTeacherId(IPage<?> page, int teacherId, String keyWord);
+
+    @Select("SELECT\n" +
+            "\ttest_test.*, \n" +
+            "\tcoursetable.CourseName AS courseName, \n" +
+            "\tteachertable.TName AS createPersonName, \n" +
+            "\tschemetable.VName AS schemeName\n" +
+            "FROM\n" +
+            "\ttest_test\n" +
+            "\tINNER JOIN\n" +
+            "\tcoursetable\n" +
+            "\tON \n" +
+            "\t\ttest_test.course_id = coursetable.CourseID\n" +
+            "\tINNER JOIN\n" +
+            "\tteachertable\n" +
+            "\tON \n" +
+            "\t\ttest_test.create_person_id = teachertable.TID\n" +
+            "\tINNER JOIN\n" +
+            "\tschemetable\n" +
+            "\tON \n" +
+            "\t\ttest_test.v_id = schemetable.VID\n" +
+            "WHERE\n" +
+            "\ttest_test.id = #{id} AND\n" +
+            "\ttest_test.deleted = 0\n")
+    TestDto getTestById(Long id);
 }

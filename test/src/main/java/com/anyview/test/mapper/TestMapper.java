@@ -106,7 +106,6 @@ public interface TestMapper extends BaseMapper<Test> {
             "AND test_test.name LIKE CONCAT('%',#{keyWord},'%')" +
             "</if>" +
             "</script>")
-//    List<TestDto>  getTestByTeacherId(int teacherId);
     IPage<TestDto> getTestByTeacherId(IPage<?> page, int teacherId, String keyWord);
 
     @Select("SELECT\n" +

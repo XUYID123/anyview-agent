@@ -16,67 +16,67 @@ import java.util.List;
  */
 public interface TestMapper extends BaseMapper<Test> {
     @Select("SELECT\n" +
-            "\ttest_test.*, \n" +
-            "\tcoursetable.CourseName, \n" +
-            "\tCOUNT(schemecontenttable.VID) AS questionCount\n" +
+            "	test_test.*, \n" +
+            "	coursetable.CourseName, \n" +
+            "	COUNT(schemecontenttable.VID) AS questionCount\n" +
             "FROM\n" +
-            "\tclass_studenttable\n" +
-            "\tINNER JOIN\n" +
-            "\ttest_testclass\n" +
-            "\tON \n" +
-            "\t\tclass_studenttable.CID = test_testclass.class_id\n" +
-            "\tINNER JOIN\n" +
-            "\tstudenttable\n" +
-            "\tON \n" +
-            "\t\tclass_studenttable.SID = studenttable.SID\n" +
-            "\tINNER JOIN\n" +
-            "\ttest_test\n" +
-            "\tON \n" +
-            "\t\ttest_testclass.test_id = test_test.id\n" +
-            "\tINNER JOIN\n" +
-            "\tcoursetable\n" +
-            "\tON \n" +
-            "\t\ttest_test.course_id = coursetable.CourseID\n" +
-            "\tINNER JOIN\n" +
-            "\tschemetable\n" +
-            "\tON \n" +
-            "\t\ttest_test.v_id = schemetable.VID\n" +
-            "\tINNER JOIN\n" +
-            "\tschemecontenttable\n" +
-            "\tON \n" +
-            "\t\tschemetable.VID = schemecontenttable.VID\n" +
+            "	class_studenttable\n" +
+            "	INNER JOIN\n" +
+            "	test_testclass\n" +
+            "	ON \n" +
+            "		class_studenttable.CID = test_testclass.class_id\n" +
+            "	INNER JOIN\n" +
+            "	studenttable\n" +
+            "	ON \n" +
+            "		class_studenttable.SID = studenttable.SID\n" +
+            "	INNER JOIN\n" +
+            "	test_test\n" +
+            "	ON \n" +
+            "		test_testclass.test_id = test_test.id\n" +
+            "	INNER JOIN\n" +
+            "	coursetable\n" +
+            "	ON \n" +
+            "		test_test.course_id = coursetable.CourseID\n" +
+            "	INNER JOIN\n" +
+            "	schemetable\n" +
+            "	ON \n" +
+            "		test_test.v_id = schemetable.VID\n" +
+            "	INNER JOIN\n" +
+            "	schemecontenttable\n" +
+            "	ON \n" +
+            "		schemetable.VID = schemecontenttable.VID\n" +
             "WHERE\n" +
-            "\tstudenttable.SID = #{studentId}\n" +
+            "	studenttable.SID = #{studentId}\n" +
             "GROUP BY\n" +
-            "\tschemecontenttable.VID")
+            "	schemecontenttable.VID")
     List<TestCourseDto> getTestByStudentId(Long studentId);
 
 
     @Select("SELECT\n" +
-            "\tschemecontenttable.PID\n" +
+            "	schemecontenttable.PID\n" +
             "FROM\n" +
-            "\ttest_test\n" +
-            "\tINNER JOIN\n" +
-            "\tschemetable\n" +
-            "\tON \n" +
-            "\t\ttest_test.v_id = schemetable.VID\n" +
-            "\tINNER JOIN\n" +
-            "\tschemecontenttable\n" +
-            "\tON \n" +
-            "\t\tschemetable.VID = schemecontenttable.VID\n" +
+            "	test_test\n" +
+            "	INNER JOIN\n" +
+            "	schemetable\n" +
+            "	ON \n" +
+            "		test_test.v_id = schemetable.VID\n" +
+            "	INNER JOIN\n" +
+            "	schemecontenttable\n" +
+            "	ON \n" +
+            "		schemetable.VID = schemecontenttable.VID\n" +
             "WHERE\n" +
-            "\ttest_test.id = #{testId}")
+            "	test_test.id = #{testId}")
     List<TestProblemDto> getTestProblemByTestId(Long testId);
 
     @Select("SELECT\n" +
-            "\tclasstable.CID AS classId,\n" +
-            "\tclasstable.Cname AS className\n" +
+            "	classtable.CID AS classId,\n" +
+            "	classtable.Cname AS className\n" +
             "FROM\n" +
-            "\tclasstable\n" +
-            "\tJOIN test_testclass ON test_testclass.class_id = classtable.CID\n" +
-            "\tJOIN test_test ON test_test.id = test_testclass.test_id \n" +
+            "	classtable\n" +
+            "	JOIN test_testclass ON test_testclass.class_id = classtable.CID\n" +
+            "	JOIN test_test ON test_test.id = test_testclass.test_id \n" +
             "WHERE\n" +
-            "\ttest_test.id = #{testId}")
+            "	test_test.id = #{testId}")
     List<ClassDto> getClasses(Long testId);
 
     @Select("<script>" +

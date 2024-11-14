@@ -3,6 +3,7 @@ package com.anyview.test.controller;
 import com.anyview.dto.ResultDto;
 import com.anyview.test.entity.TestScore;
 import com.anyview.test.service.TestScoreService;
+import com.anyview.test.utils.TestApplicationHelper;
 import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -67,5 +68,11 @@ public class TestScoreController {
                 .eq(TestScore::getPId, pid);
         TestScore testScore = wrapper.one();
         return ResultDto.buildSuccessData(testScore);
+    }
+
+    @GetMapping("/{id}/status")
+    public ResultDto<?> getStatus(@PathVariable("id") Long testId) {
+        Long userId = TestApplicationHelper.getCurrentUserInfo().getId();
+        return ResultDto.buildSuccessData(testScoreService.getStudentTestStatus(userId, testId));
     }
 }

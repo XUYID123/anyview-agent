@@ -16,5 +16,7 @@ import java.util.List;
 public class TestCourseDto extends Test {
     private String courseName;
     private Long questionCount;
+    private Long classId;
+    private String className;
     private List<TestProblemDto> testProblemList;
 }

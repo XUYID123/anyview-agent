@@ -6,7 +6,7 @@ import com.anyview.test.entity.CheatReport;
 import com.anyview.test.mapper.CheatReportMapper;
 import com.anyview.test.service.CheatReportService;
 import com.anyview.test.service.TestService;
-import com.anyview.test.utils.TestApplicationHelper;
+import com.anyview.test.util.TestApplicationHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 

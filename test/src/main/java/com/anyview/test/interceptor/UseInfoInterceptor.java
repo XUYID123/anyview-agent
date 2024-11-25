@@ -1,6 +1,6 @@
 package com.anyview.test.interceptor;
 
-import com.anyview.test.utils.TestApplicationHelper;
+import com.anyview.test.util.TestApplicationHelper;
 import com.anyview.utils.JwtUtil;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;

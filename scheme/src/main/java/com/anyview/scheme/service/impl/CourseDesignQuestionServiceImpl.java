@@ -227,11 +227,11 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
             throw new RuntimeException("题型有误，应为课程设计题");
         }
         // 检查知识点权重和是否为1
-        int weight = 0;
+        Double weight = 0.0;
         for (KnowledgePoint knowledgePoint : courseDesignQuestionDto.getKnowledgePointList()) {
             weight += knowledgePoint.getWeight();
         }
-        if (weight != 1) {
+        if (weight != 1.0) {
             throw new RuntimeException("知识点权重和不为1");
         }
         // 将课程设计Dto对象映射为课程设计题对象

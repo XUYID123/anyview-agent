@@ -1,14 +1,8 @@
 package com.anyview.test.service.impl;
 
-import com.anyview.constants.SchemeEnum;
-import com.anyview.dao.FileInformationDao;
-import com.anyview.dto.UploadArchiveDto;
-import com.anyview.dto.UserInfo;
-import com.anyview.entity.FileInformation;
 import com.anyview.test.service.FileService;
 import com.anyview.test.util.ExamFileUtil;
-import com.anyview.test.util.TestApplicationHelper;
-import com.anyview.utils.minio.MinioUtil;
+import com.anyview.test.util.MinioUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.stereotype.Service;
@@ -17,12 +11,13 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import java.io.OutputStream;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.util.UUID;
 
 /**
  * @author Makonike
  * @date 2022-05-23 19:59
+ * edit by suyiiyii @date 2024-11-25
+ *
  **/
 @Slf4j
 @Service
@@ -30,52 +25,31 @@ import java.util.Date;
 public class FileServiceImpl implements FileService {
 
     @Resource
-    private FileInformationDao fileInformationDao;
-
-    @Resource
     private MinioUtil minioUtil;
 
     @Override
-    public UploadArchiveDto saveFile(MultipartFile multipartFile, String dir, Integer type) throws Exception {
-        UploadArchiveDto ua = new UploadArchiveDto();
+    public String saveFile(MultipartFile multipartFile) {
         //检测文件
         String res = checkFile(multipartFile);
         if (res != null) {
-            throw new Exception(res);
+            throw new RuntimeException(res);
         }
         //获取文件名称
         String filename = getName(multipartFile);
         //获取文件后缀名
         String extension = FilenameUtils.getExtension(filename);
         String realityName = ExamFileUtil.getFileName("." + extension);
-        ua.setFileRealName(realityName);
-        //获取当前时间
-        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM");
-        // TODO: 多文件类型限制
-        // 限定上传类型, 这里用flag避免二次走正则
-        if (type != null) {
-            if (SchemeEnum.LimitFileTypeEnum.picture.getValue().equals(type) && !isPicture(realityName)) {
-                throw new Exception("只允许能上传图片");
-            } else if (SchemeEnum.LimitFileTypeEnum.voice.getValue().equals(type) && !isVoice(realityName)) {
-                throw new Exception("只允许上传音频");
-            } else if (SchemeEnum.LimitFileTypeEnum.video.getValue().equals(type) && !isVideo(realityName)) {
-                throw new Exception("只允许上传视频");
-            } else if (SchemeEnum.LimitFileTypeEnum.archive.getValue().equals(type) && !isArchive(realityName)) {
-                throw new Exception("只允许上传压缩包，格式【.zip|.rar|.tar|.7z|.gz|.apz】");
-            }
-        }
-        if (dir == null) {
-            dir = format.format(new Date());
-        }
+
+        String filekey = UUID.randomUUID().toString().replace("-", "") + "." + extension;
+
         //保存文件
         if (isPicture(realityName) || isVideo(realityName) || isVoice(realityName) || isArchive(realityName)) {
-            minioUtil.uploadFile(realityName, dir, multipartFile);
+            minioUtil.uploadFile(filekey, "dir", multipartFile);
         } else {
-            throw new Exception("文件格式错误");
+            throw new RuntimeException("文件格式错误");
         }
         //存储文件信息到数据库
-        ua.setFileInfoId(insertFileInformation(realityName, filename));
-        return ua;
+        return filekey;
     }
 
 
@@ -101,8 +75,8 @@ public class FileServiceImpl implements FileService {
         if (filename == null) {
             return "请选择文件上传";
         } else if (isPicture(filename)) {
-            if (!ExamFileUtil.checkFileSize(multipartFile.getSize(), 1.5, ExamFileUtil.SIZE_M)) {
-                return "图片大小不要超过1.5M";
+            if (!ExamFileUtil.checkFileSize(multipartFile.getSize(), 10.0, ExamFileUtil.SIZE_M)) {
+                return "图片大小不要超过10M";
             }
         } else if (isVoice(filename)) {
             if (!ExamFileUtil.checkFileSize(multipartFile.getSize(), 3.0, ExamFileUtil.SIZE_M)) {
@@ -120,46 +94,15 @@ public class FileServiceImpl implements FileService {
         return null;
     }
 
-    /**
-     * 存储文件信息到数据库
-     */
-    private Long insertFileInformation(String realityName, String filename) {
-        UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
-        FileInformation fileInformation = new FileInformation();
-        fileInformation.setCreatedUserData(userInfo);
-        fileInformation.setRealityName(realityName);
-        fileInformation.setName(filename);
-        fileInformation.setReadFrequency(0);
-        fileInformation.setRecentReadTime(new Date());
-        fileInformationDao.insert(fileInformation);
-        return fileInformation.getId();
-    }
 
     @Override
-    public void readFile(String time, String fileName, OutputStream outputStream) {
-        if (fileName == null) {
+    public void readFile(String filekey, OutputStream outputStream) {
+        if (filekey == null) {
             return;
         }
-        //获取文件信息
-        FileInformation fileInformation = fileInformationDao.findByRealityName(fileName);
-        fileInformation.setReadFrequency(fileInformation.getReadFrequency() + 1);
-        fileInformation.setRecentReadTime(new Date());
-        fileInformationDao.update(fileInformation);
-        minioUtil.getFile(fileName, time, outputStream);
+        minioUtil.getFile(filekey, "dir", outputStream);
     }
 
-    @Override
-    public boolean deleteFile(String time, String fileName) {
-        minioUtil.deleteFile(fileName, time);
-        fileInformationDao.deleteByRealityName(fileName);
-        return true;
-    }
-
-    @Override
-    public String getNameByUrl(String url) {
-        String realityName = url.substring(url.lastIndexOf("/") + 1);
-        return fileInformationDao.findNameByRealityName(realityName);
-    }
 
     private boolean isArchive(String filename) {
         String videoType = "^.*(?<=(zip|rar|tar|7z|gz|apz))$";

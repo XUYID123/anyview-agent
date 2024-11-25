@@ -5,3 +5,8 @@ spring:
     name: test-service
   profiles:
     active: cloud
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB

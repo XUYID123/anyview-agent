@@ -3,7 +3,7 @@ package com.anyview.test.controller;
 import com.anyview.dto.ResultDto;
 import com.anyview.test.entity.TestScore;
 import com.anyview.test.service.TestScoreService;
-import com.anyview.test.utils.TestApplicationHelper;
+import com.anyview.test.util.TestApplicationHelper;
 import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

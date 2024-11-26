@@ -29,7 +29,7 @@ public class Classtable {
     private Integer startYear;
 
     @TableField("Enabled")
-    private Boolean enabled;
+    private Integer enabled;
 
     @TableField("CreateTime")
     private String createTime;

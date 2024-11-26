@@ -7,11 +7,15 @@ import com.anyview.test.entity.CheatReportFile;
 import com.anyview.test.mapper.CheatReportMapper;
 import com.anyview.test.service.CheatReportFileService;
 import com.anyview.test.service.CheatReportService;
+import com.anyview.test.service.FileService;
 import com.anyview.test.service.TestService;
 import com.anyview.test.util.TestApplicationHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletResponse;
+import java.io.OutputStream;
 
 @RestController
 @RequestMapping("/test/cheatReport")
@@ -28,6 +32,9 @@ public class CheatReportController {
 
     @Autowired
     private TestService testService;
+
+    @Autowired
+    private FileService fileService;
 
     @PostMapping("")
     public ResultDto<?> addCheatReport(@RequestBody CheatReport cheatReport) {
@@ -55,7 +62,7 @@ public class CheatReportController {
 
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id}/file")
     public ResultDto<?> getCheatReportById(@PathVariable("id") int id) {
         return ResultDto.buildSuccessData(cheatReportFileService.lambdaQuery().eq(CheatReportFile::getReportId, id).list());
     }
@@ -66,6 +73,14 @@ public class CheatReportController {
         return ResultDto.buildSuccessResult();
     }
 
+    @GetMapping("/file/{filekey}")
+    public void downloadFile(@PathVariable("filekey") String filekey, HttpServletResponse response) {
+        try (OutputStream outputStream = response.getOutputStream()) {
+            fileService.readFile(filekey, outputStream);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
 }
 

@@ -33,11 +33,15 @@ public class TestDownLoad {
     @Autowired
     private ProblemService problemService;
 
+    @Autowired
+    private ExerciseService exerciseService;
+
     @GetMapping("/Atest")
     public void test() {
         classService.getById(456L);
         studentService.getById(234L);
         problemService.findByWorkingTableVid(23L);
+        exerciseService.getById(2L);
     }
 
 

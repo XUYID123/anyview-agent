@@ -60,7 +60,7 @@ public class TestCorrectDto {
     /**
      * 做题情况
      */
-    private ExamCorrectDto.AnswerStatus[] answerStatuses;
+    private TestCorrectDto.AnswerStatus[] answerStatuses;
 
     /**
      * 编译正确次数

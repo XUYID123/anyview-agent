@@ -3,9 +3,11 @@ package com.anyview.test.service.impl;
 import com.anyview.test.dto.StudentTestStatus;
 import com.anyview.test.entity.Test;
 import com.anyview.test.entity.TestScore;
+import com.anyview.test.mapper.ProblemMapper;
 import com.anyview.test.mapper.TestMapper;
 import com.anyview.test.mapper.TestScoreMapper;
 import com.anyview.test.service.TestScoreService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,11 +17,13 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-public class TestScoreImpl extends ServiceImpl<TestScoreMapper, TestScore> implements TestScoreService {
+public class TestScoreServiceImpl extends ServiceImpl<TestScoreMapper, TestScore> implements TestScoreService {
 
 
     @Autowired
     TestMapper testMapper;
+    @Autowired
+    private ProblemMapper problemMapper;
 
     @Override
     public List<TestScore> getStudentScore(Long studentId, Long testId) {
@@ -35,4 +39,17 @@ public class TestScoreImpl extends ServiceImpl<TestScoreMapper, TestScore> imple
         testStatus.setTest(StudentTestStatus.Test.of(test));
         return testStatus;
     }
+
+    @Override
+    public Float studentScore(Long sId, Long cId, Long testId) {
+        List<TestScore> testScores = this.list(new LambdaQueryWrapper<TestScore>().eq(TestScore::getSId, sId).eq(TestScore::getCId, cId).eq(TestScore::getTestId, testId).eq(TestScore::getPassed,1));
+        List<Long> pIds = testScores.stream().map(TestScore::getPId).collect(Collectors.toList());
+        Test test = testMapper.getTestById(testId);
+        if (pIds.isEmpty()||test==null){
+            return (float) 0;
+        }
+        List<Float> problemScores = problemMapper.getStudentCompletedProblemScore(pIds,test.getVId());
+        return problemScores.stream().reduce(0f, Float::sum);
+    }
+
 }

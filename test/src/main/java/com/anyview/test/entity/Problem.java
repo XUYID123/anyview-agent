@@ -14,7 +14,7 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @TableName("problemtable")
-public class ProblemTable {
+public class Problem {
     @TableId(value = "PID", type = IdType.AUTO)
     private Long pid;
     @TableField("PName")

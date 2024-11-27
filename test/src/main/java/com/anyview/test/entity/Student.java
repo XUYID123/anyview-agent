@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @TableName("studenttable")
-public class StudentTable {
+public class Student {
     @TableId(value = "SID", type = IdType.AUTO)
     private Long sId;
 

@@ -1,7 +1,7 @@
 package com.anyview.test.mapper;
 
 import com.anyview.dto.WorktableQuestion;
-import com.anyview.test.entity.ProblemTable;
+import com.anyview.test.entity.Problem;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Select;
 
@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * @author 23217
  */
-public interface ProblemMapper extends BaseMapper<ProblemTable> {
+public interface ProblemMapper extends BaseMapper<Problem> {
     @Select("select problemtable.PID,\n" +
             "\t\tproblemtable.PName,\n" +
             "\t\tproblemtable.PMemo,\n" +

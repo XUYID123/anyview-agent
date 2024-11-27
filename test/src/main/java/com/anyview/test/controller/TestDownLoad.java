@@ -1,11 +1,11 @@
 package com.anyview.test.controller;
 
 import com.anyview.dto.WorktableQuestion;
+import com.anyview.test.dto.TestCorrectDto;
 import com.anyview.test.dto.TestCorrectExcelDataDto;
 import com.anyview.test.dto.TestDto;
 import com.anyview.test.entity.Classtable;
-import com.anyview.test.entity.StudentTable;
-import com.anyview.test.entity.Test;
+import com.anyview.test.entity.Student;
 import com.anyview.test.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -42,7 +42,7 @@ public class TestDownLoad {
 
 
     private Map<String, Object> getCorrectData(Long testId, List<Classtable> classtableList,
-                                               Map<Long, List<StudentTable>> classStudentMap) {
+                                               Map<Long, List<Student>> classStudentMap) {
         Map<String, Object> res = new HashMap<>(14);
         TestDto test = testService.getTestById(testId);
         res.put("courseName", test.getCourseName());
@@ -66,7 +66,7 @@ public class TestDownLoad {
         //总完成时间
         long accumTimeTotal = 0L;
         //表格数据
-
+        List<TestCorrectDto> testCorrectDtoList = new ArrayList<>();
         //学生数据查询参数
         Map<String, Object> params = new HashMap<>(3);
         params.put("vid", test.getVId());
@@ -111,7 +111,7 @@ public class TestDownLoad {
                 List<Classtable> classList = new ArrayList<>(1);
                 // 班级数据
                 classList.add(classService.getById(classId));
-                Map<Long, List<StudentTable>> classStudentMap = new HashMap<>(1);
+                Map<Long, List<Student>> classStudentMap = new HashMap<>(1);
                 // 班级学生数据
                 classStudentMap.put(classId, studentService.findByClassId(classId));
                 // 组表数据(单个表)

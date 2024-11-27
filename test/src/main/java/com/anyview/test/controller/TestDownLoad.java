@@ -1,5 +1,6 @@
 package com.anyview.test.controller;
 
+import com.anyview.dto.WorktableQuestion;
 import com.anyview.test.dto.TestCorrectExcelDataDto;
 import com.anyview.test.dto.TestDto;
 import com.anyview.test.entity.Classtable;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author 郭程朗
@@ -30,39 +32,56 @@ public class TestDownLoad {
 
     @Autowired
     private ProblemService problemService;
+
     @GetMapping("/Atest")
     public void test() {
         classService.getById(456L);
         studentService.getById(234L);
-        problemService.getById(23);
+        problemService.findByWorkingTableVid(23L);
     }
 
 
-    private Map<String, Object> getCorrectData(Long testId,List<Classtable> classtableList,
-                                               Map<Long,List<StudentTable>> classStudentMap) {
+    private Map<String, Object> getCorrectData(Long testId, List<Classtable> classtableList,
+                                               Map<Long, List<StudentTable>> classStudentMap) {
         Map<String, Object> res = new HashMap<>(14);
         TestDto test = testService.getTestById(testId);
-        res.put("courseName",test.getCourseName());
-        res.put("testName",test.getName());
-        res.put("durationTime",test.getDuration());
-        res.put("startTime",test.getStartTime());
-        res.put("vId",test.getVId());
+        res.put("courseName", test.getCourseName());
+        res.put("testName", test.getName());
+        res.put("durationTime", test.getDuration());
+        res.put("startTime", test.getStartTime());
+        res.put("vId", test.getVId());
 
         //题目名称/简介
+        List<WorktableQuestion> questionList = problemService.findByWorkingTableVid(test.getVId());
+        Map<Long, WorktableQuestion> worktableQuestionMap = questionList.stream().collect(Collectors.toMap(WorktableQuestion::getPId, WorktableQuestion -> WorktableQuestion));
+
+        //总编译正确次数
+        int cmpRightTotal = 0;
+        //总编译错误次数
+        int cmpErrorTotal = 0;
+        //总运行正确次数
+        int runRightTotal = 0;
+        //总运行错误次数
+        int runErrorTotal = 0;
+        //总完成时间
+        long accumTimeTotal = 0L;
         //表格数据
-        Map<String,Object> params = new HashMap<>(3);
-        params.put("vid",test.getVId());
+
+        //学生数据查询参数
+        Map<String, Object> params = new HashMap<>(3);
+        params.put("vid", test.getVId());
 
         int totalStudent = 0;
         for (Classtable classtable : classtableList) {
             totalStudent += classStudentMap.get(classtable.getCId()).size();
-            params.put("cid",classtable.getCId());
+            params.put("cid", classtable.getCId());
             //一次查出一个班级的学生答案数据
 
         }
 
         return null;
     }
+
     @PostMapping("/download")
     public void download(@RequestBody List<TestCorrectExcelDataDto> testCorrectExcelDataDtoList,
                          HttpServletResponse response) {

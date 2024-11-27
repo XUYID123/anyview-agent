@@ -1,11 +1,11 @@
 package com.anyview.test.controller;
 
 import com.anyview.test.dto.TestCorrectExcelDataDto;
+import com.anyview.test.dto.TestDto;
 import com.anyview.test.entity.Classtable;
 import com.anyview.test.entity.StudentTable;
-import com.anyview.test.service.ClassService;
-import com.anyview.test.service.StudentService;
-import com.anyview.test.service.TestStudentService;
+import com.anyview.test.entity.Test;
+import com.anyview.test.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,13 +25,44 @@ public class TestDownLoad {
     @Autowired
     private StudentService studentService;
 
+    @Autowired
+    private TestService testService;
+
+    @Autowired
+    private ProblemService problemService;
     @GetMapping("/Atest")
     public void test() {
         classService.getById(456L);
         studentService.getById(234L);
+        problemService.getById(23);
     }
 
 
+    private Map<String, Object> getCorrectData(Long testId,List<Classtable> classtableList,
+                                               Map<Long,List<StudentTable>> classStudentMap) {
+        Map<String, Object> res = new HashMap<>(14);
+        TestDto test = testService.getTestById(testId);
+        res.put("courseName",test.getCourseName());
+        res.put("testName",test.getName());
+        res.put("durationTime",test.getDuration());
+        res.put("startTime",test.getStartTime());
+        res.put("vId",test.getVId());
+
+        //题目名称/简介
+        //表格数据
+        Map<String,Object> params = new HashMap<>(3);
+        params.put("vid",test.getVId());
+
+        int totalStudent = 0;
+        for (Classtable classtable : classtableList) {
+            totalStudent += classStudentMap.get(classtable.getCId()).size();
+            params.put("cid",classtable.getCId());
+            //一次查出一个班级的学生答案数据
+
+        }
+
+        return null;
+    }
     @PostMapping("/download")
     public void download(@RequestBody List<TestCorrectExcelDataDto> testCorrectExcelDataDtoList,
                          HttpServletResponse response) {

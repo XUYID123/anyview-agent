@@ -38,16 +38,16 @@ public class CourseDesignQuestionDto extends MultiRoleControllable {
     /** 题目介绍 */
     private String remark;
 
-    /** 课前预习内容 */
-    private String beforeClass;
+    /** 基本要求 */
+    private String basicRequirement;
 
-    /** 课堂练习内容 */
-    private String onClass;
+    /** 测试数据 */
+    private String testData;
 
-    /** 课后复习内容 */
-    private String afterClass;
+    /** 选做内容 */
+    private String selectContent;
 
-    /** 课程设计题目内容 */
+    /** 问题描述 */
     private String subject;
 
     /** 题库ID */

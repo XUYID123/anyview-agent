@@ -153,9 +153,9 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             jsonObject.put("questionId",exercise.getQuestionId());
             jsonObject.put("questionFullName", "第" + question.getChapter() + "章-" + question.getName());
             jsonObject.put("subject", question.getSubject());
-            jsonObject.put("beforeClass",question.getBeforeClass());
-            jsonObject.put("onClass",question.getOnClass());
-            jsonObject.put("afterClass",question.getAfterClass());
+            jsonObject.put("basicRequirement",question.getBasicRequirement());
+            jsonObject.put("testData",question.getTestData());
+            jsonObject.put("selectContent",question.getSelectContent());
             jsonObject.put("type",question.getType());
             jsonObject.put("language", question.getLanguage());
             jsonObject.put("completes",courseDesignCompletes);

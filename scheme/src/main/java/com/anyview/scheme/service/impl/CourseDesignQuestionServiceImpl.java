@@ -148,14 +148,14 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
         //通过courseDesignId获取所有工作
         List<CourseDesignQuestionWork> courseDesignQuestionWorks = courseDesignQuestionWorkDao.findByCourseDesignQuestionId(courseDesignQuestionDto.getId());
         for (CourseDesignQuestionWork courseDesignQuestionWork : courseDesignQuestionWorks) {
-            if ("beforeClass".equals(courseDesignQuestionWork.getName())) {
-                courseDesignQuestionDto.setBeforeClass(courseDesignQuestionWork.getContent());
+            if ("basicRequirement".equals(courseDesignQuestionWork.getName())) {
+                courseDesignQuestionDto.setBasicRequirement(courseDesignQuestionWork.getContent());
             }
-            if ("onClass".equals(courseDesignQuestionWork.getName())) {
-                courseDesignQuestionDto.setOnClass(courseDesignQuestionWork.getContent());
+            if ("testData".equals(courseDesignQuestionWork.getName())) {
+                courseDesignQuestionDto.setTestData(courseDesignQuestionWork.getContent());
             }
-            if ("afterClass".equals(courseDesignQuestionWork.getName())) {
-                courseDesignQuestionDto.setAfterClass(courseDesignQuestionWork.getContent());
+            if ("selectContent".equals(courseDesignQuestionWork.getName())) {
+                courseDesignQuestionDto.setSelectContent(courseDesignQuestionWork.getContent());
             }
         }
     }
@@ -287,9 +287,9 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
         }
         // TODO：将课程设计题中的英文(不包含C语言关键字，XXX.cpp,课后复习中的Anyview)提取出来存到map，此处代码暂时复用实验题
         Map<String, Integer> map = completeUtil.labFindWord(
-                courseDesignQuestionDto.getBeforeClass(),
-                courseDesignQuestionDto.getBeforeClass(),
-                courseDesignQuestionDto.getAfterClass(),
+                courseDesignQuestionDto.getBasicRequirement(),
+                courseDesignQuestionDto.getTestData(),
+                courseDesignQuestionDto.getSelectContent(),
                 courseDesignQuestionDto.getSubject());
         if (map != null) {
             // 存到表里
@@ -464,26 +464,26 @@ public class CourseDesignQuestionServiceImpl extends BaseServiceImpl<Long, Cours
      */
     private void insertQuestionWorks(CourseDesignQuestionDto CourseDesignQuestionDto) {
         //添加List
-        if (Objects.nonNull(CourseDesignQuestionDto.getBeforeClass()) && !"".equals(CourseDesignQuestionDto.getBeforeClass())) {
-            CourseDesignQuestionWork beforeClass = new CourseDesignQuestionWork();
-            beforeClass.setName("beforeClass");
-            beforeClass.setCourseDesignQuestionId(CourseDesignQuestionDto.getId());
-            beforeClass.setContent(CourseDesignQuestionDto.getBeforeClass());
-            courseDesignQuestionWorkDao.insert(beforeClass);
+        if (Objects.nonNull(CourseDesignQuestionDto.getBasicRequirement()) && !"".equals(CourseDesignQuestionDto.getBasicRequirement())) {
+            CourseDesignQuestionWork basicRequirement = new CourseDesignQuestionWork();
+            basicRequirement.setName("basicRequirement");
+            basicRequirement.setCourseDesignQuestionId(CourseDesignQuestionDto.getId());
+            basicRequirement.setContent(CourseDesignQuestionDto.getBasicRequirement());
+            courseDesignQuestionWorkDao.insert(basicRequirement);
         }
-        if (Objects.nonNull(CourseDesignQuestionDto.getOnClass()) && !"".equals(CourseDesignQuestionDto.getOnClass())) {
-            CourseDesignQuestionWork onClass = new CourseDesignQuestionWork();
-            onClass.setName("onClass");
-            onClass.setCourseDesignQuestionId(CourseDesignQuestionDto.getId());
-            onClass.setContent(CourseDesignQuestionDto.getOnClass());
-            courseDesignQuestionWorkDao.insert(onClass);
+        if (Objects.nonNull(CourseDesignQuestionDto.getTestData()) && !"".equals(CourseDesignQuestionDto.getTestData())) {
+            CourseDesignQuestionWork testData = new CourseDesignQuestionWork();
+            testData.setName("testData");
+            testData.setCourseDesignQuestionId(CourseDesignQuestionDto.getId());
+            testData.setContent(CourseDesignQuestionDto.getTestData());
+            courseDesignQuestionWorkDao.insert(testData);
         }
-        if (Objects.nonNull(CourseDesignQuestionDto.getAfterClass()) && !"".equals(CourseDesignQuestionDto.getAfterClass())) {
-            CourseDesignQuestionWork afterClass = new CourseDesignQuestionWork();
-            afterClass.setName("afterClass");
-            afterClass.setCourseDesignQuestionId(CourseDesignQuestionDto.getId());
-            afterClass.setContent(CourseDesignQuestionDto.getAfterClass());
-            courseDesignQuestionWorkDao.insert(afterClass);
+        if (Objects.nonNull(CourseDesignQuestionDto.getSelectContent()) && !"".equals(CourseDesignQuestionDto.getSelectContent())) {
+            CourseDesignQuestionWork selectContent = new CourseDesignQuestionWork();
+            selectContent.setName("selectContent");
+            selectContent.setCourseDesignQuestionId(CourseDesignQuestionDto.getId());
+            selectContent.setContent(CourseDesignQuestionDto.getSelectContent());
+            courseDesignQuestionWorkDao.insert(selectContent);
         }
     }
 }

@@ -44,12 +44,6 @@ public class TestDownLoad {
     @Autowired
     private TestScoreService testScoreService;
 
-    @GetMapping("/Atest")
-    public void test() {
-        Test test = testService.getTestById(63L);
-        List<WorktableQuestion> questionList = problemService.findByWorkingTableVid(test.getVId());
-    }
-
 
     private Map<String, Object> getCorrectData(Long testId, List<Classtable> classtableList,
                                                Map<Long, List<Student>> classStudentMap) {
@@ -210,11 +204,10 @@ public class TestDownLoad {
             });
         });
         response.setContentType("application/octet-stream");
-        response.setHeader("Content-disposition", "attachment;filename=examSituation.xlsx");
+        response.setHeader("Content-disposition", "attachment;filename=testSituation.xlsx");
         response.flushBuffer();
         ServletOutputStream outputStream = response.getOutputStream();
         //导出excel
-        System.out.println(testParamList.size());
         Workbook workbook = ExcelUtils.exportToExcel(testParamList);
         workbook.write(outputStream);
         outputStream.flush();

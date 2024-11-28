@@ -5,13 +5,11 @@ import com.anyview.test.constants.TestEnum;
 import com.anyview.test.dto.TestCorrectDto;
 import com.anyview.test.dto.TestCorrectExcelDataDto;
 import com.anyview.test.dto.TestDto;
-import com.anyview.test.entity.Classtable;
-import com.anyview.test.entity.Exercise;
-import com.anyview.test.entity.Student;
-import com.anyview.test.entity.TestScore;
+import com.anyview.test.entity.*;
 import com.anyview.test.service.*;
 import com.anyview.test.utils.ExcelUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,12 +46,8 @@ public class TestDownLoad {
 
     @GetMapping("/Atest")
     public void test() {
-        List<Classtable>   classtableList = new ArrayList<>();
-        classtableList.add(classService.getById(64L));
-        Map<Long, List<Student>> classStudentMap = new HashMap<>(1);
-        // 班级学生数据
-        classStudentMap.put(64L, studentService.findByClassId(64L));
-        this.getCorrectData(63L,classtableList,classStudentMap);
+        Test test = testService.getTestById(63L);
+        List<WorktableQuestion> questionList = problemService.findByWorkingTableVid(test.getVId());
     }
 
 
@@ -219,6 +213,13 @@ public class TestDownLoad {
         response.setHeader("Content-disposition", "attachment;filename=examSituation.xlsx");
         response.flushBuffer();
         ServletOutputStream outputStream = response.getOutputStream();
+        //导出excel
+        System.out.println(testParamList.size());
+        Workbook workbook = ExcelUtils.exportToExcel(testParamList);
+        workbook.write(outputStream);
+        outputStream.flush();
+        outputStream.close();
+        ExcelUtils.close(workbook);
 
     }
 }

@@ -1,4 +1,4 @@
-package com.anyview.test.utils;
+package com.anyview.test.util;
 
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.UserInfo;

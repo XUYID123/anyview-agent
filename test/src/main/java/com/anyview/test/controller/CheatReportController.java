@@ -3,12 +3,19 @@ package com.anyview.test.controller;
 import com.anyview.dto.ResultDto;
 import com.anyview.test.dto.TestDto;
 import com.anyview.test.entity.CheatReport;
+import com.anyview.test.entity.CheatReportFile;
 import com.anyview.test.mapper.CheatReportMapper;
+import com.anyview.test.service.CheatReportFileService;
 import com.anyview.test.service.CheatReportService;
+import com.anyview.test.service.FileService;
 import com.anyview.test.service.TestService;
-import com.anyview.test.utils.TestApplicationHelper;
+import com.anyview.test.util.TestApplicationHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletResponse;
+import java.io.OutputStream;
 
 @RestController
 @RequestMapping("/test/cheatReport")
@@ -21,7 +28,13 @@ public class CheatReportController {
     private CheatReportService cheatReportService;
 
     @Autowired
+    private CheatReportFileService cheatReportFileService;
+
+    @Autowired
     private TestService testService;
+
+    @Autowired
+    private FileService fileService;
 
     @PostMapping("")
     public ResultDto<?> addCheatReport(@RequestBody CheatReport cheatReport) {
@@ -49,6 +62,25 @@ public class CheatReportController {
 
     }
 
+    @GetMapping("/{id}/file")
+    public ResultDto<?> getCheatReportById(@PathVariable("id") int id) {
+        return ResultDto.buildSuccessData(cheatReportFileService.lambdaQuery().eq(CheatReportFile::getReportId, id).list());
+    }
+
+    @PostMapping("/{id}/upload")
+    public ResultDto<?> uploadReportFile(@PathVariable("id") int reportId, @RequestParam("file") MultipartFile file) {
+        cheatReportFileService.uploadReportFile(file, reportId);
+        return ResultDto.buildSuccessResult();
+    }
+
+    @GetMapping("/file/{filekey}")
+    public void downloadFile(@PathVariable("filekey") String filekey, HttpServletResponse response) {
+        try (OutputStream outputStream = response.getOutputStream()) {
+            fileService.readFile(filekey, outputStream);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
 }
 

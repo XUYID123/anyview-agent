@@ -1,6 +1,6 @@
 package com.anyview.test.controller;
 
-import com.anyview.test.utils.TestApplicationHelper;
+import com.anyview.test.util.TestApplicationHelper;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 

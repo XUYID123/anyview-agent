@@ -46,9 +46,9 @@ public class CourseDesignHtmlFileUtil {
         this.CourseDesignQuestionDto = CourseDesignQuestionDto;
         this.workElementsList = new ArrayList<>();
         addHtmlToWorkElements(CourseDesignQuestionDto.getSubject());
-        addHtmlToWorkElements(CourseDesignQuestionDto.getBeforeClass());
-        addHtmlToWorkElements(CourseDesignQuestionDto.getOnClass());
-        addHtmlToWorkElements(CourseDesignQuestionDto.getAfterClass());
+        addHtmlToWorkElements(CourseDesignQuestionDto.getBasicRequirement());
+        addHtmlToWorkElements(CourseDesignQuestionDto.getTestData());
+        addHtmlToWorkElements(CourseDesignQuestionDto.getSelectContent());
     }
 
     public CourseDesignHtmlFileUtil() {
@@ -138,9 +138,9 @@ public class CourseDesignHtmlFileUtil {
             es.addAll(doc.select("head").select("style"));
         }
         CourseDesignQuestionDto.setSubject(workElementsList.get(0).toString());
-        CourseDesignQuestionDto.setBeforeClass(workElementsList.get(1).toString());
-        CourseDesignQuestionDto.setOnClass(workElementsList.get(2).toString());
-        CourseDesignQuestionDto.setAfterClass(workElementsList.get(3).toString());
+        CourseDesignQuestionDto.setBasicRequirement(workElementsList.get(1).toString());
+        CourseDesignQuestionDto.setTestData(workElementsList.get(2).toString());
+        CourseDesignQuestionDto.setSelectContent(workElementsList.get(3).toString());
         return workElementsList;
     }
 

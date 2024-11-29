@@ -26,4 +26,5 @@ public interface TestScoreMapper extends BaseMapper<TestScore> {
             "WHERE ts.test_id = #{testId}\n" +
             "ORDER BY ts.sid,ts.cid")
     List<StuTestResultDto> getStuTestResultDtoList(Long testId);
+
 }

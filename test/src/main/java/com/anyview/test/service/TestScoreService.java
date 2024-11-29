@@ -11,4 +11,7 @@ public interface TestScoreService extends IService<TestScore> {
     List<TestScore> getStudentScore(Long studentId, Long testId);
 
    StudentTestStatus getStudentTestStatus(Long studentId, Long testId);
+
+   Float studentScore(Long sId,Long cId,Long testId);
+
 }

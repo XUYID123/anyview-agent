@@ -21,11 +21,11 @@ public class TestScoreController {
     private TestScoreService testScoreService;
 
     @PutMapping("/score")
-    public ResultDto<?> updateScore(@RequestParam("testId") Integer testId,
-                                    @RequestParam("sid") Integer sid,
-                                    @RequestParam("cid") Integer cid,
-                                    @RequestParam("eid") Integer eid,
-                                    @RequestParam("pid") Integer pid,
+    public ResultDto<?> updateScore(@RequestParam("testId") Long testId,
+                                    @RequestParam("sid") Long sid,
+                                    @RequestParam("cid") Long cid,
+                                    @RequestParam("eid") Long eid,
+                                    @RequestParam("pid") Long pid,
                                     @RequestParam("passed") Integer passed) {
         TestScore testScore = new TestScore();
         testScore.setSId(sid);

@@ -22,5 +22,4 @@ public interface QuestionService extends BaseService<Long, Question> {
     ResultDto updateQuestion(Question question);
 
 
-
 }

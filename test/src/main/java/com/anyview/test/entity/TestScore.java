@@ -18,14 +18,14 @@ import java.util.Date;
 public class TestScore {
     private Long id;
     @TableField("sid")
-    private Integer sId;
+    private Long sId;
     @TableField("cid")
-    private Integer cId;
-    private Integer testId;
+    private Long cId;
+    private Long testId;
     @TableField("eid")
-    private Integer eId;
+    private Long eId;
     @TableField("pid")
-    private Integer pId;
+    private Long pId;
     private Integer passed;
     private Date updateTime;
 }

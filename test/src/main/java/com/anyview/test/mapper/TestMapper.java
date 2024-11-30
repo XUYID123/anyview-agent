@@ -66,27 +66,27 @@ public interface TestMapper extends BaseMapper<Test> {
 
     @Select("<script>" +
             "SELECT\n" +
-            "\ttest_test.*, \n" +
-            "\tcoursetable.CourseName AS courseName, \n" +
-            "\tteachertable.TName AS createPersonName, \n" +
-            "\tschemetable.VName AS schemeName\n" +
+            "    test_test.*, \n" +
+            "    coursetable.CourseName AS courseName, \n" +
+            "    teachertable.TName AS createPersonName, \n" +
+            "    schemetable.VName AS schemeName\n" +
             "FROM\n" +
-            "\ttest_test\n" +
-            "\tINNER JOIN\n" +
-            "\tcoursetable\n" +
-            "\tON \n" +
-            "\t\ttest_test.course_id = coursetable.CourseID\n" +
-            "\tINNER JOIN\n" +
-            "\tteachertable\n" +
-            "\tON \n" +
-            "\t\ttest_test.create_person_id = teachertable.TID\n" +
-            "\tINNER JOIN\n" +
-            "\tschemetable\n" +
-            "\tON \n" +
-            "\t\ttest_test.v_id = schemetable.VID\n" +
+            "    test_test\n" +
+            "    INNER JOIN\n" +
+            "    coursetable\n" +
+            "    ON \n" +
+            "        test_test.course_id = coursetable.CourseID\n" +
+            "    INNER JOIN\n" +
+            "    teachertable\n" +
+            "    ON \n" +
+            "        test_test.create_person_id = teachertable.TID\n" +
+            "    INNER JOIN\n" +
+            "    schemetable\n" +
+            "    ON \n" +
+            "        test_test.v_id = schemetable.VID\n" +
             "WHERE\n" +
-            "\tteachertable.TID = #{teacherId} AND\n" +
-            "\ttest_test.deleted = 0\n" +
+            "    teachertable.TID = #{teacherId} AND\n" +
+            "    test_test.deleted = 0\n" +
             "<if test='keyWord !=null and keyWord != \"\"'>" +
             "AND test_test.name LIKE CONCAT('%',#{keyWord},'%')" +
             "</if>" +
@@ -94,26 +94,26 @@ public interface TestMapper extends BaseMapper<Test> {
     IPage<TestDto> getTestByTeacherId(IPage<?> page, int teacherId, String keyWord);
 
     @Select("SELECT\n" +
-            "\ttest_test.*, \n" +
-            "\tcoursetable.CourseName AS courseName, \n" +
-            "\tteachertable.TName AS createPersonName, \n" +
-            "\tschemetable.VName AS schemeName\n" +
+            "    test_test.*, \n" +
+            "    coursetable.CourseName AS courseName, \n" +
+            "    teachertable.TName AS createPersonName, \n" +
+            "    schemetable.VName AS schemeName\n" +
             "FROM\n" +
-            "\ttest_test\n" +
-            "\tINNER JOIN\n" +
-            "\tcoursetable\n" +
-            "\tON \n" +
-            "\t\ttest_test.course_id = coursetable.CourseID\n" +
-            "\tINNER JOIN\n" +
-            "\tteachertable\n" +
-            "\tON \n" +
-            "\t\ttest_test.create_person_id = teachertable.TID\n" +
-            "\tINNER JOIN\n" +
-            "\tschemetable\n" +
-            "\tON \n" +
-            "\t\ttest_test.v_id = schemetable.VID\n" +
+            "    test_test\n" +
+            "    INNER JOIN\n" +
+            "    coursetable\n" +
+            "    ON \n" +
+            "        test_test.course_id = coursetable.CourseID\n" +
+            "    INNER JOIN\n" +
+            "    teachertable\n" +
+            "    ON \n" +
+            "        test_test.create_person_id = teachertable.TID\n" +
+            "    INNER JOIN\n" +
+            "    schemetable\n" +
+            "    ON \n" +
+            "        test_test.v_id = schemetable.VID\n" +
             "WHERE\n" +
-            "\ttest_test.id = #{id} AND\n" +
-            "\ttest_test.deleted = 0\n")
+            "    test_test.id = #{id} AND\n" +
+            "    test_test.deleted = 0\n")
     TestDto getTestById(Long id);
 }

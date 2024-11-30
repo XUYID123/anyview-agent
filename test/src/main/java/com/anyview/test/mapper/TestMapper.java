@@ -69,7 +69,16 @@ public interface TestMapper extends BaseMapper<Test> {
             "    test_test.*, \n" +
             "    coursetable.CourseName AS courseName, \n" +
             "    teachertable.TName AS createPersonName, \n" +
-            "    schemetable.VName AS schemeName\n" +
+            "    schemetable.VName AS schemeName,\n" +
+            "    CASE\n" +
+            "        WHEN NOW() &lt; FROM_UNIXTIME(test_test.prepare_time / 1000) THEN '未开始'\n" +
+            "        WHEN NOW() &gt;= FROM_UNIXTIME(test_test.prepare_time / 1000) \n" +
+            "             AND NOW() &lt; FROM_UNIXTIME(test_test.start_time / 1000) THEN '准备开考'\n" +
+            "        WHEN NOW() &gt;= FROM_UNIXTIME(test_test.start_time / 1000) \n" +
+            "             AND NOW() &lt; DATE_ADD(FROM_UNIXTIME(test_test.start_time / 1000), INTERVAL test_test.duration MINUTE) THEN '考试中'\n" +
+            "        WHEN NOW() &gt;= DATE_ADD(FROM_UNIXTIME(test_test.start_time / 1000), INTERVAL test_test.duration MINUTE) THEN '已结束'\n" +
+            "        ELSE '未知状态'\n" +
+            "    END AS test_status\n" +
             "FROM\n" +
             "    test_test\n" +
             "    INNER JOIN\n" +
@@ -89,7 +98,18 @@ public interface TestMapper extends BaseMapper<Test> {
             "    test_test.deleted = 0\n" +
             "<if test='keyWord !=null and keyWord != \"\"'>" +
             "AND test_test.name LIKE CONCAT('%',#{keyWord},'%')" +
-            "</if>" +
+            "</if>\n" +
+            "ORDER BY \n" +
+            "    CASE\n" +
+            "        WHEN NOW() &lt; FROM_UNIXTIME(test_test.prepare_time / 1000) THEN 0\n" +
+            "        WHEN NOW() &gt;= FROM_UNIXTIME(test_test.prepare_time / 1000) \n" +
+            "             AND NOW() &lt; FROM_UNIXTIME(test_test.start_time / 1000) THEN -1\n" +
+            "        WHEN NOW() &gt;= FROM_UNIXTIME(test_test.start_time / 1000) \n" +
+            "             AND NOW() &lt; DATE_ADD(FROM_UNIXTIME(test_test.start_time / 1000), INTERVAL test_test.duration MINUTE) THEN -10\n" +
+            "        WHEN NOW() &gt;= DATE_ADD(FROM_UNIXTIME(test_test.start_time / 1000), INTERVAL test_test.duration MINUTE) THEN 3\n" +
+            "        ELSE -100\n" +
+            "    END ASC,\n" +
+            "        test_test.start_time DESC" +
             "</script>")
     IPage<TestDto> getTestByTeacherId(IPage<?> page, int teacherId, String keyWord);
 

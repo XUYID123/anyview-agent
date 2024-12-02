@@ -137,8 +137,12 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 					throw new RuntimeException("学号" + student.getUsername() + "的姓名与已有信息不符，请检查。所有数据均未写入数据库。");
 				}
 				// 判断要上传的学生的年级是否大于已存在数据的年级
-				if (getStudentGrade(student.getUsername()) < getStudentGrade(selectStudent.getUsername())) { //年级越小越大
-					throw new RuntimeException("不允许将学生加入至往届班级，出错学号：" + student.getUsername() + "。所有数据均未写入数据库。");
+				int uploadStudentGrade = getStudentGrade(student.getUsername());
+				int existStudentGrade = getStudentGrade(selectStudent.getUsername());
+				if (uploadStudentGrade != -1 && existStudentGrade != -1) { // 出现-1说明是非常规学号，如sq
+					if (uploadStudentGrade < existStudentGrade) { //年级越小越大
+						throw new RuntimeException("不允许将学生加入至往届班级，出错学号：" + student.getUsername() + "。所有数据均未写入数据库。");
+					}
 				}
 			}
 
@@ -206,20 +210,19 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 
 	public int getStudentGrade(String username) {
 		// 通过获取学号的第三和第四个字符组成为数字作为年级
-		if (username.length() >= 4) {
-			// 获取第三和第四个字符
-			char thirdChar = username.charAt(2);
-			char fourthChar = username.charAt(3);
-
-			// 将字符组合成新的字符串
-			String combinedString = String.valueOf(thirdChar) + fourthChar;
-
-			// 将新的字符串转换为int型
-			int result = Integer.parseInt(combinedString);
-			return result;
-		} else {
-			throw new RuntimeException("该学生学号过短，无法提取年级");
+		if (username.length() != 10) {
+			// 说明是非常规学号（如312200xxxx），无需提取
+			return -1;
 		}
+		// 获取第三和第四个字符
+		char thirdChar = username.charAt(2);
+		char fourthChar = username.charAt(3);
+
+		// 将字符组合成新的字符串
+		String combinedString = String.valueOf(thirdChar) + fourthChar;
+
+		// 将新的字符串转换为int型
+		return Integer.parseInt(combinedString);
 	}
 
 	@Override

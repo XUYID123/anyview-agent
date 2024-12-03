@@ -104,7 +104,7 @@
 			<if test="loginStatus != null">
 				LoginStatus = #{loginStatus},
 			</if>
-			<if test="email != null">
+			<if test="email != null and email != ''">
 				EMAIL = #{email},
 			</if>
 			<if test="updatedDate != null">

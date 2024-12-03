@@ -15,25 +15,28 @@ import java.util.List;
  * @author suyiiyii
  */
 public interface TestMapper extends BaseMapper<Test> {
-    @Select("SELECT " +
-            "test_test.*, " +
-            "coursetable.CourseName, " +
-            "COUNT( schemecontenttable.VID ) AS questionCount, " +
-            "class_studenttable.CID AS classId, " +
-            "classtable.Cname AS className  " +
-            "FROM " +
-            "class_studenttable " +
-            "INNER JOIN test_testclass ON class_studenttable.CID = test_testclass.class_id " +
-            "INNER JOIN studenttable ON class_studenttable.SID = studenttable.SID " +
-            "INNER JOIN test_test ON test_testclass.test_id = test_test.id " +
-            "INNER JOIN coursetable ON test_test.course_id = coursetable.CourseID " +
-            "INNER JOIN schemetable ON test_test.v_id = schemetable.VID " +
-            "INNER JOIN schemecontenttable ON schemetable.VID = schemecontenttable.VID " +
-            "INNER JOIN classtable ON class_studenttable.CID = classtable.CID  " +
-            "WHERE " +
-            "studenttable.SID = #{studentId}  " +
-            "GROUP BY " +
-            "schemecontenttable.VID ")
+    @Select("SELECT\n" +
+            "	test_test.*,\n" +
+            "	coursetable.CourseName,\n" +
+            "	COUNT( schemecontenttable.VID ) AS questionCount,\n" +
+            "	class_studenttable.CID AS classId,\n" +
+            "	classtable.Cname AS className \n" +
+            "FROM\n" +
+            "	class_studenttable\n" +
+            "	INNER JOIN test_testclass ON class_studenttable.CID = test_testclass.class_id\n" +
+            "	INNER JOIN studenttable ON class_studenttable.SID = studenttable.SID\n" +
+            "	INNER JOIN test_test ON test_testclass.test_id = test_test.id\n" +
+            "	INNER JOIN coursetable ON test_test.course_id = coursetable.CourseID\n" +
+            "	INNER JOIN schemetable ON test_test.v_id = schemetable.VID\n" +
+            "	INNER JOIN schemecontenttable ON schemetable.VID = schemecontenttable.VID\n" +
+            "	INNER JOIN classtable ON class_studenttable.CID = classtable.CID \n" +
+            "WHERE\n" +
+            "	studenttable.SID = #{studentId} \n" +
+            "	AND deleted = 0 \n" +
+            "GROUP BY\n" +
+            "	test_test.id \n" +
+            "ORDER BY\n" +
+            "	test_test.prepare_time DESC")
     List<TestCourseDto> getTestByStudentId(Long studentId);
 
 

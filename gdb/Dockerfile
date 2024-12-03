@@ -1,4 +1,4 @@
-FROM maven:3.9-eclipse-temurin-8 as build
+FROM git.dsvision.net/anyview/maven:3.9-eclipse-temurin-8 as build
 
 WORKDIR /app
 
@@ -42,7 +42,7 @@ RUN mkdir -p /layers && \
     cd /layers && \
     java -Djarmode=layertools -jar /layers/app.jar extract
 
-FROM ubuntu:18.04 as runtime
+FROM git.dsvision.net/anyview/ubuntu:18.04 as runtime
 
 # 换源
 RUN sed -i "s/http:\/\/.*\.ubuntu\.com/http:\/\/mirrors.tuna.tsinghua.edu.cn\/ubuntu/g" /etc/apt/sources.list

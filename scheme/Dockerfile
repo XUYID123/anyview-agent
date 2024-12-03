@@ -1,4 +1,4 @@
-FROM maven:3.9-eclipse-temurin-8 as build
+FROM git.dsvision.net/anyview/maven:3.9-eclipse-temurin-8 as build
 
 WORKDIR /app
 
@@ -42,7 +42,7 @@ RUN mkdir -p /layers && \
     cd /layers && \
     java -Djarmode=layertools -jar /layers/app.jar extract
 
-FROM eclipse-temurin:8-jre as runtime
+FROM git.dsvision.net/anyview/eclipse-temurin:8-jre as runtime
 
 WORKDIR /app
 

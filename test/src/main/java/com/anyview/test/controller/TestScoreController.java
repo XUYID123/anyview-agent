@@ -1,6 +1,7 @@
 package com.anyview.test.controller;
 
 import com.anyview.dto.ResultDto;
+import com.anyview.dto.UserInfo;
 import com.anyview.test.entity.TestScore;
 import com.anyview.test.service.TestScoreService;
 import com.anyview.test.util.TestApplicationHelper;
@@ -74,5 +75,12 @@ public class TestScoreController {
     public ResultDto<?> getStatus(@PathVariable("id") Long testId) {
         Long userId = TestApplicationHelper.getCurrentUserInfo().getId();
         return ResultDto.buildSuccessData(testScoreService.getStudentTestStatus(userId, testId));
+    }
+
+    @GetMapping("/nowScore")
+    public ResultDto<?> getNowScore(@RequestParam("testId") Long testId,@RequestParam("classId") Long classId){
+        UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
+        Long studentId = userInfo.getId();
+        return ResultDto.buildSuccessData(testScoreService.studentScore(studentId,classId,testId));
     }
 }

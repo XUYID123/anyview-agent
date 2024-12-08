@@ -1,6 +1,7 @@
 package com.anyview.test.service.impl;
 
 import com.anyview.test.dto.StudentTestStatus;
+import com.anyview.test.dto.TestStudentDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.entity.TestScore;
 import com.anyview.test.mapper.ProblemMapper;
@@ -13,13 +14,13 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
 public class TestScoreServiceImpl extends ServiceImpl<TestScoreMapper, TestScore> implements TestScoreService {
-
-
     @Autowired
     TestMapper testMapper;
     @Autowired
@@ -50,6 +51,34 @@ public class TestScoreServiceImpl extends ServiceImpl<TestScoreMapper, TestScore
         }
         List<Float> problemScores = problemMapper.getStudentCompletedProblemScore(pIds,test.getVId());
         return problemScores.stream().reduce(0f, Float::sum);
+    }
+
+    @Override
+    public List<TestStudentDto> testStatus(Long testId) {
+        List<TestScore> testScores = this.list(new LambdaQueryWrapper<TestScore>().eq(TestScore::getTestId, testId));
+        Map<Long, Map<Long, List<TestScore>>> groupByClassAndStudent = testScores.stream().collect(Collectors.groupingBy(
+                TestScore::getCId,
+                Collectors.groupingBy(TestScore::getSId)
+        ));
+        List<TestStudentDto> testStudentDtos = new ArrayList<>();
+        for (Map.Entry<Long, Map<Long, List<TestScore>>> entry : groupByClassAndStudent.entrySet()) {
+            Long classId = entry.getKey();
+            for (Map.Entry<Long, List<TestScore>> studentEntry : entry.getValue().entrySet()) {
+                Long studentId = studentEntry.getKey();
+                List<TestScore> scores = studentEntry.getValue();
+                TestStudentDto testStudentDto = new TestStudentDto();
+                testStudentDto.setClassId(classId);
+                testStudentDto.setStudentId(studentId);
+                List<TestStudentDto.ProblemDto> problemDots = scores.stream()
+                        .map(score -> new TestStudentDto.ProblemDto(score.getPId(), score.getPassed()))
+                        .collect(Collectors.toList());
+
+                testStudentDto.setProblemDots(problemDots);
+                testStudentDtos.add(testStudentDto);
+            }
+        }
+
+        return testStudentDtos;
     }
 
 }

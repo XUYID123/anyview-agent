@@ -82,6 +82,12 @@ public class CheatReportController {
         }
     }
 
+    @GetMapping("/myReport")
+    public ResultDto<?> getMyReport(@RequestParam(value = "test_id", required = true) Long testId) {
+        Long userId = TestApplicationHelper.getCurrentUserInfo().getId();
+        return ResultDto.buildSuccessData(cheatReportService.getReportByTest(testId, userId));
+    }
+
 }
 
 

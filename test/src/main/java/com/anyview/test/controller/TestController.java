@@ -5,6 +5,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
 import com.anyview.test.dto.TestCourseDto;
 import com.anyview.test.dto.TestDto;
+import com.anyview.test.dto.TestStatusDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.mapper.TestMapper;
 import com.anyview.test.service.TestService;
@@ -112,7 +113,7 @@ public class TestController {
         return ResultDto.buildSuccessData(testCourseDto);
     }
 
-    @GetMapping("/TestStatus/{id}")
+    //@GetMapping("/TestStatus/{id}")
     public ResultDto<List<StuTestResultVo>> getStuTestResult(@PathVariable("id") Long id) {
         UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
         Test test = testService.getById(id);
@@ -121,6 +122,11 @@ public class TestController {
         }
         List<StuTestResultVo> stuTestResultVos = testService.getStuTestResult(id);
         return ResultDto.buildSuccessData(stuTestResultVos);
+    }
+
+    @GetMapping("/TestAllStatus/{id}")
+    public ResultDto<TestStatusDto> getTestStatus(@PathVariable("id") Long testId) {
+        return ResultDto.buildSuccessData(testService.getTestStatus(testId));
     }
 
 

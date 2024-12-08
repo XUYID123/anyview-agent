@@ -1,6 +1,7 @@
 package com.anyview.test.service.impl;
 
 import com.anyview.test.dto.StudentTestStatus;
+import com.anyview.test.dto.TestScoreDto;
 import com.anyview.test.dto.TestStudentStatusDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.entity.TestScore;
@@ -25,6 +26,8 @@ public class TestScoreServiceImpl extends ServiceImpl<TestScoreMapper, TestScore
     TestMapper testMapper;
     @Autowired
     private ProblemMapper problemMapper;
+    @Autowired
+    private TestScoreMapper testScoreMapper;
 
     @Override
     public List<TestScore> getStudentScore(Long studentId, Long testId) {
@@ -43,29 +46,35 @@ public class TestScoreServiceImpl extends ServiceImpl<TestScoreMapper, TestScore
 
     @Override
     public Float studentScore(Long sId, Long cId, Long testId) {
-        List<TestScore> testScores = this.list(new LambdaQueryWrapper<TestScore>().eq(TestScore::getSId, sId).eq(TestScore::getCId, cId).eq(TestScore::getTestId, testId).eq(TestScore::getPassed,1));
+        List<TestScore> testScores = this.list(new LambdaQueryWrapper<TestScore>().eq(TestScore::getSId, sId).eq(TestScore::getCId, cId).eq(TestScore::getTestId, testId).eq(TestScore::getPassed, 1));
         List<Long> pIds = testScores.stream().map(TestScore::getPId).collect(Collectors.toList());
         Test test = testMapper.getTestById(testId);
-        if (pIds.isEmpty()||test==null){
+        if (pIds.isEmpty() || test == null) {
             return (float) 0;
         }
-        List<Float> problemScores = problemMapper.getStudentCompletedProblemScore(pIds,test.getVId());
+        List<Float> problemScores = problemMapper.getStudentCompletedProblemScore(pIds, test.getVId());
         return problemScores.stream().reduce(0f, Float::sum);
     }
 
     @Override
     public List<TestStudentStatusDto> testStatus(Long testId) {
-        List<TestScore> testScores = this.list(new LambdaQueryWrapper<TestScore>().eq(TestScore::getTestId, testId));
-        Map<Long, Map<Long, List<TestScore>>> groupByClassAndStudent = testScores.stream().collect(Collectors.groupingBy(
+        List<TestScoreDto> testScoreDtos = testScoreMapper.getProblemScore(testId);
+        Map<Long, Map<Long, List<TestScoreDto>>> groupByClassAndStudent = testScoreDtos.stream().collect(Collectors.groupingBy(
                 TestScore::getCId,
                 Collectors.groupingBy(TestScore::getSId)
         ));
         List<TestStudentStatusDto> testStudentStatusDtos = new ArrayList<>();
-        for (Map.Entry<Long, Map<Long, List<TestScore>>> entry : groupByClassAndStudent.entrySet()) {
+        for (Map.Entry<Long, Map<Long, List<TestScoreDto>>> entry : groupByClassAndStudent.entrySet()) {
             Long classId = entry.getKey();
-            for (Map.Entry<Long, List<TestScore>> studentEntry : entry.getValue().entrySet()) {
+            for (Map.Entry<Long, List<TestScoreDto>> studentEntry : entry.getValue().entrySet()) {
                 Long studentId = studentEntry.getKey();
-                List<TestScore> scores = studentEntry.getValue();
+                Float studentScores = 0.0F;
+                List<TestScoreDto> scores = studentEntry.getValue();
+                for (TestScoreDto score : scores) {
+                    if (score.getPassed() == 1) {
+                        studentScores += score.getProblemScore();
+                    }
+                }
                 TestStudentStatusDto testStudentStatusDto = new TestStudentStatusDto();
                 testStudentStatusDto.setClassId(classId);
                 testStudentStatusDto.setStudentId(studentId);
@@ -74,7 +83,7 @@ public class TestScoreServiceImpl extends ServiceImpl<TestScoreMapper, TestScore
                         .collect(Collectors.toList());
                 testStudentStatusDto.setPassNum((int) scores.stream().filter(score -> score.getPassed() == 1).count());
                 testStudentStatusDto.setProblemDots(problemDots);
-                testStudentStatusDto.setScore(studentScore(studentId, classId, testId));
+                testStudentStatusDto.setScore(studentScores);
                 testStudentStatusDtos.add(testStudentStatusDto);
             }
         }

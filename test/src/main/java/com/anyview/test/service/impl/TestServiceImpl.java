@@ -3,8 +3,10 @@ package com.anyview.test.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import com.anyview.test.dto.StuTestResultDto;
 import com.anyview.test.dto.TestDto;
+import com.anyview.test.dto.TestStatusDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.entity.TestClass;
+import com.anyview.test.mapper.ProblemMapper;
 import com.anyview.test.mapper.TestClassMapper;
 import com.anyview.test.mapper.TestMapper;
 import com.anyview.test.mapper.TestScoreMapper;
@@ -34,6 +36,9 @@ public class TestServiceImpl extends ServiceImpl<TestMapper, Test> implements Te
 
     @Autowired
     private TestMapper testMapper;
+
+    @Autowired
+    private ProblemMapper problemMapper;
 
     @Override
     public void createTest(Test test, List<Long> classes) {
@@ -85,5 +90,12 @@ public class TestServiceImpl extends ServiceImpl<TestMapper, Test> implements Te
         TestDto testDto = testMapper.getTestById(testId);
         testDto.setClasses(testMapper.getClasses(testId));
         return testDto;
+    }
+
+    @Override
+    public TestStatusDto getTestStatus(Long testId) {
+        List<TestStatusDto.TestClassDto> testClassDto = testMapper.getTestStudent(testId);
+        List<TestStatusDto.ProblemDto> problemDto = problemMapper.getAllProblem(testId);
+        return new TestStatusDto(testClassDto, problemDto);
     }
 }

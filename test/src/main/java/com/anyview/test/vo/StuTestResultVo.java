@@ -25,10 +25,6 @@ public class StuTestResultVo {
      */
     private String studentNum;
     /**
-     * 考试名称
-     */
-    private String testName;
-    /**
      * 考试问题名称
      */
     private String problemName;

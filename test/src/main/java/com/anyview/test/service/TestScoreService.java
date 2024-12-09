@@ -1,6 +1,7 @@
 package com.anyview.test.service;
 
 import com.anyview.test.dto.StudentTestStatus;
+import com.anyview.test.dto.TestStudentStatusDto;
 import com.anyview.test.entity.TestScore;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -13,5 +14,7 @@ public interface TestScoreService extends IService<TestScore> {
    StudentTestStatus getStudentTestStatus(Long studentId, Long testId);
 
    Float studentScore(Long sId,Long cId,Long testId);
+
+   List<TestStudentStatusDto> testStatus(Long testId);
 
 }

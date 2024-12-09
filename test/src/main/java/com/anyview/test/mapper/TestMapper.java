@@ -1,10 +1,8 @@
 package com.anyview.test.mapper;
 
-import com.anyview.test.dto.ClassDto;
-import com.anyview.test.dto.TestCourseDto;
-import com.anyview.test.dto.TestDto;
-import com.anyview.test.dto.TestProblemDto;
+import com.anyview.test.dto.*;
 import com.anyview.test.entity.Test;
+import com.anyview.test.service.TestStudentService;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.apache.ibatis.annotations.Select;
@@ -139,4 +137,13 @@ public interface TestMapper extends BaseMapper<Test> {
             "    test_test.id = #{id} AND\n" +
             "    test_test.deleted = 0\n")
     TestDto getTestById(Long id);
+
+    //获得某场考试的全部班级学生
+    @Select("SELECT classtable.CID AS classId,studenttable.SID AS studentId,classtable.Cname AS className,studenttable.SName AS studentName,studenttable.Sno AS studentNum\n" +
+            "FROM test_testclass\n" +
+            "INNER JOIN class_studenttable ON class_studenttable.CID = test_testclass.class_id\n" +
+            "INNER JOIN classtable ON classtable.CID = class_studenttable.CID\n" +
+            "INNER JOIN studenttable ON studenttable.SID = class_studenttable.SID\n" +
+            "WHERE test_testclass.test_id = #{testId}")
+    List<TestStatusDto.TestClassDto> getTestStudent(Long testId);
 }

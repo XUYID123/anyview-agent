@@ -1,6 +1,7 @@
 package com.anyview.test.service.impl;
 
 import com.anyview.test.dto.StudentTestStatus;
+import com.anyview.test.dto.TestStudentStatusDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.entity.TestScore;
 import com.anyview.test.mapper.ProblemMapper;
@@ -13,17 +14,19 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
 public class TestScoreServiceImpl extends ServiceImpl<TestScoreMapper, TestScore> implements TestScoreService {
-
-
     @Autowired
     TestMapper testMapper;
     @Autowired
     private ProblemMapper problemMapper;
+    @Autowired
+    private TestScoreMapper testScoreMapper;
 
     @Override
     public List<TestScore> getStudentScore(Long studentId, Long testId) {
@@ -42,14 +45,41 @@ public class TestScoreServiceImpl extends ServiceImpl<TestScoreMapper, TestScore
 
     @Override
     public Float studentScore(Long sId, Long cId, Long testId) {
-        List<TestScore> testScores = this.list(new LambdaQueryWrapper<TestScore>().eq(TestScore::getSId, sId).eq(TestScore::getCId, cId).eq(TestScore::getTestId, testId).eq(TestScore::getPassed,1));
+        List<TestScore> testScores = this.list(new LambdaQueryWrapper<TestScore>().eq(TestScore::getSId, sId).eq(TestScore::getCId, cId).eq(TestScore::getTestId, testId).eq(TestScore::getPassed, 1));
         List<Long> pIds = testScores.stream().map(TestScore::getPId).collect(Collectors.toList());
         Test test = testMapper.getTestById(testId);
-        if (pIds.isEmpty()||test==null){
+        if (pIds.isEmpty() || test == null) {
             return (float) 0;
         }
-        List<Float> problemScores = problemMapper.getStudentCompletedProblemScore(pIds,test.getVId());
+        List<Float> problemScores = problemMapper.getStudentCompletedProblemScore(pIds, test.getVId());
         return problemScores.stream().reduce(0f, Float::sum);
+    }
+
+    @Override
+    public List<TestStudentStatusDto> testStatus(Long testId) {
+        List<TestScore> testScoreDtos = this.list(new LambdaQueryWrapper<TestScore>().eq(TestScore::getTestId, testId));;
+        Map<Long, Map<Long, List<TestScore>>> groupByClassAndStudent = testScoreDtos.stream().collect(Collectors.groupingBy(
+                TestScore::getCId,
+                Collectors.groupingBy(TestScore::getSId)
+        ));
+        List<TestStudentStatusDto> testStudentStatusDtos = new ArrayList<>();
+        for (Map.Entry<Long, Map<Long, List<TestScore>>> entry : groupByClassAndStudent.entrySet()) {
+            Long classId = entry.getKey();
+            for (Map.Entry<Long, List<TestScore>> studentEntry : entry.getValue().entrySet()) {
+                Long studentId = studentEntry.getKey();
+                List<TestScore> scores = studentEntry.getValue();
+                TestStudentStatusDto testStudentStatusDto = new TestStudentStatusDto();
+                testStudentStatusDto.setClassId(classId);
+                testStudentStatusDto.setStudentId(studentId);
+                List<TestStudentStatusDto.ProblemDto> problemDots = scores.stream()
+                        .map(score -> new TestStudentStatusDto.ProblemDto(score.getPId(), score.getPassed()))
+                        .collect(Collectors.toList());
+                testStudentStatusDto.setProblemDots(problemDots);
+                testStudentStatusDtos.add(testStudentStatusDto);
+            }
+        }
+
+        return testStudentStatusDtos;
     }
 
 }

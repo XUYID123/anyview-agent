@@ -96,6 +96,7 @@
 		    AND e.Enabled = 1
 		  	AND e.SID = #{sid}
 		    AND e.VID = #{vid}
+		    AND e.VID = sc.VID
 		    AND e.CID = #{cid}
 		GROUP BY p.PID
 		ORDER BY p.chapter, p.PName

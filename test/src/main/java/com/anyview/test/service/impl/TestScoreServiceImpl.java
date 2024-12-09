@@ -1,7 +1,6 @@
 package com.anyview.test.service.impl;
 
 import com.anyview.test.dto.StudentTestStatus;
-import com.anyview.test.dto.TestScoreDto;
 import com.anyview.test.dto.TestStudentStatusDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.entity.TestScore;

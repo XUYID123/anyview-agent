@@ -128,8 +128,8 @@ public class TestController {
         return ResultDto.buildSuccessData(stuTestResultVos);
     }
 
-    @GetMapping("/TestAllStatus/{id}")
-    public ResultDto<TestStatusDto> getAllTestStatus(@PathVariable("id") Long testId) {
+    @GetMapping("/TestAllInfo/{id}")
+    public ResultDto<TestStatusDto> getAllTestInfo(@PathVariable("id") Long testId) {
         return ResultDto.buildSuccessData(testService.getTestStatus(testId));
     }
 

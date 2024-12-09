@@ -1,7 +1,6 @@
 package com.anyview.test.mapper;
 
 import com.anyview.test.dto.StuTestResultDto;
-import com.anyview.test.dto.TestScoreDto;
 import com.anyview.test.entity.TestScore;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Select;

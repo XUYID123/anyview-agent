@@ -33,6 +33,7 @@ public class TestStatusDto {
     public static class ProblemDto{
         private Long pid;
         private String problemName;
+        private Float score;
     }
 }
 

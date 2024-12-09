@@ -36,7 +36,7 @@ public interface ProblemMapper extends BaseMapper<Problem> {
 
 
     //获得某次考试的问题
-    @Select("SELECT problemtable.PID AS pid,problemtable.PName AS problemName FROM test_test\n" +
+    @Select("SELECT problemtable.PID AS pid,problemtable.PName AS problemName,schemecontenttable.Score AS score FROM test_test\n" +
             "INNER JOIN schemecontenttable ON schemecontenttable.VID = test_test.v_id\n" +
             "INNER JOIN problemtable ON problemtable.PID = schemecontenttable.PID\n" +
             "WHERE test_test.id = #{testId}\n")

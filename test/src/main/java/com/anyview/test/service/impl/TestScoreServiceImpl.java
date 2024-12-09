@@ -58,32 +58,24 @@ public class TestScoreServiceImpl extends ServiceImpl<TestScoreMapper, TestScore
 
     @Override
     public List<TestStudentStatusDto> testStatus(Long testId) {
-        List<TestScoreDto> testScoreDtos = testScoreMapper.getProblemScore(testId);
-        Map<Long, Map<Long, List<TestScoreDto>>> groupByClassAndStudent = testScoreDtos.stream().collect(Collectors.groupingBy(
+        List<TestScore> testScoreDtos = this.list(new LambdaQueryWrapper<TestScore>().eq(TestScore::getTestId, testId));;
+        Map<Long, Map<Long, List<TestScore>>> groupByClassAndStudent = testScoreDtos.stream().collect(Collectors.groupingBy(
                 TestScore::getCId,
                 Collectors.groupingBy(TestScore::getSId)
         ));
         List<TestStudentStatusDto> testStudentStatusDtos = new ArrayList<>();
-        for (Map.Entry<Long, Map<Long, List<TestScoreDto>>> entry : groupByClassAndStudent.entrySet()) {
+        for (Map.Entry<Long, Map<Long, List<TestScore>>> entry : groupByClassAndStudent.entrySet()) {
             Long classId = entry.getKey();
-            for (Map.Entry<Long, List<TestScoreDto>> studentEntry : entry.getValue().entrySet()) {
+            for (Map.Entry<Long, List<TestScore>> studentEntry : entry.getValue().entrySet()) {
                 Long studentId = studentEntry.getKey();
-                Float studentScores = 0.0F;
-                List<TestScoreDto> scores = studentEntry.getValue();
-                for (TestScoreDto score : scores) {
-                    if (score.getPassed() == 1) {
-                        studentScores += score.getProblemScore();
-                    }
-                }
+                List<TestScore> scores = studentEntry.getValue();
                 TestStudentStatusDto testStudentStatusDto = new TestStudentStatusDto();
                 testStudentStatusDto.setClassId(classId);
                 testStudentStatusDto.setStudentId(studentId);
                 List<TestStudentStatusDto.ProblemDto> problemDots = scores.stream()
                         .map(score -> new TestStudentStatusDto.ProblemDto(score.getPId(), score.getPassed()))
                         .collect(Collectors.toList());
-                testStudentStatusDto.setPassNum((int) scores.stream().filter(score -> score.getPassed() == 1).count());
                 testStudentStatusDto.setProblemDots(problemDots);
-                testStudentStatusDto.setScore(studentScores);
                 testStudentStatusDtos.add(testStudentStatusDto);
             }
         }

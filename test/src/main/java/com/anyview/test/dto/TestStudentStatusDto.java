@@ -15,8 +15,6 @@ import java.util.List;
 public class TestStudentStatusDto {
     private Long classId;
     private Long studentId;
-    private Integer passNum;
-    private Float score;
     List<ProblemDto> problemDots;
 
     @Data

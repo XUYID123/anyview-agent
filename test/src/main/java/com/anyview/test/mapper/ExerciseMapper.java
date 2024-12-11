@@ -14,7 +14,7 @@ public interface ExerciseMapper extends BaseMapper<Exercise> {
     @Select("SELECT exercisetable.SID AS studentId,exercisetable.CID AS classId,exercisetable.ExerciseStatus AS status,exercisetable.PID AS problemId FROM exercisetable\n" +
             "INNER JOIN test_test ON test_test.v_id = exercisetable.VID\n" +
             "INNER JOIN test_testclass ON test_testclass.test_id = test_test.id\n" +
-            "WHERE test_test.id = 99 AND test_testclass.class_id = exercisetable.CID\n" +
+            "WHERE test_test.id = #{testId} AND test_testclass.class_id = exercisetable.CID\n" +
             "AND exercisetable.CreateTime >= test_test.prepare_time")
     List<ExerciseStatusDto> getAllStudentStatus(Long testId);
 }

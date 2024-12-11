@@ -22,6 +22,6 @@ public class TestStudentStatusDto {
     @NoArgsConstructor
     public static class ProblemDto{
         private Long pid;
-        private Integer passed;
+        private Integer status;
     }
 }

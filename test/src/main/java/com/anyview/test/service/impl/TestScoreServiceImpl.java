@@ -55,31 +55,5 @@ public class TestScoreServiceImpl extends ServiceImpl<TestScoreMapper, TestScore
         return problemScores.stream().reduce(0f, Float::sum);
     }
 
-    @Override
-    public List<TestStudentStatusDto> testStatus(Long testId) {
-        List<TestScore> testScoreDtos = this.list(new LambdaQueryWrapper<TestScore>().eq(TestScore::getTestId, testId));;
-        Map<Long, Map<Long, List<TestScore>>> groupByClassAndStudent = testScoreDtos.stream().collect(Collectors.groupingBy(
-                TestScore::getCId,
-                Collectors.groupingBy(TestScore::getSId)
-        ));
-        List<TestStudentStatusDto> testStudentStatusDtos = new ArrayList<>();
-        for (Map.Entry<Long, Map<Long, List<TestScore>>> entry : groupByClassAndStudent.entrySet()) {
-            Long classId = entry.getKey();
-            for (Map.Entry<Long, List<TestScore>> studentEntry : entry.getValue().entrySet()) {
-                Long studentId = studentEntry.getKey();
-                List<TestScore> scores = studentEntry.getValue();
-                TestStudentStatusDto testStudentStatusDto = new TestStudentStatusDto();
-                testStudentStatusDto.setClassId(classId);
-                testStudentStatusDto.setStudentId(studentId);
-                List<TestStudentStatusDto.ProblemDto> problemDots = scores.stream()
-                        .map(score -> new TestStudentStatusDto.ProblemDto(score.getPId(), score.getPassed()))
-                        .collect(Collectors.toList());
-                testStudentStatusDto.setProblemDots(problemDots);
-                testStudentStatusDtos.add(testStudentStatusDto);
-            }
-        }
-
-        return testStudentStatusDtos;
-    }
 
 }

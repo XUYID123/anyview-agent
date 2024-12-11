@@ -9,6 +9,7 @@ import com.anyview.test.dto.TestStatusDto;
 import com.anyview.test.dto.TestStudentStatusDto;
 import com.anyview.test.entity.Test;
 import com.anyview.test.mapper.TestMapper;
+import com.anyview.test.service.ExerciseService;
 import com.anyview.test.service.TestScoreService;
 import com.anyview.test.service.TestService;
 import com.anyview.test.util.TestApplicationHelper;
@@ -36,7 +37,7 @@ public class TestController {
     @Autowired
     private TestMapper testMapper;
     @Autowired
-    private TestScoreService testScoreService;
+    private ExerciseService exerciseService;
 
     @GetMapping("/test")
     public ResultDto<?> test(@RequestParam(value = "size", defaultValue = "10") int size,
@@ -135,7 +136,7 @@ public class TestController {
 
     @GetMapping("/TestStatus/{id}")
     public ResultDto<List<TestStudentStatusDto>> getTestStatus(@PathVariable("id") Long testId){
-        return ResultDto.buildSuccessData(testScoreService.testStatus(testId));
+        return ResultDto.buildSuccessData(exerciseService.testStatus(testId));
     }
 
 

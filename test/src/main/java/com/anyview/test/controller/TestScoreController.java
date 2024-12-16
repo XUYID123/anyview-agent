@@ -83,4 +83,13 @@ public class TestScoreController {
         Long studentId = userInfo.getId();
         return ResultDto.buildSuccessData(testScoreService.studentScore(studentId,classId,testId));
     }
+
+
+    @PostMapping("/{id}/reportFinish")
+    public ResultDto<?> reportFinish(@PathVariable("id") Long testId, Long takeTime) {
+        UserInfo userInfo = TestApplicationHelper.getCurrentUserInfo();
+        testScoreService.reportFinish(testId, userInfo.getId(), takeTime);
+        return ResultDto.buildSuccessMessage("交卷成功");
+    }
+
 }

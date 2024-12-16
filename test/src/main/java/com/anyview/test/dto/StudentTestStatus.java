@@ -16,6 +16,7 @@ public class StudentTestStatus {
     private Test test;
     private int finished;
     private Long finishAt;
+    private Long takeTime;
 
     @Data
     @AllArgsConstructor

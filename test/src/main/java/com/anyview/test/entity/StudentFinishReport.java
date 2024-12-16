@@ -18,4 +18,5 @@ public class StudentFinishReport {
     Long sid;
     Long finishAt;
     Long finish;
+    Long takeTime;
 }

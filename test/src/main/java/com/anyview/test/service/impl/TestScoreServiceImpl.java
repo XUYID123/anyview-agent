@@ -46,6 +46,7 @@ public class TestScoreServiceImpl extends ServiceImpl<TestScoreMapper, TestScore
             testStatus.setFinished(1);
             StudentFinishReport studentFinishReport = studentFinishReportMapper.selectOne(new LambdaQueryWrapper<StudentFinishReport>().eq(StudentFinishReport::getTestId, testId).eq(StudentFinishReport::getSid, studentId));
             testStatus.setFinishAt(studentFinishReport.getFinishAt());
+            testStatus.setTakeTime(studentFinishReport.getTakeTime());
         } else {
             testStatus.setFinished(0);
             testStatus.setFinishAt(-1L);
@@ -67,12 +68,12 @@ public class TestScoreServiceImpl extends ServiceImpl<TestScoreMapper, TestScore
 
 
     @Override
-    public void reportFinish(Long testId, Long sid) {
+    public void reportFinish(Long testId, Long sid, Long takeTime) {
         if (studentFinishReportMapper.selectCount(new LambdaQueryWrapper<StudentFinishReport>().eq(StudentFinishReport::getTestId, testId).eq(StudentFinishReport::getSid, sid)) > 0) {
             return;
         }
         // 添加一条这样子的记录，代表已经交卷
-        studentFinishReportMapper.insert(new StudentFinishReport(null, testId, sid, System.currentTimeMillis(), 1L));
+        studentFinishReportMapper.insert(new StudentFinishReport(null, testId, sid, System.currentTimeMillis(), 1L,takeTime));
     }
 
 

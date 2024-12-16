@@ -15,5 +15,5 @@ public interface TestScoreService extends IService<TestScore> {
 
    Float studentScore(Long sId,Long cId,Long testId);
 
-    void reportFinish(Long testId, Long sid);
+    void reportFinish(Long testId, Long sid, Long takeTime);
 }

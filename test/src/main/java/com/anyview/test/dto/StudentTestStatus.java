@@ -14,6 +14,8 @@ public class StudentTestStatus {
 
     private List<Score> scores;
     private Test test;
+    private int finished;
+    private Long finishAt;
 
     @Data
     @AllArgsConstructor

@@ -1082,7 +1082,7 @@ public class Gdb {
         order += 1;
         //下面746-753行是对这次运行是否正确，以及不同运行状态下对本次运行结果的取舍问题
         //data.getOutput().replace(outputText, "")这步是把check函数之前的输出先暂时隐藏，只看本次结果是否有riht或者error，以此判断是否正确
-        boolean flag = data.getOutput().replace(outputText, "").contains("=RIGHT=");//=RIGHT= -ERROR-
+        boolean flag = data.getOutput().replace(outputText, "").contains("-ERROR-");//=RIGHT= -ERROR-
         //保存输出结果，如果不包含repeat(既第一次运行或者调试)把之前的运行结果添加至outputText(gdb类里面的)
         if (!status.contains("Repeat")) {
             outputText.append(data.getOutput().replace(outputText, ""));
@@ -1096,7 +1096,7 @@ public class Gdb {
             outputText.append(data.getOutput().replace(outputText, "").trim()).append("\n");
         }
         //如果错了
-        if (!flag) {
+        if (flag) {
             //运行错误次数加1
             error_num += 1;
             //如果是第一次运行且错了，如果是重复运行且当前运行数据是错误数据

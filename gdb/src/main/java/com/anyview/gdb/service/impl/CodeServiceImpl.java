@@ -196,10 +196,12 @@ public class CodeServiceImpl implements CodeService {
             // 获取错误测试集合
             errorOrder = JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class);
             //把当前题目的随机值种子和随机值给到codeHandler
+            //重复方法
             codeHandler.setRandom(exercise.getRandom(),JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
             codeHandler.setRandomSeedAndErrorOrder(exercise.getRandom(),JSON.toJavaObject(JSON.parseObject(exercise.getErrorOrder()), Map.class));
         }
         runFormat.setContent(question.getContent());
+        //核心方法
         Data data = codeHandler.runGroup(runFormat);
         Map<String, Object> dtoMap = MapUtil.obj2Map(exercise, RUN_ERROR_COUNT, RUN_RIGHT_COUNT);
         boolean passed = data.getRight_num() > 0 && data.getError_num() == 0 && errorOrder.isEmpty() && "".equals(data.getException());

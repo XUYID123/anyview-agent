@@ -79,5 +79,4 @@ class GdbApplicationTests {
 	@Resource
 	private ExerciseVersionService exerciseVersionService;
 
-
 }

@@ -266,6 +266,12 @@
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>
                     <version>${spring-boot-maven-plugin}</version>
+                    <configuration>
+                        <!--开启分层编译支持-->
+                        <layers>
+                            <enabled>true</enabled>
+                        </layers>
+                    </configuration>
                 </plugin>
                 <!--添加配置跳过测试-->
                 <plugin>
@@ -286,9 +292,9 @@
                         <source>1.8</source>
                         <target>1.8</target>
                         <!--开启分层编译支持-->
-                        <layers>
+                        <!--<layers>
                             <enabled>true</enabled>
-                        </layers>
+                        </layers>-->
                     </configuration>
                 </plugin>
             </plugins>

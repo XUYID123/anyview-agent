@@ -36,10 +36,14 @@ public class CourseArrangeServiceImpl extends BaseServiceImpl<Long, CourseArrang
         List<String> termList;
         if (userInfo.isSuperManager()) {
             termList = courseArrangeDao.termList(null, unId, null);
+            termList.add(AnyviewSystemUtil.getThisTerm());
         } else if (userInfo.isSchoolManager()) {
             termList = courseArrangeDao.termList(null, userInfo.getSchoolId(), null);
+            termList.add(AnyviewSystemUtil.getThisTerm());
         } else if (userInfo.isTeacher()) {
             termList = courseArrangeDao.termList(userInfo.getId(), null, null);
+            // 补充获取当前学期
+            termList.add(AnyviewSystemUtil.getThisTerm());
         } else {
             // 学生只可选当前学期
             LinkedList<String> res = new LinkedList<>();

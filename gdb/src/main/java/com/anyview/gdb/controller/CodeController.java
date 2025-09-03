@@ -91,7 +91,6 @@ public class CodeController {
     @UpdateXdbLastOperateTime
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
         compileFormat.setStuCode(DecodeUtil.decode(compileFormat.getStuCode()));
-        log.info("解密后："+compileFormat.getStuCode());
         return codeService.executeCompile(compileFormat);
     }
 

@@ -30,7 +30,7 @@ public class LabExerciseController {
     @PostMapping("/saveCode")
     @XdbControllerLog(description = "用户请求保存代码操作")
     public ResultDto<?> saveCode(@RequestBody LabExerciseCodeInfo labExerciseCodeInfo) {
-        //labExerciseCodeInfo.setCodeInfo(DecodeUtil.decodeList(labExerciseCodeInfo.getCodeInfo()));
+        labExerciseCodeInfo.setCodeInfo(DecodeUtil.decodeList(labExerciseCodeInfo.getCodeInfo()));
         return labExerciseService.saveCode(labExerciseCodeInfo.getLabExerciseId(),
                 labExerciseCodeInfo.getCodeInfo(),
                 GdbApplicationHelper.getCurrentUserInfo().isTeacher());

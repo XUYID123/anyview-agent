@@ -116,6 +116,7 @@ public class CodeController {
     @XdbControllerLog(description = "用户请求执行程序输入操作")
     @UpdateXdbLastOperateTime
     public ResultDto<?> exeInput(ExeInputFormat exeInputFormat) {
+
         exeInputFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return codeService.executeExeInput(exeInputFormat);
     }

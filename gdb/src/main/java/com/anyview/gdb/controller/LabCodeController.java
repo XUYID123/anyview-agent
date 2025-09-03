@@ -4,6 +4,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.LabCodeService;
+import com.anyview.gdb.utils.DecodeUtil;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.dto.lab.CompileInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.ExeInputInfo;
@@ -33,6 +34,7 @@ public class LabCodeController {
     @XdbControllerLog(description = "用户请求执行编译操作")
     @UpdateXdbLastOperateTime
     public ResultDto<?> compile(@RequestBody CompileInfo compileInfo) throws TransformerConfigurationException {
+        compileInfo.setCodeInfos(DecodeUtil.decodeList(compileInfo.getCodeInfos()));
         return labCodeService.executeCompile(compileInfo);
     }
 

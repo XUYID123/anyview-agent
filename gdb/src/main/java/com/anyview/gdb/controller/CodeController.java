@@ -90,7 +90,6 @@ public class CodeController {
     @XdbControllerLog(description = "用户请求执行编译操作")
     @UpdateXdbLastOperateTime
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
-
         String s1=compileFormat.getStuCode();
         compileFormat.setStuCode(DecodeUtil.decode(compileFormat.getStuCode()));
         String s2=compileFormat.getStuCode();

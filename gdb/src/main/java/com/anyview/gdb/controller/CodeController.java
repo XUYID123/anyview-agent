@@ -89,7 +89,7 @@ public class CodeController {
     @XdbControllerLog(description = "用户请求执行编译操作")
     @UpdateXdbLastOperateTime
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
-        //compileFormat.setStuCode(DecodeUtil.decode(compileFormat.getStuCode()));
+        compileFormat.setStuCode(DecodeUtil.decode(compileFormat.getStuCode()));
         return codeService.executeCompile(compileFormat);
     }
 
@@ -115,7 +115,7 @@ public class CodeController {
     @XdbControllerLog(description = "用户请求执行程序输入操作")
     @UpdateXdbLastOperateTime
     public ResultDto<?> exeInput(ExeInputFormat exeInputFormat) {
-        //exeInputFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
+        exeInputFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return codeService.executeExeInput(exeInputFormat);
     }
 

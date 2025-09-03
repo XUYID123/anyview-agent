@@ -7,6 +7,7 @@ import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.CodeService;
 import com.anyview.gdb.service.DebugService;
+import com.anyview.gdb.utils.DecodeUtil;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.CodeHandler;
 import com.anyview.gdb.utils.debugger.core.dto.CompileFormat;
@@ -88,6 +89,7 @@ public class CodeController {
     @XdbControllerLog(description = "用户请求执行编译操作")
     @UpdateXdbLastOperateTime
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
+        compileFormat.setStuCode(DecodeUtil.decode(compileFormat.getStuCode()));
         return codeService.executeCompile(compileFormat);
     }
 
@@ -100,6 +102,7 @@ public class CodeController {
     @XdbControllerLog(description = "用户请求执行成组运行操作")
     @UpdateXdbLastOperateTime
     public ResultDto<?> runGroup(RunFormat runFormat) throws TransformerConfigurationException {
+        runFormat.setStuCode(DecodeUtil.decode(runFormat.getStuCode()));
         return codeService.executeRunGroup(runFormat);
     }
 

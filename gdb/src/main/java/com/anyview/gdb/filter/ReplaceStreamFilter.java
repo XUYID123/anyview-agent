@@ -27,6 +27,19 @@
 //    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
 //        RequestWrapper requestWrapper = new RequestWrapper((HttpServletRequest) request);
 //
+//        //GET请求不加密
+//        if (requestWrapper.getMethod().equals("GET")) {
+//            chain.doFilter(requestWrapper, response);
+//            return;
+//        }
+//
+//        //Feign调用，内部请求，按照不加密的逻辑放行
+//        //前端 --> A  -->  B  -->  C
+//        if (requestWrapper.getHeader(FeignConstant.SOURCE_KEY).equals(FeignConstant.SOURCE_VALUE)) {
+//            chain.doFilter(requestWrapper, response);
+//            return;
+//        }
+//
 //        //读出json请求体
 //        StringBuffer buffer = new StringBuffer();
 //        String line = null;

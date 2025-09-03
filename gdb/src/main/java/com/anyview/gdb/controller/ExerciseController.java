@@ -4,6 +4,7 @@ import com.anyview.dto.ResultDto;
 import com.anyview.gdb.dto.ExerciseCodeFormat;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.ExerciseService;
+import com.anyview.gdb.utils.DecodeUtil;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -34,6 +35,7 @@ public class ExerciseController {
     @PostMapping("/saveStudentCode")
     @XdbControllerLog(description = "用户请求保存代码操作")
     public ResultDto<?> saveStudentCode(@RequestBody ExerciseCodeFormat exerciseCodeFormat) throws Exception {
+        exerciseCodeFormat.setStudentCode(DecodeUtil.decode(exerciseCodeFormat.getStudentCode()));
         return exerciseService.saveStudentCode(exerciseCodeFormat.getEID(),
                 exerciseCodeFormat.getStudentCode(),
                 GdbApplicationHelper.getCurrentUserInfo().isTeacher(), exerciseCodeFormat.getAutoSave());

@@ -102,7 +102,7 @@ public class CodeController {
     @XdbControllerLog(description = "用户请求执行成组运行操作")
     @UpdateXdbLastOperateTime
     public ResultDto<?> runGroup(RunFormat runFormat) throws TransformerConfigurationException {
-        //runFormat.setStuCode(DecodeUtil.decode(runFormat.getStuCode()));
+
         return codeService.executeRunGroup(runFormat);
     }
 

@@ -42,6 +42,7 @@ public class LabCodeController {
     @XdbControllerLog(description = "用户请求执行编译操作")
     @UpdateXdbLastOperateTime
     public ResultDto<?> run(@RequestBody RunInfo runInfo) throws TransformerConfigurationException {
+        runInfo.setCodeInfos(DecodeUtil.decodeList(runInfo.getCodeInfos()));
         return labCodeService.executeRun(runInfo);
     }
     /**

@@ -3,6 +3,7 @@ package com.anyview.gdb.controller;
 import com.anyview.gdb.aop.annotation.UpdateLastDebugTime;
 import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
+import com.anyview.gdb.utils.DecodeUtil;
 import com.anyview.gdb.utils.debugger.core.dto.*;
 import com.anyview.dto.ResultDto;
 import com.anyview.gdb.service.DebugService;
@@ -37,6 +38,7 @@ public class DebugController {
     @XdbControllerLog(description = "用户请求开始调试操作")
     @UpdateXdbLastOperateTime
     public ResultDto<?> startDebugger(DebugFormat debugFormat) {
+        debugFormat.setStuCode(DecodeUtil.decode(debugFormat.getStuCode()));
         debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeStartDebug(debugFormat);
     }

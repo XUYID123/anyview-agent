@@ -5,6 +5,7 @@ import com.anyview.gdb.aop.annotation.UpdateLastDebugTime;
 import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.LabDebugService;
+import com.anyview.gdb.utils.DecodeUtil;
 import com.anyview.gdb.utils.GdbApplicationHelper;
 import com.anyview.gdb.utils.debugger.core.dto.codeData.WatchPointInfo;
 import com.anyview.gdb.utils.debugger.core.dto.lab.*;
@@ -34,6 +35,7 @@ public class LabDebugController {
     @UpdateXdbLastOperateTime
     @UpdateLastDebugTime
     public ResultDto<?> startDebugger(@RequestBody DebugInfo debugInfo){
+        debugInfo.setContent(DecodeUtil.decode(debugInfo.getContent()));
         debugInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeStartDebug(debugInfo);
     }

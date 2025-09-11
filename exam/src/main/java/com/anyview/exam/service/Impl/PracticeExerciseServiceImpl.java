@@ -6,6 +6,7 @@ import com.anyview.dao.*;
 import com.anyview.dto.*;
 import com.anyview.entity.*;
 import com.anyview.exam.service.*;
+import com.anyview.exam.util.Base64Util;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.service.impl.BaseServiceImpl;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -363,7 +364,9 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             if (IterableUtils.isEmpty(practiceQuestionSolutions)) {
                 return ResultDto.buildSuccessData(new PracticeQuestionSolution());
             }
-            return ResultDto.buildSuccessData(practiceQuestionSolutions.get(0));
+            PracticeQuestionSolution practiceQuestionSolution=practiceQuestionSolutions.get(0);
+            practiceQuestionSolution.setSolutionContent(Base64Util.encode(practiceQuestionSolution.getSolutionContent()));
+            return ResultDto.buildSuccessData(practiceQuestionSolution);
         }
         return ResultDto.buildSuccessData("暂存成功！");
     }

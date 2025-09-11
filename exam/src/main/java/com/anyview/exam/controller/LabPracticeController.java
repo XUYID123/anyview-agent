@@ -8,7 +8,7 @@ import com.anyview.entity.LabPracticeContent;
 import com.anyview.entity.PracticeQuestionExercise;
 import com.anyview.exam.constants.RedisConstants;
 import com.anyview.exam.service.PracticeExerciseService;
-import com.anyview.exam.util.DecodeUtil;
+import com.anyview.exam.util.Base64Util;
 import com.anyview.exam.util.ExamApplicationHelper;
 import com.anyview.exam.util.RedisUtil;
 import io.lettuce.core.RedisException;
@@ -44,7 +44,7 @@ public class LabPracticeController {
      */
     @PostMapping("/submit")
     public ResultDto<?> submit(@RequestBody PracticeQuestionExercise pqe) {
-        pqe.setExerciseContent(DecodeUtil.decode(pqe.getExerciseContent()));
+        pqe.setExerciseContent(Base64Util.decode(pqe.getExerciseContent()));
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
         return practiceExerciseService.submitForLab(user, pqe);
     }

@@ -463,7 +463,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         }
         //加密返回的题解和学生答案
         PracticeQuestionSolution practiceQuestionSolution = exercise.getPracticeQuestionSolution();
-        practiceQuestionSolution.setSolutionContent(Base64Util.encode(practiceQuestionSolution.getSolutionContent()));
+        practiceQuestionSolution.setSolutionContent("aaa");
         exercise.setPracticeQuestionSolution(practiceQuestionSolution);
         exercise.setExerciseContent(Base64Util.encode(exercise.getExerciseContent()));
         return ResultDto.buildSuccessData(exercise);

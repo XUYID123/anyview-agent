@@ -46,7 +46,8 @@ public class LabPracticeController {
     public ResultDto<?> submit(@RequestBody PracticeQuestionExercise pqe) {
         pqe.setExerciseContent(Base64Util.decode(pqe.getExerciseContent()));
         UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        return practiceExerciseService.submitForLab(user, pqe);
+        return ResultDto.buildSuccessData(pqe);
+        //return practiceExerciseService.submitForLab(user, pqe);
     }
 
     /**

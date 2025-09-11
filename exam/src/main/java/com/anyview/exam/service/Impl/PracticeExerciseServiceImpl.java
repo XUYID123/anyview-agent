@@ -364,9 +364,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             if (IterableUtils.isEmpty(practiceQuestionSolutions)) {
                 return ResultDto.buildSuccessData(new PracticeQuestionSolution());
             }
-            PracticeQuestionSolution practiceQuestionSolution=practiceQuestionSolutions.get(0);
-            practiceQuestionSolution.setSolutionContent(Base64Util.encode(practiceQuestionSolution.getSolutionContent()));
-            return ResultDto.buildSuccessData(practiceQuestionSolution);
+            return ResultDto.buildSuccessData(practiceQuestionSolutions.get(0));
         }
         return ResultDto.buildSuccessData("暂存成功！");
     }
@@ -463,6 +461,11 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 exercise.setPracticeQuestionSolution(new PracticeQuestionSolution());
             }
         }
+        //加密返回的题解和学生答案
+        PracticeQuestionSolution practiceQuestionSolution = exercise.getPracticeQuestionSolution();
+        practiceQuestionSolution.setSolutionContent(Base64Util.encode(practiceQuestionSolution.getSolutionContent()));
+        exercise.setPracticeQuestionSolution(practiceQuestionSolution);
+        exercise.setExerciseContent(Base64Util.encode(exercise.getExerciseContent()));
         return ResultDto.buildSuccessData(exercise);
     }
 

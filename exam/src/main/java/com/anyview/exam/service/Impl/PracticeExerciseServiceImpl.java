@@ -465,9 +465,8 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
         PracticeQuestionSolution practiceQuestionSolution = exercise.getPracticeQuestionSolution();
         practiceQuestionSolution.setSolutionContent(Base64Util.encode(practiceQuestionSolution.getSolutionContent()));
         exercise.setPracticeQuestionSolution(practiceQuestionSolution);
-
         exercise.setExerciseContent(Base64Util.encode(exercise.getExerciseContent()));
-        return ResultDto.buildSuccessData(practiceQuestionSolution);
+        return ResultDto.buildSuccessData(exercise);
     }
 
     /**

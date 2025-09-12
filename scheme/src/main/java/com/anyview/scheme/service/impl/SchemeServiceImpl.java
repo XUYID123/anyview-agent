@@ -246,9 +246,9 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
             jsonObject.put("type",question.getType());
             jsonObject.put("language", question.getLanguage());
             jsonObject.put("completes",labCompletes);
-            // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板
-            List<CodeContent> codeContents = codeContentDao.queryAllCodeContentByLabExerciseId(exerciseId);
-            if (codeContents == null || codeContents.size() == 0) {
+            // 如果该学生做过了这道题目 , 取学生做出来的答案 , 否则 , 取这道题目初始的答案模板    不合理，如果提交过一个错误代码那就改不回来了，现改为直接取初始模板
+//            List<CodeContent> codeContents = codeContentDao.queryAllCodeContentByLabExerciseId(exerciseId);
+//             if (codeContents == null || codeContents.size() == 0) {
                 //从题目模板中获取
                 // TODO: python是否有实验题
 //                String studentAnswer = question.getQuestionContent().replaceAll("[\\w\\W]*####AV_DisplayArea_BEGIN:?\\d*-*\n?", "");
@@ -261,19 +261,19 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
                     }
                 });
                 jsonObject.put("stuCode", Base64Util.encodeList(files));
-            } else {
-                List<FileDto> list = new ArrayList<>();
-                for (CodeContent c : codeContents) {
-                    String path = c.getPath();
-                    String fileName = SchemeFileUtil.getNameByPath(path);
-                    FileDto fileDto = new FileDto(fileName, new Date(), SchemeXMLUtil.exerciseContent(c.getEContent()));
-                    if (fileDto.getFilename().endsWith(".o")) {
-                        fileDto.setFileValue("");
-                    }
-                    list.add(fileDto);
-                }
-                jsonObject.put("stuCode", Base64Util.encodeList(list));
-            }
+//            } else {
+//                List<FileDto> list = new ArrayList<>();
+//                for (CodeContent c : codeContents) {
+//                    String path = c.getPath();
+//                    String fileName = SchemeFileUtil.getNameByPath(path);
+//                    FileDto fileDto = new FileDto(fileName, new Date(), SchemeXMLUtil.exerciseContent(c.getEContent()));
+//                    if (fileDto.getFilename().endsWith(".o")) {
+//                        fileDto.setFileValue("");
+//                    }
+//                    list.add(fileDto);
+//                }
+//                jsonObject.put("stuCode", Base64Util.encodeList(list));
+//            }
         }
         return jsonObject;
     }

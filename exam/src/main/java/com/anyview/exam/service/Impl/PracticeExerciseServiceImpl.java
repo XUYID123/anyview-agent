@@ -456,15 +456,15 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             Map<String, Object> params = Collections.singletonMap("practiceQuestionId", exercise.getPracticeQuestionId());
             List<PracticeQuestionSolution> practiceQuestionSolutions = practiceQuestionSolutionDao.findByParams(params);
             if (!IterableUtils.isEmpty(practiceQuestionSolutions)) {
-                exercise.setPracticeQuestionSolution(practiceQuestionSolutions.get(0));
+                //加密返回的题解
+                PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
+                practiceQuestionSolution.setSolutionContent(Base64Util.encode(practiceQuestionSolution.getSolutionContent()));
+                exercise.setPracticeQuestionSolution(practiceQuestionSolution);
             } else {
                 exercise.setPracticeQuestionSolution(new PracticeQuestionSolution());
             }
         }
-        //加密返回的题解和学生答案
-        PracticeQuestionSolution practiceQuestionSolution = exercise.getPracticeQuestionSolution();
-        practiceQuestionSolution.setSolutionContent(Base64Util.encode(practiceQuestionSolution.getSolutionContent()));
-        exercise.setPracticeQuestionSolution(practiceQuestionSolution);
+        //加密学生答案
         exercise.setExerciseContent(Base64Util.encode(exercise.getExerciseContent()));
         return ResultDto.buildSuccessData(exercise);
     }

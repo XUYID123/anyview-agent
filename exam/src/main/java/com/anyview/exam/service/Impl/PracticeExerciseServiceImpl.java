@@ -418,6 +418,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 pqe = initLabPracticeExercise(e.getPracticeQuestionId(), user);
             }
             pqe.setIsTempSaved(pqe.getSubmitTime() == null);
+            pqe.setExerciseContent(Base64Util.encode(pqe.getExerciseContent()));
             e.setPqe(pqe);
             e.setFinishTime(dateMap.getOrDefault(pqe.getPracticeQuestionId(), null));
             // 如果是已批改的，顺便将正确答案也一并返回
@@ -427,6 +428,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             } else {
                 // todo: 与前端商量
             }
+            pql.setSolutionContent(Base64Util.encode(pql.getSolutionContent()));
             e.setPqd(pql);
         });
         return ResultDto.buildSuccessData(contents);

@@ -217,9 +217,9 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
                 String studentAnswer = question.getStuAnswer().replaceAll("[\\w\\W]*####AV_DisplayArea_BEGIN:?\\d*-*\n?", "");
                 studentAnswer = studentAnswer.replaceAll("\n?####AV_DisplayArea_END[\\w\\W]*", "");
                 //保存到数据库
-                jsonObject.put("stuCode", studentAnswer);
+                jsonObject.put("stuCode", Base64Util.encodeString(studentAnswer));
             } else {
-                jsonObject.put("stuCode", SchemeXMLUtil.exerciseContent(exercise.getContent()));
+                jsonObject.put("stuCode", Base64Util.encodeString(SchemeXMLUtil.exerciseContent(exercise.getContent())));
             }
         }
         return jsonObject;
@@ -260,7 +260,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
                         e.setFileValue("");
                     }
                 });
-                jsonObject.put("stuCode", files);
+                jsonObject.put("stuCode", Base64Util.encodeList(files));
             } else {
                 List<FileDto> list = new ArrayList<>();
                 for (CodeContent c : codeContents) {

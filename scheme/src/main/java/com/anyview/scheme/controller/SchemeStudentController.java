@@ -11,6 +11,7 @@ import com.anyview.scheme.service.ExerciseService;
 import com.anyview.scheme.service.LabQuestionService;
 import com.anyview.scheme.service.QuestionService;
 import com.anyview.scheme.service.SchemeService;
+import com.anyview.scheme.util.Base64Util;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import org.dom4j.DocumentException;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -131,7 +132,7 @@ public class SchemeStudentController {
     public ResultDto<String> getCodeTemplateByEid(@PathVariable("exerciseId") Long exerciseId)  {
         String studentAnswer = questionService.getCodeTemplateByExerciseId(exerciseId);
         studentAnswer = studentAnswer.replaceAll("[\\w\\W]*####AV_DisplayArea_BEGIN:?\\d*-*\n?", "").replaceAll("\n?####AV_DisplayArea_END[\\w\\W]*", "");
-        return ResultDto.buildSuccessData(studentAnswer);
+        return ResultDto.buildSuccessData(Base64Util.encodeString(studentAnswer));
     }
 
     /**
@@ -140,6 +141,6 @@ public class SchemeStudentController {
     @GetMapping("/getQuestionTemplate/lab/student/{exerciseId}")
     public ResultDto<List<FileDto>> getLabTemplateByEid(@PathVariable("exerciseId") Long exerciseId) throws DocumentException {
         List<FileDto> studentAnswer = labQuestionService.getLabTemplateByExerciseId(exerciseId);
-        return ResultDto.buildSuccessData(studentAnswer);
+        return ResultDto.buildSuccessData(Base64Util.encodeList(studentAnswer));
     }
 }

@@ -44,10 +44,10 @@ public class LabPracticeController {
      */
     @PostMapping("/submit")
     public ResultDto<?> submit(@RequestBody PracticeQuestionExercise pqe) {
-        return ResultDto.buildSuccessMessage("ceshi");
-        //pqe.setExerciseContent(Base64Util.decode(pqe.getExerciseContent()));
-        //UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
-        //return practiceExerciseService.submitForLab(user, pqe);
+        //return ResultDto.buildSuccessMessage("ceshi");
+        pqe.setExerciseContent(Base64Util.decode(pqe.getExerciseContent()));
+        UserInfo user = ExamApplicationHelper.getCurrentUserInfo();
+        return practiceExerciseService.submitForLab(user, pqe);
     }
 
     /**

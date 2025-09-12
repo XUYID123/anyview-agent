@@ -275,7 +275,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
     @Override
     @Transactional(rollbackFor = {Exception.class, Error.class})
     public ResultDto<?> submitForLab(UserInfo user, PracticeQuestionExercise pqe) {
-        log.info("学生:'{}'提交实验练习题答案:'{}'", user.getId(), pqe.getPracticeQuestionId());
+        log.info("学生:'{}'提交实验练习题答案:'{}'提交练习题内容:'{}'", user.getId(), pqe.getPracticeQuestionId(),pqe.getExerciseContent());
         boolean isSelect = false;
         int score = 0;
         Date currentTime = new Date();

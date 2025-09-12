@@ -1,10 +1,13 @@
 package com.anyview.scheme.util;
 
+import com.anyview.dto.FileDto;
 import sun.misc.BASE64Encoder;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Base64;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -14,6 +17,39 @@ import java.util.regex.Pattern;
  * @date 2022/6/6 15:36
  */
 public class Base64Util {
+    /**
+     * 加密字符
+     * @param code
+     * @return Base64编码
+     */
+    public static String encodeString(String code){
+        if (code == null || code.trim().isEmpty()) {
+            return "";
+        }
+        Base64.Encoder encoder = Base64.getEncoder();
+        byte[] encode = encoder.encode(code.getBytes());
+        return new String(encode);
+    }
+    public static List<FileDto> encodeList(List<FileDto> fileDtos){
+        if (fileDtos == null) {
+            return fileDtos;
+        }
+
+        for (FileDto fileDto : fileDtos) {
+
+            if (fileDto == null) {
+                continue;
+            }
+
+            String fileValue = fileDto.getFileValue();
+            String encodeFileValue = encodeString(fileValue);
+            fileDto.setFileValue(encodeFileValue);
+        }
+        return fileDtos;
+    }
+
+
+
 
     /**
      * 图片URL转Base64编码

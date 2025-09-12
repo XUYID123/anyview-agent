@@ -10,6 +10,7 @@ import com.anyview.scheme.model.dto.CourseDesignQuestionDto;
 import com.anyview.scheme.model.dto.LabQuestionDto;
 import com.anyview.scheme.service.*;
 import com.anyview.scheme.service.excel.labquestion.LabHtmlFileUtil;
+import com.anyview.scheme.util.Base64Util;
 import com.anyview.scheme.util.PublicUtil;
 import com.anyview.scheme.util.SchemeApplicationHelper;
 import com.anyview.scheme.util.SchemeFileUtil;
@@ -271,7 +272,7 @@ public class SchemeServiceImpl extends BaseServiceImpl<Long, Scheme> implements 
                     }
                     list.add(fileDto);
                 }
-                jsonObject.put("stuCode", list);
+                jsonObject.put("stuCode", Base64Util.encodeList(list));
             }
         }
         return jsonObject;

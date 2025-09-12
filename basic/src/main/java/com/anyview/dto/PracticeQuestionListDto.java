@@ -26,6 +26,9 @@ public class PracticeQuestionListDto {
     /** 选择题答案 */
     private List<Boolean> optionSolution;
 
+    /** 选择题答案的json格式 */
+    private String optionSolutionJson;
+
     /** 解析内容 */
     private String solutionContent;
 

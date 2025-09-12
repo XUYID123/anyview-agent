@@ -1,5 +1,6 @@
 package com.anyview.exam.service.Impl;
 
+import com.alibaba.fastjson.JSON;
 import com.anyview.constants.*;
 import com.anyview.constants.SchemeEnum;
 import com.anyview.dao.*;
@@ -364,7 +365,10 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
             if (IterableUtils.isEmpty(practiceQuestionSolutions)) {
                 return ResultDto.buildSuccessData(new PracticeQuestionSolution());
             }
-            return ResultDto.buildSuccessData(practiceQuestionSolutions.get(0));
+            //加密返回的选择题答案
+            PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
+            practiceQuestionSolution.setOptionSolutionJson(Base64Util.encode(practiceQuestionSolution.getOptionSolutionJson()));
+            return ResultDto.buildSuccessData(practiceQuestionSolution);
         }
         return ResultDto.buildSuccessData("暂存成功！");
     }
@@ -429,6 +433,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 // todo: 与前端商量
             }
             pql.setSolutionContent(Base64Util.encode(pql.getSolutionContent()));
+            pql.setOptionSolutionJson(Base64Util.encode(JSON.toJSONString(pql.getOptionSolution())));
             e.setPqd(pql);
         });
         return ResultDto.buildSuccessData(contents);
@@ -461,6 +466,7 @@ public class PracticeExerciseServiceImpl extends BaseServiceImpl<Long, Practice>
                 //加密返回的题解
                 PracticeQuestionSolution practiceQuestionSolution = practiceQuestionSolutions.get(0);
                 practiceQuestionSolution.setSolutionContent(Base64Util.encode(practiceQuestionSolution.getSolutionContent()));
+                practiceQuestionSolution.setOptionSolutionJson(Base64Util.encode(practiceQuestionSolution.getOptionSolutionJson()));
                 exercise.setPracticeQuestionSolution(practiceQuestionSolution);
             } else {
                 exercise.setPracticeQuestionSolution(new PracticeQuestionSolution());

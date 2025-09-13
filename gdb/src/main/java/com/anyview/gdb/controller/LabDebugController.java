@@ -35,7 +35,7 @@ public class LabDebugController {
     @UpdateXdbLastOperateTime
     @UpdateLastDebugTime
     public ResultDto<?> startDebugger(@RequestBody DebugInfo debugInfo){
-        debugInfo.setContent(DecodeUtil.decode(debugInfo.getContent()));
+        debugInfo.setBreakPointInfo(DecodeUtil.decodeList(debugInfo.getBreakPointInfo()));
         debugInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeStartDebug(debugInfo);
     }

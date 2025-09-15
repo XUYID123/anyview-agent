@@ -170,7 +170,17 @@ public class DecodeBase64Aspect {
         if (includeFields.contains(fieldPath)) {
             return true;
         }
-        
+        for (String includeField : includeFields) {
+            if (includeField.contains(".")) {
+                // 将 includeField 中的点转换为匹配任意数组索引的正则表达式
+                String regex = includeField.replace(".", "\\.[^.]*"); // 将 . 转换为 \.[^.]*
+                regex = "^" + regex + "$";
+
+                if (Pattern.matches(regex, fieldPath)) {
+                    return true;
+                }
+            }
+        }
         // 检查字段名匹配（不考虑路径）
         String fieldName = fieldPath.contains(".") ? 
                 fieldPath.substring(fieldPath.lastIndexOf(".") + 1) : fieldPath;
@@ -196,7 +206,19 @@ public class DecodeBase64Aspect {
         if (excludeFields.contains(fieldPath)) {
             return true;
         }
-        
+
+        for (String excludeField : excludeFields) {
+            if (excludeField.contains(".")) {
+                // 将 excludeField 中的点转换为匹配任意数组索引的正则表达式
+                String regex = excludeField.replace(".", "\\.[^.]*"); // 将 . 转换为 \.[^.]*
+                regex = "^" + regex + "$";
+
+                if (Pattern.matches(regex, fieldPath)) {
+                    return true;
+                }
+            }
+        }
+
         // 检查字段名匹配（不考虑路径）
         String fieldName = fieldPath.contains(".") ? 
                 fieldPath.substring(fieldPath.lastIndexOf(".") + 1) : fieldPath;

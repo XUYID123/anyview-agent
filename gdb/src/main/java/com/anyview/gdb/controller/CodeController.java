@@ -3,6 +3,7 @@ package com.anyview.gdb.controller;
 import com.anyview.dto.CurrentUserInfo;
 import com.anyview.dto.ResultDto;
 import com.anyview.dto.UserInfo;
+import com.anyview.gdb.aop.annotation.DecodeBase64;
 import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.CodeService;
@@ -101,8 +102,9 @@ public class CodeController {
     @PostMapping("/runGroup")
     @XdbControllerLog(description = "用户请求执行成组运行操作")
     @UpdateXdbLastOperateTime
+    @DecodeBase64(includeFields = {"stuCode"})
     public ResultDto<?> runGroup(RunFormat runFormat) throws TransformerConfigurationException {
-        runFormat.setStuCode(DecodeUtil.decode(runFormat.getStuCode()));
+        //runFormat.setStuCode(DecodeUtil.decode(runFormat.getStuCode()));
         return codeService.executeRunGroup(runFormat);
     }
 

@@ -1,5 +1,6 @@
 package com.anyview.gdb.controller;
 
+import com.anyview.gdb.aop.annotation.DecodeBase64;
 import com.anyview.gdb.aop.annotation.UpdateLastDebugTime;
 import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
@@ -37,8 +38,9 @@ public class DebugController {
     @PostMapping("/start")
     @XdbControllerLog(description = "用户请求开始调试操作")
     @UpdateXdbLastOperateTime
+    @DecodeBase64(includeFields = {"stuCode"})
     public ResultDto<?> startDebugger(DebugFormat debugFormat) {
-        debugFormat.setStuCode(DecodeUtil.decode(debugFormat.getStuCode()));
+       // debugFormat.setStuCode(DecodeUtil.decode(debugFormat.getStuCode()));
         debugFormat.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return debugService.executeStartDebug(debugFormat);
     }

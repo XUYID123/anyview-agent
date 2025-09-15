@@ -89,8 +89,9 @@ public class CodeController {
     @PostMapping("/compile")
     @XdbControllerLog(description = "用户请求执行编译操作")
     @UpdateXdbLastOperateTime
+    @DecodeBase64(includeFields = {"stuCode"})
     public ResultDto<?> compile(CompileFormat compileFormat) throws TransformerConfigurationException {
-        compileFormat.setStuCode(DecodeUtil.decode(compileFormat.getStuCode()));
+        //compileFormat.setStuCode(DecodeUtil.decode(compileFormat.getStuCode()));
         return codeService.executeCompile(compileFormat);
     }
 

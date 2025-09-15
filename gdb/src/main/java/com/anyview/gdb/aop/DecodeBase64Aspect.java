@@ -127,16 +127,6 @@ public class DecodeBase64Aspect {
             for (Field field : fields) {
                 field.setAccessible(true);
                 String currentFieldPath = fieldPath.isEmpty() ? field.getName() : fieldPath + "." + field.getName();
-                
-                // 判断是否需要处理该字段
-                boolean shouldProcess = true;
-                if (!includeFields.isEmpty()) {
-                    shouldProcess = shouldProcessField(currentFieldPath, includeFields);
-                } else if (!excludeFields.isEmpty()) {
-                    shouldProcess = !shouldExcludeField(currentFieldPath, excludeFields);
-                }
-                
-                if (shouldProcess) {
                     Object fieldValue = field.get(obj);
                     if (fieldValue != null) {
                         // 递归处理字段值
@@ -146,11 +136,9 @@ public class DecodeBase64Aspect {
                         }
                     }
                 }
-            }
         } catch (Exception e) {
             log.error("处理对象字段时出错: {}", e.getMessage());
         }
-        
         return obj;
     }
     

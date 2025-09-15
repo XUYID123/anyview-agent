@@ -1,6 +1,7 @@
 package com.anyview.gdb.controller;
 
 import com.anyview.dto.ResultDto;
+import com.anyview.gdb.aop.annotation.DecodeBase64;
 import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
 import com.anyview.gdb.service.LabCodeService;
@@ -33,16 +34,18 @@ public class LabCodeController {
     @PostMapping("/compile")
     @XdbControllerLog(description = "用户请求执行编译操作")
     @UpdateXdbLastOperateTime
+    @DecodeBase64(includeFields = {"codeInfos.codeContent"})
     public ResultDto<?> compile(@RequestBody CompileInfo compileInfo) throws TransformerConfigurationException {
-        compileInfo.setCodeInfos(DecodeUtil.decodeList(compileInfo.getCodeInfos()));
+        //compileInfo.setCodeInfos(DecodeUtil.decodeList(compileInfo.getCodeInfos()));
         return labCodeService.executeCompile(compileInfo);
     }
 
     @PostMapping("/run")
     @XdbControllerLog(description = "用户请求执行编译操作")
     @UpdateXdbLastOperateTime
+    @DecodeBase64(includeFields = {"codeInfos.codeContent"})
     public ResultDto<?> run(@RequestBody RunInfo runInfo) throws TransformerConfigurationException {
-        runInfo.setCodeInfos(DecodeUtil.decodeList(runInfo.getCodeInfos()));
+        //runInfo.setCodeInfos(DecodeUtil.decodeList(runInfo.getCodeInfos()));
         return labCodeService.executeRun(runInfo);
     }
     /**

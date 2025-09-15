@@ -1,6 +1,7 @@
 package com.anyview.gdb.controller;
 
 import com.anyview.dto.ResultDto;
+import com.anyview.gdb.aop.annotation.DecodeBase64;
 import com.anyview.gdb.aop.annotation.UpdateLastDebugTime;
 import com.anyview.gdb.aop.annotation.UpdateXdbLastOperateTime;
 import com.anyview.gdb.exception.webAopLog.aspectAnnotation.XdbControllerLog;
@@ -34,8 +35,9 @@ public class LabDebugController {
     @XdbControllerLog(description = "用户请求开始调试操作")
     @UpdateXdbLastOperateTime
     @UpdateLastDebugTime
+    @DecodeBase64(includeFields = {"breakPointInfo.codeContent"})
     public ResultDto<?> startDebugger(@RequestBody DebugInfo debugInfo){
-        debugInfo.setBreakPointInfo(DecodeUtil.decodeList(debugInfo.getBreakPointInfo()));
+       // debugInfo.setBreakPointInfo(DecodeUtil.decodeList(debugInfo.getBreakPointInfo()));
         debugInfo.setIsTeacher(GdbApplicationHelper.getCurrentUserInfo().isTeacher());
         return labDebugService.executeStartDebug(debugInfo);
     }

@@ -129,9 +129,14 @@ public class StudentServiceImpl extends BaseServiceImpl<Long, Student> implement
 		// 遍历从excel里面获取的学生List
 		studentList.forEach(student -> {
 
-			// 对插入的学生数据进行预检查
-			Student selectStudent = studentDao.findStudentByUsername(student.getUsername());
-			if (selectStudent != null) {
+			// 对插入的学生数据进行预检查（根据学校ID + 学号查询，避免跨学校匹配）
+			Map<String, Object> queryParams = new HashMap<>();
+			queryParams.put("schoolId", student.getSchoolId());
+			queryParams.put("username", student.getUsername());
+			List<Student> existingStudents = studentDao.findByParams(queryParams);
+
+			if (!existingStudents.isEmpty()) {
+				Student selectStudent = existingStudents.get(0);
 				// 判断二者名字是否一致，不一致则不合法
 				if (!student.getName().equals(selectStudent.getName())) {
 					throw new RuntimeException("学号" + student.getUsername() + "的姓名与已有信息不符，请检查。所有数据均未写入数据库。");

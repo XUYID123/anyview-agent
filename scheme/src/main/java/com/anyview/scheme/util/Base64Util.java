@@ -1,7 +1,7 @@
 package com.anyview.scheme.util;
 
-import com.anyview.dto.FileDto;
 import sun.misc.BASE64Encoder;
+import com.anyview.dto.FileDto;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -108,7 +108,7 @@ public class Base64Util {
      */
     public static String encode(byte[] image) {
         BASE64Encoder decoder = new BASE64Encoder();
-        return replaceEnter(decoder.encode(image));
+        return decoder.encode(image);
     }
 
     /**

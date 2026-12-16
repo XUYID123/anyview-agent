@@ -1,0 +1,14 @@
+{
+  "version": "anyview-review-v1",
+  "questions": 10,
+  "review_cases": 60,
+  "contract_cases": 6,
+  "default_repetitions": 3,
+  "evidence_origin": "原创合成数据；非生产流量或真实学生信息",
+  "scenario_counts": {
+    "normal": 10,
+    "incorrect": 30,
+    "boundary": 10,
+    "exception": 10
+  }
+}

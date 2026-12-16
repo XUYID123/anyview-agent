@@ -1,0 +1,11 @@
+{
+  "thread_id": "student-1001-demo-900001",
+  "student_id": 1001,
+  "exercise_id": 900001,
+  "language": "python",
+  "source_path": "submission.py",
+  "code": "def total(n):\n    value = 0\n    for i in range(1, n):\n        value += i\n    return value\n",
+  "question_content": "输入整数 n，0 <= n <= 100000，返回从 1 到 n 的整数之和。",
+  "failed_cases": [{"input": "1", "expected": "1", "actual": "0"}],
+  "sandbox_feedback": {"verdict": "assertion_failed", "passed_tests": 4, "total_tests": 5}
+}

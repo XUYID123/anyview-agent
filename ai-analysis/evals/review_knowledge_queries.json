@@ -1,0 +1,100 @@
+[
+  {
+    "knowledge_base": "adaptive",
+    "language": "java",
+    "query": "Java 两个 int 相乘后赋给 long 会溢出吗，Math.multiplyExact 如何检测？",
+    "expected": "java-overflow-reference",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "adaptive",
+    "language": "java",
+    "query": "AtomicInteger incrementAndGet 是否能用于线程安全计数？",
+    "expected": "java-atomic-reference",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "adaptive",
+    "language": "python",
+    "query": "Python 函数的可变默认参数列表为什么在多次调用之间共享？",
+    "expected": "python-defaults-loops-reference",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "adaptive",
+    "language": "python",
+    "query": "Python list 当队列 pop(0) 为什么代价高，deque 有什么优势？",
+    "expected": "python-lists-queue-reference",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "adaptive",
+    "language": "cpp",
+    "query": "C++ unique_ptr RAII 管理所有权，悬空指针和生命周期如何检查？",
+    "expected": "cpp-ownership-reference",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "adaptive",
+    "language": "cpp",
+    "query": "C++ condition_variable wait 必须检查谓词吗？怎样避免虚假唤醒？",
+    "expected": "cpp-concurrency-reference",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "adaptive",
+    "language": "java",
+    "query": "SQL 注入应该使用参数化查询还是直接拼接用户输入？",
+    "expected": "owasp-sql-reference",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "adaptive",
+    "language": "python",
+    "query": "文件上传扩展名白名单、客户端 MIME 和文件内容签名需要如何校验？",
+    "expected": "owasp-upload-reference",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "corrective",
+    "language": "java",
+    "query": "Java return width * height 返回 long 之前 int 乘法溢出怎么修复？",
+    "expected": "java-overflow-case",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "corrective",
+    "language": "python",
+    "query": "Python def collect(item, items=[]) 跨调用污染怎么修复？",
+    "expected": "python-default-case",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "corrective",
+    "language": "cpp",
+    "query": "C++ 返回局部 std::string 的地址产生悬空指针，如何修复？",
+    "expected": "cpp-lifetime-case",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "corrective",
+    "language": "python",
+    "query": "SQL 使用 connection.execute 拼接用户 name 应该怎么改为参数化查询？",
+    "expected": "sql-parameter-case",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "self",
+    "language": "java",
+    "query": "代码审核有哪些设计、功能、复杂度和测试检查事项？",
+    "expected": "google_looking-reference",
+    "top_k": 5
+  },
+  {
+    "knowledge_base": "self",
+    "language": "python",
+    "query": "审核没有执行测试时能声称测试通过吗？知识引用如何固定 snapshot_version？",
+    "expected": "anyview-evidence-policy",
+    "top_k": 5
+  }
+]

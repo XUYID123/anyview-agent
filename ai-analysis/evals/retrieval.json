@@ -1,0 +1,9 @@
+[
+  {"query": "ArithmeticException: / by zero", "language": "java", "source": "java-arithmetic-exception.md"},
+  {"query": "一个变量还没创建对象就调用它的方法，为什么程序抛异常？", "language": "java", "source": "java-null-pointer.md"},
+  {"query": "循环访问最后一个数组元素时下标越界", "language": "java", "source": "java-array-bounds.md"},
+  {"query": "两个正整数相乘后变成负数，赋值给 long 也没用", "language": "java", "source": "java-integer-overflow.md"},
+  {"query": "IndexError: list index out of range", "language": "python", "source": "python-list-index.md"},
+  {"query": "释放指针以后又读它指向的数据，出现 SIGSEGV", "language": "c++", "source": "cpp-invalid-memory.md"},
+  {"query": "while 里面 continue 导致程序一直跑不结束", "language": "java", "source": "general-loop-termination.md"}
+]

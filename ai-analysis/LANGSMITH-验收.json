@@ -1,0 +1,39 @@
+{
+  "date": "2026-10-13",
+  "sdk_versions": {
+    "langsmith": "0.14.1",
+    "langchain-core": "1.6.5",
+    "langchain-openai": "1.6.6",
+    "langgraph": "1.2.12"
+  },
+  "reports": [
+    {
+      "path": ".qa/langsmith-final-20261013.xml",
+      "tests": "12",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "9.174"
+    },
+    {
+      "path": ".qa/langsmith-compatibility-20261013.xml",
+      "tests": "42",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "13.215"
+    }
+  ],
+  "distinct_test_cases": 52,
+  "langsmith_specific_cases": 10,
+  "application_source_sha256": "372b7ebb8247cfe735e7c2c7d4c7f3a769e584032e63372ad73cb043dc97ccaf",
+  "real_langsmith_verified": false,
+  "paid_model_calls": 0,
+  "existing_evaluations_resumed": false,
+  "transport_guard": [
+    "requests.Session.send replaced by in-memory adapter",
+    "urllib3.util.connection.create_connection forbidden",
+    "only synthetic data and keys; endpoint http://127.0.0.1:1"
+  ],
+  "scope": "Actual SDK and LangGraph with simulated HTTP/model transport; cloud credentials, network and UI remain unverified"
+}

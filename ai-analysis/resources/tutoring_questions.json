@@ -1,0 +1,20 @@
+[
+  {
+    "exercise_id": 900001,
+    "title": "演示：统计整数区间的累加结果",
+    "knowledge_points": ["loop_invariant", "boundary_conditions", "input_domain"],
+    "pitfalls": ["输入最小值时可能没有循环迭代。", "循环遍历的范围应与题目定义的区间保持一致。"]
+  },
+  {
+    "exercise_id": 900002,
+    "title": "演示：有序序列查找",
+    "knowledge_points": ["search", "index_range", "boundary_conditions", "complexity"],
+    "pitfalls": ["空序列和单元素序列容易暴露区间定义问题。", "需要观察每次迭代后的候选范围是否缩小。"]
+  },
+  {
+    "exercise_id": 900003,
+    "title": "演示：重复元素统计",
+    "knowledge_points": ["hashing", "state_initialization", "test_contract"],
+    "pitfalls": ["多次调用之间的状态应符合题目约定。", "需要区分元素出现次数与不同元素个数。"]
+  }
+]

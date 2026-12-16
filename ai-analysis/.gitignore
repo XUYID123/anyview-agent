@@ -6,6 +6,9 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 data/
+chroma_db/
+.qa/
+knowledge_base_resume/resume.md
 *.sqlite
 *.sqlite3
 

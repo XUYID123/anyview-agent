@@ -66,7 +66,7 @@ class TutoringPromptBuilder:
 
     def build_context(self, request: CodeReviewRequest, feedback: FeedbackSummary,
                       question: QuestionKnowledge | None, history: list[dict],
-                      submission_diff: str = "") -> dict:
+                      submission_diff: str = "", hint_level: int = 1) -> dict:
         """按文件公平分配源码字符额度；未知题目不编造本题标准考点。"""
         raw_files = [(f.path, f.content) for f in request.files] or [(request.source_path, request.code)]
         # 给每个文件相同额度，避免第一个大文件挤掉其他文件；路径只用于内部定位。
@@ -84,6 +84,7 @@ class TutoringPromptBuilder:
             "failed_cases": [{"index": i, "input": c.input[:350], "expected": c.expected[:350],
                               "actual": c.actual[:350]} for i, c in enumerate(request.failed_cases[:4])],
             "files": files, "history": history[-2:], "submission_diff": submission_diff,
+            "hint_level": hint_level,
             "omitted_failed_cases": max(0, len(request.failed_cases) - 4),
             "images_not_analyzed": bool(request.images),
         }

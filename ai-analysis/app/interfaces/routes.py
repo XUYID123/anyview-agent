@@ -25,6 +25,7 @@ from app.knowledge.schemas import KnowledgeMode, KnowledgeSearchRequest, Knowled
 from app.knowledge.service import KnowledgeNotReady
 from app.model.deepseek import ModelNotConfiguredError
 from app.settings import Settings
+from app.tutoring.assistant import ChatIntent, StudentChatRequest, StudentChatResponse
 from app.tutoring.policy import TeachingPolicy
 from app.tutoring.schemas import ErrorType, TutoringResponse
 from app.tutoring.workflow import TutoringServiceError
@@ -275,6 +276,29 @@ async def create_homework_review(
         headers["X-LangSmith-Run-Id"] = outcome.langsmith_run_id
     return JSONResponse(status_code=outcome.http_status, content=outcome.response.model_dump(mode="json"),
                         headers=headers)
+
+
+# 学生主动问答多意图助手：支持审题、概念答疑、报错翻译、局部追问及防套话/考试模式拦截。
+@router.post("/tutoring/chat", response_model=StudentChatResponse,
+             summary="Interactive student assistant with intent routing and anti-leak guardrails",
+             responses={502: {"model": StudentChatResponse}, 503: {"model": StudentChatResponse}, 504: {"model": StudentChatResponse}})
+async def tutoring_chat(
+    payload: StudentChatRequest, request: Request, x_internal_token: str | None = Header(default=None),
+):
+    _check_internal_token(request.app.state.settings.internal_token, x_internal_token)
+    assistant = getattr(request.app.state, "student_assistant", None)
+    if assistant is None:
+        return JSONResponse(
+            status_code=503,
+            content=StudentChatResponse(
+                status="error",
+                intent=ChatIntent.CONCEPT_QA,
+                reply_points=["AI 学习助手未配置模型密钥，暂不可用。"],
+                guiding_question="请先参考课程资料或题目约束继续排查？",
+            ).model_dump(mode="json"),
+        )
+    response, http_status = await assistant.chat(payload)
+    return JSONResponse(status_code=http_status, content=response.model_dump(mode="json"))
 
 
 # 按请求选择知识库和可选快照，检索 Top-K 并返回来源列表；索引不可用返回 503。

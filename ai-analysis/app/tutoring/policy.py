@@ -42,6 +42,15 @@ DEFAULT_POINTS = {
     ErrorType.UNKNOWN: [KnowledgePoint.CONTRACT],
 }
 
+# L3 阶梯提示（连续多次失败）：提供最小反例构造与分步自检引导，仍绝不泄露代码或答案。
+L3_SELF_CHECK_TEMPLATES = {
+    ErrorType.SYNTAX: "如果把报错行上下各 3 行单独抽出核对括号、分号与类型声明，哪一个符号最先违反语法规则？",
+    ErrorType.LOGICAL: "尝试构造一个极简输入（如 1~2 个元素），手算每步变量值并与程序实际中间结果逐行对照，哪一步最早出现偏差？",
+    ErrorType.BOUNDARY: "请专门用空输入、单元素和题目允许的最大/最小极值分别手推一遍，程序在哪一个边界上越界或漏判？",
+    ErrorType.PERFORMANCE: "估算输入规模翻 10 倍时内层循环或递归调用的增长倍数，能否先排除重复计算或改用更低复杂度的数据结构？",
+    ErrorType.RUNTIME: "在异常抛出前一行检查所有除数、下标和空对象引用，哪一个输入会让前置假设失效？",
+}
+
 
 class TeachingPolicy:
     """校验当前证据、行号和引用，未知输入不开放自由文本兜底。"""
@@ -81,7 +90,7 @@ class TeachingPolicy:
         return decision
 
     def render(self, decision: DiagnosisDecision, feedback: FeedbackSummary,
-               question: QuestionKnowledge | None) -> TutoringResponse:
+               question: QuestionKnowledge | None, hint_level: int = 1) -> TutoringResponse:
         """所有对外字符串均来自常量或数字位置，模型 public_reason 不进入响应。"""
         if feedback.passed:
             return TutoringResponse(status="pass", error_type=ErrorType.NONE,
@@ -100,13 +109,22 @@ class TeachingPolicy:
             text = location + HINT_TEMPLATES[plan.focus]
             if text not in hints:
                 hints.append(text)
+        if hint_level >= 3 and kind in L3_SELF_CHECK_TEMPLATES:
+            l3_hint = L3_SELF_CHECK_TEMPLATES[kind]
+            if l3_hint not in hints:
+                hints = [*hints[:2], l3_hint]
         points = list(dict.fromkeys([*DEFAULT_POINTS.get(kind, []),
             *(question.knowledge_points if question else []), *decision.knowledge_points]))[:4]
         if kind == ErrorType.UNKNOWN:
             hints = ["目前证据不足：能否提供题目约束，以及一个包含输入、期望输出和实际输出的失败用例？", *hints][:3]
+        encouragement = (
+            "你已经尝试了多轮排查，试着用最小反例缩小范围，问题很快就能水落石出。" if hint_level >= 3
+            else "结合上一轮思路再聚焦关键分支，你正在一步步逼近根因。" if hint_level == 2
+            else "先找到一个最小差异，再验证自己的想法；每一步排查都在帮助你理解程序。"
+        )
         return TutoringResponse(status="inconclusive" if kind == ErrorType.UNKNOWN else "fail",
             error_type=kind, hint_suggestions=hints, knowledge_points=[KNOWLEDGE_LABELS[p] for p in points],
-            encouragement="先找到一个最小差异，再验证自己的想法；每一步排查都在帮助你理解程序。")
+            encouragement=encouragement)
 
     @staticmethod
     def unavailable(kind: ErrorType) -> TutoringResponse:

@@ -47,6 +47,7 @@ class TutoringState(TypedDict, total=False):
     sources: list[dict]
     history: list[dict]
     last_files: list[dict[str, str]]
+    hint_level: int
     decision: dict
     model_calls: int
     tool_steps: int
@@ -174,9 +175,19 @@ class HomeworkReviewService:
         feedback = await asyncio.to_thread(self.feedback_parser.parse, request)
         question = self.questions.get_for(request)
         history = [h for h in state.get("history", []) if h.get("language") == request.language][-3:]
+        consecutive_fails = 0
+        for item in reversed(history):
+            if item.get("status") == "fail":
+                consecutive_fails += 1
+            else:
+                break
+        hint_level = min(3, consecutive_fails + 1)
         raw = [(f.path, f.content) for f in request.files] or [(request.source_path, request.code)]
         submission_diff = build_submission_diff(state.get("last_files", []), raw)
-        context = self.prompts.build_context(request, feedback, question, history, submission_diff=submission_diff)
+        context = self.prompts.build_context(
+            request, feedback, question, history,
+            submission_diff=submission_diff, hint_level=hint_level,
+        )
         code_hash = sha256(json.dumps(sorted(raw), ensure_ascii=False).encode()).hexdigest()
         limitations = [*feedback.notes]
         if question is None:
@@ -192,7 +203,7 @@ class HomeworkReviewService:
                 "context": context, "code_version": code_hash, "knowledge_versions": versions,
                 "sources": [], "decision": {}, "model_calls": 0, "tool_steps": 0,
                 "error_kind": "", "http_status": 200, "response": {}, "events": [],
-                "limitations": limitations, "history": history}
+                "limitations": limitations, "history": history, "hint_level": hint_level}
 
     async def _initial_rag(self, state: TutoringState) -> dict:
         """明确编译失败/明确已通过无需检索；其余执行一次有限常规 RAG。"""
@@ -280,7 +291,7 @@ class HomeworkReviewService:
         decision = self.policy.normalize(DiagnosisDecision.model_validate(state["decision"]), feedback,
                                         state["context"], {s["citation_id"] for s in state["sources"]})
         question = QuestionKnowledge.model_validate(state["question"]) if state["question"] else None
-        response = self.policy.render(decision, feedback, question)
+        response = self.policy.render(decision, feedback, question, hint_level=state.get("hint_level", 1))
         records = state["events"]
         if decision.action == "search_knowledge":
             record = {"stage": "action_blocked", "reason": "retrieval_budget_exhausted_or_index_unavailable"}

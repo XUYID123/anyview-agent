@@ -407,3 +407,21 @@ async def test_consecutive_submissions_include_code_diff():
     await service.review(request(thread_id="diff-thread", code="def f(x):\n    return x + 1\n"))
     assert "-    return x" in model.contexts[1]["submission_diff"]
     assert "+    return x + 1" in model.contexts[1]["submission_diff"]
+
+
+@pytest.mark.asyncio
+async def test_progressive_hint_levels_escalate_without_leaking_answers():
+    """同一会话连续失败应按 L1 → L2 → L3 逐级升级引导，且始终保持苏格拉底式提问。"""
+    model = ModelStub([
+        {"error_type": "Logical Error", "evidence_kind": "failed_case", "failed_case_index": 0},
+        {"error_type": "Logical Error", "evidence_kind": "failed_case", "failed_case_index": 0},
+        {"error_type": "Logical Error", "evidence_kind": "failed_case", "failed_case_index": 0},
+    ])
+    service = make_service(model)
+    r1 = await service.review(request(thread_id="hint-level-thread"))
+    r2 = await service.review(request(thread_id="hint-level-thread"))
+    r3 = await service.review(request(thread_id="hint-level-thread"))
+    assert [ctx["hint_level"] for ctx in model.contexts] == [1, 2, 3]
+    assert r1.encouragement != r2.encouragement != r3.encouragement
+    assert any("极简输入" in h for h in r3.hint_suggestions)
+    assert all("？" in h for h in r3.hint_suggestions)

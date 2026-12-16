@@ -22,6 +22,7 @@ from app.knowledge.assets import ImageAssetStore
 from app.knowledge.factory import create_knowledge_registry, create_knowledge_service
 from app.model.deepseek import DeepSeekModel
 from app.settings import get_settings
+from app.tutoring.assistant import StudentAssistantService
 from app.tutoring.workflow import HomeworkReviewService, LegacyReviewAdapter
 
 
@@ -62,6 +63,9 @@ async def lifespan(app: FastAPI):
                     model=model, knowledge=app.state.knowledge_registry, checkpointer=InMemorySaver(), settings=settings,
                     tracing=app.state.langsmith)
                 app.state.review_agent = LegacyReviewAdapter(app.state.homework_review)
+                app.state.student_assistant = StudentAssistantService(
+                    model=model, knowledge=app.state.knowledge_registry, settings=settings,
+                )
                 yield
             else:
                 async with AsyncSqliteSaver.from_conn_string(settings.checkpoint_path) as checkpointer:
@@ -70,10 +74,14 @@ async def lifespan(app: FastAPI):
                         model=model, knowledge=app.state.knowledge_registry, checkpointer=checkpointer, settings=settings,
                         tracing=app.state.langsmith)
                     app.state.review_agent = LegacyReviewAdapter(app.state.homework_review)
+                    app.state.student_assistant = StudentAssistantService(
+                        model=model, knowledge=app.state.knowledge_registry, settings=settings,
+                    )
                     yield
         else:
             app.state.review_agent = None
             app.state.homework_review = None
+            app.state.student_assistant = None
             yield
     finally:
         try:

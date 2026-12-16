@@ -15,6 +15,7 @@ from app.agent.schemas import ArbitrationPlan, CritiqueResult, RetrievalGrade
 from app.interfaces.schemas import CodeReviewResponse
 from app.knowledge.schemas import KnowledgeSource
 from app.settings import Settings
+from app.tutoring.assistant import AssistantDecision
 from app.tutoring.schemas import DiagnosisDecision
 
 
@@ -67,6 +68,9 @@ class DeepSeekModel:
         self._tutoring_model = ChatOpenAI(
             model=settings.deepseek_model, extra_body=body, **common,
         ).with_structured_output(DiagnosisDecision, method="json_mode", include_raw=True)
+        self._assistant_model = ChatOpenAI(
+            model=settings.deepseek_model, extra_body=body, **common,
+        ).with_structured_output(AssistantDecision, method="json_mode", include_raw=True)
 
     async def _invoke(self, runnable, messages, operation, summary=False,
                       max_retries=None, parameters=None):
@@ -114,6 +118,16 @@ class DeepSeekModel:
                         "thinking": self.settings.tutoring_thinking},
         )
         return result if isinstance(result, DiagnosisDecision) else DiagnosisDecision.model_validate(result)
+
+    async def chat_assistant(self, messages: Sequence[BaseMessage]) -> AssistantDecision:
+        """受控学习助手问答调用；复用教学输出预算与关闭思维链配置。"""
+        result = await self._invoke(
+            self._assistant_model, messages, "model.tutoring_assistant",
+            max_retries=self.settings.tutoring_model_max_retries,
+            parameters={"max_tokens": self.settings.tutoring_max_output_tokens,
+                        "thinking": self.settings.tutoring_thinking},
+        )
+        return result if isinstance(result, AssistantDecision) else AssistantDecision.model_validate(result)
 
     # 将响应 JSON Schema 加入系统消息，再调用结构化模型；返回或校验 CodeReviewResponse。
     async def review(

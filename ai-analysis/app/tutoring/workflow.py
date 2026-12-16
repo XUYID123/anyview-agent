@@ -24,7 +24,7 @@ from app.settings import Settings
 from app.tutoring.feedback import SandboxFeedbackParser
 from app.tutoring.knowledge import QuestionKnowledge, QuestionKnowledgeProvider, TutoringRetriever
 from app.tutoring.policy import TeachingPolicy
-from app.tutoring.prompts import TutoringPromptBuilder
+from app.tutoring.prompts import TutoringPromptBuilder, build_submission_diff
 from app.tutoring.schemas import DiagnosisDecision, ErrorType, FeedbackSummary, HintPlan, TutoringResponse
 
 
@@ -46,6 +46,7 @@ class TutoringState(TypedDict, total=False):
     context: dict
     sources: list[dict]
     history: list[dict]
+    last_files: list[dict[str, str]]
     decision: dict
     model_calls: int
     tool_steps: int
@@ -173,8 +174,9 @@ class HomeworkReviewService:
         feedback = await asyncio.to_thread(self.feedback_parser.parse, request)
         question = self.questions.get_for(request)
         history = [h for h in state.get("history", []) if h.get("language") == request.language][-3:]
-        context = self.prompts.build_context(request, feedback, question, history)
         raw = [(f.path, f.content) for f in request.files] or [(request.source_path, request.code)]
+        submission_diff = build_submission_diff(state.get("last_files", []), raw)
+        context = self.prompts.build_context(request, feedback, question, history, submission_diff=submission_diff)
         code_hash = sha256(json.dumps(sorted(raw), ensure_ascii=False).encode()).hexdigest()
         limitations = [*feedback.notes]
         if question is None:
@@ -299,7 +301,8 @@ class HomeworkReviewService:
         request = CodeReviewRequest.model_validate(state["request"])
         turn = {"language": request.language, "status": state["response"]["status"],
                 "error_type": state["response"]["error_type"], "hints": state["response"]["hint_suggestions"]}
-        return {"history": [*state["history"], turn][-3:]}
+        last_files = [{"path": f["path"], "content": f["content"]} for f in state["context"].get("files", [])]
+        return {"history": [*state["history"], turn][-3:], "last_files": last_files}
 
 
 class LegacyReviewAdapter:

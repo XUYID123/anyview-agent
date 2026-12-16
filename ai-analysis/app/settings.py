@@ -50,6 +50,9 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-small-zh-v1.5"
     embedding_cache_path: str = "./data/models"
     knowledge_rerank_enabled: bool = True
+    knowledge_rerank_mode: Literal["always", "auto", "off"] = "auto"
+    knowledge_rerank_min_margin: float = Field(default=0.008, ge=0.0, le=1.0)
+    knowledge_max_chunks_per_source: int = Field(default=1, ge=0, le=10)
     knowledge_reranker_model: str = "BAAI/bge-reranker-base"
     knowledge_rerank_candidates: int = Field(default=20, ge=10, le=100)
     # 切块大小和重叠以字符计算；相似度阈值仅作用于向量召回，不限制关键词召回。

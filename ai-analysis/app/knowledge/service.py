@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from threading import RLock
+from typing import Literal
 from langchain_core.embeddings import Embeddings
 from chromadb.errors import ChromaError
 import numpy as np
@@ -34,7 +35,9 @@ class KnowledgeService:
                  model_id: str = "BAAI/bge-small-zh-v1.5", top_k: int = 3, chunk_size: int = 450,
                  overlap: int = 60, min_similarity: float = 0.45, knowledge_base: str = "adaptive",
                  reranker: LocalReranker | None = None, rerank_candidates: int = 20,
-                 store: ChromaStore | None = None, bm25_cache: BM25Cache | None = None):
+                 store: ChromaStore | None = None, bm25_cache: BM25Cache | None = None,
+                 rerank_mode: Literal["always", "auto", "off"] = "always",
+                 rerank_min_margin: float = 0.008, max_chunks_per_source: int = 0):
         """index_path 仅兼容内部旧构造器并定位其父目录；绝不打开该 SQLite 文件。"""
         if not 0 <= overlap < chunk_size:
             raise ValueError("chunk overlap must be smaller than chunk size")
@@ -42,6 +45,8 @@ class KnowledgeService:
         self.top_k, self.chunk_size, self.overlap = top_k, chunk_size, overlap
         self.min_similarity, self.knowledge_base = min_similarity, knowledge_base
         self.reranker, self.rerank_candidates = reranker, rerank_candidates
+        self.rerank_mode, self.rerank_min_margin = rerank_mode, rerank_min_margin
+        self.max_chunks_per_source = max_chunks_per_source
         if store is None:
             parent = index_path.resolve().parent if index_path is not None else self.root.parent
             store = ChromaStore(parent / "chroma_db", SnapshotRegistry(parent / "snapshots"), knowledge_base)
@@ -278,13 +283,14 @@ class KnowledgeService:
             for rank, chunk in enumerate(ranking, 1):
                 # 服务已固定知识库和版本，此处按 chunk_id 去重即三元组去重。
                 fused[chunk.chunk_id] += 1 / (60 + rank)
-        ranked = sorted(fused.items(), key=lambda item: (-item[1], item[0]))[:max(top_k, self.rerank_candidates) if self.reranker else top_k]
+        candidate_cap = max(top_k, self.rerank_candidates) if self.reranker else (limit if self.max_chunks_per_source > 0 else top_k)
+        ranked = sorted(fused.items(), key=lambda item: (-item[1], item[0]))[:candidate_cap]
         # 关键词独立命中的少数候选只按 ID 取向量，以保留真实 vector_score；没有全库扫描。
         missing = [chunk_id for chunk_id, _ in ranked if chunk_id not in vector_scores]
         for chunk_id, (_, raw) in self.store.get(metadata, missing, embeddings=True).items():
             vector_scores[chunk_id] = float(normalize_vectors([raw], metadata["dimension"])[0] @ vector)
         rerank_scores = {}
-        if self.reranker and ranked:
+        if self._should_rerank(ranked, vector_rank, keyword_hits):
             try:
                 scores = self.reranker.rerank(query[:2000], [chunks[chunk_id].embedding_text() for chunk_id, _ in ranked])
             except Exception as exc:
@@ -294,7 +300,7 @@ class KnowledgeService:
             rerank_scores = {chunk_id: float(score) for (chunk_id, _), score in zip(ranked, scores)}
             ranked.sort(key=lambda item: (-rerank_scores[item[0]], -item[1], item[0]))
         result = []
-        for order, (chunk_id, score) in enumerate(ranked[:top_k], 1):
+        for order, (chunk_id, score) in enumerate(self._select_top_k(ranked, chunks, top_k), 1):
             chunk = chunks[chunk_id]
             result.append(KnowledgeSource(citation_id=f"K{order}", chunk_id=chunk_id,
                 document_id=sha256(chunk.source.encode("utf-8")).hexdigest(), content_hash=sha256(chunk.content.encode("utf-8")).hexdigest(),
@@ -302,8 +308,37 @@ class KnowledgeService:
                 source=chunk.source, language=chunk.language, category=chunk.category, section=chunk.section, excerpt=chunk.content,
                 asset_ids=asset_ids_in_text(chunk.content), score=round(score, 6), vector_score=round(vector_scores[chunk_id], 4),
                 keyword_score=round(keyword_scores.get(chunk_id, 0.0), 4),
-                rerank_score=round(rerank_scores[chunk_id], 6) if rerank_scores else None))
+                rerank_score=round(rerank_scores[chunk_id], 6) if chunk_id in rerank_scores else None))
         return result
+
+    def _should_rerank(self, ranked, vector_rank, keyword_hits) -> bool:
+        """按需触发 Cross-Encoder：双路 Top-1 一致且 RRF 分差足够大时跳过重排。"""
+        if not self.reranker or not ranked or self.rerank_mode == "off":
+            return False
+        if self.rerank_mode == "always":
+            return True
+        if len(ranked) <= 1:
+            return False
+        if vector_rank and keyword_hits and vector_rank[0].chunk_id == keyword_hits[0][0].chunk_id:
+            if ranked[0][1] - ranked[1][1] >= self.rerank_min_margin:
+                return False
+        return True
+
+    def _select_top_k(self, ranked, chunks, top_k: int):
+        """优先按文档来源多样化选取 Top-K；不足时再从剩余候选中回填。"""
+        if self.max_chunks_per_source <= 0 or len(ranked) <= 1:
+            return ranked[:top_k]
+        selected, overflow, per_source = [], [], Counter()
+        for item in ranked:
+            source = chunks[item[0]].source
+            if per_source[source] < self.max_chunks_per_source:
+                per_source[source] += 1
+                selected.append(item)
+                if len(selected) == top_k:
+                    return selected
+            else:
+                overflow.append(item)
+        return (selected + overflow)[:top_k]
 
 
 # 保留旧内部导入名；实现统一使用同一个校验函数。

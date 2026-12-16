@@ -28,6 +28,9 @@ def create_knowledge_service(settings: Settings) -> KnowledgeService:
         knowledge_base="adaptive",
         reranker=_create_reranker(settings),
         rerank_candidates=settings.knowledge_rerank_candidates,
+        rerank_mode=settings.knowledge_rerank_mode,
+        rerank_min_margin=settings.knowledge_rerank_min_margin,
+        max_chunks_per_source=settings.knowledge_max_chunks_per_source,
     )
 
 
@@ -47,6 +50,9 @@ def create_knowledge_registry(settings: Settings, adaptive: KnowledgeService | N
     common = dict(
         embeddings=embeddings, model_id=settings.embedding_model,
         reranker=reranker, rerank_candidates=settings.knowledge_rerank_candidates,
+        rerank_mode=settings.knowledge_rerank_mode,
+        rerank_min_margin=settings.knowledge_rerank_min_margin,
+        max_chunks_per_source=settings.knowledge_max_chunks_per_source,
         top_k=settings.knowledge_top_k, chunk_size=settings.knowledge_chunk_size,
         overlap=settings.knowledge_chunk_overlap,
         min_similarity=settings.knowledge_min_similarity,

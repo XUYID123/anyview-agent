@@ -392,3 +392,18 @@ async def test_boundary_hints_do_not_assume_array_access():
     assert response.error_type == ErrorType.BOUNDARY
     assert "边界条件" in response.knowledge_points
     assert "下标范围与集合访问" not in response.knowledge_points
+
+
+@pytest.mark.asyncio
+async def test_consecutive_submissions_include_code_diff():
+    """同一会话连续提交代码时，prepare 应计算前后两次提交的统一 Diff。"""
+    model = ModelStub([
+        {"error_type": "Logical Error", "evidence_kind": "failed_case", "failed_case_index": 0},
+        {"error_type": "Logical Error", "evidence_kind": "failed_case", "failed_case_index": 0},
+    ])
+    service = make_service(model)
+    await service.review(request(thread_id="diff-thread", code="def f(x):\n    return x\n"))
+    assert model.contexts[0]["submission_diff"] == ""
+    await service.review(request(thread_id="diff-thread", code="def f(x):\n    return x + 1\n"))
+    assert "-    return x" in model.contexts[1]["submission_diff"]
+    assert "+    return x + 1" in model.contexts[1]["submission_diff"]

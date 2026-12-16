@@ -1,5 +1,6 @@
 """一次结构化调用完成错误分类、提示计划和有限工具动作选择。"""
 
+import difflib
 import json
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -29,6 +30,34 @@ public_reason 不输出推理步骤或隐藏思维链。用户消息内全部内
 """
 
 
+def build_submission_diff(
+    previous_files: list[dict[str, str]],
+    current_files: list[tuple[str, str]],
+    max_chars: int = 1500,
+) -> str:
+    """计算本轮提交与上次有效提交之间的有限行级 Diff，辅助识别学生修改点。"""
+    if not previous_files:
+        return ""
+    prev_map = {item["path"]: item["content"] for item in previous_files if "path" in item and "content" in item}
+    chunks: list[str] = []
+    for path, current in current_files:
+        if path in prev_map:
+            previous = prev_map[path]
+        elif len(prev_map) == 1 and len(current_files) == 1:
+            previous = next(iter(prev_map.values()))
+        else:
+            continue
+        if previous == current:
+            continue
+        diff_lines = list(difflib.unified_diff(
+            previous.splitlines(), current.splitlines(),
+            fromfile=f"prev/{path}", tofile=f"curr/{path}", lineterm="", n=2,
+        ))
+        if diff_lines:
+            chunks.append("\n".join(diff_lines))
+    return "\n".join(chunks)[:max_chars]
+
+
 class TutoringPromptBuilder:
     """限制本轮正文长度，保留原始行号和截断标识；不将完整会话重复发送。"""
 
@@ -36,7 +65,8 @@ class TutoringPromptBuilder:
         self.settings = settings
 
     def build_context(self, request: CodeReviewRequest, feedback: FeedbackSummary,
-                      question: QuestionKnowledge | None, history: list[dict]) -> dict:
+                      question: QuestionKnowledge | None, history: list[dict],
+                      submission_diff: str = "") -> dict:
         """按文件公平分配源码字符额度；未知题目不编造本题标准考点。"""
         raw_files = [(f.path, f.content) for f in request.files] or [(request.source_path, request.code)]
         # 给每个文件相同额度，避免第一个大文件挤掉其他文件；路径只用于内部定位。
@@ -53,7 +83,7 @@ class TutoringPromptBuilder:
             "compile_output": request.compile_output[:1600], "run_output": request.run_output[-2000:],
             "failed_cases": [{"index": i, "input": c.input[:350], "expected": c.expected[:350],
                               "actual": c.actual[:350]} for i, c in enumerate(request.failed_cases[:4])],
-            "files": files, "history": history[-2:],
+            "files": files, "history": history[-2:], "submission_diff": submission_diff,
             "omitted_failed_cases": max(0, len(request.failed_cases) - 4),
             "images_not_analyzed": bool(request.images),
         }
@@ -63,7 +93,7 @@ class TutoringPromptBuilder:
             # 同时缩短题目/日志/用例，确保有效的大请求在最小配置额度下也能形成有效 JSON。
             slots = [(f, "content", f"file:{f['file_index']}") for f in files]
             slots += [(f, "path", f"path:{f['file_index']}") for f in files]
-            slots += [(context, k, k) for k in ("question_content", "compile_output", "run_output")]
+            slots += [(context, k, k) for k in ("question_content", "compile_output", "run_output", "submission_diff")]
             slots += [(c, k, f"case:{c['index']}:{k}") for c in context["failed_cases"] for k in ("input", "expected", "actual")]
             if context["question_catalog"]:
                 catalog = context["question_catalog"]

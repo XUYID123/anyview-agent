@@ -111,3 +111,53 @@ def test_splitter_preserves_headings_and_bounds(tmp_path):
     assert all(len(c.content) <= 100 for c in chunks)
     assert all("Details" in c.section for c in chunks)
     assert all(c.source == "long.md" for c in chunks)
+
+
+class FakeReranker:
+    """记录重排调用次数，验证按需触发逻辑。"""
+    model_name = "fake-reranker"
+
+    def __init__(self):
+        self.calls = 0
+
+    def rerank(self, query, texts):
+        self.calls += 1
+        return [float(len(texts) - i) for i in range(len(texts))]
+
+
+@pytest.mark.asyncio
+async def test_source_diversification_and_backfill(tmp_path):
+    """开启 max_chunks_per_source=1 时优先保证不同来源，不足 top_k 时回填。"""
+    write_document(tmp_path / "docs", "a.md", "## S1\nzero alpha\n\n## S2\nzero beta", "java")
+    write_document(tmp_path / "docs", "b.md", "## S1\nzero gamma", "java")
+    service = KnowledgeService(
+        tmp_path / "docs", FakeEmbeddings(), tmp_path / "index.sqlite3", "test-model",
+        chunk_size=120, overlap=0, max_chunks_per_source=1,
+    )
+    service.reload()
+    results = await service.search("zero", "java", top_k=2)
+    assert len(results) == 2
+    assert {item.source for item in results} == {"a.md", "b.md"}
+    # 来源数少于 top_k 时允许从同文档剩余切片回填到 top_k。
+    backfilled = await service.search("zero", "java", top_k=3)
+    assert len(backfilled) == 3
+
+
+@pytest.mark.asyncio
+async def test_conditional_rerank_auto_mode(tmp_path):
+    """auto 模式下双路 Top-1 一致且 RRF 优势明显时跳过重排，否则按需触发。"""
+    write_document(tmp_path / "docs", "exact.md", "null target_keyword", "java")
+    write_document(tmp_path / "docs", "other.md", "zero", "java")
+    write_document(tmp_path / "docs", "third.md", "zero extra", "java")
+    reranker = FakeReranker()
+    service = KnowledgeService(
+        tmp_path / "docs", FakeEmbeddings(), tmp_path / "index.sqlite3", "test-model",
+        reranker=reranker, rerank_mode="auto", rerank_min_margin=0.001,
+    )
+    service.reload()
+    # 双路均指向 exact.md 且分差大于阈值，应跳过重排。
+    await service.search("null target_keyword", "java", top_k=2)
+    assert reranker.calls == 0
+    # 多候选且向量/关键词存在分歧时，应按需触发重排。
+    await service.search("zero target_keyword", "java", top_k=2)
+    assert reranker.calls == 1

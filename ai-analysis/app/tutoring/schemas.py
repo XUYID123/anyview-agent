@@ -167,10 +167,10 @@ class DiagnosisDecision(BaseModel):
         return self
 
 
-# 新教学接口严格只有这五个字段；error 表示服务失败，inconclusive 表示证据不足。
+# 新教学接口严格只有这五个字段；error 表示服务失败，inconclusive 表示证据不足，blocked 表示考试禁用。
 class TutoringResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    status: Literal["fail", "pass", "inconclusive", "error"]
+    status: Literal["fail", "pass", "inconclusive", "blocked", "error"]
     error_type: ErrorType
     hint_suggestions: list[str] = Field(min_length=1, max_length=3)
     knowledge_points: list[str] = Field(default_factory=list, max_length=4)

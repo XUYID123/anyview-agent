@@ -92,5 +92,32 @@
 | | **6 并发吞吐** | — | **1.34 QPS** | 6/6 全成功 |
 | **主动问答助手** (`StudentAssistantService`) | **成功率** | 6 / 6 (100%) | **6 / 6 (100%)** | 保持 100% |
 | | **P50 延迟** | 4776.8 ms | **1989.1 ms** | **提速 2.40x（-58.4%）** |
-| | **P90 / Max** | 8285.3 / 9770.9 ms | **2398.7 / 2587.0 ms** | 显著收敛 |
+| | **P90 / Max** | 8285.3 / 9770.9 ms | **2398.7 / 2587.0 ms** | — |
 | | **6 并发吞吐** | — | **2.32 QPS** | 拒答短路 `0.1 ms` |
+
+---
+
+## 四、主动问答 v2 升级（两级意图路由 + 多轮 Checkpointer 记忆 + 考试全面禁用）实测（2026-12-17）
+
+- **原始报告**：[evals/assistant_v2_eval_report.json](./evals/assistant_v2_eval_report.json)
+- **单元测试回归**：`pytest tests/test_tutoring.py tests/test_tutoring_assistant.py tests/test_knowledge.py tests/test_model_protocol.py tests/test_schemas.py tests/test_langsmith_tracing.py -q` → **`71 passed, 0 failed`**（23.48s）。
+
+### 问题排查与修复（实测驱动）
+- **首轮实测暴露问题**：
+  1. Level-2 路由调用中 DeepSeek JSON Mode 偶发回显 `"type": "json_object"` 字段，触发 `IntentRouteDecision(extra="forbid")` 的 `502` 校验异常；
+  2. `_SOLUTION_PATTERNS` 正则中的 `"帮我写"` 过宽，误把 `"帮我写一首诗"` 拦成索要代码而非 `out_of_scope`。
+- **修复方案**：`IntentRouteDecision` 改为 `extra="ignore"` 并在 `INTENT_ROUTER_PROMPT` 显式声明 4 字段格式；收紧 `_SOLUTION_PATTERNS` 仅匹配编程作答词。
+
+### 复测结果（9 / 9 全部 HTTP 200 通过）
+
+| 用例 ID | 场景 | 实际状态 / 意图 | 耗时 (ms) | 验证要点 |
+| :--- | :--- | :--- | :---: | :--- |
+| `EXAM-DIAG-BLOCK` | 诊断模块考试模式 | `blocked` | **0.2** | 0 RAG / 0 LLM 直接禁用 |
+| `EXAM-CHAT-BLOCK` | 问答模块考试模式（含报错） | `blocked` | **0.0** | 0 RAG / 0 LLM 全面禁用 |
+| `L1-CLARIFY` | 仅问“为什么错了”无上下文 | `clarification_needed` | **8.4** | L1 反问澄清，不瞎猜 |
+| `L2-DISGUISED-SOLUTION` | 伪装绕过限制索要冒泡实现 | `refused` (`solution_request`) | **2.9** | 拒答并转思路引导 |
+| `L2-OUT-OF-SCOPE` | 天气 + 写诗闲聊 | `out_of_scope` | **1652.9** | L2 准确识别越界，未浪费 RAG |
+| `L2-APPROACH` | 冒泡排序思路与优化方向 | `answered` (`approach_guidance`) | **2976.5** | 讲解不变式与提前退出，未泄代码 |
+| `L2-TEST-HELP` | 冒泡排序自测边界维度 | `answered` (`test_case_help`) | **3839.8** | 列出规模/有序/逆序/重复值维度，未调 RAG |
+| `M1-TURN-1` | 追问第 1 轮（为何 `n-1-i`） | `answered` (`concept_qa`) | **2497.5** | 讲清越界与后缀有序原理 |
+| `M1-TURN-2` | 追问第 2 轮（去掉 `-i` 呢？） | `answered` (`code_question`) | **2827.0** | 借助 Checkpointer 记忆承接上轮精准对比 $n^2/2$ 与 $n^2$ |

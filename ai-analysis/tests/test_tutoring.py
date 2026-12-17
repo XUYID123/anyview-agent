@@ -482,3 +482,15 @@ def test_diagnosis_decision_normalizes_focus_aliases_and_unknown_points():
     assert len(decision.hints) == 1
     assert decision.hints[0].focus.value == "trace_state"
     assert [kp.value for kp in decision.knowledge_points] == ["loop_invariant"]
+
+
+@pytest.mark.asyncio
+async def test_exam_mode_disables_homework_review_and_legacy_adapter():
+    """考试模式下诊断分析直接禁用（0 RAG、0 LLM），并同步兼容旧外壳。"""
+    model, registry = ModelStub(), RegistryStub()
+    service = make_service(model, registry)
+    response = await service.review(request(scene_mode="exam"))
+    assert response.status == "blocked"
+    assert not model.contexts and not registry["adaptive"].calls
+    legacy = await LegacyReviewAdapter(service).review(request(scene_mode="exam"))
+    assert legacy.diagnoses == [] and "考试" in legacy.limitations

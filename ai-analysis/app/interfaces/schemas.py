@@ -76,6 +76,7 @@ class CodeReviewRequest(BaseModel):
     images: list[ImageInput] = Field(default_factory=list, max_length=8)
     # 新增可选字段；旧 Java/测试调用只传 compile_output 等字段仍然有效。
     sandbox_feedback: SandboxFeedback = Field(default_factory=SandboxFeedback)
+    scene_mode: Literal["practice", "exam"] = "practice"
 
     # 验证跨字段约束：必须有源码或文件、路径不能重复、总大小和调用链单项长度不得越界。
     @model_validator(mode="after")

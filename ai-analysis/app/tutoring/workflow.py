@@ -135,6 +135,16 @@ class HomeworkReviewService:
             lock = asyncio.Lock()
             self._locks[key] = lock
         review_id = uuid4().hex
+        if request.scene_mode == "exam":
+            event("decision", "tutoring.exam_gate", "blocked", {"review_id": review_id})
+            response = TutoringResponse(
+                status="blocked",
+                error_type=ErrorType.NONE,
+                hint_suggestions=["当前处于考试/测验模式，AI 代码诊断已禁用，请独立完成作答与调试。"],
+                knowledge_points=[],
+                encouragement="请专注独立排查与测试自己的程序。",
+            )
+            return ReviewOutcome(response, review_id, thread, 200, limitations=["exam_mode_disabled"])
         # 根追踪覆盖锁等待及整次图执行；每次审核独立，连续会话通过哈希 session_id 关联。
         with self.tracing.review(request, review_id, key) as run:
             run_id = str(run.id) if run is not None else ""
@@ -326,6 +336,21 @@ class LegacyReviewAdapter:
         response = outcome.response
         decision = outcome.decision
         citations = decision.knowledge_ids if decision else []
+        if response.status == "blocked":
+            return CodeReviewResponse(
+                summary="考试模式下已禁用 AI 诊断。",
+                diagnoses=[],
+                suggestions=[],
+                tests_to_try=[],
+                limitations="；".join(outcome.limitations + ["考试/测验模式下禁用 AI 辅导。"]),
+                thread_id=outcome.thread_id,
+                review_id=outcome.review_id,
+                code_version=outcome.code_version,
+                knowledge_versions=outcome.knowledge_versions,
+                knowledge_sources=[],
+                rag_trace=[],
+                agent_count=1,
+            )
         diagnoses = []
         if response.status == "fail":
             location = next((h for h in (decision.hints if decision else []) if h.line), None)

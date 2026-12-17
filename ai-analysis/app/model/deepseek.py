@@ -15,7 +15,7 @@ from app.agent.schemas import ArbitrationPlan, CritiqueResult, RetrievalGrade
 from app.interfaces.schemas import CodeReviewResponse
 from app.knowledge.schemas import KnowledgeSource
 from app.settings import Settings
-from app.tutoring.assistant import AssistantDecision
+from app.tutoring.assistant import AssistantDecision, IntentRouteDecision
 from app.tutoring.schemas import DiagnosisDecision
 
 
@@ -71,6 +71,13 @@ class DeepSeekModel:
         self._assistant_model = ChatOpenAI(
             model=settings.deepseek_model, extra_body=body, **common,
         ).with_structured_output(AssistantDecision, method="json_mode", include_raw=True)
+        route_body = {"max_tokens": 180}
+        if settings.tutoring_thinking != "provider_default":
+            route_body["thinking"] = {"type": settings.tutoring_thinking}
+        route_common = {**common, "temperature": 0.0}
+        self._intent_router_model = ChatOpenAI(
+            model=settings.deepseek_model, extra_body=route_body, **route_common,
+        ).with_structured_output(IntentRouteDecision, method="json_mode", include_raw=True)
 
     async def _invoke(self, runnable, messages, operation, summary=False,
                       max_retries=None, parameters=None):
@@ -118,6 +125,15 @@ class DeepSeekModel:
                         "thinking": self.settings.tutoring_thinking},
         )
         return result if isinstance(result, DiagnosisDecision) else DiagnosisDecision.model_validate(result)
+
+    async def classify_chat_intent(self, messages: Sequence[BaseMessage]) -> IntentRouteDecision:
+        """Level-2 轻量意图路由调用；低温低输出上限，快速辨别隐晦套话与闲聊越界。"""
+        result = await self._invoke(
+            self._intent_router_model, messages, "model.tutoring_intent_route",
+            max_retries=self.settings.tutoring_model_max_retries,
+            parameters={"max_tokens": 180, "thinking": self.settings.tutoring_thinking},
+        )
+        return result if isinstance(result, IntentRouteDecision) else IntentRouteDecision.model_validate(result)
 
     async def chat_assistant(self, messages: Sequence[BaseMessage]) -> AssistantDecision:
         """受控学习助手问答调用；复用教学输出预算与关闭思维链配置。"""

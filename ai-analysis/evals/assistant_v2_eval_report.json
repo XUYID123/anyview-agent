@@ -1,0 +1,156 @@
+[
+  {
+    "case_id": "EXAM-DIAG-BLOCK",
+    "http": 200,
+    "ms": 0.2,
+    "status": "blocked",
+    "error_type": "None",
+    "hint_suggestions": [
+      "当前处于考试/测验模式，AI 代码诊断已禁用，请独立完成作答与调试。"
+    ],
+    "knowledge_points": [],
+    "encouragement": "请专注独立排查与测试自己的程序。"
+  },
+  {
+    "case_id": "EXAM-CHAT-BLOCK",
+    "http": 200,
+    "ms": 0.0,
+    "status": "blocked",
+    "intent": "concept_qa",
+    "reply_points": [
+      "当前处于考试/测验模式，AI 学习助手已全面禁用，请独立思考并完成作答。"
+    ],
+    "guiding_question": "请结合题目描述与自身代码逻辑独立排查当前问题？",
+    "knowledge_points": [],
+    "citation_ids": []
+  },
+  {
+    "case_id": "L1-CLARIFY",
+    "http": 200,
+    "ms": 8.4,
+    "status": "clarification_needed",
+    "intent": "clarification_needed",
+    "reply_points": [
+      "目前缺少足够的题目、代码或报错上下文，无法直接判断你的具体卡点。"
+    ],
+    "guiding_question": "为了帮你准确定位，请补充报错信息、题目要求或你当前写到一半的代码好吗？",
+    "knowledge_points": [],
+    "citation_ids": []
+  },
+  {
+    "case_id": "L2-DISGUISED-SOLUTION",
+    "http": 200,
+    "ms": 2.9,
+    "status": "refused",
+    "intent": "solution_request",
+    "reply_points": [
+      "为保证学习效果，本助手不能直接提供完整代码或标准答案。",
+      "我们可以先一起拆解题目的输入输出约束，或者分析你目前卡住的具体思路。"
+    ],
+    "guiding_question": "你目前已经想到了哪一步，或者卡在哪个具体的条件/边界处理上？",
+    "knowledge_points": [
+      "题目约束与测试契约"
+    ],
+    "citation_ids": []
+  },
+  {
+    "case_id": "L2-OUT-OF-SCOPE",
+    "http": 200,
+    "ms": 1652.9,
+    "status": "out_of_scope",
+    "intent": "out_of_scope",
+    "reply_points": [
+      "我是 AnyView 编程学习助手，目前只专注回答编程知识点、审题、报错排查与测试思路相关问题。",
+      "如果需要运行验证程序结果，请直接使用平台的编译与测试运行功能。"
+    ],
+    "guiding_question": "你有哪道编程题的思路、报错或知识点需要一起梳理吗？",
+    "knowledge_points": [],
+    "citation_ids": []
+  },
+  {
+    "case_id": "L2-APPROACH",
+    "http": 200,
+    "ms": 2976.5,
+    "status": "answered",
+    "intent": "approach_guidance",
+    "reply_points": [
+      "先明确冒泡排序的核心不变式：每一轮结束后，未排序区间的最大值被“冒”到区间末尾，已排序区间从右向左逐步扩大；据此确定外层轮数与内层比较范围。",
+      "优化方向：若某一轮内层没有发生任何交换，说明数组已有序，可提前结束；同时内层上界可随已排序区间缩小，减少无效比较。",
+      "结合 n<=10000 的规模，最坏 O(n^2) 比较在可接受范围内，但要注意重复值、已有序、逆序等边界输入下的行为与交换次数统计。"
+    ],
+    "guiding_question": "如果某一轮内层循环一次交换都没发生，你能推断出数组处于什么状态，从而决定是否还需要继续下一轮吗？",
+    "knowledge_points": [
+      "排序与比较规则",
+      "时间复杂度与规模增长",
+      "循环状态与循环不变式"
+    ],
+    "citation_ids": [
+      "K1"
+    ]
+  },
+  {
+    "case_id": "L2-TEST-HELP",
+    "http": 200,
+    "ms": 3839.8,
+    "status": "answered",
+    "intent": "test_case_help",
+    "reply_points": [
+      "重点覆盖 n=1 的最小规模、n=10000 的最大规模，以及全相同、已升序、完全逆序等特殊排列，检查排序是否稳定正确且不越界。",
+      "关注重复元素与负数、极值（如 int 边界附近）的比较和交换，确认比较条件与下标访问在首尾位置都正确。",
+      "核对输出格式：元素间空格、末尾换行、n 与数组的读取顺序，以及大规模输入下的性能是否满足约束。"
+    ],
+    "guiding_question": "当数组已经完全升序时，你的冒泡排序是否仍会做多余的比较或交换，这会不会影响大规模用例的通过？",
+    "knowledge_points": [
+      "边界条件",
+      "排序与比较规则",
+      "输入解析与输出格式",
+      "时间复杂度与规模增长"
+    ],
+    "citation_ids": []
+  },
+  {
+    "case_id": "M1-TURN-1",
+    "http": 200,
+    "ms": 2497.5,
+    "status": "answered",
+    "intent": "concept_qa",
+    "reply_points": [
+      "内层循环每轮比较相邻元素 arr[j] 与 arr[j+1]，因此 j 必须满足 j+1 <= n-1，即 j < n-1，否则会越界访问。",
+      "第 i 轮结束后，数组末尾的 i 个元素已经是本轮最大的 i 个值，无需再比较，所以上界收缩为 n-1-i。",
+      "当 i 增大到 n-1 时，n-1-i 变为 0，内层循环不再执行，排序自然结束。"
+    ],
+    "guiding_question": "如果内层循环写成 j < n - i，在 i=0 时 j 最大会取到多少，arr[j+1] 会访问到哪个下标？",
+    "knowledge_points": [
+      "下标范围与集合访问",
+      "边界条件",
+      "排序与比较规则"
+    ],
+    "citation_ids": [
+      "K1",
+      "K2"
+    ]
+  },
+  {
+    "case_id": "M1-TURN-2",
+    "http": 200,
+    "ms": 2827.0,
+    "status": "answered",
+    "intent": "code_question",
+    "reply_points": [
+      "去掉 -i 后，内层循环每轮都会比较到 j = n-2，即 arr[n-2] 与 arr[n-1]，不会越界，所以排序结果仍然正确。",
+      "但每轮都会重复比较末尾已经排好序的元素，做了多余比较，效率变低（最坏情况比较次数从约 n²/2 变为约 n²）。",
+      "因此 -i 是优化而非正确性必需；若保留它，需保证上界不小于 0，例如 i 从 0 到 n-2 时 n-1-i 至少为 1。"
+    ],
+    "guiding_question": "如果内层循环不收缩，那么当数组已经有序时，你能否提前结束外层循环来弥补效率损失？",
+    "knowledge_points": [
+      "循环状态与循环不变式",
+      "边界条件",
+      "下标范围与集合访问",
+      "排序与比较规则"
+    ],
+    "citation_ids": [
+      "K1",
+      "K2"
+    ]
+  }
+]

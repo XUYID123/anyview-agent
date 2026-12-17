@@ -59,12 +59,13 @@ async def lifespan(app: FastAPI):
             model = DeepSeekModel(settings)
             if settings.checkpointer_backend == "memory":
                 # 测试模式：仅内存状态，重启会丢失；与 BM25 检索缓存互不关联。
+                mem_saver = InMemorySaver()
                 app.state.homework_review = HomeworkReviewService(
-                    model=model, knowledge=app.state.knowledge_registry, checkpointer=InMemorySaver(), settings=settings,
+                    model=model, knowledge=app.state.knowledge_registry, checkpointer=mem_saver, settings=settings,
                     tracing=app.state.langsmith)
                 app.state.review_agent = LegacyReviewAdapter(app.state.homework_review)
                 app.state.student_assistant = StudentAssistantService(
-                    model=model, knowledge=app.state.knowledge_registry, settings=settings,
+                    model=model, knowledge=app.state.knowledge_registry, settings=settings, checkpointer=mem_saver,
                 )
                 yield
             else:
@@ -75,7 +76,7 @@ async def lifespan(app: FastAPI):
                         tracing=app.state.langsmith)
                     app.state.review_agent = LegacyReviewAdapter(app.state.homework_review)
                     app.state.student_assistant = StudentAssistantService(
-                        model=model, knowledge=app.state.knowledge_registry, settings=settings,
+                        model=model, knowledge=app.state.knowledge_registry, settings=settings, checkpointer=checkpointer,
                     )
                     yield
         else:

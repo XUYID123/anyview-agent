@@ -1,0 +1,130 @@
+{
+  "service_layer_c40": {
+    "concurrency": 40,
+    "total_requests": 40,
+    "success_count": 40,
+    "error_rate_pct": 0.0,
+    "wall_seconds": 0.761,
+    "qps": 52.58,
+    "latency_p50_ms": 638.0,
+    "latency_p90_ms": 660.3,
+    "latency_p99_ms": 666.4,
+    "same_thread_5_queue_ok": "5/5 in 105.4ms"
+  },
+  "live_end_to_end": {
+    "diagnosis_c6": {
+      "concurrency": 6,
+      "success_rate": "6/6",
+      "wall_seconds": 4.729,
+      "qps": 1.27,
+      "latency_p50_ms": 3441.5,
+      "latency_p90_ms": 3611.0,
+      "latency_max_ms": 4725.4,
+      "details": [
+        {
+          "name": "compile_tmp",
+          "http": 200,
+          "status": "fail",
+          "ms": 3356.0
+        },
+        {
+          "name": "runtime_oob",
+          "http": 200,
+          "status": "fail",
+          "ms": 3441.5
+        },
+        {
+          "name": "logical_swap",
+          "http": 200,
+          "status": "fail",
+          "ms": 3572.8
+        },
+        {
+          "name": "tle_while",
+          "http": 200,
+          "status": "fail",
+          "ms": 3611.0
+        },
+        {
+          "name": "missing_loop",
+          "http": 200,
+          "status": "fail",
+          "ms": 4725.4
+        },
+        {
+          "name": "exam_block",
+          "http": 200,
+          "status": "blocked",
+          "ms": 0.1
+        }
+      ]
+    },
+    "assistant_v2_c8": {
+      "concurrency": 8,
+      "success_rate": "8/8",
+      "wall_seconds": 5.458,
+      "qps": 1.47,
+      "latency_p50_ms": 3981.8,
+      "latency_p90_ms": 4775.9,
+      "latency_max_ms": 5457.4,
+      "details": [
+        {
+          "name": "problem",
+          "http": 200,
+          "status": "answered",
+          "intent": "problem_understanding",
+          "ms": 4517.3
+        },
+        {
+          "name": "approach",
+          "http": 200,
+          "status": "answered",
+          "intent": "approach_guidance",
+          "ms": 5457.4
+        },
+        {
+          "name": "concept",
+          "http": 200,
+          "status": "answered",
+          "intent": "code_question",
+          "ms": 3981.8
+        },
+        {
+          "name": "error",
+          "http": 200,
+          "status": "answered",
+          "intent": "error_explain",
+          "ms": 3196.7
+        },
+        {
+          "name": "code_line",
+          "http": 200,
+          "status": "answered",
+          "intent": "code_question",
+          "ms": 2858.2
+        },
+        {
+          "name": "test_help",
+          "http": 200,
+          "status": "answered",
+          "intent": "test_case_help",
+          "ms": 4775.9
+        },
+        {
+          "name": "out_of_scope",
+          "http": 200,
+          "status": "out_of_scope",
+          "intent": "out_of_scope",
+          "ms": 1013.0
+        },
+        {
+          "name": "exam_block",
+          "http": 200,
+          "status": "blocked",
+          "intent": "concept_qa",
+          "ms": 0.0
+        }
+      ]
+    }
+  }
+}

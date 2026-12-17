@@ -160,7 +160,9 @@ background/backend/ai-analysis/
 │   ├── code_review/                   # 代码审核评测数据集（dataset.jsonl, contracts.jsonl, manifest.json, README.md）
 │   ├── module1_eval_report.json       # ★ 2026-12-17 17 题分层 Agent 评测原始报告（问答 99.0 / 诊断 90.91）
 │   ├── load_test_report.json          # ★ 2026-12-17 40 并发服务压测 & 6 并发真实 LLM 压测原始报告
-│   └── assistant_v2_eval_report.json  # ★ 2026-12-17 主动问答 v2（两级路由/多轮记忆/考试全禁用）实测报告
+│   ├── assistant_v2_eval_report.json  # ★ 2026-12-17 主动问答 v2（两级路由/多轮记忆/考试全禁用）实测报告
+│   ├── skill_eval_v2_report.json      # ★ 2026-12-17 基于 agent-evaluation-suite 的 14 题全量评测报告（99.57 分）
+│   └── load_test_v2_report.json       # ★ 2026-12-17 v2 40 并发（52.58 QPS）+ 真实 LLM 6/8 并发压测报告
 │
 ├── tests/                             # Pytest 自动化测试套件（17 个测试文件）
 │   ├── test_tutoring.py               # 提交后诊断工作流、L1-L3、Code Diff、防泄题与校验截断单测

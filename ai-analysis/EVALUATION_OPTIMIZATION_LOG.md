@@ -121,3 +121,12 @@
 | `L2-TEST-HELP` | 冒泡排序自测边界维度 | `answered` (`test_case_help`) | **3839.8** | 列出规模/有序/逆序/重复值维度，未调 RAG |
 | `M1-TURN-1` | 追问第 1 轮（为何 `n-1-i`） | `answered` (`concept_qa`) | **2497.5** | 讲清越界与后缀有序原理 |
 | `M1-TURN-2` | 追问第 2 轮（去掉 `-i` 呢？） | `answered` (`code_question`) | **2827.0** | 借助 Checkpointer 记忆承接上轮精准对比 $n^2/2$ 与 $n^2$ |
+
+---
+
+## 五、主动问答三模式并发抢占（`queue` / `interrupt` / `merge`）实测（2026-12-17）
+
+- **单元测试**：在 [tests/test_tutoring_assistant.py](./tests/test_tutoring_assistant.py) 新增 `SlowControllableModel` 异步挂起抢占单测，验证 `queue`、`interrupt`（不污染历史）、`merge`（自动合并上下文）全部通过；核心回归集 **`74 passed, 0 failed`**（23.21s）。
+- **真实 DeepSeek 实测**：
+  - `delivery_mode="interrupt"`：Q1 运行中被打断返回 `status="cancelled"`，Q2 立即接管回答新问题；
+  - `delivery_mode="merge"`：Q1（`j < n - 1 - i`）被取消并合并 Q2（“结合 `n=5` 的第 0 轮举例”），合并后回答精准结合 `n=5、i=0` 给出 `(0,1)..(3,4)` 逐轮示例。

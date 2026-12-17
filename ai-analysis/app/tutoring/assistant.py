@@ -1,13 +1,13 @@
 """学生主动问答多意图学习助手：两级意图路由、多轮记忆（Checkpointer）、防套话拦截与考试禁用。"""
 
 import asyncio
+from dataclasses import dataclass, field
 from enum import StrEnum
 from hashlib import sha256
 import json
 import re
 from typing import Any, Literal, Protocol, Sequence, TypedDict
 from uuid import uuid4
-from weakref import WeakValueDictionary
 
 from langchain_core.exceptions import OutputParserException
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
@@ -55,6 +55,7 @@ class StudentChatRequest(BaseModel):
     selected_line: int | None = Field(default=None, ge=1)
     error_output: str = Field(default="", max_length=2000)
     scene_mode: Literal["practice", "exam"] = "practice"
+    delivery_mode: Literal["queue", "interrupt", "merge"] = "queue"
     thread_id: str | None = Field(default=None, max_length=128)
 
 
@@ -113,7 +114,7 @@ class AssistantDecision(BaseModel):
 
 class StudentChatResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    status: Literal["answered", "refused", "blocked", "out_of_scope", "clarification_needed", "error"]
+    status: Literal["answered", "refused", "blocked", "out_of_scope", "clarification_needed", "cancelled", "error"]
     intent: ChatIntent
     reply_points: list[str] = Field(min_length=1, max_length=3)
     guiding_question: str
@@ -218,8 +219,34 @@ class AssistantState(TypedDict, total=False):
     terminal: bool
 
 
+@dataclass
+class _SessionSlot:
+    """维护单个会话的串行锁、活跃运行任务与插队/合并取消标记。"""
+
+    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    active_run_id: str | None = None
+    active_task: asyncio.Task | None = None
+    active_request: StudentChatRequest | None = None
+    cancelled_runs: dict[str, str] = field(default_factory=dict)
+    waiters: int = 0
+
+
+def _merge_requests(previous: StudentChatRequest | None, current: StudentChatRequest) -> StudentChatRequest:
+    """将尚未完成的上一提问与新插队提问合并，保留未重复传入的上下文。"""
+    if previous is None:
+        return current
+    merged_question = f"{previous.question.strip()}\n（补充提问：{current.question.strip()}）"[:2000]
+    return current.model_copy(update={
+        "question": merged_question,
+        "question_content": current.question_content or previous.question_content,
+        "code": current.code or previous.code,
+        "selected_line": current.selected_line if current.selected_line is not None else previous.selected_line,
+        "error_output": current.error_output or previous.error_output,
+    })
+
+
 class StudentAssistantService:
-    """基于 LangGraph 的受控多轮学习助手：两级意图路由 + 考试全禁用 + Checkpointer 记忆。"""
+    """基于 LangGraph 的受控多轮学习助手：两级意图路由 + 三模式并发控制 + 考试全禁用。"""
 
     def __init__(
         self,
@@ -231,7 +258,7 @@ class StudentAssistantService:
         self.model = model
         self.settings = settings
         self.retriever = TutoringRetriever(knowledge, settings.tutoring_rag_top_k, settings.tutoring_initial_rerank)
-        self._locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
+        self._sessions: dict[str, _SessionSlot] = {}
 
         graph = StateGraph(AssistantState)
         graph.add_node("l1_route", traced("node", "tutoring.assistant.l1_route")(self._l1_route))
@@ -276,16 +303,62 @@ class StudentAssistantService:
             ), 200
 
         key = self._session_key(request)
-        lock = self._locks.get(key)
-        if lock is None:
-            lock = asyncio.Lock()
-            self._locks[key] = lock
+        slot = self._sessions.get(key)
+        if slot is None:
+            slot = _SessionSlot()
+            self._sessions[key] = slot
+        slot.waiters += 1
+        my_run_id = uuid4().hex
+        effective_request = request
 
-        async with lock:
-            state = await self.graph.ainvoke(
-                {"request": request.model_dump(mode="json")},
-                config={"configurable": {"thread_id": key}, "recursion_limit": 12},
-            )
+        try:
+            if request.delivery_mode in {"interrupt", "merge"} and slot.active_task is not None and not slot.active_task.done():
+                if request.delivery_mode == "merge":
+                    effective_request = _merge_requests(slot.active_request, request)
+                if slot.active_run_id:
+                    slot.cancelled_runs[slot.active_run_id] = request.delivery_mode
+                event("decision", "tutoring.assistant.delivery", request.delivery_mode, {
+                    "superseded_run_id": slot.active_run_id or "",
+                })
+                slot.active_task.cancel()
+
+            async with slot.lock:
+                slot.active_run_id = my_run_id
+                slot.active_task = asyncio.current_task()
+                slot.active_request = effective_request
+                try:
+                    state = await self.graph.ainvoke(
+                        {"request": effective_request.model_dump(mode="json")},
+                        config={"configurable": {"thread_id": key}, "recursion_limit": 12},
+                    )
+                except asyncio.CancelledError:
+                    reason = slot.cancelled_runs.pop(my_run_id, None)
+                    if reason is None:
+                        raise
+                    msg = (
+                        "上一提问已与新补充的问题合并，请查看合并后的最新解答。"
+                        if reason == "merge"
+                        else "当前提问已被后续新问题插队打断，将直接优先响应最新问题。"
+                    )
+                    return StudentChatResponse(
+                        status="cancelled",
+                        intent=ChatIntent.CONCEPT_QA,
+                        reply_points=[msg],
+                        guiding_question="请继续查看新问题的解答，还有哪里需要补充吗？",
+                        knowledge_points=[],
+                        citation_ids=[],
+                    ), 200
+                finally:
+                    if slot.active_run_id == my_run_id:
+                        slot.active_run_id = None
+                        slot.active_task = None
+                        slot.active_request = None
+        finally:
+            slot.cancelled_runs.pop(my_run_id, None)
+            slot.waiters -= 1
+            if slot.waiters <= 0 and not slot.lock.locked():
+                self._sessions.pop(key, None)
+
         return StudentChatResponse.model_validate(state["response"]), state["http_status"]
 
     def _l1_route(self, state: AssistantState) -> dict[str, Any]:

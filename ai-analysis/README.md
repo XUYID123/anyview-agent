@@ -61,7 +61,8 @@ HomeworkReviewService                  StudentAssistantService                 D
   * **并发与会话隔离**：使用 `tutoring-v1:` + `(thread_id, student_id, exercise_id, question_id)` SHA-256 哈希做检查点键防串题；通过 `WeakValueDictionary` + `asyncio.Lock` 实现同会话串行、跨会话高并发；外层带 `asyncio.timeout` 超时熔断。
   * **分流原则**：明确通过（`feedback.passed`）直接短路（0 次 LLM）；所有失败（含编译失败、运行时异常、WA、TLE）全部进入 RAG + 大模型诊断。
 * **[assistant.py](./app/tutoring/assistant.py)**（`StudentAssistantService`）：
-  * 基于 LangGraph + `Checkpointer`（`tutoring-chat-v1:` 隔离命名空间 + 4 轮对话记忆）实现 **两级意图路由**：
+  * 基于 LangGraph + `Checkpointer`（`tutoring-chat-v1:` 隔离命名空间 + 4 轮对话记忆）实现 **两级意图路由** 与 **三模式并发控制**：
+    * **三模式并发控制（`delivery_mode`）**：支持 `queue`（排队等待前问完成并继承记忆）、`interrupt`（立即取消前问且不污染记忆，优先回答新问）与 `merge`（取消前问并自动合并原问题/上下文与补充提问重新回答）；
     * Level 1 确定性门控（`0.1ms`）：`exam` 考试全禁用、显性索要答案拒答、缺上下文澄清（`clarification_needed`），以及报错/代码行快路径直通；
     * Level 2 轻量 LLM 路由（8+1 意图）：识别 `problem_understanding`、`approach_guidance`、`concept_qa`、`error_explain`、`code_question`、`test_case_help`、隐晦 `solution_request` 与 `out_of_scope` 越界闲聊，仅对需要知识的意图触发 RAG。
 * **[schemas.py](./app/tutoring/schemas.py)**：定义内部强约束结构 `DiagnosisDecision`（`extra="forbid"`）和对外 5 字段 `TutoringResponse`。包含 `clamp_model_fields` 前置归一化（映射近义 `HintFocus` 别名如 `loop_invariant → trace_state`、截断偶发超长文本），防止 `502` 校验失败。

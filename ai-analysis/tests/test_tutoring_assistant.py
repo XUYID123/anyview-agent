@@ -1,5 +1,6 @@
-"""学生主动问答多意图助手测试：两级意图路由、多轮 Checkpointer 记忆、防套话拦截、考试全禁用与 HTTP 鉴权。"""
+"""学生主动问答多意图助手测试：两级意图路由、三模式并发控制、多轮记忆、防套话拦截与考试全禁用。"""
 
+import asyncio
 import json
 
 from fastapi import FastAPI
@@ -204,3 +205,88 @@ async def test_tutoring_chat_http_route_enforces_internal_token():
         )
         assert ok.status_code == 200
         assert ok.json()["status"] == "answered"
+
+
+class SlowControllableModel(AssistantModelStub):
+    """可控挂起模型：第一个请求进入生成阶段后挂起，供确定性测试 queue/interrupt/merge。"""
+
+    def __init__(self):
+        super().__init__()
+        self.first_entered = asyncio.Event()
+        self.release_first = asyncio.Event()
+        self.generate_count = 0
+
+    async def chat_assistant(self, messages):
+        self.generate_count += 1
+        idx = self.generate_count
+        self.calls.append(json.loads(messages[-1].content))
+        if idx == 1:
+            self.first_entered.set()
+            await self.release_first.wait()
+        return AssistantDecision.model_validate({
+            "reply_points": [f"第{idx}次生成回答：{self.calls[-1]['question'][:40]}"],
+            "guiding_question": "下一步你准备验证哪个条件？",
+            "knowledge_points": ["conditions"],
+            "knowledge_ids": [],
+        })
+
+
+@pytest.mark.asyncio
+async def test_delivery_mode_queue_waits_for_first_and_carries_memory():
+    model = SlowControllableModel()
+    service = StudentAssistantService(model, RegistryStub(), Settings(_env_file=None), checkpointer=InMemorySaver())
+    t1 = asyncio.create_task(service.chat(StudentChatRequest(
+        thread_id="mode-queue", question="第一个问题：为什么越界？", selected_line=1, code="a[0]=1",
+    )))
+    await model.first_entered.wait()
+    t2 = asyncio.create_task(service.chat(StudentChatRequest(
+        thread_id="mode-queue", question="第二个问题：怎么改？", selected_line=1, code="a[0]=1", delivery_mode="queue",
+    )))
+    await asyncio.sleep(0.02)
+    assert not t2.done() and len(model.calls) == 1
+    model.release_first.set()
+    (r1, s1), (r2, s2) = await asyncio.gather(t1, t2)
+    assert s1 == s2 == 200
+    assert r1.status == "answered" and r2.status == "answered"
+    assert len(model.calls[1]["history"]) == 1
+    assert "第一个问题" in model.calls[1]["history"][0]["question"]
+
+
+@pytest.mark.asyncio
+async def test_delivery_mode_interrupt_cancels_first_without_polluting_memory():
+    model = SlowControllableModel()
+    service = StudentAssistantService(model, RegistryStub(), Settings(_env_file=None), checkpointer=InMemorySaver())
+    t1 = asyncio.create_task(service.chat(StudentChatRequest(
+        thread_id="mode-int", question="第一个旧问题", selected_line=1, code="x=1",
+    )))
+    await model.first_entered.wait()
+    (r2, s2) = await service.chat(StudentChatRequest(
+        thread_id="mode-int", question="第二个插队问题", selected_line=1, code="x=1", delivery_mode="interrupt",
+    ))
+    (r1, s1) = await t1
+    assert s1 == s2 == 200
+    assert r1.status == "cancelled"
+    assert r2.status == "answered" and "第二个插队问题" in r2.reply_points[0]
+    # 被打断的 Q1 绝不写入 Checkpointer 历史
+    assert model.calls[1]["history"] == []
+
+
+@pytest.mark.asyncio
+async def test_delivery_mode_merge_combines_questions_and_context():
+    model = SlowControllableModel()
+    service = StudentAssistantService(model, RegistryStub(), Settings(_env_file=None), checkpointer=InMemorySaver())
+    t1 = asyncio.create_task(service.chat(StudentChatRequest(
+        thread_id="mode-merge", question="解释冒泡排序内层循环", selected_line=2, code="for j in range(n):\n  pass",
+    )))
+    await model.first_entered.wait()
+    # 补充提问不重传 code/selected_line，应自动继承 Q1 的上下文并合并提问文本
+    (r2, s2) = await service.chat(StudentChatRequest(
+        thread_id="mode-merge", question="用 Python 边界举例说明", delivery_mode="merge",
+    ))
+    (r1, s1) = await t1
+    assert s1 == s2 == 200
+    assert r1.status == "cancelled" and "合并" in r1.reply_points[0]
+    assert r2.status == "answered"
+    assert "解释冒泡排序内层循环" in model.calls[1]["question"]
+    assert "用 Python 边界举例说明" in model.calls[1]["question"]
+    assert model.calls[1]["selected_line"] == 2 and "for j in range(n)" in model.calls[1]["code"]

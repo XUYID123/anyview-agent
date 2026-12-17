@@ -161,3 +161,6 @@ async def test_conditional_rerank_auto_mode(tmp_path):
     # 多候选且向量/关键词存在分歧时，应按需触发重排。
     await service.search("zero target_keyword", "java", top_k=2)
     assert reranker.calls == 1
+    # 显式传 rerank=False 时应直接跳过重排（供首次快速初检使用）。
+    await service.search("zero target_keyword", "java", top_k=2, rerank=False)
+    assert reranker.calls == 1

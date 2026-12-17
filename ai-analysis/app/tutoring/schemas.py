@@ -72,6 +72,27 @@ class HintFocus(StrEnum):
     STATE = "initial_state"
 
 
+_HINT_FOCUS_ALIASES = {
+    "syntax": HintFocus.COMPILE.value,
+    "compile": HintFocus.COMPILE.value,
+    "conditions": HintFocus.CONDITION.value,
+    "loop": HintFocus.TRACE.value,
+    "loop_invariant": HintFocus.TRACE.value,
+    "boundary_conditions": HintFocus.BOUNDARY.value,
+    "input_domain": HintFocus.CONTRACT.value,
+    "input_output": HintFocus.CONTRACT.value,
+    "test_contract": HintFocus.CONTRACT.value,
+    "exceptions": HintFocus.EXCEPTION.value,
+    "numeric_types": HintFocus.NUMERIC.value,
+    "integer_division": HintFocus.NUMERIC.value,
+    "numeric_precision": HintFocus.NUMERIC.value,
+    "recursion": HintFocus.RECURSION.value,
+    "state_initialization": HintFocus.STATE.value,
+}
+_VALID_HINT_FOCI = {item.value for item in HintFocus}
+_VALID_KNOWLEDGE_POINTS = {item.value for item in KnowledgePoint}
+
+
 # 内部提示计划只含关注点和数字位置；不允许自由文本 suggested_fix/code/example。
 class HintPlan(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -98,6 +119,46 @@ class DiagnosisDecision(BaseModel):
     modification_hints: list[str] = Field(default_factory=list, max_length=3)
     # 只记录简短的公开证据说明，不要求、也不保存隐藏思维链；此字段不返回学生。
     public_reason: str = Field(default="", max_length=180)
+
+    @model_validator(mode="before")
+    @classmethod
+    def clamp_model_fields(cls, data):
+        """对模型偶发超长文本或多余列表项做安全截断，避免整次诊断因字数略超触发 Model Output Error。"""
+        if not isinstance(data, dict):
+            return data
+        clamped = dict(data)
+        for field_name, max_len in (("query", 180), ("error_analysis", 260), ("root_cause", 300), ("public_reason", 180)):
+            val = clamped.get(field_name)
+            if isinstance(val, str) and len(val) > max_len:
+                clamped[field_name] = val[:max_len]
+        for list_field, limit in (("hints", 3), ("knowledge_points", 4), ("knowledge_ids", 4), ("modification_hints", 3)):
+            val = clamped.get(list_field)
+            if isinstance(val, list):
+                items = val[:limit]
+                if list_field == "hints":
+                    normalized_hints = []
+                    for item in items:
+                        if isinstance(item, dict):
+                            item = dict(item)
+                            raw_focus = item.get("focus")
+                            if isinstance(raw_focus, str):
+                                mapped = _HINT_FOCUS_ALIASES.get(raw_focus, raw_focus)
+                                if mapped not in _VALID_HINT_FOCI:
+                                    continue
+                                item["focus"] = mapped
+                            if item.get("line") is not None and isinstance(item.get("line"), int) and item["line"] < 1:
+                                item["line"] = None
+                        normalized_hints.append(item)
+                    items = normalized_hints
+                elif list_field == "knowledge_points":
+                    items = [item for item in items if isinstance(item, str) and item in _VALID_KNOWLEDGE_POINTS]
+                elif list_field == "modification_hints":
+                    items = [item[:260] if isinstance(item, str) else item for item in items]
+                clamped[list_field] = items
+        conf = clamped.get("confidence")
+        if isinstance(conf, (int, float)):
+            clamped["confidence"] = max(0.0, min(1.0, float(conf)))
+        return clamped
 
     @model_validator(mode="after")
     def action_needs_query(self):

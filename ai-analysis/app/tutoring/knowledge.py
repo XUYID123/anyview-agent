@@ -51,8 +51,8 @@ class QuestionKnowledgeProvider:
 class TutoringRetriever:
     """常规只检索 adaptive；模型申请补充时才检索 corrective，同轮固定快照。"""
 
-    def __init__(self, registry: KnowledgeRegistry, top_k: int = 2) -> None:
-        self.registry, self.top_k = registry, top_k
+    def __init__(self, registry: KnowledgeRegistry, top_k: int = 2, initial_rerank: bool = False) -> None:
+        self.registry, self.top_k, self.initial_rerank = registry, top_k, initial_rerank
 
     async def pin_versions(self) -> dict[str, str]:
         """只固定本工作流会用到的两个库，self/resume 不参与教学审核。"""
@@ -67,15 +67,21 @@ class TutoringRetriever:
 
     @traced("tool", "tutoring.search_knowledge")
     async def search(self, query: str, language: str, versions: dict[str, str],
-                     mode: str = "adaptive") -> list[KnowledgeSource]:
-        """同步索引校验也放工作线程；未发布索引允许明确的无 RAG 降级。"""
+                     mode: str = "adaptive", rerank: bool | None = None) -> list[KnowledgeSource]:
+        """同步索引校验也放工作线程；常规 adaptive 检索默认跳过高耗时 CPU 重排，仅按需补检时放开。"""
         if mode not in {"adaptive", "corrective"} or mode not in versions:
             event("fallback", "tutoring.rag", "unavailable", {"knowledge_base": mode})
             return []
         try:
+            kwargs = {}
+            effective_rerank = self.initial_rerank if (rerank is None and mode == "adaptive") else rerank
+            if effective_rerank is False:
+                kwargs["rerank"] = False
+            elif effective_rerank is True:
+                kwargs["rerank"] = True
             sources = await self.registry[mode].search(
                 query=query[:1000], language=language, top_k=self.top_k,
-                snapshot_version=versions[mode],
+                snapshot_version=versions[mode], **kwargs,
             )
             # 只接受本轮快照中可核验的原始来源；不能仅凭模型返回的 citation_id 建立引用。
             checked = await asyncio.to_thread(

@@ -445,3 +445,40 @@ async def test_progressive_hint_levels_escalate_without_leaking_answers():
     assert r1.encouragement != r2.encouragement != r3.encouragement
     assert any("极简输入" in h for h in r3.hint_suggestions)
     assert all("？" in h for h in r3.hint_suggestions)
+
+
+def test_diagnosis_decision_clamps_overlength_strings_and_lists():
+    """模型偶发超长字段或多余列表项时应安全截断，不再误触发 Model Output Error。"""
+    decision = DiagnosisDecision.model_validate({
+        "error_type": "Performance Issue",
+        "confidence": 1.4,
+        "evidence_kind": "run_output",
+        "error_analysis": "x" * 350,
+        "root_cause": "y" * 400,
+        "public_reason": "z" * 240,
+        "modification_hints": ["a" * 300, "b", "c", "d"],
+        "knowledge_points": ["complexity", "loop_invariant", "conditions", "boundary_conditions", "syntax"],
+    })
+    assert decision.confidence == 1.0
+    assert len(decision.error_analysis) == 260
+    assert len(decision.root_cause) == 300
+    assert len(decision.public_reason) == 180
+    assert len(decision.modification_hints) == 3 and len(decision.modification_hints[0]) == 260
+    assert len(decision.knowledge_points) == 4
+
+
+def test_diagnosis_decision_normalizes_focus_aliases_and_unknown_points():
+    """模型混用 KnowledgePoint 的 loop_invariant 作为 HintFocus 时应自动映射，避免误报 502。"""
+    decision = DiagnosisDecision.model_validate({
+        "error_type": "Logical Error",
+        "evidence_kind": "failed_case",
+        "failed_case_index": 0,
+        "hints": [
+            {"focus": "loop_invariant", "file_index": 0, "line": 4},
+            {"focus": "invented_focus", "file_index": 0, "line": 5},
+        ],
+        "knowledge_points": ["loop_invariant", "unknown_kp"],
+    })
+    assert len(decision.hints) == 1
+    assert decision.hints[0].focus.value == "trace_state"
+    assert [kp.value for kp in decision.knowledge_points] == ["loop_invariant"]

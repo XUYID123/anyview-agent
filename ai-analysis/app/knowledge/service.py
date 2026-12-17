@@ -225,10 +225,10 @@ class KnowledgeService:
 
     @traced("tool", "knowledge.search")
     async def search(self, query: str, language: str | None = None, top_k: int = 5,
-                     snapshot_version: str | None = None) -> list[KnowledgeSource]:
+                     snapshot_version: str | None = None, rerank: bool | None = None) -> list[KnowledgeSource]:
         """同步 Chroma、BM25 和模型调用放在线程，保护异步事件循环。"""
         try:
-            return await asyncio.to_thread(self._search, query, language, top_k, snapshot_version)
+            return await asyncio.to_thread(self._search, query, language, top_k, snapshot_version, rerank)
         except (ChromaError, OSError, ValueError) as exc:
             # 索引损坏/维度异常返回不可用，不回退旧 SQLite 或别的快照。
             raise KnowledgeNotReady(f"Local knowledge snapshot unavailable: {type(exc).__name__}") from exc
@@ -254,7 +254,8 @@ class KnowledgeService:
         chunk = found[source.chunk_id][0]
         return all(getattr(chunk, field) == getattr(source, field) for field in ("source", "title", "section", "language", "category")) and chunk.content == source.excerpt and sha256(chunk.source.encode("utf-8")).hexdigest() == source.document_id and sha256(chunk.content.encode("utf-8")).hexdigest() == source.content_hash and asset_ids_in_text(chunk.content) == source.asset_ids
 
-    def _search(self, query: str, language: str | None, top_k: int, snapshot_version: str | None = None):
+    def _search(self, query: str, language: str | None, top_k: int, snapshot_version: str | None = None,
+                rerank: bool | None = None):
         """两路有界候选同版本去重后 RRF；阈值只作用向量路。"""
         if not query.strip():
             return []
@@ -290,7 +291,12 @@ class KnowledgeService:
         for chunk_id, (_, raw) in self.store.get(metadata, missing, embeddings=True).items():
             vector_scores[chunk_id] = float(normalize_vectors([raw], metadata["dimension"])[0] @ vector)
         rerank_scores = {}
-        if self._should_rerank(ranked, vector_rank, keyword_hits):
+        should_rerank = (
+            bool(self.reranker and ranked) if rerank is True
+            else False if rerank is False
+            else self._should_rerank(ranked, vector_rank, keyword_hits)
+        )
+        if should_rerank:
             try:
                 scores = self.reranker.rerank(query[:2000], [chunks[chunk_id].embedding_text() for chunk_id, _ in ranked])
             except Exception as exc:

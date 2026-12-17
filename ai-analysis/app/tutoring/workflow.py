@@ -96,7 +96,7 @@ class HomeworkReviewService:
         self.tracing = tracing or LangSmithTracing(settings)
         self.feedback_parser = SandboxFeedbackParser()
         self.questions = questions or QuestionKnowledgeProvider(settings.tutoring_question_path)
-        self.retriever = TutoringRetriever(knowledge, settings.tutoring_rag_top_k)
+        self.retriever = TutoringRetriever(knowledge, settings.tutoring_rag_top_k, settings.tutoring_initial_rerank)
         self.prompts, self.policy = TutoringPromptBuilder(settings), TeachingPolicy()
         # 弱引用避免每个匿名会话永久占用一把锁；当前请求持有强引用保证锁不会中途消失。
         self._locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()

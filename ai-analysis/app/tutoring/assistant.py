@@ -9,7 +9,7 @@ from typing import Literal, Protocol, Sequence
 from langchain_core.exceptions import OutputParserException
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from openai import APIError
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from app.knowledge.registry import KnowledgeRegistry
 from app.knowledge.schemas import KnowledgeSource
@@ -46,6 +46,26 @@ class AssistantDecision(BaseModel):
     guiding_question: str = Field(min_length=1, max_length=220)
     knowledge_points: list[KnowledgePoint] = Field(default_factory=list, max_length=4)
     knowledge_ids: list[str] = Field(default_factory=list, max_length=4)
+
+    @model_validator(mode="before")
+    @classmethod
+    def clamp_fields(cls, data):
+        if not isinstance(data, dict):
+            return data
+        clamped = dict(data)
+        if isinstance(clamped.get("guiding_question"), str):
+            clamped["guiding_question"] = clamped["guiding_question"][:220]
+        for list_field, limit in (("reply_points", 3), ("knowledge_points", 4), ("knowledge_ids", 4)):
+            val = clamped.get(list_field)
+            if isinstance(val, list):
+                items = val[:limit]
+                if list_field == "reply_points":
+                    items = [item[:280] if isinstance(item, str) else item for item in items]
+                elif list_field == "knowledge_points":
+                    valid_kp = {p.value for p in KnowledgePoint}
+                    items = [item for item in items if isinstance(item, str) and item in valid_kp]
+                clamped[list_field] = items
+        return clamped
 
 
 class StudentChatResponse(BaseModel):
@@ -114,7 +134,7 @@ class StudentAssistantService:
     def __init__(self, model: AssistantModel, knowledge: KnowledgeRegistry, settings: Settings) -> None:
         self.model = model
         self.settings = settings
-        self.retriever = TutoringRetriever(knowledge, settings.tutoring_rag_top_k)
+        self.retriever = TutoringRetriever(knowledge, settings.tutoring_rag_top_k, settings.tutoring_initial_rerank)
 
     @traced("node", "tutoring.assistant.chat")
     async def chat(self, request: StudentChatRequest) -> tuple[StudentChatResponse, int]:

@@ -9,7 +9,7 @@ from app.interfaces.schemas import CodeReviewRequest
 from app.knowledge.schemas import KnowledgeSource
 from app.settings import Settings
 from app.tutoring.knowledge import QuestionKnowledge
-from app.tutoring.schemas import DiagnosisDecision, FeedbackSummary, KNOWLEDGE_LABELS
+from app.tutoring.schemas import DiagnosisDecision, FeedbackSummary, HintFocus, KNOWLEDGE_LABELS
 
 
 # 系统规则与输入资料分离；禁止完整答案、代码补丁和隐藏思维链，允许针对性报错分析与启发式修改提示。
@@ -124,6 +124,7 @@ class TutoringPromptBuilder:
         data["knowledge"] = [{"citation_id": s.citation_id, "title": s.title[:120],
                               "excerpt": s.excerpt[:500], "knowledge_base": s.knowledge_base,
                               "snapshot_version": s.snapshot_version} for s in sources[:4]]
+        data["hint_focus_options"] = [focus.value for focus in HintFocus]
         data["knowledge_labels"] = {p.value: label for p, label in KNOWLEDGE_LABELS.items()}
         # 正文预算按字符而非模型 token 估算；最终上界是显式可校验的 JSON 字符数。
         body = json.dumps(data, ensure_ascii=False)

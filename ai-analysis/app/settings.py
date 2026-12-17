@@ -86,6 +86,7 @@ class Settings(BaseSettings):
     tutoring_context_chars: int = Field(default=32000, ge=8000, le=64000)
     tutoring_code_chars: int = Field(default=16000, ge=1000, le=40000)
     tutoring_rag_top_k: int = Field(default=2, ge=1, le=3)
+    tutoring_initial_rerank: bool = False
     tutoring_question_path: str = "./resources/tutoring_questions.json"
     # 远端文档解析配置：轮询间隔和任务截止时间独立于生成模型超时。
     mineru_api_url: str = ""

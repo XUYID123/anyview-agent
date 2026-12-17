@@ -1,0 +1,123 @@
+{
+  "service_layer_c40": {
+    "concurrency": 40,
+    "total_requests": 40,
+    "success_count": 40,
+    "error_rate_pct": 0.0,
+    "wall_seconds": 0.929,
+    "qps": 43.04,
+    "latency_p50_ms": 706.7,
+    "latency_p90_ms": 846.7,
+    "latency_p99_ms": 874.3,
+    "latency_max_ms": 874.3,
+    "same_thread_5_concurrent_ok": "5/5 in 228.9ms"
+  },
+  "live_end_to_end": {
+    "diagnosis_c6": {
+      "concurrency": 6,
+      "success_rate": "6/6",
+      "wall_seconds": 4.472,
+      "qps": 1.34,
+      "latency_p50_ms": 3233.7,
+      "latency_p90_ms": 4262.8,
+      "latency_max_ms": 4463.7,
+      "details": [
+        {
+          "name": "compile_tmp",
+          "http": 200,
+          "status": "fail",
+          "error_type": "Syntax Error",
+          "ms": 3207.3
+        },
+        {
+          "name": "runtime_oob",
+          "http": 200,
+          "status": "fail",
+          "error_type": "Boundary Error",
+          "ms": 3172.4
+        },
+        {
+          "name": "logical_swap",
+          "http": 200,
+          "status": "fail",
+          "error_type": "Logical Error",
+          "ms": 4262.8
+        },
+        {
+          "name": "tle_while",
+          "http": 200,
+          "status": "fail",
+          "error_type": "Performance Issue",
+          "ms": 3696.5
+        },
+        {
+          "name": "tle_while_repeat",
+          "http": 200,
+          "status": "fail",
+          "error_type": "Performance Issue",
+          "ms": 4463.7
+        },
+        {
+          "name": "missing_loop",
+          "http": 200,
+          "status": "fail",
+          "error_type": "Logical Error",
+          "ms": 3233.7
+        }
+      ]
+    },
+    "assistant_c6": {
+      "concurrency": 6,
+      "success_rate": "6/6",
+      "wall_seconds": 2.588,
+      "qps": 2.32,
+      "latency_p50_ms": 1989.1,
+      "latency_p90_ms": 2398.7,
+      "latency_max_ms": 2587.0,
+      "details": [
+        {
+          "name": "chat_concept_1",
+          "http": 200,
+          "status": "answered",
+          "intent": "concept_qa",
+          "ms": 2111.6
+        },
+        {
+          "name": "chat_error_1",
+          "http": 200,
+          "status": "answered",
+          "intent": "error_explain",
+          "ms": 2398.7
+        },
+        {
+          "name": "chat_code_1",
+          "http": 200,
+          "status": "answered",
+          "intent": "code_question",
+          "ms": 1623.7
+        },
+        {
+          "name": "chat_problem_1",
+          "http": 200,
+          "status": "answered",
+          "intent": "concept_qa",
+          "ms": 2587.0
+        },
+        {
+          "name": "chat_concept_2",
+          "http": 200,
+          "status": "answered",
+          "intent": "concept_qa",
+          "ms": 1989.1
+        },
+        {
+          "name": "chat_refuse_1",
+          "http": 200,
+          "status": "refused",
+          "intent": "solution_request",
+          "ms": 0.1
+        }
+      ]
+    }
+  }
+}

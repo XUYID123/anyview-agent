@@ -169,16 +169,36 @@ async def test_missing_or_disabled_react(changes):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("changes,status", [
-    ({"code": "if True print(1)"}, "fail"),
-    ({"failed_cases": [], "sandbox_feedback": {"verdict": "passed", "passed_tests": 3, "total_tests": 3}}, "pass"),
-])
-async def test_direct_facts_need_no_model(changes, status):
-    """明确编译失败或沙箱已通过直接生成教学提示，不消耗远端 token。"""
+async def test_passed_fact_needs_no_model():
+    """沙箱明确已通过直接生成通过提示，不消耗远端 token。"""
     model, registry = ModelStub(), RegistryStub()
-    response = await make_service(model, registry).review(request(**changes))
-    assert response.status == status and not model.contexts
-    assert not registry["adaptive"].calls
+    response = await make_service(model, registry).review(
+        request(failed_cases=[], sandbox_feedback={"verdict": "passed", "passed_tests": 3, "total_tests": 3})
+    )
+    assert response.status == "pass" and not model.contexts and not registry["adaptive"].calls
+
+
+@pytest.mark.asyncio
+async def test_compile_error_invokes_model_and_strips_code_blocks():
+    """编译失败也应交由大模型分析具体报错原因，并清洗掉可能夹带的代码块。"""
+    model = ModelStub([{
+        "error_type": "Syntax Error",
+        "confidence": 0.95,
+        "evidence_kind": "compile_output",
+        "error_analysis": "cannot find symbol 表示第 8 行找不到变量 tmp。",
+        "root_cause": "第 6 行声明了 temp，但第 8 行拼写成了 tmp。",
+        "modification_hints": ["请核对变量名拼写，切勿直接粘贴 ```java\narr[j+1] = temp;\n```"],
+    }])
+    registry = RegistryStub()
+    response = await make_service(model, registry).review(
+        request(language="java", compile_output="Main.java:8: error: cannot find symbol: variable tmp", failed_cases=[])
+    )
+    assert response.status == "fail" and response.error_type == ErrorType.SYNTAX
+    assert len(model.contexts) == 1 and len(registry["adaptive"].calls) == 1
+    assert any("报错分析：" in h and "cannot find symbol" in h for h in response.hint_suggestions)
+    assert any("错误原因：" in h and "tmp" in h for h in response.hint_suggestions)
+    assert any("修改提示：" in h for h in response.hint_suggestions)
+    assert all("```" not in h for h in response.hint_suggestions)
 
 
 @pytest.mark.asyncio

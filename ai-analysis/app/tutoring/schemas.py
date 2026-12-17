@@ -92,6 +92,10 @@ class DiagnosisDecision(BaseModel):
     knowledge_points: list[KnowledgePoint] = Field(default_factory=list, max_length=4)
     knowledge_ids: list[str] = Field(default_factory=list, max_length=4)
     query: str = Field(default="", max_length=180)
+    # 面向学生的受控诊断解释与修改引导（后端会进行代码块清洗与防泄题核验）。
+    error_analysis: str = Field(default="", max_length=260)
+    root_cause: str = Field(default="", max_length=300)
+    modification_hints: list[str] = Field(default_factory=list, max_length=3)
     # 只记录简短的公开证据说明，不要求、也不保存隐藏思维链；此字段不返回学生。
     public_reason: str = Field(default="", max_length=180)
 

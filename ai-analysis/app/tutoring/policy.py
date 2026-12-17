@@ -1,4 +1,6 @@
-"""教学输出的确定性边界：仅渲染有限计划，不透传模型、题解或源码。"""
+"""教学输出的确定性边界：清洗防泄题文本并核验定位/引用，未提供分析时回退受控模板。"""
+
+import re
 
 from app.tutoring.knowledge import QuestionKnowledge
 from app.tutoring.schemas import (
@@ -25,7 +27,7 @@ HINT_TEMPLATES = {
 }
 
 DEFAULT_FOCI = {
-    ErrorType.SYNTAX: [HintFocus.COMPILE, HintFocus.CONTRACT],
+    ErrorType.SYNTAX: [HintFocus.COMPILE],
     ErrorType.LOGICAL: [HintFocus.COMPARE, HintFocus.TRACE],
     # 边界问题也可能是数值/循环范围；不能默认假定代码在访问数组。
     ErrorType.BOUNDARY: [HintFocus.BOUNDARY, HintFocus.CONDITION],
@@ -50,6 +52,16 @@ L3_SELF_CHECK_TEMPLATES = {
     ErrorType.PERFORMANCE: "估算输入规模翻 10 倍时内层循环或递归调用的增长倍数，能否先排除重复计算或改用更低复杂度的数据结构？",
     ErrorType.RUNTIME: "在异常抛出前一行检查所有除数、下标和空对象引用，哪一个输入会让前置假设失效？",
 }
+
+
+_FENCED_CODE = re.compile(r"```[\s\S]*?```")
+
+
+def _sanitize_student_text(text: str, max_len: int = 280) -> str:
+    """移除模型可能夹带的 Markdown 代码块，避免直接泄露可粘贴答案。"""
+    cleaned = _FENCED_CODE.sub("（已省略代码片段，请结合思路自行修改）", text or "")
+    cleaned = " ".join(cleaned.split()).strip()
+    return cleaned[:max_len]
 
 
 class TeachingPolicy:
@@ -83,10 +95,13 @@ class TeachingPolicy:
         elif not evidence_ok or decision.confidence < 0.55 or decision.error_type not in DEFAULT_FOCI:
             decision.error_type = ErrorType.UNKNOWN
         if decision.error_type == ErrorType.UNKNOWN:
-            # 未获证据支持的具体位置、动作不应作为确诊向学生展示。
+            # 未获证据支持的具体位置、动作与分析不应作为确诊向学生展示。
             decision.hints = []
             decision.knowledge_points = []
             decision.knowledge_ids = []
+            decision.error_analysis = ""
+            decision.root_cause = ""
+            decision.modification_hints = []
         return decision
 
     def render(self, decision: DiagnosisDecision, feedback: FeedbackSummary,
@@ -98,21 +113,39 @@ class TeachingPolicy:
                 knowledge_points=[KNOWLEDGE_LABELS[KnowledgePoint.CONTRACT]],
                 encouragement="继续主动验证边界，你会更有把握地解释自己的程序。")
         kind = decision.error_type
-        plans = decision.hints or [HintPlan(focus=f) for f in DEFAULT_FOCI.get(kind, DEFAULT_FOCI[ErrorType.UNKNOWN])]
-        # 编译反馈不能被模型改写成循环/复杂度建议；确定性分类也保留一个直接相关的提示。
-        primary = DEFAULT_FOCI.get(kind, DEFAULT_FOCI[ErrorType.UNKNOWN])[0]
-        if primary not in {p.focus for p in plans}:
-            plans = [HintPlan(focus=primary), *plans][:3]
         hints = []
-        for plan in plans[:3]:
-            location = f"观察第 {plan.file_index + 1} 个文件第 {plan.line} 行附近：" if plan.file_index is not None and plan.line else ""
-            text = location + HINT_TEMPLATES[plan.focus]
-            if text not in hints:
-                hints.append(text)
-        if hint_level >= 3 and kind in L3_SELF_CHECK_TEMPLATES:
-            l3_hint = L3_SELF_CHECK_TEMPLATES[kind]
-            if l3_hint not in hints:
-                hints = [*hints[:2], l3_hint]
+        if kind != ErrorType.UNKNOWN and (
+            decision.error_analysis.strip() or decision.root_cause.strip() or decision.modification_hints
+        ):
+            analysis = _sanitize_student_text(decision.error_analysis, 260)
+            cause = _sanitize_student_text(decision.root_cause, 300)
+            if analysis:
+                hints.append(f"报错分析：{analysis}")
+            if cause:
+                hints.append(f"错误原因：{cause}")
+            for raw_hint in decision.modification_hints:
+                cleaned_hint = _sanitize_student_text(raw_hint, 260)
+                if cleaned_hint and len(hints) < 3:
+                    formatted = f"修改提示：{cleaned_hint}"
+                    if formatted not in hints:
+                        hints.append(formatted)
+            if hint_level >= 3 and kind in L3_SELF_CHECK_TEMPLATES and len(hints) < 3:
+                hints.append(L3_SELF_CHECK_TEMPLATES[kind])
+        if not hints:
+            plans = decision.hints or [HintPlan(focus=f) for f in DEFAULT_FOCI.get(kind, DEFAULT_FOCI[ErrorType.UNKNOWN])]
+            # 编译反馈不能被模型改写成循环/复杂度建议；确定性分类也保留一个直接相关的提示。
+            primary = DEFAULT_FOCI.get(kind, DEFAULT_FOCI[ErrorType.UNKNOWN])[0]
+            if primary not in {p.focus for p in plans}:
+                plans = [HintPlan(focus=primary), *plans][:3]
+            for plan in plans[:3]:
+                location = f"观察第 {plan.file_index + 1} 个文件第 {plan.line} 行附近：" if plan.file_index is not None and plan.line else ""
+                text = location + HINT_TEMPLATES[plan.focus]
+                if text not in hints:
+                    hints.append(text)
+            if hint_level >= 3 and kind in L3_SELF_CHECK_TEMPLATES:
+                l3_hint = L3_SELF_CHECK_TEMPLATES[kind]
+                if l3_hint not in hints:
+                    hints = [*hints[:2], l3_hint]
         points = list(dict.fromkeys([*DEFAULT_POINTS.get(kind, []),
             *(question.knowledge_points if question else []), *decision.knowledge_points]))[:4]
         if kind == ErrorType.UNKNOWN:

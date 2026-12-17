@@ -206,9 +206,9 @@ class HomeworkReviewService:
                 "limitations": limitations, "history": history, "hint_level": hint_level}
 
     async def _initial_rag(self, state: TutoringState) -> dict:
-        """明确编译失败/明确已通过无需检索；其余执行一次有限常规 RAG。"""
+        """明确已通过无需检索；所有失败（含编译失败）执行一次有限常规 RAG。"""
         feedback = FeedbackSummary.model_validate(state["feedback"])
-        if feedback.compile_failed or feedback.passed:
+        if feedback.passed:
             return {}
         request = CodeReviewRequest.model_validate(state["request"])
         question = QuestionKnowledge.model_validate(state["question"]) if state["question"] else None
@@ -221,14 +221,10 @@ class HomeworkReviewService:
         return {"sources": [s.model_dump(mode="json") for s in sources], "events": [record], "limitations": limitations}
 
     async def _diagnose(self, state: TutoringState) -> dict:
-        """第一次可以申请工具；第二次强制结束，不再增加检索评分或自检调用。"""
+        """明确通过直接短路；所有失败（含编译失败）由模型分析，最多调用两次。"""
         feedback = FeedbackSummary.model_validate(state["feedback"])
-        if feedback.compile_failed or feedback.passed:
-            # 编译/通过已是直接事实，受控提示足够；免去不必要的远端费用。
-            decision = DiagnosisDecision(error_type=feedback.error_type,
-                evidence_kind="static_check" if feedback.static_line else "compile_output",
-                confidence=1, hints=[HintPlan(focus="compile_location", file_index=feedback.static_file,
-                                           line=feedback.static_line)] if feedback.compile_failed else [])
+        if feedback.passed:
+            decision = DiagnosisDecision(error_type=ErrorType.NONE, evidence_kind="run_output", confidence=1)
             return {"decision": decision.model_dump(mode="json")}
         sources = [KnowledgeSource.model_validate(s) for s in state["sources"]]
         remaining = max(0, self.settings.tutoring_react_steps - state["tool_steps"])

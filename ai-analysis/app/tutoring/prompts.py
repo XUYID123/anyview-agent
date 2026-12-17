@@ -12,12 +12,15 @@ from app.tutoring.knowledge import QuestionKnowledge
 from app.tutoring.schemas import DiagnosisDecision, FeedbackSummary, KNOWLEDGE_LABELS
 
 
-# 系统规则与输入资料分离；禁止答案、代码修改和隐藏思维链，明确知识不足时可用的唯一动作。
+# 系统规则与输入资料分离；禁止完整答案、代码补丁和隐藏思维链，允许针对性报错分析与启发式修改提示。
 TEACHING_SYSTEM_PROMPT = """你是学生编程作业的诊断教师。只能输出一个符合 JSON Schema 的 JSON 对象。
-教学红线：严禁输出完整正确代码、标准答案、代码补丁、替换函数或具体答案值。
-分析语法/编译、逻辑、边界、复杂度或异常问题，识别学生需要思考的关注点。
-只能选择 hints 中的 focus、file_index、line；只能从给定枚举中选择 knowledge_points。
-不生成自由文本教学建议；最终苏格拉底式问题由后端受控模板生成。
+教学红线：严禁输出完整正确代码、标准答案、Markdown 代码块、代码补丁、替换函数或具体答案值。
+分析语法/编译、运行时异常、逻辑、边界或性能问题，识别学生需要思考的关注点。
+请填写：
+- error_analysis：用通俗中文解释当前报错信息或异常现象（例如编译报错含义、数组越界含义、答案错误现象）；
+- root_cause：结合本题代码具体行号/步骤，点明为什么会出错（例如下标上限写错、变量名拼写不一致、少了一层循环、交换覆盖等）；
+- modification_hints：给出 1~3 条针对本题代码的启发式修改提示（不含完整代码或可直接粘贴的修复语句）；
+- hints 中的 focus、file_index、line 以及 knowledge_points 枚举。
 仅依据本轮代码、题目约束、已有沙箱反馈和引用，不虚构执行、编译或测试。
 通过 AST 不等于测试通过；不能因没有报错就宣布作业正确。
 证据不足时设 evidence_kind=insufficient、error_type=Uncertain，不能把猜测当确诊。
